@@ -519,6 +519,8 @@
     if (JMH && JMH.prosesBulan) { peristiwa = peristiwa.concat(JMH.prosesBulan().peristiwa || []); }
     var EXC = muat('MyPolitikExco', 'exco.js');                                                // v14.34: Barisan EXCO Negeri (automatik, kestabilan)
     if (EXC && EXC.prosesBulan) { peristiwa = peristiwa.concat(EXC.prosesBulan().peristiwa || []); }
+    var DRK = muat('MyPolitikDewanRakyat', 'dewan-rakyat.js');                                   // v14.35: Speaker, Pengerusi JPK (elaun, isu sidang, tamat penggal)
+    if (DRK && DRK.prosesBulan) { peristiwa = peristiwa.concat(DRK.prosesBulan().peristiwa || []); }
 
     var NGR = muat('MyPolitikNegeri', 'negeri.js');                                            // v7.34: lantikan Badan Perhubungan Negeri (bulan 9 tahun pemilihan)
     if (NGR && NGR.prosesBulan) { peristiwa = peristiwa.concat(NGR.prosesBulan().peristiwa || []); }

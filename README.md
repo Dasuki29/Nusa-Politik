@@ -127,6 +127,7 @@ Modul utama dalam `js/`:
 | `gerakan-ui.js` | Kad 📣 Gerakan Parti Negeri (tab Tindakan) |
 | `senat.js` | Senator Dewan Negara: syarat, lantikan PM / DUN, RUU dari Dewan Rakyat, undi, tugas, penggal, Perkara 49 |
 | `exco.js`, `exco-ui.js` | Barisan EXCO Negeri: MB / KM / Premier melantik ADUN bagi setiap portfolio, perkenan Istana, kestabilan bulanan (v14.34) |
+| `dewan-rakyat.js`, `dewan-rakyat-ui.js` | Dewan Rakyat Fasa 1: sub-tab Sidang (perbahasan RUU, Titah Diraja), Jawatankuasa Pilihan Khas (PAC dan 4 lagi, lobi Pengerusi), Speaker / Timbalan Speaker (lobi, Kewibawaan Dewan, keputusan sidang) (v14.35) |
 | `senat-ui.js` | Kad 🏛️ Senator (tab Profil › Jawatan) dan mod Dewan Negara (tab Dewan) |
 | `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti |
 | `keluarga-ui.js` | Kad 👪 Keluarga dan 🌳 Pokok Dinasti (tab Profil), 🏛️ Teruskan Dinasti (skrin Legasi) |
@@ -211,6 +212,7 @@ node tools/ujian-kertas-undi.js  # pelayar: kertas undi dalam mesyuarat (halaman
 node tools/ujian-lantikan-negeri.js # pelayar: lantikan Ketua Sayap Negeri dalam satu senarai (sahkan sekali, EN)
 node tools/ujian-status-ahli.js   # pelayar: lencana dan banner dipecat / digantung, Profil bukan ahli (BM dan EN)
 node tools/ujian-exco.js         # pelayar: MB membentuk Barisan EXCO Negeri dalam satu senarai (EN)
+node tools/ujian-dewan-rakyat.js # pelayar: Ahli Parlimen berbahas, sertai PAC, lobi Speaker di tab Dewan (EN)
 node tools/ujian-senat.js        # pelayar: Dewan Negara (kad Senator, lantikan, undi RUU, tugas, EN)
 node tools/ujian-keluarga.js     # pelayar: Dinasti Politik (kad Keluarga, Teruskan Dinasti, Pokok Dinasti, EN)
 node tools/ujian-berjasa.js      # pelayar: menu Lain-lain, daftar BERJASA, kad Parti Kecil, kerusi, EN

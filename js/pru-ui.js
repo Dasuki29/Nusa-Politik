@@ -321,6 +321,7 @@
     if (PRU.pengkhianat && PRU.pengkhianat(p)) { h += '<span class="badge-office badge-office--gantung" title="Bertanding sebagai calon Bebas menentang calon parti">Pengkhianat Parti</span> '; }   // v13.87    // v7.55: dua jawatan wakil rakyat dipapar serentak
     if (kb && kb.hasGovernmentRole) { h += '<span class="badge-office badge-office--menteri">' + esc(kb.portfolioName) + '</span>'; }
     if (W.MyPolitikSenat ? W.MyPolitikSenat.aktif(p) : (W.MyPolitikSabahBN && W.MyPolitikSabahBN.adalah(p) && W.MyPolitikSabahBN.senatorAktif(p))) { h += ' <span class="badge-office badge-office--menteri">Senator</span>'; }   // v14.21: semua parti   // v13.16: MIC Sabah
+    if (W.MyPolitikDewanRakyat && W.MyPolitikDewanRakyat.speaker(p)) { h += ' <span class="badge-office badge-office--menteri">' + esc(W.MyPolitikDewanRakyat.namaJawatan(p)) + '</span>'; }   // v14.35
     return h;
   }
 

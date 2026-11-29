@@ -1314,3 +1314,7 @@ html[data-skema="cerah"] .banner.banner--gantung, html[data-skema="cerah"][data-
 .ex-ok { color: #1E7F4F; }
 .ex-no { color: var(--red); }
 html[data-skema="gelap"] .ex-ok { color: #6EE7A8; }
+/* v14.35 Dewan Rakyat Fasa 1 */
+.dr-kad .sn-o:disabled { opacity: .5; cursor: not-allowed; }
+.dr-syarat { list-style: none; margin: 6px 0 8px; padding: 0; font-size: .8rem; display: grid; gap: 2px; }
+.dr-syarat li { font-weight: 700; }

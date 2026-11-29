@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.35 — 🏛️ Dewan Rakyat Fasa 1 (maklum balas baris 60 dan 62, mockup dipersetujui)
+
+- **Tab Dewan untuk Ahli Parlimen kini ada tiga sub-tab:** 🗳️ Sidang · 📑 Jawatankuasa · ⚖️ Speaker (ikut model Dewan Negara).
+- **🎙️ Perbahasan (bulan sidang Mac, Julai, Oktober):** satu ucapan bagi setiap RUU: 👍 Sokong dengan fakta (1 AP, IP +6), ✏️ Cadang pindaan (2 AP, IP +8, 40%: Reputasi +3), 🔥 Bangkang keras (1 AP, Sokongan Akar Umbi +3; ahli kerajaan: Pematuhan Whip −5). Bulan Mac: Usul Ucapan Terima Kasih atas Titah Diraja (percuma, IP +5). Bulan Oktober: Bajet.
+- **📑 Jawatankuasa Pilihan Khas:** Ahli Parlimen bukan menteri menyertai satu daripada 5 jawatankuasa (PAC, Pertahanan, Ekonomi, Kesihatan, Hak Asasi) bagi setiap penggal. Tugas bulanan 2 AP (PAC: 50% dedah salah guna, Akar Umbi +4; ahli kerajaan: Hubungan Gabungan −3; jika tidak: Integriti +2). Lobi Pengerusi (3 AP; PAC = pembangkang, lain = kerajaan), elaun RM 1,000 sebulan.
+- **⚖️ Speaker / Timbalan Speaker:** lobi dalam 3 bulan pertama penggal (parti dalam kerajaan, IP 2,000+, Integriti 60+, bukan menteri). Meter Kewibawaan Dewan; keputusan berkecuali pada bulan sidang (usul tergempar, MP biadab, undi seri); satu tugas sebulan; elaun RM 6,000 / RM 4,000; Kewibawaan < 30 = usul pecat; penggal tamat apabila Parlimen dibubar. Lencana pengepala "Speaker Dewan Rakyat".
+- Modul baharu `js/dewan-rakyat.js`, `js/dewan-rakyat-ui.js`; ujian pelayar `tools/ujian-dewan-rakyat.js` dan ujian unit v14.35. Nilai ialah anggaran permainan.
+
 ## v14.34 — 🏛️ Barisan EXCO Negeri (maklum balas baris 57, mockup dipersetujui)
 
 - **MB / Ketua Menteri / Premier melantik EXCO:** selepas dilantik, kad 🏛️ Bentuk Barisan EXCO (tab Tindakan) menyenaraikan setiap portfolio dengan 3 calon ADUN (Kecekapan, Kesetiaan, parti, ♀ wanita, ⚠️ pencabar, 🎖️ Ketua Bahagian kanan, 🤝 rakan gabungan). Calon terbaik dipilih awal (kuota rakan dan wanita dipenuhi); tukar mana-mana dan sahkan sekali. Portfolio ikut negeri: Semenanjung (MB pegang Tanah & Kewangan), Sabah, Sarawak.

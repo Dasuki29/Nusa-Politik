@@ -208,6 +208,7 @@
           return '<li>' + esc(BULAN[(x.bulan || 1) - 1] + ' ' + x.tahun) + ': ' + esc(x.tajuk || 'Usul Undi Tidak Percaya') + ' — <span class="' + (x.lulus ? 'dw-lulus' : 'dw-gagal') + '">' + (x.jenis === 'tp' ? (x.lulus ? 'selamat' : 'tumbang') : (x.lulus ? 'lulus' : 'gagal')) + '</span> (' + x.sokong + ')</li>';
         }).join('') + '</ul></section>';
       }
+      if (D === D0 && W.MyPolitikDewanRakyatUI) { return W.MyPolitikDewanRakyatUI.bungkus(p, sw, h.slice(sw.length)); }   // v14.35: sub-tab Sidang / Jawatankuasa / Speaker
       return h;
     } catch (e) { return ''; }
   }

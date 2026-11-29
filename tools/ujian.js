@@ -3951,6 +3951,30 @@ ujian('v14.34 Barisan EXCO Negeri: calon setiap portfolio, kuota rakan/wanita, l
   const L = EX.senarai(S.loadPlayer()); betul(L.some((x) => x.anda && x.id === 'exco_kerjaraya'), 'portfolio pemain = Anda');
 });
 
+ujian('v14.35 Dewan Rakyat Fasa 1: perbahasan, Titah Diraja, Jawatankuasa Pilihan Khas, Speaker', () => {
+  const DR = g.MyPolitikDewanRakyat, mp = (o) => { P.daftar({ umur: 50 }); const pr = { status: { jenis: 'MP', kerusi: 'Kangar', sejakTahun: 2026, sejakBulan: 3, kerajaan: true } }; P.tetap(Object.assign({ tahun: 2027, bulan: 3, ap: 20, myr: 50000, ip: 3000 }, o || {})); const p0 = S.loadPlayer(); P.tetap({ pru: Object.assign({}, p0.pru, pr, { mulaIdx: 2027 * 12 + 2 }) }); return S.loadPlayer(); };
+  let p = mp(); betul(DR.aktif(p)); let t = DR.topik(p); sama(t.length, 2, 'bulan 3: Titah + RUU'); sama(t[0].jenis, 'titah');
+  let r = DR.bahas(t[0].kunci); betul(r.ok, r.ralat); betul(DR.topik(S.loadPlayer())[0].sudah, 'titah sekali setahun');
+  const ip0 = S.loadPlayer().ip; r = DR.bahas(t[1].kunci, 'sokong'); betul(r.ok, r.ralat); betul(S.loadPlayer().ip > ip0, 'sokong: IP naik'); betul(r.mesej.indexOf('IP +' + (S.loadPlayer().ip - ip0)) >= 0, 'mesej IP sebenar'); betul(!DR.bahas(t[1].kunci, 'sokong').ok, 'satu ucapan setiap RUU');
+  P.tetap({ bulan: 4 }); sama(DR.topik(S.loadPlayer()).length, 0, 'bukan bulan sidang');
+  P.tetap({ bulan: 10 }); t = DR.topik(S.loadPlayer()); betul(/Bajet/.test(t[0].tajuk), 'Bajet bulan 10');
+  const wh = g.MyPolitikIntegriti.getIntegriti(S.loadPlayer()).whip, ak = S.loadPlayer().kesetiaan.akarUmbi; r = DR.bahas(t[0].kunci, 'bangkang'); betul(r.ok, r.ralat);
+  betul(S.loadPlayer().kesetiaan.akarUmbi > ak, 'bangkang: akar umbi'); betul(g.MyPolitikIntegriti.getIntegriti(S.loadPlayer()).whip < wh || wh === 0, 'kerajaan: whip turun');
+  /* JPK */
+  r = DR.sertaiJPK('pac'); betul(r.ok, r.ralat); betul(!DR.sertaiJPK('ekonomi').ok, 'satu JPK sepenggal'); r = DR.tugasJPK({ rng: () => 0.9 }); betul(r.ok, r.ralat); betul(!DR.tugasJPK().ok, 'sekali sebulan');
+  betul(/pembangkang/.test(DR.keadaan(S.loadPlayer()).bolehPengerusi.sebab), 'PAC: pengerusi pembangkang');
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kesihatan' } }); betul(!DR.keadaan(S.loadPlayer()).bolehJPK.boleh, 'menteri tidak sertai JPK');
+  /* Speaker */
+  p = mp(); betul(DR.syaratSpeaker(p).every((x) => x.ok), JSON.stringify(DR.syaratSpeaker(p)));
+  P.tetap({ bulan: 7 }); betul(!DR.bolehSpeaker(S.loadPlayer(), 'speaker').boleh, 'tamat tempoh lobi'); P.tetap({ bulan: 3 });
+  r = DR.lobiSpeaker('speaker', { rng: () => 0.01 }); betul(r.ok && r.berjaya, r.ralat); p = S.loadPlayer(); betul(DR.speaker(p)); sama(DR.topik(p).length, 0, 'Speaker tidak berucap'); betul(!DR.sertaiJPK('ekonomi').ok);
+  r = DR.tugasSpeaker('pengerusi'); betul(r.ok, r.ralat); sama(DR.speaker(S.loadPlayer()).kewibawaan, 63); betul(!DR.tugasSpeaker('pemilih').ok, 'satu tugas sebulan');
+  const m0 = S.loadPlayer().myr; DR.prosesBulan({ rng: () => 0 }); p = S.loadPlayer(); betul(p.myr >= m0 + 6000, 'elaun Speaker'); sama(DR.speaker(p).isu, 'tergempar', 'isu bulan sidang');
+  r = DR.putusIsu('benar'); betul(r.ok, r.ralat); sama(DR.speaker(S.loadPlayer()).kewibawaan, 67);
+  P.tetap({ dr: Object.assign({}, S.loadPlayer().dr, { speaker: Object.assign({}, S.loadPlayer().dr.speaker, { kewibawaan: 20 }) }) }); let ev = DR.prosesBulan().peristiwa; betul(ev.some((e) => /memecat/.test(e.mesej)), 'usul pecat'); betul(!DR.speaker(S.loadPlayer()), 'dipecat');
+  mp(); r = DR.lobiSpeaker('timbalan', { rng: () => 0.01 }); betul(r.ok && r.berjaya, 'timbalan: ' + r.ralat); P.tetap({ pru: Object.assign({}, S.loadPlayer().pru, { mulaIdx: 2032 * 12 }) }); ev = DR.prosesBulan().peristiwa; betul(ev.some((e) => /dibubar/.test(e.mesej)), 'tamat penggal ' + JSON.stringify(ev) + DR.penggal(S.loadPlayer())); betul(!DR.speaker(S.loadPlayer()));
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
