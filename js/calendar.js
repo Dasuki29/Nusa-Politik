@@ -517,6 +517,8 @@
 
     var JMH = muat('MyPolitikJemaah', 'jemaah.js');                                            // v12.1: kesetiaan Jemaah Menteri melaras Tekanan Politik PM
     if (JMH && JMH.prosesBulan) { peristiwa = peristiwa.concat(JMH.prosesBulan().peristiwa || []); }
+    var EXC = muat('MyPolitikExco', 'exco.js');                                                // v14.34: Barisan EXCO Negeri (automatik, kestabilan)
+    if (EXC && EXC.prosesBulan) { peristiwa = peristiwa.concat(EXC.prosesBulan().peristiwa || []); }
 
     var NGR = muat('MyPolitikNegeri', 'negeri.js');                                            // v7.34: lantikan Badan Perhubungan Negeri (bulan 9 tahun pemilihan)
     if (NGR && NGR.prosesBulan) { peristiwa = peristiwa.concat(NGR.prosesBulan().peristiwa || []); }

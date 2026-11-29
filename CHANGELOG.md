@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.34 — 🏛️ Barisan EXCO Negeri (maklum balas baris 57, mockup dipersetujui)
+
+- **MB / Ketua Menteri / Premier melantik EXCO:** selepas dilantik, kad 🏛️ Bentuk Barisan EXCO (tab Tindakan) menyenaraikan setiap portfolio dengan 3 calon ADUN (Kecekapan, Kesetiaan, parti, ♀ wanita, ⚠️ pencabar, 🎖️ Ketua Bahagian kanan, 🤝 rakan gabungan). Calon terbaik dipilih awal (kuota rakan dan wanita dipenuhi); tukar mana-mana dan sahkan sekali. Portfolio ikut negeri: Semenanjung (MB pegang Tanah & Kewangan), Sabah, Sarawak.
+- **Kesan:** purata Kecekapan → Penarafan Tadbir Urus (40 + K × 0.3); purata Kesetiaan → kestabilan kerajaan negeri setiap bulan (+2 / 0 / −2; Sarawak: Perpaduan GPS); rakan gabungan kurang 2 kerusi → Hubungan Gabungan −8 setiap kekurangan; tiada EXCO wanita → Reputasi −3; pencabar dilantik → kuasa pencabar −15%; Ketua Bahagian kanan tidak dilantik → Sokongan Perwakilan −3 setiap seorang (maks 3).
+- **Perkenan Istana** (negeri beraja): calon Integriti < 40 berpeluang 50% tidak diperkenan; calon lain dilantik dan Hubungan Istana −5.
+- Tidak disahkan dalam bulan itu → calon terbaik dilantik automatik bulan berikutnya. Rombakan EXCO sekali setahun (3 AP).
+- **EXCO pemain (lobi):** kad 📋 Barisan EXCO menunjukkan rakan sekerja; portfolio anda ditanda "Anda".
+- Modul baharu `js/exco.js`, `js/exco-ui.js`; ujian pelayar `tools/ujian-exco.js` dan ujian unit v14.34. Nilai ialah anggaran permainan.
+
 ## v14.33 — Pembetulan pepijat (maklum balas baris 54, 58, 59, 61, 63)
 
 - **DAP (baris 54, 61):** jawatan tidak lagi luput "pada pemilihan" yang sebenarnya ditangguh. Punca: hanya penangguhan Kongres terakhir disimpan; selepas penangguhan kedua, tahun sebelumnya dikira semula dengan kitaran asal (cth 2043) dan jawatan dibuang. Kini semua penangguhan disimpan (`dap.sejarahTangguh`), dan simpanan lama dikira semula daripada tahun yang ditangguh.

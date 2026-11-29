@@ -3936,6 +3936,21 @@ ujian('v14.33 Struktur: Naib Presiden dikemas kini selepas pemilihan (maklum bal
   sama(b.tambahan.slice(0, 3).map((x) => x.nama).join(','), 'Calon Satu,Calon Dua,Calon Tiga');
 });
 
+ujian('v14.34 Barisan EXCO Negeri: calon setiap portfolio, kuota rakan/wanita, lantik sekali, automatik, kestabilan bulanan', () => {
+  const EX = g.MyPolitikExco, mb = (neg, pt) => { P.daftar({ umur: 50, tahunAhli: 20 }); P.tetap({ parti: pt || 'UMNO', negeri: neg, kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar', portfolioId: 'exco_tanah', sejarah: [{ tahun: 2026, bulan: 1, nama: 'Menteri Besar', hasil: 'dilantik' }] } }); return S.loadPlayer(); };
+  let p = mb('Selangor'); betul(EX.perluBentuk(p)); const sl = EX.calon(p); betul(sl.length >= 8, 'portfolio Semenanjung: ' + sl.length); betul(sl.every((s) => s.calon.length === 3));
+  betul(!sl.some((s) => s.id === 'exco_tanah'), 'portfolio MB tidak dalam senarai');
+  const n = EX.nilai(p, null); betul(n.rakan >= 2, 'lalai penuhi kuota rakan'); betul(n.wanita >= 1, 'lalai penuhi kuota wanita'); sama(n.penaltiRakan, 0);
+  const pil = {}; sl.forEach((s) => { pil[s.id] = s.calon.filter((c) => c.jenis === 'anda')[0].id; }); const n2 = EX.nilai(p, pil); betul(n2.penaltiRakan > 0, 'tiada rakan: penalti');
+  const r = EX.umumkan(null, { rng: () => 0.99 }); betul(r.ok, r.ralat); p = S.loadPlayer(); betul(!EX.perluBentuk(p)); sama(p.exco.senarai.length, sl.length); sama(p.kabinet.governanceRating, n.tadbir);
+  betul(!EX.umumkan(null).ok, 'sekali sahaja'); sama(EX.bolehRombak(p).boleh, true);
+  P.tetap({ mb: { kestabilan: 50 }, exco: Object.assign({}, p.exco, { stabilBulanan: 2 }) }); EX.prosesBulan(); sama(S.loadPlayer().mb.kestabilan, 52, 'kestabilan bulanan');
+  p = mb('Johor'); P.tetap({ bulan: 3 }); let ev = EX.prosesBulan().peristiwa; betul(/Lantik Barisan EXCO/.test(ev[0].mesej)); P.tetap({ bulan: 4 }); ev = EX.prosesBulan().peristiwa; betul(ev.some((e) => /automatik/.test(e.mesej)), 'automatik'); betul(!EX.perluBentuk(S.loadPlayer()));
+  p = mb('Sabah'); betul(EX.calon(p)[0].id.indexOf('sb_') === 0, 'Sabah guna kabinet Sabah'); p = mb('Kuching', 'PBB'); betul(EX.calon(p)[0].id.indexOf('sw_') === 0, 'Sarawak');
+  P.daftar({ umur: 40 }); P.tetap({ negeri: 'Selangor', kabinet: { hasGovernmentRole: true, roleLevel: 'EXCO_NEGERI', portfolioName: 'EXCO Kerja Raya', portfolioId: 'exco_kerjaraya' } });
+  const L = EX.senarai(S.loadPlayer()); betul(L.some((x) => x.anda && x.id === 'exco_kerjaraya'), 'portfolio pemain = Anda');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

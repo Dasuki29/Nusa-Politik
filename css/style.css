@@ -1304,3 +1304,13 @@ html[data-tema][data-skema] .pf-bukan-ahli { background: #2A2D36; color: #EDEDF2
 html[data-skema="cerah"] .banner.banner--gantung, html[data-skema="cerah"][data-tema] .banner.banner--gantung { background: #FFE3E6; color: #5A0F18; border-color: #C8102E; }
 html[data-skema="cerah"] .banner.banner--gantung, html[data-skema="cerah"][data-tema] .banner.banner--gantung strong { color: #8F1420; }
 .pf-kunci { opacity: .55; filter: grayscale(.4); }
+
+/* v14.34: Barisan EXCO Negeri */
+.ex-jadual th { white-space: normal; width: 40%; font-size: .8rem; }
+@media (max-width: 560px) { .ex-jadual tr, .ex-jadual th, .ex-jadual td { display: block; width: 100%; } .ex-jadual th { padding-bottom: 2px; } .ex-jadual tr + tr th { border-top: 1px dashed var(--border); padding-top: 6px; } .ex-jadual tr + tr td { border-top: 0; } }
+.ex-meter { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.ex-m { border: 2px solid var(--border); border-radius: 8px; padding: 5px 8px; font-size: .76rem; }
+.ex-m b { display: block; font-size: .9rem; }
+.ex-ok { color: #1E7F4F; }
+.ex-no { color: var(--red); }
+html[data-skema="gelap"] .ex-ok { color: #6EE7A8; }
