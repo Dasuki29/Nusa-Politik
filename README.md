@@ -126,6 +126,7 @@ Modul utama dalam `js/`:
 | `gerakan.js` | Gerakan Parti Negeri: program, had, susut, kesan peta dan PRU |
 | `gerakan-ui.js` | Kad 📣 Gerakan Parti Negeri (tab Tindakan) |
 | `senat.js` | Senator Dewan Negara: syarat, lantikan PM / DUN, RUU dari Dewan Rakyat, undi, tugas, penggal, Perkara 49 |
+| `exco.js`, `exco-ui.js` | Barisan EXCO Negeri: MB / KM / Premier melantik ADUN bagi setiap portfolio, perkenan Istana, kestabilan bulanan (v14.34) |
 | `senat-ui.js` | Kad 🏛️ Senator (tab Profil › Jawatan) dan mod Dewan Negara (tab Dewan) |
 | `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti |
 | `keluarga-ui.js` | Kad 👪 Keluarga dan 🌳 Pokok Dinasti (tab Profil), 🏛️ Teruskan Dinasti (skrin Legasi) |
