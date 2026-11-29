@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.33 — Pembetulan pepijat (maklum balas baris 54, 58, 59, 61, 63)
+
+- **DAP (baris 54, 61):** jawatan tidak lagi luput "pada pemilihan" yang sebenarnya ditangguh. Punca: hanya penangguhan Kongres terakhir disimpan; selepas penangguhan kedua, tahun sebelumnya dikira semula dengan kitaran asal (cth 2043) dan jawatan dibuang. Kini semua penangguhan disimpan (`dap.sejarahTangguh`), dan simpanan lama dikira semula daripada tahun yang ditangguh.
+- **Struktur (baris 63):** Naib Presiden kini dikemas kini dalam Struktur selepas pemilihan (kertas undi dan pertandingan anda); dahulu nama Naib Presiden tetap sama.
+- **Kad Senator (baris 58):** Ahli Parlimen kini melihat nota ringkas (tidak boleh menjadi Senator serentak, Perkara 49) tanpa butang Lobi / Mohon yang mengelirukan.
+- **Simpanan hilang (baris 53, 59):** permainan kini meminta storan kekal daripada pelayar supaya simpanan tidak dipadam secara automatik (cth Safari selepas 7 hari tidak dibuka). Peringatan eksport sandaran kekal.
+- Ujian unit v14.33.
+
 ## v14.32 — 🏷️ Lencana status keahlian: dipecat, digantung, Ahli Politik Bebas (mockup dipersetujui)
 
 - **Lencana tersendiri** (bukan lagi pil merah ★ seperti jawatan): ⛔ Dipecat · Bukan Ahli (hitam, garis putus-putus merah), ⏸ Ahli Digantung · hingga bulan/tahun (jalur oren), 🎗️ Ahli Politik Bebas (hijau teal).

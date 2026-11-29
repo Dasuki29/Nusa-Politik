@@ -2357,6 +2357,10 @@
 
   /* v8.14: simpanan hanya dalam pelayar. Amaran sekali setiap sesi: pelayar dalam-aplikasi (Instagram, Threads dll.) atau tiada sandaran dalam 14 hari. */
   function peringatanSimpanan(p) {
+    try {                                                                              // v14.33 (maklum balas baris 53, 59): minta storan kekal supaya pelayar tidak memadam simpanan secara automatik
+      var NS = W.navigator && W.navigator.storage;
+      if (p && NS && NS.persist && NS.persisted) { NS.persisted().then(function (x) { if (!x) { return NS.persist(); } }).catch(function () { /* abaikan */ }); }
+    } catch (eP) { /* abaikan */ }
     try {
       if (!p || sessionStorage.getItem('nusa_ingat_simpan')) { return; }
       var dalamApp = /Instagram|FBAN|FBAV|FB_IAB|Threads|Barcelona|TikTok|Snapchat|MicroMessenger|; wv\)/i.test(W.navigator.userAgent || '');

@@ -3922,6 +3922,20 @@ ujian('v14.30 Lantikan negeri dalam satu senarai: sahkan sekali, automatik bulan
   P.tetap({ bulan: 5 }); sama(N.sayap.senaraiLantikan(), null, 'tempoh tukar tamat');
 });
 
+ujian('v14.33 DAP: penangguhan Kongres kedua tidak memadam penangguhan pertama (jawatan tidak luput "pada pemilihan" yang tidak berlaku)', () => {
+  const D = g.MyPolitikDAP, p = { parti: 'DAP', dap: { tangguhDari: 2036, asas: 2038, sejarahTangguh: [{ d: 2031, a: 2033 }] } };
+  const thn = () => Array.from({ length: 18 }, (_, i) => 2025 + i).filter((t) => D.adalahTahunPemilihan(p, t)).join(',');
+  sama(thn(), '2025,2028,2033,2038,2041'); sama(D.tahunLepas(p, 2037), 2033, 'tahun Kongres lepas sebenar');
+  const lama = { parti: 'DAP', dap: { tangguhDari: 2036, asas: 2038 } }; sama(D.tahunLepas(lama, 2037), 2033, 'simpanan lama tanpa sejarah');
+});
+ujian('v14.33 Struktur: Naib Presiden dikemas kini selepas pemilihan (maklum balas baris 63)', () => {
+  const OG = g.MyPolitikOrganisasi; P.daftar({ umur: 50, tahunAhli: 20 }); const p = S.loadPlayer();
+  sama(OG.slotDariKod('naib_presiden').slot, 'naibpresiden');
+  const npc = OG.kemasKeputusan(p, 'naib_presiden', [{ nama: 'Calon Satu', menang: true }, { nama: 'Calon Dua', menang: true }, { nama: 'Calon Tiga', menang: true }, { nama: 'Kalah', menang: false }]);
+  P.tetap({ npc: npc }); const b = OG.blok(S.loadPlayer(), 'pusat');
+  sama(b.tambahan.slice(0, 3).map((x) => x.nama).join(','), 'Calon Satu,Calon Dua,Calon Tiga');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

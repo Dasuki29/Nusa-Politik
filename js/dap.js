@@ -101,11 +101,22 @@
 
   /* ---------- Kongres Kebangsaan setiap 3 tahun (Fasal VIII.1(b)) ---------- */
   /** v13.38: tangguh (Fasal VIII.1(c)): tahun tangguhDari hingga asas-1 bukan tahun Kongres; kitaran baharu bermula pada asas. */
+  /** v14.33 (maklum balas baris 54/61): semua penangguhan disimpan (m.sejarahTangguh). Dahulu hanya penangguhan terakhir disimpan, jadi
+      selepas penangguhan kedua, tahun sebelumnya dikira semula dengan kitaran asal (cth 2034 / 2043) dan jawatan luput "pada pemilihan" yang tidak pernah berlaku. */
+  function senaraiTangguh(m) {
+    var L = (Array.isArray(m.sejarahTangguh) ? m.sejarahTangguh : []).filter(function (x) { return x && typeof x.d === 'number' && typeof x.a === 'number'; }).slice();
+    if (typeof m.tangguhDari === 'number' && typeof m.asas === 'number' && !L.some(function (x) { return x.d === m.tangguhDari; })) { L.push({ d: m.tangguhDari, a: m.asas }); }
+    return L.sort(function (a, b) { return a.d - b.d; });
+  }
   function adalahTahunPemilihan(p, tahun) {
-    var t = parseInt(tahun, 10), m = p && p.dap && typeof p.dap === 'object' ? p.dap : {}, K = CONFIG.KITARAN_TAHUN;
-    if (typeof m.asas === 'number' && t >= m.asas) { return (t - m.asas) % K === 0; }
-    if (typeof m.tangguhDari === 'number' && t >= m.tangguhDari) { return false; }
-    return t >= CONFIG.TAHUN_MULA && (t - CONFIG.TAHUN_MULA) % K === 0;
+    var t = parseInt(tahun, 10), m = p && p.dap && typeof p.dap === 'object' ? p.dap : {}, K = CONFIG.KITARAN_TAHUN, L = senaraiTangguh(m);
+    if (t < CONFIG.TAHUN_MULA) { return false; }
+    if (!L.length) { return (t - CONFIG.TAHUN_MULA) % K === 0; }
+    if (t < L[0].d) { return (L[0].d - t) % K === 0; }                       // sebelum penangguhan pertama: tahun Kongres sebenar = tahun yang ditangguh - 3, -6, ...
+    for (var i = L.length - 1; i >= 0; i--) {
+      if (t >= L[i].d) { return t < L[i].a ? false : (t - L[i].a) % K === 0; }   // dalam tempoh tangguh: bukan tahun Kongres; selepas itu kitaran bermula pada asas
+    }
+    return false;
   }
   function tahunSeterusnya(p, tahun) { var t = Math.max(parseInt(tahun, 10), CONFIG.TAHUN_MULA); for (var y = t; y < t + 10; y++) { if (adalahTahunPemilihan(p, y)) { return y; } } return t; }
   function tahunLepas(p, tahun) { for (var y = parseInt(tahun, 10); y >= CONFIG.TAHUN_MULA; y--) { if (adalahTahunPemilihan(p, y)) { return y; } } return null; }
@@ -278,6 +289,7 @@
     // v13.38: Kongres ditangguh automatik jika dalam 24 bulan sebelum PRU (Fasal VIII.1(c))
     var pru = p.pru || {}, pruIdx = (parseInt(pru.tahunPRU, 10) || 0) * 12 + (parseInt(pru.bulanPRU, 10) || 1), kIdx = Y * 12 + CONFIG.BULAN_PUSAT;
     if (B === 1 && adalahTahunPemilihan(p, Y) && pruIdx > kIdx && pruIdx - kIdx <= CONFIG.TANGGUH_BULAN && m.tangguhDari !== Y) {
+      if (typeof m.tangguhDari === 'number' && typeof m.asas === 'number') { m.sejarahTangguh = senaraiTangguh(m); }   // v14.33: simpan penangguhan lama
       m.tangguhDari = Y; m.asas = (parseInt(pru.tahunPRU, 10) || Y) + 1;
       ev.push({ jenis: 'dap', mesej: 'JTP menangguhkan Kongres Kebangsaan ' + Y + ' kerana PRU dijangka dalam 24 bulan; Kongres diadakan pada ' + m.asas + ' (Perlembagaan DAP, Fasal VIII.1(c)).' });
     }

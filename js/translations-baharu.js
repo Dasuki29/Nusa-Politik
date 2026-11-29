@@ -6544,6 +6544,8 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.33 Pembetulan pepijat */
+  ["Anda Ahli Parlimen, jadi tidak boleh menjadi Senator pada masa yang sama (Perkara 49). Laluan Senator dibuka semula jika anda tidak lagi memegang kerusi Parlimen.", "You are a Member of Parliament, so you cannot be a Senator at the same time (Article 49). The Senator path reopens if you no longer hold a Parliament seat."],
   /* v14.32 Lencana status keahlian */
   ["Dipecat · Bukan Ahli", "Expelled · Not a Member"],
   ["Ahli Digantung · hingga {a}", "Suspended Member · until {a}"],

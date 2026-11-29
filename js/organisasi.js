@@ -147,8 +147,8 @@
     var out = { peringkat: peringkat, label: LABEL[peringkat], ketua: ketua, timbalan: timbalan, naib: naib, ajk: ajk, bilAjk: bil, tambahan: [] };
     if (!sayap && peringkat === 'pusat') {            // Naib Presiden (3) ialah jawatan tambahan Induk di Pusat
       for (var n = 1; n <= 3; n++) {
-        var nm = pemegang(p, 'naib_presiden') && n === 1;
-        out.tambahan.push({ jawatan: 'Naib Presiden ' + n, nama: nm ? (p.nama || 'Anda') : nama(rng, 'L', 'tan'), pemain: nm });
+        var nm = pemegang(p, 'naib_presiden') && n === 1, asalN = nama(rng, 'L', 'tan');     // v14.33: nama Naib Presiden ikut keputusan pemilihan (maklum balas baris 63)
+        out.tambahan.push({ jawatan: 'Naib Presiden ' + n, nama: nm ? (p.nama || 'Anda') : ganti(p, kunciNPC('pusat', null, 'naibpresiden', n - 1), asalN), pemain: nm, kunci: kunciNPC('pusat', null, 'naibpresiden', n - 1) });
       }
     }
     // v13.4: Perlembagaan UMNO 2025: Ketua Sayap sebagai Naib Ketua / Naib Presiden ex-officio, dan Ketua Wanita bertaraf Timbalan Presiden (Fasal 9.2, 15.1.3)
@@ -189,6 +189,7 @@
       ketua_bahagian: ['bahagian', 'ketua'], timbalan_ketua_bahagian: ['bahagian', 'timbalan'], naib_ketua_bahagian: ['bahagian', 'naib'], ajk_bahagian: ['bahagian', 'ajk'],
       presiden: ['pusat', 'ketua'], timbalan_presiden: ['pusat', 'naib'], ahli_mkt: ['pusat', 'ajk'] };
     if (induk[k]) { return { peringkat: induk[k][0], sayap: null, slot: induk[k][1] }; }
+    if (k === 'naib_presiden') { return { peringkat: 'pusat', sayap: null, slot: 'naibpresiden' }; }   // v14.33
     if ((m = /^sayap_(naib|ajk)_(cawangan|bahagian|pusat)_(\w+)$/.exec(k))) { return { peringkat: m[2], sayap: m[3], slot: m[1] }; }
     if ((m = /^sayap_(cawangan|bahagian|pusat)_(\w+)$/.exec(k))) { return { peringkat: m[1], sayap: m[2], slot: 'ketua' }; }
     return null;
@@ -205,10 +206,11 @@
   /** Calon NPC daripada Struktur bagi jawatan kod: { penyandang, lain:[nama] } (penyandang null jika pemain memegangnya). */
   function calonStruktur(p, kod) {
     var s = slotDariKod(kod); if (!s) { return null; }
-    var b = binaSatu(p, s.peringkat, s.sayap), sasar = s.slot === 'ajk' ? null : b[s.slot], lain = [];
+    var b = binaSatu(p, s.peringkat, s.sayap), sasar = s.slot === 'ajk' || s.slot === 'naibpresiden' ? null : b[s.slot], lain = [];
     var penyandang = sasar && !sasar.pemain ? sasar.nama : null;
     [b.timbalan, b.naib, b.ketua].concat(b.ajk).forEach(function (x) { if (x && !x.pemain && x.nama !== penyandang && lain.indexOf(x.nama) < 0) { lain.push(x.nama); } });
     if (s.slot === 'ajk') { lain = b.ajk.filter(function (x) { return !x.pemain; }).map(function (x) { return x.nama; }).concat(lain.filter(function (n) { return !b.ajk.some(function (x) { return x.nama === n; }); })); }
+    if (s.slot === 'naibpresiden') { var np = (b.tambahan || []).filter(function (x) { return x.kunci && !x.pemain; }).map(function (x) { return x.nama; }); lain = np.concat(lain.filter(function (n) { return np.indexOf(n) < 0; })); }
     return { slot: s, penyandang: penyandang, lain: lain };
   }
   /** Kemas kini daftar selepas keputusan pemilihan. jadual = [{nama, pemain, menang}]. Pulang objek npc baharu (untuk patch) atau null. */
@@ -216,9 +218,9 @@
     var s = slotDariKod(kod); if (!s || !Array.isArray(jadual)) { return null; }
     var npc = p.npc && typeof p.npc === 'object' ? JSON.parse(JSON.stringify(p.npc)) : {}; npc.nama = npc.nama || {};
     var menang = jadual.filter(function (j) { return j.menang; });
-    if (s.slot === 'ajk') {
+    if (s.slot === 'ajk' || s.slot === 'naibpresiden') {
       var pemainMenang = menang.some(function (j) { return j.pemain; }), i = pemainMenang ? 1 : 0;
-      menang.filter(function (j) { return !j.pemain; }).forEach(function (j) { npc.nama[kunciNPC(s.peringkat, s.sayap, 'ajk', i)] = j.nama; i++; });
+      menang.filter(function (j) { return !j.pemain; }).forEach(function (j) { npc.nama[kunciNPC(s.peringkat, s.sayap, s.slot, i)] = j.nama; i++; });
     } else if (menang[0]) {
       var k = kunciNPC(s.peringkat, s.sayap, s.slot);
       if (menang[0].pemain) { delete npc.nama[k]; } else { npc.nama[k] = menang[0].nama; }

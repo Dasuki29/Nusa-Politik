@@ -22,6 +22,8 @@
       var k = SN.keadaan(p);
       if (k.aktif) { return '<section class="card sn-kad"><h2 class="card__title" style="margin:0 0 4px">🏛️ Senator Dewan Negara</h2><p class="note">' + esc(k.label) + ' · Penggal ' + k.a.penggal + ' · bulan ' + k.bulanKe + ' daripada ' + C.PENGGAL + '. Tugas Senator di tab Dewan.</p></section>'; }
       var l = SN.laluan(p);
+      var mpX = l.syarat.filter(function (x) { return /Ahli Parlimen/.test(x.teks); })[0];   // v14.33 (maklum balas baris 58): Ahli Parlimen tidak boleh menjadi Senator: kad ringkas, tiada butang
+      if (mpX && !mpX.ok) { return '<section class="card sn-kad"><h2 class="card__title" style="margin:0 0 4px">🏛️ Senator Dewan Negara</h2><p class="note">Anda Ahli Parlimen, jadi tidak boleh menjadi Senator pada masa yang sama (Perkara 49). Laluan Senator dibuka semula jika anda tidak lagi memegang kerusi Parlimen.</p></section>'; }
       var h = '<section class="card sn-kad"><h2 class="card__title" style="margin:0 0 4px">🏛️ Senator Dewan Negara</h2>' +
         '<p class="note">' + C.KERUSI + ' kerusi: ' + C.DUN + ' dipilih DUN (2 setiap negeri), ' + C.LANTIK + ' dilantik Agong atas nasihat PM. Penggal 3 tahun, maksimum 2 penggal.</p>' +
         '<ul class="tyt-sy">' + l.syarat.map(function (x) { return '<li class="' + (x.ok ? 'jm-ok' : 'jm-amaran') + '">' + (x.ok ? '✔ ' : '✖ ') + esc(x.teks) + '</li>'; }).join('') + '</ul>';
