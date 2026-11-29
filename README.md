@@ -208,6 +208,7 @@ node tools/ujian-peta-sentuh.js  # pelayar telefon: seret satu jari, zum cubit d
 node tools/ujian-peta-dun.js     # pelayar: peta Wilayah Persekutuan dipisahkan, aras DUN, peta satu DUN (EN)
 node tools/ujian-kertas-undi.js  # pelayar: kertas undi dalam mesyuarat (halaman setiap jawatan, semak, masukkan undi, ringkasan, EN)
 node tools/ujian-lantikan-negeri.js # pelayar: lantikan Ketua Sayap Negeri dalam satu senarai (sahkan sekali, EN)
+node tools/ujian-status-ahli.js   # pelayar: lencana dan banner dipecat / digantung, Profil bukan ahli (BM dan EN)
 node tools/ujian-senat.js        # pelayar: Dewan Negara (kad Senator, lantikan, undi RUU, tugas, EN)
 node tools/ujian-keluarga.js     # pelayar: Dinasti Politik (kad Keluarga, Teruskan Dinasti, Pokok Dinasti, EN)
 node tools/ujian-berjasa.js      # pelayar: menu Lain-lain, daftar BERJASA, kad Parti Kecil, kerusi, EN

@@ -1286,3 +1286,21 @@ details.pf-info > summary { font-weight: 700; cursor: pointer; }
 .ng-jadual td { padding: 4px 0; }
 .ng-jadual tr + tr th, .ng-jadual tr + tr td { border-top: 1px dashed var(--border); }
 .ng-jadual select { width: 100%; max-width: 100%; font: inherit; font-size: .8rem; padding: 4px 6px; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg-elev-1); color: var(--text); }
+
+/* v14.32: lencana dan banner status keahlian (dipecat / digantung / Ahli Politik Bebas) */
+html[data-tema][data-skema] .badge-office.badge-office--pecat { --badge-c1: #2A2D36; --badge-c2: #1B1D24; --badge-fg: #fff; border: 2px dashed #E5303F; box-shadow: none; animation: none; }
+html[data-tema][data-skema] .badge-office.badge-office--pecat::before { content: "⛔"; background: #C8102E; }
+html[data-tema][data-skema] .badge-office.badge-office--gantung { --badge-c1: #FFB020; --badge-c2: #F59E0B; --badge-fg: #2B1700; background: repeating-linear-gradient(135deg, #FFB020 0 8px, #F59E0B 8px 16px); border: 2px solid #2B1700; box-shadow: none; animation: none; }
+html[data-tema][data-skema] .badge-office.badge-office--gantung::before { content: "⏸"; background: rgba(0, 0, 0, .18); color: #2B1700; }
+html[data-tema][data-skema] .badge-office.badge-office--bebas { --badge-c1: #14907F; --badge-c2: #0F766E; --badge-fg: #fff; }
+html[data-tema][data-skema] .badge-office.badge-office--bebas::before { content: "🎗️"; background: rgba(255, 255, 255, .22); }
+html[data-tema][data-skema] .banner.banner--pecat { border: 2px solid #111; background: #2A2D36; color: #EDEDF2; }
+html[data-tema][data-skema] .banner.banner--pecat strong { color: #fff; }
+html[data-tema][data-skema] .banner--pecat .ban-btns, .pf-bukan-ahli .ban-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+html[data-tema][data-skema] .banner--pecat .ban-btns .btn:not(.btn--gold) { background: #fff; color: #111; }
+html[data-tema][data-skema] .banner--pecat .ban-btns .btn[disabled] { background: #C9CBD3; color: #555; }
+html[data-tema][data-skema] .pf-bukan-ahli { background: #2A2D36; color: #EDEDF2; }
+.pf-bukan-ahli .card__title { color: #fff; }
+html[data-skema="cerah"] .banner.banner--gantung, html[data-skema="cerah"][data-tema] .banner.banner--gantung { background: #FFE3E6; color: #5A0F18; border-color: #C8102E; }
+html[data-skema="cerah"] .banner.banner--gantung, html[data-skema="cerah"][data-tema] .banner.banner--gantung strong { color: #8F1420; }
+.pf-kunci { opacity: .55; filter: grayscale(.4); }

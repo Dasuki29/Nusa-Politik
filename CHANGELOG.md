@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.32 — 🏷️ Lencana status keahlian: dipecat, digantung, Ahli Politik Bebas (mockup dipersetujui)
+
+- **Lencana tersendiri** (bukan lagi pil merah ★ seperti jawatan): ⛔ Dipecat · Bukan Ahli (hitam, garis putus-putus merah), ⏸ Ahli Digantung · hingga bulan/tahun (jalur oren), 🎗️ Ahli Politik Bebas (hijau teal).
+- **Banner Dipecat baharu** di atas profil: tarikh pemecatan, hak yang ditarik, dan butang ⚖️ Rayuan (atau tarikh rayuan dibuka), 🔀 Sertai parti lain (tab Profil › Kerjaya) dan 🧍 Bertanding Bebas (tab Tindakan › Kawasan).
+- **Banner Digantung:** kini boleh dibaca dalam tema cerah, dengan baki tempoh ("lagi N bulan").
+- **Tab Profil bagi pemain dipecat:** jubin Jawatan parti "Bukan Ahli (Dipecat)" dan Keahlian "Terlucut · rayuan dibuka"; kad Jawatan & Mandat ringkas; kad Senator disembunyikan; tab parti diganti satu kad "bukan ahli" (Tataetika kekal); panel Sokongan hanya Akar Umbi, Atas Pagar dan Reputasi.
+- **Digantung:** kad dalam tab parti dikunci (kelabu, tidak boleh ditekan) dengan sebab; kad Tataetika kekal aktif.
+- Ujian pelayar baharu `tools/ujian-status-ahli.js` (BM dan EN).
+
 ## v14.31 — Terjemahan: kad lantikan negeri
 
 - EN: tajuk dan notifikasi lantikan negeri sayap kini "State Pemuda Chief" (begitu juga Puteri, Wanita, Putera), bukan "State Pemuda Wing Chief".
