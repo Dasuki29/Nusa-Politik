@@ -203,7 +203,8 @@
     if (dana > (Number(p.myr) || 0)) { return { ok: false, ralat: 'Dana tidak mencukupi.' }; }
     var akar = Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50;
     var asas = 0.35 * a.partiPopulariti + 15 + Math.min(10, (Number(p.ip) || 0) / 90) + (akar - 50) * 0.1 + ((Number(p.reputasi) || 50) - 50) * 0.04 + a.sentimenSemasa * 0.1;
-    a.voterSupport = clamp(Math.round(asas * 0.85), 15, 65);
+    var MDq = root.MyPolitikMedia || (typeof require === 'function' ? (function () { try { return require('./media.js'); } catch (e) { return null; } })() : null), bkQ = MDq && MDq.bonusKempen ? MDq.bonusKempen(p, a.constituencyType) : null;   // v14.51
+    a.voterSupport = clamp(Math.round(asas * 0.85) + (bkQ ? bkQ.jumlah : 0), 15, 65); if (bkQ) { a.bonusMedia = bkQ; }
     a.campaignFunds = dana; a.jentera = clamp(60 + Math.round(akar * 0.25), 40, 85);
     a.hari = 0; a.hariBaki = CONFIG.HARI; a.fasa = 'kempen';
     a.log = [{ hari: 0, teks: 'Kempen kilat 7 hari bermula. Peruntukan RM ' + dana.toLocaleString('ms-MY') + '. Sentimen nasional ' + (a.sentimenSemasa > 0 ? '+' : '') + a.sentimenSemasa + '.' }];

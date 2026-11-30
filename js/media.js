@@ -10,7 +10,10 @@
         3 soalan wartawan; setiap soalan dijawab dengan
           - 'berfakta' : Berfakta & Diplomatis -> +IP, +Integriti Parti (lebih berkesan untuk soalan teknikal)
           - 'populis'  : Populis & Lantang     -> +IP besar, akar umbi naik drastik, +Stress; berisiko serang balas / perdebatan terbuka
-   State: p.media = { persepsi, belia, kesedaran, terakhir:{tugas:idx}, sidang, sidangTerakhir, sejarah }.
+   v14.51 (audit media, mockup dipersetujui): Imej Awam = 100 - Persepsi Negatif (dipapar sebagai meter positif); Imej dan Sokongan Belia
+     kini mempengaruhi sokongan permulaan kempen PRU / PRK (bonusKempen); satu kitaran berita sebulan (bolehBerita / tandaBerita): sidang media,
+     krisis tular, acara media kabinet, acara Fitnah dan serangan Pemfitnah berkongsi satu slot krisis sebulan. Kesedaran Manifesto tidak lagi dipapar.
+   State: p.media = { persepsi, belia, kesedaran, terakhir:{tugas:idx}, sidang, sidangTerakhir, berita, sejarah }.
    Disambung ke: Integriti (MyPolitikIntegriti.ubahSkor), Stress (MyPolitikStres.laras), PRU (a.voterSupport semasa kempen), Etika.
    ANDAIAN: 'Dana' ialah p.myr (Dana pemain). Semua angka ialah penyeimbang simulasi, bukan data sebenar.
    ========================================================================== */
@@ -63,6 +66,24 @@
     POPULIS: { ip: 6, akarUmbi: 4, stress: 4, padan: 1.5, tidakPadan: 0.7,
                serangBalas: { asas: 0.30, persepsi: 0.002, tidakPadan: 0.10 }, rugi: { persepsi: 12, skor: -4, reputasi: -2 } }
   };
+
+  /* ---------- v14.51: Imej Awam, kesan kempen, kitaran berita ---------- */
+  var KEMPEN = { imej: 3, belia: { URBAN: 3, MIXED: 2, RURAL: 0 } };
+  function imej(p) { return 100 - Math.round(Number(getMedia(p).persepsi) || 0); }
+  /** Bonus sokongan permulaan kempen: Imej (50 = 0, ±10 = ±1, had ±3) dan Belia (ikut profil kawasan). */
+  function bonusKempen(p, profil) {
+    var d = getMedia(p), im = 100 - (Number(d.persepsi) || 0), bl = Number(d.belia) || 0, hb = KEMPEN.belia[profil] || 0;
+    var a = clamp(Math.round((im - 50) / 10), -KEMPEN.imej, KEMPEN.imej), b = hb ? clamp(Math.round((bl - 50) / 10 * hb / 3), -hb, hb) : 0;
+    return { imej: a, belia: b, jumlah: a + b };
+  }
+  function idxB(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
+  /** Satu krisis media sebulan daripada semua sumber. */
+  function bolehBerita(p) { var b = p && p.media && p.media.berita; return !(b && Number(b) === idxB(p)); }
+  function tandaBerita(sumber) {
+    var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p) { return; }
+    var d = getMedia(p); d.berita = idxB(p); d.beritaSumber = sumber || '';
+    Sv.applyEffects({}, { kiraTindakan: false, patch: { media: d } });
+  }
 
   var JENIS_SIDANG = {
     SIDANG: { nama: 'Sidang Media Rasmi', ikon: '🎤' },
@@ -182,9 +203,9 @@
       var t = CONFIG.TUGAS[id];
       return { id: id, nama: t.nama, ikon: t.ikon, huraian: t.huraian, musim: !!t.musim, peringkat: Object.keys(CONFIG.PERUNTUKAN).map(function (aras) {
         var a = CONFIG.PERUNTUKAN[aras], b = tugasBoleh(p, id, aras), f = a.k * kr, jangka;
-        if (id === 'naratif') { jangka = 'Persepsi negatif ' + Math.round(t.persepsi * f) + '%'; }
+        if (id === 'naratif') { jangka = 'Imej Awam +' + Math.abs(Math.round(t.persepsi * f)); }
         else if (id === 'infografik') { jangka = 'Sokongan belia +' + Math.round(t.belia * f) + '%'; }
-        else { jangka = 'Kesedaran manifesto +' + Math.round(t.kesedaran * f) + '%' + (kempenPRU(p).kempen ? ' · Sokongan pengundi +' + Math.max(1, Math.round(t.undi * f)) + '%' : ''); }
+        else { jangka = kempenPRU(p).kempen ? 'Sokongan pengundi +' + Math.max(1, Math.round(t.undi * f)) + '%' : 'Musim kempen sahaja'; }
         return { aras: aras, nama: a.nama, kos: a.kos, jangka: jangka, boleh: b.boleh, sebab: b.sebab };
       }) };
     });
@@ -196,13 +217,13 @@
     var d = getMedia(p), f = a.k * kredibiliti(p), kes = { myr: -a.kos }, kb = {}, mesej, patch = null;
     if (id === 'naratif') {
       d.persepsi = clamp(d.persepsi + Math.round(t.persepsi * f), 0, 100); kes.reputasi = t.reputasi; kes.ip = t.ip;
-      mesej = 'Skuad Penerangan menerbitkan kenyataan media berfakta. Persepsi negatif susut kepada ' + d.persepsi + '%.';
+      mesej = 'Skuad Penerangan menerbitkan kenyataan media berfakta. Imej Awam kini ' + (100 - d.persepsi) + '.';
     } else if (id === 'infografik') {
       d.belia = clamp(d.belia + Math.round(t.belia * f), 0, 100); kes.ip = t.ip; kes.kesetiaan = { akarUmbi: t.akarUmbi };
       mesej = 'Infografik pencapaian parti tersebar luas. Sokongan belia meningkat kepada ' + d.belia + '%.';
     } else {
       d.kesedaran = clamp(d.kesedaran + Math.round(t.kesedaran * f), 0, 100); d.belia = clamp(d.belia + Math.round(t.belia * f), 0, 100); kes.kesetiaan = { akarUmbi: t.akarUmbi };
-      var kp = kempenPRU(p); mesej = 'Gelombang komuniti digital menyebarkan manifesto anda. Kesedaran manifesto ' + d.kesedaran + '%.';
+      var kp = kempenPRU(p); mesej = 'Gelombang komuniti digital menyebarkan manifesto anda.';
       if (kp.kempen && p.pru && p.pru.aktif) {
         var u = Math.max(1, Math.round(t.undi * f)), pru = p.pru; pru.aktif.voterSupport = clamp(Number(pru.aktif.voterSupport || 0) + u, 0, 70);
         patch = { pru: pru }; mesej += ' Sokongan pengundi kempen +' + u + '%.';
@@ -226,7 +247,11 @@
       if (calonK.length) { ids.push(calonK[Math.floor(r() * calonK.length)].id); }
     } else if (khas.length) { ids.push(khas[Math.floor(r() * khas.length)].id); }                // v12.2: sekurang-kurangnya satu soalan ikut konteks pemain
     var pool = sesuai.filter(function (q) { return ids.indexOf(q.id) < 0 && q.kump !== 'sarawak'; });
-    while (ids.length < CONFIG.SIDANG.bilSoalan && pool.length) { ids.push(pool.splice(Math.floor(r() * pool.length), 1)[0].id); }
+    var im = 100 - (Number(d.persepsi) || 0), suka = im < 40 ? 'emosi' : im >= 70 ? 'fakta' : null;   // v14.51: Imej Awam menentukan nada soalan
+    while (ids.length < CONFIG.SIDANG.bilSoalan && pool.length) {
+      var pilihP = suka && r() < 0.7 ? pool.filter(function (q) { return q.jenis === suka; }) : [], dari = pilihP.length ? pilihP : pool, q0 = dari[Math.floor(r() * dari.length)];
+      pool.splice(pool.indexOf(q0), 1); ids.push(q0.id);
+    }
     var teks = ids.map(function (id) { return isiSoal(soalanById(id), c); });
     d.sidang = { jenis: jenis, soalan: ids, teks: teks, i: 0, jawab: [], tahun: p.tahun, bulan: p.bulan };
     var res = simpan(d, {});
@@ -242,7 +267,7 @@
       pilihan: [
         { id: 'berfakta', nama: '📘 Pendekatan Berfakta & Diplomatis', huraian: 'Imej matang & berwibawa · IP +' + B.ip + ' · Integriti Parti +' + B.skor + (q.jenis === 'fakta' ? ' (padan dengan soalan teknikal)' : '') },
         { id: 'populis', nama: '🔥 Pendekatan Populis & Lantang', huraian: 'Akar umbi +' + P.akarUmbi + ' · IP +' + P.ip + ' · Stress +' + P.stress + ' · risiko perdebatan terbuka ' + Math.round(peluangSerang(p, q) * 100) + '%' + (q.jenis === 'emosi' ? ' (padan dengan soalan emosi)' : '') },
-        { id: 'diam', nama: '🤐 Tiada komen', huraian: 'Tiada IP · tiada risiko · Persepsi negatif +' + Dm.persepsi },
+        { id: 'diam', nama: '🤐 Tiada komen', huraian: 'Tiada IP · tiada risiko · Imej Awam -' + Dm.persepsi },
         { id: 'serang', nama: '🎯 Serang balik pembangkang', huraian: 'Akar umbi +' + Sg.akarUmbi + ' · Reputasi ' + Sg.reputasi + ' · risiko aduan Tataetika kira-kira ' + Sg.lapor + '%' }
       ] };
   }
@@ -314,12 +339,13 @@
     if (skorIntegriti(p) < 40) { pers += c.skorRendah; }
     var I = IG(); if (I && I.getIntegriti(p).risiko >= I.CONFIG.RISIKO_AUDIT) { pers += c.auditTinggi; }
     d.persepsi = pers < 0 ? Math.max(c.lantai, d.persepsi + pers) : clamp(d.persepsi + pers, 0, 100);
-    if (d.persepsi >= c.tinggi) { kes.kesetiaan = { akarUmbi: c.kesanTinggi.akarUmbi }; kes.reputasi = c.kesanTinggi.reputasi; ev.push({ jenis: 'media', mesej: 'Persepsi negatif terhadap anda tinggi (' + d.persepsi + '%). Akar umbi mula goyah; gerakkan Skuad Penerangan.' }); }
+    if (d.persepsi >= c.tinggi) { kes.kesetiaan = { akarUmbi: c.kesanTinggi.akarUmbi }; kes.reputasi = c.kesanTinggi.reputasi; ev.push({ jenis: 'media', mesej: 'Imej Awam anda hanya ' + (100 - d.persepsi) + ' dan akar umbi mula goyah. Gerakkan Skuad Penerangan.' }); }
     if (d.belia > CONFIG.BELIA.lantai) { d.belia = Math.max(CONFIG.BELIA.lantai, d.belia - CONFIG.BELIA.susut); }
     if (d.belia >= CONFIG.BELIA.tinggi) { kes.ip = CONFIG.BELIA.kesanTinggi.ip; }
     // 3. sidang media rawak
     var kp = kempenPRU(p), peluang = CONFIG.SIDANG.peluang + d.persepsi * CONFIG.SIDANG.peluangPersepsi + (kp.aktif ? CONFIG.SIDANG.peluangPRU : 0);
-    if (!kp.kempen && now - d.sidangTerakhir >= CONFIG.SIDANG.jeda && r() < peluang) {
+    if (!kp.kempen && now - d.sidangTerakhir >= CONFIG.SIDANG.jeda && bolehBerita(p) && r() < peluang) {   // v14.51: satu kitaran berita sebulan
+      d.berita = now; d.beritaSumber = 'sidang';
       simpan(d, kes); kes = {}; var m = mulaSidang({ rng: r }); d = getMedia(S().loadPlayer());
       if (m.ok) { ev.push({ jenis: 'media_sidang', mesej: 'Wartawan menjemput anda ke ' + (JENIS_SIDANG[d.sidang.jenis] || JENIS_SIDANG.SIDANG).nama + '.' }); }
       return { peristiwa: ev };
@@ -330,13 +356,14 @@
 
   function ringkasan(p) {
     var d = getMedia(p);
-    return { aktif: aktif(p), persepsi: d.persepsi, belia: d.belia, kesedaran: d.kesedaran, kredibiliti: Math.round(kredibiliti(p) * 100) / 100,
+    return { aktif: aktif(p), persepsi: d.persepsi, imej: 100 - d.persepsi, belia: d.belia, kesedaran: d.kesedaran, berita: bolehBerita(p), bonus: bonusKempen(p, 'URBAN'), kredibiliti: Math.round(kredibiliti(p) * 100) / 100,
       musimPRU: kempenPRU(p).aktif, tugas: aktif(p) ? senaraiTugas(p) : [], sidang: sidangSemasa(p), sejarah: d.sejarah || [] };
   }
 
   return {
     CONFIG: CONFIG, SOALAN: SOALAN, JENIS_SIDANG: JENIS_SIDANG, setRng: function (f) { rngLalai = f || null; },
     getMedia: getMedia, aktif: aktif, konteks: konteks, senaraiTugas: senaraiTugas, tugasBoleh: tugasBoleh, gerakkanSkuad: gerakkanSkuad,
-    mulaSidang: mulaSidang, sidangSemasa: sidangSemasa, jawabSidang: jawabSidang, prosesBulan: prosesBulan, ringkasan: ringkasan
+    mulaSidang: mulaSidang, sidangSemasa: sidangSemasa, jawabSidang: jawabSidang, prosesBulan: prosesBulan, ringkasan: ringkasan,
+    imej: imej, bonusKempen: bonusKempen, bolehBerita: bolehBerita, tandaBerita: tandaBerita, KEMPEN: KEMPEN
   };
 });

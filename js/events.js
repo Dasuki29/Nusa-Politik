@@ -113,8 +113,11 @@
   }
   /** v8.13: Agensi Penerangan / Syarikat Media (js/harta.js) mengurangkan peluang krisis politik bulanan. */
   function faktorHarta(p) { var H = typeof globalThis !== 'undefined' ? globalThis.MyPolitikHarta : null; return H && H.faktorKrisis ? H.faktorKrisis(p) : 1; }
+  var ACARA_MEDIA = ['fitnah_media_sosial', 'krisis_kenyataan_media'];   // v14.51: berkongsi satu kitaran berita sebulan
+  function beritaPenuh(p) { var M = modul('MyPolitikMedia', 'media.js'); try { return !!(M && M.bolehBerita && !M.bolehBerita(p)); } catch (e) { return false; } }
   function beratAcara(a, p) {
-    if (luarParti(p) && !a.luarParti) { return 0; }               // v14.43: Duta / TYT (keahlian parti digantung): tiada acara parti
+    if (luarParti(p) && !a.luarParti) { return 0; }
+    if (ACARA_MEDIA.indexOf(a.id) >= 0 && beritaPenuh(p)) { return 0; }               // v14.43: Duta / TYT (keahlian parti digantung): tiada acara parti
     if (a.syarat && !a.syarat(p)) { return 0; }
     var b = typeof a.berat === 'function' ? a.berat(p) : (a.berat == null ? 1 : a.berat);
     if ((a.kategori === 'cawangan' || a.kategori === 'projek') && b < 1000 && pengganda(p) >= 6) { b *= 0.3; }   // v14.43: acara cawangan jarang untuk Menteri ke atas
@@ -231,6 +234,7 @@
     var inst = bina(a, p, 'ev' + d.bil + '-' + a.id);
     d.tertunggak = inst;
     d.sejarah.push(a.id); d.sejarah = d.sejarah.slice(-20); d.akhirId[a.id] = indeksBulan;
+    if (ACARA_MEDIA.indexOf(a.id) >= 0) { var Mm = modul('MyPolitikMedia', 'media.js'); if (Mm && Mm.tandaBerita) { Mm.tandaBerita('acara'); p = S.loadPlayer(); } }
     if (opts.pencetus === 'aktiviti') {
       d.kiraBulan[kunciBulan] = (d.kiraBulan[kunciBulan] || 0) + 1;
       Object.keys(d.kiraBulan).forEach(function (k) { var b = k.split('-'); if ((parseInt(b[0], 10) || 0) * 12 + (parseInt(b[1], 10) || 0) < indeksBulan - 2) { delete d.kiraBulan[k]; } });   // v8.0: simpan 3 bulan terakhir sahaja

@@ -460,8 +460,12 @@
     var r = rng(o);
     if (r() > CONFIG.PELUANG_ACARA) { return null; }
     var dilema = ACARA.filter(function (a) { return a.dilema; }), biasa = ACARA.filter(function (a) { return !a.dilema; });
-    var kolam = r() < CONFIG.DILEMA_PELUANG ? dilema : biasa;
-    return { id: kolam[Math.floor(r() * kolam.length)].id };
+    var kolam = r() < CONFIG.DILEMA_PELUANG ? dilema : biasa, MDk = modul('MyPolitikMedia', 'media.js'), pk = S() && S().loadPlayer();
+    if (MDk && MDk.bolehBerita && pk && !MDk.bolehBerita(pk)) { kolam = kolam.filter(function (a) { return a.id !== 'krisis' && a.id !== 'media'; }); }   // v14.51: satu kitaran berita sebulan
+    if (!kolam.length) { return null; }
+    var pilihA = kolam[Math.floor(r() * kolam.length)];
+    if ((pilihA.id === 'krisis' || pilihA.id === 'media') && MDk && MDk.tandaBerita) { MDk.tandaBerita('kabinet'); }
+    return { id: pilihA.id };
   }
   /* ---------- KPI ---------- */
   function labelKPI(n) { return n >= 80 ? 'Cemerlang' : n >= 60 ? 'Baik' : n >= 40 ? 'Sederhana' : n >= CONFIG.RATING_RENDAH ? 'Lemah' : 'Kritikal'; }

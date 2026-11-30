@@ -297,7 +297,7 @@
     try {
       o.banner = bannerNasional(p) + bannerMusim(p);
       o.segera = (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
-      o.media = W.MyPolitikTularUI ? W.MyPolitikTularUI.kad(p) : '';
+      o.media = W.MyPolitikTularUI && !(W.MyPolitikMedia && W.MyPolitikMedia.ringkasan(p).aktif) ? W.MyPolitikTularUI.kad(p) : '';   // v14.51: digabung dalam kad Media & Imej
       o.kawasan = kadJanji(p);
       var kk = kadKabinet(p, true), peranan = KB && KB.ringkasan(p).hasGovernmentRole;
       if (peranan) { o.kerajaan = kk; } else { o.segera += kk; }

@@ -23,13 +23,18 @@
       (k.konteks === 'kempen' ? '<p class="note" style="color:var(--danger)">Setiap hari kempen tanpa jawapan, sokongan pengundi terus susut.</p>' : '<p class="note">Jawab sebelum bulan depan. Jika tidak, ia dikira sebagai diam.</p>');
   }
   /** Kad pertahanan digital + krisis aktif. jenis 'pilihanraya': hanya jika krisis kempen aktif. */
-  function kad(p, jenis) {
+  function kad(p, jenis, dalam) {
     try {
       var k = T.keadaan(p); if (!k) { return ''; }
+      if (dalam) {   // v14.51: dalam kad Media & Imej (tanpa meter berasingan)
+        if (k.krisis) { return '<div class="tl-kad tl-dalam"><b>🚨 <span>Krisis Tular</span></b>' + htmlKrisis(k.krisis) + htmlPilihan(k.krisis) + '</div>'; }
+        if (!k.latih.boleh && /jawatan atau menjadi wakil/.test(k.latih.sebab)) { return ''; }
+        return '<div style="margin-top:6px"><button type="button" class="btn btn--sm" data-tular-latih' + (k.latih.boleh ? '' : ' disabled') + '>🛡️ Latih pasukan pertahanan digital (RM ' + T.CONFIG.LATIH.dana.toLocaleString('ms-MY') + ', +' + T.CONFIG.LATIH.pertahanan + ')</button>' + (k.latih.boleh ? '' : ' <small class="note">' + esc(k.latih.sebab) + '</small>') + '</div>';
+      }
       if (jenis === 'pilihanraya' && !(k.krisis && k.krisis.konteks === 'kempen')) { return ''; }
       if (!k.krisis && !k.latih.boleh && /jawatan atau menjadi wakil/.test(k.latih.sebab)) { return ''; }
       var h = '<section class="card tl-kad" aria-labelledby="tl-tajuk"><h2 class="card__title" id="tl-tajuk" style="margin:0 0 4px">' + (k.krisis ? '🚨 Krisis Tular' : '🛡️ Pertahanan Digital') + '</h2>' +
-        meter('Pertahanan digital', k.cyberDefenseScore, true) + meter('Persepsi awam positif', k.publicPerception, true) + meter('Sokongan Belia', k.belia, true);
+        meter('Pertahanan digital', k.cyberDefenseScore, true) + meter('Imej Awam', k.publicPerception, true) + meter('Sokongan Belia', k.belia, true);
       if (k.krisis) { h += htmlKrisis(k.krisis) + htmlPilihan(k.krisis); }
       else {
         h += '<p class="note">Pertahanan digital mengurangkan peluang dan kesan fitnah tular, dan menaikkan peluang kontra-naratif berjaya. Susut 2 sebulan.</p>' +

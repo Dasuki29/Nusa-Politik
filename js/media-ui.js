@@ -31,8 +31,12 @@
     try {
       var r = M.ringkasan(p);
       if (!r.aktif) { return ''; }
-      var h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">📡 Penerangan &amp; Media Digital</h2>';
-      h += bar('Persepsi Negatif', r.persepsi, r.persepsi >= M.CONFIG.PERSEPSI.tinggi) + bar('Sokongan Belia', r.belia, false) + bar('Kesedaran Manifesto', r.kesedaran, false);
+      var h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">📡 Media &amp; Imej</h2>';   // v14.51: satu kad (Media Digital + Pertahanan Digital / Krisis Tular)
+      var TL = W.MyPolitikTular, tk = TL && TL.keadaan ? TL.keadaan(p) : null, b = r.bonus;
+      h += bar('🪞 Imej Awam', r.imej, r.imej <= 100 - M.CONFIG.PERSEPSI.tinggi) + bar('🧑‍🎓 Sokongan Belia', r.belia, false) + (tk ? bar('🛡️ Pertahanan Digital', tk.cyberDefenseScore, tk.cyberDefenseScore < 20) : '');
+      var tanda = function (n) { return (n >= 0 ? '+' : '') + n; };
+      h += '<p class="note" style="font-size:.78rem;margin:4px 0 0"><span>Kesan kempen</span>: <span>Imej</span> ' + tanda(b.imej) + ' · <span>Belia</span> ' + tanda(b.belia) + ' (<span>Bandar</span>) · <span>Kitaran berita bulan ini</span>: <span>' + (r.berita ? 'tersedia' : 'penuh') + '</span></p>';
+      if (W.MyPolitikTularUI) { h += W.MyPolitikTularUI.kad(p, null, true); }
       if (r.sidang) { h += '<button type="button" class="btn btn--primary btn--block" data-media="sidang">' + esc(r.sidang.ikon) + ' ' + esc(r.sidang.nama) + ': Hadir (soalan ' + r.sidang.nombor + '/' + r.sidang.jumlah + ')</button>'; }
       h += '<details class="note" style="margin-top:8px"' + (r.sidang ? '' : ' open') + '><summary>Skuad Penerangan Digital</summary><div style="margin-top:6px">';
       r.tugas.forEach(function (t) {

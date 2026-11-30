@@ -87,6 +87,7 @@
     var awal = pl.sejarah.length ? pl.sejarah[0].anda : pj.anda;
     var demo = Object.keys(CONFIG.DEMO).map(function (k) {
       var d = CONFIG.DEMO[k], off = d.asas + (d.profil[a.constituencyType] || 0);
+      if (k === 'belia') { var MDl = root.MyPolitikMedia, Sl = root.MyPolitikSave, pl0 = Sl && Sl.loadPlayer ? Sl.loadPlayer() : null; if (MDl && MDl.getMedia && pl0) { off += Math.round(((Number(MDl.getMedia(pl0).belia) || 50) - 50) / 10); } }   // v14.51: segmen Belia ikut meter
       Object.keys(d.tindakan).forEach(function (t) { off += (pl.kira[t] || 0) * d.tindakan[t]; });
       var v = r1(clamp(h2h + clamp(off, -CONFIG.DEMO_HAD, CONFIG.DEMO_HAD), 5, 95));
       return { kod: k, nama: d.nama, ikon: d.ikon, anda: v, cenderung: cenderung(v) };

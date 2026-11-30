@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.51 — 📡 Audit Media & Sentimen: Imej Awam, kesan kempen, satu kitaran berita (mockup dipersetujui)
+
+- **Audit:** 6 meter imej / sentimen; Sokongan Belia hanya +1 IP (tidak masuk keputusan PRU) dan Kesedaran Manifesto tidak dibaca modul lain; Persepsi Negatif (tinggi = buruk) berkesan kecil. Krisis media daripada 5 sumber (sidang media, krisis tular, acara kabinet, acara Fitnah, pencabar Pemfitnah) tanpa penyelarasan: 2–3 sebulan mungkin. Kaji Selidik dan Bilik Gerakan baik dan kekal.
+- **🪞 Imej Awam** (100 − Persepsi Negatif) menggantikan paparan Persepsi Negatif; **🧑‍🎓 Sokongan Belia** dan **🛡️ Pertahanan Digital** dipapar bersama dalam satu kad **📡 Media & Imej** (gabungan kad Media Digital dan Krisis Tular). Kesedaran Manifesto tidak dipapar lagi.
+- **Kesan pilihan raya:** sokongan permulaan kempen PRU / PRK + Imej (±3) + Belia (Bandar ±3, Campuran ±2); segmen Belia dalam Kaji Selidik ikut meter Belia.
+- **Satu kitaran berita sebulan:** sidang media, krisis tular, acara media kabinet, acara Fitnah / Kontroversi Kenyataan Media dan serangan Pemfitnah berkongsi satu slot; yang lain ditangguh.
+- **Nada sidang media:** Imej < 40 = lebih banyak soalan emosi; ≥ 70 = lebih banyak soalan dasar.
+- ⚠️ Nilai ±3 / ±2 dan ambang nada ialah angka permainan. Simpanan lama: Imej = 100 − Persepsi semasa.
+- Ujian: unit v14.51 (273 ujian).
+
 ## v14.50 — ⚔️ Audit AI Lawan & NPC: pencabar ikut jawatan, kekal sepenggal, berpersonaliti (mockup dipersetujui)
 
 - **Audit:** kad Pencabar Utama sentiasa menunjukkan pencabar Cawangan dan Bahagian walaupun pemain Presiden / PM; tiada pencabar Pusat. Pencabar diganti setiap Januari walaupun pemilihan 3 tahun sekali (kuasa hilang sebelum musim pemilihan). Pada tahap Biasa pencabar pasif; semua pencabar sama; pemain tiada tindakan terhadap pencabar.

@@ -4343,6 +4343,23 @@ ujian('v14.50 Pencabar: ikut jawatan (Pusat baharu), kekal sepenggal, personalit
   betul(S.loadPlayer().rival.senaraiPencabar.pusat.nama !== n1 && S.loadPlayer().rival.senaraiPencabar.pusat.kuasa < R.TAHAP.NORMAL.mula, 'pencabar baharu lebih lemah');
 });
 
+ujian('v14.51 Media: Imej Awam & Belia mempengaruhi kempen, satu kitaran berita sebulan, nada sidang ikut imej', () => {
+  const MD = g.MyPolitikMedia, TL = g.MyPolitikTular, R = g.MyPolitikRival;
+  P.daftar({}); P.tetap({ media: Object.assign(MD.getMedia(S.loadPlayer()), { persepsi: 20, belia: 80 }) });
+  let b = MD.bonusKempen(S.loadPlayer(), 'URBAN'); sama(MD.imej(S.loadPlayer()), 80); sama(b.imej, 3); sama(b.belia, 3); sama(MD.bonusKempen(S.loadPlayer(), 'MIXED').belia, 2); sama(MD.bonusKempen(S.loadPlayer(), 'RURAL').belia, 0);
+  P.tetap({ media: Object.assign(MD.getMedia(S.loadPlayer()), { persepsi: 80, belia: 20 }) }); b = MD.bonusKempen(S.loadPlayer(), 'URBAN'); sama(b.jumlah, -6, 'Imej 20, Belia 20 di Bandar');
+  // kitaran berita: satu krisis media sebulan
+  P.daftar({}); P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) });
+  betul(MD.bolehBerita(S.loadPlayer())); MD.tandaBerita('ujian'); sama(MD.bolehBerita(S.loadPlayer()), false);
+  const t0 = TL.prosesBulan({ rng: () => 0 }).peristiwa; betul(!t0.some((e) => /Krisis tular/.test(e.mesej)), 'tular ditangguh apabila slot penuh');
+  const ev = g.MyPolitikEvents; ev.reset(); for (let i = 0; i < 40; i++) { const e = ev.janaAcara({ abaikanPeluang: true, rng: () => (i * 0.031) % 1 }); betul(!e || ['fitnah_media_sosial', 'krisis_kenyataan_media'].indexOf(e.id) < 0, 'acara media disekat: ' + (e && e.id)); ev.buangTertunggak(); ev.reset(); }
+  P.tetap({ bulan: (S.loadPlayer().bulan % 12) + 1 }); betul(MD.bolehBerita(S.loadPlayer()), 'bulan baharu');
+  // nada sidang: Imej rendah = lebih banyak soalan emosi
+  P.daftar({}); P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }), media: Object.assign(MD.getMedia(S.loadPlayer()), { persepsi: 90 }) });
+  let emo = 0, n = 0; for (let i = 0; i < 20; i++) { const d = MD.getMedia(S.loadPlayer()); d.sidang = null; P.tetap({ media: d }); const m = MD.mulaSidang({ rng: (() => { let k = i * 7 + 1; return () => { k = (k * 9301 + 49297) % 233280; return k / 233280; }; })() }); if (m.ok) { m.sidang.soalan.forEach((id) => { n++; if (MD.SOALAN.find((q) => q.id === id).jenis === 'emosi') { emo++; } }); } }
+  betul(n > 0 && emo / n > 0.5, 'Imej 10: kebanyakan soalan emosi (' + emo + '/' + n + ')');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

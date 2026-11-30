@@ -172,9 +172,10 @@
     }
     var t = ambil(p), r = rng(o, p, 'bulan'), C = CONFIG.BULANAN, m = media(p), E = ET(), buruk = E && E.getEtika(p).status !== 'baik';
     t.pertahanan = clamp(t.pertahanan - CONFIG.PERTAHANAN_SUSUT, 0, 100);
-    if (!t.krisis && !kempenAktif(p) && idx(p) - t.akhir >= C.jeda) {
+    var MDb = MD(), berita = !MDb || !MDb.bolehBerita || MDb.bolehBerita(p);                    // v14.51: satu kitaran berita sebulan
+    if (!t.krisis && !kempenAktif(p) && berita && idx(p) - t.akhir >= C.jeda) {
       var peluang = clamp(C.asas + (m.persepsi - 35) * C.persepsi + (buruk ? C.etikaBuruk : 0) - t.pertahanan * C.pertahanan, C.min, C.maks);
-      if (r() < peluang) { var d = cipta(p, t, r, 'bulanan'); ev.push({ jenis: 'tular', mesej: d.ikon + ' Krisis tular: ' + d.tajuk + '. Pilih tindak balas anda sebelum bulan depan.' }); }
+      if (r() < peluang) { if (MDb && MDb.tandaBerita) { MDb.tandaBerita('tular'); } var d = cipta(p, t, r, 'bulanan'); ev.push({ jenis: 'tular', mesej: d.ikon + ' Krisis tular: ' + d.tajuk + '. Pilih tindak balas anda sebelum bulan depan.' }); }
     }
     Sv.applyEffects({}, { kiraTindakan: false, patch: { tular: t } });
     return { peristiwa: ev };

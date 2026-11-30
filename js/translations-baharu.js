@@ -6542,6 +6542,23 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.51 Media & Imej */
+  ["Imej Awam anda hanya {a} dan akar umbi mula goyah. Gerakkan Skuad Penerangan.", "Your Public Image is only {a} and the grassroots are wavering. Deploy the Information Squad."],
+  ["Imej Awam +{a}", "Public Image +{a}"],
+  ["Imej Awam -{a}", "Public Image -{a}"],
+  ["Skuad Penerangan menerbitkan kenyataan media berfakta. Imej Awam kini {a}.", "The Information Squad publishes a factual press statement. Public Image is now {a}."],
+  ["Imej Awam", "Public Image"],
+  ["Media & Imej", "Media & Image"],
+  ["Pertahanan Digital", "Digital Defence"],
+  ["Kesan kempen", "Campaign effect"],
+  ["Imej", "Image"],
+  ["Belia", "Youth"],
+  ["Kitaran berita bulan ini", "News cycle this month"],
+  ["penuh", "full"],
+  ["Musim kempen sahaja", "Campaign season only"],
+  ["Gelombang komuniti digital menyebarkan manifesto anda.", "The digital community wave spreads your manifesto."],
+  ["Krisis Tular", "Viral Crisis"],
+
   /* v14.50 Pencabar */
   ["TINGGI", "HIGH"],
   ["SEDERHANA", "MEDIUM"],

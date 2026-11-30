@@ -676,7 +676,8 @@
     var asas = 0.40 * a.partiPopulariti + 8 + Math.min(11, (Number(p.ip) || 0) / 80) + ((p.kesetiaan && p.kesetiaan.akarUmbi || 50) - 50) * 0.25 + ((Number(p.reputasi) || 50) - 50) * 0.05 + mb;
     a.manifestoChoice = ids.slice();
     var GRk = modul('MyPolitikGerakan', 'gerakan.js'), gbN = GRk && GRk.bonusNegeriPemain ? GRk.bonusNegeriPemain(p) : 0;   // v14.10: Gerakan Parti Negeri (+1 setiap 5 mata)
-    a.voterSupport = clamp(bulat(asas * 0.8) + gbN, 15, 70);
+    var MDp = modul('MyPolitikMedia', 'media.js'), bkM = MDp && MDp.bonusKempen ? MDp.bonusKempen(p, profil) : null;   // v14.51: Imej Awam & Sokongan Belia
+    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
     a.campaignFunds = dana; a.jentera = clamp(55 + bulat((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) * 0.35), 40, 85);
     if (pil.bawahMin) { a.voterSupport = clamp(a.voterSupport - pil.penalti.sokongan, 10, 70); a.jentera = clamp(a.jentera - pil.penalti.jentera, 25, 85); a.bajetRendah = true; }
     if (a.calonImport) {                                                       // v8.17: calon import: penalti awal (hilang jika pernah menang kerusi itu) dan tahap kerusi

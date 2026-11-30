@@ -126,7 +126,8 @@
       pen.kuasa = clamp(Math.round((pen.kuasa + naik) * 10) / 10, 10, 95);
       pen.serang = null;
       if (c.serang > 0 && (dekat || pen.kuasa >= 55) && rng() < c.serang) {   // v14.50: Biasa juga menyerang (12%)
-        var sr = pilihSerangan(pen, rng);
+        var sr = pilihSerangan(pen, rng), MDr = root.MyPolitikMedia || (typeof require === 'function' ? tryReq('./media.js') : null);
+        if (sr.id === 'fitnah' && MDr && MDr.bolehBerita) { if (!MDr.bolehBerita(p)) { sr = SERANGAN[0]; } else { MDr.tandaBerita('pencabar'); p = s.loadPlayer(); } }   // v14.51: satu kitaran berita sebulan
         pen.serang = sr.id; ada = true;
         Object.keys(sr.kesan.kesetiaan || {}).forEach(function (k) { kesan.kesetiaan[k] = (kesan.kesetiaan[k] || 0) + sr.kesan.kesetiaan[k]; });
         kesan.reputasi += sr.kesan.reputasi || 0;
