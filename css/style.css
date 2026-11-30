@@ -1343,3 +1343,18 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .kw-saham tr.kw-tip td { background: rgba(242, 183, 5, .15); }
 @media (max-width: 480px) { .kw-saham th:nth-child(3), .kw-saham td:nth-child(3) { display: none; } }
 .kw-pil { display: block; padding: 4px 0; font-size: .84rem; } .kw-pil small { color: var(--text-muted, #666); }
+/* v14.41 Rumusan Kerjaya: riwayat politik */
+.lg-cerita { font-size: .9rem; line-height: 1.5; background: var(--bg-elev-1, #FFFDF5); border: 2px dashed var(--border, #111); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
+.lg-puncak { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
+.lg-puncak__k { border: 2px solid var(--border, #111); border-radius: 10px; padding: 6px 8px; background: rgba(242, 183, 5, .14); min-width: 0; }
+.lg-puncak__k small { display: block; font-size: .68rem; opacity: .75; } .lg-puncak__k b { display: block; font-size: .84rem; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .lg-puncak { grid-template-columns: 1fr; } }
+.lg-tl { list-style: none; margin: 6px 0 0 40px; padding: 0; border-left: 3px solid var(--border, #111); }
+.lg-tl li { position: relative; padding: 3px 0 7px 12px; font-size: .84rem; }
+.lg-tl li::before { content: ""; position: absolute; left: -8px; top: 7px; width: 10px; height: 10px; border-radius: 50%; background: #F2B705; border: 2px solid var(--border, #111); }
+.lg-tl li.lg-tl--pilihan::before { background: #1E7F4F; } .lg-tl li.lg-tl--kerajaan::before, .lg-tl li.lg-tl--khas::before { background: #5B5BD6; } .lg-tl li.lg-tl--krisis::before { background: #C8102E; }
+.lg-tl__y { position: absolute; left: -48px; top: 3px; width: 34px; text-align: right; font-size: .74rem; }
+.lg-tl li small { opacity: .75; }
+.lg-penuh { margin: 6px 0; } .lg-penuh summary { cursor: pointer; font-weight: 700; font-size: .84rem; }
+.lg-parti { display: flex; min-height: 22px; border: 2px solid var(--border, #111); border-radius: 8px; overflow: hidden; font-size: .68rem; font-weight: 800; }
+.lg-parti span { display: flex; align-items: center; justify-content: center; color: #fff; padding: 2px 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

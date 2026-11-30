@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.41 — 📜 Rumusan Kerjaya baharu: Riwayat Politik (audit legacy summary, mockup dipersetujui)
+
+- **Audit:** rumusan lama hanya senarai statistik akhir dan beberapa angka salah untuk kerjaya panjang: jawatan tertinggi hanya jawatan parti (disemak setahun sekali), tempoh dikira dari 2026, rekod pilihan raya dan jawatan kerajaan hanya 10 rekod terakhir (rekod "tidak bertanding" turut mengambil slot), tiada sejarah jawatan parti / lompat parti / SPRM, dan ketua tertinggi parti selain "Presiden" tidak dikenali. **Pepijat tambahan:** medan Jawatan tertinggi, pangkat dan gelaran pangkat dalam rumusan tertelan oleh komen sebaris (v13.52) sehingga "Jawatan tertinggi" kosong.
+- **Riwayat penuh (`js/riwayat.js`):** setiap bulan perubahan dikesan dan direkod tanpa had: jawatan parti (dengan tempoh), jawatan kerajaan (Menteri, TPM, PM, MB, EXCO dengan tempoh), kerusi, keputusan pilihan raya PRU / PRN / PRK, lompat parti, dipecat, Senator / Speaker / Pengerusi JPK / Duta / TYT, kes SPRM dan penjara, gelaran kurniaan. Simpanan lama diisi semula daripada sejarah sedia ada pada kali pertama.
+- **Halaman Rumusan Kerjaya baharu:** perenggan cerita automatik, kad puncak (parti, kerajaan, pilihan raya PRU / PRN / PRK), garis masa 12 penanda utama + garis masa penuh, jalur parti, tempoh setiap jawatan kerajaan, kerusi dimenangi (dengan tahun), kekayaan bersih akhir, integriti (kes SPRM, hukuman disiplin), gelaran politik.
+- Gelaran "Presiden Parti" kini mengenali ketua tertinggi setiap parti (pangkat 12), dan jawatan yang dipegang kurang setahun tidak lagi tercicir.
+- Ujian pelayar baharu `tools/ujian-legasi.js` dan ujian unit v14.41.
+
 ## v14.40 — ⚖️ Kewangan Fasa 2: Rasuah besar, SPRM, mahkamah, penjara (maklum balas baris 44, mockup dipersetujui)
 
 - **Sub-tab ⚖️ SPRM** dalam tab 💰 Harta: meter Risiko Siasatan = risiko rasuah sendiri (susut 1 sebulan) + 30% Risiko Audit harta (aset disembunyikan) + 30% risiko tadbir urus (maklumat dalaman, pengarah syarikat, jalan pintas kabinet).

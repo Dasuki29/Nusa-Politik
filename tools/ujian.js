@@ -4103,6 +4103,34 @@ ujian('v14.40 SPRM: tawaran rasuah, Risiko Siasatan, kes 5 peringkat (bebas / be
   r = SP.pengampunan({ rng: () => 0.01 }); betul(r.ok && r.berjaya, r.ralat); p = S.loadPlayer(); betul(!SP.dipenjara(p) && !SP.hilangLayak(p), 'diampunkan penuh');
 });
 
+ujian('v14.41 Riwayat kerjaya: penanda bulanan, tempoh jawatan, pilihan raya tanpa had 10, lompat parti, SPRM, rumusan cerita', () => {
+  const RW = g.MyPolitikRiwayat, HY = g.MyPolitikHayat, K = g.MyPolitikKabinet;
+  P.daftar({ umur: 18 }); P.tetap({ tahun: 2026, bulan: 1 }); RW.kemaskini(); let R = S.loadPlayer().riwayat; betul(R && R.penanda[0].x === 'Menyertai', JSON.stringify(R && R.penanda[0]));
+  P.tetap({ tahun: 2030, bulan: 2, jawatanList: [pegang('ketua_bahagian', 2030)] }); RW.kemaskini();
+  /* 12 PRU (lebih daripada had 10 pru.sejarah) */
+  const sj = []; for (let n = 0; n < 12; n++) { sj.push({ jenis: n % 2 ? 'DUN' : 'PARLIMEN', kerusi: n % 2 ? 'Bintong' : 'Kangar', hasil: n === 3 ? 'kalah' : 'menang', tahun: 2031 + n * 2, bulan: 3 }); }
+  let pr = PRU.getPRU(S.loadPlayer()); pr.sejarah = sj.slice(0, 6); pr.status = { jenis: 'MP', kerusi: 'Kangar', sejakTahun: 2031, sejakBulan: 3 }; P.tetap({ tahun: 2041, pru: pr }); RW.kemaskini();
+  pr = PRU.getPRU(S.loadPlayer()); pr.sejarah = sj.slice(2); P.tetap({ tahun: 2054, pru: pr }); RW.kemaskini(); sama(S.loadPlayer().riwayat.pr.length, 12, 'tiada pendua, tiada had 10');
+  /* kerajaan: Menteri 2045-2050, PM 2050-2057 */
+  P.tetap({ tahun: 2045, kabinet: Object.assign({}, K.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya' }) }); RW.kemaskini();
+  P.tetap({ tahun: 2050, kabinet: Object.assign({}, K.getKabinet(S.loadPlayer()), { roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }), jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', sayap: null, pangkat: 12, tahun: 2050 }] }); RW.kemaskini();
+  P.tetap({ tahun: 2057, kabinet: Object.assign({}, K.getKabinet(S.loadPlayer()), { hasGovernmentRole: false, roleLevel: 'NONE', portfolioName: '' }) }); RW.kemaskini();
+  /* lompat parti + SPRM penjara */
+  P.tetap({ tahun: 2058, parti: 'PAS', jawatanList: [] }); RW.kemaskini();
+  P.tetap({ tahun: 2060, sprm: { risiko: 0, bukti: [], kes: null, penjara: { mula: 2060 * 12 + 1, hingga: 2063 * 12 + 1, tahun: 3 }, hilangLayak: null, sejarah: [] } }); RW.kemaskini();
+  P.tetap({ tahun: 2063, bulan: 3 }); RW.kemaskini();
+  const r = HY.tamatkan('bersara_sukarela'); betul(r.ok, r.ralat); const t = S.loadPlayer().tamat, W = t.riwayat; betul(W, 'riwayat dalam tamat');
+  sama(W.pilihanRaya.jumlah, 12); sama(W.pilihanRaya.menang, 11); betul(W.pilihanRaya.kerusi.some((k) => /Parlimen Kangar \(2031/.test(k)), JSON.stringify(W.pilihanRaya.kerusi));
+  sama(W.puncakKerajaan.n, 'Perdana Menteri'); sama(W.puncakKerajaan.tahun, 7); betul(/Presiden/.test(W.puncakParti.n), JSON.stringify(W.puncakParti));
+  sama(W.parti.map((x) => x.n).join(), 'UMNO,PAS'); betul(W.sprm.penjara === 1, JSON.stringify(W.sprm)); betul(W.garisMasa.length <= 12 && W.garisMasa[0].x === 'Menyertai', JSON.stringify(W.garisMasa[0]));
+  betul(W.penuh.some((x) => x.x === 'Lompat parti' && x.s === 'UMNO → PAS')); betul(W.penuh.some((x) => /Dibebaskan dari penjara/.test(x.x)));
+  betul(/Perdana Menteri selama 7 tahun/.test(W.cerita) && /Berpindah parti 1 kali/.test(W.cerita), W.cerita); sama(W.tahunAktif, 37);
+  betul(t.gelarList.some((x) => x.kod === 'perdana_menteri') && t.gelarList.some((x) => x.kod === 'presiden'), JSON.stringify(t.gelarList.map((x) => x.kod)));
+  /* simpanan lama: isi semula daripada sejarah sedia ada */
+  P.daftar({}); pr = PRU.getPRU(S.loadPlayer()); pr.sejarah = sj.slice(0, 4); P.tetap({ tahun: 2040, pru: pr, lompat: { kali: 1, sejarah: [{ dari: 'UMNO', ke: 'BERSATU', tahun: 2035, bulan: 2 }] }, parti: 'BERSATU' });
+  RW.kemaskini(); R = S.loadPlayer().riwayat; sama(R.pr.length, 4); betul(R.penanda.some((x) => x.x === 'Lompat parti'), 'lompat diisi semula'); sama(R.tempoh.filter((x) => x.k === 'parti').length, 2);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

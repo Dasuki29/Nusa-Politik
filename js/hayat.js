@@ -99,7 +99,7 @@
      Pulang senarai { kod, nama, ikon, huraian } mengikut keutamaan (maksimum 4, sekurang-kurangnya 1).
      ------------------------------------------------------------------------ */
   var GELARAN = [
-    { kod: 'presiden', ikon: '\uD83C\uDFDB\uFE0F', nama: 'Presiden Parti', huraian: 'Mencapai kerusi tertinggi parti.', semak: function (c) { return /^Presiden$/i.test(c.jawatan || ''); } },
+    { kod: 'presiden', ikon: '\uD83C\uDFDB\uFE0F', nama: 'Presiden Parti', huraian: 'Mencapai kerusi tertinggi parti.', semak: function (c) { return /^Presiden$/i.test(c.jawatan || '') || (c.pangkat || 0) >= 12; } },
     { kod: 'perdana_menteri', ikon: '\uD83D\uDC51', nama: 'Perdana Menteri', huraian: 'Pernah memimpin kerajaan sebagai Perdana Menteri.', semak: function (c) { return !!c.pernahPM; } },
     { kod: 'menteri', ikon: '\uD83D\uDCBC', nama: 'Menteri / EXCO', huraian: 'Pernah dilantik memegang portfolio kerajaan.', semak: function (c) { return (c.bilKabinet || 0) > 0; } },
     { kod: 'tokoh_pusat', ikon: '\u2B50', nama: 'Tokoh Pusat', huraian: 'Pernah memimpin di peringkat Pusat.', semak: function (c) { return c.pangkat >= 10; } },
@@ -154,9 +154,13 @@
   }
 
   function bina(p, sebab) {
+    var RWm = root.MyPolitikRiwayat || (typeof require === 'function' ? (function () { try { return require('./riwayat.js'); } catch (e) { return null; } })() : null), RW = null;   // v14.41: riwayat penuh
+    if (RWm) { try { RWm.kemaskini(); var s0 = S(), p2 = s0 && s0.loadPlayer(); if (p2) { p = p2; } RW = RWm.rumusan(p, sebab); } catch (eR) { RW = null; } }
     var umur = umurSemasa(p), top = p.jawatanTertinggi || jawatanTertinggiSemasa(p) || { jawatan: 'Ahli Biasa', pangkat: 0 };
     var semasa = jawatanTertinggiSemasa(p), pr = rekodPilihanRaya(p);
     if (semasa && semasa.pangkat > (top.pangkat || 0)) { top = semasa; }
+    if (RW && RW.puncakParti && (RW.puncakParti.s || 0) > (top.pangkat || 0)) { top = { jawatan: RW.puncakParti.n.replace(/ (UMNO|MCA|MIC|PAS|PKR|DAP|AMANAH|BERSATU|GERAKAN|PBB|PRS|SUPP|PDP|PSB|PBRS|PPP|BERJASA)$/, ''), pangkat: RW.puncakParti.s };   // v14.41: jawatan yang dipegang < 1 tahun tidak tercicir
+    }
     var w = null, et = null, ET = Et(), WK = W();
     try { w = WK && WK.tentukan ? WK.tentukan(p) : null; } catch (e) { w = null; }
     try { et = ET && ET.ringkasan ? ET.ringkasan(p) : null; } catch (e) { et = null; }
@@ -165,19 +169,20 @@
     var mulaW = p.dinasti && Number(p.dinasti.tahunMula) ? Number(p.dinasti.tahunMula) : CONFIG.TAHUN_MULA;   // v14.18: waris dinasti
     var gelarList = anugerahGelaran({ umur: umur, tahunBerkhidmat: Math.max(0, p.tahun - mulaW), pangkat: top.pangkat || 0, jawatan: top.jawatan,
       akarUmbi: akarUmbi, reputasi: p.reputasi || 0, modal: modal, salah: salah, status: statusDisiplin, myr: p.myr || 0,
-      pernahPM: pr.jawatanKerajaan.indexOf('Perdana Menteri') >= 0 || pr.kabinetSemasa === 'Perdana Menteri',
-      bilMenang: pr.menang, bilKabinet: pr.jawatanKerajaan.length + (pr.kabinetSemasa && pr.jawatanKerajaan.indexOf(pr.kabinetSemasa) < 0 ? 1 : 0) });
+      pernahPM: pr.jawatanKerajaan.indexOf('Perdana Menteri') >= 0 || pr.kabinetSemasa === 'Perdana Menteri' || !!(RW && RW.tempohKerajaan.some(function (x) { return x.n === 'Perdana Menteri'; })),
+      bilMenang: Math.max(pr.menang, RW ? RW.pilihanRaya.menang : 0), bilKabinet: Math.max(pr.jawatanKerajaan.length + (pr.kabinetSemasa && pr.jawatanKerajaan.indexOf(pr.kabinetSemasa) < 0 ? 1 : 0), RW ? RW.tempohKerajaan.length : 0) });
     return {
       kesetiaanAkarUmbi: akarUmbi, statusDisiplin: statusDisiplin, gelarList: gelarList,
       sebab: sebab, tajuk: TAJUK_SEBAB[sebab] || 'Penamat Kerjaya', mesej: mesejSebab(sebab, umur, p),
       umur: umur, tahun: p.tahun, bulan: p.bulan, tahunMula: mulaW,
       tahunBerkhidmat: Math.max(0, p.tahun - mulaW),
       umurMula: p.dinasti && p.dinasti.umurMula ? p.dinasti.umurMula : (p.demografik ? p.demografik.umur : null),
-      jawatanAkhir: p.tyt && p.tyt.aktif && root.MyPolitikTYT ? 'Yang di-Pertua Negeri ' + ((root.MyPolitikTYT.NEGERI[p.tyt.aktif.negeri] || {}).nama || '') : p.jawatan,   // v13.52 jawatanTertinggi: top.jawatan, pangkatTertinggi: top.pangkat || 0, gelaran: gelaranPangkat(top.pangkat || 0),
+      jawatanAkhir: p.tyt && p.tyt.aktif && root.MyPolitikTYT ? 'Yang di-Pertua Negeri ' + ((root.MyPolitikTYT.NEGERI[p.tyt.aktif.negeri] || {}).nama || '') : p.jawatan,
+      jawatanTertinggi: top.jawatan, pangkatTertinggi: top.pangkat || 0, gelaran: gelaranPangkat(top.pangkat || 0),   // v13.52 jawatanAkhir TYT; v14.41: medan ini dahulu tertelan oleh komen sebaris (Jawatan tertinggi kosong dalam rumusan)
       gaya: w ? w.nama : null, gayaHuraian: w ? w.huraian : null,
       ip: p.ip, myr: p.myr, reputasi: p.reputasi, bilTindakan: p.bilTindakan || 0,
       modalSosial: et ? et.modal : null, hukumanDisiplin: et ? et.salah : 0,
-      pilihanRaya: pr
+      pilihanRaya: pr, riwayat: RW
     };
   }
 

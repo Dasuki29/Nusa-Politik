@@ -570,6 +570,8 @@
     if (KWG && KWG.prosesBulan) { peristiwa = peristiwa.concat(KWG.prosesBulan().peristiwa || []); }
     var SPR = muat('MyPolitikSPRM', 'sprm.js');                                                 // v14.40: rasuah besar, siasatan SPRM, mahkamah, penjara
     if (SPR && SPR.prosesBulan) { peristiwa = peristiwa.concat(SPR.prosesBulan().peristiwa || []); }
+    var RWY = muat('MyPolitikRiwayat', 'riwayat.js');                                           // v14.41: riwayat kerjaya (penanda untuk Rumusan Kerjaya)
+    if (RWY && RWY.kemaskini) { try { RWY.kemaskini(); } catch (eRW) { /* abaikan */ } }
     var KWS = muat('MyPolitikKawasan', 'kawasan.js');                                           // v8.18: Peruntukan Kawasan bulanan
     if (KWS && KWS.prosesBulan) { peristiwa = peristiwa.concat(KWS.prosesBulan().peristiwa || []); }
     var KOM = muat('MyPolitikKomuniti', 'komuniti.js');                                         // v8.23: ganjaran, risiko dan tamat jawatan komuniti

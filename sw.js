@@ -4,12 +4,12 @@
           permainan boleh dibuka luar talian sejak lawatan pertama. Satu fail yang gagal dimuat tidak lagi
           menggagalkan pemasangan. Fail data besar lain (data/dun.json, data/dm-*.json) dicache selepas dimuat.
    Tukar VERSI apabila senarai ASAS berubah supaya cache lama dibuang. */
-var VERSI = 'nusa-v14.40';
+var VERSI = 'nusa-v14.41';
 var ASAS = [
   'index.html', 'dashboard.html', '404.html', 'manifest.webmanifest',
   'css/style.css', 'css/responsive.css', 'css/tema.css', 'css/tema-index.css', 'css/rival.css', 'css/map.css', 'css/paparan.css',
   'js/tema.js', 'js/pwa.js', 'js/data.js', 'js/sayap.js', 'js/blok.js', 'js/misi.js', 'js/save.js', 'js/infra.js', 'js/calendar.js',
-  'js/avatar.js', 'js/audio.js', 'js/sfx.js', 'js/krisis-peta.js', 'js/kerjaya.js', 'js/undo.js', 'js/harta.js', 'js/harta-ui.js', 'js/kewangan.js', 'js/kewangan-ui.js', 'js/sprm.js', 'js/ordinaryMember.js', 'js/incumbent.js', 'js/struktur.js', 'js/jawatan.js', 'js/etika.js', 'js/election.js',
+  'js/avatar.js', 'js/audio.js', 'js/sfx.js', 'js/krisis-peta.js', 'js/kerjaya.js', 'js/undo.js', 'js/harta.js', 'js/harta-ui.js', 'js/kewangan.js', 'js/kewangan-ui.js', 'js/sprm.js', 'js/riwayat.js', 'js/ordinaryMember.js', 'js/incumbent.js', 'js/struktur.js', 'js/jawatan.js', 'js/etika.js', 'js/election.js',
   'js/rival.js', 'js/negeri.js', 'js/meeting.js', 'js/EventDatabase.js', 'js/events.js', 'js/geo.js', 'js/map.js', 'js/slot.js',
   'js/slotpanel.js', 'js/menu.js', 'js/latihan.js', 'js/tutorial.js', 'js/lagu.js', 'js/watak.js', 'js/perlembagaan.js',
   'js/organisasi.js', 'js/stress.js', 'js/hayat.js', 'js/polling.js', 'js/warroom.js', 'js/pru.js', 'js/kabinet-data.js', 'js/kabinet.js', 'js/mof.js', 'js/kdn.js', 'js/mindef.js', 'js/kkdw.js', 'js/pm.js', 'js/kln.js', 'js/kementerian.js', 'js/kpm.js', 'js/kkm.js', 'js/ke.js', 'js/kpkt.js', 'js/sabah-km.js', 'js/sarawak-premier.js', 'js/mb-km.js', 'js/prk.js',
