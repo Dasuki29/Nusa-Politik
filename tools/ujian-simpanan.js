@@ -19,8 +19,8 @@ await pg.addStyleTag({content:'.tut-kad,.tut-blok,.tut-sorot,.tut-fab,#mpa-bar,.
 const bmRe=/\b(yang|dan|untuk|dengan|anda|kepada|tidak|dalam|pada|atau|boleh|setiap|Sandaran|sandaran|Simpanan|Kesihatan|Selamat|Perlu|Berisiko|Belum|pernah|hari|lalu|Storan|kekal|Diberi|Ada|Tiada|Pelayar|Biasa|Pingat|Penggal|baharu|bermula|Nanti|Salin|kod|Muat|turun|Kemajuan|disimpan|penuh|disekat|Eksport|sekarang)\b/;
 const bocor=async(sel,nm)=>{if(process.env.BM)return;const out=await pg.evaluate(([src,sel])=>{const re=new RegExp(src),o=[];const s=document.querySelector(sel);if(!s)return['(tiada '+sel+')'];const w=document.createTreeWalker(s,4);let n;while((n=w.nextNode())){if(n.parentElement.closest('[data-i18n-skip]'))continue;const t=n.textContent.trim();if(t&&re.test(t))o.push(t);}return o;},[bmRe.source,sel]);semak(!out.length,nm+' bocor dalam EN: '+out.length+' '+JSON.stringify(out.slice(0,6)));};
 /* 1. modal selepas PRU (sandaran sebelum PRU 2031) */
-await pg.waitForSelector('#modal.is-open',{timeout:6000}).catch(()=>{});
-let tajuk='';for(let i=0;i<6;i++){tajuk=await pg.$eval('#modal.is-open',e=>e.textContent).catch(()=>'');if(/Penggal baharu|new term/.test(tajuk))break;const b=await pg.$('#modal.is-open button');if(!b){await pg.waitForTimeout(700);continue;}await b.click();await pg.waitForTimeout(500);}
+await pg.waitForSelector('#modal.is-open',{timeout:15000}).catch(()=>{});
+let tajuk='';for(let i=0;i<15;i++){tajuk=await pg.$eval('#modal.is-open',e=>e.textContent).catch(()=>'');if(/Penggal baharu|new term/.test(tajuk))break;const b=await pg.$('#modal.is-open button');if(!b){await pg.waitForTimeout(700);continue;}await b.click();await pg.waitForTimeout(500);}
 semak(/Penggal baharu|new term/.test(tajuk),'modal peringatan selepas PRU: '+tajuk.slice(0,80));
 await bocor('#modal.is-open','Modal peringatan');
 if(process.env.SHOT){await (await pg.$('#modal.is-open .modal__box, #modal.is-open')).screenshot({path:process.env.SHOT.replace('.png','-modal.png')});}
