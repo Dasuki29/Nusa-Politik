@@ -181,8 +181,9 @@
     var p = S().loadPlayer(), x = getSPRM(p), M = CONFIG.PENJARA.memoir; if (!dipenjara(p)) { return { ok: false, ralat: 'Anda tidak dipenjara.' }; }
     if (x.penjara.memoir) { return { ok: false, ralat: 'Memoir penjara sudah ditulis.' }; }
     x.penjara.memoir = true; rekod(x, p, 'Menulis memoir penjara');
+    if (ST() && ST().laras) { ST().laras({ stress: -10 }); p = S().loadPlayer(); }   // v14.49: memoir mengurangkan stres
     var r = simpan(x, { reputasi: M.reputasi, kesetiaan: { akarUmbi: M.akar } }, { tindakan: 'sprm_memoir', nama: 'Memoir penjara', peringkat: 'ahli' });
-    return r.ok ? { ok: true, mesej: 'Memoir penjara diterbitkan: Reputasi +' + M.reputasi + ', Sokongan Akar Umbi +' + M.akar + ' (simpati).' } : r;
+    return r.ok ? { ok: true, mesej: 'Memoir penjara diterbitkan: Reputasi +' + M.reputasi + ', Sokongan Akar Umbi +' + M.akar + ' (simpati), Stres -10.' } : r;
   }
 
   /* ---------- Bulanan (calendar.js, selepas harta / kewangan) ---------- */

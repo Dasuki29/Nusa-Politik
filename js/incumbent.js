@@ -118,6 +118,7 @@
     var EtG = typeof globalThis !== 'undefined' ? globalThis.MyPolitikEtika : null;      // v4.6: digantung/dipecat tidak boleh guna AP untuk tugas jawatan
     if (EtG) { var hakG = EtG.semakHak(p, 'tugas_jawatan'); if (!hakG.boleh) { return { boleh: false, sebab: hakG.sebab }; } }
     if (!adalahPemegangJawatan(p)) { return { boleh: false, sebab: 'Tindakan ini untuk pemegang jawatan. Anda masih Ahli Biasa.' }; }
+    if (def.id === 'rehat_keluarga') { var STg = typeof globalThis !== 'undefined' ? globalThis.MyPolitikStres : null, rh = STg && STg.semakRehat ? STg.semakRehat(p) : { boleh: true }; if (!rh.boleh) { return { boleh: false, sebab: rh.sebab }; } }   // v14.49: sekali sebulan
     if (p.ap + (def.kesan.ap || 0) < 0) { return { boleh: false, sebab: 'AP tidak mencukupi (perlu ' + Math.abs(def.kesan.ap) + ').' }; }
     if (def.kesan.myr < 0 && !S.cukupDana(p, -def.kesan.myr)) { return { boleh: false, sebab: S.ralatDana(p, -def.kesan.myr) }; }   // v8.0: kos selepas pengali kesukaran
     return { boleh: true, sebab: '' };
@@ -163,7 +164,7 @@
       patch: Et && def.etika ? { etika: Et.selepasTindakanBersih(p, def.etika) } : undefined
     });
     if (!r.ok) { return r; }
-    if (def.stres) { var STr = typeof globalThis !== 'undefined' ? globalThis.MyPolitikStres : null; if (STr) { STr.laras(def.stres); r.perubahan.stres = def.stres; } }   // v5.6: Rehat
+    if (def.stres) { var STr = typeof globalThis !== 'undefined' ? globalThis.MyPolitikStres : null; if (STr) { STr.laras(def.stres); r.perubahan.stres = def.stres; if (def.id === 'rehat_keluarga' && STr.tandaRehat) { STr.tandaRehat(); } } }   // v5.6: Rehat
 
     var amaran = semakAmaranKesetiaan({ rng: opts.rng });
     var peristiwa = [];

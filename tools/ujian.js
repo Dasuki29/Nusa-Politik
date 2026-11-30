@@ -4297,6 +4297,28 @@ ujian('v14.48 Pencapaian: 41 dalam 6 kategori dan 3 tahap, 24 baharu dibuka ikut
   h = buka({ kw: { bank: { pinjaman: { baki: 1 } } } }); sama(ada(h, 'bebas_hutang'), false); h = buka({ kw: { bank: { pinjaman: null } } }, {}, h.st); betul(ada(h, 'bebas_hutang'), 'pinjaman dilunaskan');
 });
 
+ujian('v14.49 Stres: beban semua peranan (terbesar penuh, lain 30%), Rehat sekali sebulan, Percutian setahun, had kesihatan umur, penjara', () => {
+  const ST = g.MyPolitikStres, O = g.MyPolitikOrdinaryMember;
+  P.daftar({}); P.tetap({ stress: 0, kesihatan: 100, jawatanList: [], jawatan: 'Ahli Biasa' });
+  P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) });
+  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' }), jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12 }], jawatan: 'Presiden' });
+  let pc = ST.pecahanBeban(S.loadPlayer()); sama(pc[0].beban, 7); sama(pc.length, 3); sama(pc.map((x) => x.efektif).join(), '7,2.1,0.9'); sama(ST.bebanJawatan(S.loadPlayer()), 10, 'PM + Presiden + MP');
+  // PM tanpa jawatan parti kini menanggung beban
+  P.tetap({ jawatanList: [], jawatan: 'Ahli Biasa' }); sama(ST.bebanJawatan(S.loadPlayer()), 8, '7 + 30% x 3 = 7.9');
+  P.daftar({}); P.tetap({ duta: { aktif: { pos: 'x' } } }); sama(ST.bebanJawatan(S.loadPlayer()), 3, 'Duta');
+  // Rehat sekali sebulan
+  P.daftar({}); P.tetap({ ap: 20, stress: 80 }); let r = O.jalankanTindakan('rehat_keluarga'); betul(r.ok, r.ralat); sama(S.loadPlayer().stress, 65);
+  r = O.jalankanTindakan('rehat_keluarga'); betul(!r.ok && /bulan ini/.test(r.ralat), 'sekali sebulan'); P.tetap({ bulan: 2 }); betul(O.jalankanTindakan('rehat_keluarga').ok, 'bulan baharu');
+  // Percutian: sekali setahun, kos ikut jawatan
+  P.tetap({ myr: 50000, ap: 10, stress: 70, kesihatan: 50 }); let c = ST.semakCuti(S.loadPlayer()); sama(c.kos, 3000); r = ST.percutian(); betul(r.ok, r.ralat);
+  let p = S.loadPlayer(); sama(p.stress, 40); sama(p.kesihatan, 58); sama(p.myr, 47000); sama(p.ap, 7); betul(!ST.percutian().ok, 'sekali setahun');
+  // had kesihatan ikut umur
+  sama(ST.hadKesihatan(60), 100); sama(ST.hadKesihatan(66), 90); sama(ST.hadKesihatan(80), 75); sama(ST.hadKesihatan(90), 60);
+  // penjara: Stres +3, kesihatan tidak pulih
+  P.daftar({}); P.tetap({ stress: 10, kesihatan: 70, sprm: { penjara: { mula: 0, hingga: 999999, tahun: 3 } } });
+  ST.prosesBulan(); p = S.loadPlayer(); sama(p.stress, 13); sama(p.kesihatan, 70);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -829,10 +829,16 @@
         var kelas = function (l) { return l === 'Kritikal' ? 'is-kritikal' : l === 'Tinggi' || l === 'Lemah' ? 'is-tinggi' : l === 'Sederhana' ? 'is-sederhana' : ''; };
         $('m-stress').style.width = stm.stress + '%'; $('m-stress').className = kelas(stm.labelStress);
         $('m-stress-teks').textContent = stm.stress + ' · ' + stm.labelStress;
-        $('m-stress-info').textContent = 'Beban ' + (stm.bilJawatan > 1 ? stm.bilJawatan + ' jawatan ' : 'jawatan ') + '+' + stm.beban + ', pulih -' + (stm.pulih || ST.CONFIG.PEMULIHAN) + ' sebulan' + (stm.pecahan && stm.pecahan.length > 1 ? ' (' + stm.pecahan.map(function (x) { return '+' + x.beban; }).join(' ') + ')' : '');
+        // v14.49: pecahan beban semua peranan (terbesar penuh, lain 30%), Rehat & Percutian
+        $('m-stress-info').innerHTML = stm.penjara ? '<span>Penjara: Stres +' + stm.beban + ' sebulan, kesihatan tidak pulih</span>' :
+          (stm.pecahan.length ? stm.pecahan.slice(0, 4).map(function (x) { return x.ikon + ' <span' + (x.peringkat === 'peranan' ? '' : ' data-i18n-skip') + '>' + esc(x.jawatan) + '</span> +' + x.efektif; }).join(' · ') + ' · ' : '') +
+          '<span>pulih</span> −' + stm.pulih + ' · <b>' + (stm.bersih > 0 ? '+' : '') + stm.bersih + ' <span>sebulan</span></b>';
+        var mc = $('m-cuti'); if (!mc) { mc = W.document.createElement('div'); mc.id = 'm-cuti'; mc.className = 'm-cuti'; $('m-stress-info').parentNode.appendChild(mc); }   // sentiasa dipapar (termasuk telefon)
+        mc.innerHTML = stm.penjara ? '' : (stm.rehat.boleh ? '<span>🛌 Rehat bulan ini: tersedia</span>' : '<span>🛌 Rehat bulan ini: sudah diambil</span>') +
+          ' <button type="button" class="btn btn--sm" data-act="percutian"' + (stm.cuti.boleh ? '' : ' disabled title="' + esc(stm.cuti.sebab) + '"') + '>🏝️ <span>Percutian</span> (RM ' + fmt(stm.cuti.kos) + ')</button>';
         var kl = stm.labelKesihatan === 'Kritikal' ? 'is-kritikal' : stm.labelKesihatan === 'Lemah' ? 'is-tinggi' : stm.labelKesihatan === 'Sederhana' ? 'is-sederhana' : '';
         $('m-kes').style.width = stm.kesihatan + '%'; $('m-kes').className = kl;
-        $('m-kes-teks').textContent = stm.kesihatan + '% · ' + stm.labelKesihatan;
+        $('m-kes-teks').textContent = stm.kesihatan + '% · ' + stm.labelKesihatan + (stm.hadKesihatan < 100 ? ' · had umur ' + stm.hadKesihatan : '');
         $('m-kes-info').textContent = (stm.kadarKesihatan > 0 ? 'Pulih +' : stm.kadarKesihatan < 0 ? 'Merosot ' : 'Stabil ') + (stm.kadarKesihatan ? stm.kadarKesihatan : '') + (stm.kadarKesihatan ? ' sebulan' : '') + (stm.risikoTambahan > 0 ? ' · risiko tamat +' + Math.round(stm.risikoTambahan * 1000) / 10 + '%/tahun' : '');
       }
     }
@@ -2106,6 +2112,7 @@
     if (act === 'legasi-baharu') { try { W.sessionStorage.setItem('myPolitik_umurMula', '18'); } catch (e) { /* abaikan */ } S.clearPlayer(); if (EV) { EV.reset(); } if (TUT) { TUT.reset(); } W.location.assign(INDEX_URL + '#daftar'); return; }    // v5.0
     if (act === 'ringkasan') { tunjukRingkasan(M.getRingkasan(lvl)); return; }
     if (act === 'bulan') { lanjutBulan(); return; }
+    if (act === 'percutian') { var cu = W.MyPolitikStres && W.MyPolitikStres.percutian ? W.MyPolitikStres.percutian() : null; if (cu) { toast(cu.ok ? cu.mesej : cu.ralat, cu.ok ? 'ok' : 'ralat'); render(); } return; }   // v14.49
     if (act === 'acara-buka') { bukaAcaraTertunggak(); return; }
     if (act === 'misi-sayap') { misiSayap(t.getAttribute('data-id')); }
     else if (act === 'blok-runding') { rundingBlok(t.getAttribute('data-calon'), t.getAttribute('data-tuntut')); }

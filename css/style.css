@@ -1373,3 +1373,6 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .pn-modal { margin-top: 6px; font-size: .8rem; } .pn-modal summary { cursor: pointer; font-weight: 800; }
 .pn-modal[open] { max-height: 46vh; overflow: auto; }
 .acara__skala { margin: 6px 0 0; font-size: .78rem; }
+/* v14.49 kad Stres: rehat & percutian */
+.m-cuti { display: flex; font-size: .72rem; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.m-cuti .btn { padding: 2px 8px; font-size: .68rem; white-space: nowrap; min-height: 0; line-height: 1.3; }

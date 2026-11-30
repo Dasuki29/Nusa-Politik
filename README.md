@@ -135,6 +135,7 @@ Modul utama dalam `js/`:
 | `sprm.js` | Kewangan Fasa 2: tawaran rasuah besar, Risiko Siasatan SPRM, kes 5 peringkat (siasatan, reman, dakwa, bicara, keputusan), penjara, rayuan, pengampunan, hilang kelayakan Perkara 48 (sub-tab ⚖️ SPRM) (v14.40) |
 | `sprm.js` (v14.47) | Satu meter Risiko SPRM dengan pecahan sumber; rantaian surat (40+) · Audit SPRM (60+, tempoh tenang 12 bulan) · siasatan (75+ / bukti); parti ikut mahkamah; Papan ⚖️ Integriti |
 | `pencapaian.js` (v14.48) | 41 pencapaian dalam 6 kategori, tahap Gangsa / Perak / Emas, kemajuan; trofi dalam Rumusan Kerjaya (`pencapaian-ui.js`) |
+| `stress.js` (v14.49) | Beban stres ikut semua peranan (terbesar penuh, lain 30%), Rehat sekali sebulan, Percutian setahun, had kesihatan umur, penjara |
 | `riwayat.js` | Riwayat kerjaya penuh untuk Rumusan Kerjaya: penanda bulanan (jawatan parti / kerajaan dengan tempoh, pilihan raya tanpa had, lompat parti, SPRM, gelaran), cerita automatik, puncak, garis masa (v14.41) |
 | `pendapatan.js` | Penyata Pendapatan: semua sumber dan kos bulanan dalam 4 kumpulan (tetingkap Teruskan bulan + Harta › Pendapatan), sejarah 12 bulan sebenar (v14.42) |
 | `events.js` / `EventDatabase.js` | Acara rawak: kos & ganjaran Dana berskala ikut jawatan, sekatan Duta / TYT / penjara, elak ulang 8 dan tempoh bertenang 18 bulan (v14.43) |

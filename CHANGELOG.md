@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.49 — 🫀 Audit Stres & Kesihatan: beban ikut semua peranan, rehat dihadkan, had umur (mockup dipersetujui)
+
+- **Audit:** beban stres hanya daripada jawatan parti; jawatan kerajaan, kerusi ADUN / MP dan jawatan v14.x (Speaker, Pembangkang, Senator, Duta, TYT) tiada beban, jadi PM tanpa jawatan parti tidak pernah tertekan. Rehat tiada had (8 kali sebulan: Stres 80 → 0). Umur hanya menggandakan kerosakan. Penjara tiada kesan.
+- **Beban ikut peranan:** ADUN +2, Ahli Parlimen +3, EXCO / Timbalan Menteri +3, Menteri +4, Menteri Besar / TPM +5, PM +7, Speaker +3, Timbalan Speaker +2, Ketua Pembangkang +4, Senator +1, Duta +3, TYT +2, GLC +1, selain jawatan parti (1–7). Beban terbesar dikira penuh, lain 30%.
+- **Rehat & Masa Keluarga** kini sekali sebulan. **Percutian keluarga** baharu (butang pada meter Stres): sekali setahun, 3 AP, RM 3,000 × pengganda jawatan, Stres −30, Kesihatan +8.
+- **Had kesihatan ikut umur:** 65+ maksimum 90, 75+ maksimum 75, 85+ maksimum 60.
+- **Penjara:** Stres +3 sebulan, kesihatan tidak pulih; memoir penjara Stres −10.
+- **Meter Stres:** pecahan beban setiap peranan, pemulihan dan bersih sebulan; status Rehat dan butang Percutian (dipapar juga di telefon); had umur pada meter Kesihatan. Tutorial dikemas kini (BM / EN).
+- ⚠️ Nilai beban, 30% pertindihan dan had umur ialah angka permainan. Pemain kanan dalam simpanan sedia ada akan merasai kenaikan stres bulanan.
+- Ujian: unit v14.49 (271 ujian).
+
 ## v14.48 — 🏆 Audit Pencapaian: 41 trofi dalam 6 kategori, tahap Gangsa / Perak / Emas (mockup dipersetujui)
 
 - **Audit:** 17 pencapaian dalam satu senarai rata, kemas kini terakhir v13.51; tiada satu pun untuk sistem v13.52–v14.47. Jutawan Politik hanya mengira tunai; Negarawan Utama bertindih dengan Perdana Menteri; trofi tiada dalam Rumusan Kerjaya.
