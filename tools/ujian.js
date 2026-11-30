@@ -4360,6 +4360,34 @@ ujian('v14.51 Media: Imej Awam & Belia mempengaruhi kempen, satu kitaran berita 
   betul(n > 0 && emo / n > 0.5, 'Imej 10: kebanyakan soalan emosi (' + emo + '/' + n + ')');
 });
 
+ujian('v14.52 Simpanan: eksport/import bawa pingat watak, Kesihatan Simpanan, peringatan selepas PRU', () => {
+  const SL = g.MyPolitikSlot;
+  P.kosongkan(); P.daftar({}); const p0 = S.loadPlayer();
+  const st = PC.muat(p0); st.dibuka = { akar_umbi_teguh: 1, pertama: 1 }; st.dilihat = { pertama: 1 }; PC.simpan(st);
+  const kod = SL.kod(SL.eksport()); const u = SL.urai(kod); betul(u.ok, u.ralat); betul(u.data.pencapaian && u.data.pencapaian.dibuka.akar_umbi_teguh, 'pingat dalam kod');
+  // peranti baharu: storan kosong, import memulihkan watak DAN pingat
+  P.kosongkan(); const r = SL.pasangPantas(u.data); betul(r.ok, r.ralat); sama(r.pingat, 2);
+  sama(Object.keys(PC.muat(S.loadPlayer()).dibuka).length, 2, 'pingat dipulihkan');
+  // kod lama (tanpa pencapaian) masih sah
+  const lama = SL.eksport(); delete lama.pencapaian; const u2 = SL.urai(SL.kod(lama)); betul(u2.ok && u2.data.pencapaian === null);
+  // kesihatan: tiada sandaran = merah; selepas sandaran = hijau; 14 hari = oren
+  P.kosongkan(); P.daftar({}); P.tetap({ tahun: 2030, bulan: 5 }); const now = Date.now();
+  let h = SL.kesihatan(S.loadPlayer(), { sekarang: now }); sama(h.status, 'merah'); sama(h.perluPeringatan, false, 'watak sedia ada tidak diganggu serta-merta');
+  SL.tandaSandaran(S.loadPlayer(), now); h = SL.kesihatan(S.loadPlayer(), { sekarang: now + 86400000 }); sama(h.status, 'hijau'); sama(h.hari, 1); sama(h.tahun, 2030); sama(h.bulan, 5);
+  sama(SL.kesihatan(S.loadPlayer(), { sekarang: now + 15 * 86400000 }).status, 'oren');
+  sama(SL.kesihatan(S.loadPlayer(), { sekarang: now, dalamApp: true }).status, 'merah');
+  // PRU selepas sandaran: oren + peringatan; "Nanti" menyenyapkan sehingga PRU seterusnya
+  const pr = PRU.getPRU(S.loadPlayer()); pr.sejarah = [{ tahun: 2031, bulan: 3, menang: true }]; P.tetap({ tahun: 2031, bulan: 4, pru: pr });
+  h = SL.kesihatan(S.loadPlayer(), { sekarang: now }); sama(h.status, 'oren'); sama(h.perluPeringatan, true);
+  SL.tundaPeringatan(S.loadPlayer()); sama(SL.kesihatan(S.loadPlayer(), { sekarang: now }).perluPeringatan, false);
+  pr.sejarah.push({ tahun: 2036, bulan: 2, menang: true }); P.tetap({ tahun: 2036, bulan: 3, pru: pr }); sama(SL.kesihatan(S.loadPlayer(), { sekarang: now }).perluPeringatan, true, 'PRU seterusnya');
+  SL.tandaSandaran(S.loadPlayer(), now); h = SL.kesihatan(S.loadPlayer(), { sekarang: now }); sama(h.perluPeringatan, false); sama(h.status, 'hijau');
+  // gagal simpan ditanda dan dipulihkan
+  sama(S.gagalSimpan(), false); const asal = localStorage.setItem; localStorage.setItem = function () { throw new Error('penuh'); };
+  try { betul(!S.savePlayer(S.loadPlayer()).ok); sama(S.gagalSimpan(), true); } finally { localStorage.setItem = asal; }
+  betul(S.savePlayer(S.loadPlayer()).ok); sama(S.gagalSimpan(), false);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

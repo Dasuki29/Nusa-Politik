@@ -2266,7 +2266,74 @@
         try { var ta = document.createElement('textarea'); ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); document.body.removeChild(ta); ok ? res() : rej(new Error('salin')); } catch (e) { rej(e); }
       });
     }
-    function eks() { var o = SLT.eksport(); if (!o) { toast('Tiada watak untuk dieksport.', 'ralat'); } else { try { localStorage.setItem('nusa_sandaran_ts', String(Date.now())); } catch (e) { /* abaikan */ } } return o; }   // v8.14: ingat masa sandaran terakhir
+    function eks() { var o = SLT.eksport(); if (!o) { toast('Tiada watak untuk dieksport.', 'ralat'); } else { try { localStorage.setItem('nusa_sandaran_ts', String(Date.now())); if (SLT.tandaSandaran) { SLT.tandaSandaran(o.player); } } catch (e) { /* abaikan */ } setTimeout(kemasKesihatan, 0); } return o; }   // v8.14 / v14.52: ingat masa sandaran terakhir (setiap watak)
+    function salinSekarang() { var o = eks(); if (o) { salinTeks(SLT.kod(o)).then(function () { toast('Kod simpanan disalin. Tampal di peranti lain.', 'ok'); }, function () { toast('Tidak dapat menyalin. Guna Muat Turun Fail.', 'ralat'); }); } }
+    function muatTurun() {
+      var o2 = eks(); if (!o2) { return; }
+      var nama = String(o2.player.nama || 'watak').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'watak';
+      var b = new W.Blob([SLT.teksFail(o2)], { type: 'application/json' }), u = W.URL.createObjectURL(b), a = document.createElement('a');
+      a.href = u; a.download = 'nusa-politik-' + nama + '-' + o2.player.tahun + 'B' + o2.player.bulan + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function () { W.URL.revokeObjectURL(u); }, 1000); toast('Fail simpanan dimuat turun.', 'ok');
+    }
+    /* v14.52: Kesihatan Simpanan (kad di Menu, titik pada butang Menu, modal selepas PRU, jalur amaran gagal simpan) */
+    function dalamApp() { return /Instagram|FBAN|FBAV|FB_IAB|Threads|Barcelona|TikTok|Snapchat|MicroMessenger|; wv\)/i.test(W.navigator.userAgent || ''); }
+    var kekal = null;
+    try { var NSk = W.navigator && W.navigator.storage; if (NSk && NSk.persisted) { NSk.persisted().then(function (x) { kekal = !!x; kemasKesihatan(); }).catch(function () { /* abaikan */ }); } } catch (eK) { /* abaikan */ }
+    function kemasTitik(h) {
+      var t = sahaja('titik-simpan'); if (!t) { return; }
+      var w = h && h.status !== 'hijau' ? h.status : '';
+      t.hidden = !w; t.className = 'titik-simpan' + (w ? ' titik-simpan--' + w : ''); t.title = w ? 'Simpanan perlu sandaran' : '';
+    }
+    function kemasKesihatan() {
+      var p = S.loadPlayer(), el = sahaja('pindah-kesihatan');
+      if (!p || !SLT.kesihatan) { kemasTitik(null); if (el) { el.hidden = true; } return null; }
+      var h = SLT.kesihatan(p, { dalamApp: dalamApp() });
+      kemasTitik(h);
+      if (!el) { return h; }
+      el.hidden = false;
+      var st = { hijau: ['ok', '🟢 Selamat'], oren: ['wr', '🟠 Perlu sandaran'], merah: ['bad', '🔴 Berisiko'] }[h.status];
+      var baris = function (l, v, k) { return '<div class="ks__baris"><span>' + l + '</span><b' + (k ? ' class="' + k + '"' : '') + '>' + v + '</b></div>'; };
+      var kb = Math.max(1, Math.round((h.saiz || 0) * 2 / 1024)), pct = Math.min(100, Math.max(1, Math.round(kb / 5120 * 100)));
+      el.innerHTML = '<b>🛡️ Kesihatan Simpanan</b>' +
+        baris('Status keseluruhan', st[1], st[0]) +
+        baris('Sandaran luar terakhir', h.ts == null ? 'Belum pernah' : h.hari === 0 ? 'Hari ini' : h.hari + ' hari lalu', h.ts == null ? 'bad' : h.hari >= 14 ? 'wr' : 'ok') +
+        (h.tahun ? baris('Masa permainan sandaran', h.tahun + ' B' + h.bulan, '') : '') +
+        baris('Storan kekal pelayar', kekal === true ? '✓ Diberi' : kekal === false ? '✗ Tidak diberi' : 'Tidak diketahui', kekal === true ? 'ok' : kekal === false ? 'wr' : '') +
+        baris('Sandaran dalaman', h.bak ? '✓ Ada' : '✗ Tiada', h.bak ? 'ok' : '') +
+        baris('Pelayar', dalamApp() ? 'Dalam-aplikasi' : '✓ Biasa', dalamApp() ? 'bad' : 'ok') +
+        baris('Pingat dalam sandaran', String(h.pingat), '') +
+        '<div class="ks__bar"><i style="width:' + pct + '%"></i></div>' +
+        '<p class="note" style="margin:0">' + kb + ' KB / 5 MB</p>';
+      return h;
+    }
+    if (sahaja('btn-menu')) { sahaja('btn-menu').addEventListener('click', function () { kemasKesihatan(); }); }   // selepas bukaMenu
+    var dipapar = false;
+    function semakPeringatan() {
+      var p = S.loadPlayer(), L = W.MyPolitikLatihan;
+      if (!p || !SLT.kesihatan || dipapar || (L && L.aktif && L.aktif())) { return; }
+      var h = SLT.kesihatan(p, { ringan: true, dalamApp: dalamApp() }); kemasTitik(h);
+      if (!h.perluPeringatan || document.querySelector('#modal.is-open')) { return; }
+      dipapar = true;
+      modal({ tajuk: '🗳️ Penggal baharu bermula', isi: '<p>' + esc('Sebuah PRU telah berlalu sejak sandaran terakhir watak ini. Simpan sandaran supaya watak tidak hilang jika data pelayar dipadam.') + '</p>',
+        butang: [{ label: 'Nanti', nilai: 'nanti' }, { label: '⬇️ Muat turun', nilai: 'fail' }, { label: '📋 Salin kod', nilai: 'salin', kelas: 'btn--gold' }] }).then(function (v) {
+        dipapar = false;
+        if (v === 'salin') { salinSekarang(); } else if (v === 'fail') { muatTurun(); } else { SLT.tundaPeringatan(S.loadPlayer() || p); kemasTitik(SLT.kesihatan(p, { ringan: true, dalamApp: dalamApp() })); }
+      });
+    }
+    var tPer = null;
+    if (S.subscribe) { S.subscribe(function () { clearTimeout(tPer); tPer = setTimeout(semakPeringatan, 900); }); }
+    setTimeout(semakPeringatan, 1500);
+    function jalurGagal(gagal) {
+      var j = sahaja('jalur-gagal'), k = sahaja('kandungan');
+      if (!gagal) { if (j) { j.remove(); } return; }
+      if (j || !k) { return; }
+      j = document.createElement('div'); j.id = 'jalur-gagal'; j.className = 'jalur-gagal'; j.setAttribute('role', 'alert');
+      j.innerHTML = '<span><b>⚠️ Kemajuan tidak dapat disimpan.</b> Storan pelayar penuh atau disekat. Eksport sandaran sekarang.</span><button type="button" class="btn btn--gold btn--sm" data-jalur-salin>📋 Salin kod</button>';
+      j.querySelector('[data-jalur-salin]').addEventListener('click', salinSekarang);
+      k.insertBefore(j, k.firstChild);
+    }
+    W.addEventListener('nusa:gagal-simpan', function (ev) { jalurGagal(!!(ev.detail && ev.detail.gagal)); });
+    if (S.gagalSimpan && S.gagalSimpan()) { jalurGagal(true); }
     function mainSlot(n) {
       var r = SLT.aktifkan(n); if (!r.ok) { toast(r.ralat || 'Gagal menukar watak.', 'ralat'); return; }
       W.location.reload();
@@ -2286,14 +2353,8 @@
     win.addEventListener('click', function (ev) {
       var t = ev.target.closest ? ev.target.closest('[data-pindah],[data-pindah-slot]') : null; if (!t) { return; }
       var j = t.getAttribute('data-pindah');
-      if (j === 'salin') { var o = eks(); if (o) { salinTeks(SLT.kod(o)).then(function () { toast('Kod simpanan disalin. Tampal di peranti lain.', 'ok'); }, function () { toast('Tidak dapat menyalin. Guna Muat Turun Fail.', 'ralat'); }); } return; }
-      if (j === 'fail') {
-        var o2 = eks(); if (!o2) { return; }
-        var nama = String(o2.player.nama || 'watak').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'watak';
-        var b = new W.Blob([SLT.teksFail(o2)], { type: 'application/json' }), u = W.URL.createObjectURL(b), a = document.createElement('a');
-        a.href = u; a.download = 'nusa-politik-' + nama + '-' + o2.player.tahun + 'B' + o2.player.bulan + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        setTimeout(function () { W.URL.revokeObjectURL(u); }, 1000); toast('Fail simpanan dimuat turun.', 'ok'); return;
-      }
+      if (j === 'salin') { salinSekarang(); return; }
+      if (j === 'fail') { muatTurun(); return; }
       if (j === 'buka') { var bx = sahaja('pindah-import'); bx.hidden = !bx.hidden; if (!bx.hidden) { sahaja('pindah-teks').focus(); } return; }
       if (j === 'pilih') { sahaja('pindah-fail').click(); return; }
       if (j === 'import') { if (data) { selesai(SLT.pasangPantas(data)); } return; }

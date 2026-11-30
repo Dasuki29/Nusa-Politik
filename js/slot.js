@@ -101,6 +101,8 @@
     var o = { format: FORMAT, v: 1, masa: new Date().toISOString() };
     DATA_JENIS.forEach(function (j) { var r = baca(KANON[j]); try { o[j] = r ? JSON.parse(r) : null; } catch (e) { o[j] = null; } });
     if (!o.player || typeof o.player !== 'object' || !o.player.nama) { return null; }
+    var Pc = PC(), pc = null; try { pc = Pc && Pc.eksportWatak ? Pc.eksportWatak(o.player) : null; } catch (e) { pc = null; }
+    if (pc) { o.pencapaian = pc; }                                                                      // v14.52: trofi watak ikut kod simpanan
     return o;
   }
   function kod(o) { return AWALAN + b64enc(JSON.stringify(o)); }
@@ -118,7 +120,8 @@
     var d = {};
     DATA_JENIS.forEach(function (j) { d[j] = (o[j] && typeof o[j] === 'object') ? o[j] : null; });
     var dm = p.demografik || {};
-    return { ok: true, data: { format: FORMAT, v: 1, masa: o.masa || '', player: d.player, events: d.events, tutorial: d.tutorial },
+    var pcI = o.pencapaian && typeof o.pencapaian === 'object' && o.pencapaian.dibuka && typeof o.pencapaian.dibuka === 'object' ? o.pencapaian : null;   // v14.52: pilihan (kod lama tiada)
+    return { ok: true, data: { format: FORMAT, v: 1, masa: o.masa || '', player: d.player, events: d.events, tutorial: d.tutorial, pencapaian: pcI },
       ringkas: { nama: p.nama, jawatan: p.jawatan || 'Ahli Biasa', cawangan: p.cawangan || '', tahun: p.tahun || 2026, bulan: p.bulan || 1, versi: p.versi || '', umur: isFinite(parseInt(dm.umur, 10)) ? parseInt(dm.umur, 10) + Math.max(0, (parseInt(p.tahun, 10) || 2026) - 2026) : null } };   // v14.18: umur semasa (waris dinasti)
   }
 
@@ -133,7 +136,9 @@
       DATA_JENIS.forEach(function (j) { tulis(aktifIni ? KANON[j] : kunciSlot(n, j), data[j] ? JSON.stringify(data[j]) : null); });
       if (aktifIni) { tulis(KANON.player_bak, null); } else { tulis(kunciSlot(n, 'player_bak'), null); }
     } catch (e) { return { ok: false, ralat: 'Gagal menyimpan (storan penuh atau disekat).' }; }
-    return { ok: true, slot: n, ganti: ganti };
+    var pingat = 0, Pc = PC();
+    if (data.pencapaian && Pc && Pc.importWatak) { try { pingat = Pc.importWatak(data.player, data.pencapaian); } catch (e) { pingat = 0; } }   // v14.52
+    return { ok: true, slot: n, ganti: ganti, pingat: pingat };
   }
 
   /** Import ke slot kosong pertama (tidak menggantikan watak). Pulang { ok, slot } atau { ok:false, penuh:true }. */
@@ -144,6 +149,65 @@
     return pasang(n, data);
   }
 
-  return { MAKS: MAKS, nombor: sahNo, kunci: kunciSlot, aktif: aktif, senarai: senarai, ringkasan: ringkasan, slotKosong: slotKosong, aktifkan: aktifkan, padam: padam,
+  /* ------------------------------------------------------------------
+     v14.52: Kesihatan Simpanan. Rekod sandaran luar (eksport) bagi SETIAP WATAK dalam 'nusa_sandaran_watak':
+     { kunciWatak: { ts, idx, tunda, mula } }; idx = tahun*12+bulan permainan semasa sandaran.
+     Status: merah = tiada sandaran langsung / pelayar dalam-aplikasi; oren = >= 14 hari, atau PRU / 5 tahun permainan
+     sejak sandaran; hijau selain itu. perluPeringatan = PRU berlaku (atau 5 tahun berlalu) selepas sandaran / "Nanti" terakhir.
+     ------------------------------------------------------------------ */
+  var REKOD = 'nusa_sandaran_watak', TS_LAMA = 'nusa_sandaran_ts', HARI_OREN = 14, BULAN_PENGGAL = 60;
+  function PC() {
+    if (root.MyPolitikPencapaian) { return root.MyPolitikPencapaian; }
+    try { if (typeof require === 'function') { return require('./pencapaian.js'); } } catch (e) { /* tiada */ }
+    return null;
+  }
+  function kunciWatak(p) { return p ? (p.dicipta ? 'w:' + p.dicipta : (p.id ? String(p.id) : '')) : ''; }
+  function idxMain(p) { return (parseInt(p && p.tahun, 10) || 2026) * 12 + (parseInt(p && p.bulan, 10) || 1); }
+  function bacaRekod() { var r = null; try { r = JSON.parse(baca(REKOD) || 'null'); } catch (e) { r = null; } return r && typeof r === 'object' ? r : {}; }
+  function ubahRekod(p, fn) {
+    var r = bacaRekod(), k = kunciWatak(p); if (!k) { return {}; }
+    var w = r[k] && typeof r[k] === 'object' ? r[k] : {};
+    fn(w); r[k] = w;
+    try { tulis(REKOD, JSON.stringify(r)); } catch (e) { /* abaikan */ }
+    return w;
+  }
+  /** Catat sandaran luar (Salin kod / Muat turun) bagi watak p. */
+  function tandaSandaran(p, sekarang) {
+    var t = sekarang || Date.now();
+    try { tulis(TS_LAMA, String(t)); } catch (e) { /* abaikan */ }
+    return ubahRekod(p, function (w) { w.ts = t; w.idx = idxMain(p); });
+  }
+  /** "Nanti": senyapkan peringatan sehingga PRU / penggal seterusnya. */
+  function tundaPeringatan(p) { return ubahRekod(p, function (w) { w.tunda = idxMain(p); }); }
+  function pruAkhir(p) {
+    var sj = p && p.pru && p.pru.sejarah, e = sj && sj.length ? sj[sj.length - 1] : null;
+    return e && e.tahun ? (parseInt(e.tahun, 10) * 12 + (parseInt(e.bulan, 10) || 1)) : 0;
+  }
+  function saizStoran() {
+    var s = S(), n = 0; if (!s) { return 0; }
+    try { for (var i = 0; i < s.length; i++) { var k = s.key(i), v = s.getItem(k) || ''; n += k.length + v.length; } } catch (e) { /* abaikan */ }
+    return n;
+  }
+  /** Status simpanan watak p. o: { sekarang, dalamApp, ringan (tanpa kira saiz) }. */
+  function kesihatan(p, o) {
+    o = o || {};
+    var now = o.sekarang || Date.now(), r = bacaRekod(), k = kunciWatak(p), w = (k && r[k]) || {}, idx = idxMain(p);
+    var ts = w.ts || null;
+    if (!ts && !Object.keys(r).length) { ts = Number(baca(TS_LAMA)) || null; }                       // sandaran sebelum v14.52 (tiada rekod watak)
+    if (!w.ts && !w.tunda && !w.mula && k) { w = ubahRekod(p, function (x) { x.mula = idx; }); }       // titik mula peringatan watak ini
+    var ref = Math.max(w.idx || 0, w.tunda || 0, w.mula || 0), pa = pruAkhir(p);
+    var hari = ts ? Math.max(0, Math.floor((now - ts) / 86400000)) : null;
+    var lepasPRU = w.idx ? (pa > w.idx || idx - w.idx >= BULAN_PENGGAL) : false;
+    var status = (o.dalamApp || !ts) ? 'merah' : (hari >= HARI_OREN || lepasPRU) ? 'oren' : 'hijau';
+    var pc = PC(), pingat = 0;
+    try { var st = pc && pc.muat ? pc.muat(p) : null; pingat = st && st.dibuka ? Object.keys(st.dibuka).length : 0; } catch (e) { pingat = 0; }
+    return {
+      status: status, ts: ts, hari: hari, tahun: w.idx ? Math.floor((w.idx - 1) / 12) : null, bulan: w.idx ? ((w.idx - 1) % 12) + 1 : null,
+      bak: !!baca(KANON.player_bak), saiz: o.ringan ? null : saizStoran(), slot: senarai().filter(function (x) { return x.ringkas; }).length, pingat: pingat,
+      perluPeringatan: !!k && (pa > ref || idx - ref >= BULAN_PENGGAL)
+    };
+  }
+
+  return { MAKS: MAKS, kesihatan: kesihatan, tandaSandaran: tandaSandaran, tundaPeringatan: tundaPeringatan, kunciWatak: kunciWatak, nombor: sahNo, kunci: kunciSlot, aktif: aktif, senarai: senarai, ringkasan: ringkasan, slotKosong: slotKosong, aktifkan: aktifkan, padam: padam,
     eksport: eksport, kod: kod, teksFail: teksFail, urai: urai, pasang: pasang, pasangPantas: pasangPantas, AWALAN: AWALAN };
 });

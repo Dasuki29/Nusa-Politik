@@ -238,13 +238,20 @@
   }
   function sahTeks(t) { try { return sah(JSON.parse(t)); } catch (e) { return false; } }
 
-  var masaSimpan = null, dipulihkan = false;
+  var masaSimpan = null, dipulihkan = false, gagal = false;
+  /** v14.52: keadaan simpan automatik gagal (storan penuh / disekat). UI mendengar 'nusa:gagal-simpan' untuk jalur amaran. */
+  function tandaGagal(x) {
+    if (gagal === x) { return; }
+    gagal = x;
+    try { if (root.window && typeof root.window.dispatchEvent === 'function' && typeof CustomEvent === 'function') { root.window.dispatchEvent(new CustomEvent('nusa:gagal-simpan', { detail: { gagal: x } })); } } catch (e) { /* abaikan */ }
+  }
+  function gagalSimpan() { return gagal; }
 
   /** Simpan profil. Pulang { ok:true } atau { ok:false, ralat:'...' }. Bacaan semula mengesahkan simpanan; kegagalan memulihkan nilai lama. */
   function savePlayer(profil, meta) {
     if (!sah(profil)) { return { ok: false, ralat: 'Profil pemain tidak lengkap.' }; }
     var s = storan();
-    if (!s) { return { ok: false, ralat: 'Pelayar menyekat storan setempat. Matikan mod peribadi atau benarkan data tapak web, kemudian cuba lagi.' }; }
+    if (!s) { tandaGagal(true); return { ok: false, ralat: 'Pelayar menyekat storan setempat. Matikan mod peribadi atau benarkan data tapak web, kemudian cuba lagi.' }; }
     var sebelum = null;
     try {
       normalisasi(profil);
@@ -256,8 +263,9 @@
       var lama = null; try { lama = sebelum ? JSON.parse(sebelum) : null; } catch (x) { lama = null; }
       if (lama && sah(lama) && lama.id === profil.id && sebelum !== sr.teks) { s.setItem(KEY_BAK, sebelum); }   // sandaran = simpanan sah terakhir watak yang sama
       else if (!lama || !sah(lama) || lama.id !== profil.id) { s.removeItem(KEY_BAK); }                          // watak berbeza: jangan simpan sandaran watak lain
-      masaSimpan = new Date();
+      masaSimpan = new Date(); tandaGagal(false);
     } catch (e) {
+      tandaGagal(true);
       try { if (sebelum === null) { s.removeItem(KEY); } else { s.setItem(KEY, sebelum); } } catch (x) { /* abaikan */ }   // pulihkan nilai lama
       return { ok: false, ralat: 'Profil tidak dapat disimpan (storan penuh atau disekat).' };
     }
@@ -493,6 +501,7 @@
 
   return {
     KEY: KEY,
+    gagalSimpan: gagalSimpan,
     rngBerbenih: rngBerbenih,
     NAMA_ACARA: NAMA_ACARA,
     DEFAULTS: DEFAULTS,

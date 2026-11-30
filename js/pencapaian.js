@@ -330,8 +330,28 @@
     if (ubah) { simpan(st); }
   }
 
+  /** v14.52: trofi watak p untuk eksport simpanan ({ dibuka, dilihat, jejak }), atau null jika tiada. */
+  function eksportWatak(p) {
+    var k = kunciWatak(p); if (!k) { return null; }
+    var r = bacaMentah(p), w = r.watak[k];
+    if (!w || !w.dibuka || !Object.keys(w.dibuka).length) { return null; }
+    return { dibuka: w.dibuka, dilihat: w.dilihat || {}, jejak: r.jejak[k] || null };
+  }
+  /** v14.52: gabung trofi daripada kod simpanan yang diimport (trofi sedia ada tidak dipadam). Pulang bilangan trofi. */
+  function importWatak(p, d) {
+    var k = kunciWatak(p), s = storan();
+    if (!k || !s || !d || typeof d !== 'object' || !d.dibuka || typeof d.dibuka !== 'object') { return 0; }
+    var r = bacaMentah(p), w = r.watak[k] || { dibuka: {}, dilihat: {} };
+    w.dibuka = Object.assign({}, d.dibuka, w.dibuka || {});
+    w.dilihat = Object.assign({}, d.dilihat && typeof d.dilihat === 'object' ? d.dilihat : {}, w.dilihat || {});
+    r.watak[k] = w;
+    if (d.jejak && typeof d.jejak === 'object' && !r.jejak[k]) { r.jejak[k] = d.jejak; }
+    try { s.setItem(KUNCI, JSON.stringify(r)); } catch (e) { return 0; }
+    return Object.keys(w.dibuka).length;
+  }
+
   return {
     KUNCI: KUNCI, SENARAI: SENARAI, KATEGORI: KATEGORI, TAHAP: TAHAP, BULAN_SAYAP: BULAN_SAYAP, BULAN_INTEGRITI: BULAN_INTEGRITI,
-    muat: muat, simpan: simpan, kunciWatak: kunciWatak, semak: semak, proses: proses, kemajuan: kemajuan, bilBaru: bilBaru, tandaDilihat: tandaDilihat
+    muat: muat, simpan: simpan, kunciWatak: kunciWatak, semak: semak, proses: proses, kemajuan: kemajuan, bilBaru: bilBaru, tandaDilihat: tandaDilihat, eksportWatak: eksportWatak, importWatak: importWatak
   };
 });

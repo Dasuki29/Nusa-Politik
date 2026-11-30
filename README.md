@@ -77,7 +77,7 @@ Modul utama dalam `js/`:
 | `map.js`, `geo.js` | Peta SVG negeri (KL, Putrajaya, Labuan berasingan), parlimen, DUN dan Daerah Mengundi |
 | `menu.js` | Menu utama pada `index.html` (Sambung, Permainan Baharu, Cara Bermain) |
 | `perlembagaan.js` | Modal rujukan Perlembagaan Parti (fasal boleh lipat) |
-| `slot.js`, `slotpanel.js` | Slot simpanan berbilang (5 watak) dan panel Simpanan Permainan pada menu |
+| `slot.js`, `slotpanel.js` | Slot simpanan berbilang (5 watak) dan panel Simpanan Permainan pada menu; v14.52: eksport membawa pingat, Kesihatan Simpanan, peringatan sandaran selepas PRU |
 | `stress.js` | Stress, Kesihatan, tindakan Rehat dan kesan kepada risiko tamat kerjaya |
 | `hayat.js` | Umur pemain, risiko kesihatan, Legacy Summary (kerjaya tamat) dan peralihan kategori mengikut umur pada AGM |
 | `parti.js`, `sarawak.js` | Penjenamaan parti (nama, logo, istilah) dan peraturan khas parti Sarawak (GPS, kuota, Premier) |
@@ -274,6 +274,7 @@ node tools/ujian-audio.js        # pelayar: muzik latar UMNO dimuat untuk pemain
 node tools/ujian-rundingan.js    # pelayar: Presiden UMNO di Parlimen tergantung: dialog Rundingan Gabungan, pilih rakan, Bentuk Kerajaan, EN
 node tools/ujian-hemisikal.js    # pelayar: carta hemisikal tab Dewan (222 / DUN), kerusi pemain, animasi + Langkau, perubahan kerusi, sejarah PRU, carta undian, EN
 node tools/ujian-perlembagaan.js # pelayar: menu Perlembagaan UMNO bertab (6 dokumen), Struktur Organisasi Fasa A, EN
+node tools/ujian-simpanan.js     # pelayar: Kesihatan Simpanan di Menu, titik Menu, modal sandaran selepas PRU, fail sandaran membawa pingat, jalur gagal simpan, EN
 ```
 
 Ujian pelayar memerlukan Playwright dan Chromium; ia dilangkau (kod keluar 0) jika tiada. `tools/simulasi.js` mengambil kira-kira setengah saat bagi setiap bulan permainan, jadi untuk semakan pantas guna bilangan kecil, contohnya `node tools/simulasi.js 3 120`. `PARTI=PBB` atau `PARTI=PRS` memainkan bot sebagai parti Sarawak, `PARTI=MCA` sebagai ahli MCA, `PARTI=MIC` sebagai ahli MIC, `PARTI=PPP` sebagai ahli PPP dan `PARTI=PBRS` sebagai ahli PBRS.

@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.52 — 💾 Audit Simpanan & Keselamatan Data (mockup dipersetujui)
+
+- **Audit:** profil selepas ~20 tahun permainan hanya ~17.5 KB (satu slot + sandaran dalaman ~36 KB, < 1% had pelayar); saiz bukan punca "watak hilang" (maklum balas baris 58). Punca sebenar: data pelayar dipadam. Pencapaian tidak ikut eksport; peringatan sandaran hanya toast.
+- **🏅 Pingat ikut sandaran:** kod NUSA1 / fail .json kini membawa pencapaian watak semasa; import menggabungkan pingat. Kod lama (tanpa pingat) masih sah.
+- **🛡️ Kesihatan Simpanan** (Menu › Pindah Career): status 🟢🟠🔴, sandaran luar terakhir (hari lalu + masa permainan), storan kekal, sandaran dalaman, jenis pelayar, pingat dan saiz storan. Titik 🟠/🔴 pada butang Menu.
+- **🗳️ Peringatan selepas PRU:** modal Salin kod / Muat turun / Nanti apabila PRU berlaku (atau 5 tahun permainan) sejak sandaran terakhir watak; "Nanti" senyap sehingga PRU seterusnya.
+- **⚠️ Jalur amaran gagal simpan:** kekal di atas papan pemuka apabila storan penuh / disekat, hilang apabila simpanan berjaya semula.
+- ⚠️ Andaian: oren = ≥ 14 hari atau PRU / 5 tahun permainan sejak sandaran; merah = tiada sandaran langsung atau pelayar dalam-aplikasi (mod peribadi tidak dapat dikesan dengan pasti). Data undo tidak dieksport. Rekod sandaran setiap watak dalam `nusa_sandaran_watak`.
+- Ujian: unit v14.52 (274 ujian), `tools/ujian-simpanan.js`.
+
 ## v14.51 — 📡 Audit Media & Sentimen: Imej Awam, kesan kempen, satu kitaran berita (mockup dipersetujui)
 
 - **Audit:** 6 meter imej / sentimen; Sokongan Belia hanya +1 IP (tidak masuk keputusan PRU) dan Kesedaran Manifesto tidak dibaca modul lain; Persepsi Negatif (tinggi = buruk) berkesan kecil. Krisis media daripada 5 sumber (sidang media, krisis tular, acara kabinet, acara Fitnah, pencabar Pemfitnah) tanpa penyelarasan: 2–3 sebulan mungkin. Kaji Selidik dan Bilik Gerakan baik dan kekal.

@@ -203,6 +203,17 @@
     .menu-baris__teks small { color: var(--text-muted); }
     .menu-kaki { margin-top: var(--space-3); display: flex; justify-content: flex-end; }
     @media (max-width: 380px) { .menu-grid { grid-template-columns: 1fr; } }
+    /* v14.52: Kesihatan Simpanan */
+    .ks { border: 2px solid var(--border, #2E333F); border-radius: 10px; padding: 8px 10px; margin: 0 0 8px; font-size: .82rem; }
+    .ks__baris { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px dashed var(--border-soft, #444); }
+    .ks__baris:last-of-type { border-bottom: 0; }
+    .ks__baris b { text-align: right; }
+    .ks .ok { color: var(--success, #2e9e5b); } .ks .wr { color: var(--warning, #d98b06); } .ks .bad { color: var(--danger, #d64545); }
+    .ks__bar { height: 6px; background: rgba(128, 128, 128, .25); border-radius: 3px; overflow: hidden; margin: 6px 0 2px; } .ks__bar i { display: block; height: 100%; background: var(--success, #2e9e5b); }
+    .titik-simpan { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-left: 4px; vertical-align: middle; }
+    .titik-simpan--oren { background: var(--warning, #d98b06); } .titik-simpan--merah { background: var(--danger, #d64545); }
+    .jalur-gagal { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 12px; margin: 0 0 10px; border: 2px solid var(--danger, #d64545); border-radius: 10px; background: rgba(214, 69, 69, .12); font-size: .85rem; }
+    .jalur-gagal span { flex: 1; min-width: 200px; }
     .modal__body p { margin: 0 0 var(--space-3); color: var(--text-muted); }
     .modal__body ul { margin: 0 0 var(--space-3); padding-left: 1.2rem; color: var(--text-muted); }
     .modal__body li { margin-bottom: 4px; }
@@ -230,7 +241,7 @@
     <div class="header-actions">
       <button type="button" class="btn btn--ghost btn--sm lang-switch" data-lang-switch id="btn-lang" aria-pressed="false" aria-label="Tukar bahasa / Switch language" title="Bahasa / Language"><span data-lang="BM" class="is-on">BM</span><span class="lang-switch__sep" aria-hidden="true"> | </span><span data-lang="EN">EN</span></button>
       <button type="button" class="btn btn--ghost btn--sm" id="btn-skema" data-skema-btn title="Tukar ke paparan gelap" aria-label="Tukar ke paparan gelap">🌙</button>
-      <button type="button" class="btn btn--ghost btn--sm" id="btn-menu" title="Menu: rupa, struktur, perlembagaan, simpanan &amp; tukar watak" aria-label="Menu" aria-haspopup="dialog">🏠<span class="plb-btn-teks"> Menu</span></button>
+      <button type="button" class="btn btn--ghost btn--sm" id="btn-menu" title="Menu: rupa, struktur, perlembagaan, simpanan &amp; tukar watak" aria-label="Menu" aria-haspopup="dialog">🏠<span class="plb-btn-teks"> Menu</span><span class="titik-simpan" id="titik-simpan" hidden></span></button>
       <button type="button" class="btn btn--ghost btn--sm lagu-btn" id="btn-lagu" aria-expanded="false" aria-controls="kad-lagu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lagu</span></button>
       <button type="button" class="btn btn--ghost btn--sm" id="btn-bersara" title="Bersara awal dan lihat rumusan kerjaya" aria-label="Bersara"><span aria-hidden="true">🏁</span><span class="btn__text">Bersara</span></button>
       <button type="button" class="btn btn--danger btn--sm" id="btn-reset" title="Reset permainan" aria-label="Reset"><span aria-hidden="true">🔄</span><span class="btn__text">Reset</span></button>
@@ -392,6 +403,7 @@
         <h3 class="menu-sub">Pindah Career ke Peranti Lain</h3>
         <p class="note" style="margin:0 0 8px">Simpanan hanya wujud dalam pelayar ini. Eksport watak, kemudian import di fon atau laptop lain. Tiada akaun diperlukan.</p>
         <p class="note" style="margin:0 0 8px">Simpanan boleh hilang jika data pelayar dipadam, mod peribadi, atau pelayar dalam-aplikasi (Instagram, Threads). Eksport sandaran dengan kerap.</p>
+        <div id="pindah-kesihatan" class="ks" aria-live="polite"></div>
         <div class="menu-grid" id="pindah-eksport">
           <button type="button" class="btn btn--gold" data-pindah="salin">📋 Salin Kod Simpanan</button>
           <button type="button" class="btn btn--ghost" data-pindah="fail">⬇️ Muat Turun Fail</button>
