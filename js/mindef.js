@@ -81,6 +81,7 @@
   function aktif(p) {
     var K = KB(); if (!p || !K) { return false; }
     var k = K.getKabinet(p);
+    if (K.pegangPortfolio) { return K.pegangPortfolio(p, /^Menteri Pertahanan$/); }   // v14.37: termasuk TPM yang merangkap portfolio
     return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && /^Menteri Pertahanan$/.test(String(k.portfolioName || '')));
   }
   function laras(m, x) {

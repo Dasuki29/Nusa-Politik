@@ -79,6 +79,7 @@
   function aktif(p) {
     var K = KB(); if (!p || !K) { return false; }
     var k = K.getKabinet(p);
+    if (K.pegangPortfolio) { return K.pegangPortfolio(p, /^Menteri Luar Negeri$/); }   // v14.37: termasuk TPM yang merangkap portfolio
     return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && /^Menteri Luar Negeri$/.test(String(k.portfolioName || '')));
   }
   function ralatAm(p) { return aktif(p) ? '' : 'Hanya Menteri Luar Negeri.'; }

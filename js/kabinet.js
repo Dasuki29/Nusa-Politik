@@ -132,6 +132,12 @@
   function SB(p) { return !!(p && !SW(p.parti) && String(p.negeri || '').toLowerCase() === 'sabah'); }
   /* v13.83: ID portfolio Sarawak lama (simpanan lama) dipetakan ke portfolio sebenar yang terdekat. */
   var ID_LAMA = { sw_pembangunan_sosial: 'sw_wanita', sw_sumber_asli: 'sw_perdagangan', sw_kewangan: 'sw_infra' };
+  /** v14.37: pemain memegang portfolio Menteri ini? Menteri Penuh, atau TPM yang merangkap portfolio itu (js/tpm.js). */
+  function pegangPortfolio(p, re) {
+    var k = getKabinet(p); if (!p || !k.hasGovernmentRole) { return false; }
+    if (k.roleLevel === 'MENTERI_PENUH') { return re.test(String(k.portfolioName || '')); }
+    return k.roleLevel === 'TIMBALAN_PM' && !!(k.rangkap && k.rangkap.nama) && re.test(String(k.rangkap.nama));
+  }
   function cariPortfolio(id) {
     if (id === PORTFOLIO_MB.id) { return PORTFOLIO_MB; }
     if (ID_LAMA[id]) { id = ID_LAMA[id]; }
@@ -252,10 +258,10 @@
     if ((sumber !== 'PARLIMEN' && sumber !== 'SENAT') || !DARI_CSV) { return semua; }
     var ip = Number(p.ip) || 0, rg = S().rngBerbenih(String(p.id) + '|kabinet|' + p.tahun), kunci = {};
     semua.forEach(function (d) { kunci[d.id] = rg(); });
+    // v14.37 (maklum balas baris 60): semua portfolio dipaparkan. Yang layak IP dahulu (paling hampir IP anda), kemudian yang terkunci (IP terendah dahulu).
     var ok = semua.filter(function (d) { return d.ip <= ip; }).sort(function (x, y) { return (y.ip - x.ip) || (kunci[x.id] - kunci[y.id]); });
-    // v14.6 (maklum balas baris 51): sekurang-kurangnya 2 Timbalan Menteri sentiasa dipaparkan (dahulu IP tinggi = Menteri Penuh sahaja)
-    var tm = ok.filter(function (d) { return d.tahap === 'TIMBALAN_MENTERI'; }).slice(0, 2), lain = ok.filter(function (d) { return tm.indexOf(d) < 0; }).slice(0, CONFIG.HAD_PILIHAN - tm.length);
-    return lain.concat(tm);
+    var kunciIP = semua.filter(function (d) { return d.ip > ip; }).sort(function (x, y) { return (x.ip - y.ip) || (kunci[x.id] - kunci[y.id]); });
+    return ok.concat(kunciIP);
   }
   function senaraiPortfolio(p) {
     var k = getKabinet(p);
@@ -390,6 +396,7 @@
     return { label: label, negeri: p.negeri || '', item: item, semua: semua, sedia: !!(mb && mb.boleh), peluang: mb ? mb.peluang : null, sendiri: !!(mb && mb.sendiri) };
   }
   function lantikDi(p, k, tahap, nama, log) {
+    k.rangkap = null;   // v14.37: portfolio rangkap TPM dipilih semula setiap lantikan
     k.mbTertunda = false; k.hasGovernmentRole = true; k.roleLevel = tahap; k.portfolioName = nama; k.portfolioId = tahap === 'MENTERI_BESAR' && !SW(p.parti) && !SB(p) ? PORTFOLIO_MB.id : '';   // v13.81: KM Sabah mendapat Pejabat Ketua Menteri   // v13.69: MB/KM pegang portfolio 1 k.governanceRating = CONFIG.RATING_AWAL; k.tekananPolitik = CONFIG.TEKANAN_AWAL;
     k.bulanBerjawatan = 0; k.ratingRendah = 0; k.lobi = null; k.acara = null;
     k.popularitiNasional = CONFIG.POP_AWAL; k.risikoRombak = 0; k.ratingLalu = CONFIG.RATING_AWAL; k.cdfBaki = CONFIG.CDF.BULANAN[tahap]; k.cdfBulan = 0; k.cdfJumlah = 0;
@@ -741,7 +748,7 @@
 
   return {
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
-    kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO,
+    kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio,
     setRng: function (f) { rngLalai = f || Math.random; },
     getKabinet: getKabinet, lantikSenator: lantikSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
     laras: laras, tamatPenggal: tamatPenggal, lucutJawatan: lucutJawatan, prosesBulan: prosesBulan, acaraSemasa: acaraSemasa, jawabAcara: jawabAcara, ringkasan: ringkasan

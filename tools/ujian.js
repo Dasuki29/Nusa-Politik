@@ -3754,7 +3754,7 @@ ujian('v14.17: Pesuruhjaya Tinggi bagi negara Komanwel, Tuan/Puan Yang Terutama 
 
 ujian('v14.6 baris 51: senarai lobi Parlimen IP tinggi masih memaparkan Timbalan Menteri', () => {
   const KB = g.MyPolitikKabinet; P.daftar({ umur: 40 }); P.tetap({ ip: 5000, myr: 100000, kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { lobi: { sumber: 'PARLIMEN' } }) });
-  const s = KB.senaraiPortfolio(S.loadPlayer()); sama(s.length, KB.CONFIG.HAD_PILIHAN); betul(s.filter((x) => x.tahap === 'TIMBALAN_MENTERI').length >= 2, JSON.stringify(s.map((x) => x.nama)));
+  const s = KB.senaraiPortfolio(S.loadPlayer()); sama(s.length, 60, 'v14.37: semua portfolio'); betul(s.filter((x) => x.tahap === 'TIMBALAN_MENTERI' && x.boleh).length >= 2, JSON.stringify(s.map((x) => x.nama)));
   betul(s.some((x) => x.tahap === 'MENTERI_PENUH')); S.clearPlayer();
 });
 
@@ -4006,6 +4006,26 @@ ujian('v14.36 Pejabat PM Fasa 2: Istana (titah, perkenan darurat), negeri (tuntu
   betul(!PP.luluskanBajet().ok, 'bukan bulan Bajet'); P.tetap({ bulan: 9 }); r = PP.pilihTema('pembangunan'); betul(r.ok, r.ralat); r = PP.larasBajet('kesihatan', 1); betul(r.ok, r.ralat); betul(!PP.larasBajet('kesihatan', 1).ok, 'had ±5%');
   const kb0 = K.getKabinet(S.loadPlayer()).governanceRating; r = PP.luluskanBajet(); betul(r.ok, r.ralat); betul(K.getKabinet(S.loadPlayer()).governanceRating >= kb0 + 4 || K.getKabinet(S.loadPlayer()).governanceRating === 100, 'Tadbir Urus naik');
   sama(PP.larasDewan(S.loadPlayer()), 0.03); betul(!PP.luluskanBajet().ok, 'sekali setahun');
+});
+
+ujian('v14.37 Fasa 3: lobi semua portfolio, portfolio rangkap TPM (tab pejabat), tugas TPM, acara Pemangku PM, dilema, digugurkan', () => {
+  const KB = g.MyPolitikKabinet, T = g.MyPolitikTPM;
+  P.daftar({}); P.tetap({ tahun: 2027, bulan: 3, ip: 520, myr: 90000, ap: 20 }); betul(KB.bukaLobi('PARLIMEN').ok);
+  let s = KB.senaraiPortfolio(S.loadPlayer()); sama(s.length, 60); betul(s[0].boleh && s[0].ip <= 520, 'yang layak dahulu'); betul(!s[s.length - 1].boleh && s[s.length - 1].kurangIP > 0, 'terkunci di hujung');
+  const kunci = s.filter((x) => !x.boleh)[0]; betul(!KB.lobiPortfolio(kunci.id).ok, 'terkunci tidak boleh dilobi');
+  /* TPM */
+  P.daftar({}); P.tetap({ tahun: 2027, bulan: 3, ap: 20, myr: 50000 }); betul(KB.lantikKanan('TIMBALAN_PM').ok); let p = S.loadPlayer(); betul(T.adalahTPM(p));
+  let k = T.keadaan(p); sama(k.percaya, 60); sama(k.rangkap, null); betul(k.senaraiRangkap.length >= 25 && !k.senaraiRangkap.some((d) => /Kewangan/.test(d.nama)), 'tanpa Kewangan');
+  const kkdw = k.senaraiRangkap.filter((d) => d.nama === 'Menteri Kemajuan Desa dan Wilayah')[0]; betul(kkdw && kkdw.pejabat === 'Pejabat KKDW');
+  betul(!g.MyPolitikKKDW.aktif(p), 'belum merangkap'); let r = T.pilihRangkap(kkdw.id); betul(r.ok, r.ralat); p = S.loadPlayer(); betul(g.MyPolitikKKDW.aktif(p), 'Pejabat KKDW dibuka untuk TPM');
+  betul(g.MyPolitikJemaah.senarai(p).some((x) => x.portfolio === kkdw.nama && x.anda), 'Jemaah: portfolio rangkap = Anda'); betul(!T.pilihRangkap('tiada').ok, 'sekali setahun');
+  sama(T.keadaan(p).had, 2); betul(!T.tugas('jk').ok, 'pilih JK dahulu'); betul(T.pilihJK('kos').ok); r = T.tugas('jk'); betul(r.ok, r.ralat); r = T.tugas('selaras'); betul(r.ok, r.ralat);
+  betul(!T.tugas('wakil').ok, 'had 2 tugas'); sama(T.getTPM(S.loadPlayer()).percaya, 62);
+  const m0 = S.loadPlayer().myr; T.prosesBulan({ rng: () => 0.05 }); p = S.loadPlayer(); betul(p.myr >= m0 + 2000, 'elaun rangkap'); betul(T.keadaan(p).pemangku, 'acara Pemangku PM');
+  r = T.jawabPemangku(T.keadaan(p).pemangku.pilihan[1].id, { rng: () => 0.1 }); betul(r.ok, r.ralat);
+  let x = T.getTPM(S.loadPlayer()); x.dilema = { bulan: 2027 * 12 + 3 }; P.tetap({ tpm: x }); r = T.jawabDilema('sertai'); betul(r.ok, r.ralat); sama(T.getTPM(S.loadPlayer()).percaya < 40, true);
+  x = T.getTPM(S.loadPlayer()); x.percaya = 10; P.tetap({ tpm: x }); const ev = T.prosesBulan({ rng: () => 0.2 }).peristiwa; betul(ev.some((e) => /menggugurkan/.test(e.mesej)), JSON.stringify(ev));
+  p = S.loadPlayer(); sama(KB.getKabinet(p).roleLevel, 'MENTERI_PENUH'); sama(KB.getKabinet(p).portfolioName, kkdw.nama); betul(g.MyPolitikKKDW.aktif(p), 'kekal Menteri KKDW');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

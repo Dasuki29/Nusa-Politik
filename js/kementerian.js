@@ -50,7 +50,8 @@
       var K = KB(); if (!p || !K) { return false; }
       var k = K.getKabinet(p);
       if (def.aktif) { return !!def.aktif(p, k); }                                     // v13.81: syarat khas (cth. Ketua Menteri Sabah)
-      return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && def.portfolio.test(String(k.portfolioName || '')));
+      if (K.pegangPortfolio) { return K.pegangPortfolio(p, def.portfolio); }   // v14.37: termasuk TPM yang merangkap portfolio
+    return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && def.portfolio.test(String(k.portfolioName || '')));
     }
     function pilihanDasar(kod, id) { var t = def.dasar[kod]; for (var i = 0; i < t.pilihan.length; i++) { if (t.pilihan[i].id === id) { return t.pilihan[i]; } } return t.pilihan[0]; }
     /** Gunakan kesan: meter (dan separuh kekal ke bonus jika kekal), kesan khas dikumpul ke kes/patch/d. */

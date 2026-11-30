@@ -77,6 +77,7 @@
   function aktif(p) {
     var K = KB(); if (!p || !K) { return false; }
     var k = K.getKabinet(p);
+    if (K.pegangPortfolio) { return K.pegangPortfolio(p, /^Menteri (Kemajuan Desa dan Wilayah|Pembangunan Luar Bandar)$/); }   // v14.37: termasuk TPM yang merangkap portfolio
     return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && /^Menteri (Kemajuan Desa dan Wilayah|Pembangunan Luar Bandar)$/.test(String(k.portfolioName || '')));
   }
   function cari(id) { return PROJEK.filter(function (x) { return x.id === id; })[0] || null; }

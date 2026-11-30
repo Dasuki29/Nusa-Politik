@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.37 — 🤝 Fasa 3: Lobi semua jawatan menteri, portfolio rangkap TPM, Pejabat TPM (maklum balas baris 60, mockup dipersetujui)
+
+- **Lobi Portfolio Kerajaan memaparkan semua portfolio:** 30 Menteri dan 30 Timbalan Menteri (dahulu 5). Yang layak IP dipapar dahulu, yang terkunci 🔒 dengan bar IP. Cip tapis: Boleh dilobi (lalai) · Menteri · Timbalan · Semua. Kos, peluang, elaun dan 3 percubaan tidak berubah.
+- **Portfolio rangkap TPM:** Timbalan Perdana Menteri memilih satu portfolio Menteri Penuh (kecuali Kewangan) atau kekal tanpa portfolio. Portfolio berpejabat (KDN, MINDEF, KKDW, Wisma Putra, KPM, KKM, Ekonomi, KPKT) membuka tab pejabat kementerian itu; Jemaah Menteri menanda portfolio itu "Anda". Rangkap: elaun tambahan RM 2,000 dan Stress +2 sebulan; tanpa portfolio: had tugas TPM 3 sebulan. Tukar sekali setahun.
+- **🤝 Pejabat TPM** (sub-tab Ringkasan · Tugas): meter Kepercayaan PM (awal 60) dan Pengaruh pewaris (awal 35; 60+ = Sokongan Perwakilan +1 sebulan). Jawatankuasa Kabinet (Kos Sara Hidup / Pengurusan Bencana / Pembasmian Kemiskinan, pilih setahun sekali) dan tugas bulanan: pengerusikan JK, selaras rakan gabungan, wakil PM, jelajah akar umbi (had 2 sebulan).
+- **Acara:** Pemangku PM (≈10% sebulan: banjir, ugutan rakan gabungan, himpunan bantahan; tidak dijawab = Kepercayaan PM −5) dan dilema kesetiaan apabila Pengaruh 40+ (setia / diam / sertai desakan; tiada undi tidak percaya automatik). Kepercayaan PM bawah 30: 25% sebulan digugurkan; TPM yang merangkap kekal sebagai Menteri portfolio itu.
+- Modul baharu `js/tpm.js`, `js/tpm-ui.js`; `kabinet.pegangPortfolio` dipakai oleh semua pejabat kementerian. Ujian pelayar `tools/ujian-tpm.js` dan ujian unit v14.37; ujian v14.6 dikemas kini. Nilai ialah anggaran permainan.
+
 ## v14.36 — 👑 Pejabat Perdana Menteri Fasa 2 (maklum balas baris 62, mockup dipersetujui)
 
 - **Pejabat PM kini ada 6 sub-tab:** 📊 Ringkasan · 👑 Istana · 🗺️ Negeri · 👥 Menteri · 💰 Bajet · ⚡ Kuasa. Kandungan lama (majoriti, blok gabungan, tuntutan rakan; rombakan, agih portfolio, dasar mega, langkah tegas, darurat) dipindah ke Ringkasan dan Kuasa tanpa perubahan.

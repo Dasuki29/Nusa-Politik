@@ -230,6 +230,7 @@
     var MDUI = W.MyPolitikMINDEFUI; if (MDUI && W.MyPolitikMINDEF && W.MyPolitikMINDEF.aktif(p)) { tabK.push(['mindef', '🎖️ Pejabat MINDEF']); }   // v13.73
     var KWUI = W.MyPolitikKKDWUI; if (KWUI && W.MyPolitikKKDW && W.MyPolitikKKDW.aktif(p)) { tabK.push(['kkdw', '🏡 Pejabat KKDW']); }   // v13.74
     var PMUI = W.MyPolitikPMUI; if (PMUI && W.MyPolitikPM && W.MyPolitikPM.isPrimeMinister(p)) { tabK.push(['pm', '👑 Pejabat PM']); }   // v13.75
+    var TPMUI = W.MyPolitikTPMUI; if (TPMUI && W.MyPolitikTPM && W.MyPolitikTPM.adalahTPM(p)) { tabK.unshift(['tpm', '🤝 Pejabat TPM']); }   // v14.37
     var KLUI = W.MyPolitikKLNUI; if (KLUI && W.MyPolitikKLN && W.MyPolitikKLN.aktif(p)) { tabK.push(['kln', '🌐 Wisma Putra']); }   // v13.76
     var KEMUI = W.MyPolitikKementerianUI, KEMS = W.MyPolitikKementerian ? W.MyPolitikKementerian.senarai() : [];   // v13.77: kementerian generik
     KEMS.forEach(function (mk) { if (KEMUI && mk.aktif(p)) { tabK.push([mk.def.kunci, mk.def.tab]); } });
@@ -242,6 +243,7 @@
       if (tabEXCO === 'mindef') { return h + MDUI.kad(p) + '</section>'; }
       if (tabEXCO === 'kkdw') { return h + KWUI.kad(p) + '</section>'; }
       if (tabEXCO === 'pm') { return h + PMUI.kad(p) + '</section>'; }
+      if (tabEXCO === 'tpm') { return h + TPMUI.kad(p) + '</section>'; }
       if (tabEXCO === 'kln') { return h + KLUI.kad(p) + '</section>'; }
       if (KEMS.some(function (mk) { return mk.def.kunci === tabEXCO; })) { return h + KEMUI.kad(tabEXCO, p) + '</section>'; }
     }
@@ -674,6 +676,19 @@
     var min = layak.reduce(function (a, x) { return x.myr < a ? x.myr : a; }, layak[0].myr), kurang = min - (Number(p.myr) || 0);
     return '<div class="banner banner--gold"><strong>Dana tidak mencukupi</strong>Portfolio termurah yang anda layak perlukan RM ' + fmt(min) + ' (kurang RM ' + fmt(kurang) + '). Pilih Tangguh dan kembali bila Dana cukup.</div>';
   }
+  /** v14.37 (maklum balas baris 60): semua portfolio dipaparkan; cip tapis Boleh dilobi / Menteri / Timbalan / Semua (lalai: Boleh dilobi). */
+  function tapisLobi(L) {
+    if (!L || L.length <= 8) { return ''; }
+    var n = function (f) { return L.filter(f).length; };
+    var C = [['boleh', 'Boleh dilobi', n(function (x) { return x.boleh; })], ['MENTERI_PENUH', 'Menteri', n(function (x) { return x.tahap === 'MENTERI_PENUH'; })], ['TIMBALAN_MENTERI', 'Timbalan', n(function (x) { return x.tahap === 'TIMBALAN_MENTERI'; })], ['semua', 'Semua', L.length]];
+    return '<div class="lb-tapis" role="group" aria-label="Tapis portfolio">' + C.map(function (c, i) { return '<button type="button" class="tn-seg__b' + (i === 0 ? ' is-on' : '') + '" data-lt="' + c[0] + '"><span>' + c[1] + '</span> (' + c[2] + ')</button>'; }).join('') + '</div>';
+  }
+  W.document.addEventListener('click', function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-lt]') : null; if (!b) { return; }
+    var f = b.getAttribute('data-lt');
+    Array.prototype.forEach.call(W.document.querySelectorAll('[data-lt]'), function (x) { x.classList.toggle('is-on', x === b); });
+    Array.prototype.forEach.call(W.document.querySelectorAll('[data-lt-t]'), function (li) { li.hidden = !(f === 'semua' || (f === 'boleh' ? li.getAttribute('data-lt-b') === '1' : li.getAttribute('data-lt-t') === f)); });
+  });
   async function lobi() {
     if (!KB) { return; }
     var guard = 0;
@@ -682,9 +697,9 @@
       if (!k.lobi) { break; }
       var id = await modal({
         tajuk: '🏛️ Lobi Portfolio Kerajaan',
-        isi: '<p>Parti membentuk kerajaan. Guna <b>IP</b> dan <b>Dana</b> untuk melobi satu portfolio. Lobi gagal = separuh kos hilang. Percubaan tinggal: <b>' + k.lobi.baki + '</b>.</p><p style="font-size:.85rem">IP: <b>' + fmt(p.ip) + '</b> · Dana: <b>RM ' + fmt(p.myr) + '</b></p>' + amaranDanaLobi(p, k) + '<ul class="acara__pil">' +
+        isi: '<p>Parti membentuk kerajaan. Guna <b>IP</b> dan <b>Dana</b> untuk melobi satu portfolio. Lobi gagal = separuh kos hilang. Percubaan tinggal: <b>' + k.lobi.baki + '</b>.</p><p style="font-size:.85rem">IP: <b>' + fmt(p.ip) + '</b> · Dana: <b>RM ' + fmt(p.myr) + '</b></p>' + amaranDanaLobi(p, k) + tapisLobi(k.portfolio) + '<ul class="acara__pil">' +
           (k.tpm && k.tpm.layak ? opsi('TPM', '🤝 Lobi Timbalan Perdana Menteri', 'Timbalan Presiden · kos ' + (k.tpm.ap ? k.tpm.ap + ' AP + ' : '') + 'RM ' + fmt(k.tpm.myr) + ' + ' + k.tpm.ip + ' IP · peluang ± ' + k.tpm.peluang + '% (' + (k.tpm.pmSendiri ? 'PM dari parti anda' : 'PM dari rakan gabungan') + ') · elaun +RM 6,000 &amp; +25 IP/bulan' + (k.tpm.boleh ? '' : '<br>' + esc(k.tpm.sebab)), k.tpm.boleh) : '') +   // v13.40
-          (k.portfolio.length ? '' : '<li class="muted" style="list-style:none">Tiada portfolio dibuka pada IP anda sekarang (minimum 250 IP).</li>') + k.portfolio.map(function (x) { return opsi(x.id, (x.ikon ? x.ikon + ' ' : '') + esc(x.nama) + (x.kurangIP ? ' 🔒' : ''), (x.kurangIP ? '<span class="exco-ip"><i style="width:' + Math.round(100 * (1 - x.kurangIP / x.ip)) + '%"></i></span>Kurang ' + x.kurangIP + ' IP · ' : '') + esc(x.tahapNama) + ' · kos IP ' + x.ip + ' + RM ' + fmt(x.myr) + ' · peluang ± ' + x.peluang + '% · elaun +RM ' + fmt(x.elaun.myr) + ' &amp; +' + x.elaun.ip + ' IP/bulan' + (x.boleh ? '' : '<br>' + esc(x.sebab)), x.boleh); }).join('') +
+          (k.portfolio.length ? '' : '<li class="muted" style="list-style:none">Tiada portfolio dibuka pada IP anda sekarang (minimum 250 IP).</li>') + k.portfolio.map(function (x) { return opsi(x.id, (x.ikon ? x.ikon + ' ' : '') + esc(x.nama) + (x.kurangIP ? ' 🔒' : ''), (x.kurangIP ? '<span class="exco-ip"><i style="width:' + Math.round(100 * (1 - x.kurangIP / x.ip)) + '%"></i></span>Kurang ' + x.kurangIP + ' IP · ' : '') + esc(x.tahapNama) + ' · kos IP ' + x.ip + ' + RM ' + fmt(x.myr) + ' · peluang ± ' + x.peluang + '% · elaun +RM ' + fmt(x.elaun.myr) + ' &amp; +' + x.elaun.ip + ' IP/bulan' + (x.boleh ? '' : '<br>' + esc(x.sebab)), x.boleh).replace('<li>', '<li data-lt-t="' + x.tahap + '" data-lt-b="' + (x.boleh ? 1 : 0) + '"' + (k.portfolio.length > 8 && !x.boleh ? ' hidden' : '') + '>'); }).join('') +
           opsi('TANGGUH', 'Tangguh', 'Lobi kekal terbuka sehingga pilihan raya akan datang. Buka semula dari tab Pemilihan bila sedia.', true) + '</ul>',
         butang: []
       });
@@ -853,7 +868,7 @@
     var a = t.getAttribute('data-pru');
     if (a === 'buka') { alir(); } else if (a === 'tindak') { tindak(t.getAttribute('data-id')); } else if (a === 'jentera') { hantarJentera(t.getAttribute('data-i')); } else if (a === 'kejutan') { sibuk = true; kejutan().then(function () { sibuk = false; segarkan(); }, function () { sibuk = false; }); }
     else if (a === 'selesai') { selesai(); } else if (a === 'nasional') { nasional(); } else if (a === 'keputusan') { keputusan(); } else if (a === 'lobi') { lobi(); } else if (a === 'mb') { menteriBesar(); } else if (a === 'acara') { acara(); } else if (a === 'tarik') { tarikDiriPRU(); } else if (a === 'prk-tarik') { tarikDiriPRK(); } else if (a === 'prk-buka') { alirPRK(); } else if (a === 'prk-tindak') { tindakPRK(t.getAttribute('data-id')); } else if (a === 'prk-selesai') { selesaiPRK(); } else if (a === 'prk-keputusan') { keputusanPRK(); } else if (a === 'cdf') { salurCDF(t.getAttribute('data-jumlah')); } else if (a === 'janji') { majuJanji(t.getAttribute('data-id')); }
-    else if (a === 'exco-tab') { var tid = t.getAttribute('data-id'), kems = W.MyPolitikKementerian ? W.MyPolitikKementerian.senarai().map(function (mk) { return mk.def.kunci; }) : []; tabEXCO = ['pejabat', 'mof', 'kdn', 'mindef', 'kkdw', 'pm', 'kln'].concat(kems).indexOf(tid) >= 0 ? tid : 'ringkasan'; segarkan(); } else if (a === 'exco-tindak') { tindakEXCO(t.getAttribute('data-id')); }   // v13.69
+    else if (a === 'exco-tab') { var tid = t.getAttribute('data-id'), kems = W.MyPolitikKementerian ? W.MyPolitikKementerian.senarai().map(function (mk) { return mk.def.kunci; }) : []; tabEXCO = ['pejabat', 'mof', 'kdn', 'mindef', 'kkdw', 'pm', 'tpm', 'kln'].concat(kems).indexOf(tid) >= 0 ? tid : 'ringkasan'; segarkan(); } else if (a === 'exco-tindak') { tindakEXCO(t.getAttribute('data-id')); }   // v13.69
   });
 
   W.NusaPRU_UI = {  nasional: nasional, musim: musim, kad: kad, bahagianTindakan: bahagianTindakan, kadProfil: kadProfil, lencana: lencana, selepasBulan: selepasBulan, alir: alir, kejutan: kejutan, keputusan: keputusan, lobi: lobi, acara: acara, selesai: selesai };

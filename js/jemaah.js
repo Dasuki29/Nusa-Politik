@@ -192,7 +192,7 @@
       var jm = u ? u.jenis : (/Sabah dan Sarawak/.test(nm) ? 'borneo' : jenisRawak()), jtm = jenisRawak(), na = nama(rng, jm, true);
       var r = { portfolio: nm, menteri: u ? u.nama : na, jenis: jm, timbalan: nama(rng, jtm, false), jenisT: jtm };
       if (u && u.jenis === 'anda') { r.jawatanParti = u.jawatan; }
-      if (k.roleLevel === 'MENTERI_PENUH' && k.portfolioName === nm) { r.menteri = null; r.jenis = 'anda'; r.anda = true; }
+      if ((k.roleLevel === 'MENTERI_PENUH' && k.portfolioName === nm) || (tpm && k.rangkap && k.rangkap.nama === nm)) { r.menteri = null; r.jenis = 'anda'; r.anda = true; }   // v14.37: TPM merangkap portfolio
       if (k.roleLevel === 'TIMBALAN_MENTERI' && k.portfolioName === nm.replace(/^Menteri /, 'Timbalan Menteri ')) { r.timbalan = null; r.jenisT = 'anda'; r.andaT = true; }
       out.push(r);
     });

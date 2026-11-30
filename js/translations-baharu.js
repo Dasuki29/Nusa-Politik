@@ -6544,6 +6544,39 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.37 Fasa 3: lobi semua portfolio, Pejabat TPM */
+  ["Boleh dilobi", "Can lobby"], ["Timbalan", "Deputy"], ["Semua", "All"],
+  ["Pejabat TPM", "DPM's Office"], ["Kepercayaan PM", "PM's Trust"], ["Pengaruh pewaris", "Successor influence"],
+  ["Risiko digugurkan dalam rombakan", "Risk of being dropped in a reshuffle"], ["Sokongan Perwakilan +1 sebulan", "Delegate Support +1 a month"],
+  ["Pemangku Perdana Menteri", "Acting Prime Minister"], ["PM di luar negara. Buat keputusan bulan ini.", "The PM is abroad. Decide this month."],
+  ["Banjir besar di pantai timur", "Major floods on the east coast"], ["Isytihar bencana dan gerakkan jentera", "Declare a disaster and mobilise the machinery"], ["Tunggu PM pulang", "Wait for the PM to return"],
+  ["Rakan gabungan mengugut tarik sokongan", "Coalition partner threatens to withdraw support"], ["Runding sendiri", "Negotiate yourself"], ["Rujuk kepada PM", "Refer to the PM"],
+  ["Himpunan besar membantah kenaikan harga", "Mass rally against price hikes"], ["Temui wakil penunjuk perasaan", "Meet the protesters' representatives"], ["Arahkan polis kawal ketat", "Order the police to keep tight control"],
+  ["Puak anda desak cabar PM", "Your faction urges you to challenge the PM"], ["Pilih pendirian anda.", "Choose your stance."],
+  ["Setia kepada PM", "Stay loyal to the PM"], ["Diam", "Stay silent"], ["Sertai desakan", "Join the push"],
+  ["\"Sertai desakan\" tidak mencetuskan undi tidak percaya secara automatik.", "\"Join the push\" does not trigger a no-confidence vote automatically."],
+  ["Portfolio rangkap", "Concurrent portfolio"], ["elaun tambahan RM {a}", "additional allowance RM {a}"], ["Stress +{a} sebulan", "Stress +{a} a month"],
+  ["Tanpa portfolio: had tugas TPM {a} sebulan.", "Without a portfolio: DPM duty limit {a} a month."], ["Tanpa portfolio", "Without a portfolio"],
+  ["Portfolio rangkap boleh ditukar sekali setahun.", "The concurrent portfolio can be changed once a year."],
+  ["Pilih satu portfolio untuk dirangkap (elaun tambahan RM {a}, Stress +{b} sebulan), atau kekal tanpa portfolio (had tugas TPM {c} sebulan). Menteri Kewangan dipegang PM.", "Choose one portfolio to hold concurrently (additional allowance RM {a}, Stress +{b} a month), or stay without a portfolio (DPM duty limit {c} a month). The Finance Minister post is held by the PM."],
+  ["Sahkan", "Confirm"], ["Laksana", "Carry out"], ["Tugas", "Duties"], ["Tugas bulan ini", "Duties this month"], ["Setiap tugas sekali sebulan.", "Each duty once a month."], ["tahun ini", "this year"],
+  ["Jawatankuasa Kabinet", "Cabinet Committee"], ["Pilih satu jawatankuasa untuk dipengerusikan tahun ini.", "Choose one committee to chair this year."],
+  ["Jawatankuasa Kabinet Kos Sara Hidup", "Cabinet Committee on Cost of Living"], ["Jawatankuasa Kabinet Pengurusan Bencana", "Cabinet Committee on Disaster Management"], ["Jawatankuasa Kabinet Pembasmian Kemiskinan", "Cabinet Committee on Poverty Eradication"],
+  ["Tugas TPM", "DPM duties"], ["Pengerusikan Jawatankuasa Kabinet", "Chair the Cabinet Committee"], ["Selaras rakan gabungan", "Coordinate coalition partners"], ["Wakil PM ke luar negara / negeri", "Represent the PM abroad / in the states"], ["Jelajah akar umbi parti", "Party grassroots tour"],
+  ["Kepercayaan PM bawah {a}: risiko digugurkan dalam rombakan. Pengaruh pewaris tinggi membina kekuatan untuk bertanding jawatan tertinggi parti.", "PM's Trust below {a}: risk of being dropped in a reshuffle. High successor influence builds strength to contest the party's top post."],
+  ["Pejabat KDN", "Home Ministry Office"], ["Pejabat MINDEF", "MINDEF Office"], ["Pejabat KKDW", "KKDW Office"], ["Pejabat KPM", "Education Ministry Office"], ["Pejabat KKM", "Health Ministry Office"], ["Pejabat Ekonomi", "Economy Ministry Office"], ["Pejabat KPKT", "KPKT Office"],
+  ["Hanya Timbalan Perdana Menteri.", "Deputy Prime Minister only."], ["Portfolio tidak sah.", "Invalid portfolio."], ["Jawatankuasa tidak sah.", "Invalid committee."],
+  ["Jawatankuasa Kabinet dipilih sekali setahun.", "The Cabinet Committee is chosen once a year."], ["Pilih Jawatankuasa Kabinet tahun ini dahulu.", "Choose this year's Cabinet Committee first."],
+  ["Tugas ini sekali sebulan.", "This duty is once a month."], ["Had {a} tugas TPM sebulan.", "Limit of {a} DPM duties a month."], ["Tugas tidak sah.", "Invalid duty."],
+  ["Anda mempengerusikan {x} tahun ini.", "You chair the {x} this year."],
+  ["Anda kini Timbalan Perdana Menteri merangkap {x}.", "You are now Deputy Prime Minister and {x}."], ["Anda kini Timbalan Perdana Menteri merangkap {x}. Tab {y} dibuka.", "You are now Deputy Prime Minister and {x}. The {y} tab is open."],
+  ["Anda kekal Timbalan Perdana Menteri tanpa portfolio: had tugas TPM +1 sebulan.", "You remain Deputy Prime Minister without a portfolio: DPM duty limit +1 a month."],
+  ["PM pulang dan mendapati keputusan tertangguh: Kepercayaan PM {a}.", "The PM returned to find decisions pending: PM's Trust {a}."],
+  ["PM ke luar negara: anda Pemangku Perdana Menteri. {x} (Pejabat TPM).", "The PM is abroad: you are Acting Prime Minister. {x} (DPM's Office)."],
+  ["Puak anda mendesak anda mencabar Perdana Menteri. Pilih pendirian di Pejabat TPM.", "Your faction is urging you to challenge the Prime Minister. Choose your stance in the DPM's Office."],
+  ["Rombakan kabinet: PM menggugurkan anda sebagai Timbalan Perdana Menteri.", "Cabinet reshuffle: the PM dropped you as Deputy Prime Minister."],
+  ["Rombakan kabinet: PM menggugurkan anda sebagai Timbalan Perdana Menteri. Anda kekal {x}.", "Cabinet reshuffle: the PM dropped you as Deputy Prime Minister. You remain {x}."],
+  ["Hubungan dengan PM kini dingin; puak anda bersedia mencabar dalam pemilihan parti.", "Relations with the PM are now cold; your faction is ready to challenge in the party election."],
   /* v14.36 Pejabat PM Fasa 2 */
   ["Ringkasan", "Overview"], ["Istana", "Palace"], ["Kuasa", "Powers"], ["Bajet", "Budget"],
   ["Hubungan Istana", "Palace Relations"], ["Darurat diperkenan", "Emergency would be consented"], ["Darurat mungkin ditolak", "Emergency may be refused"],
@@ -7451,8 +7484,8 @@
   if (T.PERATURAN) {
     var ANGKA_1436 = { 'Hubungan Istana': 'Palace Relations', 'Hubungan negeri': 'State relations', 'Hubungan semua negeri': 'All state relations', 'Hubungan': 'Relations', 'Kestabilan kabinet': 'Cabinet stability',
       'Kepuasan rakan': 'Partner satisfaction', 'sokongan undian Bajet': 'Budget vote support', 'Tadbir Urus': 'Governance', 'Populariti': 'Popularity', 'Krisis': 'Crisis', 'Integriti Parti': 'Party Integrity', 'Integriti': 'Integrity',
-      'Kewibawaan': 'Authority', 'Sokongan Akar Umbi': 'Grassroots Support', 'Pematuhan Whip': 'Whip Compliance' };
-    T.PERATURAN.push([/^(Hubungan Istana|Hubungan negeri|Hubungan semua negeri|Hubungan|Kestabilan kabinet|Kepuasan rakan|sokongan undian Bajet|Tadbir Urus|Populariti|Krisis|Integriti Parti|Integriti|Kewibawaan|Sokongan Akar Umbi|Pematuhan Whip) ([+−-]?\d+(?:\.\d+)?)$/, function (m) { return ANGKA_1436[m[1]] + ' ' + m[2]; }]);
+      'Kewibawaan': 'Authority', 'Sokongan Akar Umbi': 'Grassroots Support', 'Pematuhan Whip': 'Whip Compliance', 'Kepercayaan PM': "PM's Trust", 'Pengaruh pewaris': 'Successor influence', 'Hubungan Gabungan': 'Coalition Relations', 'Sokongan Perwakilan': 'Delegate Support', 'Reputasi': 'Reputation' };
+    T.PERATURAN.push([/^(Kepercayaan PM|Pengaruh pewaris|Hubungan Gabungan|Sokongan Perwakilan|Reputasi|Hubungan Istana|Hubungan negeri|Hubungan semua negeri|Hubungan|Kestabilan kabinet|Kepuasan rakan|sokongan undian Bajet|Tadbir Urus|Populariti|Krisis|Integriti Parti|Integriti|Kewibawaan|Sokongan Akar Umbi|Pematuhan Whip) ([+−-]?\d+(?:\.\d+)?)$/, function (m) { return ANGKA_1436[m[1]] + ' ' + m[2]; }]);
     T.PERATURAN.push([/^(\d+)% berjaya$/, function (m) { return m[1] + '% success'; }]);
     T.PERATURAN.push([/^Rizab ([+−-])RM ([\d.,]+) bilion$/, function (m) { return 'Reserves ' + m[1] + 'RM ' + m[2] + ' billion'; }]);
     T.PERATURAN.push([/^RM ([\d.,]+) bilion$/, function (m) { return 'RM ' + m[1] + ' billion'; }]);

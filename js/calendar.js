@@ -551,6 +551,8 @@
     if (PMO && PMO.prosesBulan) { peristiwa = peristiwa.concat(PMO.prosesBulan().peristiwa || []); }
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)
     if (PPM && PPM.prosesBulan) { peristiwa = peristiwa.concat(PPM.prosesBulan().peristiwa || []); }
+    var TPMm = muat('MyPolitikTPM', 'tpm.js');                                                   // v14.37: Pejabat TPM (portfolio rangkap, acara Pemangku PM)
+    if (TPMm && TPMm.prosesBulan) { peristiwa = peristiwa.concat(TPMm.prosesBulan().peristiwa || []); }
     var KLN = muat('MyPolitikKLN', 'kln.js');                                                    // v13.76: Wisma Putra (Menteri Luar Negeri)
     if (KLN && KLN.prosesBulan) { peristiwa = peristiwa.concat(KLN.prosesBulan().peristiwa || []); }
     var KEM = muat('MyPolitikKementerian', 'kementerian.js');                                    // v13.77: kementerian generik (Pendidikan, Kesihatan, Ekonomi)

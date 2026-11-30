@@ -73,6 +73,7 @@
   function aktif(p) {
     var K = KB(); if (!p || !K) { return false; }
     var k = K.getKabinet(p);
+    if (K.pegangPortfolio) { return K.pegangPortfolio(p, /^Menteri Dalam Negeri$/); }   // v14.37: termasuk TPM yang merangkap portfolio
     return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && /^Menteri Dalam Negeri$/.test(String(k.portfolioName || '')));
   }
   function pilihan(d, id) { var t = DASAR[d]; for (var i = 0; i < t.pilihan.length; i++) { if (t.pilihan[i].id === id) { return t.pilihan[i]; } } return t.pilihan[1]; }
