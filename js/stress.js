@@ -83,7 +83,7 @@
     if (p.pembangkang && p.pembangkang.kp) { o.push({ kod: 'pembangkang', jawatan: 'Ketua Pembangkang', ikon: '📣', beban: P.PEMBANGKANG }); }
     if (p.duta && p.duta.aktif) { o.push({ kod: 'duta', jawatan: 'Duta', ikon: '🌐', beban: P.DUTA }); }
     if (p.tyt && p.tyt.aktif) { o.push({ kod: 'tyt', jawatan: 'Yang di-Pertua Negeri', ikon: '👑', beban: P.TYT }); }
-    if (p.glc && p.glc.jawatan) { o.push({ kod: 'glc', jawatan: 'Jawatan GLC', ikon: '🏢', beban: P.GLC }); }
+    if (p.glc && p.glc.jawatan) { o.push({ kod: 'glc', jawatan: p.glc.jawatan.nama || 'GLC', ikon: '🏢', beban: P.GLC }); }
     return o;
   }
   /** Pecahan beban setiap jawatan dan peranan: [{kod, jawatan, peringkat, beban, efektif}], terbesar dahulu; v14.49: terbesar penuh, lain 30%. */

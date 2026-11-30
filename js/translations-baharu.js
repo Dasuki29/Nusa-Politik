@@ -6558,7 +6558,6 @@
   ["Percutian keluarga: Stres -30, Kesihatan +8 (kos RM {a}).", "Family holiday: Stress -30, Health +8 (cost RM {a})."],
   ["Percutian keluarga", "Family holiday"],
   ["Timbalan Speaker", "Deputy Speaker"],
-  ["Jawatan GLC", "GLC post"],
   ["Duta", "Ambassador"],
 
   /* v14.48 Pencapaian */
