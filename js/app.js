@@ -922,7 +922,7 @@
   function kadMisi(p) {
     var m = MIS && MIS.getMisi ? MIS.getMisi(p) : null;
     if (!m) { return ''; }
-    var h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">Misi Bulanan Sayap ' + esc(SYP.INFO[m.sayap].nama) + '</h2>' +
+    var h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">' + (m.sayap === 'utama' ? 'Misi Bulanan Utama' : 'Misi Bulanan Sayap ' + esc(SYP.INFO[m.sayap].nama)) + '</h2>' +
       '<p class="note">Satu misi baharu setiap bulan. Rentetan <b>' + m.rentetan + '/' + m.sasaranRentetan + '</b> bulan berturut-turut memberi bonus. Bulan terlepas hanya memutuskan rentetan.</p><div class="choice-list">' +
       '<button type="button" class="choice" data-act="misi-sayap" data-id="' + esc(m.id) + '" data-fk="ms:' + esc(m.id) + '"' + (m.boleh ? '' : ' disabled') + '>' +
       '<span class="choice__title">' + esc(m.ikon) + ' ' + esc(m.nama) + (m.selesai ? ' (selesai bulan ini)' : '') + '</span><span class="choice__desc">' + esc(m.penerangan) + '</span>' +

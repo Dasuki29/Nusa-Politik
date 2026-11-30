@@ -56,7 +56,13 @@
       { id: 'gerak_gempur_media', nama: 'Gerak Gempur Media', ikon: '📱',
         penerangan: 'Kempen serangan media sosial pasukan siber Pemuda. IP tinggi, tetapi menguji saraf.',
         kesan: { ap: -3, myr: -200, ip: 26, kesetiaan: { akarUmbi: 2 } }, stres: { stress: 8 },
-        risiko: { peluang: 0.25, kesan: { reputasi: -2 }, stres: { stress: 5 }, mesej: 'Kempen tular atas sebab salah dan dikritik netizen. Reputasi -2, Stress +5.' } }
+        risiko: { peluang: 0.25, kesan: { reputasi: -2 }, stres: { stress: 5 }, mesej: 'Kempen tular atas sebab salah dan dikritik netizen. Reputasi -2, Stress +5.' } },
+      { id: 'liga_futsal', nama: 'Liga Futsal Belia', ikon: '⚽',                                     // v14.53
+        penerangan: 'Anjurkan liga futsal antara kampung untuk anak muda. Sokongan akar umbi dan perwakilan naik dengan risiko rendah.',
+        kesan: { ap: -3, myr: -400, ip: 14, kesetiaan: { akarUmbi: 6, perwakilan: 3 } }, stres: { stress: 4 } },
+      { id: 'kem_kepimpinan', nama: 'Kem Kepimpinan Belia', ikon: '⛺',
+        penerangan: 'Latih kader muda dalam kem hujung minggu. AJK lebih setia dan IP sederhana.',
+        kesan: { ap: -3, myr: -600, ip: 18, kesetiaan: { ajk: 6, akarUmbi: 2 } }, stres: { stress: 6 } }
     ],
     wanita: [
       { id: 'ziarah_kasih_wanita', nama: 'Ziarah Kasih', ikon: '🤝',
@@ -64,7 +70,13 @@
         kesan: { ap: -3, myr: -350, ip: 8, kesetiaan: { akarUmbi: 14, ajk: 4 } }, stres: { stress: -12, kesihatan: 2 } },
       { id: 'bakul_makanan', nama: 'Agihan Bakul Makanan', ikon: '🧺',
         penerangan: 'Agihkan bakul makanan kepada keluarga B40 bersama AJK Wanita. Sokongan akar umbi dan perwakilan naik.',
-        kesan: { ap: -3, myr: -450, ip: 6, kesetiaan: { akarUmbi: 12, perwakilan: 4 } }, stres: { stress: -8 } }
+        kesan: { ap: -3, myr: -450, ip: 6, kesetiaan: { akarUmbi: 12, perwakilan: 4 } }, stres: { stress: -8 } },
+      { id: 'bengkel_usahawan', nama: 'Bengkel Usahawan Wanita', ikon: '🧵',                         // v14.53
+        penerangan: 'Bengkel jahitan, kraf dan pemasaran dalam talian untuk suri rumah. Sokongan akar umbi dan reputasi naik.',
+        kesan: { ap: -3, myr: -400, ip: 10, reputasi: 1, kesetiaan: { akarUmbi: 10 } }, stres: { stress: -4 } },
+      { id: 'klinik_bergerak', nama: 'Klinik Kesihatan Bergerak', ikon: '🩺',
+        penerangan: 'Bawa saringan kesihatan percuma ke kampung bersama doktor sukarelawan. Sokongan akar umbi, perwakilan dan AJK naik.',
+        kesan: { ap: -3, myr: -500, ip: 8, kesetiaan: { akarUmbi: 8, perwakilan: 4, ajk: 2 } }, stres: { stress: -6 } }
     ],
     puteri: [
       { id: 'outreach_genz', nama: 'Outreach Gen-Z', ikon: '🎯',
@@ -72,7 +84,28 @@
         kesan: { ap: -3, myr: -300, ip: 10, kesetiaan: { perwakilan: 6, akarUmbi: 3 } }, khas: { ahli: { puteri: 4, pemuda: 2 }, kuota: 1 } },
       { id: 'sukarelawan_komuniti', nama: 'Sukarelawan Komuniti', ikon: '🙌',
         penerangan: 'Kerahkan sukarelawan Puteri untuk gotong-royong komuniti. Menarik ahli baharu dan menambah kuota.',
-        kesan: { ap: -3, myr: -250, ip: 8, kesetiaan: { akarUmbi: 6, perwakilan: 4 } }, khas: { ahli: { puteri: 5, pemuda: 1 }, kuota: 1 } }
+        kesan: { ap: -3, myr: -250, ip: 8, kesetiaan: { akarUmbi: 6, perwakilan: 4 } }, khas: { ahli: { puteri: 5, pemuda: 1 }, kuota: 1 } },
+      { id: 'daftar_pemilih', nama: 'Kempen Daftar Pemilih Muda', ikon: '🗳️',                       // v14.53
+        penerangan: 'Bantu anak muda menyemak dan mengemas kini daftar pemilih. Keahlian baharu dan kuota perwakilan.',
+        kesan: { ap: -3, myr: -200, ip: 9, kesetiaan: { perwakilan: 5, akarUmbi: 2 } }, khas: { ahli: { puteri: 3, pemuda: 3 }, kuota: 1 } },
+      { id: 'bengkel_digital', nama: 'Bengkel Kandungan Digital', ikon: '🎬',
+        penerangan: 'Latih ahli menghasilkan video pendek dan infografik. Keahlian baharu dan kuota perwakilan.',
+        kesan: { ap: -3, myr: -350, ip: 11, kesetiaan: { perwakilan: 4, akarUmbi: 3 } }, khas: { ahli: { puteri: 4, pemuda: 1 }, kuota: 1 } }
+    ],
+    utama: [                                                                                          // v14.53: laluan Utama / Induk turut ada misi bulanan
+      { id: 'jamuan_rakyat', nama: 'Jamuan Rakyat', ikon: '🍛',
+        penerangan: 'Jamuan terbuka bersama penduduk dan pemimpin tempatan. Sokongan akar umbi naik dan fikiran lebih tenang.',
+        kesan: { ap: -3, myr: -600, ip: 12, kesetiaan: { akarUmbi: 8 } }, stres: { stress: -4 } },
+      { id: 'ceramah_dasar', nama: 'Ceramah Dasar Parti', ikon: '🎤',
+        penerangan: 'Terangkan dasar dan pencapaian parti kepada ahli. AJK dan perwakilan lebih yakin.',
+        kesan: { ap: -3, myr: -300, ip: 14, kesetiaan: { ajk: 4, perwakilan: 4 } }, stres: { stress: 5 } },
+      { id: 'gotong_royong_perdana', nama: 'Gotong-Royong Perdana', ikon: '🧹',
+        penerangan: 'Gerakkan ahli membersihkan kawasan awam bersama penduduk. Reputasi dan akar umbi naik.',
+        kesan: { ap: -3, myr: -250, ip: 8, reputasi: 1, kesetiaan: { akarUmbi: 7 } }, stres: { stress: -6 } },
+      { id: 'dialog_pemimpin', nama: 'Dialog Bersama Pemimpin', ikon: '🤝',
+        penerangan: 'Bawa pemimpin kanan bertemu ahli. Pemimpin tempatan dan AJK lebih rapat, tetapi soalan pedas boleh tular.',
+        kesan: { ap: -3, myr: -500, ip: 16, kesetiaan: { ketuaCawangan: 5, ajk: 2 } }, stres: { stress: 6 },
+        risiko: { peluang: 0.2, kesan: { reputasi: -2 }, stres: { stress: 4 }, mesej: 'Dialog dicemari soalan pedas yang tular. Reputasi -2, Stress +4.' } }
     ]
   };
 
@@ -98,7 +131,7 @@
     return { boleh: true, sebab: '' };
   }
 
-  /** Misi bulan ini untuk UI. Pulang null bagi laluan Utama. */
+  /** Misi bulan ini untuk UI (v14.53: termasuk laluan Utama). */
   function getMisi(profil) {
     var s = S(), p = profil || (s && s.loadPlayer()), d = p ? misiBulanIni(p) : null;
     if (!d) { return null; }

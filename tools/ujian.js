@@ -4388,6 +4388,32 @@ ujian('v14.52 Simpanan: eksport/import bawa pingat watak, Kesihatan Simpanan, pe
   betul(S.savePlayer(S.loadPlayer()).ok); sama(S.gagalSimpan(), false);
 });
 
+ujian('v14.53 Tutorial & Misi: tutorial teras, petua kontekstual sebulan sekali, misi Utama dan 4 misi berputar', () => {
+  const TU = g.MyPolitikTutorial;
+  P.kosongkan(); P.daftar({ sayap: 'pemuda', jantina: 'L', umur: 25 }); let p = S.loadPlayer();
+  sama(TU.TERAS.length, 14); betul(TU.langkah(p).length > 30, 'langkah penuh masih ada untuk Codex');
+  betul(TU.lanjutan(p).every((s) => TU.TERAS.indexOf(s.id) < 0));
+  sama(TU.petuaSeterusnya(p, {}).id, 'pilihanraya', 'petua umum pertama');
+  betul(TU.lanjutan(p).some((s) => s.id === 'parti-mca') && TU.petuaSeterusnya(p, Object.fromEntries(TU.lanjutan(p).filter((s) => !/^parti-/.test(s.id)).map((s) => [s.id, 1]))) === null, 'langkah parti hanya dalam Codex');
+  // tiada petua sebelum tutorial selesai; bulan pertama hanya merekod
+  sama(TU.semakPetua(p), null); TU.skip(); sama(TU.semakPetua(S.loadPlayer()), null, 'bulan tutorial tamat');
+  sama(TU.semakPetua(S.loadPlayer()), null, 'bulan sama');
+  P.tetap({ bulan: (p.bulan % 12) + 1, tahun: p.tahun + (p.bulan === 12 ? 1 : 0) }); const s1 = TU.semakPetua(S.loadPlayer()); sama(s1 && s1.id, 'pilihanraya');
+  sama(TU.semakPetua(S.loadPlayer()), null, 'satu petua sebulan');
+  // wakil rakyat: petua bersyarat didahulukan
+  P.tetap({ tahun: S.loadPlayer().tahun + 1, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) });
+  sama(TU.semakPetua(S.loadPlayer()).id, 'kawasan', 'Ahli Parlimen: Peruntukan Kawasan dahulu');
+  TU.setPetua(false); P.tetap({ tahun: S.loadPlayer().tahun + 1 }); sama(TU.semakPetua(S.loadPlayer()), null, 'petua dimatikan');
+  TU.setPetua(true); TU.skip();
+  sama(JSON.parse(localStorage.getItem(TU.KEY)).petua.dilihat.kawasan, 1, 'rekod petua kekal selepas tanda');
+  // misi: 4 misi berputar bagi sayap, misi laluan Utama
+  P.daftar({ sayap: 'pemuda', jantina: 'L', umur: 25 }); const ids = new Set();
+  for (let i = 0; i < 4; i++) { P.tetap({ bulan: i + 1 }); ids.add(MIS.getMisi().id); }
+  sama(ids.size, 4, 'empat misi Pemuda berbeza');
+  P.daftar({ sayap: 'utama', jantina: 'L', umur: 45 }); const mu = MIS.getMisi(); betul(mu && mu.sayap === 'utama' && mu.boleh, 'misi Utama');
+  const r = MIS.jalankanMisi(mu.id, { rng: () => 0.9 }); betul(r.ok, r.ralat); sama(MIS.getMisi().selesai, true);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

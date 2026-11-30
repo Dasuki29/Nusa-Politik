@@ -60,7 +60,7 @@
     return !!d.selesai && (!p || d.pemilik === pemilikDari(p));
   }
   function reset() { memori = null; var s = storan(); if (s) { try { s.removeItem(KEY); } catch (e) { /* abaikan */ } } }
-  function tanda(p) { simpan({ selesai: true, pemilik: pemilikDari(p), masa: new Date().toISOString() }); }
+  function tanda(p) { var d = muat(), sama = d.pemilik === pemilikDari(p); simpan({ selesai: true, pemilik: pemilikDari(p), masa: new Date().toISOString(), petua: sama ? d.petua : undefined, petuaMati: sama ? d.petuaMati : undefined }); }   // v14.53: kekalkan rekod petua
 
   /* ------------------------------------------------------------------------
      PEMBANTU DOM
@@ -103,6 +103,10 @@
     '.tut-btn:focus-visible{outline:2px solid var(--gold-light,#FFD84D);outline-offset:2px}',
     '.tut-btn[disabled]{opacity:.45;cursor:default}',
     '@media (max-width:560px){.tut-kad{left:12px!important;right:12px;bottom:12px;top:auto!important;width:auto}}',
+    /* v14.53: petua kontekstual (kad kecil, tidak menyekat) */
+    '.tut-kad.tut-petua-kad{left:auto;right:16px;top:auto;bottom:calc(var(--bottom-nav-h,0px) + 70px + env(safe-area-inset-bottom,0px));z-index:240;max-height:55vh;overflow:auto;font-size:.9rem}',
+    '.tut-petua-kad .tut-label{font-size:.75rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-muted,#A3A9B8);margin:0 0 2px}',
+    '@media (max-width:560px){.tut-kad.tut-petua-kad{left:12px!important;right:12px;bottom:calc(var(--bottom-nav-h,0px) + 64px + env(safe-area-inset-bottom,0px))!important}}',
     /* butang (?) dan codex */
     '.tut-fab{position:fixed;left:16px;bottom:calc(var(--bottom-nav-h,0px) + 12px + env(safe-area-inset-bottom,0px));z-index:60;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold,#F2B705);background:var(--bg-elev-2,#1D2028);color:var(--gold,#F2B705);font:700 1.25rem/1 inherit;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}',
     '.tut-fab:hover{background:var(--gold,#F2B705);color:#17130A}',
@@ -152,7 +156,7 @@
       { id: 'myr', sasaran: '#r-myr', bekas: '.stat', tajuk: 'Dana (MYR)', isi: 'Dana digunakan untuk kempen, jamuan dan menyumbang kepada program. Dana <b>terkumpul</b> dan <b>tidak</b> ditetapkan semula; setiap bulan anda menerima elaun (RM 150 asas, ditambah elaun jawatan).' },
       { id: 'ap', sasaran: '#r-ap', bekas: '.stat', tajuk: 'Mata Tindakan (AP)', isi: 'Setiap tindakan menggunakan AP. AP <b>bertambah 6</b> pada permulaan setiap bulan (Mudah 7, Hardcore 5; ADUN/MP +1, Menteri ke atas +2) dan <b>baki dibawa</b> ke bulan berikutnya, sehingga had <b>20 AP</b> (Hardcore 15).', petua: 'AP melebihi had akan terbuang, jadi gunakan sebahagiannya sebelum menekan Teruskan ke Bulan Seterusnya.' },
       { id: 'umur', sasaran: '#p-umur', bekas: 'li', tajuk: 'Umur & Kesihatan', isi: 'Umur anda sentiasa dipaparkan di sini dan bertambah <b>1 tahun</b> setiap kali tahun bertukar (selepas Bulan 12). Selepas <b>45 tahun</b> risiko kesihatan mula meningkat, terutama melebihi <b>60 tahun</b>. Jika kesihatan merosot, anda boleh bersara paksa atau meninggal dunia dan permainan tamat dengan <b>Legacy Summary</b>. Usia maksimum ialah <b>100 tahun</b>.', petua: 'Pemain berusia akan mempunyai masa yang lebih singkat untuk mencapai jawatan tertinggi.' },
-      { id: 'stress', sasaran: '#m-stress-teks', bekas: '.meter', tajuk: "Meter Stress", isi: "Meter <b>Stress</b> naik apabila anda terlalu banyak bertindak, tersilap langkah atau menghadapi krisis. Stress tinggi mengurangkan kesan tindakan dan menjejaskan kesihatan. Imbangkan kerja keras dengan rehat, program kebajikan dan keputusan yang jujur supaya meter ini tidak melebihi had selamat." },
+      { id: 'stress', sasaran: '#m-stress-teks', bekas: '.meter', tajuk: "Meter Stress", isi: "Meter <b>Stress</b> naik apabila anda terlalu banyak bertindak, memegang banyak jawatan atau menghadapi krisis. Stress tinggi mengurangkan kesan tindakan dan menjejaskan kesihatan. Ambil <b>Rehat</b> sekali sebulan dan <b>Percutian</b> sekali setahun (butang di bawah meter ini) supaya meter tidak melebihi had selamat." },
       { id: 'bulan', sasaran: '.takwim', tajuk: 'Masa Bulanan', isi: 'Permainan bergerak <b>bulan demi bulan</b> (Bulan 1–12). <b>Bulan 1–3</b>: kerja akar umbi, bonus +25% IP. <b>Bulan 4–5</b>: Mesyuarat dan Pemilihan Cawangan &amp; Sayap. <b>Bulan 6</b>: Mesyuarat dan Pemilihan Bahagian &amp; Sayap, termasuk undi jawatan Pusat dalam tahun pemilihan. <b>Bulan 9</b>: Perhimpunan Agung (PAU). <b>Bulan 10–12</b>: Pasca-PAU dan khidmat masyarakat.' },
       { id: 'lanjut', sasaran: '#btn-tahun', tajuk: 'Teruskan ke Bulan Seterusnya', isi: 'Tekan butang ini bila anda selesai dengan bulan semasa. Anda akan melihat pratonton: AP bertambah (baki dibawa sehingga had), elaun masuk, dan sokongan akar umbi, AJK dan perwakilan <b>susut sedikit</b> jika tidak dijaga. Anda tidak boleh kembali ke bulan sebelumnya.' },
       { id: 'tindakan', sasaran: '#tab-tindakan', tajuk: 'Cuba: Tab Tindakan', isi: 'Di sinilah anda melakukan kerja akar umbi. <b>Tekan tab ini sekarang</b> untuk meneruskan.', klik: true, tunggu: 'Menunggu anda menekan tab ⚡ Tindakan Pemain…' },
@@ -178,7 +182,7 @@
       { id: 'kejutan-parti', tajuk: 'Kejutan Kempen Khusus Parti', isi: 'Parti Sarawak mod ringan (PRS, SUPP dan PDP) mempunyai <b>kejutan kempen khusus parti</b>: dalam setiap slot kejutan kempen 14 hari terdapat peluang 40% untuk satu kejutan yang sepadan dengan latar parti anda (cth jalan pedalaman terputus untuk PRS, banjir kilat bandar untuk SUPP, isu antara komuniti untuk PDP). Setiap kejutan ada tiga pilihan seperti kejutan biasa (kos dana, peluang rawak dan kesan pada sokongan). Peristiwa ialah rekaan permainan dan semua angka ialah andaian.' },
       { id: 'lobi-kabinet', tajuk: 'Lobi Portfolio Kerajaan', isi: 'Lobi portfolio dibuka <b>sekali</b> selepas pilihan raya, hanya jika anda menang kerusi dan <b>parti membentuk kerajaan</b> (peluang rawak, bergantung pada populariti parti). Jika Dana belum cukup, pilih <b>Tangguh</b>: lobi kekal terbuka sehingga pilihan raya akan datang dan boleh dibuka semula dari tab <b>Pemilihan</b>. Jika parti tidak membentuk kerajaan, tab Pemilihan menerangkan sebabnya.' },
       { id: 'undo', tajuk: 'Undo & Paparan Gelap/Cerah', isi: 'Butang <b>↩️ Undo</b> di sebelah Bulan Seterusnya membatalkan <b>satu tindakan terakhir</b> (aktiviti, tindakan sayap atau negeri, misi sayap, beli/jual/naik taraf aset, keluhan dan aktiviti rakyat) dan memulangkan IP, Dana dan AP. Anda ada <b>3 undo setahun</b> dan ia percuma. Undo <b>dikunci</b> selepas Bulan Seterusnya, acara atau keputusan rawak (PRU, audit SPRM, pengisytiharan), atau tindakan lain, dan <b>dimatikan dalam mod Hardcore</b>. Butang <b>🌙/☀️</b> di header menukar paparan gelap dan cerah dengan satu ketukan (Auto kekal dalam menu 🎨).' },
-      { id: 'harta', tajuk: 'Harta, Cukai & Pengisytiharan SPRM', isi: 'Tab <b>💰 Harta</b> membolehkan anda membeli aset daripada lebihan Dana: <b>Hartanah</b> (IP pasif sebulan), <b>Agensi Penerangan / Syarikat Media</b> (mengurangkan peluang krisis politik bulanan) dan <b>Kenderaan Mewah / Jet</b> (mengurangkan Stress sebulan). Setiap aset ada kos penyelenggaraan 0.5% sebulan dan boleh dijual pada 80% harga beli. <b>Hartanah</b> turut memberi <b>sewa 0.9% sebulan</b> yang masuk Dana (dikira dalam kekayaan bersih dan dipaparkan dalam pratonton pendapatan). Rumah teres boleh <b>dinaik taraf</b> kepada Rumah banglo (RM100,000, +4 IP) dan kemudian Kompleks perniagaan (RM250,000, +8 IP): anda bayar beza harga dan aset lama diganti. <b>Cukai</b> dikira atas kekayaan bersih (tunai + aset) ikut kurungan (0%, 1%, 2%, 3%) dan dikumpul 1/12 setiap bulan. Setiap 12 bulan, atau apabila dilantik ke jawatan kerajaan, anda <b>wajib</b> membuat Pengisytiharan Harta SPRM: <b>Telus</b> (bayar cukai, Integriti Parti +15) atau <b>Sembunyi Aset</b> (elak cukai, tetapi Risiko Audit SPRM naik dan audit boleh menyebabkan denda 100%). Bulan tidak boleh dimajukan sehingga anda menjawab.' },
+      { id: 'harta', tajuk: 'Harta, Cukai & Pengisytiharan SPRM', isi: 'Tab <b>💰 Harta</b> membolehkan anda membeli aset daripada lebihan Dana: <b>Hartanah</b> (IP pasif sebulan), <b>Agensi Penerangan / Syarikat Media</b> (mengurangkan peluang krisis politik bulanan) dan <b>Kenderaan Mewah / Jet</b> (mengurangkan Stress sebulan). Setiap aset ada kos penyelenggaraan 0.5% sebulan dan boleh dijual pada 80% harga beli. <b>Hartanah</b> turut memberi <b>sewa 0.9% sebulan</b> yang masuk Dana (dikira dalam kekayaan bersih dan dipaparkan dalam pratonton pendapatan). Rumah teres boleh <b>dinaik taraf</b> kepada Rumah banglo (RM100,000, +4 IP) dan kemudian Kompleks perniagaan (RM250,000, +8 IP): anda bayar beza harga dan aset lama diganti. <b>Cukai</b> dikira atas kekayaan bersih (tunai + aset) ikut kurungan (0%, 1%, 2%, 3%) dan dikumpul 1/12 setiap bulan. Setiap 12 bulan, atau apabila dilantik ke jawatan kerajaan, anda <b>wajib</b> membuat Pengisytiharan Harta SPRM: <b>Telus</b> (bayar cukai, Integriti Parti +15) atau <b>Sembunyi Aset</b> (elak cukai, tetapi Risiko SPRM naik; pada 60 ke atas Audit SPRM menuntut cukai dielak berserta denda). Bulan tidak boleh dimajukan sehingga anda menjawab.' },
       { id: 'kerjaya', tajuk: 'Kerjaya & Pendapatan', isi: 'Tiada lagi elaun parti. Anda memilih <b>latar belakang profesional</b> semasa mendaftar (Profesional/Korporat RM 900, Pengamal Undang-undang RM 850, Peniaga/Kontraktor RM 750 sebulan) dan ia dikunci. Gaji kerjaya naik 3% setiap tahun bekerja (maksimum +60%) dan menerima bonus pendidikan (Diploma +5%, Ijazah +10%, Sarjana +20%, PhD +30%). <b>Jawatan parti</b> menanggung kos operasi bulanan (Cawangan RM 100, Bahagian RM 150, Pusat RM 300; peringkat tertinggi sahaja). <b>Pendapatan rasmi</b> hanya sebagai ADUN (RM 2,000) atau Ahli Parlimen (RM 3,000), ditambah elaun kabinet bagi EXCO dan Menteri. Sumber lain: <b>sewa hartanah</b> (tab Profil, bahagian Harta), ganjaran <b>GLC</b> dan <b>jawatan komuniti</b>; semuanya, termasuk bank, saham, royalti dan caruman parti, dipaparkan dalam Penyata Pendapatan (pratonton Bulan Seterusnya dan Harta › Pendapatan, dengan sejarah 12 bulan). Wakil rakyat dan EXCO mengekalkan 50% pendapatan kerjaya; Menteri, Timbalan Menteri, TPM dan PM 0%. Peniaga/Kontraktor yang memegang jawatan kerajaan menambah risiko konflik kepentingan.' },
       { id: 'ip-sebenar', tajuk: 'IP Sebenar & Redaman', isi: 'Angka <b>IP</b> pada setiap tindakan ialah IP yang <b>benar-benar anda akan dapat</b>, dikira daripada IP anda sekarang. Makin tinggi IP anda, makin kecil tambahannya: kira-kira separuh pada IP 150, dan hanya +1 pada IP 270 ke atas. Kelebihan sayap turut dikira. Bonus Musim Akar Umbi (bulan 1 hingga 3) belum dimasukkan dalam angka ini.' },
       { id: 'atas-pagar', tajuk: 'Meter Atas Pagar', isi: 'Bar <b>Sokongan Atas Pagar</b> di sisi menunjukkan mereka yang belum memihak (Memusuhi di bawah 20, Goyah, Condong sokong dari 50). <b>Terbit Kenyataan Media</b> menurunkannya; naikkannya dengan <b>Kopi O dengan Golongan Atas Pagar</b>, <b>Dengar Aduan Terbuka</b> atau menyelesaikan krisis ⚠️ di peta. Meter ini reput 2 mata sebulan ke arah 30. Jika Sokongan Akar Umbi di bawah 40%, Atas Pagar rendah menambah 10 mata peratus kepada peluang jawatan anda dicabar, dan Atas Pagar tinggi mengurangkannya.' },
@@ -187,10 +191,79 @@
       { id: 'paparan', tajuk: 'Kerusi, Sentimen & Log Aktiviti', isi: 'Kad <b>Kerusi Parlimen/DUN</b> menunjukkan <b>anggaran</b> kerusi mengikut gabungan selepas PRU (paparan sahaja): <b>Barisan Nasional</b> (biru diraja, parti anda bersama rakan), <b>Pakatan Harapan</b> (merah), <b>Perikatan Nasional</b> (biru tua) dan Bebas &amp; lain-lain (kelabu). Warna mengikut nama warna rasmi gabungan; kod warna ialah anggaran. Pecahan antara PH dan PN hanyalah anggaran simulasi, dan Sabah/Sarawak guna nama yang sama untuk kesederhanaan. Bar <b>Sentimen</b> bergerak langsung semasa kempen. Setiap tindakan memunculkan <b>toast</b> kanan bawah (IP, Dana, Stress), dengan butang <b>—</b> (kecilkan, mod senyap) dan <b>✕</b> (tutup). Pil <b>🔔 Notifikasi</b> di kiri bawah menunjukkan bilangan notifikasi belum dibaca; ketik untuk senarai ringkas dan <b>Log Aktiviti</b> penuh, atau aktifkan semula pop-up.' },
       { id: 'dewan-tab', tajuk: 'Tab Khas: Dewan Rakyat', isi: 'Tab <b>🏛️ Dewan Rakyat</b> (atau <b>🏛️ DUN</b> bagi ADUN/EXCO) muncul sendiri apabila anda menjadi Ahli Parlimen atau Menteri. Di situ anda melihat kerusi mengikut gabungan, membentang RUU/Bajet, menghadapi usul undi tidak percaya dan menjawab soalan lisan pembangkang.' },
       { id: 'kempen-analisis', tajuk: 'Kaji Selidik & Bilik Gerakan', isi: 'Semasa kempen PRU/PRN, di bawah butang tindakan kempen ada dua panel yang boleh dibuka. <b>📊 Kaji Selidik Pilihan Raya</b> menunjukkan unjuran undi, status kerusi (<b>Selamat</b>, <b>Marginal/Sengit</b> atau <b>Ketinggalan</b>), pengundi atas pagar dan kecenderungan mengikut demografi. Setiap tindakan kempen mengurangkan pengundi atas pagar dan mengecilkan margin ralat, dan anda diberi amaran jika kerusi menjadi sengit. <b>🎯 Bilik Gerakan (War Room)</b> membahagikan kawasan anda kepada 5 zon (Daerah Mengundi atau DUN). Hantar jentera ke sesuatu zon (−12 tenaga jentera, −RM 1,200, maksimum 2 kali sehari) untuk menaikkan sokongan tempatan dan menangkis serangan lawan di zon tentangan tinggi. Jika tenaga jentera habis, <b>keletihan kempen</b> naik dan semua tindakan kempen kurang berkesan; Rehat memulihkannya. Semua angka ialah andaian permainan.' },                // v13.0
-      { id: 'tular', tajuk: 'Krisis Tular & Pertahanan Digital', isi: 'Sebagai pemegang jawatan atau wakil rakyat, anda mungkin diserang <b>fitnah tular</b> di media sosial (video disunting, dokumen palsu, akaun palsu dan lain-lain; semuanya rekaan). Popup muncul dengan tiga pilihan: <b>Lancar Kontra-Naratif</b> (mahal, peluang berjaya tinggi, tetapi berisiko didedahkan sebagai kempen berbayar), <b>Sidang Media Terbuka</b> (1 AP, peluang bergantung pada Integriti Parti, berisiko silap cakap) atau <b>Diam</b> (percuma, tetapi persepsi negatif naik dan Sokongan Belia jatuh). Krisis yang tidak dijawab sebelum bulan depan dikira sebagai diam; semasa kempen, ia menjejas sokongan pengundi setiap hari. Kad <b>🛡️ Pertahanan Digital</b> di tab Tindakan membolehkan anda melatih pasukan untuk mengurangkan peluang dan kesan krisis.' },                // v13.0
+      { id: 'tular', tajuk: 'Krisis Tular & Pertahanan Digital', isi: 'Sebagai pemegang jawatan atau wakil rakyat, anda mungkin diserang <b>fitnah tular</b> di media sosial (video disunting, dokumen palsu, akaun palsu dan lain-lain; semuanya rekaan). Popup muncul dengan tiga pilihan: <b>Lancar Kontra-Naratif</b> (mahal, peluang berjaya tinggi, tetapi berisiko didedahkan sebagai kempen berbayar), <b>Sidang Media Terbuka</b> (1 AP, peluang bergantung pada Integriti Parti, berisiko silap cakap) atau <b>Diam</b> (percuma, tetapi Imej Awam dan Sokongan Belia jatuh). Krisis yang tidak dijawab sebelum bulan depan dikira sebagai diam; semasa kempen, ia menjejas sokongan pengundi setiap hari. Hanya <b>satu kitaran berita</b> berlaku sebulan; krisis baharu ditangguh jika sidang media atau krisis lain sudah berlaku. Kad <b>📡 Media &amp; Imej</b> di tab Tindakan menghimpunkan Imej Awam, Sokongan Belia dan Pertahanan Digital (latih pasukan untuk mengurangkan peluang dan kesan krisis).' },                // v13.0
       { id: 'jemaah-isu', tajuk: 'Jemaah Menteri & Isu Semasa', isi: 'Jika anda menjadi <b>Perdana Menteri</b>, kad <b>🏛️ Bentuk Jemaah Menteri</b> di tab Tindakan membolehkan anda memilih menteri bagi portfolio utama sambil mengimbangi kecekapan, kesetiaan, kuota rakan gabungan dan wakil Sabah dan Sarawak; anda boleh merombak kabinet kemudian. Pemain lain dalam kerajaan boleh melihat senarai penuh Jemaah Menteri. Dari semasa ke semasa, satu <b>📰 Isu Semasa</b> muncul (contohnya harga beras atau royalti minyak); nyatakan pendirian anda sebelum bulan depan. Kesan berbeza mengikut sama ada parti anda dalam kerajaan atau pembangkang, dan wartawan mungkin bertanya semula tentang pendirian anda dalam sidang media. Semua nama dan senario ialah rekaan.' },                // v13.0
       { id: 'bantuan', sasaran: '.tut-fab', tajuk: 'Perlukan bantuan?', isi: 'Butang <b>(?)</b> ini sentiasa ada. Ia menjelaskan mekanik bulanan, peranan sayap, strategi pemilihan dan acara rawak. Anda juga boleh mengulang tutorial ini dari sana. Semoga berjaya!' }
     ].filter(function (st) { return !(st.id === 'perlembagaan' && p && p.parti && p.parti !== 'UMNO' && p.parti !== 'MCA' && p.parti !== 'MIC'); });      // v10.6: tiada Perlembagaan UMNO untuk parti lain
+  }
+
+  /* ------------------------------------------------------------------------
+     v14.53: tutorial pertama kali hanya LANGKAH TERAS (asas permainan). Langkah lain menjadi
+     PETUA KONTEKSTUAL: satu kad kecil sebulan apabila ia berkaitan (cth. menjadi wakil rakyat,
+     parti membentuk kerajaan), dan semuanya boleh dibaca dalam topik Codex "Panduan Lanjutan".
+     Langkah parti lain (skrin pendaftaran) hanya dalam Codex.
+     ------------------------------------------------------------------------ */
+  var TERAS = ['mula', 'ip', 'myr', 'ap', 'umur', 'stress', 'bulan', 'lanjut', 'tindakan', 'sayap', 'matlamat', 'etika', 'perlembagaan', 'bantuan'];
+  function idxBulan(p) { return (parseInt(p && p.tahun, 10) || 2026) * 12 + (parseInt(p && p.bulan, 10) || 1); }
+  function musimPRU(p) { return !!(p && p.pru && p.pru.aktif); }
+  function wakil(p) { var Pr = root.MyPolitikPRU; try { return !!(Pr && Pr.pegang && (Pr.pegang(p, 'ADUN') || Pr.pegang(p, 'MP'))); } catch (e) { return false; } }
+  function kerajaan(p) { var s = p && p.pru && p.pru.status; return !!(s && s.kerajaan); }
+  var SYARAT = {
+    'kerusi-lain': musimPRU, 'kempen-analisis': musimPRU,
+    'kejutan-parti': function (p) { return musimPRU(p) && ['PRS', 'SUPP', 'PDP'].indexOf(p.parti) >= 0; },
+    kawasan: wakil, 'dewan-tab': wakil, tular: wakil, glc: kerajaan,
+    'lobi-kabinet': function (p) { return wakil(p) && kerajaan(p); },
+    'jemaah-isu': function (p) { return !!(p && p.kabinet && p.kabinet.roleLevel === 'PERDANA_MENTERI'); }
+  };
+  function codexSahaja(id) { return /^parti-/.test(id); }
+  /** Langkah lanjutan (bukan teras). */
+  function lanjutan(p) { return langkah(p).filter(function (s) { return TERAS.indexOf(s.id) < 0; }); }
+  /** Petua seterusnya yang belum dilihat: petua bersyarat yang kini berkaitan didahulukan, kemudian petua umum mengikut susunan. */
+  function petuaSeterusnya(p, dilihat) {
+    dilihat = dilihat || {};
+    var calon = lanjutan(p).filter(function (s) { return !dilihat[s.id] && !codexSahaja(s.id); });
+    return calon.filter(function (s) { return SYARAT[s.id] && SYARAT[s.id](p); })[0] || calon.filter(function (s) { return !SYARAT[s.id]; })[0] || null;
+  }
+  /** Keputusan sama ada petua patut dipapar bulan ini (fungsi tulen + rekod): pulang langkah atau null. */
+  function semakPetua(p) {
+    if (!p || !sudahSelesai(p)) { return null; }
+    var d = muat(); if (d.petuaMati) { return null; }
+    var ps = d.petua && typeof d.petua === 'object' ? d.petua : {}, idx = idxBulan(p);
+    ps.dilihat = ps.dilihat || {};
+    if (!ps.idx) { ps.idx = idx; d.petua = ps; simpan(d); return null; }           // petua pertama bulan depan (bukan sejurus selepas tutorial)
+    if (ps.idx >= idx) { return null; }
+    var s = petuaSeterusnya(p, ps.dilihat);
+    if (!s) { return null; }
+    ps.dilihat[s.id] = 1; ps.idx = idx; d.petua = ps; simpan(d);
+    return s;
+  }
+  function setPetua(hidup) { var d = muat(); d.petuaMati = !hidup; simpan(d); }
+
+  var kadPetua = null;
+  function tutupPetua() { if (kadPetua && kadPetua.parentNode) { kadPetua.parentNode.removeChild(kadPetua); } kadPetua = null; }
+  function paparPetua(s) {
+    var d = doc(); if (!d || !d.body || !s) { return false; }
+    suntikCSS(); tutupPetua();
+    var k = el('div', 'tut-kad tut-petua-kad'); k.setAttribute('role', 'status'); k.setAttribute('aria-live', 'polite'); k.id = 'tut-petua';
+    k.innerHTML = '<p class="tut-label">' + esc(tj('💡 Petua')) + '</p><h2>' + esc(tj(s.tajuk)) + '</h2>' + th('<p>' + s.isi + '</p>') +
+      '<div class="tut-bar"><button type="button" class="tut-btn tut-btn--skip" data-petua="mati">' + esc(tj('Matikan petua')) + '</button><span class="tut-gap"></span>' +
+      '<button type="button" class="tut-btn" data-petua="codex">' + esc(tj('Panduan Lanjutan')) + '</button><button type="button" class="tut-btn tut-btn--emas" data-petua="ok">' + esc(tj('Faham')) + '</button></div>';
+    k.addEventListener('click', function (ev) {
+      var b = ev.target.closest ? ev.target.closest('[data-petua]') : null; if (!b) { return; }
+      var v = b.getAttribute('data-petua');
+      tutupPetua();
+      if (v === 'mati') { setPetua(false); } else if (v === 'codex') { bukaBantuan('lanjutan'); }
+    });
+    d.body.appendChild(k); kadPetua = k;
+    return true;
+  }
+  function cubaPetua() {
+    var d = doc(), L = root.MyPolitikLatihan;
+    if (!d || ov || kadPetua || (kodeks && kodeks.nod.classList.contains('is-open')) || d.querySelector('#modal.is-open')) { return null; }
+    if (L && L.aktif && L.aktif()) { return null; }
+    var s = semakPetua(profilSemasa());
+    if (s) { paparPetua(s); }
+    return s;
   }
 
   var ov = null;   // keadaan overlay aktif
@@ -220,7 +293,7 @@
     if (ov) { return true; }
     suntikCSS();
     tutupBantuan();
-    var senarai = langkah(p), idx = 0;
+    var senarai = langkah(p).filter(function (s) { return opts.penuh || TERAS.indexOf(s.id) >= 0; }), idx = 0;   // v14.53: langkah teras sahaja
     ov = { nod: [], pembersih: [], fokusAsal: d.activeElement };
 
     var lubang = el('div', 'tut-lubang'), kad = el('div', 'tut-kad');
@@ -318,6 +391,14 @@
   function jadual(baris) {
     return '<table><thead><tr>' + baris[0].map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr></thead><tbody>' +
       baris.slice(1).map(function (r) { return '<tr>' + r.map(function (c) { return '<td>' + c + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>';
+  }
+
+  /** v14.53: semua langkah lanjutan untuk dibaca dalam Codex, dengan suis petua. */
+  function panduanLanjutan(p) {
+    var mati = !!muat().petuaMati;
+    return '<h3>Panduan Lanjutan</h3><p>Tutorial pertama kali hanya menerangkan asas. Panduan di bawah muncul sebagai <b>💡 Petua</b> (satu sebulan) apabila ia berkaitan dengan kerjaya anda.</p>' +
+      '<p><button type="button" class="tut-btn tut-btn--emas" data-tut-petua="' + (mati ? '1' : '0') + '">' + (mati ? '💡 Hidupkan petua' : '🔕 Matikan petua') + '</button></p>' +
+      lanjutan(p).map(function (s) { return '<h4>' + esc(s.tajuk) + '</h4><p>' + s.isi + '</p>'; }).join('');
   }
 
   function topikTopik(p) {
@@ -451,13 +532,13 @@
         '<p>Anda boleh digugurkan jika sokongan Perwakilan jatuh di bawah 25% atau kalah pilihan raya. Jika anda Presiden, anda memilih Pengerusi negeri anda.</p>' +
         '<p><b>Sayap</b> (Pemuda, Puteri, Wanita) mengikut mekanik yang sama: <b>Ketua Sayap Pusat</b> melantik <b>Ketua Sayap Negeri</b> daripada Ketua Sayap Bahagian, dengan lobi, AJK, negeri kecil dan kuasa yang serupa (ex-officio dikira pangkat 6). Lihat kad di tab Pemilihan.</p>' },
       { id: 'media', tajuk: 'Media Digital & Sidang Media', html:
-        '<h3>Penerangan &amp; Media Digital</h3><p>Pemegang jawatan parti, wakil rakyat dan pemegang jawatan kerajaan mempunyai panel <b>📡 Penerangan &amp; Media Digital</b> di tab Tindakan dengan tiga meter: <b>Persepsi Negatif</b> (makin rendah makin baik), <b>Sokongan Belia</b> dan <b>Kesedaran Manifesto</b>.</p>' +
+        '<h3>Penerangan &amp; Media Digital</h3><p>Pemegang jawatan parti, wakil rakyat dan pemegang jawatan kerajaan mempunyai kad <b>📡 Media &amp; Imej</b> di tab Tindakan: <b>Imej Awam</b> (makin tinggi makin baik), <b>Sokongan Belia</b>, <b>Pertahanan Digital</b> dan <b>Kesedaran Manifesto</b>. Semasa kempen PRU / PRK, Imej Awam menambah atau menolak sokongan permulaan sehingga 3 mata, dan Sokongan Belia sehingga 3 mata di kerusi bandar (2 di kerusi campuran).</p>' +
         '<h4>Skuad Penerangan Digital</h4><p>Peruntukkan Dana pada tiga peringkat: <b>Asas</b> (RM 1,000, kesan ×0.6), <b>Sederhana</b> (RM 2,500, ×1) atau <b>Besar</b> (RM 5,000, ×1.6). Kesan juga bergantung pada kredibiliti kenyataan anda (mengikut Integriti Parti, ×0.6 hingga ×1.2). Setiap tugas perlu berehat beberapa bulan selepas digunakan.</p><ul><li><b>Persetujuan Naratif / Penjelasan Isu</b>: kenyataan media berfakta untuk menurunkan persepsi negatif (rehat 2 bulan).</li><li><b>Kempen Infografik &amp; Pencapaian Parti</b>: menaikkan sokongan pengundi muda (rehat 2 bulan).</li><li><b>Gelombang Komuniti Digital</b>: hanya semasa musim pilihan raya; menaikkan kesedaran manifesto dan, semasa kempen, sokongan pengundi di kawasan anda (rehat 1 bulan).</li></ul>' +
-        '<p>Persepsi negatif susut perlahan setiap bulan tetapi naik jika rekod disiplin buruk, Integriti Parti rendah atau Risiko Tadbir Urus tinggi. Pada 70% ke atas, akar umbi dan reputasi mula merosot.</p>' +
+        '<p>Imej Awam pulih perlahan setiap bulan tetapi jatuh jika rekod disiplin buruk, Integriti Parti rendah atau Risiko SPRM tinggi. Pada 30 ke bawah, akar umbi dan reputasi mula merosot. Hanya satu kitaran berita berlaku sebulan (sidang media, krisis tular atau acara media).</p>' +
         '<h4>Sidang Media &amp; Temu Bual</h4><p>Sidang Media Rasmi, Temu Bual TV atau Siaran Langsung Dalam Talian muncul secara rawak (lebih kerap jika persepsi negatif tinggi atau musim pilihan raya). Anda menjawab 3 soalan wartawan:</p><ul><li><b>Berfakta &amp; Diplomatis</b>: IP dan Integriti Parti naik; paling berkesan untuk soalan teknikal/dasar.</li><li><b>Populis &amp; Lantang</b>: IP dan akar umbi naik drastik tetapi Stress +4 dan berisiko <b>perdebatan terbuka</b> (persepsi negatif +12%, Integriti Parti -4, reputasi -2); paling berkesan untuk soalan emosi/kontroversi.</li></ul><p>Sidang yang diabaikan menaikkan persepsi negatif dan menurunkan Integriti Parti.</p>' +
         '<div class="tut-kotak"><b>Anggapan:</b> \'Dana\' ialah dana pemain; semua angka ialah penyeimbang simulasi, bukan data sebenar.</div>' },
       { id: 'v12', tajuk: 'Kempen, Krisis Tular & Kabinet', html:                // v13.0
-        '<h3>Kaji Selidik &amp; Bilik Gerakan</h3><p>Semasa kempen PRU/PRN, di bawah butang tindakan kempen ada dua panel yang boleh dibuka. <b>📊 Kaji Selidik Pilihan Raya</b> menunjukkan unjuran undi, status kerusi (<b>Selamat</b>, <b>Marginal/Sengit</b> atau <b>Ketinggalan</b>), pengundi atas pagar dan kecenderungan mengikut demografi. Setiap tindakan kempen mengurangkan pengundi atas pagar dan mengecilkan margin ralat, dan anda diberi amaran jika kerusi menjadi sengit. <b>🎯 Bilik Gerakan (War Room)</b> membahagikan kawasan anda kepada 5 zon (Daerah Mengundi atau DUN). Hantar jentera ke sesuatu zon (−12 tenaga jentera, −RM 1,200, maksimum 2 kali sehari) untuk menaikkan sokongan tempatan dan menangkis serangan lawan di zon tentangan tinggi. Jika tenaga jentera habis, <b>keletihan kempen</b> naik dan semua tindakan kempen kurang berkesan; Rehat memulihkannya. Semua angka ialah andaian permainan.</p><h3>Krisis Tular &amp; Pertahanan Digital</h3><p>Sebagai pemegang jawatan atau wakil rakyat, anda mungkin diserang <b>fitnah tular</b> di media sosial (video disunting, dokumen palsu, akaun palsu dan lain-lain; semuanya rekaan). Popup muncul dengan tiga pilihan: <b>Lancar Kontra-Naratif</b> (mahal, peluang berjaya tinggi, tetapi berisiko didedahkan sebagai kempen berbayar), <b>Sidang Media Terbuka</b> (1 AP, peluang bergantung pada Integriti Parti, berisiko silap cakap) atau <b>Diam</b> (percuma, tetapi persepsi negatif naik dan Sokongan Belia jatuh). Krisis yang tidak dijawab sebelum bulan depan dikira sebagai diam; semasa kempen, ia menjejas sokongan pengundi setiap hari. Kad <b>🛡️ Pertahanan Digital</b> di tab Tindakan membolehkan anda melatih pasukan untuk mengurangkan peluang dan kesan krisis.</p><h3>Jemaah Menteri &amp; Isu Semasa</h3><p>Jika anda menjadi <b>Perdana Menteri</b>, kad <b>🏛️ Bentuk Jemaah Menteri</b> di tab Tindakan membolehkan anda memilih menteri bagi portfolio utama sambil mengimbangi kecekapan, kesetiaan, kuota rakan gabungan dan wakil Sabah dan Sarawak; anda boleh merombak kabinet kemudian. Pemain lain dalam kerajaan boleh melihat senarai penuh Jemaah Menteri. Dari semasa ke semasa, satu <b>📰 Isu Semasa</b> muncul (contohnya harga beras atau royalti minyak); nyatakan pendirian anda sebelum bulan depan. Kesan berbeza mengikut sama ada parti anda dalam kerajaan atau pembangkang, dan wartawan mungkin bertanya semula tentang pendirian anda dalam sidang media. Semua nama dan senario ialah rekaan.</p>' },
+        '<h3>Kaji Selidik &amp; Bilik Gerakan</h3><p>Semasa kempen PRU/PRN, di bawah butang tindakan kempen ada dua panel yang boleh dibuka. <b>📊 Kaji Selidik Pilihan Raya</b> menunjukkan unjuran undi, status kerusi (<b>Selamat</b>, <b>Marginal/Sengit</b> atau <b>Ketinggalan</b>), pengundi atas pagar dan kecenderungan mengikut demografi. Setiap tindakan kempen mengurangkan pengundi atas pagar dan mengecilkan margin ralat, dan anda diberi amaran jika kerusi menjadi sengit. <b>🎯 Bilik Gerakan (War Room)</b> membahagikan kawasan anda kepada 5 zon (Daerah Mengundi atau DUN). Hantar jentera ke sesuatu zon (−12 tenaga jentera, −RM 1,200, maksimum 2 kali sehari) untuk menaikkan sokongan tempatan dan menangkis serangan lawan di zon tentangan tinggi. Jika tenaga jentera habis, <b>keletihan kempen</b> naik dan semua tindakan kempen kurang berkesan; Rehat memulihkannya. Semua angka ialah andaian permainan.</p><h3>Krisis Tular &amp; Pertahanan Digital</h3><p>Sebagai pemegang jawatan atau wakil rakyat, anda mungkin diserang <b>fitnah tular</b> di media sosial (video disunting, dokumen palsu, akaun palsu dan lain-lain; semuanya rekaan). Popup muncul dengan tiga pilihan: <b>Lancar Kontra-Naratif</b> (mahal, peluang berjaya tinggi, tetapi berisiko didedahkan sebagai kempen berbayar), <b>Sidang Media Terbuka</b> (1 AP, peluang bergantung pada Integriti Parti, berisiko silap cakap) atau <b>Diam</b> (percuma, tetapi Imej Awam dan Sokongan Belia jatuh). Krisis yang tidak dijawab sebelum bulan depan dikira sebagai diam; semasa kempen, ia menjejas sokongan pengundi setiap hari. Hanya <b>satu kitaran berita</b> berlaku sebulan; krisis baharu ditangguh jika sidang media atau krisis lain sudah berlaku. Kad <b>📡 Media &amp; Imej</b> di tab Tindakan menghimpunkan Imej Awam, Sokongan Belia dan Pertahanan Digital (latih pasukan untuk mengurangkan peluang dan kesan krisis).</p><h3>Jemaah Menteri &amp; Isu Semasa</h3><p>Jika anda menjadi <b>Perdana Menteri</b>, kad <b>🏛️ Bentuk Jemaah Menteri</b> di tab Tindakan membolehkan anda memilih menteri bagi portfolio utama sambil mengimbangi kecekapan, kesetiaan, kuota rakan gabungan dan wakil Sabah dan Sarawak; anda boleh merombak kabinet kemudian. Pemain lain dalam kerajaan boleh melihat senarai penuh Jemaah Menteri. Dari semasa ke semasa, satu <b>📰 Isu Semasa</b> muncul (contohnya harga beras atau royalti minyak); nyatakan pendirian anda sebelum bulan depan. Kesan berbeza mengikut sama ada parti anda dalam kerajaan atau pembangkang, dan wartawan mungkin bertanya semula tentang pendirian anda dalam sidang media. Semua nama dan senario ialah rekaan.</p>' },
       { id: 'integriti', tajuk: 'Integriti, Whip & Audit SPRM', html:
         '<h3>Integriti &amp; Disiplin Parti</h3><p>Wakil rakyat dan pemegang jawatan kerajaan mempunyai kad <b>⚖️ Integriti &amp; Disiplin Parti</b> di tab Tindakan dengan dua meter: <b>Integriti Parti</b> dan <b>Kepatuhan Whip</b>. Integriti di atas 80% menambah sokongan akar umbi sedikit setiap bulan; di bawah 30% ia menyusutkannya. Semua meter integriti dikumpul di tab <b>Harta › ⚖️ Integriti</b>.</p>' +
         '<h4>Arahan Parti (Whip)</h4><ul><li>Pada bulan sidang Dewan (3, 7, 10), parti mengarahkan anda menyokong sesuatu dasar. <b>Patuh</b>: Whip, Integriti dan akar umbi naik (dasar yang memakmurkan rakyat memberi ganjaran lebih besar; dasar kontroversi menurunkan akar umbi sedikit).</li><li><b>Tentang</b>: Lembaga Disiplin mengeluarkan <b>amaran rasmi</b> (dicatat dalam rekod disiplin). Anda boleh <b>Patuh &amp; Terima Teguran</b> (Integriti, Whip, sokongan pimpinan dan reputasi pulih) atau <b>Ingkar Arahan Parti</b>: berisiko <b>digantung</b> atau <b>dipecat</b> (kira-kira 45%).</li><li>Jika <b>dipecat</b> semasa memegang kerusi, anda menjadi <b>Ahli Politik Bebas</b>: kerusi Ahli Parlimen/ADUN <b>kekal sehingga PRU</b> (Perkara 49A), tetapi jawatan Kabinet/EXCO hilang. Rayuan mengikut peraturan sedia ada.</li></ul>' +
@@ -491,6 +572,18 @@
         '<h4>Jenis acara</h4><ul><li><b>Isu cawangan</b>: dana program kering, keahlian tertunggak, pertikaian AJK.</li><li><b>Projek</b>: program kebajikan, Sukaneka Pemuda, Konvensyen Puteri, Kursus Kepimpinan.</li><li><b>Isu tempatan</b>: banjir (lebih kerap Nov–Feb), kebakaran, jalan berlubang.</li><li><b>Politik</b>: fitnah media sosial, tawaran penaja, temu bual.</li></ul>' +
         '<h4>Cara memilih</h4><ul><li><b>Pilihan Dana</b>: mahal tetapi kesan besar dan pasti.</li><li><b>Pilihan AP</b>: murah, kesan sederhana.</li><li><b>Abaikan</b>: percuma, tetapi sering mengurangkan IP atau kesetiaan.</li><li>Pilihan bertanda <i>berisiko</i> mempunyai hasil rawak.</li></ul>' +
         '<div class="tut-kotak"><b>Petua:</b> simpan sedikit Dana untuk acara banjir pada hujung tahun. Jika anda menutup pop-up tanpa memilih, acara kekal menunggu dalam bar di dashboard dan boleh dibuka semula.</div>' },
+      { id: 'rival', tajuk: 'Pencabar & Lawan', html:                          // v14.53 (sistem v14.50)
+        '<h3>Pencabar Utama</h3><p>Kad <b>Pencabar Utama</b> di tab Pemilihan menunjukkan lawan bagi setiap peringkat jawatan anda (Cawangan, Sayap, Bahagian, Pusat). Kekuatan pencabar naik menjelang musim pemilihan peringkat itu dan bergantung pada kesetiaan utama peringkat tersebut (contohnya akar umbi di Cawangan, AJK dan perwakilan di Bahagian).</p>' +
+        '<h4>Personaliti pencabar</h4><ul><li><b>🧩 Penyusun</b>: melobi AJK dan perwakilan.</li><li><b>📢 Populis</b>: menjalankan program akar umbi.</li><li><b>🐍 Pemfitnah</b>: menyebar cerita buruk tentang anda.</li></ul>' +
+        '<h4>Tindak balas (sekali sebulan bagi setiap pencabar)</h4><ul><li><b>🤝 Rangkul</b>: 3 AP dan RM 2,000; kekuatan pencabar -10 dan peluang kecil dia berundur.</li><li><b>🗂️ Dedah rekod</b>: 2 AP; kekuatan -8 tetapi Risiko Etika +5.</li><li><b>🎯 Lawan di lapangan</b>: 2 AP; kekuatan -3 dan kesetiaan utama peringkat itu +4.</li></ul>' +
+        '<div class="tut-kotak"><p><b>Anggapan:</b> semua angka ialah penyeimbang simulasi. Pencabar baharu dijana selepas tahun pemilihan.</p></div>' },
+      { id: 'simpanan', tajuk: 'Simpanan & Sandaran', html:                     // v14.53 (sistem v14.52)
+        '<h3>Simpanan &amp; Sandaran</h3><p>Permainan disimpan automatik dalam pelayar ini selepas setiap tindakan. Data pelayar boleh dipadam (mod peribadi, pembersihan data, pelayar dalam aplikasi seperti Instagram), jadi satu-satunya perlindungan sebenar ialah <b>sandaran di luar pelayar</b>.</p>' +
+        '<ul><li><b>🛡️ Kesihatan Simpanan</b> (Menu, bahagian Pindah Career): status 🟢 / 🟠 / 🔴, sandaran terakhir, storan kekal, sandaran dalaman dan saiz storan. Titik 🟠 / 🔴 pada butang Menu bermaksud anda perlu membuat sandaran.</li>' +
+        '<li><b>📋 Salin Kod Simpanan</b> atau <b>⬇️ Muat Turun Fail</b>: kod dan fail membawa watak, acara, tutorial dan pingat watak ini.</li>' +
+        '<li>Selepas setiap PRU, jika tiada sandaran dalam penggal itu, permainan mengingatkan anda sekali.</li>' +
+        '<li>Jika simpanan gagal (storan penuh atau disekat), jalur merah muncul di atas papan pemuka. Eksport sandaran segera.</li></ul>' },
+      { id: 'lanjutan', tajuk: 'Panduan Lanjutan', html: panduanLanjutan(p) },     // v14.53: langkah tutorial lanjutan (petua)
       { id: 'soalan', tajuk: 'Soalan Lazim', html:
         '<h3>Soalan Lazim</h3><h4>Mengapa saya tidak boleh mula Mesyuarat Perwakilan Bahagian?</h4><p>Anda mesti menjadi perwakilan atau pemegang jawatan yang layak, dan bulan semasa mesti 7. Mandat perwakilan tahun lalu sudah luput. Semak kad Kelayakan Perwakilan di tab Mesyuarat.</p>' +
         '<h4>Bagaimana AP bertambah?</h4><p>Setiap bulan baharu AP bertambah mengikut kesukaran: Mudah 7, Biasa 6, Hardcore 5. Pemegang kerusi mendapat bonus: ADUN, MP dan EXCO Negeri +1, Menteri ke atas +2. Baki yang tidak digunakan dibawa ke bulan berikutnya sehingga had 20 AP (Hardcore 15). Jika AP sudah penuh, tambahan bulan itu hilang, jadi gunakan AP sebelum mencapai had.</p>' +
@@ -510,7 +603,7 @@
         '<h4>Mengapa jawatan saya hilang?</h4><p>Jika anda <b>digantung</b> atau dipecat oleh Jawatankuasa Disiplin, semua jawatan dilucutkan serta-merta. Jika <b>dipecat</b>, lencana anda menjadi <b>Dipecat (Bukan Ahli)</b> dan laluan sayap disembunyikan, kerana anda bukan lagi ahli parti sehingga rayuan diluluskan. Jawatan kerajaan (Menteri, EXCO dan lain-lain) turut dilucutkan. Lihat topik Tataetika &amp; Disiplin.</p>' +
         '<h4>Di mana saya boleh baca Perlembagaan?</h4><p>Tekan butang <b>📜 Perlembagaan</b> di bahagian atas dashboard atau pada menu utama.</p>' +
         '<h4>Bolehkah saya kembali ke bulan sebelumnya?</h4><p>Tidak. Pastikan anda sudah berpuas hati sebelum menekan butang bulan seterusnya.</p>' +
-        '<h4>Kemajuan saya hilang?</h4><p>Kemajuan disimpan dalam pelayar ini sahaja. Butang Reset memadam semuanya.</p>' +
+        '<h4>Kemajuan saya hilang?</h4><p>Kemajuan disimpan dalam pelayar ini sahaja dan boleh hilang jika data pelayar dipadam. Semak kad <b>🛡️ Kesihatan Simpanan</b> di Menu dan eksport sandaran (kod atau fail) dengan kerap. Butang Reset memadam semuanya.</p>' +
         '<p style="margin-top:14px"><button type="button" class="tut-btn tut-btn--emas" data-tut-ulang="1">▶ Ulang Tutorial Interaktif</button></p>' }
     ];
   }
@@ -575,6 +668,8 @@
       var b = ev.target.closest ? ev.target.closest('[data-topik]') : null;
       if (b) { cari.value = ''; pilihTopik(b.getAttribute('data-topik')); return; }
       if (ev.target.closest && ev.target.closest('[data-tut-ulang]')) { tutupBantuan(); mula({ paksa: true }); }
+      var bp = ev.target.closest ? ev.target.closest('[data-tut-petua]') : null;
+      if (bp) { setPetua(bp.getAttribute('data-tut-petua') === '1'); kodeks.topik = topikTopik(profilSemasa()); pilihTopik('lanjutan'); return; }   // v14.53
       if (ev.target.closest && ev.target.closest('[data-lat-mula]')) { var LT = root.MyPolitikLatihan; if (LT && LT.mula()) { root.location.assign('dashboard.html'); } else { tutupBantuan(); } }   // v7.13
     });
     cari.addEventListener('input', function () { cariTeks(cari.value); });
@@ -619,6 +714,9 @@
       pasangButang();
       var p = opts.profil || profilSemasa();
       if (p && !sudahSelesai(p)) { root.setTimeout(function () { mula({ profil: p }); }, opts.tangguh == null ? 600 : opts.tangguh); }
+      var Sv = root.MyPolitikSave, tP = null;                                       // v14.53: petua kontekstual selepas setiap perubahan profil (maksimum satu sebulan)
+      if (Sv && Sv.subscribe) { Sv.subscribe(function () { root.clearTimeout(tP); tP = root.setTimeout(cubaPetua, 1500); }); }
+      root.setTimeout(cubaPetua, 3000);
     }
     if (d.body) { jalan(); } else { d.addEventListener('DOMContentLoaded', jalan); }
     return true;
@@ -628,6 +726,6 @@
     KEY: KEY, init: init, mula: mula, skip: skip,
     bukaBantuan: bukaBantuan, tutupBantuan: tutupBantuan,
     sudahSelesai: sudahSelesai, reset: reset,
-    langkah: langkah, topik: topikTopik
+    langkah: langkah, topik: topikTopik, TERAS: TERAS, lanjutan: lanjutan, petuaSeterusnya: petuaSeterusnya, semakPetua: semakPetua, cubaPetua: cubaPetua, setPetua: setPetua
   };
 });

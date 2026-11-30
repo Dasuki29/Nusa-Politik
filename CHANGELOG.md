@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.53 — 🎓 Audit Tutorial & Misi (dibuat terus atas arahan "terus buat"; tiada mockup)
+
+- **Audit:** tutorial pertama kali mempunyai 43 langkah (termasuk 9 langkah parti lain dan sistem lanjutan seperti GLC, Kabinet, Dewan) sebelum pemain boleh bermain; teks Stress, Krisis Tular, Harta dan Codex Media ketinggalan selepas v14.47 hingga v14.52; tiada topik Codex bagi Pencabar dan Simpanan. Misi Bulanan hanya 2 misi berselang-seli bagi setiap sayap, dan laluan Utama tiada misi.
+- **Tutorial teras 14 langkah** (asas: IP, Dana, AP, Umur, Stress, Masa, Tindakan, Sayap, Matlamat, Etika, Menu, Bantuan). "Ulang Tutorial" juga teras sahaja.
+- **💡 Petua kontekstual:** langkah lain muncul sebagai kad kecil yang tidak menyekat skrin, **satu sebulan** (bermula bulan selepas tutorial). Petua yang berkaitan didahulukan: Peruntukan Kawasan / Dewan / Krisis Tular apabila menjadi wakil rakyat, GLC / Lobi Portfolio apabila parti membentuk kerajaan, Kempen apabila musim PRU, Jemaah Menteri apabila PM. Butang Faham, Panduan Lanjutan dan Matikan petua.
+- **Codex:** topik baharu **Panduan Lanjutan** (semua langkah lanjutan + suis petua), **Pencabar & Lawan** (personaliti dan tindak balas v14.50) dan **Simpanan & Sandaran** (v14.52). Teks Stress (Rehat / Percutian), Krisis Tular dan Media (Imej Awam, satu kitaran berita), Harta (Risiko SPRM) dan Soalan Lazim simpanan dikemas kini.
+- **Misi Bulanan:** 4 misi berputar bagi Pemuda, Wanita dan Puteri (+2 setiap satu), dan 4 misi baharu bagi laluan **Utama** (Jamuan Rakyat, Ceramah Dasar Parti, Gotong-Royong Perdana, Dialog Bersama Pemimpin).
+- ⚠️ Andaian: had satu petua sebulan; pemain lama turut menerima petua (boleh dimatikan); nilai misi baharu setara misi sedia ada (3 AP, RM 200–600, IP 8–18).
+- Ujian: unit v14.53 (275 ujian), `tools/ujian-tutorial.js`.
+
 ## v14.52 — 💾 Audit Simpanan & Keselamatan Data (mockup dipersetujui)
 
 - **Audit:** profil selepas ~20 tahun permainan hanya ~17.5 KB (satu slot + sandaran dalaman ~36 KB, < 1% had pelayar); saiz bukan punca "watak hilang" (maklum balas baris 58). Punca sebenar: data pelayar dipadam. Pencapaian tidak ikut eksport; peringatan sandaran hanya toast.
