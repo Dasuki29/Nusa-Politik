@@ -41,7 +41,8 @@
   var CONFIG = {
     LALAI: 'korporat',
     KOS_OPERASI: { cawangan: 100, bahagian: 150, pusat: 300 },      // sebulan; peringkat tertinggi yang dipegang
-    GAJI_RASMI: { ADUN: 1500, MP: 2500 },                           // elaun wakil rakyat sebulan (EXCO / Menteri: elaun kabinet di kabinet.js)
+    GAJI_RASMI: { ADUN: 2000, MP: 3000 },                           // v14.42: skala elaun disusun semula
+    NAIK: { tahun: 0.03, maks: 0.6, didik: { diploma: 0.05, ijazah: 0.1, sarjana: 0.2, phd: 0.3 } },   // v14.42: gaji kerjaya berkembang (setiap tahun bekerja + pendidikan)                           // elaun wakil rakyat sebulan (EXCO / Menteri: elaun kabinet di kabinet.js)
     FAKTOR_WAKIL: 0.5,                                              // MP, ADUN, EXCO Negeri
     TAHAP_PENUH_MASA: ['MENTERI_BESAR', 'TIMBALAN_MENTERI', 'MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'],
     KONFLIK_KONTRAKTOR: 3                                           // tambahan Risiko Konflik Kepentingan sebulan (susut asas 1 sebulan)
@@ -70,13 +71,23 @@
     return ['pusat', 'bahagian', 'cawangan'].filter(function (x) { return senarai.indexOf(x) >= 0; })[0] || null;
   }
 
+  /** v14.42: faktor gaji kerjaya = (1 + 3% setahun bekerja, maks 60%) x (1 + bonus pendidikan). Bulan bekerja direkod oleh pendapatan.js. */
+  function pertumbuhan(p) {
+    var N = CONFIG.NAIK, bk = Number(p && p.pendapatan && p.pendapatan.bulanKerja) || 0, tahun = Math.floor(bk / 12);
+    var PD = modul('MyPolitikPendidikan', 'pendidikan.js'), td = null;
+    try { td = PD && PD.getPendidikan ? PD.getPendidikan(p).tahap : null; } catch (e) { td = null; }
+    var naik = Math.min(N.maks, N.tahun * tahun), didik = N.didik[td] || 0;
+    return { tahun: tahun, naik: naik, didik: didik, tahap: td, faktor: (1 + naik) * (1 + didik) };
+  }
+
   function pendapatan(p) {
-    var kj = KERJAYA[latarBelakang(p)], f = faktorKerjaya(p), butiran = [], r = peranan(p), per = peringkatTertinggi(p);
-    var gaji = Math.round(kj.gaji * f);
-    butiran.push({ nama: 'Pendapatan kerjaya (' + kj.nama + (f === 0 ? ', dihentikan' : f < 1 ? ', 50%' : '') + ')', jumlah: gaji });
-    if (r.adun) { butiran.push({ nama: 'Elaun ADUN', jumlah: CONFIG.GAJI_RASMI.ADUN }); }
-    if (r.mp) { butiran.push({ nama: 'Elaun Ahli Parlimen', jumlah: CONFIG.GAJI_RASMI.MP }); }
-    if (per) { butiran.push({ nama: 'Kos operasi jawatan ' + per, jumlah: -CONFIG.KOS_OPERASI[per] }); }
+    var kj = KERJAYA[latarBelakang(p)], f = faktorKerjaya(p), butiran = [], r = peranan(p), per = peringkatTertinggi(p), pt = pertumbuhan(p);
+    var gaji = Math.round(kj.gaji * pt.faktor * f);
+    butiran.push({ jenis: 'kerjaya', kerjaya: kj.nama, status: f === 0 ? 'dihentikan' : f < 1 ? '50%' : '', nama: 'Pendapatan kerjaya (' + kj.nama + (f === 0 ? ', dihentikan' : f < 1 ? ', 50%' : '') + ')', jumlah: gaji,
+      nota: (pt.naik ? 'pengalaman +' + Math.round(pt.naik * 100) + '%' : '') + (pt.naik && pt.didik ? ' · ' : '') + (pt.didik ? 'pendidikan +' + Math.round(pt.didik * 100) + '%' : '') });
+    if (r.adun) { butiran.push({ jenis: 'elaun', nama: 'Elaun ADUN', jumlah: CONFIG.GAJI_RASMI.ADUN }); }
+    if (r.mp) { butiran.push({ jenis: 'elaun', nama: 'Elaun Ahli Parlimen', jumlah: CONFIG.GAJI_RASMI.MP }); }
+    if (per) { butiran.push({ jenis: 'kos', nama: 'Kos operasi jawatan ' + per, jumlah: -CONFIG.KOS_OPERASI[per] }); }
     return { jumlah: butiran.reduce(function (a, b) { return a + b.jumlah; }, 0), butiran: butiran };
   }
 
@@ -90,5 +101,5 @@
     return latarBelakang(p) === 'peniaga' && peranan(p).kerajaan ? CONFIG.KONFLIK_KONTRAKTOR : 0;
   }
 
-  return { KERJAYA: KERJAYA, CONFIG: CONFIG, latarBelakang: latarBelakang, faktorKerjaya: faktorKerjaya, pendapatan: pendapatan, elaunKabinet: elaunKabinet, konflikBulanan: konflikBulanan };
+  return { KERJAYA: KERJAYA, CONFIG: CONFIG, latarBelakang: latarBelakang, faktorKerjaya: faktorKerjaya, pertumbuhan: pertumbuhan, pendapatan: pendapatan, elaunKabinet: elaunKabinet, konflikBulanan: konflikBulanan };
 });

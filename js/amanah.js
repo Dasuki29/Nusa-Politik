@@ -46,7 +46,7 @@
     SASARAN: { presiden: 'Presiden', timbalan_presiden: 'Timbalan Presiden', naib_presiden: 'Naib Presiden' },
     PRESIDEN_PENGGAL: 3,                                                    // Fasal 17.1(b)
     HUB: { asas: 50, ahliJPN: 10, caruman: 0.5, lobi: 1, hukum: -10, integritiRendah: -1, calon: 0.15, negeri: 5 },
-    CARUMAN: { kadar: 0.1, MP: 2500, ADUN: 1500 },                          // Fasal 23.7 (ANDAIAN kadar)
+    CARUMAN: { kadar: 0.1, MP: 3000, ADUN: 2000 },                          // Fasal 23.7 (ANDAIAN kadar)
     NEGERI: { bulan: [9, 10], keputusan: 11, ambang: { pengerusi: 50, timbalan: 42, naib: 35 }, ip: { pengerusi: 60, timbalan: 40, naib: 25 }, bonusPusat: { pengerusi: 3, timbalan: 2, naib: 1 } },
     NAMA_NEGERI: { pengerusi: 'Pengerusi Negeri', timbalan: 'Timbalan Pengerusi Negeri', naib: 'Naib Pengerusi Negeri' },
     NARATIF: { awal: 50, ap: 2, myr: 1500, naik: 4, susut: 1, ofset: 3 },

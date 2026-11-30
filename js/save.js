@@ -428,6 +428,8 @@
     if (opts.patch) { for (var f in opts.patch) { p[f] = opts.patch[f]; } }
 
     var perubahan = { ip: p.ip - sebelum.ip, myr: p.myr - sebelum.myr, ap: p.ap - sebelum.ap, reputasi: p.reputasi - sebelum.reputasi, kesetiaan: {} };
+    var PDn = root.MyPolitikPendapatan || (typeof require === 'function' ? (function () { try { return require('./pendapatan.js'); } catch (e) { return null; } })() : null);
+    if (perubahan.myr && PDn && PDn.catat) { PDn.catat(p, perubahan.myr); }   // v14.42: sejarah pendapatan (masuk / keluar sebenar)
     Object.keys(KESETIAAN_LALAI).forEach(function (n) {
       var d = p.kesetiaan[n] - sebelum.kesetiaan[n];
       if (d) { perubahan.kesetiaan[n] = d; }

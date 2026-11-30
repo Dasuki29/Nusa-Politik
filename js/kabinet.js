@@ -51,12 +51,12 @@
   };
 
   var TAHAP = {
-    EXCO_NEGERI: { nama: 'EXCO Negeri', elaun: { myr: 1500, ip: 8 } },
-    MENTERI_BESAR: { nama: 'Menteri Besar', elaun: { myr: 6000, ip: 18 } },                           // v7.63: kerajaan negeri (label 'Ketua Menteri' ikut negeri)
-    TIMBALAN_MENTERI: { nama: 'Timbalan Menteri', elaun: { myr: 2500, ip: 12 } },
-    MENTERI_PENUH: { nama: 'Menteri Penuh', elaun: { myr: 4000, ip: 20 } },
-    TIMBALAN_PM: { nama: 'Timbalan Perdana Menteri', elaun: { myr: 6000, ip: 25 } },        // v7.22: hanya melalui rundingan kerajaan (Presiden)
-    PERDANA_MENTERI: { nama: 'Perdana Menteri', elaun: { myr: 8000, ip: 30 } }
+    EXCO_NEGERI: { nama: 'EXCO Negeri', elaun: { myr: 2500, ip: 8 } },
+    MENTERI_BESAR: { nama: 'Menteri Besar', elaun: { myr: 6500, ip: 18 } },                           // v7.63: kerajaan negeri (label 'Ketua Menteri' ikut negeri)
+    TIMBALAN_MENTERI: { nama: 'Timbalan Menteri', elaun: { myr: 3500, ip: 12 } },
+    MENTERI_PENUH: { nama: 'Menteri Penuh', elaun: { myr: 5500, ip: 20 } },
+    TIMBALAN_PM: { nama: 'Timbalan Perdana Menteri', elaun: { myr: 7500, ip: 25 } },        // v7.22: hanya melalui rundingan kerajaan (Presiden)
+    PERDANA_MENTERI: { nama: 'Perdana Menteri', elaun: { myr: 10000, ip: 30 } }   // v14.42: skala elaun disusun semula (PM tertinggi)
   };
   var PORTFOLIO = {
     DUN: [

@@ -59,7 +59,7 @@
     SASARAN: { presiden: 'Setiausaha Agung', timbalan_presiden: 'Pengerusi Kebangsaan', naib_presiden: 'Naib Pengerusi Kebangsaan' },
     PENCALONAN: { perlu: 2, ap: 1, bulanAkhir: 2, tahunAhli: 2 },
     HUB: { asas: 50, ahliJTP: 10, caruman: 0.5, lobi: 1, hukum: -10, integritiRendah: -1, calon: 0.15 },
-    CARUMAN: { kadar: 0.1, MP: 2500, ADUN: 1500 }, SA_PENGGAL: 3, TANGGUH_BULAN: 24,
+    CARUMAN: { kadar: 0.1, MP: 3000, ADUN: 2000 }, SA_PENGGAL: 3, TANGGUH_BULAN: 24,
     /* ANDAIAN: peratus kerusi DUN blok kerajaan (PH + rakan Kerajaan Perpaduan) asas setiap negeri (kod negeri data peta), dipermudahkan. */
     DUN_ASAS: { '10': 0.64, '7': 0.72, '5': 0.86, '8': 0.56, '4': 0.93, '1': 0.93, '6': 0.6, '12': 0.45, '2': 0.08, '3': 0.04, '11': 0.02, '9': 0.07, '13': 0.05 },
     KERAJAAN_NEGERI: ['Selangor', 'Pulau Pinang', 'Negeri Sembilan'],

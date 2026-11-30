@@ -1358,3 +1358,17 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .lg-penuh { margin: 6px 0; } .lg-penuh summary { cursor: pointer; font-weight: 700; font-size: .84rem; }
 .lg-parti { display: flex; min-height: 22px; border: 2px solid var(--border, #111); border-radius: 8px; overflow: hidden; font-size: .68rem; font-weight: 800; }
 .lg-parti span { display: flex; align-items: center; justify-content: center; color: #fff; padding: 2px 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+/* v14.42 Penyata Pendapatan */
+.pn-grp { font-weight: 800; font-size: .74rem; margin: 10px 0 2px; text-transform: uppercase; letter-spacing: .03em; }
+.pn-ln { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; padding: 3px 0; border-bottom: 1px dashed rgba(0,0,0,.18); }
+.pn-ln small { display: block; font-size: .68rem; opacity: .75; }
+.pn-ln b { white-space: nowrap; }
+.pn-ln.is-info { opacity: .7; font-style: italic; }
+.pn-jum { font-size: .82rem; } .pn-bersih { border-top: 2px solid currentColor; font-size: .9rem; }
+.pn-chip { display: inline-block; white-space: nowrap; border: 1.5px solid currentColor; border-radius: 999px; padding: 0 7px; font-size: .66rem; font-weight: 800; background: var(--gold, #F2B705); color: #111; vertical-align: middle; }
+.pn-chart { display: flex; align-items: flex-end; gap: 4px; height: 90px; border-bottom: 2px solid currentColor; margin: 6px 0 2px; }
+.pn-bar { flex: 1; background: #1E7F4F; border: 1.5px solid #111; border-bottom: 0; border-radius: 3px 3px 0 0; min-width: 0; }
+.pn-bar.is-rugi { background: var(--red, #C8102E); }
+.pn-paksi { display: flex; gap: 4px; font-size: .6rem; opacity: .7; margin-bottom: 6px; } .pn-paksi span { flex: 1; text-align: center; }
+.pn-modal { margin-top: 6px; font-size: .8rem; } .pn-modal summary { cursor: pointer; font-weight: 800; }
+.pn-modal[open] { max-height: 46vh; overflow: auto; }

@@ -3,7 +3,7 @@
    Duta Malaysia ke luar negara: lantikan politik selepas bersara (pilihan dalam js/selepas.js).
      - Syarat: umur >= 45, pernah Ahli Parlimen / anggota Kabinet atau jawatan Pusat parti, Integriti >= 50.
      - Wisma Putra menawarkan 3 daripada 8 pos (pos besar perlu Reputasi lebih tinggi).
-     - Penggal 36 bulan; elaun RM 18,000 sebulan; keahlian parti digantung.
+     - Penggal 36 bulan; elaun RM 9,000 sebulan (v14.42); keahlian parti digantung.
      - Meter: Hubungan Dua Hala, Kepercayaan Wisma Putra, Kebajikan Rakyat Malaysia (susut 1 sebulan).
      - Tindakan bulanan: Kunjungan hormat, Misi perdagangan, Bantuan konsular, Majlis Hari Kebangsaan (Ogos).
      - Acara: krisis konsular (rundingan senyap / kenyataan media), lawatan rasmi Perdana Menteri.
@@ -44,7 +44,7 @@
   ];
   var TAHAP = { Mudah: 55, Sederhana: 50, Sukar: 45 };
   var CONFIG = {
-    UMUR: 45, INTEGRITI: 50, TAWAR: 3, PENGGAL: 36, ELAUN: 18000, SUSUT: 1, LANJUT: 60,
+    UMUR: 45, INTEGRITI: 50, TAWAR: 3, PENGGAL: 36, ELAUN: 9000, SUSUT: 1, LANJUT: 60,
     KUNJUNGAN: { ap: 2, hubungan: 4 }, DAGANG: { ap: 3, myr: 5000, hubungan: 2, kepercayaan: 4 }, KONSULAR: { ap: 2, kebajikan: 5 },
     HARI: { bulan: 8, ap: 2, semua: 3 },
     KRISIS: { senyap: { hubungan: 4, kebajikan: -3 }, media: { kebajikan: 6, hubungan: -6 }, abai: { kebajikan: -8, kepercayaan: -4 } },

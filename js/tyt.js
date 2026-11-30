@@ -7,7 +7,7 @@
        Peluang tawaran 40% hingga 80% (Reputasi, gelaran, Sokongan akar umbi). Tolak / tiada tawaran: tunggu kekosongan seterusnya.
      - Terima: semua jawatan parti dan kerajaan dilepaskan; kerusi dikosongkan (PRK calon parti melalui js/letak.js);
        keahlian parti digantung (tidak boleh bertanding / lompat); gelaran Tun; tab 🏰 Istana dibuka.
-     - Istana: elaun RM 25,000 sebulan; Kewibawaan Istana (mula 60, susut 1 sebulan) dan Hubungan dengan Ketua Kerajaan Negeri (mula 60).
+     - Istana: elaun RM 12,000 sebulan (v14.42); Kewibawaan Istana (mula 60, susut 1 sebulan) dan Hubungan dengan Ketua Kerajaan Negeri (mula 60).
        Menghadap (bulanan), Kurnia darjah (sekali setahun, pilih 3 daripada 6 calon), Majlis rasmi (2 AP, bulanan),
        Mesyuarat Majlis Raja-Raja (sekali setahun), Perkenan pembubaran DUN (acara rawak 4% sebulan).
      - Tamat penggal (48 bulan): Kewibawaan >= 60 dan penggal 1 = penggal kedua ditawarkan; selain itu kerjaya tamat (legasi 'tyt').
@@ -42,7 +42,7 @@
 
   var NEGERI = { 'sarawak': { nama: 'Sarawak', ketua: 'Premier', mula: 2027 }, 'sabah': { nama: 'Sabah', ketua: 'Ketua Menteri', mula: 2028 }, 'melaka': { nama: 'Melaka', ketua: 'Ketua Menteri', mula: 2029 }, 'pulau pinang': { nama: 'Pulau Pinang', ketua: 'Ketua Menteri', mula: 2030 } };
   var CONFIG = {
-    UMUR: 55, PENGGAL: 48, PELUANG: { min: 0.4, maks: 0.8 }, ELAUN: 25000,
+    UMUR: 55, PENGGAL: 48, PELUANG: { min: 0.4, maks: 0.8 }, ELAUN: 12000,
     MULA: { kewibawaan: 60, hubungan: 60 }, SUSUT: 1, LANJUT: 60, GAGAL: 30,
     MENGHADAP: { sokong: { hubungan: 3 }, tegur: { kewibawaan: 3, hubungan: -2 }, dengar: {} },
     KURNIA: { seimbang: 5, politik: -5, calon: 6, pilih: 3 },

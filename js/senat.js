@@ -9,7 +9,7 @@
      - Laluan PM: parti dalam kerajaan persekutuan; kekosongan Januari dan Julai; lobi Presiden 3 AP, RM 5,000.
      - Laluan DUN: parti membentuk kerajaan negeri; kekosongan Januari (sebahagian tahun); mohon 2 AP, RM 3,000.
      - Tugas: semak RUU dari Dewan Rakyat (bulan 4, 8, 11; Bajet bulan 11 = RUU Wang), Bahas, Soalan, Jawatankuasa.
-     - Meter: Pengaruh Senat, Hubungan Kerajaan, Kehadiran. Elaun RM 2,000 sebulan. Penggal kedua jika Hubungan 60+.
+     - Meter: Pengaruh Senat, Hubungan Kerajaan, Kehadiran. Elaun RM 2,500 sebulan. Penggal kedua jika Hubungan 60+.
      - Senator MIC Sabah (js/sabah-bn.js) diserap: mod Dewan Negara tanpa elaun berganda.
    ANDAIAN: semua angka ialah angka permainan.
    State: p.senat = { aktif:{sumber,negeri,penggal,mula,tamat,tahunMula,pengaruh,hubungan,kehadiran,bahas,soalan,jk,ruu:[],lanjut}|null, sejarah:[], lobi, dun }
@@ -37,7 +37,7 @@
   function benih(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 1000) / 1000; }
 
   var CONFIG = {
-    KERUSI: 70, DUN: 26, LANTIK: 44, KERAJAAN: 41, UMUR: 30, INTEGRITI: 50, PANGKAT: 7, PENGGAL: 36, MAKS_PENGGAL: 2, ELAUN: 2000, LANJUT: 60,
+    KERUSI: 70, DUN: 26, LANTIK: 44, KERAJAAN: 41, UMUR: 30, INTEGRITI: 50, PANGKAT: 7, PENGGAL: 36, MAKS_PENGGAL: 2, ELAUN: 2500, LANJUT: 60,
     LOBI_PM: { ap: 3, myr: 5000, bulan: [1, 7] }, LOBI_DUN: { ap: 2, myr: 3000, bulan: 1, kekosongan: 0.35, bonus: 0.10 },
     SIDANG: [4, 8, 11], BAJET: 11,
     UNDI: { sokong: { hubungan: 3 }, sokongWang: { hubungan: 2 }, pinda: { pengaruh: 4, ip: 5, hubungan: -2, kembali: 0.4 }, tolak: { hubungan: -8, pengaruh: 2 }, tolakWang: { hubungan: -10, pengaruh: 1 }, tangguh: { pengaruh: 70, peluang: 0.3 } },

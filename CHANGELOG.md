@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.42 — 💵 Sistem Pendapatan: Penyata Pendapatan penuh, sejarah 12 bulan, skala elaun baharu, gaji kerjaya berkembang (maklum balas pemain, mockup dipersetujui)
+
+- **Audit:** pratonton "Pendapatan bulanan" hanya mengira 8 sumber; faedah bank, ansuran pinjaman, royalti buku, gaji pengarah / perunding, dividen, pelaburan sampingan, caruman parti DAP / AMANAH, elaun Senator / Ketua Pembangkang / Speaker / JPK / rangkap TPM / Duta / TYT dan bonus dana sayap berlaku tetapi tidak dipaparkan.
+- **Penyata Pendapatan (`js/pendapatan.js`):** satu modul mengumpul semua sumber dan kos dalam 4 kumpulan (💼 Gaji & elaun jawatan · 🏢 Kerjaya & sampingan · 📈 Pelaburan & bank · 💸 Kos & potongan). Dipakai oleh tetingkap Teruskan bulan dan sub-tab Harta › Pendapatan, supaya angka dipapar = angka dibayar. Cukai kekayaan terkumpul dan dividen (selain bulan November) dipapar sebagai maklumat sahaja.
+- **Sejarah 12 bulan (sebenar):** setiap perubahan dana direkod (`save.js` → `p.pendapatan.semasa`) dan ditutup di hujung bulan: jumlah masuk, keluar dan bersih termasuk kos tindakan. Carta bar kecil (merah = bulan rugi) dan purata bersih.
+- **Skala elaun disusun semula** (PM kekal pendapatan rasmi tertinggi): ADUN 2,000 · MP 3,000 · Senator 2,500 · EXCO 2,500 · Timbalan Menteri 3,500 · Menteri 5,500 · Menteri Besar 6,500 · TPM 7,500 · PM 10,000 · Duta 9,000 (dahulu 18,000) · TYT 12,000 (dahulu 25,000). Caruman 10% DAP / AMANAH ikut elaun baharu.
+- **Gaji kerjaya berkembang:** +3% setiap tahun bekerja (maksimum +60%; tidak bertambah semasa jawatan kerajaan sepenuh masa) dan bonus pendidikan (Diploma +5%, Ijazah +10%, Sarjana +20%, PhD +30%). ⚠️ Simpanan lama bermula dengan 0 tahun bekerja.
+- Tutorial Kerjaya & Pendapatan dikemas kini (BM / EN). Semua teks BM / EN.
+- Ujian: unit v14.42 (265 ujian) dan pelayar baharu `tools/ujian-pendapatan.js` (penyata Harta, tetingkap Teruskan, sejarah sebenar, EN tanpa BM bocor).
+
 ## v14.41 — 📜 Rumusan Kerjaya baharu: Riwayat Politik (audit legacy summary, mockup dipersetujui)
 
 - **Audit:** rumusan lama hanya senarai statistik akhir dan beberapa angka salah untuk kerjaya panjang: jawatan tertinggi hanya jawatan parti (disemak setahun sekali), tempoh dikira dari 2026, rekod pilihan raya dan jawatan kerajaan hanya 10 rekod terakhir (rekod "tidak bertanding" turut mengambil slot), tiada sejarah jawatan parti / lompat parti / SPRM, dan ketua tertinggi parti selain "Presiden" tidak dikenali. **Pepijat tambahan:** medan Jawatan tertinggi, pangkat dan gelaran pangkat dalam rumusan tertelan oleh komen sebaris (v13.52) sehingga "Jawatan tertinggi" kosong.

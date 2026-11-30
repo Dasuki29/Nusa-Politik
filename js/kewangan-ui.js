@@ -1,6 +1,7 @@
 /* ==========================================================================
    Nusa Politik — js/kewangan-ui.js   (v14.39)
    Sub-tab tab 💰 Harta: 🏠 Aset (js/harta-ui.js) · 🏦 Bank · 📈 Saham · 💼 Pendapatan. Dipanggil oleh harta-ui.js panel().
+   v14.42: Penyata Pendapatan (js/pendapatan.js) + sejarah 12 bulan di sub-tab Pendapatan; penyata() juga dipakai app.js.
    ========================================================================== */
 (function (W) {
   'use strict';
@@ -40,12 +41,42 @@
   }
   function pendapatan(k) {
     var P = KW.CONFIG.PENDAPATAN, pd = k.pendapatan, h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">💼 Pendapatan tambahan</h2>' +
-      kv('Sewa hartanah sebulan', rm(k.sewa)) + kv('Pendapatan tambahan sebulan', rm(k.bulanan));
+      '';
     h += baris('🎤 Ceramah berbayar', P.ceramah.ap + ' AP · ' + rm(k.bayaranCeramah) + ' (ikut IP) · sekali sebulan', btn('ceramah', null, 'Ceramah', k.ceramahBoleh));
     h += baris('📚 Tulis buku / memoir', pd.bukuSiap ? (pd.buku ? 'Royalti ' + rm(P.buku.royalti) + ' sebulan · baki ' + pd.buku.baki + ' bulan' : 'Buku sudah diterbitkan') : P.buku.ap + ' AP · sekali · royalti ' + rm(P.buku.royalti) + ' sebulan selama ' + P.buku.bulan + ' bulan · Reputasi +' + P.buku.reputasi, pd.bukuSiap ? '' : btn('buku', null, 'Terbitkan'));
     h += baris('🏢 Pengarah syarikat', rm(P.pengarah.gaji) + ' sebulan · dilarang untuk Menteri / Timbalan / EXCO (Kod Etika)' + (k.kerajaan ? ' · anda pemegang jawatan kerajaan: risiko tadbir urus +' + P.pengarah.risiko + ' sebulan' : ''), btn('togol', 'pengarah', pd.pengarah ? 'Berhenti' : 'Terima', true, pd.pengarah ? 'ht-btn--jual' : ''));
     h += baris('🤝 Perunding swasta', 'Bukan pemegang jawatan kerajaan · ' + rm(P.perunding.gaji) + ' sebulan · Sokongan Akar Umbi ' + P.perunding.akar + ' sebulan', btn('togol', 'perunding', pd.perunding ? 'Berhenti' : 'Terima', pd.perunding || !k.kerajaan, pd.perunding ? 'ht-btn--jual' : ''));
-    return h + '<p class="note">Elaun jawatan dan elaun komuniti dibayar seperti biasa (tidak dipapar di sini).</p></section>';
+    h += '</section>';
+    if (W.MyPolitikPendapatan) { h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">🧾 <span>Penyata pendapatan bulan depan</span> <span class="pn-chip">anggaran</span></h2>' + penyata(k.p, { sejarah: true }) + '</section>' + h; }
+    return h;
+  }
+  /** v14.42: Penyata Pendapatan (js/pendapatan.js) — dipakai juga oleh tetingkap Teruskan bulan (app.js). */
+  function rmT(n) { return (n < 0 ? '−' : n > 0 ? '+' : '') + rm(Math.abs(n)); }
+  function penyata(p, o) {
+    var PD = W.MyPolitikPendapatan; if (!PD) { return ''; }
+    o = o || {}; var pn = PD.penyata(p), h = '';
+    pn.kumpulan.forEach(function (k) {
+      if (!k.item.length) { return; }
+      h += '<p class="pn-grp">' + k.ikon + ' <span>' + esc(k.nama) + '</span></p>' + k.item.map(function (i) {
+        return '<div class="pn-ln' + (i.info ? ' is-info' : '') + '"><span><span>' + esc(i.nama) + '</span>' + (i.nota ? ' <small>' + bh(esc(i.nota)) + '</small>' : '') + '</span><b class="' + (i.info ? '' : i.jumlah > 0 ? 'kw-up' : i.jumlah < 0 ? 'kw-dn' : '') + '">' + (i.info ? rm(Math.abs(i.jumlah)) : i.jumlah ? rmT(i.jumlah) : 'RM 0') + '</b></div>';
+      }).join('');
+    });
+    h += '<div class="kv pn-jum"><span>Jumlah masuk</span><b class="kw-up">' + rmT(pn.masuk) + '</b></div><div class="kv pn-jum"><span>Jumlah keluar</span><b class="kw-dn">' + rmT(-pn.keluar) + '</b></div>' +
+      '<div class="kv pn-jum pn-bersih"><span>Bersih sebulan</span><b class="' + (pn.bersih >= 0 ? 'kw-up' : 'kw-dn') + '">' + rmT(pn.bersih) + '</b></div>';
+    if (o.sejarah) {
+      var sj = PD.sejarah(p), maks = sj.reduce(function (m, x) { return Math.max(m, Math.abs(x.bersih)); }, 1);
+      h += '<p class="pn-grp">📊 <span>12 bulan lepas (sebenar)</span></p>';
+      if (!sj.length) { h += '<p class="note">Sejarah direkod mulai bulan depan.</p>'; }
+      else {
+        h += '<div class="pn-chart" role="img" aria-label="Pendapatan bersih 12 bulan">' + sj.map(function (x) {
+          return '<div class="pn-bar' + (x.bersih < 0 ? ' is-rugi' : '') + '" style="height:' + Math.max(4, Math.round(Math.abs(x.bersih) / maks * 100)) + '%" title="' + x.b + '/' + x.t + ': ' + rmT(x.bersih) + '"></div>';
+        }).join('') + '</div><div class="pn-paksi">' + sj.map(function (x) { return '<span>' + x.b + '</span>'; }).join('') + '</div>';
+        var t = sj.reduce(function (a, x) { a.m += x.masuk; a.k += x.keluar; return a; }, { m: 0, k: 0 }), akhir = sj[sj.length - 1];
+        h += kv('Bulan lepas · ' + akhir.b + '/' + akhir.t, rmT(akhir.bersih), akhir.bersih >= 0 ? 'kw-up' : 'kw-dn') + kv('Purata bersih sebulan', rmT(Math.round((t.m - t.k) / sj.length)));
+        h += '<p class="note">Sebenar: semua wang masuk dan keluar sepanjang bulan, termasuk kos tindakan. Merah = bulan rugi.</p>';
+      }
+    }
+    return h;
   }
   function sprm(p) {
     var SP = W.MyPolitikSPRM; if (!SP) { return ''; }
@@ -83,7 +114,7 @@
   /** Dipanggil oleh harta-ui.js panel(): aset = kandungan tab Harta sedia ada. */
   function bungkus(p, aset) {
     try {
-      var k = KW.keadaan(p); k.idx = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
+      var k = KW.keadaan(p); k.p = p; k.idx = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
       var SPk = W.MyPolitikSPRM ? W.MyPolitikSPRM.keadaan(p) : null;
       var LBL = { aset: '🏠 Aset', bank: '🏦 Bank', saham: '📈 Saham', pendapatan: '💼 Pendapatan' }, bil = { saham: k.tip ? 1 : 0, sprm: SPk ? (SPk.tawaran ? 1 : 0) + (SPk.kes && SPk.kes.tahap === 'dakwa' ? 1 : 0) + (SPk.penjara ? 1 : 0) : 0 };
       if (SPk) { LBL.sprm = '⚖️ SPRM'; }
@@ -106,5 +137,5 @@
     if (r && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (UI().render) { UI().render(); }
   });
-  W.NusaKewangan_UI = { bungkus: bungkus, tab: function (t) { if (t) { tab = t; } return tab; } };
+  W.NusaKewangan_UI = { bungkus: bungkus, penyata: penyata, tab: function (t) { if (t) { tab = t; } return tab; } };
 })(typeof window !== 'undefined' ? window : globalThis);

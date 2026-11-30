@@ -622,6 +622,8 @@
     var PRK = muat('MyPolitikPRK', 'prk.js');                                                   // v7.6: sentimen nasional & PRK pertengahan penggal
     if (PRK && PRK.prosesBulan) { peristiwa = peristiwa.concat(PRK.prosesBulan().peristiwa || []); }
 
+    var PDN = muat('MyPolitikPendapatan', 'pendapatan.js');                                 // v14.42: rekod pendapatan sebenar bulan yang tamat (hujung, selepas semua aliran)
+    if (PDN && PDN.tutupBulan) { PDN.tutupBulan({ bulan: bulanLama, tahun: tahunLama }); }
     peristiwa = peristiwa.concat(mesejMasuk(bulan, tahun, tahunBaharu));
     var akhir = S.loadPlayer();
     return {
