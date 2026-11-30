@@ -9,6 +9,9 @@
        parti baharu dipilih, nama / jantina / umur dikunci; pemain memilih cawangan baharu. gabung(lama, baru) menyatukan profil.
      - Kekal: nama, umur, Dana, AP, harta, gelaran, pendidikan, kesihatan, Stress, log, rekod pilihan raya dan kerajaan,
        jawatan tertinggi kerjaya, trofi (kunci watak = tarikh dicipta).
+       v14.54: juga bank & saham (kw), penyata pendapatan, keluarga & dinasti, riwayat kerjaya, rekod SPRM (tidak lagi dipadam),
+       rehat, sampingan, jawatan komuniti, Senator / Duta (bukan kerusi Dewan Rakyat / DUN; Perkara 49A tidak terpakai)
+       dan Imej Awam (-10 kecuali dipecat).
      - Bermula semula: jawatan parti (Ahli Biasa), tempoh keahlian, keadaan parti (pemilihan, disiplin, saingan, kabinet).
      - IP -50%; Reputasi -10; Sokongan akar umbi 30; label "Katak Politik" 24 bulan.
      - Perkara 49A: wakil rakyat yang keluar parti secara sukarela hilang kerusi. Kerusi pertama: PRK bulan depan,
@@ -41,7 +44,10 @@
 
   var CONFIG = { JEDA_TAHUN: 5, MAKS: 2, REP_MIN: 20, IP_KEKAL: 0.5, REPUTASI: -10, KATAK_BULAN: 24, AKAR_UMBI: 30, PRK_BULAN: 1 };
   var SENARAI = ['UMNO', 'MCA', 'MIC', 'PPP', 'PBRS', 'PAS', 'PKR', 'DAP', 'PBB', 'PRS', 'SUPP', 'PDP', 'BERJASA', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'WARISAN', 'AMANAH', 'BERSATU'];
-  var KEKAL = ['nama', 'tahun', 'bulan', 'myr', 'ap', 'stress', 'kesihatan', 'settings', 'pendidikan', 'careerBackground', 'harta', 'log', 'dicipta', 'gelaran', 'jawatanTertinggi', 'tamat'];
+  var KEKAL = ['nama', 'tahun', 'bulan', 'myr', 'ap', 'stress', 'kesihatan', 'settings', 'pendidikan', 'careerBackground', 'harta', 'log', 'dicipta', 'gelaran', 'jawatanTertinggi', 'tamat',
+    // v14.54 (audit Lompat Parti): rekod peribadi yang sebelum ini hilang apabila lompat parti
+    'kw', 'pendapatan', 'keluarga', 'dinasti', 'riwayat', 'sprm', 'rehat', 'sampingan', 'komuniti', 'senat', 'duta', 'media'];
+  var IMEJ_LOMPAT = 10;                                                    // v14.54: Imej Awam -10 (Persepsi Negatif +10) kecuali dipecat
 
   function aktifDi(kod, negeri) {
     var n = String(negeri || ''), swk = /sarawak/i.test(n), sbh = /sabah|labuan/i.test(n);
@@ -87,7 +93,7 @@
     var ks = dipecat(p) && !wakilBebas(p) ? [] : kerusi(p), jl = Array.isArray(p.jawatanList) ? p.jawatanList.map(function (j) { return j.jawatan; }) : [];
     var K = modul('MyPolitikKabinet', 'kabinet.js'), kb = K && K.getKabinet ? K.getKabinet(p) : null;
     return { dipecat: dipecat(p), kerusi: ks.map(function (s) { return { jenis: s.jenis, nama: s.kerusi || '' }; }), jawatan: jl, kerajaan: kb && kb.hasGovernmentRole ? kb.portfolioName : '',
-      ip: Math.round((Number(p.ip) || 0) * CONFIG.IP_KEKAL), reputasi: dipecat(p) ? 0 : CONFIG.REPUTASI, akarUmbi: CONFIG.AKAR_UMBI, katakBulan: dipecat(p) ? 0 : CONFIG.KATAK_BULAN };
+      ip: Math.round((Number(p.ip) || 0) * CONFIG.IP_KEKAL), reputasi: dipecat(p) ? 0 : CONFIG.REPUTASI, imej: dipecat(p) ? 0 : -IMEJ_LOMPAT, sprm: !!(p.sprm && Number(p.sprm.risiko) > 0), akarUmbi: CONFIG.AKAR_UMBI, katakBulan: dipecat(p) ? 0 : CONFIG.KATAK_BULAN };
   }
   function keadaan(p) { var s = kunci(p); return { boleh: !s, sebab: s, pilihan: pilihan(p), kesan: kesan(p), lompat: getL(p), katak: katak(p), dipecat: dipecat(p) }; }
 
@@ -105,6 +111,10 @@
     var n = salin(baru), t = lama.lompatTertunda || { ke: baru.parti }, dp = dipecat(lama), mula = idx(lama);
     KEKAL.forEach(function (k) { if (lama[k] !== undefined) { n[k] = salin(lama[k]); } });
     delete n.tamat;
+    if (n.media && typeof n.media === 'object') {                         // v14.54: Imej Awam kekal dengan penalti; sidang / kitaran berita bermula semula
+      if (!dp) { n.media.persepsi = clamp((Number(n.media.persepsi) || 0) + IMEJ_LOMPAT, 0, 100); }
+      n.media.sidang = null; n.media.berita = null;
+    }
     n.demografik = Object.assign({}, baru.demografik, { umur: lama.demografik ? lama.demografik.umur : baru.demografik.umur });   // umur permulaan watak
     n.avatar = baru.avatar || lama.avatar;
     n.ip = Math.round((Number(lama.ip) || 0) * CONFIG.IP_KEKAL);

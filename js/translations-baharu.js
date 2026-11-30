@@ -6542,6 +6542,13 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.54 Lompat Parti & Blok */
+  ["Bank dan saham", "Bank and shares"],
+  ["Keluarga dan riwayat kerjaya", "Family and career history"],
+  ["Rekod SPRM", "MACC record"],
+  ["Kekal (tidak dipadam)", "Kept (not erased)"],
+  ["Janji ditepati: +1 kerusi perwakilan sayap tahun {a}.", "Promise kept: +1 wing delegate seat for {a}."],
+
   /* v14.53 Tutorial & Misi */
   ["risiko {a}%", "{a}% risk"],
   ["Misi Bulanan Utama", "Main-Path Monthly Mission"],

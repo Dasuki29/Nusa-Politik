@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.54 — 🐸 Audit Blok Sayap & Lompat Parti (pembetulan pepijat; dibuat terus atas arahan "terus buat")
+
+- **Audit Lompat Parti:** `gabung()` hanya mengekalkan senarai medan v13.51, jadi sistem baharu hilang apabila pemain lompat parti: **bank & saham** (simpanan dan pinjaman), **penyata pendapatan** (bulan bekerja untuk kenaikan gaji), **keluarga & dinasti**, **riwayat kerjaya** (Rumusan Kerjaya), **Rehat**, **sampingan**, **jawatan komuniti**, **Senator / Duta**, dan **Risiko SPRM dipadam** (pemain boleh lompat parti untuk menghapuskan siasatan).
+- **Dibetulkan:** semua rekod peribadi di atas kini kekal. Rekod SPRM kekal (tidak dipadam). **Imej Awam −10** apabila lompat (kecuali dipecat); sidang media / kitaran berita bermula semula. Dialog Lompat Parti memaparkan baris baharu: Bank dan saham, Keluarga dan riwayat kerjaya, Imej Awam, Rekod SPRM.
+- **Audit Blok Sayap:** janji kuota calon Ketua Bahagian hanya memberi IP / reputasi dan andaian lama "tiada pilihan raya DUN / Parlimen" sudah basi. **Janji yang ditepati kini menambah +1 kerusi perwakilan sayap** tahun itu (had sama seperti misi Puteri).
+- ⚠️ Andaian: Senator dan Duta kekal kerana Perkara 49A hanya terpakai kepada kerusi Dewan Rakyat / DUN; jawatan GLC dan Kabinet tetap hilang (lantikan politik kerajaan); Integriti Parti bermula semula (meter parti).
+- Ujian: unit v14.54 (276 ujian), `tools/ujian-lompat.js` menyemak baris kekal baharu.
+
 ## v14.53 — 🎓 Audit Tutorial & Misi (dibuat terus atas arahan "terus buat"; tiada mockup)
 
 - **Audit:** tutorial pertama kali mempunyai 43 langkah (termasuk 9 langkah parti lain dan sistem lanjutan seperti GLC, Kabinet, Dewan) sebelum pemain boleh bermain; teks Stress, Krisis Tular, Harta dan Codex Media ketinggalan selepas v14.47 hingga v14.52; tiada topik Codex bagi Pencabar dan Simpanan. Misi Bulanan hanya 2 misi berselang-seli bagi setiap sayap, dan laluan Utama tiada misi.

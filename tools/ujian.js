@@ -4414,6 +4414,27 @@ ujian('v14.53 Tutorial & Misi: tutorial teras, petua kontekstual sebulan sekali,
   const r = MIS.jalankanMisi(mu.id, { rng: () => 0.9 }); betul(r.ok, r.ralat); sama(MIS.getMisi().selesai, true);
 });
 
+ujian('v14.54 Lompat Parti & Blok: rekod peribadi kekal, SPRM tidak dipadam, Imej -10, janji blok = bonus kuota', () => {
+  const L = g.MyPolitikLompat, BK = g.MyPolitikBlok;
+  P.kosongkan(); P.daftar({ umur: 40 });
+  P.tetap({ kw: { bank: { simpanan: 40000, pinjaman: { baki: 5000, ansuran: 200, tunggak: 0 } }, saham: { pegang: { telekom: 300 } } }, pendapatan: { semasa: { masuk: 0, keluar: 0 }, sejarah: [{ b: 1, t: 2026, masuk: 1, keluar: 0, bersih: 1 }], bulanKerja: 48 },
+    keluarga: { pasangan: { nama: 'Uji' }, anak: [] }, riwayat: { v: 1, penanda: [{ i: 1, k: 'parti', x: 'Mula' }] }, sprm: { risiko: 55, sumber: { rasuah: 55 } }, media: { persepsi: 30, belia: 50, sidang: { q: 1 } },
+    senat: { aktif: { sumber: 'pm', penggal: 1 }, sejarah: [] }, reputasi: 60 });
+  const lama = S.loadPlayer(); P.daftar({ parti: 'PKR', negeri: lama.negeri }); const baru = S.loadPlayer();
+  const n = L.gabung(lama, baru);
+  sama(n.kw.bank.simpanan, 40000, 'simpanan bank'); sama(n.kw.saham.pegang.telekom, 300, 'saham'); sama(n.pendapatan.bulanKerja, 48, 'bulan bekerja');
+  sama(n.keluarga.pasangan.nama, 'Uji'); sama(n.riwayat.penanda.length, 1, 'riwayat'); sama(n.sprm.risiko, 55, 'SPRM tidak dipadam');
+  sama(n.media.persepsi, 40, 'Imej Awam -10'); sama(n.media.sidang, null); betul(n.senat && n.senat.aktif, 'Senator kekal (Perkara 49A hanya Dewan Rakyat / DUN)');
+  const k = L.kesan(lama); sama(k.imej, -10); sama(k.sprm, true);
+  // janji blok ditepati: +1 kerusi perwakilan sayap tahun ini
+  P.kosongkan(); P.daftar({ sayap: 'pemuda', jantina: 'L', umur: 30 }); const t0 = S.loadPlayer().tahun;
+  P.tetap({ tahun: t0 + 1, blok: { laras: 0, janji: [{ tahun: t0, calonId: 'c1', nama: 'X', dun: 1, parlimen: 0, mata: 1, status: 'menunggu' }], kerusiDiperoleh: 0 } });
+  const o = BK.prosesTahunBaharu({ rng: () => 0 }); betul(o.peristiwa.some((e) => e.jenis === 'blok_janji_tunai') && o.peristiwa.some((e) => e.jenis === 'blok_kuota'), JSON.stringify(o.peristiwa));
+  sama(S.loadPlayer().bonusKuota.kerusi, 1); sama(S.loadPlayer().bonusKuota.tahun, t0 + 1);
+  P.tetap({ blok: { laras: 0, janji: [{ tahun: t0, nama: 'Y', dun: 1, parlimen: 0, mata: 1, status: 'menunggu' }], kerusiDiperoleh: 0 } });
+  const o2 = BK.prosesTahunBaharu({ rng: () => 0.999 }); betul(o2.peristiwa.some((e) => e.jenis === 'blok_janji_mungkir') && !o2.peristiwa.some((e) => e.jenis === 'blok_kuota'), 'janji dimungkiri tiada bonus');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

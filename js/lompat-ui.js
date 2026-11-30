@@ -19,7 +19,8 @@
     var baris = [['Jawatan parti', k.jawatan.length ? k.jawatan.join(', ') + ': hilang' : 'Tiada', !!k.jawatan.length], ['Jawatan kerajaan', k.kerajaan ? k.kerajaan + ': hilang' : 'Tiada', !!k.kerajaan],
       ['Keahlian parti baharu', 'Ahli Biasa · pilih cawangan baharu', false], ['Tempoh keahlian', 'Bermula semula', false], ['IP', '→ ' + k.ip + ' (−50%)', true],
       ['Sokongan akar umbi', 'Mula ' + k.akarUmbi + '%', false], ['Reputasi', k.reputasi ? k.reputasi + ' · label "Katak Politik" ' + C.KATAK_BULAN + ' bulan' : 'Tiada perubahan', !!k.reputasi],
-      ['Dana, harta, gelaran, pendidikan, trofi', 'Kekal', false]];
+      ['Dana, harta, gelaran, pendidikan, trofi', 'Kekal', false], ['Bank dan saham', 'Kekal', false], ['Keluarga dan riwayat kerjaya', 'Kekal', false],
+      ['Imej Awam', k.imej ? String(k.imej) : 'Tiada perubahan', !!k.imej], ['Rekod SPRM', k.sprm ? 'Kekal (tidak dipadam)' : 'Kekal', !!k.sprm]];   // v14.54
     var jadual = baris.map(function (b) { return '<div class="lp-k"><span>' + esc(b[0]) + '</span><b class="' + (b[2] ? 'jm-amaran' : '') + '">' + esc(b[1]) + '</b></div>'; }).join('');
     if (ringkas) {                                                                                       // v13.90: ringkasan + jadual dilipat
       var r = ['IP −50%'].concat(k.reputasi ? ['Reputasi ' + k.reputasi, '🐸 Katak Politik ' + C.KATAK_BULAN + ' bulan'] : []);

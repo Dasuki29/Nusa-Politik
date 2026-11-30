@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `lompat.js` (v14.54), `blok.js` (v14.54) | Lompat parti mengekalkan rekod peribadi (bank, pendapatan, keluarga, riwayat, SPRM, Senator / Duta), Imej Awam −10; janji blok sayap yang ditepati = +1 kerusi perwakilan sayap |
 | `tutorial.js` (v14.53), `misi.js` (v14.53) | Tutorial teras 14 langkah, petua kontekstual sebulan sekali, Codex (Panduan Lanjutan, Pencabar, Simpanan); Misi Bulanan 4 misi setiap sayap + laluan Utama |
 | `app.js` | Menggabungkan semua modul ke dalam dashboard |
 

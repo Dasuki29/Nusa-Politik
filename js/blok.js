@@ -17,8 +17,8 @@
         (penetapan calon); meter naik atau turun.
 
    Andaian (laras dalam CONFIG):
-     - Permainan belum mempunyai pilihan raya DUN/Parlimen. Janji kuota diselesaikan secara
-       abstrak pada pertukaran tahun berikutnya ("Penetapan Calon"), bukan pilihan raya sebenar.
+     - Janji kuota diselesaikan pada pertukaran tahun berikutnya ("Penetapan Calon"). v14.54: janji yang
+       ditepati menambah bonus kuota perwakilan sayap tahun itu (p.bonusKuota, had sama seperti misi Puteri).
      - Calon Ketua Bahagian ialah NPC (3 orang, dijana berbenih). Jika pemain sendiri bertanding
        Ketua Bahagian, rundingan ditutup (percanggahan kepentingan).
      - Nisbah blok sayap daripada pemilih Bahagian ialah anggaran (CONFIG.NISBAH_BLOK).
@@ -303,8 +303,12 @@
                      : 'Penetapan Calon: Ketua Bahagian ' + j.nama + ' memungkiri janji ' + teks + ' kepada sayap anda. Ahli sayap kecewa dan pengaruh blok merosot.' });
     });
     if (!perlu) { return out; }
-    var stres = kesan.stress; delete kesan.stress;
-    s.applyEffects(kesan, { kiraTindakan: false, patch: { blok: b }, log: { tindakan: 'blok_penetapan_calon', nama: 'Penetapan Calon: janji kuota sayap', peringkat: 'pemilihan' } });
+    var stres = kesan.stress, patchB = { blok: b }; delete kesan.stress;
+    if (out.peristiwa.some(function (e) { return e.jenis === 'blok_janji_tunai'; })) {                 // v14.54: janji ditepati = +1 kerusi perwakilan sayap tahun ini
+      var SYc = modul('MyPolitikSayap', 'sayap.js'), had = (SYc && SYc.TS_CONFIG && SYc.TS_CONFIG.MAKS_BONUS_KUOTA) || 2, bk = p.bonusKuota && p.bonusKuota.tahun === p.tahun ? p.bonusKuota.kerusi : 0;
+      if (bk < had) { patchB.bonusKuota = { tahun: p.tahun, kerusi: bk + 1 }; out.peristiwa.push({ jenis: 'blok_kuota', mesej: 'Janji ditepati: +1 kerusi perwakilan sayap tahun ' + p.tahun + '.' }); }
+    }
+    s.applyEffects(kesan, { kiraTindakan: false, patch: patchB, log: { tindakan: 'blok_penetapan_calon', nama: 'Penetapan Calon: janji kuota sayap', peringkat: 'pemilihan' } });
     if (stres) { var ST = modul('MyPolitikStres', 'stress.js'); if (ST && ST.laras) { ST.laras({ stress: stres }); } }
     return out;
   }
