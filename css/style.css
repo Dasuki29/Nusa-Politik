@@ -1332,3 +1332,13 @@ html[data-skema="gelap"] .ex-ok { color: #6EE7A8; }
 .lb-tapis .tn-seg__b { padding: 4px 9px; font-size: .76rem; }
 .acara__pil li[hidden] { display: none; }
 .tpm-sel { max-width: 100%; padding: 5px 6px; border: 2px solid var(--border); border-radius: 8px; font: inherit; font-size: .8rem; margin: 4px 0; }
+/* v14.39 Kewangan peribadi: bank, saham, pendapatan */
+.kw-seg { margin-bottom: 8px; }
+.kw-borang { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin: 6px 0 10px; }
+.kw-borang .kw-n { flex: 1 1 120px; min-width: 0; min-height: 40px; padding: 6px 10px; border: 2px solid var(--border); border-radius: 10px; font: inherit; background: var(--bg-elev-1, #fff); color: inherit; }
+.kw-up { color: #1E7F4F; font-weight: 800; } .kw-dn { color: var(--red, #C8102E); font-weight: 800; }
+html[data-skema="gelap"] .kw-up { color: #5BD48F; }
+.kw-saham td small { display: block; font-size: .7rem; color: var(--text-muted, #666); }
+.kw-saham .kw-ak { white-space: nowrap; } .kw-saham .ht-btn { min-height: 32px; padding: 3px 8px; font-size: .74rem; margin-left: 3px; }
+.kw-saham tr.kw-tip td { background: rgba(242, 183, 5, .15); }
+@media (max-width: 480px) { .kw-saham th:nth-child(3), .kw-saham td:nth-child(3) { display: none; } }

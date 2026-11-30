@@ -101,13 +101,14 @@
     return o;
   }
   function faktorKrisis(p) { return 1 - kesanPasif(getHarta(p)).imej; }
+  function KWn(p) { var K = modul('MyPolitikKewangan', 'kewangan.js'); return K && K.nilaiBersih && p ? K.nilaiBersih(p) : 0; }   // v14.39: bank + saham - pinjaman
   function pegangKerajaan(p) { var K = KB(); return !!(K && K.getKabinet && K.getKabinet(p).hasGovernmentRole); }
   function menunggu(p) { return getHarta(p).menunggu; }
 
   function ringkasan(p) {
-    var h = getHarta(p), nilai = nilaiAset(h), tunai = Number(p && p.myr) || 0, bersih = tunai + nilai, ps = kesanPasif(h), kini = idx(p);
+    var h = getHarta(p), nilai = nilaiAset(h), tunai = Number(p && p.myr) || 0, kw = KWn(p), bersih = Math.max(0, tunai + nilai + kw), ps = kesanPasif(h), kini = idx(p);
     var baki = h.terakhir ? Math.max(0, CONFIG.KITARAN - (kini - h.terakhir)) : CONFIG.KITARAN;
-    return { tunai: tunai, nilaiAset: nilai, bersih: bersih, kadar: kadarMarginal(bersih), cukaiTahunan: cukaiTahunan(bersih), cukaiTerkumpul: h.cukaiTerkumpul, tertunggak: h.tertunggak,
+    return { tunai: tunai, nilaiAset: nilai, kewangan: kw, bersih: bersih, kadar: kadarMarginal(bersih), cukaiTahunan: cukaiTahunan(bersih), cukaiTerkumpul: h.cukaiTerkumpul, tertunggak: h.tertunggak,
       pasif: ps, risikoAudit: h.risikoAudit, cukaiElak: h.cukaiElak, bulanBaki: baki, menunggu: h.menunggu, kerajaan: pegangKerajaan(p) };
   }
 
@@ -211,7 +212,7 @@
     if (ps.ip) { kesan.ip = ps.ip; }
     if (kos || ps.sewa) { kesan.myr = ps.sewa - kos; }
     /* 2. cukai terkumpul: 1/12 cukai tahunan atas kekayaan bersih (selepas penyelenggaraan) */
-    var bersih = (Number(p.myr) || 0) + ps.sewa - kos + nilaiAset(h);
+    var bersih = Math.max(0, (Number(p.myr) || 0) + ps.sewa - kos + nilaiAset(h) + KWn(p));   // v14.39: termasuk bank dan saham
     h.cukaiTerkumpul += Math.round(cukaiTahunan(bersih) / CONFIG.KITARAN);
     /* 3. audit SPRM bagi aset yang disembunyikan */
     var auditDenda = null, kesanAudit = null;

@@ -4044,6 +4044,35 @@ ujian('v14.38 PH di Sarawak: pembahagian kerusi PH Sarawak, PRN Sarawak untuk DU
   P.daftar({}); P.tetap({ parti: 'PKR', tahun: 2026 }); betul(!PK.kawasan(S.loadPlayer()).sarawak, 'Semenanjung tidak terjejas'); sama(PRU.getPRU(S.loadPlayer()).jenisPBB, undefined);
 });
 
+ujian('v14.39 Kewangan Fasa 1: bank (simpanan, tetap, pinjaman, lelong), saham (harga, dividen, maklumat dalaman), pendapatan tambahan', () => {
+  const KW = g.MyPolitikKewangan, H = g.MyPolitikHarta, IG = g.MyPolitikIntegriti;
+  P.daftar({}); P.tetap({ tahun: 2027, bulan: 1, myr: 100000, ap: 20, ip: 1500 });
+  let r = KW.simpanWang(40000); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, 60000); betul(!KW.keluarWang(50000).ok, 'baki tidak cukup');
+  r = KW.bukaTetap(10000); betul(r.ok, r.ralat); betul(!KW.bukaTetap(5000).ok, 'satu simpanan tetap');
+  sama(H.ringkasan(S.loadPlayer()).bersih >= 100000, true, 'bank dikira dalam kekayaan bersih');
+  KW.prosesBulan({ rng: () => 0.5 }); let x = KW.getKW(S.loadPlayer()); sama(x.bank.simpanan, 40100, 'faedah 3%/12');
+  /* saham */
+  const h0 = x.saham.harga.binaan; r = KW.beliSaham('binaan', 10); betul(r.ok, r.ralat); x = KW.getKW(S.loadPlayer()); sama(x.saham.pegang.binaan, 1000);
+  r = KW.jualSaham('binaan', 'semua'); betul(r.ok, r.ralat); betul(/rugi/.test(r.mesej), 'yuran broker = rugi kecil: ' + r.mesej); sama(KW.getKW(S.loadPlayer()).saham.pegang.binaan, undefined);
+  /* maklumat dalaman */
+  P.tetap({ kabinet: Object.assign({}, g.MyPolitikKabinet.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya' }) });
+  P.tetap({ bulan: 2 }); KW.prosesBulan({ rng: () => 0.01 }); let k = KW.keadaan(S.loadPlayer()); betul(k.tip, 'petunjuk maklumat dalaman');
+  const id = k.tip.id, rs0 = IG.getIntegriti(S.loadPlayer()).risiko; r = KW.beliSaham(id, 5); betul(r.ok && /maklumat dalaman/.test(r.mesej), r.ralat || r.mesej);
+  betul(IG.getIntegriti(S.loadPlayer()).risiko >= rs0 + 20 || IG.getIntegriti(S.loadPlayer()).risiko === 100, 'risiko tadbir urus');
+  const hg = KW.getKW(S.loadPlayer()).saham.harga[id]; P.tetap({ bulan: 3 }); KW.prosesBulan({ rng: () => 0.5 }); betul(KW.getKW(S.loadPlayer()).saham.harga[id] >= hg * 1.19, 'harga naik 20%+');
+  /* dividen Disember */
+  P.tetap({ bulan: 12 }); const m0 = S.loadPlayer().myr; KW.prosesBulan({ rng: () => 0.5 }); betul(S.loadPlayer().myr > m0 || id === 'kilat', 'dividen');
+  /* pendapatan */
+  r = KW.ceramah(); betul(r.ok, r.ralat); betul(!KW.ceramah().ok, 'sekali sebulan'); r = KW.tulisBuku(); betul(r.ok, r.ralat); betul(!KW.tulisBuku().ok, 'sekali');
+  betul(!KW.togol('perunding').ok, 'pemegang jawatan kerajaan tiada perunding'); r = KW.togol('pengarah'); betul(r.ok && /Kod Etika/.test(r.mesej), r.mesej);
+  const rs1 = IG.getIntegriti(S.loadPlayer()).risiko, m1 = S.loadPlayer().myr; P.tetap({ tahun: 2028, bulan: 1 }); KW.prosesBulan({ rng: () => 0.5 });
+  betul(S.loadPlayer().myr >= m1 + 5500, 'gaji pengarah + royalti'); betul(IG.getIntegriti(S.loadPlayer()).risiko >= Math.min(100, rs1 + 5), 'risiko pengarah');
+  /* pinjaman: gagal bayar 3 bulan -> lelong */
+  P.daftar({}); P.tetap({ tahun: 2027, bulan: 1, myr: 50000 }); betul(H.beli('rumah').ok); r = KW.pinjam(30000); betul(r.ok, r.ralat); betul(!KW.pinjam(900000).ok, 'had pinjaman');
+  P.tetap({ myr: 0 }); for (let i = 2; i <= 4; i++) { P.tetap({ bulan: i, myr: 0 }); KW.prosesBulan({ rng: () => 0.5 }); }
+  betul(!H.getHarta(S.loadPlayer()).aset.rumah, 'rumah dilelong'); betul(KW.getKW(S.loadPlayer()).bank.pinjaman.baki < 36300, 'baki berkurang');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

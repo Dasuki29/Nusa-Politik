@@ -566,6 +566,8 @@
     if (SMP && SMP.prosesBulan) { peristiwa = peristiwa.concat(SMP.prosesBulan().peristiwa || []); }
     var HRT = muat('MyPolitikHarta', 'harta.js');                                               // v8.13: aset, cukai terkumpul, pengisytiharan harta SPRM
     if (HRT && HRT.prosesBulan) { peristiwa = peristiwa.concat(HRT.prosesBulan().peristiwa || []); }
+    var KWG = muat('MyPolitikKewangan', 'kewangan.js');                                         // v14.39: bank, saham, pendapatan tambahan
+    if (KWG && KWG.prosesBulan) { peristiwa = peristiwa.concat(KWG.prosesBulan().peristiwa || []); }
     var KWS = muat('MyPolitikKawasan', 'kawasan.js');                                           // v8.18: Peruntukan Kawasan bulanan
     if (KWS && KWS.prosesBulan) { peristiwa = peristiwa.concat(KWS.prosesBulan().peristiwa || []); }
     var KOM = muat('MyPolitikKomuniti', 'komuniti.js');                                         // v8.23: ganjaran, risiko dan tamat jawatan komuniti

@@ -34,7 +34,7 @@
     pasangGaya();
     var r = H.ringkasan(p), kat = H.katalog(p), h = '';
     h += '<section class="card"><h2 class="card__title" style="margin:0 0 4px">💰 Harta &amp; Aset Peribadi</h2><p class="note">Simulasi: tidak mewakili peraturan cukai atau SPRM sebenar.</p>' +
-      kv('Tunai', rm(r.tunai)) + kv('Nilai aset', rm(r.nilaiAset)) + kv('Kekayaan bersih', rm(r.bersih)) +
+      kv('Tunai', rm(r.tunai)) + kv('Nilai aset', rm(r.nilaiAset)) + (r.kewangan ? kv('Bank dan saham (bersih pinjaman)', rm(r.kewangan)) : '') + kv('Kekayaan bersih', rm(r.bersih)) +
       kv('Kadar cukai (kurungan)', Math.round(r.kadar * 100) + '%') + kv('Cukai terkumpul', rm(r.cukaiTerkumpul + r.tertunggak)) +
       kv('Kesan pasif sebulan', (r.pasif.ip ? '+' + r.pasif.ip + ' IP' : '') + (r.pasif.ip && r.pasif.stress ? ', ' : '') + (r.pasif.stress ? 'Stress -' + r.pasif.stress : '') + (!r.pasif.ip && !r.pasif.stress ? 'tiada' : '')) +
       kv('Sewa hartanah sebulan', rm(r.pasif.sewa)) +
@@ -58,7 +58,8 @@
     H.KURUNGAN.forEach(function (k) {
       h += '<tr><td>' + (k.dari === 0 ? 'Hingga ' + rm(k.hingga) : k.hingga > 1e12 ? 'Melebihi ' + rm(k.dari) : rm(k.dari + 1) + ' hingga ' + rm(k.hingga)) + '</td><td class="r">' + Math.round(k.kadar * 100) + '%</td></tr>';
     });
-    return h + '</table><p class="note" style="margin-top:8px">Cukai dikumpul 1/12 setiap bulan dan dilunaskan semasa pengisytiharan.</p></section>';
+    h += '</table><p class="note" style="margin-top:8px">Cukai dikumpul 1/12 setiap bulan dan dilunaskan semasa pengisytiharan.</p></section>';
+    return W.NusaKewangan_UI ? W.NusaKewangan_UI.bungkus(p, h) : h;   // v14.39: sub-tab Aset / Bank / Saham / Pendapatan
   }
 
   function opsi(o) {

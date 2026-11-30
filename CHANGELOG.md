@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.39 — 💰 Kewangan Peribadi Fasa 1: Bank, Saham, Pendapatan (maklum balas baris 44, mockup dipersetujui)
+
+- **Tab 💰 Harta kini ada 4 sub-tab:** 🏠 Aset (kandungan sedia ada) · 🏦 Bank · 📈 Saham · 💼 Pendapatan. Wang di bank dan saham (tolak pinjaman) dikira dalam kekayaan bersih untuk cukai dan Pengisytiharan Harta SPRM.
+- **🏦 Bank Nusa (rekaan):** akaun simpanan 3% setahun (faedah bulanan), simpanan tetap 12 bulan 4.5% (keluar awal tanpa faedah), pinjaman peribadi 7% setahun dengan 36 ansuran automatik (had 12 x elaun + 50% nilai aset). Gagal bayar 3 bulan: Reputasi −5 dan aset paling mahal dilelong.
+- **📈 Bursa Nusa:** 6 kaunter rekaan (Petro Ufuk, Sawit Raya, Binaan Jaya, Nusa Telekom, Bank Ufuk, Teknologi Kilat), harga bergerak setiap bulan, lot 100 unit, yuran broker 0.3%, dividen setiap Disember. **Maklumat dalaman** (Menteri / TPM / PM, 15% sebulan): membeli kaunter itu bulan itu memberi untung 20-40% bulan depan tetapi risiko tadbir urus +20.
+- **💼 Pendapatan tambahan:** ceramah berbayar (2 AP, RM 2,000-8,000 ikut IP, sekali sebulan), buku memoir (3 AP, sekali, Reputasi +3, royalti RM 500 x 24 bulan), pengarah syarikat (RM 5,000 sebulan; pemegang jawatan kerajaan: risiko tadbir urus +5 sebulan, Kod Etika), perunding swasta (RM 3,000 sebulan, bukan pemegang jawatan kerajaan, Sokongan Akar Umbi −1 sebulan).
+- Fasa 2 (seterusnya): tawaran rasuah besar, siasatan SPRM berperingkat, mahkamah dan penjara.
+- Modul baharu `js/kewangan.js`, `js/kewangan-ui.js`; ujian pelayar `tools/ujian-kewangan.js` dan ujian unit v14.39. Semua bank dan syarikat ialah rekaan; nilai ialah anggaran permainan.
+
 ## v14.38 — 🌺 PH bertanding di Sarawak (maklum balas baris 55, mockup dipersetujui)
 
 - **Punca:** kuota kerusi PH disusun untuk seluruh negara, jadi hanya 4 kerusi Parlimen Sarawak dalam kuota PKR dan 5 dalam kuota DAP (3 bertindih); kebanyakan pemain PH di Sarawak mendapat "kerusi ini untuk rakan PH".
