@@ -1372,3 +1372,4 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .pn-paksi { display: flex; gap: 4px; font-size: .6rem; opacity: .7; margin-bottom: 6px; } .pn-paksi span { flex: 1; text-align: center; }
 .pn-modal { margin-top: 6px; font-size: .8rem; } .pn-modal summary { cursor: pointer; font-weight: 800; }
 .pn-modal[open] { max-height: 46vh; overflow: auto; }
+.acara__skala { margin: 6px 0 0; font-size: .78rem; }

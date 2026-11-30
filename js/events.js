@@ -39,7 +39,8 @@
     PELUANG_BULAN: 0.7,            // peluang acara apabila bulan bertukar
     PELUANG_AKTIVITI: 0.15,        // peluang acara selepas satu tindakan
     MAKS_AKTIVITI_SEBULAN: 2,
-    ELAK_ULANG: 4,                 // acara sama tidak diulang dalam N acara terakhir
+    ELAK_ULANG: 8,                 // acara sama tidak diulang dalam N acara terakhir (v14.43: 4 -> 8)
+    BERTENANG: 18,                 // v14.43: acara sama tidak muncul semula dalam N bulan (jika kolam mencukupi)
     BULAN_BANJIR: [11, 12, 1, 2],  // musim tengkujuh: banjir lebih kerap
     PELUANG_KRISIS: 0.35,          // v5.8: peluang krisis politik apabila bulan bertukar (pemegang jawatan sahaja)
     KRISIS_JARAK_BULAN: 2          // sekurang-kurangnya N bulan antara dua krisis (purata satu krisis setiap ~4-5 bulan)
@@ -71,7 +72,7 @@
   function storan() { try { return root.localStorage || null; } catch (e) { return null; } }
   var memori = null;            // sandaran jika localStorage tidak tersedia
 
-  function lalai() { return { pemilik: '', sejarah: [], tertunggak: null, kiraBulan: {}, bil: 0, krisisTerakhir: 0 }; }
+  function lalai() { return { pemilik: '', sejarah: [], tertunggak: null, kiraBulan: {}, bil: 0, krisisTerakhir: 0, akhirId: {} }; }
   function muat() {
     var s = storan(), d = null;
     if (s) { try { d = JSON.parse(s.getItem(KEY)); } catch (e) { d = null; } }
@@ -79,6 +80,7 @@
     if (!d || typeof d !== 'object') { d = lalai(); }
     d.sejarah = Array.isArray(d.sejarah) ? d.sejarah : [];
     d.kiraBulan = d.kiraBulan && typeof d.kiraBulan === 'object' ? d.kiraBulan : {};
+    d.akhirId = d.akhirId && typeof d.akhirId === 'object' ? d.akhirId : {};
     return d;
   }
   function simpan(d) {
@@ -112,11 +114,30 @@
   /** v8.13: Agensi Penerangan / Syarikat Media (js/harta.js) mengurangkan peluang krisis politik bulanan. */
   function faktorHarta(p) { var H = typeof globalThis !== 'undefined' ? globalThis.MyPolitikHarta : null; return H && H.faktorKrisis ? H.faktorKrisis(p) : 1; }
   function beratAcara(a, p) {
+    if (luarParti(p) && !a.luarParti) { return 0; }               // v14.43: Duta / TYT (keahlian parti digantung): tiada acara parti
     if (a.syarat && !a.syarat(p)) { return 0; }
     var b = typeof a.berat === 'function' ? a.berat(p) : (a.berat == null ? 1 : a.berat);
     return b > 0 ? b : 0;
   }
   function kosPilihan(k) { return { ap: Math.abs(Math.min(0, k.ap || 0)), myr: Math.abs(Math.min(0, k.myr || 0)) }; }
+
+  /* v14.43 (audit acara rawak): kos & ganjaran Dana berskala ikut peringkat jawatan tertinggi; sekatan Duta / TYT / penjara. */
+  var PENGGANDA = { PERDANA_MENTERI: 10, TIMBALAN_PM: 8, MENTERI_PENUH: 6, TIMBALAN_MENTERI: 6, MENTERI_BESAR: 6, EXCO_NEGERI: 3.5 };
+  function modul(n, fail) { if (root[n]) { return root[n]; } try { return typeof require === 'function' ? require('./' + fail) : null; } catch (e) { return null; } }
+  function pengganda(p) {
+    if (!p) { return 1; }
+    var f = 1;
+    try { var K = modul('MyPolitikKabinet', 'kabinet.js'), k = K && K.getKabinet ? K.getKabinet(p) : p.kabinet; if (k && k.hasGovernmentRole && PENGGANDA[k.roleLevel]) { f = Math.max(f, PENGGANDA[k.roleLevel]); } } catch (e) { /* tiada */ }
+    if (p.tyt && p.tyt.aktif) { f = Math.max(f, 8); }
+    if (p.duta && p.duta.aktif) { f = Math.max(f, 6); }
+    try { var PR = modul('MyPolitikPRU', 'pru.js'); if (PR && PR.pegang) { if (PR.pegang(p, 'MP')) { f = Math.max(f, 3.5); } else if (PR.pegang(p, 'ADUN')) { f = Math.max(f, 2.5); } } } catch (e) { /* tiada */ }
+    if (p.senat && p.senat.aktif) { f = Math.max(f, 3.5); }
+    return f;
+  }
+  function skala(k, f) { var o = salin(k || {}); if (o.myr && f !== 1) { o.myr = Math.round(o.myr * f / 10) * 10; } return o; }
+  function luarParti(p) { return !!(p && ((p.duta && p.duta.aktif) || (p.tyt && p.tyt.aktif))); }
+  function dipenjara(p) { var SP = modul('MyPolitikSPRM', 'sprm.js'); try { return !!(SP && SP.dipenjara && SP.dipenjara(p)); } catch (e) { return false; } }
+  function adaMyr(c) { return !!((c.kesan && c.kesan.myr) || (c.hasil || []).some(function (h) { return h.kesan && h.kesan.myr; })); }
 
   function bina(a, p, uid) {
     return {
@@ -129,18 +150,19 @@
   function huraikanPilihan(acara, p) {
     var a = def(acara.id);
     if (!a) { return []; }
+    var f = pengganda(p);
     return a.pilihan.map(function (c) {
-      var kos = kosPilihan(c.kesan || {}), boleh = true, sebab = '', kp = S.kesanPapar ? S.kesanPapar(p, c.kesan || {}) : (c.kesan || {});   // v8.0: kos ikut tahap kesukaran
+      var ks = skala(c.kesan, f), kos = kosPilihan(ks), boleh = true, sebab = '', kp = S.kesanPapar ? S.kesanPapar(p, ks) : ks;   // v14.43: berskala   // v8.0: kos ikut tahap kesukaran
       kos.myr = Math.abs(Math.min(0, kp.myr || 0));
       if (p.ap < kos.ap) { boleh = false; sebab = 'AP tidak mencukupi (perlu ' + kos.ap + ').'; }
       else if (p.myr < kos.myr) { boleh = false; sebab = 'Dana tidak mencukupi (perlu RM ' + kos.myr.toLocaleString('ms-MY') + ').'; }
       var ringkas = S.ringkasPerubahan({ ip: kp.ip || 0, myr: kp.myr || 0, ap: kp.ap || 0, reputasi: kp.reputasi || 0, kesetiaan: kp.kesetiaan || {} });
-      return { id: c.id, label: c.label, huraian: c.huraian || '', ringkas: ((ringkas || '') + (c.stres && c.stres.stress ? (ringkas ? ', ' : '') + 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : '') + ((c.lepasJawatan || c.lucut) ? (ringkas || (c.stres && c.stres.stress) ? ', ' : '') + (c.lucut ? 'Jawatan dilucutkan' : 'Lepas jawatan') : '')) || 'Tiada kos', berisiko: !!c.hasil, kos: kos, boleh: boleh, sebab: sebab };
+      return { id: c.id, label: c.label, huraian: c.huraian || '', ringkas: ((ringkas || '') + (c.stres && c.stres.stress ? (ringkas ? ', ' : '') + 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : '') + ((c.lepasJawatan || c.lucut) ? (ringkas || (c.stres && c.stres.stress) ? ', ' : '') + (c.lucut ? 'Jawatan dilucutkan' : 'Lepas jawatan') : '')) || 'Tiada kos', berisiko: !!c.hasil, kos: kos, boleh: boleh, sebab: sebab, pengganda: f !== 1 && adaMyr(c) ? f : 0 };
     });
   }
   function papar(acara, p) {
     var o = salin(acara);
-    o.pilihan = huraikanPilihan(acara, p);
+    o.pilihan = huraikanPilihan(acara, p); o.pengganda = pengganda(p);
     return o;
   }
 
@@ -153,6 +175,7 @@
     opts = opts || {};
     var p = S.loadPlayer();
     if (!p) { return null; }
+    if (!opts.paksa && dipenjara(p)) { return null; }             // v14.43: tiada acara rawak semasa dipenjara
     var rng = opts.rng || Math.random, d = muatUntuk(p);
     if (d.tertunggak) { return papar(d.tertunggak, p); }          // satu acara pada satu masa
 
@@ -162,10 +185,12 @@
     if (opts.pencetus === 'aktiviti' && (d.kiraBulan[kunciBulan] || 0) >= CONFIG.MAKS_AKTIVITI_SEBULAN) { return null; }
     var a = null;
     var indeksBulan = p.tahun * 12 + p.bulan, adaJawatan = p.jawatan && p.jawatan !== 'Ahli Biasa';
+    function segar(x) { var t = d.akhirId[x.id]; return !(t && indeksBulan - t < CONFIG.BERTENANG); }   // v14.43: tempoh bertenang
     if (!opts.paksa && opts.pencetus !== 'aktiviti') {                 // v5.8: undian krisis bulanan (pemegang jawatan sahaja)
       var layakKrisis = adaJawatan && (opts.krisis === true || (!opts.abaikanPeluang && indeksBulan - (d.krisisTerakhir || 0) >= CONFIG.KRISIS_JARAK_BULAN && rng() < CONFIG.PELUANG_KRISIS * faktorHarta(p)));
       if (layakKrisis) {
-        var kolam = ACARA.filter(function (x) { return x.krisis && d.sejarah.slice(-CONFIG.ELAK_ULANG).indexOf(x.id) < 0 && beratAcara(x, p) > 0; });
+        var kolam = ACARA.filter(function (x) { return x.krisis && segar(x) && d.sejarah.slice(-CONFIG.ELAK_ULANG).indexOf(x.id) < 0 && beratAcara(x, p) > 0; });
+        if (!kolam.length) { kolam = ACARA.filter(function (x) { return x.krisis && d.sejarah.slice(-CONFIG.ELAK_ULANG).indexOf(x.id) < 0 && beratAcara(x, p) > 0; }); }
         if (!kolam.length) { kolam = ACARA.filter(function (x) { return x.krisis && beratAcara(x, p) > 0; }); }
         if (kolam.length) {
           var jk = kolam.reduce(function (n, x) { return n + beratAcara(x, p); }, 0), tk = rng() * jk;
@@ -181,8 +206,10 @@
     if (a) { /* krisis dipilih */ }
     else if (opts.paksa) { a = def(opts.paksa); if (!a) { return null; } }
     else {
-      var calon = ACARA.filter(function (x) { return !x.hanyaKrisis && d.sejarah.slice(-CONFIG.ELAK_ULANG).indexOf(x.id) < 0 && beratAcara(x, p) > 0; });
+      var calon = ACARA.filter(function (x) { return !x.hanyaKrisis && segar(x) && d.sejarah.slice(-CONFIG.ELAK_ULANG).indexOf(x.id) < 0 && beratAcara(x, p) > 0; });
+      if (!calon.length) { calon = ACARA.filter(function (x) { return !x.hanyaKrisis && d.sejarah.slice(-CONFIG.ELAK_ULANG).indexOf(x.id) < 0 && beratAcara(x, p) > 0; }); }
       if (!calon.length) { calon = ACARA.filter(function (x) { return !x.hanyaKrisis && beratAcara(x, p) > 0; }); }
+      if (!calon.length) { return null; }                         // v14.43: tiada acara layak (cth. Duta / TYT)
       var jumlah = calon.reduce(function (n, x) { return n + beratAcara(x, p); }, 0), t = rng() * jumlah;
       for (var i = 0; i < calon.length; i++) { t -= beratAcara(calon[i], p); if (t < 0) { a = calon[i]; break; } }
       a = a || calon[calon.length - 1];
@@ -191,7 +218,7 @@
     d.bil += 1;
     var inst = bina(a, p, 'ev' + d.bil + '-' + a.id);
     d.tertunggak = inst;
-    d.sejarah.push(a.id); d.sejarah = d.sejarah.slice(-20);
+    d.sejarah.push(a.id); d.sejarah = d.sejarah.slice(-20); d.akhirId[a.id] = indeksBulan;
     if (opts.pencetus === 'aktiviti') {
       d.kiraBulan[kunciBulan] = (d.kiraBulan[kunciBulan] || 0) + 1;
       Object.keys(d.kiraBulan).forEach(function (k) { var b = k.split('-'); if ((parseInt(b[0], 10) || 0) * 12 + (parseInt(b[1], 10) || 0) < indeksBulan - 2) { delete d.kiraBulan[k]; } });   // v8.0: simpan 3 bulan terakhir sahaja
@@ -226,11 +253,11 @@
     for (var i = 0; a && i < a.pilihan.length; i++) { if (a.pilihan[i].id === idPilihan) { c = a.pilihan[i]; break; } }
     if (!c) { return { ok: false, kod: 'pilihan', ralat: 'Pilihan tidak sah.' }; }
 
-    var rng = opts.rng || Math.random, kesan = salin(c.kesan || {}), mesej = c.mesej || '', lucutHasil = false;
+    var f = pengganda(p), rng = opts.rng || Math.random, kesan = skala(c.kesan, f), mesej = c.mesej || '', lucutHasil = false;   // v14.43: berskala
     if (c.hasil && c.hasil.length) {                              // keputusan berisiko
       var r = rng(), kum = 0, pilihanHasil = c.hasil[c.hasil.length - 1];
       for (var j = 0; j < c.hasil.length; j++) { kum += c.hasil[j].peluang; if (r < kum) { pilihanHasil = c.hasil[j]; break; } }
-      var h = pilihanHasil.kesan || {};
+      var h = skala(pilihanHasil.kesan, f);
       ['ip', 'myr', 'ap', 'reputasi'].forEach(function (k) { if (h[k]) { kesan[k] = (kesan[k] || 0) + h[k]; } });
       if (h.kesetiaan) { kesan.kesetiaan = kesan.kesetiaan || {}; for (var n in h.kesetiaan) { kesan.kesetiaan[n] = (kesan.kesetiaan[n] || 0) + h.kesetiaan[n]; } }
       mesej = pilihanHasil.mesej || mesej; lucutHasil = !!pilihanHasil.lucut;
@@ -266,7 +293,7 @@
   return {
     KEY: KEY, CONFIG: CONFIG,
     senaraiAcara: function () { return ACARA.map(function (a) { return { id: a.id, kategori: a.kategori, tajuk: a.tajuk }; }); },
-    janaAcara: janaAcara,
+    janaAcara: janaAcara, pengganda: pengganda, skala: skala, luarParti: luarParti,
     selepasAktiviti: selepasAktiviti,
     getTertunggak: getTertunggak,
     pilih: pilih,

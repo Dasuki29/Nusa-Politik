@@ -135,6 +135,7 @@ Modul utama dalam `js/`:
 | `sprm.js` | Kewangan Fasa 2: tawaran rasuah besar, Risiko Siasatan SPRM, kes 5 peringkat (siasatan, reman, dakwa, bicara, keputusan), penjara, rayuan, pengampunan, hilang kelayakan Perkara 48 (sub-tab ⚖️ SPRM) (v14.40) |
 | `riwayat.js` | Riwayat kerjaya penuh untuk Rumusan Kerjaya: penanda bulanan (jawatan parti / kerajaan dengan tempoh, pilihan raya tanpa had, lompat parti, SPRM, gelaran), cerita automatik, puncak, garis masa (v14.41) |
 | `pendapatan.js` | Penyata Pendapatan: semua sumber dan kos bulanan dalam 4 kumpulan (tetingkap Teruskan bulan + Harta › Pendapatan), sejarah 12 bulan sebenar (v14.42) |
+| `events.js` / `EventDatabase.js` | Acara rawak: kos & ganjaran Dana berskala ikut jawatan, sekatan Duta / TYT / penjara, elak ulang 8 dan tempoh bertenang 18 bulan (v14.43) |
 | `senat-ui.js` | Kad 🏛️ Senator (tab Profil › Jawatan) dan mod Dewan Negara (tab Dewan) |
 | `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti |
 | `keluarga-ui.js` | Kad 👪 Keluarga dan 🌳 Pokok Dinasti (tab Profil), 🏛️ Teruskan Dinasti (skrin Legasi) |
@@ -224,6 +225,7 @@ node tools/ujian-pejabat-pm.js   # pelayar: PM di sub-tab Istana, Negeri, Menter
 node tools/ujian-kewangan.js     # pelayar: tab Harta sub-tab Bank, Saham (maklumat dalaman), Pendapatan, SPRM (tawaran, pembelaan, penjara) (EN)
 node tools/ujian-legasi.js       # pelayar: Rumusan Kerjaya baharu (cerita, puncak, garis masa, jalur parti) untuk kerjaya panjang (EN)
 node tools/ujian-pendapatan.js   # pelayar: Penyata Pendapatan (Harta › Pendapatan + tetingkap Teruskan bulan), sejarah 12 bulan sebenar (EN / BM=1)
+node tools/ujian-acara.js        # pelayar: acara rawak berskala (chip pengganda, bayaran = paparan) untuk Menteri (EN / BM=1)
 node tools/ujian-ph-sarawak.js   # pelayar: pendaftaran AMANAH/PKR Sarawak (petunjuk kuota PH Sarawak) dan jadual PRN Sarawak
 node tools/ujian-tpm.js          # pelayar: Pejabat TPM (rangkap KKDW, tugas, Pemangku PM) dan lobi semua portfolio dengan cip tapis (EN)
 node tools/ujian-senat.js        # pelayar: Dewan Negara (kad Senator, lantikan, undi RUU, tugas, EN)

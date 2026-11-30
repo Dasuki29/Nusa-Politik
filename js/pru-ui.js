@@ -751,7 +751,7 @@
     }
     var id = await modal({
       tajuk: a.ikon + ' ' + a.tajuk,
-      isi: '<p>' + esc(a.huraian) + '</p><p style="font-size:.82rem">Penarafan Tadbir Urus: <b>' + KB.getKabinet(p).governanceRating + '%</b></p><ul class="acara__pil">' + a.pilihan.map(function (c) { return opsi(c.id, esc(c.label), esc(teks(c)) + (c.boleh ? '' : '<br>' + esc(c.sebab)), c.boleh); }).join('') + '</ul>',
+      isi: '<p>' + esc(a.huraian) + '</p><p style="font-size:.82rem">Penarafan Tadbir Urus: <b>' + KB.getKabinet(p).governanceRating + '%</b></p>' + (a.pengganda && a.pengganda !== 1 ? '<p class="acara__skala"><span class="pn-chip">×' + a.pengganda + '</span> <span>Kos dan ganjaran Dana ikut peringkat jawatan anda.</span></p>' : '') + '<ul class="acara__pil">' + a.pilihan.map(function (c) { return opsi(c.id, esc(c.label), esc(teks(c)) + (c.boleh ? '' : '<br>' + esc(c.sebab)), c.boleh); }).join('') + '</ul>',
       butang: []
     });
     if (!id) { toast('Isu kementerian masih menunggu keputusan anda.'); return; }

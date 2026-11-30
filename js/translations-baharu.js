@@ -6544,6 +6544,9 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.43 Acara rawak berskala */
+  ["Kos dan ganjaran Dana ikut peringkat jawatan anda.", "Fund costs and rewards scale with your post level."],
+
   /* v14.42 Penyata Pendapatan */
   ["Gaji & elaun jawatan", "Salaries & post allowances"], ["Kerjaya & sampingan", "Career & side income"], ["Pelaburan & bank", "Investments & bank"], ["Kos & potongan", "Costs & deductions"],
   ["Elaun EXCO Negeri", "State EXCO allowance"], ["Elaun Menteri Besar", "Menteri Besar allowance"], ["Elaun Timbalan Menteri", "Deputy Minister allowance"], ["Elaun Menteri Penuh", "Full Minister allowance"],

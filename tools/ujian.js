@@ -253,8 +253,8 @@ ujian('kabinet: pilihan acara berkos tidak aktif jika dana kurang, dan disemak s
   const k = S.loadPlayer().kabinet; k.acara = { id: 'lawatan' };
   P.tetap({ kabinet: k, myr: 3200 });
   const a = KB.acaraSemasa(S.loadPlayer()), pergi = cari(a.pilihan, 'pergi');
-  sama(pergi.boleh, false, 'Sertai rombongan (RM 3,600 Hardcore)');
-  sama(pergi.kesan.myr, -3600, 'kos dipaparkan');
+  sama(pergi.boleh, false, 'Sertai rombongan (RM 5,040: x1.4 TPM, Hardcore)');
+  sama(pergi.kesan.myr, -5040, 'kos dipaparkan (v14.43 berskala)');
   sama(KB.jawabAcara('pergi').ok, false, 'jawapan sepatutnya ditolak');
   betul(KB.jawabAcara('ringkas').ok, 'pilihan mampu gagal');
 });
@@ -4172,6 +4172,36 @@ ujian('v14.42 Pendapatan: skala elaun baharu, gaji kerjaya berkembang, penyata s
   sama(S.loadPlayer().pendapatan.semasa.masuk, 0, 'bulan baharu bermula kosong');
   for (let i = 0; i < 13; i++) { r = K.majuBulan(); if (!r.ok) { break; } }
   betul(PD.sejarah(S.loadPlayer()).length <= 12, 'had 12 bulan');
+});
+
+ujian('v14.43 Acara rawak: kos berskala ikut jawatan, sekatan Duta / TYT / penjara, tempoh bertenang, acara kabinet berskala', () => {
+  const setMP = () => P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) });
+  const setKab = (rl) => P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: rl }) });
+  P.daftar(); sama(EV.pengganda(S.loadPlayer()), 1, 'ahli');
+  P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'ADUN', kerusi: 'X', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) }); sama(EV.pengganda(S.loadPlayer()), 2.5, 'ADUN');
+  setMP(); sama(EV.pengganda(S.loadPlayer()), 3.5, 'MP');
+  setKab('MENTERI_PENUH'); sama(EV.pengganda(S.loadPlayer()), 6, 'Menteri');
+  setKab('PERDANA_MENTERI'); sama(EV.pengganda(S.loadPlayer()), 10, 'PM');
+  P.daftar(); P.tetap({ tyt: { aktif: { negeri: 'X' } } }); sama(EV.pengganda(S.loadPlayer()), 8, 'TYT');
+  // kos & ganjaran berskala (paparan = bayaran sebenar)
+  P.daftar(); setMP(); setKab('MENTERI_PENUH'); P.tetap({ myr: 50000 });
+  let ev = EV.janaAcara({ paksa: 'dana_program_kering', abaikanPeluang: true }), a = cari(ev.pilihan, 'a');
+  sama(a.kos.myr, 2400, 'RM 400 x6'); sama(a.pengganda, 6); sama(ev.pengganda, 6); sama(cari(ev.pilihan, 'b').pengganda, 0, 'pilihan AP sahaja: tiada chip');
+  const m0 = S.loadPlayer().myr; betul(EV.pilih('a').ok); sama(m0 - S.loadPlayer().myr, 2400, 'bayaran sebenar = paparan');
+  // sekatan: Duta / TYT tiada acara parti; dipenjara tiada acara rawak
+  P.daftar(); P.tetap({ duta: { aktif: { pos: 'x' } } }); sama(EV.janaAcara({ abaikanPeluang: true, rng: () => 0.5 }), null, 'Duta: tiada acara parti');
+  P.daftar(); P.tetap({ sprm: { penjara: { mula: 0, hingga: 999999, tahun: 3 } } }); sama(EV.janaAcara({ abaikanPeluang: true, rng: () => 0.5 }), null, 'dipenjara: tiada acara');
+  // tempoh bertenang: tiada ulangan selagi kolam mencukupi
+  P.daftar(); P.tetap({ ip: 500 }); const lihat = [];
+  for (let i = 0; i < 12; i++) { let x = 0.05 + (i * 0.37) % 0.9; const e = EV.janaAcara({ abaikanPeluang: true, rng: () => x }); if (!e) { break; } lihat.push(e.id); EV.buangTertunggak(); }
+  sama(new Set(lihat).size, lihat.length, 'tiada ulangan dalam 18 bulan: ' + lihat.join(','));
+  sama(EV.CONFIG.ELAK_ULANG, 8); sama(EV.CONFIG.BERTENANG, 18);
+  // acara kabinet: EXCO x0.6, Menteri x1, PM x1.7
+  P.daftar(); setKab('EXCO_NEGERI'); let k = S.loadPlayer().kabinet; k.acara = { id: 'krisis' }; P.tetap({ kabinet: k });
+  sama(cari(KB.acaraSemasa(S.loadPlayer()).pilihan, 'sidang').kesan.myr, -300, 'EXCO: 500 x0.6');
+  setKab('PERDANA_MENTERI'); k = S.loadPlayer().kabinet; k.acara = { id: 'krisis' }; P.tetap({ kabinet: k, myr: 50000 });
+  const ak = KB.acaraSemasa(S.loadPlayer()); sama(ak.pengganda, 1.7); sama(cari(ak.pilihan, 'sidang').kesan.myr, -850, 'PM: 500 x1.7');
+  const m1 = S.loadPlayer().myr; betul(KB.jawabAcara('sidang').ok); sama(m1 - S.loadPlayer().myr, 850, 'bayaran kabinet = paparan');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

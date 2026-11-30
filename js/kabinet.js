@@ -534,14 +534,19 @@
     if (k.acara) { ev.push({ jenis: 'kabinet_acara', mesej: 'Isu kementerian baharu menunggu keputusan anda.' }); }
     return { peristiwa: ev };
   }
+  /** v14.43: kos & ganjaran Dana acara kabinet ikut peringkat (Menteri = asas). */
+  var SKALA_ACARA = { EXCO_NEGERI: 0.6, TIMBALAN_MENTERI: 1, MENTERI_PENUH: 1, MENTERI_BESAR: 1, TIMBALAN_PM: 1.4, PERDANA_MENTERI: 1.7 };
+  function skalaAcara(k) { return SKALA_ACARA[k && k.roleLevel] || 1; }
+  function skalaKesan(x, f) { if (!x) { return x; } var o = JSON.parse(JSON.stringify(x)); if (o.myr && f !== 1) { o.myr = Math.round(o.myr * f / 10) * 10; } return o; }
+  function skalaPilihan(c, f) { if (f === 1) { return c; } var o = Object.assign({}, c, { kesan: skalaKesan(c.kesan, f) }); if (c.rawak) { o.rawak = { p: c.rawak.p, jaya: skalaKesan(c.rawak.jaya, f), gagal: skalaKesan(c.rawak.gagal, f) }; } return o; }
   function acaraSemasa(p) {
     var k = getKabinet(p);
     if (!k.hasGovernmentRole || !k.acara) { return null; }
     var d = acaraId(k.acara.id);
     if (!d) { return null; }
-    var Sv = S(), papar = function (k) { return k && Sv.kesanPapar ? Sv.kesanPapar(p, k) : (k || null); };     // v8.0: kos ikut tahap kesukaran
-    return { id: d.id, ikon: d.ikon, tajuk: d.tajuk, huraian: d.huraian, pilihan: d.pilihan.map(function (c) {
-      var kos = kosMaksAcara(c), boleh = !kos || (Sv.cukupDana ? Sv.cukupDana(p, kos) : (Number(p.myr) || 0) >= kos);
+    var Sv = S(), papar = function (k) { return k && Sv.kesanPapar ? Sv.kesanPapar(p, k) : (k || null); }, fs = skalaAcara(k);     // v8.0: kos ikut tahap kesukaran
+    return { id: d.id, ikon: d.ikon, tajuk: d.tajuk, huraian: d.huraian, pengganda: fs, pilihan: d.pilihan.map(function (c0) {
+      var c = skalaPilihan(c0, fs), kos = kosMaksAcara(c), boleh = !kos || (Sv.cukupDana ? Sv.cukupDana(p, kos) : (Number(p.myr) || 0) >= kos);
       return { id: c.id, label: c.label, kesan: papar(c.kesan), rawak: c.rawak ? { p: c.rawak.p, jaya: papar(c.rawak.jaya), gagal: papar(c.rawak.gagal) } : null, boleh: boleh, sebab: boleh ? '' : (Sv.ralatDana ? Sv.ralatDana(p, kos) : 'Dana tidak cukup.') };
     }) };
   }
@@ -555,6 +560,7 @@
     if (!k.hasGovernmentRole || !k.acara) { return { ok: false, ralat: 'Tiada isu menunggu.' }; }
     var d = acaraId(k.acara.id), c = d && d.pilihan.filter(function (x) { return x.id === pilihanId; })[0];
     if (!c) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    c = skalaPilihan(c, skalaAcara(k));                              // v14.43: berskala ikut peringkat
     var kosMaks = kosMaksAcara(c);
     if (kosMaks && S().cukupDana && !S().cukupDana(p, kosMaks)) { return { ok: false, ralat: S().ralatDana(p, kosMaks) }; }   // v8.0: semak sebelum lambungan rawak
     var kes = {}, patch = {}, mesej = c.label + '.', jaya = null, x;

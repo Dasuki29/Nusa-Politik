@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.43 — 🎲 Audit Acara Rawak, Fasa 1: kos berskala, sekatan dan kekerapan (mockup dipersetujui)
+
+- **Audit:** 45 acara rawak parti dengan kos Dana tetap RM 100–1,500 (median RM 450): 41% pendapatan sebulan Ahli Biasa tetapi hanya 3% bagi PM, jadi pilihan "guna Dana" tidak bermakna untuk pemain kanan. Acara parti masih muncul semasa Duta / TYT dan semasa dipenjara; kolam kecil (~20 acara) berulang ~12 kali dalam kerjaya 30 tahun; Menteri boleh mendapat hingga 6 tetingkap selepas Teruskan bulan.
+- **A. Kos & ganjaran Dana berskala** ikut jawatan tertinggi: Ahli / Cawangan / Bahagian ×1 · ADUN ×2.5 · Ahli Parlimen / EXCO / Senator ×3.5 · Timbalan Menteri / Menteri / Menteri Besar / Duta ×6 · TPM / TYT ×8 · PM ×10 (termasuk hasil berisiko). Acara kabinet: EXCO ×0.6, Menteri ×1, TPM ×1.4, PM ×1.7. Kos AP tidak berubah. Chip pengganda (cth. ×6) dipapar pada pilihan; bayaran = paparan.
+- **C. Sekatan:** tiada acara parti semasa Duta / TYT (keahlian digantung); tiada acara rawak semasa dipenjara.
+- **D. Kekerapan:** elak ulang 4 → 8 acara terakhir; tempoh bertenang 18 bulan bagi acara yang sama (jika kolam mencukupi); acara rawak bulanan dilangkau jika sudah ada 2 tetingkap wajib selepas Teruskan bulan (kabinet, whip, harta, sidang media, dewan).
+- ⚠️ Nilai pengganda ialah anggaran awal permainan dan boleh dilaras. Fasa 2 (24 acara baharu ikut peranan) menyusul.
+- Ujian: unit v14.43 (266 ujian) dan pelayar baharu `tools/ujian-acara.js`.
+
 ## v14.42 — 💵 Sistem Pendapatan: Penyata Pendapatan penuh, sejarah 12 bulan, skala elaun baharu, gaji kerjaya berkembang (maklum balas pemain, mockup dipersetujui)
 
 - **Audit:** pratonton "Pendapatan bulanan" hanya mengira 8 sumber; faedah bank, ansuran pinjaman, royalti buku, gaji pengarah / perunding, dividen, pelaburan sampingan, caruman parti DAP / AMANAH, elaun Senator / Ketua Pembangkang / Speaker / JPK / rangkap TPM / Duta / TYT dan bonus dana sayap berlaku tetapi tidak dipaparkan.

@@ -660,7 +660,9 @@
 
   var modalAktif = null;
   /** modal({tajuk, isi(html), butang:[{label, nilai, kelas}]}) -> Promise<nilai | null> */
+  var bilModal = 0;   // v14.43: kiraan tetingkap (had tetingkap selepas Teruskan bulan)
   function modal(o) {
+    bilModal += 1;
     return new Promise(function (selesai) {
       var ov = $('modal'), kaki = $('modal-kaki'), lama = document.activeElement;
       $('modal-tajuk').textContent = o.tajuk || '';
@@ -1858,13 +1860,13 @@
         // v5.7: seluruh kad pilihan ialah butang; klik terus memilih (tiada butang berasingan di bawah)
         return '<li><button type="button" class="acara__opsi' + (i === 0 ? ' is-utama' : '') + (c.boleh ? '' : ' is-off') + '" data-pilih="' + esc(c.id) + '"' + (c.boleh ? '' : ' disabled') + '><b>' + abjad[i] + '. ' + esc(c.label) + '</b>' +
           '<small>' + esc(c.huraian) + (c.berisiko ? ' (berisiko)' : '') + '</small>' +
-          '<small class="acara__kesan">' + esc(c.ringkas) + '</small>' +
+          '<small class="acara__kesan">' + esc(c.ringkas) + (c.pengganda ? ' <span class="pn-chip">×' + c.pengganda + '</span>' : '') + '</small>' +
           (c.boleh ? '' : '<small>' + esc(c.sebab) + '</small>') + '</button></li>';
       }).join('');
       var id = await modal({
         tajuk: (ps.krisis ? '\u26A0\uFE0F KRISIS: ' : '') + ps.tajuk,
         isi: (ps.krisis ? '<p class="acara__tag">Krisis Politik · Keputusan anda akan membawa akibat</p>' : '') + '<p class="acara__ikon" aria-hidden="true">' + esc(ps.ikon) + '</p><p>' + esc(ps.huraian) + '</p>' +
-          '<p style="margin:8px 0 0;font-size:.82rem">AP: <b>' + p.ap + '</b> · Dana: <b>RM ' + fmt(p.myr) + '</b></p><ul class="acara__pil">' + senarai + '</ul>',
+          '<p style="margin:8px 0 0;font-size:.82rem">AP: <b>' + p.ap + '</b> · Dana: <b>RM ' + fmt(p.myr) + '</b></p>' + (ps.pengganda && ps.pengganda !== 1 && ps.pilihan.some(function (c) { return c.pengganda; }) ? '<p class="acara__skala"><span class="pn-chip">×' + ps.pengganda + '</span> <span>Kos dan ganjaran Dana ikut peringkat jawatan anda.</span></p>' : '') + '<ul class="acara__pil">' + senarai + '</ul>',
         butang: []
       });
       if (!id) { toast('Acara masih menunggu keputusan anda.'); render(); return; }
@@ -2002,12 +2004,13 @@
     await urusPeristiwa(r.peristiwa);
     if (W.MyPolitikNegeri) { await tawarkanLobi(W.MyPolitikNegeri); await tawarkanLobi(W.MyPolitikNegeri.sayap); await urusNegeri(W.MyPolitikNegeri); await urusNegeri(W.MyPolitikNegeri.sayap); }   // v7.34/36: lobi & lantikan (induk dan sayap)
     //                                            // v7.34: Presiden/Pengerusi membuat lantikan
+    var modal0 = bilModal;                                                     // v14.43: tetingkap wajib selepas ini dikira
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)
     if (W.NusaIntegriti_UI && W.NusaIntegriti_UI.selepasBulan) { await W.NusaIntegriti_UI.selepasBulan(r.peristiwa); }     // v7.58: Whip & Audit SPRM
     if (W.NusaMedia_UI && W.NusaMedia_UI.selepasBulan) { await W.NusaMedia_UI.selepasBulan(r.peristiwa); }     // v7.59: sidang media rawak
     if (W.NusaDewan_UI && W.NusaDewan_UI.selepasBulan) { await W.NusaDewan_UI.selepasBulan(r.peristiwa); }     // v7.55: undi tidak percaya & soalan lisan
-    if (EV) { await tunjukAcara(EV.janaAcara({ pencetus: 'bulan' })); }       // acara rawak pergantian bulan
+    if (EV && bilModal - modal0 < 2) { await tunjukAcara(EV.janaAcara({ pencetus: 'bulan' })); }       // acara rawak pergantian bulan; v14.43: dilangkau jika sudah 2+ tetingkap wajib
   }
 
   async function reset() {
