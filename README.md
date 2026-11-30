@@ -222,6 +222,7 @@ node tools/ujian-exco.js         # pelayar: MB membentuk Barisan EXCO Negeri dal
 node tools/ujian-dewan-rakyat.js # pelayar: Ahli Parlimen berbahas, sertai PAC, lobi Speaker di tab Dewan (EN)
 node tools/ujian-pejabat-pm.js   # pelayar: PM di sub-tab Istana, Negeri, Menteri, Bajet, Kuasa (EN)
 node tools/ujian-kewangan.js     # pelayar: tab Harta sub-tab Bank, Saham (maklumat dalaman), Pendapatan, SPRM (tawaran, pembelaan, penjara) (EN)
+node tools/ujian-legasi.js       # pelayar: Rumusan Kerjaya baharu (cerita, puncak, garis masa, jalur parti) untuk kerjaya panjang (EN)
 node tools/ujian-pendapatan.js   # pelayar: Penyata Pendapatan (Harta › Pendapatan + tetingkap Teruskan bulan), sejarah 12 bulan sebenar (EN / BM=1)
 node tools/ujian-ph-sarawak.js   # pelayar: pendaftaran AMANAH/PKR Sarawak (petunjuk kuota PH Sarawak) dan jadual PRN Sarawak
 node tools/ujian-tpm.js          # pelayar: Pejabat TPM (rangkap KKDW, tugas, Pemangku PM) dan lobi semua portfolio dengan cip tapis (EN)
