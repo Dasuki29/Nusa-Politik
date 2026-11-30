@@ -6566,7 +6566,7 @@
   ["Audit SPRM sedang berjalan", "MACC Audit in progress"],
   ["Cukai dielak + denda RM {a}", "Evaded tax + penalty RM {a}"],
   ["yuran audit RM {a}", "audit fee RM {a}"],
-  ["⚖️ Kerjasama penuh", "⚖️ Full cooperation"],
+  ["⚖️ Kerjasama penuh", "⚖️ Full cooperation"], ["Bayaran audit RM {a}", "Audit payment RM {a}"],
   ["Integriti Parti +{a}", "Party Integrity +{a}"],
   ["tiada audit {a} bulan", "no audit for {a} months"],
   ["🙅 Enggan bekerjasama", "🙅 Refuse to cooperate"],

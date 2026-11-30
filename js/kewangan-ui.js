@@ -90,7 +90,7 @@
     if (k.surat) { h += '<div class="ht-tunggu"><b>✉️ <span>Surat permintaan maklumat SPRM</span></b><p style="margin:4px 0 0"><span>Jawab bulan ini.</span></p></div>' +
       baris('🤝 Beri kerjasama', C.SURAT.ap + ' AP · Risiko SPRM ' + C.SURAT.kerjasama, btn('surat', 'kerjasama', 'Pilih', (Number(p.ap) || 0) >= C.SURAT.ap)) + baris('⏳ Lewatkan', 'Risiko SPRM +' + C.SURAT.lewat, btn('surat', 'lewat', 'Pilih', true, 'ht-btn--jual')); }
     if (k.audit) { h += '<div class="ht-tunggu"><b>🟠 <span>Audit SPRM sedang berjalan</span></b><p style="margin:4px 0 0">' + bh('Cukai dielak + denda ' + rm(k.audit.cukai) + ' · yuran audit ' + rm(k.audit.yuran)) + '</p></div>' +
-      baris('⚖️ Kerjasama penuh', 'Bayar ' + rm(k.audit.jumlah) + ' · Risiko SPRM ' + C.AUDIT.kerjasama + ' · Integriti Parti +' + C.AUDIT.skor + ' · tiada audit ' + R.tenang + ' bulan', btn('audit', 'kerjasama', 'Pilih')) +
+      baris('⚖️ Kerjasama penuh', 'Bayaran audit ' + rm(k.audit.jumlah) + ' · Risiko SPRM ' + C.AUDIT.kerjasama + ' · Integriti Parti +' + C.AUDIT.skor + ' · tiada audit ' + R.tenang + ' bulan', btn('audit', 'kerjasama', 'Pilih')) +
       baris('🙅 Enggan bekerjasama', 'Risiko SPRM +' + C.AUDIT.enggan + ' · Reputasi ' + C.AUDIT.reputasi, btn('audit', 'enggan', 'Pilih', true, 'ht-btn--jual')); }
     var ST_ = { baik: 'Baik', digantung: 'Digantung', dilarang: 'Dilarang bertanding', dipecat: 'Dipecat' };
     h += '<h3 class="mof-h">📋 <span>Status</span></h3>' + kv('Lembaga Disiplin parti', esc(ST_[k.statusParti] || k.statusParti) + (k.siasatanParti ? ' · <span>aduan disiasat</span>' : ''), k.statusParti !== 'baik' ? 'kw-dn' : '') +
