@@ -136,6 +136,7 @@ Modul utama dalam `js/`:
 | `riwayat.js` | Riwayat kerjaya penuh untuk Rumusan Kerjaya: penanda bulanan (jawatan parti / kerajaan dengan tempoh, pilihan raya tanpa had, lompat parti, SPRM, gelaran), cerita automatik, puncak, garis masa (v14.41) |
 | `pendapatan.js` | Penyata Pendapatan: semua sumber dan kos bulanan dalam 4 kumpulan (tetingkap Teruskan bulan + Harta › Pendapatan), sejarah 12 bulan sebenar (v14.42) |
 | `events.js` / `EventDatabase.js` | Acara rawak: kos & ganjaran Dana berskala ikut jawatan, sekatan Duta / TYT / penjara, elak ulang 8 dan tempoh bertenang 18 bulan (v14.43) |
+| `EventDatabase.js` (pek peranan) | 24 acara ikut peranan: wakil rakyat, kerajaan, Dewan / Senat, pembangkang, Duta / TYT, kewangan peribadi, SPRM, kerjaya awal (v14.44) |
 | `senat-ui.js` | Kad 🏛️ Senator (tab Profil › Jawatan) dan mod Dewan Negara (tab Dewan) |
 | `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti |
 | `keluarga-ui.js` | Kad 👪 Keluarga dan 🌳 Pokok Dinasti (tab Profil), 🏛️ Teruskan Dinasti (skrin Legasi) |

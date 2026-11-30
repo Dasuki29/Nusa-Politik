@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nusa Politik — js/EventDatabase.js   (v7.25)
+   Nusa Politik — js/EventDatabase.js   (v7.25; v14.43: +24 acara ikut peranan)
    Pangkalan data acara rawak (ACARA). Dipecahkan daripada js/events.js supaya fail logik tidak terlalu panjang.
    Format acara dan makna medan: lihat "DEFINISI ACARA" dalam js/events.js.
    Penggunaan: MyPolitikEventDB.buat({ etika, sayapIni, ketuaSayap, bilJ, CONFIG }) -> senarai ACARA
@@ -524,6 +524,281 @@
       }
 
     ];
+    /* ---------- v14.43 Fasa 2: 24 acara ikut peranan (8 pek). Semua nama rekaan. 'luarParti' = layak semasa Duta / TYT. ---------- */
+    function st(p) { var r = p.pru || {}; return [r.status, r.statusKedua].filter(function (x) { return x && (x.jenis === 'MP' || x.jenis === 'ADUN'); }); }
+    function wakil(p) { return st(p).length > 0; }
+    function kerajaan(p) { return !!(p.kabinet && p.kabinet.hasGovernmentRole); }
+    function senator(p) { return !!(p.senat && p.senat.aktif); }
+    function dewan(p) { return senator(p) || st(p).some(function (x) { return x.jenis === 'MP'; }); }
+    function pembangkang(p) { return !kerajaan(p) && st(p).some(function (x) { return x.jenis === 'MP' && !x.kerajaan; }); }
+    function luar(p) { return !!((p.duta && p.duta.aktif) || (p.tyt && p.tyt.aktif)); }
+    function sahamAda(p) { var s = p.kw && p.kw.saham && p.kw.saham.pegang; return !!s && Object.keys(s).some(function (k) { return s[k] > 0; }); }
+    function pinjamanAda(p) { return !!(p.kw && p.kw.bank && p.kw.bank.pinjaman); }
+    function kewangan(p) { return sahamAda(p) || pinjamanAda(p) || !!(p.kw && p.kw.bank && p.kw.bank.simpanan >= 5000); }
+    function sprm(p) { var x = p.sprm; return !!(x && !x.penjara && ((Number(x.risiko) || 0) >= 25 || (x.bukti && x.bukti.length) || x.kes)); }
+    function awal(p) { return !wakil(p) && !kerajaan(p) && !luar(p) && !senator(p) && bilJ(p) <= 1; }
+    ACARA = ACARA.concat([
+      {
+        id: 'wakil_aduan_pengundi', kategori: 'wakil', peranan: true, ikon: '📨', tajuk: 'Aduan Pengundi Beramai-ramai',
+        syarat: function (p) { return wakil(p); }, berat: 1.5,
+        huraian: 'Pusat khidmat anda di {dun} dibanjiri aduan: lampu jalan rosak, longkang tersumbat dan bantuan kebajikan lambat. Pengundi mula bertanya ke mana wakil mereka.',
+        pilihan: [
+          { id: 'a', label: 'Turun padang sendiri (AP)', huraian: 'Bertemu pengundi satu demi satu. Stress +3.', kesan: { ap: -3, ip: 10, reputasi: 2, kesetiaan: { akarUmbi: 6 } }, stres: { stress: 3 }, mesej: 'Pengundi menghargai anda datang sendiri. Banyak aduan diselesaikan di tempat.' },
+          { id: 'b', label: 'Upah kontraktor kecil (Dana)', huraian: 'Selesai cepat tanpa banyak AP.', kesan: { myr: -500, ip: 6, kesetiaan: { akarUmbi: 4 } }, mesej: 'Kerja pembaikan siap dalam seminggu. Aduan reda.' },
+          { id: 'c', label: 'Serahkan kepada pihak berkuasa tempatan', huraian: 'Tiada kos, tetapi lambat.', kesan: { ip: -6, kesetiaan: { akarUmbi: -5 } }, mesej: 'Aduan berlarutan berminggu-minggu. Pengundi merungut di media sosial.' }
+        ]
+      },
+      {
+        id: 'wakil_banjir_kawasan', kategori: 'wakil', peranan: true, ikon: '🌊', tajuk: 'Banjir di Kawasan Anda',
+        syarat: function (p) { return wakil(p); }, berat: function (p) { return CONFIG.BULAN_BANJIR.indexOf(parseInt(p.bulan, 10)) >= 0 ? 2.5 : 0.6; },
+        huraian: 'Hujan lebat semalaman menenggelamkan beberapa kampung di {dun}. Pusat pemindahan sesak dan bekalan makanan kian berkurang.',
+        pilihan: [
+          { id: 'a', label: 'Salurkan bantuan segera (Dana)', huraian: 'Bekalan makanan dan tilam ke pusat pemindahan.', kesan: { myr: -600, ip: 12, reputasi: 3, kesetiaan: { akarUmbi: 8 } }, mesej: 'Bantuan anda tiba lebih awal daripada agensi. Mangsa banjir tidak lupa.' },
+          { id: 'b', label: 'Gerakkan sukarelawan parti (AP)', huraian: 'Kerahkan jentera parti. Stress +4.', kesan: { ap: -3, ip: 8, kesetiaan: { akarUmbi: 5, ajk: 3 } }, stres: { stress: 4 }, mesej: 'Sukarelawan bekerja siang malam. Nama parti harum di kawasan.' },
+          { id: 'c', label: 'Ambil gambar di pusat pemindahan', huraian: 'Murah, tetapi berisiko dikecam.', kesan: {  }, hasil: [
+              { peluang: 0.5, kesan: { ip: 4 }, mesej: 'Gambar anda tular sebagai wakil yang prihatin.' },
+              { peluang: 0.5, kesan: { ip: -8, reputasi: -3, kesetiaan: { akarUmbi: -4 } }, mesej: 'Netizen mengecam "lawatan bergambar" anda tanpa bantuan.' } ] }
+        ]
+      },
+      {
+        id: 'wakil_pusat_khidmat', kategori: 'wakil', peranan: true, ikon: '🏢', tajuk: 'Pusat Khidmat Kehabisan Dana',
+        syarat: function (p) { return wakil(p); }, berat: 1.5,
+        huraian: 'Pengurus pusat khidmat anda melapor sewa dan gaji kakitangan tertunggak dua bulan. Kakitangan mula mencari kerja lain.',
+        pilihan: [
+          { id: 'a', label: 'Bayar tunggakan (Dana)', huraian: 'Pusat khidmat terus beroperasi.', kesan: { myr: -500, ip: 4, kesetiaan: { ajk: 4, akarUmbi: 3 } }, mesej: 'Kakitangan lega dan kembali bersemangat melayan pengundi.' },
+          { id: 'b', label: 'Kongsi premis dengan cawangan parti', huraian: 'Jimat, tetapi kurang profesional. Stress +2.', kesan: { ap: -1, ip: 2, kesetiaan: { ketuaCawangan: 3 } }, stres: { stress: 2 }, mesej: 'Pusat khidmat berpindah ke bilik cawangan. Pengundi bukan ahli kurang selesa.' },
+          { id: 'c', label: 'Tutup sementara', huraian: 'Tiada kos.', kesan: { ip: -8, reputasi: -2, kesetiaan: { akarUmbi: -6 } }, mesej: 'Pintu pusat khidmat berkunci. Pembangkang mengedar gambarnya.' }
+        ]
+      },
+      {
+        id: 'kerajaan_dokumen_bocor', kategori: 'kerajaan', peranan: true, ikon: '📂', tajuk: 'Pegawai Kanan Bocorkan Dokumen',
+        syarat: function (p) { return kerajaan(p); }, berat: 1.5,
+        huraian: 'Dokumen dalaman kementerian anda tersebar di media sosial. Isinya memalukan tetapi tidak menyalahi undang-undang.',
+        pilihan: [
+          { id: 'a', label: 'Jalankan siasatan dalaman (AP)', huraian: 'Kenal pasti pembocor. Stress +3.', kesan: { ap: -2, reputasi: 1 }, stres: { stress: 3 }, lain: { tadbir: 4 }, mesej: 'Pembocor dikenal pasti dan prosedur keselamatan diperketat.' },
+          { id: 'b', label: 'Akui dan jelaskan secara terbuka', huraian: 'Telus, tetapi pedih.', kesan: { ip: 4, reputasi: 3 }, lain: { tadbir: 2 }, mesej: 'Rakyat menghargai ketelusan anda. Isu reda dalam seminggu.' },
+          { id: 'c', label: 'Upah firma PR (Dana)', huraian: 'Kawal naratif.', kesan: { myr: -800, ip: 2 }, hasil: [
+              { peluang: 0.6, kesan: { reputasi: 1 }, mesej: 'Naratif berjaya dialih. Media beralih ke isu lain.' },
+              { peluang: 0.4, kesan: { reputasi: -4 }, mesej: 'Media mendedahkan anda mengupah firma PR. Isu bertambah besar.' } ] }
+        ]
+      },
+      {
+        id: 'kerajaan_lawatan_bertembung', kategori: 'kerajaan', peranan: true, ikon: '📅', tajuk: 'Lawatan Rasmi Bertembung',
+        syarat: function (p) { return kerajaan(p); }, berat: 1.5,
+        huraian: 'Lawatan rasmi ke luar negara bertembung dengan majlis besar parti di {bahagian}. Kedua-dua pihak mengharapkan kehadiran anda.',
+        pilihan: [
+          { id: 'a', label: 'Utamakan lawatan rasmi', huraian: 'Tugas kerajaan didahulukan.', kesan: { ip: 4, kesetiaan: { akarUmbi: -4, ketuaCawangan: -2 } }, lain: { tadbir: 3 }, mesej: 'Lawatan membuahkan memorandum kerjasama. Ahli parti terasa diketepikan.' },
+          { id: 'b', label: 'Hadir majlis parti', huraian: 'Akar umbi gembira, kementerian kecewa.', kesan: { ip: 6, kesetiaan: { akarUmbi: 6, perwakilan: 3 } }, lain: { tadbir: -4 }, mesej: 'Ahli parti bersorak, tetapi pegawai kementerian merungut tentang keutamaan anda.' },
+          { id: 'c', label: 'Pendekkan lawatan dan kejar kedua-duanya (Dana)', huraian: 'Tambang penerbangan mahal. Stress +5.', kesan: { myr: -700, ip: 8, kesetiaan: { akarUmbi: 3 } }, stres: { stress: 5 }, lain: { tadbir: 1 }, mesej: 'Anda sempat hadir kedua-duanya, tetapi keletihan jelas kelihatan.' }
+        ]
+      },
+      {
+        id: 'kerajaan_projek_lewat', kategori: 'kerajaan', peranan: true, ikon: '🏗️', tajuk: 'Projek Kerajaan Lewat Siap',
+        syarat: function (p) { return kerajaan(p); }, berat: 1.5,
+        huraian: 'Projek kementerian anda tertangguh setahun. Kontraktor menyalahkan kenaikan harga bahan; rakyat menyalahkan anda.',
+        pilihan: [
+          { id: 'a', label: 'Ambil alih pengurusan projek (AP)', huraian: 'Turun ke tapak setiap minggu. Stress +4.', kesan: { ap: -3, ip: 6, reputasi: 2 }, stres: { stress: 4 }, lain: { tadbir: 6 }, mesej: 'Kerja dipercepat dan tarikh siap baharu diumumkan.' },
+          { id: 'b', label: 'Tamatkan kontrak dan tender semula', huraian: 'Telus tetapi lebih lambat.', kesan: { ip: 2, reputasi: 2 }, lain: { tadbir: 2, sprm: -3 }, mesej: 'Tender terbuka baharu dibuka. Pengkritik memuji pendirian tegas anda.' },
+          { id: 'c', label: 'Luluskan kos tambahan kontraktor', huraian: 'Cepat, tetapi menimbulkan persoalan.', kesan: { ip: 3 }, lain: { tadbir: -3, sprm: 8 }, mesej: 'Projek bergerak semula, tetapi juruaudit menanda kos tambahan itu.' }
+        ]
+      },
+      {
+        id: 'dewan_usul_tergempar', kategori: 'dewan', peranan: true, ikon: '📜', tajuk: 'Usul Tergempar di Dewan',
+        syarat: function (p) { return dewan(p); }, berat: 1.5,
+        huraian: 'Satu usul tergempar tentang kenaikan harga barang dibentangkan. Parti mahu anda berucap, tetapi isu itu sensitif kepada pengundi anda.',
+        pilihan: [
+          { id: 'a', label: 'Berucap mengikut garis parti', huraian: 'Setia kepada parti.', kesan: { ip: 6, kesetiaan: { perwakilan: 4, akarUmbi: -3 } }, mesej: 'Pimpinan parti berpuas hati. Sebahagian pengundi kecewa.' },
+          { id: 'b', label: 'Suarakan kebimbangan pengundi', huraian: 'Berani, tetapi parti tidak senang. Stress +2.', kesan: { ip: 4, reputasi: 3, kesetiaan: { akarUmbi: 6, perwakilan: -4 } }, stres: { stress: 2 }, mesej: 'Ucapan anda tular sebagai suara rakyat. Whip parti memanggil anda bertemu.' },
+          { id: 'c', label: 'Sediakan ucapan berdata (AP)', huraian: 'Kajian mendalam. Stress +3.', kesan: { ap: -2, ip: 10, reputasi: 2 }, stres: { stress: 3 }, mesej: 'Ucapan berfakta anda dipetik media dan dihormati kedua-dua belah Dewan.' }
+        ]
+      },
+      {
+        id: 'dewan_ponteng_tular', kategori: 'dewan', peranan: true, ikon: '📸', tajuk: 'Gambar Ponteng Sidang Tular',
+        syarat: function (p) { return dewan(p); }, berat: 1.5,
+        huraian: 'Gambar kerusi anda kosong ketika undian penting tular. Netizen mempersoalkan komitmen anda.',
+        pilihan: [
+          { id: 'a', label: 'Jelaskan dengan bukti tugas rasmi', huraian: 'Memerlukan masa. Stress +2.', kesan: { ap: -1, ip: 2 }, stres: { stress: 2 }, hasil: [
+              { peluang: 0.7, kesan: { reputasi: 2 }, mesej: 'Penjelasan anda diterima. Isu reda.' },
+              { peluang: 0.3, kesan: { reputasi: -3 }, mesej: 'Netizen tidak percaya dan terus mengecam.' } ] },
+          { id: 'b', label: 'Mohon maaf secara terbuka', huraian: 'Rendah diri.', kesan: { reputasi: 1, kesetiaan: { akarUmbi: 2 } }, mesej: 'Permohonan maaf anda dianggap matang. Rekod kehadiran anda diperbaiki.' },
+          { id: 'c', label: 'Abaikan', huraian: 'Tiada kos.', kesan: { ip: -5, reputasi: -3 }, mesej: 'Isu itu berlarutan dan dijadikan modal pembangkang.' }
+        ]
+      },
+      {
+        id: 'dewan_pindaan_ruu', kategori: 'dewan', peranan: true, ikon: '⚖️', tajuk: 'Pindaan RUU Menekan Parti',
+        syarat: function (p) { return dewan(p); }, berat: 1.5,
+        huraian: 'Satu pindaan rang undang-undang menjejaskan penyokong tegar parti anda. Kumpulan pendesak meminta anda mengundi menentang.',
+        pilihan: [
+          { id: 'a', label: 'Undi bersama kerajaan / blok', huraian: 'Disiplin blok terpelihara.', kesan: { ip: 4, kesetiaan: { perwakilan: 3, akarUmbi: -4 } }, mesej: 'Pindaan diluluskan. Kumpulan pendesak mengecam anda.' },
+          { id: 'b', label: 'Berkecuali', huraian: 'Selamat di tengah.', kesan: { ip: -2, kesetiaan: { perwakilan: -2 } }, mesej: 'Tiada siapa benar-benar berpuas hati, tetapi tiada siapa marah.' },
+          { id: 'c', label: 'Cadangkan pindaan balas (AP)', huraian: 'Kerja keras di jawatankuasa. Stress +3.', kesan: { ap: -2, ip: 8, reputasi: 3, kesetiaan: { akarUmbi: 3 } }, stres: { stress: 3 }, mesej: 'Pindaan balas anda diterima sebahagian. Anda dilihat sebagai penggubal yang serius.' }
+        ]
+      },
+      {
+        id: 'pembangkang_dokumen_kerajaan', kategori: 'pembangkang', peranan: true, ikon: '🗂️', tajuk: 'Pendedahan Dokumen Kerajaan',
+        syarat: function (p) { return pembangkang(p); }, berat: 1.5,
+        huraian: 'Seorang pemberi maklumat menghantar dokumen yang didakwa membuktikan salah guna dana kerajaan. Kesahihannya belum disahkan.',
+        pilihan: [
+          { id: 'a', label: 'Dedahkan segera di sidang media', huraian: 'Pantas dan berisiko.', kesan: { ap: -1 }, hasil: [
+              { peluang: 0.55, kesan: { ip: 14, reputasi: 4, kesetiaan: { akarUmbi: 5 } }, mesej: 'Dokumen itu sahih. Kerajaan terpaksa menjawab dan nama anda naik.' },
+              { peluang: 0.45, kesan: { ip: -8, reputasi: -6 }, mesej: 'Dokumen itu palsu. Anda diancam saman fitnah.' } ] },
+          { id: 'b', label: 'Sahkan dahulu dengan peguam (Dana)', huraian: 'Lambat tetapi selamat.', kesan: { myr: -400, ip: 8, reputasi: 3 }, mesej: 'Selepas disahkan, pendedahan anda kukuh dan sukar disangkal.' },
+          { id: 'c', label: 'Serahkan kepada SPRM', huraian: 'Bertanggungjawab.', kesan: { ip: 3, reputasi: 4 }, mesej: 'SPRM membuka kertas siasatan. Anda dipuji kerana mengikut saluran.' }
+        ]
+      },
+      {
+        id: 'pembangkang_ahli_lompat', kategori: 'pembangkang', peranan: true, ikon: '🦘', tajuk: 'Ahli Kerajaan Mahu Lompat',
+        syarat: function (p) { return pembangkang(p); }, berat: 1.5,
+        huraian: 'Seorang Ahli Parlimen kerajaan menghubungi anda secara rahsia dan mahu menyertai blok pembangkang, dengan syarat tertentu.',
+        pilihan: [
+          { id: 'a', label: 'Terima dengan syarat (Dana)', huraian: 'Beri sokongan kempen kepadanya.', kesan: { myr: -600, ip: 10, kesetiaan: { perwakilan: 4 } }, lain: { sprm: 6 }, mesej: 'Kemasukannya menggegar kerajaan, tetapi persoalan tentang "syarat" timbul.' },
+          { id: 'b', label: 'Terima tanpa sebarang janji', huraian: 'Bersih.', kesan: { ip: 6, reputasi: 2 }, mesej: 'Dia menyertai blok kerana prinsip. Pembangkang lebih kuat.' },
+          { id: 'c', label: 'Tolak: tiada politik katak', huraian: 'Pendirian berprinsip.', kesan: { reputasi: 4, kesetiaan: { akarUmbi: 3 } }, mesej: 'Anda dipuji kerana menolak politik lompat parti.' }
+        ]
+      },
+      {
+        id: 'pembangkang_demonstrasi', kategori: 'pembangkang', peranan: true, ikon: '📣', tajuk: 'Demonstrasi Aman',
+        syarat: function (p) { return pembangkang(p); }, berat: 1.5,
+        huraian: 'Gabungan NGO merancang himpunan aman membantah kenaikan kos sara hidup dan meminta anda berucap.',
+        pilihan: [
+          { id: 'a', label: 'Berucap di himpunan (AP)', huraian: 'Tampil di hadapan. Stress +4.', kesan: { ap: -2, ip: 10, reputasi: 2, kesetiaan: { akarUmbi: 6, penentang: 3 } }, stres: { stress: 4 }, mesej: 'Ucapan anda membakar semangat ribuan peserta.' },
+          { id: 'b', label: 'Taja logistik (Dana)', huraian: 'Sokong dari belakang.', kesan: { myr: -400, ip: 5, kesetiaan: { akarUmbi: 3 } }, mesej: 'Himpunan berjalan tersusun. NGO berterima kasih kepada anda.' },
+          { id: 'c', label: 'Tidak terlibat', huraian: 'Elak risiko.', kesan: { ip: -3, kesetiaan: { akarUmbi: -3 } }, mesej: 'Penyokong tertanya-tanya mengapa anda tidak hadir.' }
+        ]
+      },
+      {
+        id: 'luar_protokol_diraja', kategori: 'luar', peranan: true, luarParti: true, ikon: '👑', tajuk: 'Protokol Majlis Rasmi',
+        syarat: function (p) { return luar(p); }, berat: 1.5,
+        huraian: 'Majlis rasmi besar akan diadakan dan susunan protokol tetamu menimbulkan rasa tidak puas hati beberapa pihak.',
+        pilihan: [
+          { id: 'a', label: 'Ikut protokol sedia ada dengan tegas', huraian: 'Tiada kompromi.', kesan: { reputasi: 2 }, mesej: 'Majlis berjalan lancar mengikut adat; beberapa tetamu berkecil hati.' },
+          { id: 'b', label: 'Rundingkan susunan baharu (AP)', huraian: 'Diplomasi halus. Stress +2.', kesan: { ap: -2, reputasi: 3, ip: 4 }, stres: { stress: 2 }, mesej: 'Semua pihak berpuas hati. Kebijaksanaan anda dipuji.' },
+          { id: 'c', label: 'Tambah majlis sambutan berasingan (Dana)', huraian: 'Mahal tetapi menyenangkan semua.', kesan: { myr: -300, reputasi: 2, ip: 3 }, mesej: 'Majlis sambutan tambahan meredakan suasana.' }
+        ]
+      },
+      {
+        id: 'luar_rakyat_terkandas', kategori: 'luar', peranan: true, luarParti: true, ikon: '🧳', tajuk: 'Rakyat Malaysia Terkandas',
+        syarat: function (p) { return luar(p); }, berat: 1.5,
+        huraian: 'Sekumpulan rakyat Malaysia terkandas selepas syarikat pelancongan mereka muflis. Keluarga mereka merayu melalui media.',
+        pilihan: [
+          { id: 'a', label: 'Atur penerbangan pulang (Dana)', huraian: 'Tindakan segera.', kesan: { myr: -500, reputasi: 4, ip: 6 }, mesej: 'Mereka tiba di tanah air dan berterima kasih secara terbuka kepada anda.' },
+          { id: 'b', label: 'Rundingkan dengan syarikat penerbangan (AP)', huraian: 'Tiada kos tetapi memerlukan usaha. Stress +3.', kesan: { ap: -2, reputasi: 3, ip: 4 }, stres: { stress: 3 }, mesej: 'Syarikat penerbangan bersetuju menghantar mereka pulang secara percuma.' },
+          { id: 'c', label: 'Rujuk ke ibu pejabat', huraian: 'Ikut prosedur.', kesan: { reputasi: -3 }, mesej: 'Proses berbulan-bulan. Media mengkritik kelambatan anda.' }
+        ]
+      },
+      {
+        id: 'luar_jemputan_negeri', kategori: 'luar', peranan: true, luarParti: true, ikon: '✉️', tajuk: 'Jemputan Kerajaan Negeri',
+        syarat: function (p) { return luar(p); }, berat: 1.5,
+        huraian: 'Kerajaan negeri menjemput anda merasmikan projek yang dikritik pembangkang. Kehadiran anda boleh dilihat sebagai memihak.',
+        pilihan: [
+          { id: 'a', label: 'Hadir sebagai tetamu kehormat', huraian: 'Menjaga hubungan.', kesan: { ip: 3, reputasi: -1 }, mesej: 'Kerajaan negeri gembira; pembangkang menuduh anda tidak berkecuali.' },
+          { id: 'b', label: 'Hantar wakil', huraian: 'Berkecuali.', kesan: { reputasi: 2 }, mesej: 'Pendirian berkecuali anda dihormati semua pihak.' },
+          { id: 'c', label: 'Tolak dengan sopan', huraian: 'Elak kontroversi.', kesan: { ip: -2, reputasi: 1 }, mesej: 'Kerajaan negeri sedikit terguris, tetapi isu itu berlalu.' }
+        ]
+      },
+      {
+        id: 'kewangan_pasaran_jatuh', kategori: 'kewangan', peranan: true, luarParti: true, ikon: '📉', tajuk: 'Pasaran Saham Jatuh',
+        syarat: function (p) { return kewangan(p) && sahamAda(p); }, berat: 1.5,
+        huraian: 'Bursa jatuh mendadak selepas laporan ekonomi yang lemah. Penasihat kewangan anda menelefon dalam keadaan panik.',
+        pilihan: [
+          { id: 'a', label: 'Tahan dan tunggu', huraian: 'Sabar. Stress +3.', kesan: {  }, stres: { stress: 3 }, mesej: 'Anda tidak menjual. Pasaran pulih perlahan-lahan.' },
+          { id: 'b', label: 'Beli lagi semasa murah (Dana)', huraian: 'Spekulasi.', kesan: { myr: -500 }, hasil: [
+              { peluang: 0.6, kesan: { myr: 900 }, mesej: 'Harga melantun semula. Anda untung.' },
+              { peluang: 0.4, kesan: {  }, mesej: 'Pasaran terus lemah. Wang anda tersangkut.' } ] },
+          { id: 'c', label: 'Jual dan potong rugi', huraian: 'Tenang, tetapi rugi.', kesan: { myr: -200 }, stres: { stress: -2 }, mesej: 'Anda keluar dengan kerugian kecil dan tidur lebih lena.' }
+        ]
+      },
+      {
+        id: 'kewangan_skim_pelaburan', kategori: 'kewangan', peranan: true, luarParti: true, ikon: '💰', tajuk: 'Tawaran Skim Pelaburan',
+        syarat: function (p) { return kewangan(p); }, berat: 1.5,
+        huraian: 'Seorang kenalan menawarkan skim pelaburan dengan pulangan "dijamin" 30% setahun. Ramai ahli parti sudah menyertainya.',
+        pilihan: [
+          { id: 'a', label: 'Labur (Dana)', huraian: 'Pulangan tinggi, risiko tinggi.', kesan: { myr: -800 }, hasil: [
+              { peluang: 0.25, kesan: { myr: 1400 }, mesej: 'Skim itu membayar. Buat masa ini.' },
+              { peluang: 0.75, kesan: { reputasi: -3 }, mesej: 'Skim itu rupanya skim cepat kaya dan runtuh. Nama anda dikaitkan.' } ] },
+          { id: 'b', label: 'Tolak dengan sopan', huraian: 'Selamat.', kesan: {  }, mesej: 'Anda menolak. Beberapa bulan kemudian, skim itu disiasat polis.' },
+          { id: 'c', label: 'Amaran kepada ahli parti (AP)', huraian: 'Lindungi ahli.', kesan: { ap: -1, ip: 4, reputasi: 2, kesetiaan: { akarUmbi: 3 } }, mesej: 'Ramai ahli menarik diri tepat pada masanya dan berterima kasih kepada anda.' }
+        ]
+      },
+      {
+        id: 'kewangan_bank_struktur', kategori: 'kewangan', peranan: true, luarParti: true, ikon: '🏦', tajuk: 'Bank Menawar Penstrukturan',
+        syarat: function (p) { return kewangan(p) && pinjamanAda(p); }, berat: 1.5,
+        huraian: 'Bank menawarkan penstrukturan semula pinjaman peribadi anda: ansuran lebih rendah, tempoh lebih panjang, caj pentadbiran.',
+        pilihan: [
+          { id: 'a', label: 'Terima penstrukturan (Dana)', huraian: 'Caj sekali.', kesan: { myr: -150 }, stres: { stress: -3 }, mesej: 'Beban bulanan terasa ringan.' },
+          { id: 'b', label: 'Tolak, bayar seperti biasa', huraian: 'Tiada kos.', kesan: {  }, mesej: 'Anda kekal dengan jadual asal.' },
+          { id: 'c', label: 'Rundingkan kadar lebih baik (AP)', huraian: 'Masa dan usaha.', kesan: { ap: -1 }, hasil: [
+              { peluang: 0.5, kesan: { myr: 300 }, mesej: 'Bank memberi rebat faedah.' },
+              { peluang: 0.5, kesan: {  }, mesej: 'Bank enggan berunding lanjut.' } ] }
+        ]
+      },
+      {
+        id: 'sprm_saksi_runding', kategori: 'sprm', peranan: true, luarParti: true, ikon: '🤐', tajuk: 'Saksi Mahu Berunding',
+        syarat: function (p) { return sprm(p); }, berat: 1.5,
+        huraian: 'Seorang bekas pembantu menghubungi peguam anda: dia sedia "lupa" beberapa perkara jika diberi pampasan.',
+        pilihan: [
+          { id: 'a', label: 'Bayar (Dana)', huraian: 'Sangat berisiko.', kesan: { myr: -1000 }, lain: { sprm: -5 }, hasil: [
+              { peluang: 0.6, kesan: {  }, mesej: 'Dia diam. Buat masa ini.' },
+              { peluang: 0.4, kesan: { reputasi: -6 }, mesej: 'Rakaman perbualan bocor. Cubaan menyogok saksi kini disiasat.' } ] },
+          { id: 'b', label: 'Tolak dan laporkan', huraian: 'Berani.', kesan: { reputasi: 3 }, lain: { sprm: -6 }, mesej: 'Laporan anda direkodkan sebagai kerjasama dengan penyiasat.' },
+          { id: 'c', label: 'Abaikan', huraian: 'Tiada kos.', kesan: {  }, stres: { stress: 3 }, lain: { sprm: 4 }, mesej: 'Dia beralih ke media. Tekanan bertambah.' }
+        ]
+      },
+      {
+        id: 'sprm_wartawan_aset', kategori: 'sprm', peranan: true, luarParti: true, ikon: '🔎', tajuk: 'Wartawan Siasat Aset Anda',
+        syarat: function (p) { return sprm(p); }, berat: 1.5,
+        huraian: 'Seorang wartawan penyiasat meminta penjelasan tentang aset dan gaya hidup anda sebelum menerbitkan laporan.',
+        pilihan: [
+          { id: 'a', label: 'Dedahkan penyata harta secara sukarela', huraian: 'Telus.', kesan: { reputasi: 4 }, lain: { sprm: -5 }, mesej: 'Laporan itu adil dan memuji ketelusan anda.' },
+          { id: 'b', label: 'Ugut saman (Dana)', huraian: 'Yuran guaman.', kesan: { myr: -400 }, hasil: [
+              { peluang: 0.5, kesan: {  }, mesej: 'Penerbitan ditangguhkan.' },
+              { peluang: 0.5, kesan: { reputasi: -4 }, mesej: 'Laporan tetap diterbitkan, kini dengan tajuk "Cuba Membungkam Media".' } ] },
+          { id: 'c', label: 'Tiada komen', huraian: 'Diam.', kesan: { reputasi: -2 }, lain: { sprm: 3 }, mesej: 'Laporan diterbitkan dengan sudut yang tidak memihak kepada anda.' }
+        ]
+      },
+      {
+        id: 'sprm_rakan_reman', kategori: 'sprm', peranan: true, luarParti: true, ikon: '🚔', tajuk: 'Rakan Rapat Ditahan Reman',
+        syarat: function (p) { return sprm(p); }, berat: 1.5,
+        huraian: 'Rakan rapat yang pernah menguruskan kewangan kempen anda ditahan reman. Media menunggu reaksi anda.',
+        pilihan: [
+          { id: 'a', label: 'Jauhkan diri secara terbuka', huraian: 'Selamatkan diri.', kesan: { reputasi: 1, kesetiaan: { ajk: -4 } }, lain: { sprm: -2 }, mesej: 'Anda selamat buat sementara, tetapi orang dalam menganggap anda tidak setia.' },
+          { id: 'b', label: 'Beri sokongan peguam (Dana)', huraian: 'Setia kawan.', kesan: { myr: -600, kesetiaan: { ajk: 4 } }, lain: { sprm: 5 }, mesej: 'Rakan anda berterima kasih, tetapi penyiasat mencatat hubungan kewangan itu.' },
+          { id: 'c', label: 'Beri kerjasama penuh kepada penyiasat (AP)', huraian: 'Stress +3.', kesan: { ap: -2, reputasi: 3 }, stres: { stress: 3 }, lain: { sprm: -8 }, mesej: 'Kerjasama anda direkod. Risiko siasatan terhadap anda menurun.' }
+        ]
+      },
+      {
+        id: 'awal_mentor', kategori: 'awal', peranan: true, ikon: '🧓', tajuk: 'Mentor Menawar Sokongan',
+        syarat: function (p) { return awal(p); }, berat: 1.5,
+        huraian: 'Seorang veteran parti yang dihormati menawarkan diri menjadi mentor anda, tetapi mengharapkan kesetiaan dalam pemilihan akan datang.',
+        pilihan: [
+          { id: 'a', label: 'Terima dan setia', huraian: 'Laluan cepat.', kesan: { ip: 12, kesetiaan: { perwakilan: 3, penentang: -2 } }, mesej: 'Pintu-pintu mula terbuka untuk anda.' },
+          { id: 'b', label: 'Terima sebagai penasihat sahaja', huraian: 'Bebas tetapi kurang laju.', kesan: { ip: 6, reputasi: 1 }, mesej: 'Anda belajar banyak tanpa terikat.' },
+          { id: 'c', label: 'Tolak dengan hormat', huraian: 'Kekal bebas.', kesan: { ip: -2, reputasi: 2 }, mesej: 'Veteran itu menghormati keputusan anda, walaupun sedikit kecewa.' }
+        ]
+      },
+      {
+        id: 'awal_program_belia', kategori: 'awal', peranan: true, ikon: '⚽', tajuk: 'Program Belia Kampung',
+        syarat: function (p) { return awal(p); }, berat: 1.5,
+        huraian: 'Belia di {cawangan} mahu mengadakan kejohanan futsal tetapi tiada penganjur. Mereka meminta bantuan anda.',
+        pilihan: [
+          { id: 'a', label: 'Anjurkan sendiri (AP)', huraian: 'Kerja keras. Stress +2.', kesan: { ap: -2, ip: 10, kesetiaan: { akarUmbi: 5 } }, stres: { stress: 2 }, mesej: 'Kejohanan meriah. Belia mula mengenali anda.' },
+          { id: 'b', label: 'Taja hadiah (Dana)', huraian: 'Sumbangan kecil.', kesan: { myr: -250, ip: 6, kesetiaan: { akarUmbi: 3 } }, mesej: 'Nama anda tertera pada sepanduk kejohanan.' },
+          { id: 'c', label: 'Cadangkan mereka berjumpa Ketua Cawangan', huraian: 'Tiada kos.', kesan: { ip: -2, kesetiaan: { ketuaCawangan: 2 } }, mesej: 'Ketua Cawangan mengambil alih dan mendapat nama.' }
+        ]
+      },
+      {
+        id: 'awal_pidato', kategori: 'awal', peranan: true, ikon: '🎤', tajuk: 'Pertandingan Pidato Parti',
+        syarat: function (p) { return awal(p); }, berat: 1.5,
+        huraian: 'Pertandingan pidato peringkat bahagian dibuka. Juara akan berucap di perhimpunan agung.',
+        pilihan: [
+          { id: 'a', label: 'Bertanding (AP)', huraian: 'Berlatih bersungguh-sungguh. Stress +3.', kesan: { ap: -2 }, stres: { stress: 3 }, hasil: [
+              { peluang: 0.5, kesan: { ip: 16, reputasi: 3, kesetiaan: { perwakilan: 4 } }, mesej: 'Anda juara! Pidato anda di perhimpunan agung mendapat tepukan gemuruh.' },
+              { peluang: 0.5, kesan: { ip: 5 }, mesej: 'Anda naib juara. Ramai perwakilan mula mengenali anda.' } ] },
+          { id: 'b', label: 'Bantu calon lain berlatih', huraian: 'Sokongan di belakang tabir.', kesan: { ip: 4, kesetiaan: { ajk: 3 } }, mesej: 'Calon yang anda bantu menang dan berterima kasih kepada anda.' },
+          { id: 'c', label: 'Tidak menyertai', huraian: 'Tiada kos.', kesan: {  }, mesej: 'Anda menonton dari kerusi penonton.' }
+        ]
+      }
+    ]);
     return ACARA;
   }
 

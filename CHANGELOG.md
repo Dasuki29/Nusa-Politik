@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.44 — 🎲 Audit Acara Rawak, Fasa 2: 24 acara baharu ikut peranan (mockup dipersetujui)
+
+- **8 pek × 3 acara** (semua nama rekaan; BM / EN penuh): 🏘️ Wakil rakyat (aduan pengundi, banjir di kawasan, pusat khidmat kehabisan dana) · 🏛️ Kerajaan (dokumen bocor, lawatan bertembung, projek lewat) · 📜 Dewan / Senat (usul tergempar, ponteng sidang tular, pindaan RUU) · 📣 Pembangkang (pendedahan dokumen, ahli kerajaan mahu lompat, demonstrasi aman) · 🌐 Duta / TYT (protokol majlis, rakyat terkandas, jemputan kerajaan negeri) · 📈 Kewangan peribadi (pasaran saham jatuh, skim pelaburan, penstrukturan pinjaman) · ⚖️ SPRM (saksi mahu berunding, wartawan siasat aset, rakan ditahan reman) · 🧑‍🤝‍🧑 Kerjaya awal (mentor, program belia, pertandingan pidato).
+- Kolam acara ikut jawatan semasa: pek dibuka mengikut status (wakil rakyat, pemegang jawatan kerajaan, MP / Senator, MP pembangkang, Duta / TYT, ada saham / pinjaman / simpanan, Risiko Siasatan 25+, ahli baharu). Duta / TYT kini hanya menerima pek Duta / TYT, Kewangan dan SPRM.
+- Acara Cawangan / Projek berat ×0.3 untuk Menteri ke atas (jarang, bukan hilang).
+- Kesan baharu ke sistem lain: **Tadbir Urus** kabinet dan **Risiko Siasatan** SPRM, dipapar dalam ringkasan pilihan.
+- Kos Dana acara baharu ikut pengganda v14.43 (cth. Menteri ×6).
+- Ujian: unit Fasa 2 (267 ujian; setiap pilihan 24 acara dijawab tanpa ralat) dan `tools/ujian-acara.js` diperluas (6 acara peranan dalam EN tanpa BM bocor).
+
 ## v14.43 — 🎲 Audit Acara Rawak, Fasa 1: kos berskala, sekatan dan kekerapan (mockup dipersetujui)
 
 - **Audit:** 45 acara rawak parti dengan kos Dana tetap RM 100–1,500 (median RM 450): 41% pendapatan sebulan Ahli Biasa tetapi hanya 3% bagi PM, jadi pilihan "guna Dana" tidak bermakna untuk pemain kanan. Acara parti masih muncul semasa Duta / TYT dan semasa dipenjara; kolam kecil (~20 acara) berulang ~12 kali dalam kerjaya 30 tahun; Menteri boleh mendapat hingga 6 tetingkap selepas Teruskan bulan.

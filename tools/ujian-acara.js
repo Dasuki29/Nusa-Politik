@@ -23,5 +23,17 @@ if(!process.env.BM){semak(/Fund costs and rewards scale/.test(isi),'nota skala E
 if(process.env.SHOT){await (await pg.$('#modal.is-open')).screenshot({path:process.env.SHOT});}
 const m0=await pg.evaluate(()=>MyPolitikSave.loadPlayer().myr);await pg.click('#modal.is-open [data-pilih="a"]');await pg.waitForTimeout(500);
 const m1=await pg.evaluate(()=>MyPolitikSave.loadPlayer().myr);semak(m0-m1===2400,'bayaran '+(m0-m1)+' (jangka 2400)');
+/* v14.43 Fasa 2: acara ikut peranan (Menteri / MP) dipapar penuh dalam EN */
+const bmRe2=/\b(yang|dan|untuk|dengan|anda|kepada|tidak|dalam|pada|atau|boleh|bulan|rakyat|Pusat|khidmat|Banjir|kawasan|Pegawai|Projek|Lawatan|Dewan|Usul|Ucapan|sendiri|Bayar|Tolak|Terima|Abaikan|Hadir|Tiada|Kos|Dana|Sidang|Risiko|Tadbir|Urus|kerajaan|Pengundi|pengundi)\b/;
+for(const id of ['wakil_aduan_pengundi','wakil_banjir_kawasan','kerajaan_projek_lewat','kerajaan_dokumen_bocor','dewan_usul_tergempar','dewan_pindaan_ruu']){
+  await pg.evaluate((id)=>{MyPolitikEvents.buangTertunggak();MyPolitikEvents.janaAcara({paksa:id,abaikanPeluang:true});},id);
+  await pg.evaluate(()=>{sessionStorage.setItem('__b','1');});await pg.reload();await pg.waitForSelector('#kandungan:not([hidden])');
+  await pg.addStyleTag({content:'.tut-kad,.tut-blok,.tut-sorot,.tut-fab,#mpa-bar,.toast-stack{display:none!important}'});
+  let ok=false;for(let i=0;i<6;i++){if(await pg.$('#modal.is-open .acara__pil')){ok=true;break;}const b=await pg.$('#modal.is-open button');if(b){await b.click();}await pg.waitForTimeout(400);}
+  semak(ok,id+': tetingkap tidak muncul');if(!ok)continue;
+  if(!process.env.BM){const t=await pg.$eval('#modal.is-open',e=>e.innerText);const bocor=t.split('\n').filter(x=>bmRe2.test(x));semak(!bocor.length,id+' BM bocor:\n    '+bocor.join('\n    '));}
+  if(process.env.SHOT&&id==='kerajaan_projek_lewat'){await (await pg.$('#modal.is-open')).screenshot({path:process.env.SHOT.replace('.png','-peranan.png')});}
+  await pg.click('#modal.is-open [data-pilih="c"]');await pg.waitForTimeout(400);for(let i=0;i<3;i++){const b=await pg.$('#modal.is-open button');if(!b)break;await b.click();await pg.waitForTimeout(250);}
+}
 semak(!err.length,'Ralat JavaScript: '+err.join(' | '));
 await br.close();srv.close();if(gagal.length){console.log('GAGAL:\n - '+gagal.join('\n - '));process.exit(1);}else{console.log('Ujian Acara lulus.');}})();

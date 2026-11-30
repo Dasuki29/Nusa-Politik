@@ -117,6 +117,7 @@
     if (luarParti(p) && !a.luarParti) { return 0; }               // v14.43: Duta / TYT (keahlian parti digantung): tiada acara parti
     if (a.syarat && !a.syarat(p)) { return 0; }
     var b = typeof a.berat === 'function' ? a.berat(p) : (a.berat == null ? 1 : a.berat);
+    if ((a.kategori === 'cawangan' || a.kategori === 'projek') && b < 1000 && pengganda(p) >= 6) { b *= 0.3; }   // v14.43: acara cawangan jarang untuk Menteri ke atas
     return b > 0 ? b : 0;
   }
   function kosPilihan(k) { return { ap: Math.abs(Math.min(0, k.ap || 0)), myr: Math.abs(Math.min(0, k.myr || 0)) }; }
@@ -137,6 +138,15 @@
   function skala(k, f) { var o = salin(k || {}); if (o.myr && f !== 1) { o.myr = Math.round(o.myr * f / 10) * 10; } return o; }
   function luarParti(p) { return !!(p && ((p.duta && p.duta.aktif) || (p.tyt && p.tyt.aktif))); }
   function dipenjara(p) { var SP = modul('MyPolitikSPRM', 'sprm.js'); try { return !!(SP && SP.dipenjara && SP.dipenjara(p)); } catch (e) { return false; } }
+  /** v14.43: kesan ke sistem lain: tadbir (Penarafan Tadbir Urus kabinet, %), sprm (Risiko Siasatan SPRM). */
+  function teksLain(l) { var t = []; if (!l) { return ''; } if (l.tadbir) { t.push('Tadbir Urus ' + (l.tadbir > 0 ? '+' : '-') + Math.abs(l.tadbir) + '%'); } if (l.sprm) { t.push('Risiko Siasatan ' + (l.sprm > 0 ? '+' : '-') + Math.abs(l.sprm)); } return t.join(', '); }
+  function gunaLain(l) {
+    if (!l) { return; }
+    var p = S.loadPlayer(), patch = {};
+    if (l.tadbir) { var KB = modul('MyPolitikKabinet', 'kabinet.js'), k = KB && KB.getKabinet ? salin(KB.getKabinet(p)) : null; if (k && k.hasGovernmentRole) { k.governanceRating = Math.max(0, Math.min(100, (Number(k.governanceRating) || 0) + l.tadbir)); patch.kabinet = k; } }
+    if (l.sprm) { var SP = modul('MyPolitikSPRM', 'sprm.js'), x = SP && SP.getSPRM ? SP.getSPRM(p) : null; if (x) { x.risiko = Math.max(0, Math.min(100, (Number(x.risiko) || 0) + l.sprm)); patch.sprm = x; } }
+    if (Object.keys(patch).length) { S.applyEffects({}, { kiraTindakan: false, patch: patch }); }
+  }
   function adaMyr(c) { return !!((c.kesan && c.kesan.myr) || (c.hasil || []).some(function (h) { return h.kesan && h.kesan.myr; })); }
 
   function bina(a, p, uid) {
@@ -157,7 +167,9 @@
       if (p.ap < kos.ap) { boleh = false; sebab = 'AP tidak mencukupi (perlu ' + kos.ap + ').'; }
       else if (p.myr < kos.myr) { boleh = false; sebab = 'Dana tidak mencukupi (perlu RM ' + kos.myr.toLocaleString('ms-MY') + ').'; }
       var ringkas = S.ringkasPerubahan({ ip: kp.ip || 0, myr: kp.myr || 0, ap: kp.ap || 0, reputasi: kp.reputasi || 0, kesetiaan: kp.kesetiaan || {} });
-      return { id: c.id, label: c.label, huraian: c.huraian || '', ringkas: ((ringkas || '') + (c.stres && c.stres.stress ? (ringkas ? ', ' : '') + 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : '') + ((c.lepasJawatan || c.lucut) ? (ringkas || (c.stres && c.stres.stress) ? ', ' : '') + (c.lucut ? 'Jawatan dilucutkan' : 'Lepas jawatan') : '')) || 'Tiada kos', berisiko: !!c.hasil, kos: kos, boleh: boleh, sebab: sebab, pengganda: f !== 1 && adaMyr(c) ? f : 0 };
+      var o = { id: c.id, label: c.label, huraian: c.huraian || '', ringkas: ((ringkas || '') + (c.stres && c.stres.stress ? (ringkas ? ', ' : '') + 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : '') + ((c.lepasJawatan || c.lucut) ? (ringkas || (c.stres && c.stres.stress) ? ', ' : '') + (c.lucut ? 'Jawatan dilucutkan' : 'Lepas jawatan') : '')) || 'Tiada kos', berisiko: !!c.hasil, kos: kos, boleh: boleh, sebab: sebab, pengganda: f !== 1 && adaMyr(c) ? f : 0 };
+      if (c.lain) { o.ringkas = (o.ringkas === 'Tiada kos' ? '' : o.ringkas + ', ') + teksLain(c.lain); }   // v14.43
+      return o;
     });
   }
   function papar(acara, p) {
@@ -279,10 +291,11 @@
     if (Et && c.pendengaran) { Et.responsPendengaran(c.pendengaran); }
     if (eo && eo.mesej) { mesej += eo.mesej; }
 
+    gunaLain(c.lain);                                             // v14.43: Tadbir Urus / Risiko Siasatan
     d.tertunggak = null; simpan(d);
     return {
       ok: true, mesej: mesej, perubahan: res.perubahan,
-      ringkas: [S.ringkasPerubahan(res.perubahan), c.stres && c.stres.stress ? 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : ''].filter(Boolean).join(', ') || 'Tiada perubahan sumber',
+      ringkas: [S.ringkasPerubahan(res.perubahan), c.stres && c.stres.stress ? 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : '', teksLain(c.lain)].filter(Boolean).join(', ') || 'Tiada perubahan sumber',
       acara: { id: t.id, tajuk: t.tajuk, ikon: t.ikon }, pilihan: { id: c.id, label: c.label }, berisiko: !!c.hasil
     };
   }

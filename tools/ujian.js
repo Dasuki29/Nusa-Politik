@@ -4189,7 +4189,7 @@ ujian('v14.43 Acara rawak: kos berskala ikut jawatan, sekatan Duta / TYT / penja
   sama(a.kos.myr, 2400, 'RM 400 x6'); sama(a.pengganda, 6); sama(ev.pengganda, 6); sama(cari(ev.pilihan, 'b').pengganda, 0, 'pilihan AP sahaja: tiada chip');
   const m0 = S.loadPlayer().myr; betul(EV.pilih('a').ok); sama(m0 - S.loadPlayer().myr, 2400, 'bayaran sebenar = paparan');
   // sekatan: Duta / TYT tiada acara parti; dipenjara tiada acara rawak
-  P.daftar(); P.tetap({ duta: { aktif: { pos: 'x' } } }); sama(EV.janaAcara({ abaikanPeluang: true, rng: () => 0.5 }), null, 'Duta: tiada acara parti');
+  P.daftar(); P.tetap({ duta: { aktif: { pos: 'x' } } }); for (let i = 0; i < 6; i++) { const e = EV.janaAcara({ abaikanPeluang: true, rng: () => 0.1 + i * 0.15 }); betul(!e || ['luar', 'kewangan', 'sprm'].indexOf(e.kategori) >= 0, 'Duta: tiada acara parti (' + (e && e.id) + ')'); EV.buangTertunggak(); }
   P.daftar(); P.tetap({ sprm: { penjara: { mula: 0, hingga: 999999, tahun: 3 } } }); sama(EV.janaAcara({ abaikanPeluang: true, rng: () => 0.5 }), null, 'dipenjara: tiada acara');
   // tempoh bertenang: tiada ulangan selagi kolam mencukupi
   P.daftar(); P.tetap({ ip: 500 }); const lihat = [];
@@ -4202,6 +4202,26 @@ ujian('v14.43 Acara rawak: kos berskala ikut jawatan, sekatan Duta / TYT / penja
   setKab('PERDANA_MENTERI'); k = S.loadPlayer().kabinet; k.acara = { id: 'krisis' }; P.tetap({ kabinet: k, myr: 50000 });
   const ak = KB.acaraSemasa(S.loadPlayer()); sama(ak.pengganda, 1.7); sama(cari(ak.pilihan, 'sidang').kesan.myr, -850, 'PM: 500 x1.7');
   const m1 = S.loadPlayer().myr; betul(KB.jawabAcara('sidang').ok); sama(m1 - S.loadPlayer().myr, 850, 'bayaran kabinet = paparan');
+});
+
+ujian('v14.43 Fasa 2: 24 acara ikut peranan, kolam ikut jawatan, kesan Tadbir Urus / Risiko Siasatan', () => {
+  const sen = EV.senaraiAcara(), kat = (k) => sen.filter((a) => a.kategori === k).length;
+  sama(['wakil', 'kerajaan', 'dewan', 'pembangkang', 'luar', 'kewangan', 'sprm', 'awal'].map(kat).join(), '3,3,3,3,3,3,3,3'); sama(sen.length, 69);
+  const kolam = () => { const ids = new Set(); for (let i = 0; i < 40; i++) { const e = EV.janaAcara({ abaikanPeluang: true, rng: () => (i * 0.0247) % 1 }); if (e) { ids.add(e.kategori); } EV.buangTertunggak(); EV.reset(); } return ids; };
+  P.daftar(); P.tetap({ ip: 200 }); let k = kolam(); betul(k.has('awal') && !k.has('wakil') && !k.has('kerajaan'), 'ahli baharu: ' + [...k]);
+  P.daftar(); P.tetap({ ip: 200, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: false } }) });
+  k = kolam(); betul(k.has('wakil') && k.has('dewan') && k.has('pembangkang') && !k.has('kerajaan') && !k.has('awal'), 'MP pembangkang: ' + [...k]);
+  P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }), kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH' }) });
+  k = kolam(); betul(k.has('kerajaan') && !k.has('pembangkang'), 'Menteri: ' + [...k]);
+  // kesan sistem lain: projek lewat, luluskan kos tambahan = Tadbir Urus -3, Risiko Siasatan +8
+  P.tetap({ myr: 50000 }); const r0 = KB.getKabinet(S.loadPlayer()).governanceRating, s0 = g.MyPolitikSPRM.getSPRM(S.loadPlayer()).risiko;
+  const e = EV.janaAcara({ paksa: 'kerajaan_projek_lewat', abaikanPeluang: true }); betul(/Tadbir Urus -3%, Risiko Siasatan \+8/.test(cari(e.pilihan, 'c').ringkas), cari(e.pilihan, 'c').ringkas);
+  const r = EV.pilih('c'); betul(r.ok, r.ralat); sama(KB.getKabinet(S.loadPlayer()).governanceRating, Math.max(0, r0 - 3)); sama(g.MyPolitikSPRM.getSPRM(S.loadPlayer()).risiko, s0 + 8);
+  // setiap acara baharu boleh dijawab tanpa ralat
+  sen.filter((a) => ['wakil', 'kerajaan', 'dewan', 'pembangkang', 'luar', 'kewangan', 'sprm', 'awal'].indexOf(a.kategori) >= 0).forEach((a) => {
+    P.tetap({ myr: 100000, ap: 20 }); EV.reset(); const x = EV.janaAcara({ paksa: a.id, abaikanPeluang: true }); betul(x && x.pilihan.length === 3, a.id);
+    x.pilihan.forEach((c, i) => { if (i) { EV.reset(); EV.janaAcara({ paksa: a.id, abaikanPeluang: true }); } const h = EV.pilih(c.id, { rng: () => 0.3 }); betul(h.ok && h.mesej, a.id + '/' + c.id + ': ' + (h.ralat || 'tiada mesej')); });
+  });
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
