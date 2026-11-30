@@ -2307,12 +2307,13 @@
       return h;
     }
     if (sahaja('btn-menu')) { sahaja('btn-menu').addEventListener('click', function () { kemasKesihatan(); }); }   // selepas bukaMenu
-    var dipapar = false;
+    var dipapar = false, cubaLagi = 0;
     function semakPeringatan() {
       var p = S.loadPlayer(), L = W.MyPolitikLatihan;
       if (!p || !SLT.kesihatan || dipapar || (L && L.aktif && L.aktif())) { return; }
       var h = SLT.kesihatan(p, { ringan: true, dalamApp: dalamApp() }); kemasTitik(h);
-      if (!h.perluPeringatan || document.querySelector('#modal.is-open')) { return; }
+      if (!h.perluPeringatan) { return; }
+      if (document.querySelector('#modal.is-open') || document.querySelector('.tut-lubang')) { if (cubaLagi++ < 20) { setTimeout(semakPeringatan, 3000); } return; }   // v14.54: tunggu modal / tutorial ditutup
       dipapar = true;
       modal({ tajuk: '🗳️ Penggal baharu bermula', isi: '<p>' + esc('Sebuah PRU telah berlalu sejak sandaran terakhir watak ini. Simpan sandaran supaya watak tidak hilang jika data pelayar dipadam.') + '</p>',
         butang: [{ label: 'Nanti', nilai: 'nanti' }, { label: '⬇️ Muat turun', nilai: 'fail' }, { label: '📋 Salin kod', nilai: 'salin', kelas: 'btn--gold' }] }).then(function (v) {
