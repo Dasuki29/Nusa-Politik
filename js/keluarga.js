@@ -4,7 +4,8 @@
      - Berkahwin (umur 21 hingga 60, 2 AP, RM 30,000, Reputasi +2). Pasangan ialah NPC.
      - Anak: peluang 35% setahun (ibu berumur 45 ke bawah), maksimum 5 anak.
      - Bimbing anak (1 AP, sekali sebulan bagi setiap anak, umur 10+): Minat Politik +5.
-     - Daftar sayap (umur 18+, Minat 30+): anak naik jawatan sayap sendiri setiap Januari
+     - Daftar sayap (umur 18+, Minat 30+): anak naik jawatan sayap sendiri pada tahun pemilihan parti sahaja (sekali sepenggal; v14.45,
+       dahulu setiap Januari)
        (AJK Cawangan, Naib Ketua Cawangan, Ketua Cawangan, AJK Bahagian).
      - Risiko nepotisme: anak naik jawatan ketika anda memegang jawatan Pusat = 30% Reputasi -3.
      - Waris: apabila kerjaya tamat, anak 21+ boleh meneruskan permainan (atau 2 calon dijana jika tiada).
@@ -132,6 +133,10 @@
   function jawatanAras(a) { var J0 = J(), kod = a && a.aras && a.sayap && a.sayap !== 'utama' ? ARAS[a.aras] + a.sayap : null, d = kod && J0 && J0.cariDef ? J0.cariDef(kod) : null; return d; }
 
   /* ---------- Bulanan (calendar.js): proses tahunan pada Januari ---------- */
+  /** v14.45: anak hanya boleh naik jawatan pada tahun pemilihan parti (ikut kitaran parti pemain, cth. 3 tahun). */
+  function E() { return modul('MyPolitikElection', 'election.js'); }
+  function tahunPemilihan(p) { var e = E(); try { if (e && e.adalahTahunPemilihan) { return !!e.adalahTahunPemilihan(p.tahun); } } catch (x) { /* tiada */ } return ((parseInt(p.tahun, 10) || 0) - CONFIG.TAHUN_MULA) % 3 === 0; }
+  function pemilihanSeterusnya(p) { var e = E(), t = parseInt(p.tahun, 10) || CONFIG.TAHUN_MULA; try { if (e && e.tahunPemilihanSeterusnya) { var n = e.tahunPemilihanSeterusnya(parseInt(p.bulan, 10) > 1 ? t + 1 : t); return typeof n === 'object' ? (n.tahun || n) : n; } } catch (x) { /* tiada */ } return t; }
   function pangkatPemain(p) { var J0 = J(); return J0 && J0.pangkatTertinggi ? (Number(J0.pangkatTertinggi(p)) || 0) : 0; }
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], r = rng(o);
@@ -144,11 +149,11 @@
         var j = r() < 0.5 ? 'L' : 'P', a = { id: 'a' + p.tahun + k.anak.length, nama: namaAnak(r, j, p, k), j: j, lahir: p.tahun, minat: 10 + Math.floor(r() * 21), sayap: null, aras: 0, bimbing: 0 };
         k.anak.push(a); ev.push({ jenis: 'keluarga', mesej: '👶 Tahniah! Anak ' + (j === 'L' ? 'lelaki' : 'perempuan') + ' anda, ' + a.nama + ', dilahirkan.' });
       }
-      var tinggi = pangkatPemain(p) >= CONFIG.NAIK.pangkatTinggi;
+      var tinggi = pangkatPemain(p) >= CONFIG.NAIK.pangkatTinggi, pemilihan = tahunPemilihan(p);
       k.anak.forEach(function (a) {
         if (!a.sayap) { return; }
         a.minat = clamp(a.minat + (pangkatPemain(p) >= 5 ? 2 : 1), 0, 100);
-        if (a.sayap === 'utama' || a.aras >= ARAS.length - 1 || p.tahun <= a.sayapTahun) { return; }
+        if (!pemilihan || a.sayap === 'utama' || a.aras >= ARAS.length - 1 || p.tahun <= a.sayapTahun) { return; }   // v14.45: sekali sepenggal
         var pel = CONFIG.NAIK.asas + a.minat / 200 + ((Number(p.reputasi) || 50) - 50) / 200;
         if (r() < pel) {
           a.aras += 1; var d = jawatanAras(a);
@@ -242,7 +247,7 @@
       }), adik: k.adik || [], dinasti: dn, skor: skorDinasti(dn), anakTokoh: anakTokoh(p) };
   }
 
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga };
 });

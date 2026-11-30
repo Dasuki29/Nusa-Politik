@@ -6544,6 +6544,9 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.45 Keluarga: anak naik jawatan setiap pemilihan parti */
+  ["Pemilihan parti seterusnya", "Next party election"],
+
   /* v14.43 Acara rawak berskala */
   ["Kos dan ganjaran Dana ikut peringkat jawatan anda.", "Fund costs and rewards scale with your post level."],
 
@@ -7299,7 +7302,7 @@
   ["belum masuk parti", "not yet a party member"],
   ["Bimbing", "Mentor"],
   ["Daftar parti", "Join the party"],
-  ["🎓 Bimbing (1 AP, sekali sebulan, umur 10+): Minat politik +5. 🎽 Daftar parti (umur 18+, Minat 30+): anak menyertai sayap dan naik jawatan sendiri setiap Januari. ⚠️ Anak naik jawatan ketika anda memegang jawatan Pusat: risiko tuduhan nepotisme (Reputasi -3).", "🎓 Mentor (1 AP, once a month, age 10+): Political interest +5. 🎽 Join the party (age 18+, Interest 30+): the child joins a wing and rises through its own posts every January. ⚠️ A child promoted while you hold a national post: risk of nepotism allegations (Reputation -3)."],
+  ["🎓 Bimbing (1 AP, sekali sebulan, umur 10+): Minat politik +5. 🎽 Daftar parti (umur 18+, Minat 30+): anak menyertai sayap dan naik jawatan sendiri pada setiap pemilihan parti (sekali sepenggal). ⚠️ Anak naik jawatan ketika anda memegang jawatan Pusat: risiko tuduhan nepotisme (Reputasi -3).", "🎓 Mentor (1 AP, once a month, age 10+): Political interest +5. 🎽 Join the party (age 18+, Interest 30+): the child joins a wing and rises through its own posts at each party election (once per term). ⚠️ A child promoted while you hold a national post: risk of nepotism allegations (Reputation -3)."],
   ["Belum ada anak. Peluang dapat anak setiap Januari.", "No children yet. There is a chance of a child every January."],
   ["Adik-beradik:", "Siblings:"],
   ["⭐ Anak Tokoh hingga {a}: kekuatan pemilihan cawangan dan bahagian +{b}, risiko tuduhan nepotisme.", "⭐ Child of a Leader until {a}: branch and division party election strength +{b}, risk of nepotism allegations."],

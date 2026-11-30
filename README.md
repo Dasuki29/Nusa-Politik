@@ -138,7 +138,7 @@ Modul utama dalam `js/`:
 | `events.js` / `EventDatabase.js` | Acara rawak: kos & ganjaran Dana berskala ikut jawatan, sekatan Duta / TYT / penjara, elak ulang 8 dan tempoh bertenang 18 bulan (v14.43) |
 | `EventDatabase.js` (pek peranan) | 24 acara ikut peranan: wakil rakyat, kerajaan, Dewan / Senat, pembangkang, Duta / TYT, kewangan peribadi, SPRM, kerjaya awal (v14.44) |
 | `senat-ui.js` | Kad 🏛️ Senator (tab Profil › Jawatan) dan mod Dewan Negara (tab Dewan) |
-| `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti |
+| `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti; anak naik jawatan sayap sekali sepenggal pada tahun pemilihan parti (v14.45) |
 | `keluarga-ui.js` | Kad 👪 Keluarga dan 🌳 Pokok Dinasti (tab Profil), 🏛️ Teruskan Dinasti (skrin Legasi) |
 | `berjasa.js` | BERJASA (Lain-lain, mod ringan): Kekuatan Parti, Dakwah, pakatan pilihan raya, PRU solo, Penentu kerajaan |
 | `berjasa-ui.js` | Kad 🌙 BERJASA: Parti Kecil (tab Profil) |

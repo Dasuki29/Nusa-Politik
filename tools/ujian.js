@@ -4224,6 +4224,21 @@ ujian('v14.43 Fasa 2: 24 acara ikut peranan, kolam ikut jawatan, kesan Tadbir Ur
   });
 });
 
+ujian('v14.45 Keluarga: anak naik jawatan sayap hanya pada tahun pemilihan parti (sekali sepenggal), bukan setiap tahun', () => {
+  const K = g.MyPolitikKeluarga; P.daftar({ umur: 45 });
+  P.tetap({ tahun: 2031, bulan: 1, keluarga: { kaum: 'M', pasangan: { nama: 'X', j: 'P', lahir: 1990, tahun: 2020 }, anak: [{ id: 'a1', nama: 'Anak', j: 'L', lahir: 2010, minat: 90, sayap: 'pemuda', sayapTahun: 2030, aras: 0, bimbing: 0 }], tahunProses: 2030 } });
+  const naik = [];
+  for (let t = 2031; t <= 2041; t++) {
+    P.tetap({ tahun: t, bulan: 1 }); const a0 = S.loadPlayer().keluarga.anak[0].aras; K.prosesBulan({ rng: () => 0 });
+    const a1 = S.loadPlayer().keluarga.anak[0].aras; if (a1 > a0) { naik.push(t); }
+    betul(a1 - a0 <= 1, 'satu aras sahaja');
+    if (a1 > a0) { betul(E.adalahTahunPemilihan(t), t + ' bukan tahun pemilihan'); }
+  }
+  const jangka = []; for (let t = 2031; t <= 2041; t++) { if (E.adalahTahunPemilihan(t)) { jangka.push(t); } }
+  sama(naik.join(), jangka.slice(0, 4).join(), 'naik hanya pada tahun pemilihan'); betul(naik.length <= 4 && naik.length >= 3, 'paling banyak sekali sepenggal: ' + naik);
+  betul(K.pemilihanSeterusnya(S.loadPlayer()) >= 2041, 'tahun pemilihan seterusnya');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

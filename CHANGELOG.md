@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v14.45 — 👨‍👩‍👧 Keluarga: anak naik jawatan sayap ikut penggal pemilihan parti (pembetulan, maklum balas pemain)
+
+- **Pepijat:** anak yang didaftar ke sayap boleh naik satu jawatan **setiap Januari**, jadi anak terlalu cepat mencapai AJK Bahagian (4 tahun).
+- **Pembetulan:** anak kini hanya boleh naik jawatan pada **tahun pemilihan parti** (ikut kitaran parti pemain, cth. setiap 3 tahun, termasuk penangguhan pemilihan), sekali sepenggal. Minat politik masih bertambah setiap tahun.
+- Kad Keluarga memaparkan "Pemilihan parti seterusnya" dan teks peraturan dikemas kini (BM / EN).
+- Ujian: unit v14.45 (268 ujian).
+
 ## v14.44 — 🎲 Audit Acara Rawak, Fasa 2: 24 acara baharu ikut peranan (mockup dipersetujui)
 
 - **8 pek × 3 acara** (semua nama rekaan; BM / EN penuh): 🏘️ Wakil rakyat (aduan pengundi, banjir di kawasan, pusat khidmat kehabisan dana) · 🏛️ Kerajaan (dokumen bocor, lawatan bertembung, projek lewat) · 📜 Dewan / Senat (usul tergempar, ponteng sidang tular, pindaan RUU) · 📣 Pembangkang (pendedahan dokumen, ahli kerajaan mahu lompat, demonstrasi aman) · 🌐 Duta / TYT (protokol majlis, rakyat terkandas, jemputan kerajaan negeri) · 📈 Kewangan peribadi (pasaran saham jatuh, skim pelaburan, penstrukturan pinjaman) · ⚖️ SPRM (saksi mahu berunding, wartawan siasat aset, rakan ditahan reman) · 🧑‍🤝‍🧑 Kerjaya awal (mentor, program belia, pertandingan pidato).

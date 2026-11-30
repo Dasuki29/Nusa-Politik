@@ -35,7 +35,7 @@
           var b = (a.umur >= C.BIMBING.umurMin ? btn('bimbing:' + a.id, 'Bimbing', a.bimbing) : '') + (!a.sayap && a.bolehDaftarUmur ? ' ' + btn('daftar:' + a.id, 'Daftar parti', a.daftar, 'btn--gold') : '');
           h += '<div class="prkl-act"><div style="flex:1"><b>' + (a.j === 'L' ? '👦 ' : '👧 ') + nm(a.nama) + '</b><small>' + info + '</small>' + bar(a.minat) + '</div><div class="pbg-3" style="margin:0">' + b + '</div></div>';
         });
-        h += '<small class="note">🎓 Bimbing (' + C.BIMBING.ap + ' AP, sekali sebulan, umur ' + C.BIMBING.umurMin + '+): Minat politik +' + C.BIMBING.minat + '. 🎽 Daftar parti (umur ' + C.DAFTAR.umur + '+, Minat ' + C.DAFTAR.minat + '+): anak menyertai sayap dan naik jawatan sendiri setiap Januari. ⚠️ Anak naik jawatan ketika anda memegang jawatan Pusat: risiko tuduhan nepotisme (Reputasi ' + C.NAIK.reputasi + ').</small>';
+        h += '<small class="note">🎓 Bimbing (' + C.BIMBING.ap + ' AP, sekali sebulan, umur ' + C.BIMBING.umurMin + '+): Minat politik +' + C.BIMBING.minat + '. 🎽 Daftar parti (umur ' + C.DAFTAR.umur + '+, Minat ' + C.DAFTAR.minat + '+): anak menyertai sayap dan naik jawatan sendiri pada setiap pemilihan parti (sekali sepenggal). ⚠️ Anak naik jawatan ketika anda memegang jawatan Pusat: risiko tuduhan nepotisme (Reputasi ' + C.NAIK.reputasi + ').</small>' + (K.pemilihanSeterusnya ? '<small class="note"><span>Pemilihan parti seterusnya</span>: <b>' + K.pemilihanSeterusnya(p) + '</b></small>' : '');
       } else if (k.pasangan) { h += '<p class="note">Belum ada anak. Peluang dapat anak setiap Januari.</p>'; }
       if (k.adik.length) { h += '<p class="note"><span>Adik-beradik:</span> ' + nm(k.adik.join(', ')) + '</p>'; }
       return h + '</section>';
