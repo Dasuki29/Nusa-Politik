@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.50 — ⚔️ Audit AI Lawan & NPC: pencabar ikut jawatan, kekal sepenggal, berpersonaliti (mockup dipersetujui)
+
+- **Audit:** kad Pencabar Utama sentiasa menunjukkan pencabar Cawangan dan Bahagian walaupun pemain Presiden / PM; tiada pencabar Pusat. Pencabar diganti setiap Januari walaupun pemilihan 3 tahun sekali (kuasa hilang sebelum musim pemilihan). Pada tahap Biasa pencabar pasif; semua pencabar sama; pemain tiada tindakan terhadap pencabar.
+- **Pencabar ikut jawatan tertinggi:** Cawangan / Bahagian / **Pusat** (baharu, untuk Ahli MT ke atas; menguatkan lawan dalam pemilihan Pusat) + Sayap; maksimum 2.
+- **Kekal sepenggal:** pencabar diganti hanya selepas tahun pemilihan (ikut kitaran parti).
+- **Personaliti:** 🧩 Penyusun (lobi AJK / perwakilan), 📢 Populis (program akar umbi), 🐍 Pemfitnah (kempen memburukkan imej) dengan serangan ikut gaya; serangan kini juga pada tahap Biasa (12%; Hardcore 35%; Mudah 0%).
+- **Tindakan pemain** (sekali sebulan setiap pencabar): 🤝 Rangkul (3 AP + Dana ikut jawatan, kuasa −10, 20% berundur dan diganti pencabar lebih lemah) · 🗂️ Dedah rekod (2 AP, kuasa −8, Risiko Etika parti +5, Modal Sosial −3) · 🎯 Lawan di lapangan (2 AP, sokongan +4, kuasa −3).
+- Label ancaman dan peratus pencabar kini diterjemah (EN). Pencabar dalam simpanan lama dikekalkan dan diberi personaliti.
+- Ujian: unit v14.50 (272 ujian).
+
 ## v14.49 — 🫀 Audit Stres & Kesihatan: beban ikut semua peranan, rehat dihadkan, had umur (mockup dipersetujui)
 
 - **Audit:** beban stres hanya daripada jawatan parti; jawatan kerajaan, kerusi ADUN / MP dan jawatan v14.x (Speaker, Pembangkang, Senator, Duta, TYT) tiada beban, jadi PM tanpa jawatan parti tidak pernah tertekan. Rehat tiada had (8 kali sebulan: Stres 80 → 0). Umur hanya menggandakan kerosakan. Penjara tiada kesan.

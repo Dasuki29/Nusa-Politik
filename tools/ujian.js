@@ -4319,6 +4319,30 @@ ujian('v14.49 Stres: beban semua peranan (terbesar penuh, lain 30%), Rehat sekal
   ST.prosesBulan(); p = S.loadPlayer(); sama(p.stress, 13); sama(p.kesihatan, 70);
 });
 
+ujian('v14.50 Pencabar: ikut jawatan (Pusat baharu), kekal sepenggal, personaliti & serangan Biasa, tindakan pemain sekali sebulan', () => {
+  const R = g.MyPolitikRival, E = g.MyPolitikElection;
+  P.daftar({}); sama(R.peringkatPemain(S.loadPlayer()).join(), 'cawangan' + (S.loadPlayer().sayap && S.loadPlayer().sayap !== 'utama' ? ',sayap' : ''));
+  P.tetap({ jawatanList: [pegang('ketua_bahagian')], sayap: 'utama' }); sama(R.peringkatPemain(S.loadPlayer()).join(), 'bahagian');
+  P.tetap({ jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12 }], sayap: 'pemuda' }); sama(R.peringkatPemain(S.loadPlayer()).join(), 'pusat', 'Pusat tanpa sayap');
+  let r = R.pastikan(S.loadPlayer()); betul(r.senaraiPencabar.pusat && R.GAYA[r.senaraiPencabar.pusat.gaya], 'pencabar Pusat berpersonaliti');
+  P.tetap({ rival: r }); betul(R.bonusPesaing(S.loadPlayer(), 'pusat', 'jawatan'), 'bonus pemilihan Pusat');
+  // kekal sepenggal: tidak diganti pada Januari tahun bukan selepas pemilihan
+  let t = 2027; while (E.adalahTahunPemilihan(t)) { t++; } // t bukan tahun pemilihan
+  P.tetap({ tahun: t + 1, bulan: 1, rival: Object.assign(r, { tahunReset: t }) });
+  const nama0 = r.senaraiPencabar.pusat.nama; R.tick({ rng: () => 0.99 }); const ganti = E.adalahTahunPemilihan(t);
+  sama(S.loadPlayer().rival.senaraiPencabar.pusat.nama === nama0, !ganti, 'diganti hanya selepas tahun pemilihan');
+  let tp = 2027; while (!E.adalahTahunPemilihan(tp)) { tp++; }
+  P.tetap({ tahun: tp + 1, bulan: 1, rival: Object.assign(S.loadPlayer().rival, { tahunReset: tp }) }); R.tick({ rng: () => 0.99 }); betul(S.loadPlayer().rival.siri > r.siri, 'pencabar baharu selepas tahun pemilihan');
+  // Biasa kini menyerang (12%)
+  sama(R.TAHAP.NORMAL.serang, 0.12); sama(R.TAHAP.EASY.serang, 0);
+  // tindakan: sekali sebulan; dedah menaikkan Risiko Etika
+  P.tetap({ ap: 10, myr: 50000 }); const e0 = (g.MyPolitikEtika.getEtika(S.loadPlayer()).risiko) || 0, k0 = S.loadPlayer().rival.senaraiPencabar.pusat.kuasa;
+  let h = R.tindak('pusat', 'dedah'); betul(h.ok, h.ralat); sama(S.loadPlayer().rival.senaraiPencabar.pusat.kuasa, Math.max(10, k0 - 8)); sama(g.MyPolitikEtika.getEtika(S.loadPlayer()).risiko, e0 + 5);
+  betul(!R.tindak('pusat', 'lapangan').ok, 'sekali sebulan setiap pencabar');
+  P.tetap({ bulan: (S.loadPlayer().bulan % 12) + 1 }); const n1 = S.loadPlayer().rival.senaraiPencabar.pusat.nama; h = R.tindak('pusat', 'rangkul', { rng: () => 0.1 }); betul(h.ok && /berundur/.test(h.mesej), h.mesej || h.ralat);
+  betul(S.loadPlayer().rival.senaraiPencabar.pusat.nama !== n1 && S.loadPlayer().rival.senaraiPencabar.pusat.kuasa < R.TAHAP.NORMAL.mula, 'pencabar baharu lebih lemah');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
