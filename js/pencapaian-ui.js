@@ -59,7 +59,7 @@
         h += '<div class="pc-kad ' + (o ? 'is-buka' : 'is-kunci') + '"><div class="pc-ikon" aria-hidden="true">' + (o ? d.ikon : '🔒') + '</div><div style="flex:1"><b>' + esc(d.nama) + (o && !st.dilihat[d.id] ? '<span class="pc-baru">Baharu</span>' : '') +
           '<span class="pc-tahap pc-t' + d.tahap + '">' + TIKON[d.tahap] + ' <span>' + PC.TAHAP[d.tahap] + '</span></span></b>' +
           '<small>' + esc(d.huraian) + '</small>' +
-          (o ? '<span class="pc-tarikh"><span>Dibuka</span> · ' + esc(o.bulan + '/' + o.tahun) + '</span>' : (kem ? '<small><span>Kemajuan</span>: ' + esc(kem) + '</small>' + palang(kem) : '')) + '</div></div>';
+          (o ? '<span class="pc-tarikh"><span>Dibuka</span> · ' + esc(o.bulan + '/' + o.tahun) + '</span>' : (kem ? '<small>Kemajuan: ' + esc(kem) + '</small>' + palang(kem) : '')) + '</div></div>';
       });
     });
     return h + '</section>';

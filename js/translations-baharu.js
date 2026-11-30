@@ -6543,6 +6543,9 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
   /* v14.48 Pencapaian */
+  ["Kemajuan: {a} / {b} peringkat", "Progress: {a} / {b} levels"],
+  ["Kemajuan: {a} / {b} penggal", "Progress: {a} / {b} terms"],
+  ["Kemajuan: RM {a} / RM 500,000", "Progress: RM {a} / RM 500,000"],
   ["Pingat Gangsa", "Bronze"],
   ["Pingat Perak", "Silver"],
   ["Pingat Emas", "Gold"],
