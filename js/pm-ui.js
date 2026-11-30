@@ -41,6 +41,7 @@
         '<div class="kdn-ag"><div><b>🤝 Runding (kompromi)</b><p>' + J.runding.ap + ' AP · ' + Math.round(J.runding.peluang * 100) + '% berjaya: kepuasan +' + J.runding.jaya + ' · gagal: kepuasan ' + J.runding.gagal + '</p></div><button type="button" class="btn btn--sm" data-pm="tuntutan" data-id="runding">Pilih</button></div>' +
         '<div class="kdn-ag"><div><b>✋ Tolak</b><p>Kepuasan blok ' + J.tolak.blok + ' · kestabilan kabinet +' + J.tolak.stabil + '</p></div><button type="button" class="btn btn--sm" data-pm="tuntutan" data-id="tolak">Pilih</button></div>';
     }
+    var hRingkas = h; h = '';   // v14.36: dipecah kepada sub-tab Ringkasan / Kuasa (js/pejabat-pm-ui.js)
     h += '<h3 class="mof-h">🏛️ Kuasa eksekutif</h3>';
     h += '<div class="kdn-ag"><div><b>🔄 Rombakan Kabinet</b><p>Pilih semula menteri di kad Jemaah Menteri · sekali setahun · kestabilan kabinet ikut Kesetiaan baharu</p></div><button type="button" class="btn btn--sm" data-pm="rombak"' + (r.rombak.boleh ? '' : ' disabled title="' + esc(r.rombak.sebab) + '"') + '>Rombak</button></div>';
     var blokRakan = r.blok.filter(function (b) { return b.kod !== 'sendiri'; });
@@ -53,7 +54,8 @@
     h += '<div class="kdn-ag"><div><b>⚖️ Langkah tegas</b><p>Krisis ' + T.krisis + ' · populariti ' + T.pop + ' · kebebasan sivil KDN ' + T.bebas + ' jika ada · sekali sebulan</p></div><button type="button" class="btn btn--sm" data-pm="tegas"' + (r.tegasBoleh ? '' : ' disabled') + '>Laksana</button></div>';
     h += '<div class="kdn-ag"><div><b>🛑 Isytihar darurat</b><p>Hanya jika krisis ' + D.minKrisis + ' atau lebih · sekali sepenggal · krisis ' + D.krisis + ' · Usul Tidak Percaya disekat ' + D.bulan + ' bulan · populariti ' + D.pop + ', Reputasi ' + D.reputasi + ', kebebasan sivil ' + D.bebas + ', kestabilan kabinet ' + D.stabil + '</p></div>' +
       '<button type="button" class="btn btn--sm" data-pm="darurat"' + (r.darurat.boleh ? '' : ' disabled title="' + esc(r.darurat.sebab) + '"') + '>Isytihar</button></div>';
-    return h + '<p class="note" style="font-size:.76rem">Pecahan kerusi rakan (60% Semenanjung, 40% Sabah dan Sarawak) ialah anggaran. Darurat ialah mekanik simulasi. Nilai ialah anggaran permainan.</p>';
+    h += '<p class="note" style="font-size:.76rem">Pecahan kerusi rakan (60% Semenanjung, 40% Sabah dan Sarawak) ialah anggaran. Darurat ialah mekanik simulasi. Nilai ialah anggaran permainan.</p>';
+    return W.MyPolitikPejabatPMUI ? W.MyPolitikPejabatPMUI.bungkus(p, hRingkas, h) : hRingkas + h;
   }
 
   W.document.addEventListener('click', function (ev) {

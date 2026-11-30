@@ -16,7 +16,7 @@ await pg.evaluate(()=>NusaUI.gotoTab('dewan'));await pg.waitForTimeout(600);
 const tabs=await pg.$$eval('[data-dr^="tab:"]',x=>x.length);semak(tabs===3,'sub-tab: '+tabs);
 semak(!!(await pg.$('[data-dr-bahas]')),'kad Perbahasan tiada');
 if(process.env.SHOT){await (await pg.$('[data-dr-bahas]')).screenshot({path:process.env.SHOT.replace('.png','-sidang.png')});}
-const bmRe=/(Perbahasan|Sokong dengan fakta|Cadang pindaan|Bangkang keras|Berucap|Jawatankuasa Pilihan Khas|Pengerusi:|Sertai|Lobi |peluang|Kewibawaan|Bukan menteri|Parti dalam kerajaan|Sidang pertama|sekali sebulan|Siasat laporan|Satu tugas)/;
+const bmRe=/(Pematuhan|Sokongan|Kewibawaan|Perbahasan|Sokong dengan fakta|Cadang pindaan|Bangkang keras|Berucap|Jawatankuasa Pilihan Khas|Pengerusi:|Sertai|Lobi |peluang|Kewibawaan|Bukan menteri|Parti dalam kerajaan|Sidang pertama|sekali sebulan|Siasat laporan|Satu tugas)/;
 const bocor=async(sel,nm)=>{if(process.env.BM)return;const t=await pg.$eval(sel,e=>e.innerText);if(process.env.DUMP)console.log('=== '+nm+'\n'+t);const m=t.match(bmRe);semak(!m,nm+' BM bocor: '+(m&&m[0])+' :: '+(m?t.slice(Math.max(0,t.indexOf(m[0])-60),t.indexOf(m[0])+60):''));};
 await bocor('#panel-dewan','Sidang');
 await pg.click('[data-dr^="bahas:titah"]');await pg.waitForTimeout(400);

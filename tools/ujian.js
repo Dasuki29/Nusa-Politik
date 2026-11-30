@@ -3975,6 +3975,39 @@ ujian('v14.35 Dewan Rakyat Fasa 1: perbahasan, Titah Diraja, Jawatankuasa Piliha
   mp(); r = DR.lobiSpeaker('timbalan', { rng: () => 0.01 }); betul(r.ok && r.berjaya, 'timbalan: ' + r.ralat); P.tetap({ pru: Object.assign({}, S.loadPlayer().pru, { mulaIdx: 2032 * 12 }) }); ev = DR.prosesBulan().peristiwa; betul(ev.some((e) => /dibubar/.test(e.mesej)), 'tamat penggal ' + JSON.stringify(ev) + DR.penggal(S.loadPlayer())); betul(!DR.speaker(S.loadPlayer()));
 });
 
+ujian('v14.36 Pejabat PM Fasa 2: Istana (titah, perkenan darurat), negeri (tuntutan, peruntukan), KPI menteri (arahan, ganti), Bajet', () => {
+  const K = g.MyPolitikKabinet, PM = g.MyPolitikPM, PP = g.MyPolitikPejabatPM, DW = g.MyPolitikDewan;
+  P.daftar({}); P.tetap({ parti: 'UMNO', tahun: 2027, bulan: 3, ap: 20, myr: 50000, kerusiNasional: { parti: 70, rakan: 52, pembangkang: 95, bebas: 5, kerajaan: true, tahun: 2026, bulan: 11 } });
+  let k = K.getKabinet(S.loadPlayer()); Object.assign(k, { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }); S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: k } });
+  let p = S.loadPlayer(), st = PP.keadaan(p); betul(st.aktif); sama(st.istana.hub, 65); sama(st.negeri.senarai.length, 13);
+  sama(st.negeri.senarai.filter((n) => n.nama === 'Kelantan')[0].kerajaan, 'pembangkang'); sama(st.negeri.senarai.filter((n) => n.nama === 'Johor')[0].kerajaan, 'sekutu');
+  /* Istana */
+  let r = PP.menghadap(); betul(r.ok, r.ralat); sama(PP.getPPM(S.loadPlayer()).istana.hub, 69); betul(!PP.menghadap().ok, 'sekali sebulan');
+  let x = PP.getPPM(S.loadPlayer()); x.istana.titah = { id: 'kos', bulan: 2027 * 12 + 3 }; x.istana.lantik = { id: 'kpn', bulan: 2027 * 12 + 3 }; P.tetap({ ppm: x });
+  r = PP.jawabTitah('maklum'); betul(r.ok, r.ralat); sama(PP.getPPM(S.loadPlayer()).istana.hub, 61); r = PP.nasihatLantik('setia'); betul(r.ok, r.ralat); sama(PP.getPPM(S.loadPlayer()).istana.hub, 57);
+  betul(!PP.perkenanDarurat(S.loadPlayer(), { rng: () => 0.9 }), 'hubungan < 60: darurat boleh ditolak'); betul(PP.perkenanDarurat(S.loadPlayer(), { rng: () => 0.1 }));
+  /* Negeri */
+  x = PP.getPPM(S.loadPlayer()); x.negeri.tuntutan = { negeri: 'Sabah', bulan: 2027 * 12 + 3 }; P.tetap({ ppm: x }); const b0 = PM.getPM(S.loadPlayer()).blok.borneo.kepuasan;
+  r = PP.jawabNegeri('tunai'); betul(r.ok, r.ralat); sama(PP.getPPM(S.loadPlayer()).negeri.hub.Sabah, 67); sama(PM.getPM(S.loadPlayer()).blok.borneo.kepuasan, b0 + 8, 'blok Borneo');
+  r = PP.peruntukan('Kelantan'); betul(r.ok, r.ralat); sama(PP.getPPM(S.loadPlayer()).negeri.hub.Kelantan, 50); betul(!PP.peruntukan('Kedah').ok, 'sekali 3 bulan');
+  r = PP.mkn(); betul(r.ok, r.ralat); sama(PP.getPPM(S.loadPlayer()).negeri.hub.Johor, 68); betul(!PP.mkn().ok);
+  /* Menteri */
+  const L = PP.senaraiMenteri(S.loadPlayer()); sama(L.length, 8, 'portfolio utama'); betul(L.every((m) => m.kpi >= 45 && m.kpi <= 85));
+  const port = L[0].portfolio; r = PP.arahan(port, 'kos'); betul(r.ok, r.ralat); sama(PP.senaraiMenteri(S.loadPlayer())[0].kpi, Math.min(100, L[0].kpi + 10)); betul(!PP.arahan(L[1].portfolio, 'kos').ok, 'sekali sebulan');
+  r = PP.teguran(L[1].portfolio); betul(r.ok, r.ralat); sama(PP.senaraiMenteri(S.loadPlayer())[1].setia, 52);
+  betul(!PP.ganti(port, 'c0').ok, 'perlu Jemaah Menteri diumumkan');
+  P.tetap({ jemaah: { umum: true, kunci: 'x', senarai: g.MyPolitikJemaah.senarai(S.loadPlayer()) } });
+  const c = PP.calonGanti(S.loadPlayer(), port); sama(c.length, 3); r = PP.ganti(port, 'c1'); betul(r.ok, r.ralat); p = S.loadPlayer();
+  sama(PP.senaraiMenteri(p)[0].nama, c[1].nama); betul(p.jemaah.senarai.some((z) => z.portfolio === port && z.menteri === c[1].nama), 'senarai Jemaah dikemas kini');
+  r = PP.mesyJemaah(); betul(r.ok, r.ralat);
+  /* Bulanan */
+  PP.prosesBulan({ rng: () => 0.05 }); x = PP.getPPM(S.loadPlayer()); betul(x.istana.titah && x.negeri.tuntutan, 'titah dan tuntutan baharu');
+  /* Bajet */
+  betul(!PP.luluskanBajet().ok, 'bukan bulan Bajet'); P.tetap({ bulan: 9 }); r = PP.pilihTema('pembangunan'); betul(r.ok, r.ralat); r = PP.larasBajet('kesihatan', 1); betul(r.ok, r.ralat); betul(!PP.larasBajet('kesihatan', 1).ok, 'had ±5%');
+  const kb0 = K.getKabinet(S.loadPlayer()).governanceRating; r = PP.luluskanBajet(); betul(r.ok, r.ralat); betul(K.getKabinet(S.loadPlayer()).governanceRating >= kb0 + 4 || K.getKabinet(S.loadPlayer()).governanceRating === 100, 'Tadbir Urus naik');
+  sama(PP.larasDewan(S.loadPlayer()), 0.03); betul(!PP.luluskanBajet().ok, 'sekali setahun');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

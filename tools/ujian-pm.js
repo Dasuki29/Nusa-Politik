@@ -42,16 +42,18 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   semak(await pg.$('[data-pru="exco-tab"][data-id="pm"]') !== null, 'tab Pejabat PM');
   await pg.click('[data-pru="exco-tab"][data-id="pm"]'); await pg.waitForTimeout(400);
   const t1 = await pg.evaluate(() => document.body.innerText);
-  semak(/Majoriti Parlimen/.test(t1) && /122 \/ 222/.test(t1) && /Blok Sabah & Sarawak/.test(t1) && /Tuntutan/.test(t1) && /Isytihar darurat/.test(t1), 'kandungan Pejabat PM');
+  semak(/Majoriti Parlimen/.test(t1) && /122 \/ 222/.test(t1) && /Blok Sabah & Sarawak/.test(t1) && /Tuntutan/.test(t1), 'kandungan Pejabat PM');
   const SK = async (f) => { if (f) { await (await pg.$('.kdn-m')).evaluate((e) => { e.closest('section').id = 'skr-pm'; }); await (await pg.$('#skr-pm')).screenshot({ path: f }).catch(() => {}); } };
   await SK(process.env.SKRIN);
   await pg.click('[data-pm="tuntutan"][data-id="tolak"]'); await pg.waitForTimeout(300);
   semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().pm.tuntutan === null), 'tuntutan dijawab');
+  await pg.click('[data-ppm="tab"][data-id="kuasa"]'); await pg.waitForTimeout(300);   // v14.36: sub-tab Kuasa
+  semak(/Isytihar darurat/.test(await pg.evaluate(() => document.body.innerText)), 'Kuasa: darurat');
   await pg.click('[data-pm="agih"][data-id="borneo"]'); await pg.waitForTimeout(300);
   semak(await pg.$$eval('[data-pm="agih"]:not([disabled])', (l) => l.length) === 0, 'agih dikunci');
   await pg.click('[data-pm="darurat"]'); await pg.waitForTimeout(300);
   semak(await pg.evaluate(() => MyPolitikPM.daruratAktif(MyPolitikSave.loadPlayer())), 'darurat aktif');
-  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); p.pm.tuntutan = { blok: 'rakan', jenis: 'jawatan', bulan: 0 }; p.pm.blok.rakan.tarik = true; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { pm: p.pm } }); MyPolitikI18n.setLanguage('EN'); });
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); p.pm.tuntutan = { blok: 'rakan', jenis: 'jawatan', bulan: 0 }; p.pm.blok.rakan.tarik = true; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { pm: p.pm } }); MyPolitikPejabatPMUI.tab('ringkasan'); MyPolitikI18n.setLanguage('EN'); });
   await pg.waitForTimeout(700); await pg.click('[data-tab="tindakan"]').catch(() => {}); await pg.waitForTimeout(400);
   const b1 = await pg.evaluate(([src]) => { const re = new RegExp(src + "|\\b(sebulan|juta|bilion|kepuasan|kestabilan|krisis|kerusi|blok|ambang|lebihan|darurat|tuntutan|sokongan|rakan)\\b", "i"), out = []; const s = document.querySelector(".kdn-m").closest('section'); const w = document.createTreeWalker(s, 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t)) { out.push(t); } } return out; }, [BM.source]);
   semak(b1.length === 0, 'EN: BM bocor di Pejabat PM:\n    ' + b1.slice(0, 12).join('\n    '));

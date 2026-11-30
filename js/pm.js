@@ -163,6 +163,7 @@
     var p = S().loadPlayer(), m = getPM(p), e = ralatAm(p), D = CONFIG.DARURAT, patch = {};
     if (e) { return { ok: false, ralat: e }; }
     var sb = bolehDarurat(p, m); if (sb) { return { ok: false, ralat: sb }; }
+    var PPM = modul('MyPolitikPejabatPM', 'pejabat-pm.js'); if (PPM && PPM.perkenanDarurat && !PPM.perkenanDarurat(p, { rng: rngLalai })) { return { ok: false, ralat: 'Yang di-Pertuan Agong tidak memperkenan pengisytiharan darurat. Perbaiki Hubungan Istana (Pejabat PM › Istana).' }; }   // v14.36
     m.nationalCrisisLevel = clamp(m.nationalCrisisLevel + D.krisis, 0, 100); m.cabinetStability = clamp(m.cabinetStability + D.stabil, 0, 100);
     m.daruratHingga = idx(p) + D.bulan; m.daruratPenggal = penggal(p); bebas(p, patch, D.bebas);
     var r = simpan(m, { reputasi: D.reputasi }, { tindakan: 'pm_darurat', nama: 'Darurat diisytihar', peringkat: 'ahli' }, patch);

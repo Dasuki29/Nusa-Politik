@@ -10,6 +10,7 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function UI() { return W.NusaUI || {}; }
   function fmt(n) { return Number(n || 0).toLocaleString('en'); }
+  function bh(s) { return String(s).split(' · ').map(function (x) { return '<span>' + x + '</span>'; }).join(' · '); }   // v14.36: setiap kesan nod teks sendiri
   function nota(t) { return '<p class="note">' + t + '</p>'; }
 
   function kadBahas(k) {
@@ -21,7 +22,7 @@
       if (t.sudah) { h += '<small>✓ Anda sudah berucap.</small></div>'; return; }
       if (t.jenis === 'titah') { h += '<small>Ucapan perbahasan titah Yang di-Pertuan Agong pada pembukaan penggal. Percuma.</small><div class="sn-opt"><button type="button" class="sn-o" data-dr="bahas:' + esc(t.kunci) + ':titah"><b>🎤 Berucap</b>IP +' + DR.CONFIG.TITAH.ip + '</button></div></div>'; return; }
       h += '<small>Pilih pendekatan ucapan anda (sekali bagi RUU ini).</small><div class="sn-opt">' + k.pilihanBahas.map(function (o) {
-        return '<button type="button" class="sn-o' + (o.id === 'bangkang' ? ' is-r' : '') + '" data-dr="bahas:' + esc(t.kunci) + ':' + o.id + '"' + (o.boleh ? '' : ' disabled title="' + esc(o.sebab) + '"') + '><b>' + o.ikon + ' ' + esc(o.nama) + ' · ' + o.ap + ' AP</b>' + esc(o.kesan) + '</button>';
+        return '<button type="button" class="sn-o' + (o.id === 'bangkang' ? ' is-r' : '') + '" data-dr="bahas:' + esc(t.kunci) + ':' + o.id + '"' + (o.boleh ? '' : ' disabled title="' + esc(o.sebab) + '"') + '><b>' + o.ikon + ' ' + esc(o.nama) + ' · ' + o.ap + ' AP</b>' + bh(esc(o.kesan)) + '</button>';
       }).join('') + '</div></div>';
     });
     return h + '</section>';
@@ -51,7 +52,7 @@
         '<div class="ex-meter"><div class="ex-m"><span>Kewibawaan Dewan</span><b class="' + (kw < 40 ? 'ex-no' : 'ex-ok') + '">' + kw + ' / 100</b></div><div class="ex-m"><span>Usul pecat jika</span><b>&lt; ' + C.KEWIBAWAAN_PECAT + '</b></div></div>';
       if (k.isu) { h += '<div class="sn-ruu"><b>' + k.isu.ikon + ' ' + esc(k.isu.nama) + '</b><small>Keputusan anda sebagai Speaker (sebelum sidang tamat):</small><div class="sn-opt">' + k.isu.pilihan.map(function (c) { return '<button type="button" class="sn-o' + (c.kewibawaan < 0 ? ' is-r' : '') + '" data-dr="isu:' + c.id + '"><b>' + esc(c.label) + '</b>Kewibawaan ' + (c.kewibawaan > 0 ? '+' : '') + c.kewibawaan + '</button>'; }).join('') + '</div></div>'; }
       h += '<div class="sn-opt" style="margin-top:8px">' + Object.keys(C.TUGAS_SPEAKER).map(function (id) {
-        var T = C.TUGAS_SPEAKER[id]; return '<button type="button" class="sn-o" data-dr="sp-tugas:' + id + '"><b>' + T.ikon + ' ' + esc(T.nama) + ' · ' + T.ap + ' AP' + (T.myr ? ' · RM ' + fmt(T.myr) : '') + '</b>' + [T.ip ? 'IP +' + T.ip : '', T.reputasi ? 'Reputasi +' + T.reputasi : '', T.kewibawaan ? 'Kewibawaan +' + T.kewibawaan : ''].filter(Boolean).join(' · ') + '</button>';
+        var T = C.TUGAS_SPEAKER[id]; return '<button type="button" class="sn-o" data-dr="sp-tugas:' + id + '"><b>' + T.ikon + ' ' + esc(T.nama) + ' · ' + T.ap + ' AP' + (T.myr ? ' · RM ' + fmt(T.myr) : '') + '</b>' + bh([T.ip ? 'IP +' + T.ip : '', T.reputasi ? 'Reputasi +' + T.reputasi : '', T.kewibawaan ? 'Kewibawaan +' + T.kewibawaan : ''].filter(Boolean).join(' · ')) + '</button>';
       }).join('') + '</div>' + nota('Satu tugas sebulan. Speaker berkecuali: tidak berucap dalam perbahasan dan tidak menyertai jawatankuasa. Penggal tamat apabila Parlimen dibubar.');
       return h + '</section>';
     }

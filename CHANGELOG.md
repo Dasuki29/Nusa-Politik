@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.36 — 👑 Pejabat Perdana Menteri Fasa 2 (maklum balas baris 62, mockup dipersetujui)
+
+- **Pejabat PM kini ada 6 sub-tab:** 📊 Ringkasan · 👑 Istana · 🗺️ Negeri · 👥 Menteri · 💰 Bajet · ⚡ Kuasa. Kandungan lama (majoriti, blok gabungan, tuntutan rakan; rombakan, agih portfolio, dasar mega, langkah tegas, darurat) dipindah ke Ringkasan dan Kuasa tanpa perubahan.
+- **👑 Istana:** meter Hubungan Istana (awal 65). Titah rawak (Junjung: 1 AP, Hubungan +5 dan kesan titah · Ambil maklum: −8 · tidak dijawab 2 bulan: −4), nasihat pelantikan (Ketua Polis Negara, Ketua Hakim Negara, Ketua Setiausaha Negara, Gabenor Bank Negara: calon berwibawa atau setia), menghadap mingguan (1 AP, +4), majlis istiadat (RM 5,000). **Darurat perlu perkenan:** Hubungan 60+ sentiasa diperkenan; jika kurang, peluang = Hubungan%. Hubungan bawah 30: teguran terbuka (Populariti −3).
+- **🗺️ Negeri:** hubungan dengan 13 negeri (sekutu / pembangkang). Tuntutan negeri rawak (Sabah 40% hasil, Sarawak MA63, Kelantan / Terengganu royalti minyak, lain-lain): tunai sebahagian (Rizab MOF; Sabah / Sarawak: blok Borneo +8), jawatankuasa khas, tangguh. Peruntukan khas negeri (sekali 3 bulan), Mesyuarat Majlis Kewangan Negara (sekali setahun).
+- **👥 Menteri:** KPI bulanan 8 menteri portfolio utama; KPI purata melaras Tadbir Urus; KPI bawah 30 selama 3 bulan = isu media. Arahan khas (1 AP, KPI +10 selama 3 bulan, fokus kos sara hidup / pelaburan / keselamatan), teguran (KPI +6, Kesetiaan menteri −8), ganti seorang menteri tanpa rombakan penuh (2 AP, Kestabilan kabinet −3), Mesyuarat Jemaah Menteri (1 AP, Kestabilan +2).
+- **💰 Bajet (bulan 9-10):** PM memilih tema (Rakyat / Pembangunan / Berhemat) dan melaras 6 kementerian ±5%, kemudian meluluskan draf (2 AP). Tema menambah sokongan undian Bajet di Dewan Rakyat. Pemain yang juga Menteri Kewangan kekal menggunakan laluan MOF.
+- Terjemahan EN kesan bernombor kini melalui peraturan khusus (bukan templat umum). Modul baharu `js/pejabat-pm.js`, `js/pejabat-pm-ui.js`; ujian pelayar `tools/ujian-pejabat-pm.js` dan ujian unit v14.36. Nilai ialah anggaran permainan.
+
 ## v14.35 — 🏛️ Dewan Rakyat Fasa 1 (maklum balas baris 60 dan 62, mockup dipersetujui)
 
 - **Tab Dewan untuk Ahli Parlimen kini ada tiga sub-tab:** 🗳️ Sidang · 📑 Jawatankuasa · ⚖️ Speaker (ikut model Dewan Negara).
