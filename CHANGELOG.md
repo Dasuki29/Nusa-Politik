@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.48 — 🏆 Audit Pencapaian: 41 trofi dalam 6 kategori, tahap Gangsa / Perak / Emas (mockup dipersetujui)
+
+- **Audit:** 17 pencapaian dalam satu senarai rata, kemas kini terakhir v13.51; tiada satu pun untuk sistem v13.52–v14.47. Jutawan Politik hanya mengira tunai; Negarawan Utama bertindih dengan Perdana Menteri; trofi tiada dalam Rumusan Kerjaya.
+- **24 pencapaian baharu** (jumlah 41): Naik Tangga, Raja Perwakilan, Ahli Setia · Pejuang Borneo, Bebas Menang, Penyandang Abadi, Dua Kerusi · Orang Nombor Dua, Pemangku PM, Bajet Diluluskan, Tadbir Urus Cemerlang, Barisan EXCO · Tuan Speaker, Senator, Ketua Pembangkang, Duta Besar, Tuan Yang Terutama · Tangan Bersih, Bebas di Mahkamah, Raja Bursa, Bebas Hutang · Keluarga Politik, Pewaris Muda, Dinasti 3 Generasi.
+- **6 kategori** dengan cip penapis (termasuk "Belum dibuka") dan **tahap** Gangsa / Perak / Emas untuk semua 41; ringkasan peratus dan bilangan ikut tahap; bar kemajuan bagi pencapaian yang boleh dikira (penggal, bilangan, RM, peringkat).
+- **Pembetulan:** Jutawan Politik ikut kekayaan bersih (tunai + aset + bank + saham − pinjaman) tanpa kes SPRM; Negarawan Utama kini untuk Menteri Penuh / TPM sahaja.
+- **Rumusan Kerjaya** memapar trofi kerjaya (ikon dan senarai Emas).
+- ⚠️ Pencapaian yang boleh disemak daripada keadaan semasa / riwayat v14.41 dibuka automatik bagi watak sedia ada; pembilang peristiwa (whip, tawaran rasuah, pemilihan) bermula dari 0.
+- Ujian: unit v14.48 (270 ujian) dan pelayar baharu `tools/ujian-pencapaian.js`.
+
 ## v14.47 — ⚖️ Audit Integriti, Etika & SPRM: satu rantaian integriti (mockup dipersetujui)
 
 - **Audit:** 9 meter dalam 6 modul dengan 5 hukuman berasingan (Lembaga Disiplin parti, "Audit Ketelusan SPRM", audit harta, audit GLC, siasatan SPRM). Satu salah laku (cth. "Beri tanpa tender") boleh dihukum tiga kali; tiga perkara bernama "SPRM" tidak berkait; tiada tempoh tenang.

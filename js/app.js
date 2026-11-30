@@ -1748,6 +1748,7 @@
         '<div class="lg-cerita">' + RW.ceritaAyat.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ') + '</div>' +
         '<div class="lg-puncak">' + kad('Puncak parti', pk ? esc(pk.n) : '\u2013', pk ? pk.l + ' \u00B7 ' + pk.tahun + ' thn' : '') + kad('Puncak kerajaan', gk ? esc(gk.n) : '\u2013', gk ? gk.l + ' \u00B7 ' + gk.tahun + ' thn' : '') +
           kad('Pilihan raya', prw.jumlah ? prw.menang + ' / ' + prw.jumlah + ' <span>menang</span>' : '<span>Tidak pernah bertanding</span>', prx.join(' \u00B7 ')) + '</div>' +
+        (W.NusaPencapaian_UI && W.NusaPencapaian_UI.ringkas ? W.NusaPencapaian_UI.ringkas(S.loadPlayer()) : '') +   // v14.48: trofi kerjaya
         '<h2 class="legasi__sub">\u23F3 Garis Masa</h2><ul class="lg-tl">' + RW.garisMasa.map(item).join('') + '</ul>' +
         (RW.penuh.length > RW.garisMasa.length ? '<details class="lg-penuh"><summary><span>Garis masa penuh</span> (' + RW.penuh.length + ')</summary><ul class="lg-tl">' + RW.penuh.map(item).join('') + '</ul></details>' : '') +
         '<h2 class="legasi__sub">\uD83C\uDFF3\uFE0F Parti</h2><div class="lg-parti">' + RW.parti.map(function (x, n) { return '<span style="flex:' + Math.max(x.tahun, 0.5) / jumT + ';background:' + WARNA[n % WARNA.length] + '" title="' + esc(x.n) + '">' + sk(x.n) + ' ' + esc(x.l) + '</span>'; }).join('') + '</div>' +

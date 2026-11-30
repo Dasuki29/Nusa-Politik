@@ -351,7 +351,7 @@ ujian('pencapaian: Bapa Reformasi perlu skor >90 selama 60 bulan berturut-turut 
 ujian('pencapaian: Negarawan Utama untuk Menteri Penuh, bukan Timbalan Menteri', () => {
   const mk = (roleLevel) => pcPemain({ kabinet: { hasGovernmentRole: true, roleLevel } });
   sama(pcLangkah(mk('MENTERI_PENUH'), null, null).baru[0], 'negarawan_utama');
-  sama(pcLangkah(mk('PERDANA_MENTERI'), null, null).baru[0], 'negarawan_utama');
+  sama(pcLangkah(mk('TIMBALAN_PM'), null, null).baru[0], 'negarawan_utama'); sama(pcLangkah(mk('PERDANA_MENTERI'), null, null).baru.indexOf('negarawan_utama'), -1, 'v14.48: PM tidak bertindih');
   sama(pcLangkah(mk('TIMBALAN_MENTERI'), null, null).baru.length, 0);
   sama(pcLangkah(mk('EXCO_NEGERI'), null, null).baru.length, 0);
 });
@@ -2198,7 +2198,7 @@ ujian('v13.30: gelaran negeri lain: Menteri 24 bulan, maksimum 3, bukan negeri s
 });
 ujian('v13.30: pencapaian kerjaya tambahan (Ketua Negeri, PM, Hatrik PRU, PRK, Presiden, Tun, Suara Rakyat, RUU, PhD, Jutawan)', () => {
   let h = pcLangkah(pcPemain({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR' } }), {}, null); betul(h.baru.indexOf('ketua_negeri') >= 0);
-  h = pcLangkah(pcPemain({ kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' } }), {}, null); betul(h.baru.indexOf('perdana_menteri') >= 0 && h.baru.indexOf('negarawan_utama') >= 0);
+  h = pcLangkah(pcPemain({ kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' } }), {}, null); betul(h.baru.indexOf('perdana_menteri') >= 0 && h.baru.indexOf('negarawan_utama') < 0);
   const sej = [2026, 2031, 2036].map((t) => ({ tahun: t, bulan: 5, hasil: 'menang', jenis: 'PARLIMEN' }));
   sama(pcLangkah(pcPemain({ pru: { sejarah: sej.slice(0, 2) } }), {}, null).baru.indexOf('hatrik_pru'), -1, '2 PRU tidak cukup');
   betul(pcLangkah(pcPemain({ pru: { sejarah: sej } }), {}, null).baru.indexOf('hatrik_pru') >= 0, '3 PRU berturut-turut');
@@ -2213,7 +2213,8 @@ ujian('v13.30: pencapaian kerjaya tambahan (Ketua Negeri, PM, Hatrik PRU, PRK, P
   betul(h.baru.indexOf('penggubal') >= 0, '5 RUU lulus');
   betul(pcLangkah(pcPemain({ pendidikan: { tahap: 'phd' } }), {}, null).baru.indexOf('doktor_falsafah') >= 0);
   betul(pcLangkah(pcPemain({ myr: 1200000 }), {}, null).baru.indexOf('jutawan_politik') >= 0);
-  sama(pcLangkah(pcPemain({ myr: 1200000, integriti: { skor: 70, audit: { x: 1 } } }), {}, null).baru.indexOf('jutawan_politik'), -1, 'audit SPRM aktif');
+  sama(pcLangkah(pcPemain({ myr: 1200000, sprm: { kes: { tahap: 'siasat' } } }), {}, null).baru.indexOf('jutawan_politik'), -1, 'kes SPRM aktif (v14.48)');
+  betul(pcLangkah(pcPemain({ myr: 400000, kw: { bank: { simpanan: 700000 } } }), {}, null).baru.indexOf('jutawan_politik') >= 0, 'v14.48: kekayaan bersih termasuk bank');
 });
 /* ---------- v13.31: PAS (Perikatan Nasional), Fasa 1 ---------- */
 ujian('v13.31 PAS: kitaran 2 tahun, perwakilan Kawasan (Fasal 18(5)), kuota PN, jelajah', () => {
@@ -4270,6 +4271,30 @@ ujian('v14.47 Integriti: satu meter Risiko SPRM, rantaian surat / audit / siasat
   ev = SP.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /membebaskan/.test(e.mesej)), JSON.stringify(ev)); sama(ET.getEtika(S.loadPlayer()).status, 'baik', 'bebas = dipulihkan');
   // audit lama Integriti tidak lagi dibuka
   menteri(); P.tetap({ integriti: { skor: 60, whip: 60, risiko: 90, auditTerakhir: -999 } }); IG.prosesBulan({ rng: () => 0.99 }); sama(IG.ringkasan(S.loadPlayer()).audit, null);
+});
+
+ujian('v14.48 Pencapaian: 41 dalam 6 kategori dan 3 tahap, 24 baharu dibuka ikut keadaan / riwayat, kemajuan', () => {
+  const L = PC.SENARAI; sama(L.length, 41); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
+  const buka = (tambah, meta, st) => pcLangkah(pcPemain(tambah), meta || {}, st || null);
+  const ada = (h, id) => h.baru.indexOf(id) >= 0;
+  betul(ada(buka({ jawatanList: [{ peringkat: 'cawangan' }, { peringkat: 'bahagian' }, { peringkat: 'pusat' }] }), 'naik_tangga'));
+  betul(ada(buka({ negeri: 'Sabah', pru: { status: { jenis: 'ADUN', kerusi: 'N.01' } } }), 'pejuang_borneo'));
+  betul(ada(buka({ pru: { status: { jenis: 'MP', kerusi: 'P.1', bebas: true } } }), 'bebas_menang'));
+  betul(ada(buka({ pru: { status: { jenis: 'MP', kerusi: 'P.1' }, statusKedua: { jenis: 'ADUN', kerusi: 'N.1' } } }), 'dua_kerusi'));
+  const pr = [1, 2, 3, 4, 5].map((n) => ({ i: n * 60, j: 'PRU', kr: 'P.001', h: 'menang' }));
+  sama(PC.kemajuan(pcPemain({ riwayat: { pr: pr.slice(0, 3) } }), null, 'penyandang_abadi'), '3 / 5 penggal'); betul(ada(buka({ riwayat: { pr } }), 'penyandang_abadi'));
+  betul(ada(buka({ kabinet: { hasGovernmentRole: true, roleLevel: 'TIMBALAN_PM', governanceRating: 92 } }), 'orang_nombor_dua')); betul(ada(buka({ kabinet: { hasGovernmentRole: true, roleLevel: 'TIMBALAN_PM', governanceRating: 92 } }), 'tadbir_cemerlang'));
+  betul(ada(buka({ tpm: { pemangku: { id: 'x' } } }), 'pemangku_pm')); betul(ada(buka({ ppm: { bajet: { lulus: 2031 } } }), 'bajet_lulus')); betul(ada(buka({ exco: { umum: true } }), 'barisan_exco'));
+  betul(ada(buka({ dr: { speaker: { jawatan: 'speaker' } } }), 'tuan_speaker')); sama(ada(buka({ dr: { speaker: { jawatan: 'timbalan' } } }), 'tuan_speaker'), false, 'Timbalan Speaker bukan');
+  betul(ada(buka({ senat: { aktif: { sumber: 'pm' } } }), 'senator')); betul(ada(buka({ pembangkang: { kp: true } }), 'ketua_pembangkang'));
+  betul(ada(buka({ duta: { aktif: { pos: 'x' } } }), 'duta_besar')); betul(ada(buka({ tyt: { aktif: { negeri: 'x' } } }), 'tuan_yang_terutama'));
+  betul(ada(buka({ sprm: { sejarah: [{ teks: 'Dibebaskan oleh mahkamah' }] } }), 'bebas_mahkamah'));
+  let h = buka({ keluarga: { pasangan: { nama: 'X' }, anak: [{ aras: 1 }] }, dinasti: { generasi: [{}, {}] } }); betul(ada(h, 'keluarga_politik') && ada(h, 'pewaris_muda') && ada(h, 'dinasti_3'));
+  // pembilang: Ahli Setia (10 whip), Tangan Bersih (3), Raja Perwakilan (5), Bebas Hutang (pinjaman dilunaskan)
+  let st = null; for (let i = 0; i < 10; i++) { h = buka({ bulan: 1 + i, log: [{ tindakan: 'integriti_whip', nama: 'Patuh arahan parti: X' }] }, { tindakan: 'integriti_whip' }, st); st = h.st; } betul(st.dibuka.ahli_setia, 'ahli setia');
+  st = null; for (let i = 0; i < 3; i++) { h = buka({ log: [{ tindakan: 'sprm_tawaran', nama: 'Kontraktor: ' + (i ? 'lapor' : 'tolak') }] }, { tindakan: 'sprm_tawaran' }, st); st = h.st; } betul(st.dibuka.tangan_bersih);
+  st = null; for (let i = 0; i < 5; i++) { h = buka({ log: [{ tindakan: 'pemilihan_ajk_cawangan', nama: 'Menang AJK' }] }, { tindakan: 'pemilihan_ajk_cawangan' }, st); st = h.st; } betul(st.dibuka.raja_perwakilan);
+  h = buka({ kw: { bank: { pinjaman: { baki: 1 } } } }); sama(ada(h, 'bebas_hutang'), false); h = buka({ kw: { bank: { pinjaman: null } } }, {}, h.st); betul(ada(h, 'bebas_hutang'), 'pinjaman dilunaskan');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

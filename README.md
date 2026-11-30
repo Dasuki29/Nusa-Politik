@@ -134,6 +134,7 @@ Modul utama dalam `js/`:
 | `kewangan.js`, `kewangan-ui.js` | Kewangan peribadi (Fasa 1): sub-tab Bank (simpanan, simpanan tetap, pinjaman), Saham (6 kaunter rekaan, dividen, maklumat dalaman), Pendapatan (ceramah, buku, pengarah, perunding) dalam tab Harta (v14.39) |
 | `sprm.js` | Kewangan Fasa 2: tawaran rasuah besar, Risiko Siasatan SPRM, kes 5 peringkat (siasatan, reman, dakwa, bicara, keputusan), penjara, rayuan, pengampunan, hilang kelayakan Perkara 48 (sub-tab ⚖️ SPRM) (v14.40) |
 | `sprm.js` (v14.47) | Satu meter Risiko SPRM dengan pecahan sumber; rantaian surat (40+) · Audit SPRM (60+, tempoh tenang 12 bulan) · siasatan (75+ / bukti); parti ikut mahkamah; Papan ⚖️ Integriti |
+| `pencapaian.js` (v14.48) | 41 pencapaian dalam 6 kategori, tahap Gangsa / Perak / Emas, kemajuan; trofi dalam Rumusan Kerjaya (`pencapaian-ui.js`) |
 | `riwayat.js` | Riwayat kerjaya penuh untuk Rumusan Kerjaya: penanda bulanan (jawatan parti / kerajaan dengan tempoh, pilihan raya tanpa had, lompat parti, SPRM, gelaran), cerita automatik, puncak, garis masa (v14.41) |
 | `pendapatan.js` | Penyata Pendapatan: semua sumber dan kos bulanan dalam 4 kumpulan (tetingkap Teruskan bulan + Harta › Pendapatan), sejarah 12 bulan sebenar (v14.42) |
 | `events.js` / `EventDatabase.js` | Acara rawak: kos & ganjaran Dana berskala ikut jawatan, sekatan Duta / TYT / penjara, elak ulang 8 dan tempoh bertenang 18 bulan (v14.43) |
@@ -227,6 +228,7 @@ node tools/ujian-pejabat-pm.js   # pelayar: PM di sub-tab Istana, Negeri, Menter
 node tools/ujian-kewangan.js     # pelayar: tab Harta sub-tab Bank, Saham (maklumat dalaman), Pendapatan, SPRM (tawaran, pembelaan, penjara) (EN)
 node tools/ujian-legasi.js       # pelayar: Rumusan Kerjaya baharu (cerita, puncak, garis masa, jalur parti) untuk kerjaya panjang (EN)
 node tools/ujian-pendapatan.js   # pelayar: Penyata Pendapatan (Harta › Pendapatan + tetingkap Teruskan bulan), sejarah 12 bulan sebenar (EN / BM=1)
+node tools/ujian-pencapaian.js   # pelayar: panel Pencapaian (kategori, tahap, penapis) dan trofi Rumusan Kerjaya (EN / BM=1)
 node tools/ujian-acara.js        # pelayar: acara rawak berskala (chip pengganda, bayaran = paparan) untuk Menteri (EN / BM=1)
 node tools/ujian-ph-sarawak.js   # pelayar: pendaftaran AMANAH/PKR Sarawak (petunjuk kuota PH Sarawak) dan jadual PRN Sarawak
 node tools/ujian-tpm.js          # pelayar: Pejabat TPM (rangkap KKDW, tugas, Pemangku PM) dan lobi semua portfolio dengan cip tapis (EN)
