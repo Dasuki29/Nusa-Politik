@@ -93,7 +93,9 @@
     if (pr) { [pr.status, pr.statusKedua].forEach(function (s) { if (s && (s.jenis === 'MP' || s.jenis === 'ADUN')) { kos.push({ jenis: s.jenis === 'ADUN' ? 'DUN' : 'PARLIMEN', nama: s.kerusi || '', i: idx(p) + 1 }); } }); pr.status = null; pr.statusKedua = null; patch.pru = pr; }
     if (kos.length) { var l = p.letak && typeof p.letak === 'object' ? salin(p.letak) : { kabinetSehingga: 0, prk: [], sejarah: [] }; l.prk = (l.prk || []).concat(kos); patch.letak = l; }
     patch.jawatanList = []; patch.jawatan = 'Ahli Biasa';
-    var g = salin(p.gelaran) || {}; if (!g.tun) { g.tun = true; g.bulanTun = idx(p); } patch.gelaran = g;
+    var g = salin(p.gelaran) || {}, tunBaru = !g.tun;   // v14.46: Tun dikurnia bersama watikah pelantikan (jika belum bergelar Tun)
+    if (tunBaru) { g.tun = { tahun: p.tahun, bulan: p.bulan, sebab: 'tyt' }; g.bulanTun = idx(p); g.sejarah = (g.sejarah || []).concat([{ mesej: 'Dikurniakan Tun bersama watikah pelantikan Yang di-Pertua Negeri', tahun: p.tahun, bulan: p.bulan }]).slice(-10); }
+    patch.gelaran = g;
     var r = rng();
     t.aktif = { negeri: w.negeri, penggal: 1, mula: idx(p), tamat: idx(p) + CONFIG.PENGGAL, tahunMula: p.tahun, kewibawaan: CONFIG.MULA.kewibawaan, hubungan: CONFIG.MULA.hubungan,
       ketua: namaNPC(r, 'L'), hadap: 0, majlis: 0, rajaTahun: 0, kurniaTahun: 0, calon: null, bubar: null, lanjut: false };
@@ -102,7 +104,7 @@
     var kb = K && K.getKabinet ? salin(K.getKabinet(Sv.loadPlayer())) : null;
     if (kb) { kb.sejarah = (kb.sejarah || []).concat([{ tahun: p.tahun, bulan: p.bulan, nama: 'Yang di-Pertua Negeri ' + NEGERI[w.negeri].nama, hasil: 'dilantik' }]).slice(-10); patch.kabinet = kb; }
     var h = simpan(t, {}, { patch: patch, log: { tindakan: 'tyt_lantik', nama: 'Dilantik Yang di-Pertua Negeri ' + NEGERI[w.negeri].nama, peringkat: 'ahli' } });
-    return h.ok ? { ok: true, mesej: 'Anda mengangkat sumpah sebagai ' + kehormat(p) + ' Yang di-Pertua Negeri ' + NEGERI[w.negeri].nama + '. Semua jawatan parti dan kerusi dilepaskan' + (kos.length ? '; PRK diadakan bulan depan' : '') + '. Tab Istana dibuka.' } : { ok: false, ralat: h.ralat };
+    return h.ok ? { ok: true, mesej: 'Anda mengangkat sumpah sebagai ' + kehormat(p) + ' Yang di-Pertua Negeri ' + NEGERI[w.negeri].nama + (tunBaru ? '. Anda dikurniakan gelaran Tun bersama watikah pelantikan' : '') + '. Semua jawatan parti dan kerusi dilepaskan' + (kos.length ? '; PRK diadakan bulan depan' : '') + '. Tab Istana dibuka.' } : { ok: false, ralat: h.ralat };
   }
   function tolak() {
     var Sv = S(), p = Sv.loadPlayer(), t = getT(p), w = t.tawaran; if (!w) { return { ok: false, ralat: 'Tiada tawaran.' }; }

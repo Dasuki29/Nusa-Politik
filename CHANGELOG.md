@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v14.46 — 🎖️ Gelaran Tun bagi Yang di-Pertua Negeri (pembetulan, maklum balas pemain)
+
+- Mengikut amalan, Yang di-Pertua Negeri yang belum bergelar Tun dikurniakan Seri Maharaja Mangku Negara (Tun) oleh Yang di-Pertua Agong bersama watikah pelantikan. Permainan sudah menetapkan gelaran ini, tetapi tidak memaklumkannya dan kad Gelaran hanya menyebut laluan Perdana Menteri.
+- Pelantikan TYT kini: mesej "dikurniakan gelaran Tun bersama watikah pelantikan", rekod dalam sejarah gelaran (tarikh), dan kad Gelaran menyebut "atau dilantik Yang di-Pertua Negeri" (BM / EN).
+- Ujian: unit TYT diperluas (awalan "Tun", sejarah gelaran).
+
 ## v14.45 — 👨‍👩‍👧 Keluarga: anak naik jawatan sayap ikut penggal pemilihan parti (pembetulan, maklum balas pemain)
 
 - **Pepijat:** anak yang didaftar ke sayap boleh naik satu jawatan **setiap Januari**, jadi anak terlalu cepat mencapai AJK Bahagian (4 tahun).

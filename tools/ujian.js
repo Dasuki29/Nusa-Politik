@@ -2783,7 +2783,7 @@ ujian('v13.52 Yang di-Pertua Negeri: syarat, tawaran, terima, tugas Istana, pemb
   let sy = T.syarat(p, 'sarawak'); betul(sy.layak, JSON.stringify(sy.item)); betul(T.peluang(p) >= 0.4 && T.peluang(p) <= 0.8);
   sama(T.syarat(Object.assign({}, p, { demografik: Object.assign({}, p.demografik, { umur: 30 }) }), 'sarawak').layak, false, 'umur < 55');
   let ev = T.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((x) => /Tawaran Istana/.test(x.mesej)), ev.map((x) => x.mesej).join());
-  const r = T.terima(); betul(r.ok, r.ralat); p = S.loadPlayer(); betul(T.aktif(p)); sama(p.jawatanList.length, 0); sama(PRU.getPRU(p).status, null); sama(p.gelaran.tun, true);
+  const r = T.terima(); betul(r.ok, r.ralat); p = S.loadPlayer(); betul(T.aktif(p)); sama(p.jawatanList.length, 0); sama(PRU.getPRU(p).status, null); betul(p.gelaran.tun && p.gelaran.tun.sebab === 'tyt', 'Tun dikurnia bersama watikah (v14.46)'); betul(/Tun/.test(r.mesej), r.mesej); betul(/^Tun /.test(g.MyPolitikGelaran.awalan(p)), 'awalan Tun: ' + g.MyPolitikGelaran.awalan(p)); betul(p.gelaran.sejarah.some((x) => /watikah/.test(x.mesej)), 'rekod sejarah gelaran');
   sama(p.letak.prk.length, 1, 'PRK calon parti'); betul(!E.daftarBertanding('ketua_cawangan').ok, 'TYT tidak bertanding'); betul(/tidak berparti/.test(g.MyPolitikLompat.kunci(p)));
   betul(T.menghadap('tegur').ok); betul(!T.menghadap('sokong').ok, 'sekali sebulan'); betul(T.majlis().ok); betul(T.majlisRaja().ok); betul(!T.majlisRaja().ok);
   let a = T.getT(S.loadPlayer()).aktif; sama(a.kewibawaan, 60 + 3 + 2 + 3); sama(a.hubungan, 58);

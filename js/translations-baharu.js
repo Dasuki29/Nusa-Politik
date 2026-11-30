@@ -3379,12 +3379,12 @@
   ["· Ketua Sayap Pusat / Menteri, selepas 3 tahun berkhidmat", "· Central Wing Chief / Minister, after 3 years of service"],
   ["· Ketua Sayap Pusat / Menteri, selepas 3 tahun berkhidmat · dikurniakan", "· Central Wing Chief / Minister, after 3 years of service · conferred"],
   ["· Ketua Sayap Pusat / Menteri, selepas 3 tahun berkhidmat · {a}/{b} bulan", "· Central Wing Chief / Minister, after 3 years of service · {a}/{b} months"],
-  ["Tun · bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin", "Tun · former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment"],
-  ["Tun · bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · dikurniakan", "Tun · former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · conferred"],
-  ["Tun · bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · PM {x}/{y} bulan", "Tun · former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · PM {x}/{y} months"],
-  ["· bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin", "· former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment"],
-  ["· bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · dikurniakan", "· former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · conferred"],
-  ["· bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · PM {x}/{y} bulan", "· former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · PM {x}/{y} months"],
+  ["Tun · bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri", "Tun · former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · or appointed state Governor"],
+  ["Tun · bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri · dikurniakan", "Tun · former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · or appointed state Governor · conferred"],
+  ["Tun · bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri · PM {x}/{y} bulan", "Tun · former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · or appointed state Governor · PM {x}/{y} months"],
+  ["· bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri", "· former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · or appointed state Governor"],
+  ["· bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri · dikurniakan", "· former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · or appointed state Governor · conferred"],
+  ["· bekas / penyandang Perdana Menteri {n} bulan, Integriti ≥ {a}, tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri · PM {x}/{y} bulan", "· former / serving Prime Minister for {n} months, Integrity ≥ {a}, no disciplinary punishment · or appointed state Governor · PM {x}/{y} months"],
   ["🏵️ Gelaran Negeri {x}", "🏵️ State Titles of {x}"],
   ["{t} · ADUN / Menteri Negeri {n} bulan, Integriti ≥ {a}", "{t} · State Assemblyman / State Minister for {n} months, Integrity ≥ {a}"],
   ["{t} · ADUN / Menteri Negeri {n} bulan, Integriti ≥ {a} · dikurniakan", "{t} · State Assemblyman / State Minister for {n} months, Integrity ≥ {a} · conferred"],
@@ -6546,6 +6546,7 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
   /* v14.45 Keluarga: anak naik jawatan setiap pemilihan parti */
   ["Pemilihan parti seterusnya", "Next party election"],
+  ["Dikurniakan Tun bersama watikah pelantikan Yang di-Pertua Negeri", "Conferred Tun with the instrument of appointment as Head of State"], ["Anda dikurniakan gelaran Tun bersama watikah pelantikan", "You are conferred the title Tun with the instrument of appointment"],
 
   /* v14.43 Acara rawak berskala */
   ["Kos dan ganjaran Dana ikut peringkat jawatan anda.", "Fund costs and rewards scale with your post level."],
