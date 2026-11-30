@@ -6543,6 +6543,7 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
   /* v14.53 Tutorial & Misi */
+  ["risiko {a}%", "{a}% risk"],
   ["Misi Bulanan Utama", "Main-Path Monthly Mission"],
   ["Liga Futsal Belia", "Youth Futsal League"],
   ["Anjurkan liga futsal antara kampung untuk anak muda. Sokongan akar umbi dan perwakilan naik dengan risiko rendah.", "Organise an inter-village futsal league for young people. Grassroots and delegate support rise with little risk."],
