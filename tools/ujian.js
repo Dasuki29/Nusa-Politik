@@ -4073,6 +4073,36 @@ ujian('v14.39 Kewangan Fasa 1: bank (simpanan, tetap, pinjaman, lelong), saham (
   betul(!H.getHarta(S.loadPlayer()).aset.rumah, 'rumah dilelong'); betul(KW.getKW(S.loadPlayer()).bank.pinjaman.baki < 36300, 'baki berkurang');
 });
 
+ujian('v14.40 SPRM: tawaran rasuah, Risiko Siasatan, kes 5 peringkat (bebas / bersalah), Perkara 48, penjara, rayuan, pengampunan', () => {
+  const SP = g.MyPolitikSPRM, K = g.MyPolitikKabinet;
+  const menteri = () => { P.daftar({}); P.tetap({ tahun: 2027, bulan: 1, myr: 20000, ap: 10, ip: 2000 }); P.tetap({ kabinet: Object.assign({}, K.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya', portfolioId: 'x' }) });
+    const pr = PRU.getPRU(S.loadPlayer()); pr.status = { jenis: 'MP', kerusi: 'Kangar', sejakTahun: 2026, sejakBulan: 11, kerajaan: true }; P.tetap({ pru: pr }); };
+  menteri(); let ev = SP.prosesBulan({ rng: () => 0.01 }).peristiwa; betul(ev.some((e) => /Tawaran rasuah/.test(e.mesej)), JSON.stringify(ev));
+  let k = SP.keadaan(S.loadPlayer()); betul(k.tawaran && k.tawaran.nilai >= 350000 && k.tawaran.nilai <= 650000, JSON.stringify(k.tawaran));
+  const m0 = S.loadPlayer().myr; let r = SP.jawabTawaran('terima'); betul(r.ok, r.ralat); betul(S.loadPlayer().myr >= m0 + k.tawaran.nilai - 1, 'wang diterima'); sama(SP.keadaan(S.loadPlayer()).bukti, 1); betul(SP.risiko(S.loadPlayer()) >= 30);
+  /* kes: risiko tinggi -> siasat -> reman -> dakwa (jawatan dilucut) -> bicara -> bersalah */
+  let x = SP.getSPRM(S.loadPlayer()); x.risiko = 90; P.tetap({ sprm: x });
+  P.tetap({ bulan: 2 }); SP.prosesBulan({ rng: () => 0.01 }); sama(SP.getSPRM(S.loadPlayer()).kes.tahap, 'siasat');
+  P.tetap({ bulan: 3 }); SP.prosesBulan({ rng: () => 0.5 }); sama(SP.getSPRM(S.loadPlayer()).kes.tahap, 'reman');
+  P.tetap({ bulan: 4 }); SP.prosesBulan({ rng: () => 0.5 }); sama(SP.getSPRM(S.loadPlayer()).kes.tahap, 'dakwa'); sama(K.getKabinet(S.loadPlayer()).hasGovernmentRole, false, 'jawatan kerajaan dilucut');
+  r = SP.pilihBela('bicara', 'ternama'); betul(!r.ok, 'dana tidak cukup untuk peguam ternama? ' + JSON.stringify(r)); r = SP.pilihBela('tawar', 'tiada'); betul(r.ok, r.ralat);
+  P.tetap({ bulan: 5 }); ev = SP.prosesBulan({ rng: () => 0.01 }).peristiwa; betul(ev.some((e) => /BERSALAH/.test(e.mesej)), JSON.stringify(ev));
+  let p = S.loadPlayer(); betul(SP.dipenjara(p)); sama(PRU.getPRU(p).status, null, 'kerusi dilucut (Perkara 48)'); betul(/penjara/.test(SP.hilangLayak(p)));
+  betul(PRU.kelayakan(p).PARLIMEN.sebab.some((s) => /penjara/.test(s)), 'tidak layak bertanding');
+  P.tetap({ bulan: 6, ap: 8 }); SP.prosesBulan({ rng: () => 0.5 }); sama(S.loadPlayer().ap, 0, 'AP 0 dalam penjara');
+  r = SP.memoir(); betul(r.ok, r.ralat); betul(!SP.memoir().ok); betul(!SP.pengampunan().ok, 'belum separuh hukuman');
+  P.tetap({ myr: 200000 }); r = SP.rayuan({ rng: () => 0.9 }); betul(r.ok && !r.berjaya, 'rayuan ditolak'); betul(!SP.rayuan().ok, 'sekali');
+  x = SP.getSPRM(S.loadPlayer()); const hingga = x.penjara.hingga; P.tetap({ tahun: Math.floor((hingga - 1) / 12), bulan: ((hingga - 1) % 12) + 1 }); SP.prosesBulan({ rng: () => 0.5 });
+  p = S.loadPlayer(); betul(!SP.dipenjara(p), 'dibebaskan'); betul(/Perkara 48/.test(SP.hilangLayak(p)), SP.hilangLayak(p));
+  /* bebas: tiada bukti, peguam kanan */
+  menteri(); P.tetap({ myr: 300000 }); x = SP.getSPRM(S.loadPlayer()); x.kes = { tahap: 'dakwa', mula: 2027 * 12, dakwa: 2027 * 12 + 1 }; P.tetap({ sprm: x });
+  r = SP.pilihBela('bicara', 'kanan'); betul(r.ok, r.ralat); x = SP.getSPRM(S.loadPlayer()); sama(SP.keadaan(S.loadPlayer()).peluangBebas, 85);
+  const t = x.kes.tamat; P.tetap({ tahun: Math.floor((t - 1) / 12), bulan: ((t - 1) % 12) + 1 }); ev = SP.prosesBulan({ rng: () => 0.5 }).peristiwa; betul(ev.some((e) => /membebaskan/.test(e.mesej)), JSON.stringify(ev)); betul(!SP.dipenjara(S.loadPlayer()));
+  /* pengampunan selepas separuh hukuman */
+  menteri(); x = SP.getSPRM(S.loadPlayer()); x.penjara = { mula: 2027 * 12 + 1 - 20, hingga: 2027 * 12 + 1 + 4, tahun: 2, rayuan: false, ampun: 0, memoir: false }; x.hilangLayak = { hingga: 2033 * 12 }; P.tetap({ sprm: x });
+  r = SP.pengampunan({ rng: () => 0.01 }); betul(r.ok && r.berjaya, r.ralat); p = S.loadPlayer(); betul(!SP.dipenjara(p) && !SP.hilangLayak(p), 'diampunkan penuh');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -47,15 +47,50 @@
     h += baris('🤝 Perunding swasta', 'Bukan pemegang jawatan kerajaan · ' + rm(P.perunding.gaji) + ' sebulan · Sokongan Akar Umbi ' + P.perunding.akar + ' sebulan', btn('togol', 'perunding', pd.perunding ? 'Berhenti' : 'Terima', pd.perunding || !k.kerajaan, pd.perunding ? 'ht-btn--jual' : ''));
     return h + '<p class="note">Elaun jawatan dan elaun komuniti dibayar seperti biasa (tidak dipapar di sini).</p></section>';
   }
+  function sprm(p) {
+    var SP = W.MyPolitikSPRM; if (!SP) { return ''; }
+    var k = SP.keadaan(p), C = SP.CONFIG, h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚖️ <span>Risiko Siasatan SPRM</span></h2>';
+    h += kv('Risiko Siasatan', k.risiko + ' / 100', k.risiko >= C.RISIKO.ambang ? 'kw-dn' : '') + '<div class="ht-bar"><i class="' + (k.risiko >= C.RISIKO.ambang ? 'is-bahaya' : '') + '" style="width:' + k.risiko + '%"></i></div>' +
+      '<p class="note">' + bh('Rasuah ' + k.sendiri + ' · Aset disembunyikan ' + Math.round(k.hartaRisiko * C.RISIKO.harta) + ' · Tadbir urus ' + Math.round(k.tadbirRisiko * C.RISIKO.tadbir)) + '</p>' +
+      (k.bukti ? kv('Bukti rasuah', k.bukti + ' · ' + rm(k.nilaiRasuah), 'kw-dn') : '');
+    if (k.hilangLayak) { h += '<div class="ht-tunggu"><b>⛔ <span>' + esc(k.hilangLayak) + '</span></b></div>'; }
+    if (k.penjara) {
+      var P = C.PENJARA;
+      h += '<div class="ht-tunggu"><b>🔒 <span>Dipenjara</span> · <span>' + k.penjara.tahun + ' tahun</span> · <span>bebas</span> ' + esc(k.bebasLabel) + '</b><p style="margin:4px 0 0"><span>Baki hukuman</span> <b>' + k.bakiBulan + '</b> <span>bulan</span></p></div>' +
+        baris('📜 Rayuan', rm(P.rayuan.kos) + ' · peluang ' + Math.round(P.rayuan.peluang * 100) + '% · sekali', btn('rayuan', null, 'Failkan', !k.penjara.rayuan)) +
+        baris('👑 Pengampunan', k.ampunSebab || ('Peluang ' + k.peluangAmpun + '% · sekali setahun'), btn('ampun', null, 'Mohon', !k.ampunSebab)) +
+        baris('✍️ Memoir penjara', 'Reputasi +' + P.memoir.reputasi + ' · Sokongan Akar Umbi +' + P.memoir.akar + ' · sekali', btn('memoir', null, 'Tulis', !k.penjara.memoir));
+      return h + '<p class="note">Teruskan bulan untuk menjalani hukuman. Tiada AP, elaun atau jawatan kerajaan semasa dipenjara.</p></section>';
+    }
+    if (k.tawaran) {
+      var T = C.TAWARAN; h += '<div class="ht-tunggu"><b>' + k.tawaran.ikon + ' <span>' + esc(k.tawaran.nama) + '</span></b><p style="margin:4px 0 0"><span>Tawaran</span> <b>' + rm(k.tawaran.nilai) + '</b> · <span>jawab bulan ini</span></p></div>' +
+        baris('🙅 Tolak', 'Integriti Parti +' + T.tolak, btn('tawaran', 'tolak', 'Pilih')) +
+        baris('💰 Terima', 'Tunai +' + rm(k.tawaran.nilai) + ' · Risiko Siasatan +' + T.risiko + ' · bukti tersimpan', btn('tawaran', 'terima', 'Pilih', true, 'ht-btn--jual')) +
+        baris('🚨 Lapor kepada SPRM', 'Integriti Parti +' + T.lapor.skor + ' · Reputasi +' + T.lapor.reputasi + ' · Penentang +' + T.lapor.penentang, btn('tawaran', 'lapor', 'Pilih'));
+    }
+    var TAHAP = [['siasat', '1️⃣ Siasatan dibuka'], ['reman', '2️⃣ Ditahan reman'], ['dakwa', '3️⃣ Didakwa di mahkamah'], ['bicara', '4️⃣ Perbicaraan'], ['keputusan', '5️⃣ Keputusan']], kini = k.kes ? k.kes.tahap : '';
+    h += '<h3 class="mof-h">⚖️ <span>Kes</span></h3><table class="ht-jadual">' + TAHAP.map(function (t) { return '<tr' + (t[0] === kini ? ' class="kw-tip"' : '') + '><td>' + t[1].split(' ')[0] + ' <span>' + t[1].slice(t[1].indexOf(' ') + 1) + '</span></td><td class="r">' + (t[0] === kini ? '◀' : '') + '</td></tr>'; }).join('') + '</table>';
+    if (!k.kes) { h += '<p class="note">' + bh('Tiada kes · Risiko ' + C.RISIKO.ambang + '+ boleh membuka siasatan') + '</p>'; }
+    if (k.kes && k.kes.tahap === 'dakwa') {
+      h += '<div class="ht-tunggu"><b>⚖️ <span>Pilih pembelaan</span></b><p style="margin:4px 0 6px"><span>Tanpa pilihan, perbicaraan bermula bulan depan dengan peguam bela percuma.</span></p>' +
+        C.BELA.map(function (b) { return '<label class="kw-pil"><input type="radio" name="kw-bela" value="' + b.id + '"' + (b.id === 'bicara' ? ' checked' : '') + '> <span>' + esc(b.nama) + '</span>' + (b.akar ? ' <small>' + bh('Akar Umbi +' + b.akar + ' · Reputasi ' + b.reputasi) + '</small>' : '') + '</label>'; }).join('') +
+        '<p style="margin:6px 0 2px"><b><span>Peguam</span></b></p>' + C.PEGUAM.map(function (g) { return '<label class="kw-pil"><input type="radio" name="kw-peguam" value="' + g.id + '"' + (g.id === 'tiada' ? ' checked' : '') + '> <span>' + esc(g.nama) + '</span> <small>' + (g.kos ? rm(g.kos) + ' · ' : '') + '+' + Math.round(g.bonus * 100) + '%</small></label>'; }).join('') +
+        btn('bela', null, 'Sahkan pembelaan') + '</div>';
+    }
+    if (k.kes && k.kes.tahap === 'bicara') { h += '<p class="note">' + bh('Perbicaraan · keputusan ' + k.tbLabel(k.kes.tamat) + (k.kes.bela === 'tawar' ? '' : ' · peluang bebas ' + k.peluangBebas + '%')) + '</p>'; }
+    return h + '<p class="note">Bersalah dengan penjara: kerusi dilucutkan dan hilang kelayakan bertanding ' + C.HUKUM.layak + ' tahun selepas bebas (Perkara 48). Simulasi, bukan prosedur sebenar.</p></section>';
+  }
   /** Dipanggil oleh harta-ui.js panel(): aset = kandungan tab Harta sedia ada. */
   function bungkus(p, aset) {
     try {
       var k = KW.keadaan(p); k.idx = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
-      var LBL = { aset: '🏠 Aset', bank: '🏦 Bank', saham: '📈 Saham', pendapatan: '💼 Pendapatan' }, bil = { saham: k.tip ? 1 : 0 };
+      var SPk = W.MyPolitikSPRM ? W.MyPolitikSPRM.keadaan(p) : null;
+      var LBL = { aset: '🏠 Aset', bank: '🏦 Bank', saham: '📈 Saham', pendapatan: '💼 Pendapatan' }, bil = { saham: k.tip ? 1 : 0, sprm: SPk ? (SPk.tawaran ? 1 : 0) + (SPk.kes && SPk.kes.tahap === 'dakwa' ? 1 : 0) + (SPk.penjara ? 1 : 0) : 0 };
+      if (SPk) { LBL.sprm = '⚖️ SPRM'; }
       var h = '<div class="tn-seg kw-seg" role="tablist" aria-label="Harta">' + Object.keys(LBL).map(function (id) {
         return '<button type="button" role="tab" class="tn-seg__b' + (id === tab ? ' is-on' : '') + '" aria-selected="' + (id === tab) + '" data-kw="tab" data-id="' + id + '">' + LBL[id] + (bil[id] ? '<i>' + bil[id] + '</i>' : '') + '</button>';
       }).join('') + '</div><div class="kw-isi">';
-      return h + (tab === 'bank' ? bank(k) : tab === 'saham' ? saham(k) : tab === 'pendapatan' ? pendapatan(k) : aset) + '</div>';
+      return h + (tab === 'bank' ? bank(k) : tab === 'saham' ? saham(k) : tab === 'pendapatan' ? pendapatan(k) : tab === 'sprm' ? sprm(p) : aset) + '</div>';
     } catch (e) { return aset; }
   }
   W.document.addEventListener('click', function (ev) {
@@ -65,6 +100,8 @@
     else if (a === 'simpan') { r = KW.simpanWang(n); } else if (a === 'keluar') { r = KW.keluarWang(n); } else if (a === 'tetap') { r = KW.bukaTetap(n); } else if (a === 'keluar-tetap') { r = KW.keluarTetap(); }
     else if (a === 'pinjam') { r = KW.pinjam(n); } else if (a === 'lunas') { r = KW.bayarPinjaman(); }
     else if (a === 'beli') { r = KW.beliSaham(id, 1); } else if (a === 'jual') { r = KW.jualSaham(id, 'semua'); }
+    else if (a === 'tawaran') { r = W.MyPolitikSPRM.jawabTawaran(id); } else if (a === 'rayuan') { r = W.MyPolitikSPRM.rayuan(); } else if (a === 'ampun') { r = W.MyPolitikSPRM.pengampunan(); } else if (a === 'memoir') { r = W.MyPolitikSPRM.memoir(); }
+    else if (a === 'bela') { var bl = W.document.querySelector('input[name=kw-bela]:checked'), pg = W.document.querySelector('input[name=kw-peguam]:checked'); r = W.MyPolitikSPRM.pilihBela(bl ? bl.value : 'bicara', pg ? pg.value : 'tiada'); }
     else if (a === 'ceramah') { r = KW.ceramah(); } else if (a === 'buku') { r = KW.tulisBuku(); } else if (a === 'togol') { r = KW.togol(id); }
     if (r && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (UI().render) { UI().render(); }

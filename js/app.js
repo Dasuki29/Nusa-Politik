@@ -784,6 +784,10 @@
         '<span>Semua jawatan anda telah dilucutkan (Fasal 20.10b).</span>' + (rg.hukuman && rg.hukuman.jawatanDilucut ? ' <span>Jawatan dilucutkan:</span> ' + esc(rg.hukuman.jawatanDilucut) + '.' : '') +
         ' <span>Anda tidak boleh mencalon, mengundi atau bertanding dalam pemilihan parti, dan tidak boleh menggunakan AP untuk tugas rasmi jawatan.</span>' : '';
     }
+    var SPj = W.MyPolitikSPRM; if (kg && SPj && SPj.dipenjara(p)) {                     // v14.40: penjara
+      var kj = SPj.keadaan(p); kg.hidden = false; kg.className = 'banner banner--pecat';
+      kg.innerHTML = '<strong>🔒 <span>Anda sedang menjalani hukuman penjara</span> · <span>bebas</span> ' + esc(kj.bebasLabel) + '</strong><span>Tiada AP, elaun atau jawatan kerajaan. Rayuan, pengampunan dan memoir di tab Profil › Harta › SPRM.</span>';
+    }
     var jl = $('p-jawatan-lain');
     if (jl) {
       var semua = J ? J.ringkas(p) : [];

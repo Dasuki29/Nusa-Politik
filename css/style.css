@@ -1342,3 +1342,4 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .kw-saham .kw-ak { white-space: nowrap; } .kw-saham .ht-btn { min-height: 32px; padding: 3px 8px; font-size: .74rem; margin-left: 3px; }
 .kw-saham tr.kw-tip td { background: rgba(242, 183, 5, .15); }
 @media (max-width: 480px) { .kw-saham th:nth-child(3), .kw-saham td:nth-child(3) { display: none; } }
+.kw-pil { display: block; padding: 4px 0; font-size: .84rem; } .kw-pil small { color: var(--text-muted, #666); }

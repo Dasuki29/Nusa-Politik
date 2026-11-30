@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.40 — ⚖️ Kewangan Fasa 2: Rasuah besar, SPRM, mahkamah, penjara (maklum balas baris 44, mockup dipersetujui)
+
+- **Sub-tab ⚖️ SPRM** dalam tab 💰 Harta: meter Risiko Siasatan = risiko rasuah sendiri (susut 1 sebulan) + 30% Risiko Audit harta (aset disembunyikan) + 30% risiko tadbir urus (maklumat dalaman, pengarah syarikat, jalan pintas kabinet).
+- **💼 Tawaran rasuah besar:** acara rawak 8% sebulan bagi pemegang jawatan kerajaan, nilai ikut jawatan (EXCO RM 50 ribu hingga PM RM 5 juta, ±30%). Tolak (Integriti Parti +3) · Terima (tunai, Risiko Siasatan +30, bukti tersimpan) · Lapor kepada SPRM (Integriti +10, Reputasi +4, Penentang +5). Tidak dijawab bulan itu = luput.
+- **Kes 5 peringkat:** Risiko 50+ membuka siasatan ((risiko − 40) / 200 sebulan) → ditahan reman (Stress +15, Reputasi −3) → didakwa (jawatan kerajaan dilucutkan; pilih Bicara penuh / Tawar pengakuan / Dakwa pendakwaan politik dan peguam RM 0-400,000) → perbicaraan 3-6 bulan → keputusan. Peluang bebas 35% + peguam (hingga +30%) + 30% jika tiada bukti, −10% bagi setiap bukti.
+- **Bersalah:** denda 5 x nilai rasuah (minimum RM 10,000), penjara 1-15 tahun (tawar pengakuan: separuh), kerusi dilucutkan dan **hilang kelayakan bertanding 5 tahun selepas bebas (Perkara 48)**; PRU dan calon Bebas menyemak kelayakan ini.
+- **🔒 Penjara:** banner di pengepala, AP 0 setiap bulan, tiada elaun atau jawatan kerajaan. Rayuan (RM 100,000, sekali, 25%), pengampunan selepas separuh hukuman (sekali setahun; peluang naik jika parti dalam kerajaan dan Hubungan Istana tinggi), memoir penjara (Reputasi +2, Sokongan Akar Umbi +3).
+- Modul baharu `js/sprm.js`; ujian pelayar `tools/ujian-kewangan.js` dilanjutkan dan ujian unit v14.40. Proses dan nilai ialah anggaran permainan, bukan prosedur SPRM atau mahkamah sebenar.
+
 ## v14.39 — 💰 Kewangan Peribadi Fasa 1: Bank, Saham, Pendapatan (maklum balas baris 44, mockup dipersetujui)
 
 - **Tab 💰 Harta kini ada 4 sub-tab:** 🏠 Aset (kandungan sedia ada) · 🏦 Bank · 📈 Saham · 💼 Pendapatan. Wang di bank dan saham (tolak pinjaman) dikira dalam kekayaan bersih untuk cukai dan Pengisytiharan Harta SPRM.

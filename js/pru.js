@@ -377,6 +377,7 @@
       var c = CONFIG[jenis], sebab = [];
       if (p.tyt && p.tyt.aktif) { sebab.push('Yang di-Pertua Negeri tidak boleh bertanding'); }   // v13.52
       if (dipecatP(p)) { return { boleh: false, sebab: ['Anda bukan lagi ahli parti (dipecat): bertanding sebagai calon Bebas'], ipMin: c.ipMin, minPeruntukan: c.minPeruntukan, peluang: 0 }; }   // v13.87
+      var SPx = modul('MyPolitikSPRM', 'sprm.js'), hlx = SPx && SPx.hilangLayak ? SPx.hilangLayak(p) : ''; if (hlx) { sebab.push(hlx); }   // v14.40: Perkara 48 / penjara
       if (ip < c.ipMin) { sebab.push('Perlu IP ' + c.ipMin + ' (anda ' + ip + ')'); }
       if (jenis === 'DUN' && !p.dun && !lain) { sebab.push('Wilayah Persekutuan tiada DUN'); }
       if (jenis === 'DUN' && !ada) { sebab.push('Perlu pegang jawatan Cawangan atau lebih'); }
@@ -411,6 +412,7 @@
       var sebab = [], dep = B.DEPOSIT[jenis];
       if (!a || (a.fasa !== 'isytihar' && a.fasa !== 'calon')) { sebab.push('Tiada fasa pencalonan'); }
       if (p.tyt && p.tyt.aktif) { sebab.push('Yang di-Pertua Negeri tidak boleh bertanding'); }
+      var SPy = modul('MyPolitikSPRM', 'sprm.js'), hly = SPy && SPy.hilangLayak ? SPy.hilangLayak(p) : ''; if (hly) { sebab.push(hly); }   // v14.40
       if (jenis === 'DUN' && !p.dun) { sebab.push('Wilayah Persekutuan tiada DUN'); }
       if (bermusim(p)) { var mp = musimPBB(p); if ((jenis === 'PARLIMEN' && mp !== 'PRU') || (jenis === 'DUN' && mp !== 'PRN')) { sebab.push('Kerusi ini tidak dipertandingkan dalam pilihan raya ini'); } }
       if (!pecat && a && !a.ditolak[jenis] && kl[jenis].boleh) { sebab.push('Mohon dicalonkan parti dahulu; pilihan Bebas dibuka jika permohonan ditolak'); }
