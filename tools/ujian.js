@@ -634,31 +634,29 @@ ujian('harta: pengisytiharan dicetus selepas 12 bulan atau dilantik ke jawatan k
   S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: Object.assign({}, KB.getKabinet(p), { hasGovernmentRole: true, roleLevel: 'EXCO_NEGERI' }) } });
   HT.prosesBulan({ rng: rngTetap(1) }); sama((HT.menunggu(S.loadPlayer()) || {}).sebab, 'kerajaan', 'dilantik ke jawatan kerajaan');
 });
-ujian('harta: pengisytiharan telus bayar cukai, Integriti +15, Risiko Audit -15; tunggakan jika tunai tidak cukup', () => {
+ujian('harta: pengisytiharan telus bayar cukai, Integriti +15, Risiko SPRM -15 (v14.47); tunggakan jika tunai tidak cukup', () => {
   const HT = g.MyPolitikHarta, IG = g.MyPolitikIntegriti; htPemain({ myr: 300000 });
-  S.applyEffects({}, { kiraTindakan: false, patch: { harta: Object.assign({}, HT.getHarta(S.loadPlayer()), { cukaiTerkumpul: 5000, risikoAudit: 40, menunggu: { sebab: 'kitaran' } }) } });
+  S.applyEffects({}, { kiraTindakan: false, patch: { sprm: { v2: true, risiko: 40, sumber: { aset: 40 } }, harta: Object.assign({}, HT.getHarta(S.loadPlayer()), { cukaiTerkumpul: 5000, menunggu: { sebab: 'kitaran' } }) } });
   const m0 = S.loadPlayer().myr, sk0 = IG.getIntegriti(S.loadPlayer()).skor; const r = HT.isytihar('telus'); betul(r.ok, r.ralat);
-  const p = S.loadPlayer(); sama(p.myr, m0 - 5000); sama(IG.getIntegriti(p).skor, sk0 + 15); sama(HT.getHarta(p).risikoAudit, 25); sama(HT.getHarta(p).cukaiTerkumpul, 0);
+  const p = S.loadPlayer(); sama(p.myr, m0 - 5000); sama(IG.getIntegriti(p).skor, sk0 + 15); sama(g.MyPolitikSPRM.risiko(p), 25); sama(HT.getHarta(p).cukaiTerkumpul, 0);
   htPemain({ myr: 1000 });
   S.applyEffects({}, { kiraTindakan: false, patch: { harta: Object.assign({}, HT.getHarta(S.loadPlayer()), { cukaiTerkumpul: 5000, menunggu: { sebab: 'kitaran' } }) } });
   betul(HT.isytihar('telus').ok); sama(S.loadPlayer().myr, 0); sama(HT.getHarta(S.loadPlayer()).tertunggak, 4000, 'baki ditangguh');
 });
-ujian('harta: sembunyi aset kekalkan tunai, naikkan Risiko Audit +25 (dan risiko tadbir urus +15 jika jawatan kerajaan)', () => {
+ujian('harta: sembunyi aset kekalkan tunai, Risiko SPRM +25 (sumber: aset disembunyikan; v14.47)', () => {
   const HT = g.MyPolitikHarta, IG = g.MyPolitikIntegriti; let p = htPemain();
   S.applyEffects({}, { kiraTindakan: false, patch: { harta: Object.assign({}, HT.getHarta(p), { cukaiTerkumpul: 8000, menunggu: { sebab: 'kitaran' } }) } });
   const m0 = S.loadPlayer().myr; betul(HT.isytihar('sembunyi').ok);
-  p = S.loadPlayer(); sama(p.myr, m0, 'tunai dikekalkan'); sama(HT.getHarta(p).cukaiElak, 8000); sama(HT.getHarta(p).cukaiTerkumpul, 0); sama(HT.getHarta(p).risikoAudit, 25);
-  p = htPemain(); S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: Object.assign({}, KB.getKabinet(p), { hasGovernmentRole: true, roleLevel: 'EXCO_NEGERI' }), harta: Object.assign({}, HT.getHarta(p), { menunggu: { sebab: 'kerajaan' } }) } });
-  const r0 = IG.getIntegriti(S.loadPlayer()).risiko; betul(HT.isytihar('sembunyi').ok); sama(IG.getIntegriti(S.loadPlayer()).risiko, r0 + 15, 'risiko tadbir urus');
+  p = S.loadPlayer(); sama(p.myr, m0, 'tunai dikekalkan'); sama(HT.getHarta(p).cukaiElak, 8000); sama(HT.getHarta(p).cukaiTerkumpul, 0); sama(g.MyPolitikSPRM.risiko(p), 25); sama(g.MyPolitikSPRM.getSPRM(p).sumber.aset, 25);
 });
-ujian('harta: audit SPRM ke atas aset disembunyikan: bayar cukai + denda 100%, Integriti -15, Reputasi -8', () => {
-  const HT = g.MyPolitikHarta, IG = g.MyPolitikIntegriti; let p = htPemain({ myr: 100000, reputasi: 50 });
-  S.applyEffects({}, { kiraTindakan: false, patch: { harta: Object.assign({}, HT.getHarta(p), { cukaiElak: 3000, risikoAudit: 60, terakhir: p.tahun * 12 + p.bulan }) } });
-  const m0 = S.loadPlayer().myr, sk0 = IG.getIntegriti(S.loadPlayer()).skor, e = HT.prosesBulan({ rng: rngTetap(0) }).peristiwa;
-  betul(e.some((x) => x.jenis === 'harta_audit'), 'peristiwa audit');
-  p = S.loadPlayer(); sama(m0 - p.myr, 6000, 'cukai 3,000 + denda 3,000'); sama(IG.getIntegriti(p).skor, sk0 - 15); sama(p.reputasi, 42); sama(HT.getHarta(p).cukaiElak, 0); sama(HT.getHarta(p).risikoAudit, 10);
-  p = htPemain(); S.applyEffects({}, { kiraTindakan: false, patch: { harta: Object.assign({}, HT.getHarta(p), { cukaiElak: 3000, risikoAudit: 60, terakhir: p.tahun * 12 + p.bulan }) } });
-  sama(HT.prosesBulan({ rng: rngTetap(0.9) }).peristiwa.some((x) => x.jenis === 'harta_audit'), false, 'rng tinggi = tiada audit');
+ujian('harta: audit lama dimatikan; aset disembunyikan dikutip oleh Audit SPRM tunggal (cukai + denda 100% + yuran; v14.47)', () => {
+  const HT = g.MyPolitikHarta, IG = g.MyPolitikIntegriti, SP = g.MyPolitikSPRM; let p = htPemain({ myr: 100000, reputasi: 50 });
+  S.applyEffects({}, { kiraTindakan: false, patch: { sprm: { v2: true, risiko: 65, sumber: { aset: 65 } }, harta: Object.assign({}, HT.getHarta(p), { cukaiElak: 3000, risikoAudit: 60, terakhir: p.tahun * 12 + p.bulan }) } });
+  sama(HT.prosesBulan({ rng: rngTetap(0) }).peristiwa.some((x) => x.jenis === 'harta_audit'), false, 'audit harta lama tiada');
+  const e = SP.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(e.some((x) => /Audit/.test(x.mesej)), JSON.stringify(e));
+  const k = SP.keadaan(S.loadPlayer()); sama(k.audit.cukai, 6000); sama(k.audit.yuran, 2500, 'ahli: yuran x1');
+  const m0 = S.loadPlayer().myr, sk0 = IG.getIntegriti(S.loadPlayer()).skor, r = SP.jawabAudit('kerjasama'); betul(r.ok, r.ralat);
+  p = S.loadPlayer(); sama(m0 - p.myr, 8500); sama(HT.getHarta(p).cukaiElak, 0); sama(SP.risiko(p), 64 - 25); sama(IG.getIntegriti(p).skor, sk0 + 8); sama(SP.keadaan(p).tenang, 12, 'tempoh tenang');
 });
 ujian('harta: Agensi / Syarikat Media mengurangkan peluang krisis politik (yang lebih baik dipakai)', () => {
   const HT = g.MyPolitikHarta; htPemain();
@@ -897,16 +895,17 @@ ujian('glc: lobi berjaya potong IP dan Dana, beri jawatan 36 bulan; gagal hilang
 ujian('glc: ganjaran bulanan ikut sektor, konflik, audit, sekali sebulan; tamat 36 bulan', () => {
   const GL = glcPemain(); GL.bukaLobi('kerajaan'); GL.lobi('pertanian_pengarah', { rng: () => 0 });
   const a = S.loadPlayer(); GL.prosesBulan({ rng: () => 0.99 }); GL.prosesBulan({ rng: () => 0.99 });
-  const b = S.loadPlayer(), gl = GL.getGLC(b); sama(b.myr - a.myr, 800, 'RM1,000 x0.8 (Pertanian)'); sama(gl.konflik, 3, '2 + 1 Pertanian'); sama(gl.audit, 1); sama(b.kesetiaan.akarUmbi - a.kesetiaan.akarUmbi, 2, 'akar umbi +2 sebulan');
+  const b = S.loadPlayer(), gl = GL.getGLC(b); sama(b.myr - a.myr, 800, 'RM1,000 x0.8 (Pertanian)'); sama(gl.konflik, 3, '2 + 1 Pertanian'); sama(g.MyPolitikSPRM.getSPRM(b).sumber.konflik, 2, 'v14.47: Risiko SPRM +2 sebulan (konflik), sekali sebulan'); sama(b.kesetiaan.akarUmbi - a.kesetiaan.akarUmbi, 2, 'akar umbi +2 sebulan');
   S.applyEffects({}, { kiraTindakan: false, patch: { glc: Object.assign({}, gl, { jawatan: Object.assign({}, gl.jawatan, { tamat: 0 }), akhir: '' }) } });
   GL.prosesBulan({ rng: () => 0.99 }); sama(GL.getGLC(S.loadPlayer()).jawatan, null, 'tamat tempoh');
 });
-ujian('glc: tamat jika dilantik Menteri; pembaharuan hanya 6 bulan terakhir; pemecatan SPRM denda dan Integriti', () => {
+ujian('glc: tamat jika dilantik Menteri; pembaharuan hanya 6 bulan terakhir; Audit SPRM melepaskan jawatan GLC jika konflik tinggi (v14.47)', () => {
   const GL = glcPemain(); GL.bukaLobi('kerajaan'); GL.lobi('pertanian_pengarah', { rng: () => 0 });
   sama(GL.baharui().ok, false, 'terlalu awal');
-  let p = S.loadPlayer(), gl = GL.getGLC(p); S.applyEffects({}, { kiraTindakan: false, patch: { glc: Object.assign({}, gl, { audit: 80, konflik: 70 }) } });
-  const m0 = S.loadPlayer().myr; GL.prosesBulan({ rng: () => 0 }); p = S.loadPlayer();
-  sama(GL.getGLC(p).jawatan, null, 'dipecat'); sama(m0 - p.myr, 5000, 'denda');
+  let p = S.loadPlayer(), gl = GL.getGLC(p); S.applyEffects({}, { kiraTindakan: false, patch: { glc: Object.assign({}, gl, { audit: 80, konflik: 70 }), sprm: { v2: true, risiko: 70, sumber: { konflik: 70 } } } });
+  GL.prosesBulan({ rng: () => 0 }); sama(GL.getGLC(S.loadPlayer()).jawatan !== null, true, 'tiada pemecatan audit GLC berasingan');
+  g.MyPolitikSPRM.prosesBulan({ rng: () => 0.99 }); betul(g.MyPolitikSPRM.jawabAudit('kerjasama').ok); p = S.loadPlayer();
+  sama(GL.getGLC(p).jawatan, null, 'dilepaskan selepas Audit SPRM');
   GL.bukaLobi('kerajaan'); GL.lobi('pertanian_pengarah', { rng: () => 0 }); p = S.loadPlayer(); gl = GL.getGLC(p);
   S.applyEffects({}, { kiraTindakan: false, patch: { glc: Object.assign({}, gl, { jawatan: Object.assign({}, gl.jawatan, { tamat: gl.jawatan.mula + 5 }) }) } });
   const t0 = GL.getGLC(S.loadPlayer()).jawatan.tamat; betul(GL.baharui().ok, 'boleh baharui'); sama(GL.getGLC(S.loadPlayer()).jawatan.tamat, t0 + 36);
@@ -4057,16 +4056,16 @@ ujian('v14.39 Kewangan Fasa 1: bank (simpanan, tetap, pinjaman, lelong), saham (
   /* maklumat dalaman */
   P.tetap({ kabinet: Object.assign({}, g.MyPolitikKabinet.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya' }) });
   P.tetap({ bulan: 2 }); KW.prosesBulan({ rng: () => 0.01 }); let k = KW.keadaan(S.loadPlayer()); betul(k.tip, 'petunjuk maklumat dalaman');
-  const id = k.tip.id, rs0 = IG.getIntegriti(S.loadPlayer()).risiko; r = KW.beliSaham(id, 5); betul(r.ok && /maklumat dalaman/.test(r.mesej), r.ralat || r.mesej);
-  betul(IG.getIntegriti(S.loadPlayer()).risiko >= rs0 + 20 || IG.getIntegriti(S.loadPlayer()).risiko === 100, 'risiko tadbir urus');
+  const id = k.tip.id, rs0 = g.MyPolitikSPRM.risiko(S.loadPlayer()); r = KW.beliSaham(id, 5); betul(r.ok && /maklumat dalaman/.test(r.mesej), r.ralat || r.mesej);
+  betul(g.MyPolitikSPRM.risiko(S.loadPlayer()) >= rs0 + 20 || g.MyPolitikSPRM.risiko(S.loadPlayer()) === 100, 'risiko tadbir urus');
   const hg = KW.getKW(S.loadPlayer()).saham.harga[id]; P.tetap({ bulan: 3 }); KW.prosesBulan({ rng: () => 0.5 }); betul(KW.getKW(S.loadPlayer()).saham.harga[id] >= hg * 1.19, 'harga naik 20%+');
   /* dividen Disember */
   P.tetap({ bulan: 12 }); const m0 = S.loadPlayer().myr; KW.prosesBulan({ rng: () => 0.5 }); betul(S.loadPlayer().myr > m0 || id === 'kilat', 'dividen');
   /* pendapatan */
   r = KW.ceramah(); betul(r.ok, r.ralat); betul(!KW.ceramah().ok, 'sekali sebulan'); r = KW.tulisBuku(); betul(r.ok, r.ralat); betul(!KW.tulisBuku().ok, 'sekali');
   betul(!KW.togol('perunding').ok, 'pemegang jawatan kerajaan tiada perunding'); r = KW.togol('pengarah'); betul(r.ok && /Kod Etika/.test(r.mesej), r.mesej);
-  const rs1 = IG.getIntegriti(S.loadPlayer()).risiko, m1 = S.loadPlayer().myr; P.tetap({ tahun: 2028, bulan: 1 }); KW.prosesBulan({ rng: () => 0.5 });
-  betul(S.loadPlayer().myr >= m1 + 5500, 'gaji pengarah + royalti'); betul(IG.getIntegriti(S.loadPlayer()).risiko >= Math.min(100, rs1 + 5), 'risiko pengarah');
+  const rs1 = g.MyPolitikSPRM.risiko(S.loadPlayer()), m1 = S.loadPlayer().myr; P.tetap({ tahun: 2028, bulan: 1 }); KW.prosesBulan({ rng: () => 0.5 });
+  betul(S.loadPlayer().myr >= m1 + 5500, 'gaji pengarah + royalti'); betul(g.MyPolitikSPRM.risiko(S.loadPlayer()) >= Math.min(100, rs1 + 5), 'risiko pengarah');
   /* pinjaman: gagal bayar 3 bulan -> lelong */
   P.daftar({}); P.tetap({ tahun: 2027, bulan: 1, myr: 50000 }); betul(H.beli('rumah').ok); r = KW.pinjam(30000); betul(r.ok, r.ralat); betul(!KW.pinjam(900000).ok, 'had pinjaman');
   P.tetap({ myr: 0 }); for (let i = 2; i <= 4; i++) { P.tetap({ bulan: i, myr: 0 }); KW.prosesBulan({ rng: () => 0.5 }); }
@@ -4088,7 +4087,7 @@ ujian('v14.40 SPRM: tawaran rasuah, Risiko Siasatan, kes 5 peringkat (bebas / be
   r = SP.pilihBela('bicara', 'ternama'); betul(!r.ok, 'dana tidak cukup untuk peguam ternama? ' + JSON.stringify(r)); r = SP.pilihBela('tawar', 'tiada'); betul(r.ok, r.ralat);
   P.tetap({ bulan: 5 }); ev = SP.prosesBulan({ rng: () => 0.01 }).peristiwa; betul(ev.some((e) => /BERSALAH/.test(e.mesej)), JSON.stringify(ev));
   let p = S.loadPlayer(); betul(SP.dipenjara(p)); sama(PRU.getPRU(p).status, null, 'kerusi dilucut (Perkara 48)'); betul(/penjara/.test(SP.hilangLayak(p)));
-  betul(PRU.kelayakan(p).PARLIMEN.sebab.some((s) => /penjara/.test(s)), 'tidak layak bertanding');
+  betul(PRU.kelayakanBebas(p).PARLIMEN.sebab.some((s) => /penjara/.test(s)), 'tidak layak bertanding (juga sebagai Bebas)'); sama(g.MyPolitikEtika.getEtika(p).status, 'dipecat', 'v14.47: parti memecat selepas sabitan');
   P.tetap({ bulan: 6, ap: 8 }); SP.prosesBulan({ rng: () => 0.5 }); sama(S.loadPlayer().ap, 0, 'AP 0 dalam penjara');
   r = SP.memoir(); betul(r.ok, r.ralat); betul(!SP.memoir().ok); betul(!SP.pengampunan().ok, 'belum separuh hukuman');
   P.tetap({ myr: 200000 }); r = SP.rayuan({ rng: () => 0.9 }); betul(r.ok && !r.berjaya, 'rayuan ditolak'); betul(!SP.rayuan().ok, 'sekali');
@@ -4204,7 +4203,7 @@ ujian('v14.43 Acara rawak: kos berskala ikut jawatan, sekatan Duta / TYT / penja
   const m1 = S.loadPlayer().myr; betul(KB.jawabAcara('sidang').ok); sama(m1 - S.loadPlayer().myr, 850, 'bayaran kabinet = paparan');
 });
 
-ujian('v14.43 Fasa 2: 24 acara ikut peranan, kolam ikut jawatan, kesan Tadbir Urus / Risiko Siasatan', () => {
+ujian('v14.43 Fasa 2: 24 acara ikut peranan, kolam ikut jawatan, kesan Tadbir Urus / Risiko SPRM', () => {
   const sen = EV.senaraiAcara(), kat = (k) => sen.filter((a) => a.kategori === k).length;
   sama(['wakil', 'kerajaan', 'dewan', 'pembangkang', 'luar', 'kewangan', 'sprm', 'awal'].map(kat).join(), '3,3,3,3,3,3,3,3'); sama(sen.length, 69);
   const kolam = () => { const ids = new Set(); for (let i = 0; i < 40; i++) { const e = EV.janaAcara({ abaikanPeluang: true, rng: () => (i * 0.0247) % 1 }); if (e) { ids.add(e.kategori); } EV.buangTertunggak(); EV.reset(); } return ids; };
@@ -4215,7 +4214,7 @@ ujian('v14.43 Fasa 2: 24 acara ikut peranan, kolam ikut jawatan, kesan Tadbir Ur
   k = kolam(); betul(k.has('kerajaan') && !k.has('pembangkang'), 'Menteri: ' + [...k]);
   // kesan sistem lain: projek lewat, luluskan kos tambahan = Tadbir Urus -3, Risiko Siasatan +8
   P.tetap({ myr: 50000 }); const r0 = KB.getKabinet(S.loadPlayer()).governanceRating, s0 = g.MyPolitikSPRM.getSPRM(S.loadPlayer()).risiko;
-  const e = EV.janaAcara({ paksa: 'kerajaan_projek_lewat', abaikanPeluang: true }); betul(/Tadbir Urus -3%, Risiko Siasatan \+8/.test(cari(e.pilihan, 'c').ringkas), cari(e.pilihan, 'c').ringkas);
+  const e = EV.janaAcara({ paksa: 'kerajaan_projek_lewat', abaikanPeluang: true }); betul(/Tadbir Urus -3%, Risiko SPRM \+8/.test(cari(e.pilihan, 'c').ringkas), cari(e.pilihan, 'c').ringkas);
   const r = EV.pilih('c'); betul(r.ok, r.ralat); sama(KB.getKabinet(S.loadPlayer()).governanceRating, Math.max(0, r0 - 3)); sama(g.MyPolitikSPRM.getSPRM(S.loadPlayer()).risiko, s0 + 8);
   // setiap acara baharu boleh dijawab tanpa ralat
   sen.filter((a) => ['wakil', 'kerajaan', 'dewan', 'pembangkang', 'luar', 'kewangan', 'sprm', 'awal'].indexOf(a.kategori) >= 0).forEach((a) => {
@@ -4237,6 +4236,40 @@ ujian('v14.45 Keluarga: anak naik jawatan sayap hanya pada tahun pemilihan parti
   const jangka = []; for (let t = 2031; t <= 2041; t++) { if (E.adalahTahunPemilihan(t)) { jangka.push(t); } }
   sama(naik.join(), jangka.slice(0, 4).join(), 'naik hanya pada tahun pemilihan'); betul(naik.length <= 4 && naik.length >= 3, 'paling banyak sekali sepenggal: ' + naik);
   betul(K.pemilihanSeterusnya(S.loadPlayer()) >= 2041, 'tahun pemilihan seterusnya');
+});
+
+ujian('v14.47 Integriti: satu meter Risiko SPRM, rantaian surat / audit / siasatan, tempoh tenang, satu kejadian satu hukuman, parti ikut mahkamah, migrasi', () => {
+  const SP = g.MyPolitikSPRM, IG = g.MyPolitikIntegriti, ET = g.MyPolitikEtika, K = g.MyPolitikKabinet;
+  const menteri = () => { P.daftar({}); P.tetap({ tahun: 2027, bulan: 1, myr: 200000, ap: 10 }); P.tetap({ kabinet: Object.assign({}, K.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya', portfolioId: 'x' }) }); };
+  // migrasi meter lama (sekali): tadbir 50%, harta 50%, GLC 30%
+  P.daftar({}); P.tetap({ sprm: { risiko: 10 }, integriti: { skor: 60, whip: 60, risiko: 40 }, harta: { aset: {}, risikoAudit: 20, cukaiElak: 0 }, glc: { audit: 10, konflik: 0 } });
+  let x = SP.getSPRM(S.loadPlayer()); sama(x.risiko, 10 + 20 + 10 + 3); sama(x.sumber.kabinet, 20); sama(x.sumber.aset, 10); sama(x.sumber.konflik, 3); sama(x.sumber.rasuah, 10);
+  // integriti.tambahRisiko diteruskan ke Risiko SPRM (sumber kabinet)
+  menteri(); IG.tambahRisiko(12, 'ujian'); sama(SP.risiko(S.loadPlayer()), 12); sama(SP.getSPRM(S.loadPlayer()).sumber.kabinet, 12);
+  // satu kejadian, satu hukuman: acara kabinet "Isu Tender" -> Risiko SPRM sahaja, tiada aduan Lembaga Disiplin
+  menteri(); let kb = S.loadPlayer().kabinet; kb.acara = { id: 'tender' }; P.tetap({ kabinet: kb });
+  let r = K.jawabAcara('beri', { rng: () => 0 }); betul(r.ok, r.ralat); sama(SP.risiko(S.loadPlayer()), 18, '12 x 1.5'); sama(ET.getEtika(S.loadPlayer()).siasatan, null, 'tiada aduan parti'); betul(/Risiko SPRM \+18/.test(r.mesej), r.mesej);
+  // rantaian: 40+ surat, 60+ audit, tempoh tenang 12 bulan
+  menteri(); P.tetap({ sprm: { v2: true, risiko: 45, sumber: { kabinet: 45 } } });
+  let ev = SP.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((e) => /surat permintaan/.test(e.mesej)), JSON.stringify(ev));
+  r = SP.jawabSurat('kerjasama'); betul(r.ok, r.ralat); sama(SP.risiko(S.loadPlayer()), 44 - 10); sama(S.loadPlayer().ap, 9);
+  P.tetap({ bulan: 2, sprm: Object.assign(SP.getSPRM(S.loadPlayer()), { risiko: 45 }) }); ev = SP.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(!ev.some((e) => /surat/.test(e.mesej)), 'surat sekali setahun');
+  P.tetap({ bulan: 3, sprm: Object.assign(SP.getSPRM(S.loadPlayer()), { risiko: 70 }) }); ev = SP.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((e) => /Audit/.test(e.mesej)), JSON.stringify(ev));
+  sama(SP.keadaan(S.loadPlayer()).audit.yuran, 15000, 'yuran x6 Menteri');
+  r = SP.jawabAudit('kerjasama'); betul(r.ok, r.ralat); sama(SP.risiko(S.loadPlayer()), 69 - 25); sama(SP.keadaan(S.loadPlayer()).tenang, 12);
+  P.tetap({ bulan: 4, sprm: Object.assign(SP.getSPRM(S.loadPlayer()), { risiko: 70 }) }); ev = SP.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(!ev.some((e) => /Audit|surat/.test(e.mesej)), 'tempoh tenang');
+  // audit tidak dijawab = enggan
+  menteri(); P.tetap({ sprm: { v2: true, risiko: 65, sumber: {} } }); SP.prosesBulan({ rng: () => 0.99 }); P.tetap({ bulan: 2 }); ev = SP.prosesBulan({ rng: () => 0.99 }).peristiwa;
+  betul(ev.some((e) => /tidak memberi kerjasama/.test(e.mesej)), JSON.stringify(ev)); sama(SP.risiko(S.loadPlayer()), 64 - 1 + 15);
+  // 75+: siasatan; parti ikut mahkamah (didakwa = digantung, bebas = dipulihkan)
+  menteri(); P.tetap({ sprm: { v2: true, risiko: 90, sumber: { rasuah: 90 } } });
+  P.tetap({ bulan: 2 }); SP.prosesBulan({ rng: () => 0.01 }); sama(SP.getSPRM(S.loadPlayer()).kes.tahap, 'siasat');
+  P.tetap({ bulan: 3 }); SP.prosesBulan({ rng: () => 0.5 }); P.tetap({ bulan: 4 }); ev = SP.prosesBulan({ rng: () => 0.5 }).peristiwa;
+  sama(ET.getEtika(S.loadPlayer()).status, 'digantung', 'didakwa = digantung'); betul(ev.some((e) => /menggantung hak keahlian/.test(e.mesej)));
+  betul(SP.pilihBela('bicara', 'tiada').ok); const tm = SP.getSPRM(S.loadPlayer()).kes.tamat; P.tetap({ tahun: Math.floor((tm - 1) / 12), bulan: ((tm - 1) % 12) + 1 });
+  ev = SP.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /membebaskan/.test(e.mesej)), JSON.stringify(ev)); sama(ET.getEtika(S.loadPlayer()).status, 'baik', 'bebas = dipulihkan');
+  // audit lama Integriti tidak lagi dibuka
+  menteri(); P.tetap({ integriti: { skor: 60, whip: 60, risiko: 90, auditTerakhir: -999 } }); IG.prosesBulan({ rng: () => 0.99 }); sama(IG.ringkasan(S.loadPlayer()).audit, null);
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

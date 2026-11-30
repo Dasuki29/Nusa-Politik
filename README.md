@@ -133,6 +133,7 @@ Modul utama dalam `js/`:
 | `ph-sarawak.js` | PH di Sarawak: pembahagian kerusi PH Sarawak (DAP / PKR / AMANAH), PRN Sarawak untuk DUN (antara muka seperti `sabah.js`), lawan GPS / PSB, ADUN pembangkang negeri (v14.38) |
 | `kewangan.js`, `kewangan-ui.js` | Kewangan peribadi (Fasa 1): sub-tab Bank (simpanan, simpanan tetap, pinjaman), Saham (6 kaunter rekaan, dividen, maklumat dalaman), Pendapatan (ceramah, buku, pengarah, perunding) dalam tab Harta (v14.39) |
 | `sprm.js` | Kewangan Fasa 2: tawaran rasuah besar, Risiko Siasatan SPRM, kes 5 peringkat (siasatan, reman, dakwa, bicara, keputusan), penjara, rayuan, pengampunan, hilang kelayakan Perkara 48 (sub-tab ⚖️ SPRM) (v14.40) |
+| `sprm.js` (v14.47) | Satu meter Risiko SPRM dengan pecahan sumber; rantaian surat (40+) · Audit SPRM (60+, tempoh tenang 12 bulan) · siasatan (75+ / bukti); parti ikut mahkamah; Papan ⚖️ Integriti |
 | `riwayat.js` | Riwayat kerjaya penuh untuk Rumusan Kerjaya: penanda bulanan (jawatan parti / kerajaan dengan tempoh, pilihan raya tanpa had, lompat parti, SPRM, gelaran), cerita automatik, puncak, garis masa (v14.41) |
 | `pendapatan.js` | Penyata Pendapatan: semua sumber dan kos bulanan dalam 4 kumpulan (tetingkap Teruskan bulan + Harta › Pendapatan), sejarah 12 bulan sebenar (v14.42) |
 | `events.js` / `EventDatabase.js` | Acara rawak: kos & ganjaran Dana berskala ikut jawatan, sekatan Duta / TYT / penjara, elak ulang 8 dan tempoh bertenang 18 bulan (v14.43) |

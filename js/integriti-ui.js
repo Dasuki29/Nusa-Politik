@@ -37,7 +37,7 @@
       if (r.amaran) { btn += '<button type="button" class="btn btn--danger btn--block" data-integriti="amaran">⚠️ Amaran Lembaga Disiplin: Jawab</button>'; }
       if (r.whipAcara) { btn += '<button type="button" class="btn btn--primary btn--block" data-integriti="whip">📣 Arahan Parti (Whip): ' + esc(r.whipAcara.tajuk) + '</button>'; }
       if (r.audit) { btn += '<button type="button" class="btn btn--danger btn--block" data-integriti="audit">🔎 Audit Ketelusan SPRM: Jawab</button>'; }
-      h += btn + '<p class="note" style="font-size:.78rem">' + (r.tunjukRisiko ? 'Risiko ' + IG.CONFIG.RISIKO_AUDIT + '% ke atas boleh mencetuskan Audit Ketelusan SPRM. ' : '') + 'Simulasi permainan.</p></section>';
+      h += btn + '<p class="note" style="font-size:.78rem">' + (r.tunjukRisiko ? 'Risiko ' + IG.CONFIG.RISIKO_AUDIT + '% ke atas boleh mencetuskan Audit Ketelusan SPRM. ' : '') + 'Risiko SPRM, audit dan kes mahkamah: tab Harta › ⚖️ Integriti. Simulasi permainan.</p></section>';
       return h;
     } catch (e) { return ''; }
   }

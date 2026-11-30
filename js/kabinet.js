@@ -572,13 +572,13 @@
     k.tekananPolitik = clamp(k.tekananPolitik + (x.tekanan || 0), 0, 100);
     k.popularitiNasional = clamp(k.popularitiNasional + (x.pop || 0), 0, 100);
     k.risikoRombak = clamp(k.risikoRombak + (x.rombak || 0), 0, 100);
-    if (c.etika) { var Et = ET(); if (Et && Et.selepasAcara) { var eo = Et.selepasAcara(p, c.etika, { rng: r }); patch.etika = eo.etika; if (eo.mesej) { mesej += eo.mesej; } } }
+    // v14.47: salah laku kerajaan tidak lagi dilapor ke Lembaga Disiplin parti; hanya Risiko SPRM (satu kejadian, satu hukuman)
     k.acara = null;
     if (ipX) { patch.ip = Math.max(0, (Number(p.ip) || 0) + ipX); }
     var res = simpan(k, kes, { patch: patch, log: { tindakan: 'acara_kabinet', nama: d.tajuk + ': ' + c.label, peringkat: 'ahli' } });
     if (!res.ok) { return { ok: false, ralat: res.ralat }; }
     var rIg = (c.id === 'pintas' ? 12 : 0) + (c.etika && c.etika.risiko > 0 ? Math.round(c.etika.risiko * 1.5) : 0);
-    if (rIg > 0 && root.MyPolitikIntegriti) { root.MyPolitikIntegriti.tambahRisiko(rIg, c.label); }     // v7.58: jalan pintas menaikkan governanceRisk
+    if (rIg > 0 && root.MyPolitikIntegriti) { root.MyPolitikIntegriti.tambahRisiko(rIg, c.label); if (rIg >= 5) { mesej += ' Risiko SPRM +' + rIg + '.'; } }     // v7.58: jalan pintas menaikkan governanceRisk
     if (x.stress) { var s = ST(); if (s && s.laras) { s.laras({ stress: x.stress }); } }
     return { ok: true, mesej: mesej, rating: x.rating || 0, tekanan: x.tekanan || 0, pop: x.pop || 0, rombak: x.rombak || 0, jaya: jaya };
   }

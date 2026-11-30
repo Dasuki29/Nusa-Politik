@@ -81,7 +81,7 @@
     var KW = modul('MyPolitikKewangan', 'kewangan.js'), kw = KW && KW.getKW ? cuba(function () { return KW.getKW(p); }) : null, P = KW ? KW.CONFIG.PENDAPATAN : null;
     if (kw && P) {
       var pd = kw.pendapatan;
-      if (pd.pengarah) { tambah('kerjaya', 'Pengarah syarikat', P.pengarah.gaji, kerajaan ? '⚠️ Kod Etika: risiko tadbir urus +' + P.pengarah.risiko : ''); }
+      if (pd.pengarah) { tambah('kerjaya', 'Pengarah syarikat', P.pengarah.gaji, kerajaan ? '⚠️ Kod Etika: Risiko SPRM +' + P.pengarah.risiko : ''); }
       if (pd.perunding && !kerajaan) { tambah('kerjaya', 'Perunding swasta', P.perunding.gaji, 'Akar Umbi ' + P.perunding.akar); }
       if (pd.buku && pd.buku.baki > 0) { tambah('kerjaya', 'Royalti buku', P.buku.royalti, 'baki ' + pd.buku.baki + ' bulan'); }
       /* 4. pelaburan & bank */

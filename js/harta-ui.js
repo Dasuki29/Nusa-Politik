@@ -40,8 +40,7 @@
       kv('Sewa hartanah sebulan', rm(r.pasif.sewa)) +
       kv('Kos penyelenggaraan sebulan', rm(r.pasif.kos)) +
       kv('Peluang krisis politik', r.pasif.imej ? Math.round((1 - r.pasif.imej) * 100) + '% daripada asas' : '100% asas') +
-      kv('Risiko Audit SPRM', r.risikoAudit + ' / 100') +
-      '<div class="ht-bar" role="progressbar" aria-label="Risiko Audit SPRM" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + r.risikoAudit + '"><i class="' + (r.risikoAudit >= 50 ? 'is-bahaya' : '') + '" style="width:' + r.risikoAudit + '%"></i></div>' +
+      (W.MyPolitikSPRM ? kv('Risiko SPRM (Harta › ⚖️ Integriti)', W.MyPolitikSPRM.risiko(p) + ' / 100') : '') +   // v14.47: meter tunggal
       kv('Pengisytiharan seterusnya', r.menunggu ? 'menunggu jawapan' : 'dalam ' + r.bulanBaki + ' bulan');
     if (r.menunggu) {
       h += '<div class="ht-tunggu" role="alert"><b>📋 Pengisytiharan Harta SPRM wajib</b><p style="margin:4px 0 8px">' + (r.menunggu.sebab === 'kerajaan' ? 'Anda dilantik ke jawatan kerajaan.' : 'Tiba masa pengisytiharan tahunan.') +

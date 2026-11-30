@@ -154,12 +154,13 @@
     g.akhir = kunci;
     if (kerajaan(p)) { tamatkan(g, p, 'menteri', {}, 'glc_tamat'); ev.push({ jenis: 'glc_tamat', mesej: 'Jawatan GLC tamat kerana anda dilantik ke jawatan kerajaan.' }); return { peristiwa: ev }; }
     var j = g.jawatan;
-    g.konflik = clamp(g.konflik + (j.dk || CONFIG.KONFLIK), 0, 100); g.audit = clamp(g.audit + (j.da || CONFIG.AUDIT), 0, 100);
+    g.konflik = clamp(g.konflik + (j.dk || CONFIG.KONFLIK), 0, 100);
+    var SPg = modul('MyPolitikSPRM', 'sprm.js'); if (SPg && SPg.tambah) { SPg.tambah((j.da || CONFIG.AUDIT) + 1, 'konflik'); p = S().loadPlayer(); }   // v14.47: Audit GLC digabung ke Risiko SPRM
     var ig = IG(), skor = ig && ig.getIntegriti ? Number(ig.getIntegriti(p).skor) : 50;
     var kes = { myr: j.gaji, ip: j.ip, reputasi: j.reputasi || 0 };
     if (j.akarUmbi) { kes.kesetiaan = { akarUmbi: j.akarUmbi }; }
     if (g.konflik >= 60) { kes.reputasi -= 1; }
-    var risiko = g.audit >= CONFIG.AUDIT_MULA || skor < CONFIG.SKOR_RENDAH;
+    var risiko = false;   // v14.47: pemecatan audit GLC kini melalui Audit SPRM (sprm.js)
     var kemungkinan = risiko ? clamp((g.audit - CONFIG.AUDIT_MULA) / 200 + (skor < CONFIG.SKOR_RENDAH ? 0.1 : 0), 0.02, 0.6) : 0;
     if (risiko && rngBulan(p, o, 'pecat')() < kemungkinan) {
       var denda = Math.min(CONFIG.DENDA, Math.max(0, Number(p.myr) || 0));

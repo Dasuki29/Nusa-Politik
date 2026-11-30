@@ -156,7 +156,7 @@
     if (on && jenis === 'perunding' && kerajaan(p)) { return { ok: false, ralat: 'Pemegang jawatan kerajaan tidak boleh menjadi perunding swasta.' }; }
     x.pendapatan[jenis] = on; var nm = jenis === 'pengarah' ? 'Pengarah syarikat' : 'Perunding swasta';
     var r = simpan(x, {}, { tindakan: 'kw_' + jenis, nama: (on ? 'Mula: ' : 'Berhenti: ') + nm, peringkat: 'ahli' });
-    return r.ok ? { ok: true, mesej: on ? 'Anda kini ' + nm.toLowerCase() + '.' + (jenis === 'pengarah' && kerajaan(p) ? ' Amaran: pemegang jawatan kerajaan dilarang (Kod Etika); risiko tadbir urus naik setiap bulan.' : '') : 'Anda berhenti sebagai ' + nm.toLowerCase() + '.' } : r;
+    return r.ok ? { ok: true, mesej: on ? 'Anda kini ' + nm.toLowerCase() + '.' + (jenis === 'pengarah' && kerajaan(p) ? ' Amaran: pemegang jawatan kerajaan dilarang (Kod Etika); Risiko SPRM naik setiap bulan.' : '') : 'Anda berhenti sebagai ' + nm.toLowerCase() + '.' } : r;
   }
 
   /* ---------- Bulanan (calendar.js) ---------- */

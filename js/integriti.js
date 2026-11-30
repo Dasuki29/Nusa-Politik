@@ -85,10 +85,11 @@
 
   /* ---------- Governance Risk ---------- */
   /** Naikkan (atau turunkan) governanceRisk; hanya bagi pemegang jawatan kerajaan. Pulang nilai baharu atau null. */
-  function tambahRisiko(n, sebab) {
+  function tambahRisiko(n, sebab, sumber) {
     var p = S().loadPlayer(); if (!p || !pegangKerajaan(p)) { return null; }
+    var SP = modul('MyPolitikSPRM', 'sprm.js');                          // v14.47: diteruskan ke meter tunggal Risiko SPRM
+    if (SP && SP.tambah) { return SP.tambah(n, sumber || 'kabinet', sebab); }
     var d = getIntegriti(p); d.risiko = clamp(Math.round(d.risiko + n), 0, 100);
-    if (sebab && n > 0) { rekod(d, p, 'risiko', 'Risiko tadbir urus +' + Math.round(n) + ': ' + sebab); }
     simpan(d, {}); return d.risiko;
   }
 
@@ -217,13 +218,14 @@
     // 1. pemulihan & kesan skor
     if (d.whip < CONFIG.WHIP_AWAL) { d.whip = Math.min(CONFIG.WHIP_AWAL, d.whip + CONFIG.WHIP_PULIH); }
     if (d.skor >= CONFIG.SKOR_TINGGI) { kes.kesetiaan = { akarUmbi: 1 }; } else if (d.skor < CONFIG.SKOR_RENDAH) { kes.kesetiaan = { akarUmbi: -1 }; }
-    if (kb.hasGovernmentRole) { d.risiko = clamp(d.risiko - CONFIG.RISIKO_SUSUT + (Number(kb.governanceRating) < 40 ? CONFIG.RISIKO_RATING_RENDAH + CONFIG.RISIKO_SUSUT : 0), 0, 100); }
-    else { d.risiko = 0; d.audit = null; }
+    var SPm = modul('MyPolitikSPRM', 'sprm.js');                       // v14.47: Audit Ketelusan digantikan Audit SPRM (sprm.js); tadbir urus lemah menambah Risiko SPRM
+    d.audit = null;   // meter lama d.risiko dibekukan (digabung sekali ke Risiko SPRM oleh sprm.js)
+    if (kb.hasGovernmentRole && Number(kb.governanceRating) < 40 && SPm && SPm.tambah) { SPm.tambah(CONFIG.RISIKO_RATING_RENDAH, 'kabinet'); p = S().loadPlayer(); }
     // 2. acara tidak dijawab
     if (d.whipAcara) { d.whip = clamp(d.whip - 10, 0, 100); d.skor = clamp(d.skor - 5, 0, 100); ev.push({ jenis: 'integriti', mesej: 'Anda tidak memberi respons kepada arahan parti (Whip). Kepatuhan Whip -10, Integriti Parti -5.' }); d.whipAcara = null; }
     if (d.amaran) { d.skor = clamp(d.skor - 8, 0, 100); ev.push({ jenis: 'integriti', mesej: 'Anda tidak menjawab amaran Lembaga Disiplin. Integriti Parti -8.' }); d.amaran = null; }
     var ratingX = 0;
-    if (d.audit) { var t = CONFIG.TIDAK_JAWAB; d.risiko = clamp(d.risiko + t.risiko, 0, 100); d.skor = clamp(d.skor + t.skor, 0, 100); ratingX = t.rating; d.auditTerakhir = now; d.audit = null; ev.push({ jenis: 'integriti', mesej: 'Anda mengelak audit SPRM. Imej ketelusan tercalar (Risiko +' + t.risiko + ', Integriti ' + t.skor + ', Tadbir Urus ' + t.rating + '%).' }); }
+    if (false && d.audit) { var t = CONFIG.TIDAK_JAWAB; d.risiko = clamp(d.risiko + t.risiko, 0, 100); d.skor = clamp(d.skor + t.skor, 0, 100); ratingX = t.rating; d.auditTerakhir = now; d.audit = null; ev.push({ jenis: 'integriti', mesej: 'Anda mengelak audit SPRM. Imej ketelusan tercalar (Risiko +' + t.risiko + ', Integriti ' + t.skor + ', Tadbir Urus ' + t.rating + '%).' }); }
     // 3. acara baharu
     var sesi = CONFIG.SESI.indexOf(parseInt(p.bulan, 10)) >= 0;
     if (sesi && bolehDisiplin(p)) {
@@ -231,7 +233,7 @@
       d.whipAcara = { id: dsr.id, tajuk: dsr.tajuk, rakyat: dsr.rakyat, tahun: p.tahun, bulan: p.bulan };
       ev.push({ jenis: 'integriti_whip', mesej: 'Setiausaha Agung mengeluarkan arahan Whip: sokong ' + dsr.tajuk + '.' });
     }
-    if (kb.hasGovernmentRole && !d.audit && !d.whipAcara && d.risiko >= CONFIG.RISIKO_AUDIT && now - d.auditTerakhir >= CONFIG.JEDA_AUDIT) {
+    if (false && kb.hasGovernmentRole && !d.audit && !d.whipAcara && d.risiko >= CONFIG.RISIKO_AUDIT && now - d.auditTerakhir >= CONFIG.JEDA_AUDIT) {   // v14.47: dimatikan
       d.audit = { mulaIdx: now }; ev.push({ jenis: 'integriti_audit', mesej: 'SPRM membuka Audit Ketelusan ke atas projek di bawah ' + (kb.portfolioName || 'jawatan anda') + ' (Risiko Tadbir Urus ' + d.risiko + '%).' });
     }
     simpan(d, kes);
@@ -241,8 +243,8 @@
 
   function ringkasan(p) {
     var d = getIntegriti(p), kb = kab(p);
-    return { aktif: aktif(p), skor: d.skor, whip: d.whip, risiko: d.risiko, labelRisiko: labelRisiko(d.risiko), tunjukRisiko: !!kb.hasGovernmentRole, bebas: bebas(p), dipecat: dipecat(p),
-      whipAcara: whipSemasa(p), amaran: amaranSemasa(p), audit: auditSemasa(p), sejarah: d.sejarah || [] };
+    return { aktif: aktif(p), skor: d.skor, whip: d.whip, risiko: d.risiko, labelRisiko: labelRisiko(d.risiko), tunjukRisiko: false, bebas: bebas(p), dipecat: dipecat(p),
+      whipAcara: whipSemasa(p), amaran: amaranSemasa(p), audit: null, sejarah: d.sejarah || [] };
   }
 
   return {

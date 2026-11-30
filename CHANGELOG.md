@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.47 — ⚖️ Audit Integriti, Etika & SPRM: satu rantaian integriti (mockup dipersetujui)
+
+- **Audit:** 9 meter dalam 6 modul dengan 5 hukuman berasingan (Lembaga Disiplin parti, "Audit Ketelusan SPRM", audit harta, audit GLC, siasatan SPRM). Satu salah laku (cth. "Beri tanpa tender") boleh dihukum tiga kali; tiga perkara bernama "SPRM" tidak berkait; tiada tempoh tenang.
+- **Satu meter Risiko SPRM (0-100)** dengan pecahan sumber (rasuah, aset disembunyikan, jalan pintas kerajaan, konflik GLC / sampingan, lain-lain) menggantikan Risiko Tadbir Urus, Risiko Audit harta dan Audit GLC. Semua modul (kabinet, kementerian, harta, GLC, sampingan, kewangan, acara) kini menyalurkan risiko ke meter ini.
+- **Rantaian bertingkat:** 40+ surat permintaan maklumat (kerjasama 1 AP, Risiko -10; lewat +5) · 60+ satu **Audit SPRM** (cukai dielak + denda 100% + yuran ikut jawatan; kerjasama penuh Risiko -25, Integriti Parti +8, tempoh tenang 12 bulan, jawatan GLC dilepaskan jika konflik 60+; enggan Risiko +15, Reputasi -5) · 75+ atau ada bukti: siasatan → mahkamah.
+- **Satu kejadian, satu hukuman:** acara kerajaan tidak lagi dilapor ke Lembaga Disiplin parti. Parti ikut mahkamah: didakwa = keahlian digantung, bersalah = dipecat, bebas = dipulihkan.
+- **Papan Integriti:** sub-tab Harta › SPRM kini ⚖️ Integriti: Integriti Parti, Modal Sosial, Risiko Etika parti, Risiko SPRM + pecahan, surat / audit, status Lembaga Disiplin, kes mahkamah, tempoh tenang. Kad Harta dan GLC memapar Risiko SPRM; tutorial dikemas kini (BM / EN).
+- **Simpanan lama:** meter lama digabung sekali (Risiko Tadbir Urus 50%, Risiko Audit harta 50%, Audit GLC 30%); kes / penjara sedia ada diteruskan.
+- ⚠️ Ambang 40 / 60 / 75, tempoh tenang 12 bulan dan kadar migrasi ialah angka permainan.
+- Ujian: unit v14.47 (269 ujian; ujian harta / GLC / kewangan / SPRM dikemas kini) dan `tools/ujian-kewangan.js` diperluas (Papan Integriti, audit, surat).
+
 ## v14.46 — 🎖️ Gelaran Tun bagi Yang di-Pertua Negeri (pembetulan, maklum balas pemain)
 
 - Mengikut amalan, Yang di-Pertua Negeri yang belum bergelar Tun dikurniakan Seri Maharaja Mangku Negara (Tun) oleh Yang di-Pertua Agong bersama watikah pelantikan. Permainan sudah menetapkan gelaran ini, tetapi tidak memaklumkannya dan kad Gelaran hanya menyebut laluan Perdana Menteri.

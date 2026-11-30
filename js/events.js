@@ -139,13 +139,13 @@
   function luarParti(p) { return !!(p && ((p.duta && p.duta.aktif) || (p.tyt && p.tyt.aktif))); }
   function dipenjara(p) { var SP = modul('MyPolitikSPRM', 'sprm.js'); try { return !!(SP && SP.dipenjara && SP.dipenjara(p)); } catch (e) { return false; } }
   /** v14.43: kesan ke sistem lain: tadbir (Penarafan Tadbir Urus kabinet, %), sprm (Risiko Siasatan SPRM). */
-  function teksLain(l) { var t = []; if (!l) { return ''; } if (l.tadbir) { t.push('Tadbir Urus ' + (l.tadbir > 0 ? '+' : '-') + Math.abs(l.tadbir) + '%'); } if (l.sprm) { t.push('Risiko Siasatan ' + (l.sprm > 0 ? '+' : '-') + Math.abs(l.sprm)); } return t.join(', '); }
+  function teksLain(l) { var t = []; if (!l) { return ''; } if (l.tadbir) { t.push('Tadbir Urus ' + (l.tadbir > 0 ? '+' : '-') + Math.abs(l.tadbir) + '%'); } if (l.sprm) { t.push('Risiko SPRM ' + (l.sprm > 0 ? '+' : '-') + Math.abs(l.sprm)); } return t.join(', '); }
   function gunaLain(l) {
     if (!l) { return; }
     var p = S.loadPlayer(), patch = {};
     if (l.tadbir) { var KB = modul('MyPolitikKabinet', 'kabinet.js'), k = KB && KB.getKabinet ? salin(KB.getKabinet(p)) : null; if (k && k.hasGovernmentRole) { k.governanceRating = Math.max(0, Math.min(100, (Number(k.governanceRating) || 0) + l.tadbir)); patch.kabinet = k; } }
-    if (l.sprm) { var SP = modul('MyPolitikSPRM', 'sprm.js'), x = SP && SP.getSPRM ? SP.getSPRM(p) : null; if (x) { x.risiko = Math.max(0, Math.min(100, (Number(x.risiko) || 0) + l.sprm)); patch.sprm = x; } }
     if (Object.keys(patch).length) { S.applyEffects({}, { kiraTindakan: false, patch: patch }); }
+    if (l.sprm) { var SP = modul('MyPolitikSPRM', 'sprm.js'); if (SP && SP.tambah) { SP.tambah(l.sprm, l.sumber || 'lain'); } }   // v14.47: meter tunggal
   }
   function adaMyr(c) { return !!((c.kesan && c.kesan.myr) || (c.hasil || []).some(function (h) { return h.kesan && h.kesan.myr; })); }
 

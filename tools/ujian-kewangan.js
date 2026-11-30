@@ -42,5 +42,14 @@ await pg.evaluate(()=>{const p=MyPolitikSave.loadPlayer(),x=MyPolitikSPRM.getSPR
 await bocor('SPRM penjara');await shot('sprm-penjara');semak(await pg.evaluate(()=>{const b=document.getElementById('p-gantung');return !!b&&!b.hidden&&/🔒/.test(b.textContent);}),'banner penjara');
 if(!process.env.BM){const bt=await pg.$eval('#p-gantung',e=>e.innerText);semak(!/sedang menjalani|Tiada AP|bebas /.test(bt),'banner BM bocor: '+bt);}
 await klik('[data-kw="memoir"]');semak(await pg.evaluate(()=>MyPolitikSPRM.getSPRM(MyPolitikSave.loadPlayer()).penjara.memoir),'memoir');
+/* v14.47 Papan Integriti: surat & Audit SPRM */
+await pg.evaluate(()=>{const p=MyPolitikSave.loadPlayer(),x=MyPolitikSPRM.getSPRM(p),i=p.tahun*12+p.bulan;x.penjara=null;x.hilangLayak=null;x.kes=null;x.risiko=63;x.sumber={rasuah:30,aset:15,kabinet:12,konflik:6};x.surat=null;x.audit={bulan:i};x.tenang=0;
+  const h=MyPolitikHarta.getHarta(p);h.cukaiElak=13500;MyPolitikSave.applyEffects({},{kiraTindakan:false,patch:{sprm:x,harta:h,myr:500000}});NusaUI.render();});await pg.waitForTimeout(300);
+await klik('[data-kw="tab"][data-id="sprm"]');semak(/Integri/.test(await pg.$eval('[data-kw="tab"][data-id="sprm"]',e=>e.textContent)),'label sub-tab Integriti');
+semak(await pg.$$eval('.kw-isi .ht-jadual tr',x=>x.length)>=4,'pecahan sumber Risiko SPRM');await bocor('Integriti audit');if(process.env.SHOT){await (await pg.$('.kw-isi')).screenshot({path:process.env.SHOT.replace('.png','-integriti.png')});}
+await klik('[data-kw="audit"][data-id="kerjasama"]');st=await pg.evaluate(()=>MyPolitikSPRM.keadaan(MyPolitikSave.loadPlayer()));semak(!st.audit&&st.risiko===38&&st.tenang===12,'audit kerjasama: '+JSON.stringify({a:st.audit,r:st.risiko,t:st.tenang}));
+await pg.evaluate(()=>{const p=MyPolitikSave.loadPlayer(),x=MyPolitikSPRM.getSPRM(p);x.surat={bulan:p.tahun*12+p.bulan};MyPolitikSave.applyEffects({},{kiraTindakan:false,patch:{sprm:x,ap:5}});NusaUI.render();});await pg.waitForTimeout(300);
+await pg.evaluate(()=>{const d=document.querySelector('details[data-lipat="pf-harta"]');if(d){d.open=true;}});await bocor('Integriti surat');await klik('[data-kw="surat"][data-id="kerjasama"]');
+st=await pg.evaluate(()=>MyPolitikSPRM.keadaan(MyPolitikSave.loadPlayer()));semak(!st.surat&&st.risiko===28,'surat kerjasama: '+st.risiko);
 semak(!err.length,'Ralat JavaScript: '+err.join(' | '));
 await br.close();srv.close();if(gagal.length){console.log('GAGAL:\n - '+gagal.join('\n - '));process.exit(1);}else{console.log('Ujian Kewangan + SPRM lulus.');}})();

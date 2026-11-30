@@ -101,6 +101,7 @@
     return o;
   }
   function faktorKrisis(p) { return 1 - kesanPasif(getHarta(p)).imej; }
+  function SPm() { return modul('MyPolitikSPRM', 'sprm.js'); }
   function KWn(p) { var K = modul('MyPolitikKewangan', 'kewangan.js'); return K && K.nilaiBersih && p ? K.nilaiBersih(p) : 0; }   // v14.39: bank + saham - pinjaman
   function pegangKerajaan(p) { var K = KB(); return !!(K && K.getKabinet && K.getKabinet(p).hasGovernmentRole); }
   function menunggu(p) { return getHarta(p).menunggu; }
@@ -166,9 +167,9 @@
     var h = getHarta(p), t = h.cukaiTerkumpul + h.tertunggak, bayar = Math.min(Number(p.myr) || 0, t), kerajaan = pegangKerajaan(p);
     return [
       { id: 'telus', label: '🤝 Pengisytiharan 100% Telus', boleh: true,
-        ringkas: 'Bayar ' + rm(bayar) + (t > bayar ? ' (baki ' + rm(t - bayar) + ' ditangguh)' : '') + ', Integriti Parti +' + CONFIG.TELUS.skor + ', Risiko Audit ' + CONFIG.TELUS.risikoAudit },
+        ringkas: 'Bayar ' + rm(bayar) + (t > bayar ? ' (baki ' + rm(t - bayar) + ' ditangguh)' : '') + ', Integriti Parti +' + CONFIG.TELUS.skor + ', Risiko SPRM ' + CONFIG.TELUS.risikoAudit },
       { id: 'sembunyi', label: '🏝️ Sembunyi Aset (Offshore)', boleh: true,
-        ringkas: 'Tunai dikekalkan, cukai ' + rm(t) + ' dielak, Risiko Audit +' + CONFIG.SEMBUNYI.risikoAudit + (kerajaan ? ', risiko tadbir urus +' + CONFIG.SEMBUNYI.risikoTadbir : '') }
+        ringkas: 'Tunai dikekalkan, cukai ' + rm(t) + ' dielak, Risiko SPRM +' + CONFIG.SEMBUNYI.risikoAudit }
     ];
   }
 
@@ -178,21 +179,22 @@
     var jumlah = h.cukaiTerkumpul + h.tertunggak, I = IG(), mesej, r;
     if (pilihId === 'telus') {
       var bayar = Math.min(Number(p.myr) || 0, jumlah);
-      h.tertunggak = jumlah - bayar; h.cukaiTerkumpul = 0; h.cukaiElak = 0; h.risikoAudit = clamp(h.risikoAudit + CONFIG.TELUS.risikoAudit, 0, 100);
+      h.tertunggak = jumlah - bayar; h.cukaiTerkumpul = 0; h.cukaiElak = 0;
       h.terakhir = idx(p); h.menunggu = null; mesej = 'Pengisytiharan telus: cukai ' + rm(bayar) + ' dibayar, Integriti Parti +' + CONFIG.TELUS.skor + (h.tertunggak ? '. Baki ' + rm(h.tertunggak) + ' ditangguh.' : '.');
       rekod(h, p, 'telus', mesej);
       r = simpan(h, bayar ? { myr: -bayar } : {}, { pindahan: true, log: { tindakan: 'harta_isytihar', nama: 'Pengisytiharan Harta SPRM (telus)', peringkat: 'ahli' } });
       if (!r.ok) { return { ok: false, ralat: r.ralat }; }
       if (I && I.ubahSkor) { I.ubahSkor(CONFIG.TELUS.skor, 'Pengisytiharan harta telus'); }
+      if (SPm() && SPm().tambah) { SPm().tambah(CONFIG.TELUS.risikoAudit, 'aset'); }   // v14.47: Risiko SPRM tunggal
       return { ok: true, pilihan: 'telus', mesej: mesej };
     }
     if (pilihId === 'sembunyi') {
-      h.cukaiElak += jumlah; h.cukaiTerkumpul = 0; h.tertunggak = 0; h.risikoAudit = clamp(h.risikoAudit + CONFIG.SEMBUNYI.risikoAudit, 0, 100);
-      h.terakhir = idx(p); h.menunggu = null; mesej = 'Aset disembunyikan di luar negara. Cukai ' + rm(jumlah) + ' dielak. Risiko Audit SPRM kini ' + h.risikoAudit + '.';
+      h.cukaiElak += jumlah; h.cukaiTerkumpul = 0; h.tertunggak = 0;
+      h.terakhir = idx(p); h.menunggu = null; mesej = 'Aset disembunyikan di luar negara. Cukai ' + rm(jumlah) + ' dielak. Risiko SPRM +' + CONFIG.SEMBUNYI.risikoAudit + '.';
       rekod(h, p, 'sembunyi', mesej);
       r = simpan(h, {}, { log: { tindakan: 'harta_isytihar', nama: 'Pengisytiharan Harta SPRM (sembunyi aset)', peringkat: 'ahli' } });
       if (!r.ok) { return { ok: false, ralat: r.ralat }; }
-      if (I && I.tambahRisiko && pegangKerajaan(p)) { I.tambahRisiko(CONFIG.SEMBUNYI.risikoTadbir, 'aset disembunyikan semasa pengisytiharan harta'); }
+      if (SPm() && SPm().tambah) { SPm().tambah(CONFIG.SEMBUNYI.risikoAudit, 'aset', 'aset disembunyikan semasa pengisytiharan harta'); }   // v14.47
       return { ok: true, pilihan: 'sembunyi', mesej: mesej };
     }
     return { ok: false, ralat: 'Pilihan tidak sah.' };
@@ -216,7 +218,7 @@
     h.cukaiTerkumpul += Math.round(cukaiTahunan(bersih) / CONFIG.KITARAN);
     /* 3. audit SPRM bagi aset yang disembunyikan */
     var auditDenda = null, kesanAudit = null;
-    if (h.cukaiElak > 0 && rng() < h.risikoAudit / CONFIG.AUDIT.bahagi / 100) {
+    if (false && h.cukaiElak > 0 && rng() < h.risikoAudit / CONFIG.AUDIT.bahagi / 100) {   // v14.47: digantikan Audit SPRM tunggal (sprm.js)
       var jumlahAudit = Math.round(h.cukaiElak * (1 + CONFIG.AUDIT.denda)), bayar = Math.min(Math.max(0, (Number(p.myr) || 0) + ps.sewa - kos), jumlahAudit);
       auditDenda = jumlahAudit; kesan.myr = (kesan.myr || 0) - bayar; h.tertunggak += jumlahAudit - bayar; h.cukaiElak = 0; h.risikoAudit = CONFIG.AUDIT.selepas;
       kesan.reputasi = CONFIG.AUDIT.reputasi; kesanAudit = jumlahAudit;
