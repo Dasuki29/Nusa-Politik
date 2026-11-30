@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.38 — 🌺 PH bertanding di Sarawak (maklum balas baris 55, mockup dipersetujui)
+
+- **Punca:** kuota kerusi PH disusun untuk seluruh negara, jadi hanya 4 kerusi Parlimen Sarawak dalam kuota PKR dan 5 dalam kuota DAP (3 bertindih); kebanyakan pemain PH di Sarawak mendapat "kerusi ini untuk rakan PH".
+- **Pembahagian kerusi PH Sarawak sendiri** (semua kerusi, satu calon PH setiap kerusi): Parlimen DAP 6 (Bandar Kuching, Stampin, Sibu, Lanang, Sarikei, Bintulu), AMANAH 4 (Santubong, Petra Jaya, Batang Sadong, Tanjong Manis), PKR 21; DUN AMANAH 11 (dalam 4 Parlimen AMANAH), DAP 15 (Bumiputera bawah 65%), PKR 56. Petunjuk kuota semasa pendaftaran ikut pembahagian ini.
+- **PRN Sarawak:** pemain bukan parti Sarawak yang berpangkalan di Sarawak bertanding DUN dalam PRN Sarawak (2027, kemudian setahun selepas setiap PRU) dan Parlimen dalam PRU (4 tahun selepas PRN, bulan 3). Keputusan PRN memaparkan anggaran 82 DUN (GPS / PH / PSB).
+- **Lawan GPS dan PSB** dalam PRU, PRN dan PRK di Sarawak; kekuatan asas: bandar Cina 0, Dayak / campuran −8, Melayu-Melanau −10.
+- **GPS membentuk kerajaan negeri:** ADUN PH di Sarawak ialah pembangkang negeri; Ahli Parlimen ikut kerajaan Persekutuan.
+- **AMANAH Sarawak:** 4 Kawasan baharu (107 Cawangan) dalam pendaftaran (`tools/build-amanah.js`; data sedia ada tidak berubah).
+- Modul baharu `js/ph-sarawak.js`; ujian pelayar `tools/ujian-ph-sarawak.js` dan ujian unit v14.38. Pembahagian kerusi ialah anggaran permainan.
+
 ## v14.37 — 🤝 Fasa 3: Lobi semua jawatan menteri, portfolio rangkap TPM, Pejabat TPM (maklum balas baris 60, mockup dipersetujui)
 
 - **Lobi Portfolio Kerajaan memaparkan semua portfolio:** 30 Menteri dan 30 Timbalan Menteri (dahulu 5). Yang layak IP dipapar dahulu, yang terkunci 🔒 dengan bar IP. Cip tapis: Boleh dilobi (lalai) · Menteri · Timbalan · Semua. Kos, peluang, elaun dan 3 percubaan tidak berubah.

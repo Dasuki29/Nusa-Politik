@@ -130,6 +130,7 @@ Modul utama dalam `js/`:
 | `dewan-rakyat.js`, `dewan-rakyat-ui.js` | Dewan Rakyat Fasa 1: sub-tab Sidang (perbahasan RUU, Titah Diraja), Jawatankuasa Pilihan Khas (PAC dan 4 lagi, lobi Pengerusi), Speaker / Timbalan Speaker (lobi, Kewibawaan Dewan, keputusan sidang) (v14.35) |
 | `pejabat-pm.js`, `pejabat-pm-ui.js` | Pejabat PM Fasa 2: sub-tab Istana (Hubungan YDPA, titah, nasihat pelantikan, perkenan darurat), Negeri (hubungan 13 negeri, tuntutan, peruntukan khas), Menteri (KPI, arahan khas, teguran, ganti menteri), Bajet (tema, pelarasan kementerian) (v14.36) |
 | `tpm.js`, `tpm-ui.js` | Pejabat TPM (Fasa 3): portfolio rangkap (membuka tab pejabat kementerian), Kepercayaan PM, Pengaruh pewaris, Jawatankuasa Kabinet, tugas bulanan, acara Pemangku PM, dilema kesetiaan (v14.37) |
+| `ph-sarawak.js` | PH di Sarawak: pembahagian kerusi PH Sarawak (DAP / PKR / AMANAH), PRN Sarawak untuk DUN (antara muka seperti `sabah.js`), lawan GPS / PSB, ADUN pembangkang negeri (v14.38) |
 | `senat-ui.js` | Kad 🏛️ Senator (tab Profil › Jawatan) dan mod Dewan Negara (tab Dewan) |
 | `keluarga.js` | Keluarga dan Dinasti Politik: kahwin, anak, bimbing, sayap anak, waris separa, Anak Tokoh, Skor Dinasti |
 | `keluarga-ui.js` | Kad 👪 Keluarga dan 🌳 Pokok Dinasti (tab Profil), 🏛️ Teruskan Dinasti (skrin Legasi) |
@@ -216,6 +217,7 @@ node tools/ujian-status-ahli.js   # pelayar: lencana dan banner dipecat / digant
 node tools/ujian-exco.js         # pelayar: MB membentuk Barisan EXCO Negeri dalam satu senarai (EN)
 node tools/ujian-dewan-rakyat.js # pelayar: Ahli Parlimen berbahas, sertai PAC, lobi Speaker di tab Dewan (EN)
 node tools/ujian-pejabat-pm.js   # pelayar: PM di sub-tab Istana, Negeri, Menteri, Bajet, Kuasa (EN)
+node tools/ujian-ph-sarawak.js   # pelayar: pendaftaran AMANAH/PKR Sarawak (petunjuk kuota PH Sarawak) dan jadual PRN Sarawak
 node tools/ujian-tpm.js          # pelayar: Pejabat TPM (rangkap KKDW, tugas, Pemangku PM) dan lobi semua portfolio dengan cip tapis (EN)
 node tools/ujian-senat.js        # pelayar: Dewan Negara (kad Senator, lantikan, undi RUU, tugas, EN)
 node tools/ujian-keluarga.js     # pelayar: Dinasti Politik (kad Keluarga, Teruskan Dinasti, Pokok Dinasti, EN)

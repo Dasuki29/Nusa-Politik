@@ -42,7 +42,23 @@ senarai.forEach((s) => {
   k.a += ahli; k.c++; jum += ahli;
   baris.push([String(no).padStart(3, '0') + '/' + String(noD).padStart(3, '0') + '/' + String(s.i + 1).padStart(3, '0'), k.neg, q(s.x.nama), q(s.kd === '_' ? '' : (namaDun[s.kd] || '')), q(s.f.nama), ahli, lk, ahli - lk, b40, ahli - b40].join(','));
 });
+/* v14.38 (maklum balas baris 55, mockup dipersetujui): 4 Kawasan AMANAH Sarawak (kerusi Melayu-Melanau dalam pembahagian kerusi PH Sarawak, js/ph-sarawak.js).
+   Ditambah selepas Kawasan lain supaya data sedia ada tidak berubah; ahli = pemilih DM x peratus Bumiputera x skala yang sama x 0.3 (AMANAH kecil di Sarawak). */
+const SW_AMANAH = ['P.193', 'P.194', 'P.200', 'P.206'];
+SW_AMANAH.forEach((kod, i) => {
+  const x = demo.parlimen[kod]; if (!x) { return; }
+  kawasan.parlimen[kod] = { n: x.nama, m: x.bumi, r: pl.length + i + 1, ng: SARAWAK, neg: 'Sarawak', a: 0, w: 5, c: 0 };
+  Object.values(demo.dun).filter((d) => d.parlimen === kod).sort((a, b) => a.kod.localeCompare(b.kod)).forEach((d) => { kawasan.dun[d.kod] = { n: d.nama, m: d.bumi, r: duns.length + Object.keys(kawasan.dun).length + 1, p: kod }; });
+  const j = dmNegeri(SARAWAK), dmd = j.demografi || {}, kumpulan = {};
+  j.fitur.filter((f) => f.parlimen === kod).forEach((f) => { const k = f.dun || '_'; (kumpulan[k] = kumpulan[k] || []).push(f); });
+  Object.keys(kumpulan).sort().forEach((kd) => { kumpulan[kd].sort((a, b) => a.id.localeCompare(b.id)).forEach((f, n) => {
+    const no = parseInt(kod.replace('P.', ''), 10), noD = kd === '_' ? 0 : parseInt(kd.split('_N.')[1], 10), k = kawasan.parlimen[kod];
+    const ahli = Math.max(MIN, Math.round(((dmd[f.id] && dmd[f.id].pemilih) || 2000) * x.bumi / 100 * skala * 0.3)), lk = Math.round(ahli * 0.55), b40 = Math.round(ahli * 0.4);
+    k.a += ahli; k.c++; jum += ahli;
+    baris.push([String(no).padStart(3, '0') + '/' + String(noD).padStart(3, '0') + '/' + String(n + 1).padStart(3, '0'), 'Sarawak', q(x.nama), q(kd === '_' ? '' : (namaDun[kd] || '')), q(f.nama), ahli, lk, ahli - lk, b40, ahli - b40].join(','));
+  }); });
+});
 fs.writeFileSync(path.join(R, 'data', 'amanah-malaysia.csv'), baris.join('\n') + '\n');
-fs.writeFileSync(path.join(R, 'js', 'amanah-data.js'), '/* Dijana oleh tools/build-amanah.js. Jangan sunting dengan tangan. Kawasan Amanah (andaian permainan): kawasan Parlimen Bumiputera 30% ke atas (bukan Sarawak); m = peratus Bumiputera, r = kedudukan kuota Amanah dalam PH, a = anggaran ahli, w = Wakil Konvensyen Nasional (Fasal 12.1(d)), c = Cawangan, neg = negeri. */\n' +
+fs.writeFileSync(path.join(R, 'js', 'amanah-data.js'), '/* Dijana oleh tools/build-amanah.js. Jangan sunting dengan tangan. Kawasan Amanah (andaian permainan): kawasan Parlimen Bumiputera 30% ke atas (bukan Sarawak) + 4 Kawasan Sarawak (v14.38); m = peratus Bumiputera, r = kedudukan kuota Amanah dalam PH, a = anggaran ahli, w = Wakil Konvensyen Nasional (Fasal 12.1(d)), c = Cawangan, neg = negeri. */\n' +
   '(function (r) { var d = ' + JSON.stringify(kawasan) + '; if (typeof module === \'object\' && module.exports) { module.exports = d; } r.MyPolitikAmanahData = d; })(typeof globalThis !== \'undefined\' ? globalThis : this);\n');
-console.log('Kawasan', pl.length, '· DUN', duns.length, '· Cawangan (DM)', senarai.length, '· ahli', jum);
+console.log('Kawasan', Object.keys(kawasan.parlimen).length, '· DUN', duns.length, '· Cawangan (DM)', senarai.length, '· ahli', jum);

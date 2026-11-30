@@ -259,17 +259,21 @@
   /** v9.4: pemain PBB: musim semasa 'PRN' (kerusi DUN) atau 'PRU' (kerusi Parlimen). null = bukan PBB. */
   function sabah() { return modul('MyPolitikSabah', 'sabah.js'); }                           // v13.9: PRN Sabah (UMNO Sabah, PBRS)
   function diSabah(p) { var B = sabah(); return !!(B && B.adalah && B.adalah(p)); }
-  function bermusim(p) { return !!p && (SW(p.parti) || diSabah(p)); }
+  function swph() { return modul('MyPolitikSarawakPH', 'ph-sarawak.js'); }                    // v14.38: PH (dan parti bukan Sarawak) di Sarawak: PRN Sarawak
+  function diSWPH(p) { var X = swph(); return !!(p && X && X.adalah && !diSabah(p) && X.adalah(p)); }
+  /** v14.38: modul PRN negeri bagi pemain bukan parti Sarawak (js/sabah.js atau js/ph-sarawak.js), atau null. */
+  function prnNeg(p) { return diSabah(p) ? sabah() : diSWPH(p) ? swph() : null; }
+  function bermusim(p) { return !!p && (SW(p.parti) || !!prnNeg(p)); }
   /** v13.9: tiada keputusan nasional: parti serantau (Sarawak, PBRS) atau PRN Sabah. */
   function GRSk(k) { return k === 'GAGASAN' || k === 'PBS' || k === 'UPKO' || k === 'LDP' || k === 'PHRS' || k === 'PCS'; }   // v13.54: parti GRS (serantau)
-  function tanpaNasional(p, pru) { return SW(p.parti) || p.parti === 'PBRS' || GRSk(p.parti) || (diSabah(p) && musimPBB(p, pru) === 'PRN'); }
-  function namaPRN(p) { return SW(p && p.parti) ? 'PRN Sarawak' : 'PRN Sabah'; }
+  function tanpaNasional(p, pru) { return SW(p.parti) || p.parti === 'PBRS' || GRSk(p.parti) || (!!prnNeg(p) && musimPBB(p, pru) === 'PRN'); }
+  function namaPRN(p) { return SW(p && p.parti) || diSWPH(p) ? 'PRN Sarawak' : 'PRN Sabah'; }
   function musimPBB(p, pru) { if (!p || !bermusim(p)) { return null; } var x = pru || getPRU(p); return x.jenisPBB === 'PRU' ? 'PRU' : 'PRN'; }
   /** v9.4: PBB: status kerusi jenis lain (cth ADUN semasa PRU) kekal; selebihnya digantikan keputusan baharu. */
   function statusKekal(p, pru) { var m = musimPBB(p, pru); if (!m) { return []; } var lawanJenis = m === 'PRU' ? 'MP' : 'ADUN'; return semuaStatus(p).filter(function (s) { return s.jenis !== lawanJenis; }); }
   /** v9.4: tetapkan jadual musim seterusnya selepas pilihan raya tamat. */
   function jadualSeterusnya(p, pru, tahun) {
-    var m = musimPBB(p, pru), SWj = m ? (SW(p.parti) ? sarawak() : sabah()) : null;
+    var m = musimPBB(p, pru), SWj = m ? (SW(p.parti) ? sarawak() : prnNeg(p)) : null;
     pru.riwayat = (Array.isArray(pru.riwayat) ? pru.riwayat : []).concat([{ tahun: parseInt(p.tahun, 10), bulan: parseInt(p.bulan, 10), jenis: m || 'PRU' }]).slice(-12);   // v13.1: tarikh PRU/PRN (kitaran pemilihan MCA)
     if (SWj && SWj.jadualBerikut) { var j = SWj.jadualBerikut(p, m); pru.tahunPRU = j.tahun; pru.bulanPRU = j.bulan; pru.jenisPBB = j.jenis; }
     else { pru.tahunPRU = tahun + CONFIG.KITARAN_TAHUN; pru.bulanPRU = parseInt(p.bulan, 10) || CONFIG.BULAN_PRU; }
@@ -299,6 +303,7 @@
       if (jenis === 'ADUN') { return pru.sabahPRN ? !!(GRSk(p.parti) ? pru.sabahPRN.kerajaanGRS !== false : p.parti === 'WARISAN' ? pru.sabahPRN.kerajaanWarisan : pru.sabahPRN.kerajaanBN) : null; }
       if (p.parti === 'PBRS') { return null; }
     }
+    if (diSWPH(p) && jenis === 'ADUN') { return pru.sarawakPRN ? !!pru.sarawakPRN.kerajaanPH : false; }   // v14.38: GPS membentuk kerajaan negeri Sarawak
     var A = modul('NusaPaparan', 'paparan.js'), g = A && A.kerusiGabungan ? A.kerusiGabungan(p) : null; if (!g) { return null; }
     var tambah = opts.rampas ? 1 : 0;                                                // kerusi PRK yang dirampas belum dikira
     if (jenis === 'MP') { return (g.BN + tambah) >= g.ambang; }
@@ -330,8 +335,8 @@
     if (p && SW(p.parti) && !x.jadualPBB && !x.sejarah.length && !x.aktif && sarawak()) {          // v8.33: PRN Sarawak (jadual sendiri)
       var j = sarawak().jadual(p); x.tahunPRU = j.tahun; x.bulanPRU = j.bulan; x.jadualPBB = true; x.jenisPBB = 'PRN';
     }
-    if (p && !x.jadualPBB && diSabah(p)) {                                                          // v13.9: PRN Sabah (jadual sendiri); simpanan lama meneruskan PRU sedia ada dahulu
-      var jb = sabah().jadualAwal(p, x); x.tahunPRU = jb.tahun; x.bulanPRU = jb.bulan; x.jadualPBB = true; x.jenisPBB = jb.jenis;
+    if (p && !x.jadualPBB && prnNeg(p)) {                                                          // v13.9: PRN Sabah (jadual sendiri); simpanan lama meneruskan PRU sedia ada dahulu; v14.38: PRN Sarawak (PH)
+      var jb = prnNeg(p).jadualAwal(p, x); x.tahunPRU = jb.tahun; x.bulanPRU = jb.bulan; x.jadualPBB = true; x.jenisPBB = jb.jenis;
     }
     return x;
   }
@@ -488,7 +493,7 @@
       campaignDaysLeft: CONFIG.HARI, hari: 0, voterSupport: 0, campaignFunds: 0, jentera: 70,
       isThreeCorneredFight: false, manifestoChoice: [], partiPopulariti: partiPopulariti(p, o), isuTempatan: isu,
       perluRunding: false, runding: null, kerusi: null, kejutanHari: {}, kejutanAktif: null, finalDigunakan: {},
-      dermaGuna: 0, risikoSprm: 0, risikoFitnah: 0, log: [], lawan: (SW(p.parti) && sarawak() && sarawak().maklumat(p) ? (mPBB === 'PRU' ? sarawak().maklumatParlimen(p) : sarawak().maklumat(p)).lawan : diSabah(p) ? sabah().lawan(p, mPBB === 'PRU' ? 'PARLIMEN' : 'DUN') : lawanPool(profil)), ditolak: {}, baki3: false
+      dermaGuna: 0, risikoSprm: 0, risikoFitnah: 0, log: [], lawan: (SW(p.parti) && sarawak() && sarawak().maklumat(p) ? (mPBB === 'PRU' ? sarawak().maklumatParlimen(p) : sarawak().maklumat(p)).lawan : prnNeg(p) ? prnNeg(p).lawan(p, mPBB === 'PRU' ? 'PARLIMEN' : 'DUN') : lawanPool(profil)), ditolak: {}, baki3: false
     };
     pru.krisisSudah = true;
     var tamatKab = null;
@@ -906,7 +911,8 @@
         var GRn = modul('MyPolitikGerakan', 'gerakan.js'), gbK = GRn && GRn.bonusNegeriPemain ? GRn.bonusNegeriPemain(p) / 100 : 0;   // v14.10: Gerakan Parti Negeri
         g.kerajaan = r() < (SWg && SWg.peluangKerajaan ? SWg.peluangKerajaan(a.partiPopulariti) + gbK : clamp((a.partiPopulariti + 5) / 100 + gbK, 0.25, 0.85));
         var SBk = !SWg && jenis === 'DUN' ? a.sabahPRN : null;                                     // v13.9: kerajaan negeri Sabah (GRS + BN jika BN >= 3 kerusi)
-        if (SBk) { g.kerajaan = GRSk(p.parti) ? !!SBk.kerajaanGRS : p.parti === 'WARISAN' ? !!SBk.kerajaanWarisan : SBk.kerajaanBN; }   // v13.55: Warisan   // v13.54: GRS
+        if (a.sarawakPRN && jenis === 'DUN') { g.kerajaan = !!a.sarawakPRN.kerajaanPH; SBk = null; }   // v14.38: PRN Sarawak (GPS kerajaan negeri)
+        else if (SBk) { g.kerajaan = GRSk(p.parti) ? !!SBk.kerajaanGRS : p.parti === 'WARISAN' ? !!SBk.kerajaanWarisan : SBk.kerajaanBN; }   // v13.55: Warisan   // v13.54: GRS
         else if (!SWg) { var tk = kerajaanDariKerusi(jenis, sekunder); if (tk !== null) { g.kerajaan = tk; } }      // v11.4: status kerajaan ikut anggaran kerusi yang dipaparkan (bukan lambungan berasingan)
         else if (SWg.kerusiPremier) { var kp0 = SWg.kerusiPremier(p); if (kp0) { g.kerajaan = kp0.gabungan >= kp0.ambang; } }   // v12.6: DUN Sarawak: status ikut kerusi GPS yang dipaparkan (70-78/82), bukan lambungan 60-90%
         kk.kerajaan = g.kerajaan;
@@ -938,7 +944,8 @@
       var dn = kerusiAnggar.dun; if (!dn || (sekunder && a.kerusi && a.kerusi.lain && a.candidateType !== 'DUN')) { return null; }
       return dn.kerajaan >= Math.floor(dn.jumlah / 2) + 1;
     }
-    if (diSabah(p) && musimPBB(p, pru) === 'PRN') { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); pru.sabahPRN = a.sabahPRN; }      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
+    if (diSabah(p) && musimPBB(p, pru) === 'PRN') { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); pru.sabahPRN = a.sabahPRN; }
+    if (diSWPH(p) && musimPBB(p, pru) === 'PRN') { a.sarawakPRN = swph().kerusiPRN(p, a.partiPopulariti); pru.sarawakPRN = a.sarawakPRN; }   // v14.38: anggaran 82 DUN Sarawak      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
     var g1 = ganjaran(k, a.candidateType, false), wins = [], rekods = [];
     ipD = g1.ip; kes.reputasi = g1.rep; siasatMsg = g1.msg;
     if (a.bebas) {                                                              // v13.87: deposit dipulangkan kecuali undi < 1/8

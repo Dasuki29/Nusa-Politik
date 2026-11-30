@@ -6544,6 +6544,14 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.38 PH di Sarawak */
+  ["{x} bertanding kerusi Parlimen dalam PRU (bukan PRN Sarawak)", "{x} contests parliamentary seats in the general election (not the Sarawak state election)"],
+  ["{x} bertanding kerusi DUN dalam PRN Sarawak (bukan PRU)", "{x} contests state seats in the Sarawak state election (not the general election)"],
+  ["Kerusi Parlimen ini untuk {x} dalam pembahagian kerusi PH Sarawak", "This parliamentary seat goes to {x} in the PH Sarawak seat allocation"],
+  ["DUN ini untuk {x} dalam pembahagian kerusi PH Sarawak", "This state seat goes to {x} in the PH Sarawak seat allocation"],
+  ["DUN Sarawak (82 kerusi, anggaran)", "Sarawak Assembly (82 seats, estimate)"],
+  ["GPS membentuk kerajaan negeri Sarawak. ADUN PH berada di blok pembangkang negeri; Ahli Parlimen PH kekal ikut kerajaan Persekutuan.", "GPS forms the Sarawak state government. PH assemblymen sit in the state opposition bloc; PH MPs follow the federal government."],
+  ["✅ Cabang ini dalam kuota kerusi Parlimen PKR dalam PH (pengundi Bumiputera {a}%).", "✅ This division is within PKR's parliamentary seat quota in PH (Bumiputera voters {a}%)."],
   /* v14.37 Fasa 3: lobi semua portfolio, Pejabat TPM */
   ["Boleh dilobi", "Can lobby"], ["Timbalan", "Deputy"], ["Semua", "All"],
   ["Pejabat TPM", "DPM's Office"], ["Kepercayaan PM", "PM's Trust"], ["Pengaruh pewaris", "Successor influence"],

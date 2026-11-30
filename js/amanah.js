@@ -71,23 +71,27 @@
   function idxP(p) { return idx(p.tahun, p.bulan); }
 
   /* ---------- Kawasan & kuota PH (antara muka sama seperti MCA / PAS / PKR / DAP untuk js/pru.js) ---------- */
+  function SWPH() { var R = typeof globalThis !== 'undefined' ? globalThis : {}; if (R.MyPolitikSarawakPH) { return R.MyPolitikSarawakPH; } try { return typeof require === 'function' ? require('./ph-sarawak.js') : null; } catch (e) { return null; } }   // v14.38
   function kawasan(p) {
+    var X = SWPH(), ks = X ? X.kawasan(p) : null; if (ks) { return ks; }   // v14.38: pembahagian kerusi PH Sarawak
     var d = DATA(), kp = kodPL(p), pl = kp ? d.parlimen[kp] : null, dn = null;
     if (pl && p.kod && p.kod.dun && parseInt(p.kod.dun, 10) > 0) { var kd = pl.ng + '_N.' + String(parseInt(p.kod.dun, 10)).padStart(2, '0'); dn = d.dun[kd] ? Object.assign({ kod: kd }, d.dun[kd]) : null; }
     return { parlimen: pl ? Object.assign({ kod: kp }, pl) : null, dun: dn,
       kuotaPL: !!(pl && pl.r <= CONFIG.KUOTA_PARLIMEN), kuotaDUN: !!(dn && dn.r <= CONFIG.KUOTA_DUN), bilBahagian: Object.keys(d.parlimen).length };
   }
   function sebabKuota(p, jenis) {
+    var X = SWPH(), sw = X ? X.sebabKuota(p, jenis) : null; if (sw) { return sw; }   // v14.38
     return jenis === 'PARLIMEN' ? 'Kerusi Parlimen anda di luar kuota AMANAH dalam PH (kuota ' + CONFIG.KUOTA_PARLIMEN + ' kerusi; kerusi ini untuk rakan PH)'
       : 'Kerusi DUN anda di luar kuota AMANAH dalam PH (kuota ' + CONFIG.KUOTA_DUN + ' kerusi; kerusi ini untuk rakan PH)';
   }
   /** Ofset kekuatan kerusi PRU (ANDAIAN): Amanah kuat di kawasan campuran; di kerusi Melayu (Bumiputera 50%+) Naratif Rahmah menentukan saingan dengan PAS. */
   function ofset(p, jenis) {
+    var X = SWPH(); if (X && X.kawasan(p)) { return X.ofset(p, jenis); }   // v14.38: GPS dominan di Sarawak
     var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); if (!m) { return 0; }
     var asas = m < 45 ? -1 : m < 70 ? 2 : -3, n = st(p).naratif;
     return Math.round((asas + (m >= 50 ? (n - 50) / 50 * CONFIG.NARATIF.ofset : 0)) * 10) / 10;
   }
-  function lawan(p, jenis) { var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); return m >= 50 ? ['PAS', 'Bersatu'] : ['Bersatu', 'Gerakan']; }
+  function lawan(p, jenis) { var X = SWPH(); if (X && X.kawasan(p)) { return X.lawan(p, jenis); } var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); return m >= 50 ? ['PAS', 'Bersatu'] : ['Bersatu', 'Gerakan']; }
   function kerajaanNegeriAwal(nama) { return CONFIG.KERAJAAN_NEGERI.some(function (n) { return n.toLowerCase() === String(nama || '').toLowerCase(); }); }
 
   /* ---------- Kitaran 3 tahun (Fasal 11.2(e)) ---------- */

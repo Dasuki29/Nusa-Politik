@@ -2896,7 +2896,7 @@ ujian('v13.55 Warisan: Sabah, Labuan dan Semenanjung, Wira / Wirawati, Gelombang
 ujian('v13.56 Amanah: data, istilah, takwim 6/8/11, kuota PH, Naratif Rahmah, Konvensyen Negeri, Mesyuarat JPN 44 orang (perlembagaan 2022)', () => {
   const M = g.MyPolitikAmanah, D = g.MyPolitikData, SY = g.MyPolitikSayap, PT = g.MyPolitikParti, J = g.MyPolitikJawatan, fs = require('fs'), path = require('path');
   const h = D.rowsToHierarchy(D.teksKeBaris(fs.readFileSync(path.join(__dirname, '..', 'data', 'amanah-malaysia.csv'), 'utf8')));
-  sama(h.jumlah.bahagian, 181); betul(Math.abs(h.jumlah.ahli - 200000) < 2000, 'ahli ~200,000: ' + h.jumlah.ahli); betul(SY.kelayakan('P', 25, 'AMANAH').puteri.boleh, 'WARDA');
+  sama(h.jumlah.bahagian, 185, 'v14.38: + 4 Kawasan Sarawak'); betul(Math.abs(h.jumlah.ahli - 200000) < 2000, 'ahli ~200,000: ' + h.jumlah.ahli); betul(SY.kelayakan('P', 25, 'AMANAH').puteri.boleh, 'WARDA');
   const sa = h.bahagian.find((b) => b.nama === 'Shah Alam') || h.bahagian[0];
   S.savePlayer(S.buildPlayerProfile({ parti: 'AMANAH', nama: 'Uji Amanah', demografik: D.tentukanDemografi('Lelaki', 32, 'AMANAH'), cawangan: sa.dun[0].cawangan[0], sayap: 'pemuda', avatar: 'pemuda', tahunAhli: 3 }));
   let p = S.loadPlayer(); sama(p.parti, 'AMANAH'); sama(PT.info('AMANAH').gabungan, 'PH');
@@ -4026,6 +4026,22 @@ ujian('v14.37 Fasa 3: lobi semua portfolio, portfolio rangkap TPM (tab pejabat),
   let x = T.getTPM(S.loadPlayer()); x.dilema = { bulan: 2027 * 12 + 3 }; P.tetap({ tpm: x }); r = T.jawabDilema('sertai'); betul(r.ok, r.ralat); sama(T.getTPM(S.loadPlayer()).percaya < 40, true);
   x = T.getTPM(S.loadPlayer()); x.percaya = 10; P.tetap({ tpm: x }); const ev = T.prosesBulan({ rng: () => 0.2 }).peristiwa; betul(ev.some((e) => /menggugurkan/.test(e.mesej)), JSON.stringify(ev));
   p = S.loadPlayer(); sama(KB.getKabinet(p).roleLevel, 'MENTERI_PENUH'); sama(KB.getKabinet(p).portfolioName, kkdw.nama); betul(g.MyPolitikKKDW.aktif(p), 'kekal Menteri KKDW');
+});
+
+ujian('v14.38 PH di Sarawak: pembahagian kerusi PH Sarawak, PRN Sarawak untuk DUN, lawan GPS/PSB, ADUN pembangkang negeri, AMANAH Sarawak', () => {
+  const X = g.MyPolitikSarawakPH, PK = g.MyPolitikPKR, DP = g.MyPolitikDAP, AM = g.MyPolitikAmanah;
+  const c = X.ringkasan(); sama(JSON.stringify(c.PL), JSON.stringify({ PKR: 21, DAP: 6, AMANAH: 4 })); sama(c.DUN.PKR + c.DUN.DAP + c.DUN.AMANAH, 82); betul(c.DUN.DAP >= 12 && c.DUN.AMANAH >= 10, JSON.stringify(c.DUN));
+  const sw = (pt, pl, dn) => { P.daftar({}); P.tetap({ parti: pt, negeri: 'Sarawak', kod: { negeri: '13', parlimen: pl, dun: dn, lokaliti: '001' }, ip: 2000, reputasi: 60, tahun: 2026, bulan: 5, jawatan: 'Ketua Cabang', jawatanList: [pegang('ketua_bahagian', 2026)] }); return S.loadPlayer(); };
+  let p = sw('PKR', '198', '19'); let k = PK.kawasan(p); betul(k.sarawak && k.kuotaPL && k.kuotaDUN, JSON.stringify(k)); sama(PK.ofset(p, 'DUN'), -8); sama(PK.lawan(p, 'DUN').join(), 'GPS,PSB');
+  let r = PRU.getPRU(p); sama(r.jenisPBB, 'PRN', 'PRN Sarawak dahulu'); sama(r.tahunPRU, 2027);
+  let kl = PRU.kelayakan(p); betul(kl.PARLIMEN.sebab.some((x) => /bukan PRN Sarawak/.test(x)), JSON.stringify(kl.PARLIMEN.sebab)); betul(kl.DUN.boleh, JSON.stringify(kl.DUN.sebab));
+  sama(PRU.kerajaanSemasa(p, 'ADUN'), false, 'ADUN PH = pembangkang negeri');
+  sama(JSON.stringify(X.jadualBerikut({ tahun: 2027 }, 'PRN')), JSON.stringify({ jenis: 'PRU', tahun: 2031, bulan: 3 })); sama(X.jadualBerikut({ tahun: 2031, nama: 'a' }, 'PRU').tahun, 2032);
+  const kp = X.kerusiPRN({ id: 'x', tahun: 2027 }, 45); sama(kp.GPS + kp.PH + kp.PSB + kp.lain, 82); sama(kp.kerajaanPH, false);
+  p = sw('DAP', '198', '19'); k = DP.kawasan(p); betul(!k.kuotaPL, 'Puncak Borneo untuk PKR'); betul(/untuk PKR/.test(DP.sebabKuota(p, 'PARLIMEN')), DP.sebabKuota(p, 'PARLIMEN'));
+  p = sw('DAP', '195', '10'); k = DP.kawasan(p); betul(k.kuotaPL, 'Bandar Kuching untuk DAP'); sama(DP.ofset(p, 'PARLIMEN'), 0);
+  p = sw('AMANAH', '193', '4'); k = AM.kawasan(p); betul(k.kuotaPL && k.kuotaDUN, 'Santubong untuk AMANAH'); sama(AM.ofset(p, 'DUN'), -10);
+  P.daftar({}); P.tetap({ parti: 'PKR', tahun: 2026 }); betul(!PK.kawasan(S.loadPlayer()).sarawak, 'Semenanjung tidak terjejas'); sama(PRU.getPRU(S.loadPlayer()).jenisPBB, undefined);
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

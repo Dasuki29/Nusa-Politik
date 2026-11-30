@@ -79,23 +79,27 @@
   function kodPL(p) { var k = p && p.kod && p.kod.parlimen; return k ? 'P.' + String(parseInt(k, 10)).padStart(3, '0') : null; }
 
   /* ---------- Kawasan (JPKP) & kuota PH (antara muka sama seperti MCA / PAS / PKR untuk js/pru.js) ---------- */
+  function SWPH() { var R = typeof globalThis !== 'undefined' ? globalThis : {}; if (R.MyPolitikSarawakPH) { return R.MyPolitikSarawakPH; } try { return typeof require === 'function' ? require('./ph-sarawak.js') : null; } catch (e) { return null; } }   // v14.38
   function kawasan(p) {
+    var X = SWPH(), ks = X ? X.kawasan(p) : null; if (ks) { return ks; }   // v14.38: pembahagian kerusi PH Sarawak
     var d = DATA(), kp = kodPL(p), pl = kp ? d.parlimen[kp] : null, dn = null;
     if (pl && p.kod && p.kod.dun && parseInt(p.kod.dun, 10) > 0) { var kd = pl.ng + '_N.' + String(parseInt(p.kod.dun, 10)).padStart(2, '0'); dn = d.dun[kd] ? Object.assign({ kod: kd }, d.dun[kd]) : null; }
     return { parlimen: pl ? Object.assign({ kod: kp }, pl) : null, dun: dn,
       kuotaPL: !!(pl && pl.r <= CONFIG.KUOTA_PARLIMEN), kuotaDUN: !!(dn && dn.r <= CONFIG.KUOTA_DUN), bilBahagian: Object.keys(d.parlimen).length };
   }
   function sebabKuota(p, jenis) {
+    var X = SWPH(), sw = X ? X.sebabKuota(p, jenis) : null; if (sw) { return sw; }   // v14.38
     return jenis === 'PARLIMEN' ? 'Kawasan Parlimen anda di luar kuota DAP dalam PH (kuota ' + CONFIG.KUOTA_PARLIMEN + ' kerusi; kerusi ini untuk rakan PH)'
       : 'DUN anda di luar kuota DAP dalam PH (kuota ' + CONFIG.KUOTA_DUN + ' kerusi; kerusi ini untuk rakan PH)';
   }
   /** Ofset kekuatan kerusi PRU (ANDAIAN): DAP lebih kuat di kawasan majoriti bukan Bumiputera. */
   function ofset(p, jenis) {
+    var X = SWPH(); if (X && X.kawasan(p)) { return X.ofset(p, jenis); }   // v14.38: GPS dominan di Sarawak
     var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m);
     if (!m) { return 0; }
     return m < 35 ? 5 : m < 50 ? 2 : m < 65 ? -2 : -6;
   }
-  function lawan(p, jenis) { var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); return m < 50 ? ['Gerakan', 'MCA'] : ['Bersatu', 'PAS']; }
+  function lawan(p, jenis) { var X = SWPH(); if (X && X.kawasan(p)) { return X.lawan(p, jenis); } var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); return m < 50 ? ['Gerakan', 'MCA'] : ['Bersatu', 'PAS']; }
   /** Negeri yang dipimpin PH pada permulaan permainan (ANDAIAN). */
   function kerajaanNegeriAwal(nama) { return CONFIG.KERAJAAN_NEGERI.some(function (n) { return n.toLowerCase() === String(nama || '').toLowerCase(); }); }
 

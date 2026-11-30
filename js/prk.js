@@ -99,7 +99,9 @@
   function gabPemainPRK(kod) { return GAB_LAWAN[LABEL_LAWAN[kod] || kod] || null; }
   function lawanPRK(p, profil, lompat) {
     var kod = p && p.parti, g = gabPemainPRK(kod), L;
-    if (g === 'PH') { L = { RURAL: ['PAS', 'Bersatu'], URBAN: ['Gerakan', 'Bersatu'], MIXED: ['Bersatu', 'PAS'] }[profil] || ['Bersatu', 'PAS']; }   // v13.37: pemain PH tidak berdepan rakan sendiri
+    var SWX = root.MyPolitikSarawakPH || null; if (!SWX) { try { SWX = typeof require === 'function' ? require('./ph-sarawak.js') : null; } catch (eX) { SWX = null; } }
+    if (g === 'PH' && SWX && SWX.diSW(p)) { L = ['GPS', 'PSB']; }   // v14.38: PH di Sarawak berdepan GPS / PSB
+    else if (g === 'PH') { L = { RURAL: ['PAS', 'Bersatu'], URBAN: ['Gerakan', 'Bersatu'], MIXED: ['Bersatu', 'PAS'] }[profil] || ['Bersatu', 'PAS']; }   // v13.37: pemain PH tidak berdepan rakan sendiri
     else if (g === 'PN') { L = { RURAL: ['UMNO', 'PKR'], URBAN: ['DAP', 'PKR'], MIXED: ['UMNO', 'PKR'] }[profil] || ['UMNO', 'PKR']; }
     else { L = { RURAL: ['PAS', 'Bersatu'], URBAN: ['DAP', 'PKR'], MIXED: ['PKR', 'PAS'] }[profil] || ['PKR', 'PAS']; }
     var sj = lompat && p.lompat && Array.isArray(p.lompat.sejarah) ? p.lompat.sejarah : [], dari = sj.length ? sj[sj.length - 1].dari : '';

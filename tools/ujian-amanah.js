@@ -29,7 +29,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   semak(await pg.$eval('#s-parti', (x) => x.value) === 'AMANAH', 'cip Amanah terus ke pendaftaran');
   semak(/Perlembagaan 2022/.test(await pg.textContent('#h-parti')), 'nota Amanah');
   const negeri = await pg.$$eval('#s-negeri option', (o) => o.map((x) => x.textContent));
-  semak(negeri.some((n) => /Selangor/.test(n)) && negeri.some((n) => /Sabah/.test(n)) && !negeri.some((n) => /Sarawak/.test(n)), 'negeri kecuali Sarawak (' + negeri.length + ')');
+  semak(negeri.some((n) => /Selangor/.test(n)) && negeri.some((n) => /Sabah/.test(n)) && negeri.some((n) => /Sarawak/.test(n)), 'negeri termasuk Sarawak, v14.38 (' + negeri.length + ')');
   await pg.selectOption('#s-negeri', { label: negeri.find((n) => /Selangor/.test(n)) }); await pg.waitForTimeout(400);
   const ops = await pg.$$eval('#s-bahagian option', (o) => o.map((x) => x.textContent));
   await pg.selectOption('#s-bahagian', { index: Math.max(1, ops.findIndex((x) => /Shah Alam/.test(x))) }); await pg.waitForTimeout(300);
