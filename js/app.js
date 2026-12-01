@@ -1467,7 +1467,7 @@
   var STATUS_MES = { belum_tiba: ['Belum Tiba', 'is-lock'], terlepas: ['Terlepas', 'is-lock'], terkunci: ['Terkunci', 'is-lock'], tidak_layak: ['Tidak Layak', 'is-lock'], boleh_mula: ['Sedia', 'is-open'], sedang: ['Berlangsung', 'is-open'], selesai: ['Selesai', 'is-done'] };
 
   var NAMA_SOK = { akarUmbi: 'Akar Umbi', ajk: 'AJK', perwakilan: 'Perwakilan', ketuaCawangan: 'Ketua Cawangan' };
-  function teksSok(x) { return x ? Object.keys(x).map(function (k) { return ' · <span>' + (NAMA_SOK[k] || k) + ' ' + (x[k] > 0 ? '+' : '') + x[k] + '</span>'; }).join('') : ''; }   // v14.61
+  function teksSok(x) { return x ? Object.keys(x).map(function (k) { return ' · <span>' + (NAMA_SOK[k] || k) + '</span> ' + (x[k] > 0 ? '+' : '') + x[k]; }).join('') : ''; }   // v14.61
   function butangPeranan(lvl, u, ap) {
     var pr = M.senaraiPeranan(), h = '<div class="roles" role="group" aria-label="Peranan anda">';
     function b(id, pend, label) {
