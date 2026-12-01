@@ -80,7 +80,9 @@
     KALAH_IP_PERINGKAT: { cawangan: -5, bahagian: -8, pusat: -10, sayap_cawangan: -5, sayap_bahagian: -8, sayap_pau: -10 },
     BONUS_SAYAP: 8,                      // kekuatan tambahan dalam pertandingan sayap sendiri
     BONUS_PENCABAR: { amaran: 5, kritikal: 8 },   // v8.0: kekuatan tambahan calon yang mencabar jawatan anda (ikut tahap amaran)
-    ANGGARAN_ULANGAN: 300,               // bilangan larian simulasi pengundian
+    ANGGARAN_ULANGAN: 300,
+    AYUNAN: 6,                           // v14.60: ayunan kekuatan setiap calon pada hari mengundi (sisihan piawai)
+    LABEL_PELUANG: [[70, 'Selesa'], [30, 'Seimbang'], [0, 'Sukar']],               // bilangan larian simulasi pengundian
     // Berat kekuatan calon (jumlah setiap peringkat = 1)
     BERAT: {
       cawangan: { ip: 0.25, akarUmbi: 0.30, ketuaCawangan: 0.15, ajk: 0.10, perwakilan: 0,    kempen: 0.20 },      // v8.21: akarUmbi 0.25 kepada 0.30 (IP 0.30 kepada 0.25)
@@ -533,7 +535,7 @@
   /** Satu pusingan undi blok: setiap pengundi boleh menanda sehingga 'kerusi' calon. */
   function undi(calon, kerusi, pemilih, rng) {
     var hadir = Math.round(pemilih * (0.55 + rng() * 0.25));
-    var w = calon.map(function (c) { return Math.exp(c.kekuatan / 18); });
+    var ay = CONFIG.AYUNAN || 0, w = calon.map(function (c) { return Math.exp((c.kekuatan + (ay ? normal(rng, 0, ay) : 0)) / 18); });   // v14.60: ayunan hari mengundi
     var jumlahW = w.reduce(function (a, b) { return a + b; }, 0);
     var jadual = calon.map(function (c, i) {
       var kebarangkalian = Math.min(0.97, 0.9 * kerusi * w[i] / jumlahW);
@@ -547,7 +549,8 @@
 
   function bina(p, st, d, opts) {
     var peringkat = d.peringkat, kerusi = d.jenis === 'perwakilan' ? (d.kerusi || 1) : kerusiParti(p, d);   // v13.37: DAP: Ahli JTP 30; v13.57: struktur parti (MCA 4 Naib Presiden, MIC 21 CWC, ...)
-    var bil = Math.max(4, kerusi + (d.pesaing || CONFIG.PESAING_TAMBAHAN));      // v13.4: jawatan berkerusi banyak (AJK) ada lebih ramai pesaing supaya peluang menang kekal
+    var dfP = J && J.cariDef ? J.cariDef(d.kod) : null, psg = d.pesaing || (dfP && dfP.pesaing) || CONFIG.PESAING_TAMBAHAN;   // v14.60: pesaing takrif jawatan (dahulu tidak disalin semasa daftar)
+    var bil = Math.max(4, kerusi + psg);      // v13.4: jawatan berkerusi banyak (AJK) ada lebih ramai pesaing supaya peluang menang kekal
     var aras = (CONFIG.ARAS_PESAING[String(peringkat).replace(/^sayap_/, '').replace(/^pau$/, 'pusat')] || 0) + (d.kesukaran || 0) * CONFIG.GANDA_KESUKARAN;
     var SWk = typeof globalThis !== 'undefined' ? globalThis.MyPolitikSarawak : null; if (SWk && SWk.ofsetJawatan) { aras += SWk.ofsetJawatan(p, d); }          // v9.0: imbangan blok Bumiputera/Pesaka (PBB)
     var calon = janaPesaing(p, d.kod, bil - 1, aras);
@@ -583,6 +586,8 @@
     return (c.kod ? c.kod === d.kod : c.jawatanDicabar === d.jawatan) ? c : null;
   }
 
+  /** v14.60: label peluang (Selesa / Seimbang / Sukar). */
+  function labelPeluang(pc) { var L = CONFIG.LABEL_PELUANG; for (var i = 0; i < L.length; i++) { if (pc >= L[i][0]) { return L[i][1]; } } return L[L.length - 1][1]; }
   /** Anggaran peluang menang dengan banyak larian simulasi (tiada kesan pada profil). */
   function anggarkanPeluang(kod, opts) {
     opts = opts || {};
@@ -591,17 +596,20 @@
     var st = getKeadaanPemilihan(p), d = st.daftar[kod];
     if (!d) { return gagal('belum_daftar', 'Daftar bertanding dahulu.'); }
     var b = bina(p, st, d, opts), rng = opts.rng || Math.random, n = opts.ulangan || CONFIG.ANGGARAN_ULANGAN;
-    var menang = 0, jumlahKedudukan = 0;
+    var menang = 0, jumlahKedudukan = 0, kump = 10, saiz = Math.max(1, Math.floor(n / kump)), mk = [], mKini = 0;   // v14.60: julat tinjauan antara kumpulan larian
     for (var i = 0; i < n; i++) {
       var h = undi(b.calon, b.kerusi, b.pemilih, rng);
       var sendiri = h.jadual.filter(function (j) { return j.pemain; })[0];
-      if (sendiri.menang) { menang++; }
+      if (sendiri.menang) { menang++; mKini++; }
       jumlahKedudukan += sendiri.kedudukan;
+      if ((i + 1) % saiz === 0) { mk.push(100 * mKini / saiz); mKini = 0; }
     }
+    var pM = Math.round(100 * menang / n), sdM = mk.length > 1 ? Math.sqrt(mk.reduce(function (a, x) { return a + (x - pM) * (x - pM); }, 0) / (mk.length - 1)) : 0;
     return {
       ok: true, kod: kod, jawatan: d.jawatan, kerusi: b.kerusi, jumlahCalon: b.calon.length,
       kekuatan: Math.round(b.calon[b.calon.length - 1].kekuatan),
-      peluangMenang: Math.round(100 * menang / n), kedudukanPurata: Math.round(10 * jumlahKedudukan / n) / 10, ulangan: n
+      peluangMenang: pM, kedudukanPurata: Math.round(10 * jumlahKedudukan / n) / 10, ulangan: n,
+      julat: [Math.max(0, Math.round(pM - sdM)), Math.min(100, Math.round(pM + sdM))], label: labelPeluang(pM), ayunan: CONFIG.AYUNAN
     };
   }
 
@@ -730,7 +738,7 @@
 
     var mesej = def.nama + ': ' + S.ringkasPerubahan(r.perubahan) + (def.mata ? ', +' + def.mata + ' mata kempen' : '') + '.' + (eo && eo.mesej ? ' ' + eo.mesej : '');
     if (anggaran) {
-      mesej = 'Simulasi Pengundian untuk ' + anggaran.jawatan + ': peluang menang ' + anggaran.peluangMenang + '% (' + anggaran.kerusi +
+      mesej = 'Simulasi Pengundian untuk ' + anggaran.jawatan + ': ' + anggaran.label + ', peluang menang ' + anggaran.peluangMenang + '% (julat ' + anggaran.julat[0] + '-' + anggaran.julat[1] + '%, ' + anggaran.kerusi +
               ' kerusi, ' + anggaran.jumlahCalon + ' calon, kedudukan purata ' + anggaran.kedudukanPurata + ').';
     }
     return { ok: true, mesej: mesej, perubahan: r.perubahan, mataKempen: st.kempen.mata, anggaran: anggaran, profil: r.profil, dilapor: !!(eo && eo.dilapor) };
@@ -1031,7 +1039,7 @@
     tarikBalik: tarikBalik,
     senaraiKempen: senaraiKempen,
     jalankanKempen: jalankanKempen,
-    anggarkanPeluang: anggarkanPeluang,
+    undi: undi, labelPeluang: labelPeluang, anggarkanPeluang: anggarkanPeluang,
     jalankanPemilihan: jalankanPemilihan,
     jalankanPemilihanPeringkat: jalankanPemilihanPeringkat,
     kertasUndi: kertasUndi, kertasDihantar: kertasDihantar, hantarUndi: hantarUndi, jalankanKertas: jalankanKertas,

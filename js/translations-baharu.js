@@ -6542,6 +6542,15 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.60 Pemilihan */
+  ["Selesa", "Comfortable"],
+  ["Peluang menang", "Chance of winning"],
+  ["julat tinjauan {a}-{b}%", "poll range {a}-{b}%"],
+  ["Kekuatan anda {a}/100", "Your strength {a}/100"],
+  ["kedudukan purata {a}", "average rank {a}"],
+  ["ayunan hari mengundi ±{a}", "polling-day swing ±{a}"],
+  ["Simulasi Pengundian untuk {a}: {b}, peluang menang {c}% (julat {d}-{e}%, {f} kerusi, {g} calon, kedudukan purata {h}).", "Voting Simulation for {a}: {b}, {c}% chance of winning (range {d}-{e}%, {f} seats, {g} candidates, average rank {h})."],
+
   /* v14.59 Kerajaan & Kabinet */
   ["Satu projek komuniti di bawah jabatan negeri anda siap dan menunggu perasmian.", "A community project under your state department is complete and awaiting its official opening."],
   ["Laporan audit mendedahkan kelemahan tadbir urus dalam beberapa projek jabatan negeri.", "An audit report exposes governance weaknesses in several state department projects."],

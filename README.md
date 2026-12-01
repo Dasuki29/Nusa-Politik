@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `election.js`, `jawatan.js`, `calendar.js` (v14.60) | Ayunan hari mengundi ±6, pesaing ikut takrif jawatan (Ahli MKT 45 calon), anggaran peluang dengan label + julat, susun atur tab Pemilihan |
 | `kabinet.js`, `pm.js`, `pm-ui.js`, `mof.js` (v14.59) | PM / MB tidak dirombak (Tekanan Kepimpinan → kestabilan kerajaan), susutan rombakan ikut penarafan, isu kerajaan negeri, PM rangkap Menteri Kewangan |
 | `meeting.js` (v14.58) | Pengaruh mesyuarat ikut peringkat (IP rujukan 100 / 400 / 1,500), ganjaran Pembawa ikut kesukaran + label Kesukaran, kolam usul 14 / 12 / 12 tanpa ulangan 2 tahun |
 | `pru.js`, `pru-ui.js` (v14.57) | Kekuatan kerusi UMNO / AMANAH + lencana Selamat / Marginal / Sukar, kesan berkurang jika tindakan kempen berulang, 16 kejutan tanpa ulangan, kerusi nasional MCA / MIC / PPP |
@@ -273,6 +274,7 @@ node tools/ujian-kementerian.js  # pelayar: tab kementerian generik (Pendidikan,
 node tools/ujian-kempen.js       # pelayar: kad Kempen PRU dengan lencana kekuatan kerusi dan amaran ulangan tindakan, EN
 node tools/ujian-mesyuarat.js    # pelayar: label Kesukaran usul dan ganjaran Pembawa pada kad Mesyuarat, EN
 node tools/ujian-kerajaan.js     # pelayar: Tekanan Kepimpinan PM, rangkap Menteri Kewangan membuka tab Pejabat MOF, EN
+node tools/ujian-pemilihan.js    # pelayar: peringkat musim seterusnya dibuka, Pertandingan Lain tertutup, julat Anggar Peluang, EN
 node tools/ujian-prestasi.js     # pelayar: kamus EN tidak dimuat dalam BM, tukar ke EN, pemain EN tanpa kelipan, lawatan semula dari cache service worker
 node tools/ujian-gelaran.js      # pelayar: daftar dengan PhD (Dr.), kad Pendidikan, kad Anugerah & Gelaran (Datuk, Tun, negeri), EN
 node tools/ujian-fbn.js          # pelayar: Friends of BN (nota kuota, usul Majlis Tertinggi BN, menu, EN)

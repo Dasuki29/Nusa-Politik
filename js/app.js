@@ -1179,7 +1179,9 @@
              '<button type="button" class="btn btn--ghost btn--sm" data-act="tarik" data-kod="' + esc(e.kod) + '" data-fk="x:' + esc(e.kod) + '">Tarik Balik</button>';
       }
       h += '</div>';
-      if (a) { h += '<p class="result">' + (a.ok ? 'Anggaran peluang menang: <b>' + a.peluangMenang + '%</b> (kekuatan anda ' + a.kekuatan + '/100, ' + a.jumlahCalon + ' calon, kedudukan purata ' + a.kedudukanPurata + ').' : esc(a.ralat)) + '</p>'; }
+      if (a) { h += a.ok ? '<div class="result pel-julat"><p style="margin:0"><span class="badge' + (a.label === 'Selesa' ? ' badge--success' : a.label === 'Seimbang' ? ' badge--gold' : ' badge--red') + '">' + esc(a.label) + '</span> <span>Peluang menang</span> <b>' + a.peluangMenang + '%</b> · <span>julat tinjauan ' + a.julat[0] + '-' + a.julat[1] + '%</span></p>' +   // v14.60: julat & label
+        '<div class="pel-bar" aria-hidden="true"><i style="left:' + a.julat[0] + '%;width:' + Math.max(1, a.julat[1] - a.julat[0]) + '%"></i><b style="left:' + a.peluangMenang + '%"></b></div>' +
+        '<p class="note" style="margin:0"><span>Kekuatan anda ' + a.kekuatan + '/100</span> · <span>' + a.jumlahCalon + ' calon</span> · <span>kedudukan purata ' + a.kedudukanPurata + '</span> · <span>ayunan hari mengundi ±' + a.ayunan + '</span></p></div>' : '<p class="result">' + esc(a.ralat) + '</p>'; }
     }
     return h + '</div>';
   }
@@ -1425,6 +1427,7 @@
     var daftar = st.pertandingan.filter(function (e) { return e.didaftar && !e.selesai; });
     if (!daftar.some(function (e) { return e.kod === state.kodSimulasi; })) { state.kodSimulasi = daftar.length ? daftar[0].kod : ''; }
 
+    var bukaSeterusnya = false;
     ['cawangan', 'sayap_cawangan', 'bahagian', 'sayap_bahagian', 'sayap_pau', 'pusat'].forEach(function (lv) {
       var baris = st.pertandingan.filter(function (e) { return e.peringkat === lv; });
       if (!baris.length) { return; }
@@ -1432,9 +1435,11 @@
       baris.forEach(function (e) { cLv += barisPertandingan(e); });
       cLv += '</section>';
       var aktifLv = baris.some(function (e) { return !e.selesai && (e.didaftar || (e.tetingkap && e.tetingkap.status === 'dibuka')); });   // v8.30: hanya peringkat aktif dibuka
-      h += lipatKad('pm-' + lv, cLv, { buka: aktifLv, lencana: baris.some(function (e) { return e.didaftar && !e.selesai; }) ? 'Didaftar' : '' });
+      if (!aktifLv && !bukaSeterusnya && baris.some(function (e) { return e.terbuka && !e.selesai && (!e.tetingkap || e.tetingkap.status === 'belum_tiba'); })) { aktifLv = true; bukaSeterusnya = true; }   // v14.60: musim seterusnya yang masih boleh didaftar
+      var lblLv = baris.filter(function (e) { return e.tetingkap; })[0];
+      h += lipatKad('pm-' + lv, cLv, { buka: aktifLv, lencana: baris.some(function (e) { return e.didaftar && !e.selesai; }) ? 'Didaftar' : (aktifLv && lblLv ? lblLv.tetingkap.label : '') });
     });
-    if (W.MyPolitikSokongUI) { var cSk = W.MyPolitikSokongUI.kad(p); if (cSk) { h += lipatKad('pm-sokong', cSk, { buka: true }); } }   // v14.8: sokong calon pertandingan lain
+    if (W.MyPolitikSokongUI) { var cSk = W.MyPolitikSokongUI.kad(p); if (cSk) { h += lipatKad('pm-sokong', cSk, { buka: false }); } }   // v14.8: sokong calon pertandingan lain; v14.60: tertutup secara lalai
 
     var cKm = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">Kempen Pemilihan</h2><p class="note">Mata kempen terkumpul: <b>' + fmt(st.mataKempen) + '</b>. Kempen meningkatkan kekuatan anda dalam pengundian.</p>';
     if (daftar.length) {

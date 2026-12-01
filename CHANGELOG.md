@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.60 — 🗳️ Audit Tab Pemilihan (mockup dipersetujui)
+
+- **Audit** (simulasi 30 lokasi × 11 jawatan UMNO × 3 profil): keputusan hampir pasti (pesaing tetap ikut lokasi dan tahun; Naib Presiden hanya 3% lokasi "tegang"), jadi anggaran peluang mendedahkan keputusan; **pepijat** bilangan pesaing takrif jawatan (AJK Cawangan 9, AJK Bahagian 5, AJK sayap 5–6) tidak digunakan kerana tidak disalin semasa daftar; Ahli MKT 25 kerusi / 29 calon (pemain biasa menang 100%); pertandingan sendiri terlipat manakala "Pertandingan Lain" terbuka; label "Bulan 6-6".
+- **Ayunan hari mengundi ±6** bagi setiap calon. Pertandingan tegang: Ketua Bahagian (biasa) 52% → 90% lokasi, Naib Presiden 0% → 90%; pemain kuat masih menang Ketua Bahagian ~94%.
+- **Pesaing ikut takrif jawatan** (pembetulan pepijat); Ahli MKT kini 45 calon. AJK Cawangan pemain lemah 79% → 44%; Ahli MKT pemain biasa 100% → 92%.
+- **Anggar Peluang / Simulasi Pengundian** memapar label Selesa (≥ 70%) / Seimbang (30–69%) / Sukar (< 30%) dan julat tinjauan (±1 sisihan antara kumpulan larian) dengan bar julat.
+- **Susun atur:** peringkat musim seterusnya yang masih boleh didaftar dibuka secara automatik (lencana bulan musim); "Pertandingan Lain" tertutup secara lalai; label bulan tunggal "Bulan 6".
+- Ujian: unit v14.60 (282 ujian), `tools/ujian-pemilihan.js` baharu.
+
 ## v14.59 — 🏛️ Audit Kerajaan & Kabinet (mockup dipersetujui)
 
 - **Audit** (simulasi 20 pemain × 24 bulan bagi 8 jawatan): PM dan Menteri Besar boleh "digugurkan dalam rombakan kabinet" (PM 5/20, MB 4/20); Menteri yang sentiasa memilih Tindakan Tegas (penarafan 64–75%) tetap dirombak 25–30%; PM menerima Isu Kementerian generik 73% bulan, bertindih dengan Pejabat PM; PM tidak boleh merangkap Menteri Kewangan.

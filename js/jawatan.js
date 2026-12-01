@@ -56,7 +56,7 @@
   tambah({ kod: 'naib_ketua_bahagian', jawatan: 'Naib Ketua Bahagian', peringkat: 'bahagian', pangkat: 6, ipMin: 185, pangkatMin: 4, perluBahagian: true, kesukaran: 14, keahlian: 36, fasal: 'Fasal 15.5' });
   tambah({ kod: 'ketua_bahagian',      jawatan: 'Ketua Bahagian',      peringkat: 'bahagian', pangkat: 7, ipMin: 220, pangkatMin: 4, perluBahagian: true, kesukaran: 20, keahlian: 36, fasal: 'Fasal 15.5' });
   // Pusat (tahun pemilihan; v13.5 UMNO: diundi di Mesyuarat Perwakilan Bahagian bulan 6, Fasal 9.3)
-  tambah({ kod: 'ahli_mkt',          jawatan: 'Ahli MKT',         peringkat: 'pusat', pangkat: 8,  kerusi: 25, ipMin: 250, pangkatMin: 7, perluPAU: true, kesukaran: 14, penggal: true });
+  tambah({ kod: 'ahli_mkt',          jawatan: 'Ahli MKT',         peringkat: 'pusat', pangkat: 8,  kerusi: 25, pesaing: 20, ipMin: 250, pangkatMin: 7, perluPAU: true, kesukaran: 14, penggal: true });
   tambah({ kod: 'naib_presiden',     jawatan: 'Naib Presiden',    peringkat: 'pusat', pangkat: 10, kerusi: 3,  ipMin: 300, pangkatMin: 8, perluPAU: true, kesukaran: 24, penggal: true });
   tambah({ kod: 'timbalan_presiden', jawatan: 'Timbalan Presiden', peringkat: 'pusat', pangkat: 11, ipMin: 350, pangkatMin: 8, perluPAU: true, kesukaran: 30, penggal: true });
   tambah({ kod: 'naib_presiden_kanan', jawatan: 'Naib Presiden Kanan', peringkat: 'pusat', pangkat: 10.5, kerusi: 1, ipMin: 320, pangkatMin: 8, perluPAU: true, kesukaran: 27, penggal: true, khas: true });   // v13.63: jawatan khas (PBB, PDP; Wikipedia)

@@ -193,7 +193,7 @@
     if (!t) { return null; }
     bulan = sah(bulan === undefined ? getBulan() : bulan);
     return {
-      mula: t.mula, tamat: t.tamat, nama: t.nama, label: 'Bulan ' + t.mula + '-' + t.tamat,
+      mula: t.mula, tamat: t.tamat, nama: t.nama, label: t.mula === t.tamat ? 'Bulan ' + t.mula : 'Bulan ' + t.mula + '-' + t.tamat,   // v14.60: elak "Bulan 6-6"
       status: bulan < t.mula ? 'belum_tiba' : (bulan > t.tamat ? 'tamat' : 'dibuka')
     };
   }

@@ -4568,6 +4568,23 @@ ujian('v14.59 Kerajaan: PM / MB tidak dirombak (Tekanan Kepimpinan), susutan rom
   S.clearPlayer();
 });
 
+ujian('v14.60 Pemilihan: ayunan hari mengundi, pesaing ikut takrif jawatan, julat & label anggaran, label bulan tunggal', () => {
+  const J = g.MyPolitikJawatan, K = g.MyPolitikCalendar;
+  betul(E.CONFIG.AYUNAN > 0, 'ayunan aktif'); sama(E.labelPeluang(80), 'Selesa'); sama(E.labelPeluang(50), 'Seimbang'); sama(E.labelPeluang(10), 'Sukar');
+  sama(J.cariDef('ahli_mkt').pesaing, 20);
+  P.kosongkan(); P.daftar({}); P.tetap({ parti: 'UMNO', tahun: 2026, bulan: 3, ip: 300, kesetiaan: { akarUmbi: 60, ajk: 60, ketuaCawangan: 60, perwakilan: 60 } });
+  const d = E.daftarBertanding('ajk_cawangan'); betul(d.ok, d.ralat);
+  const a = E.anggarkanPeluang('ajk_cawangan', { ulangan: 200 }); betul(a.ok, a.ralat);
+  sama(a.jumlahCalon, a.kerusi + J.cariDef('ajk_cawangan').pesaing, 'pesaing takrif digunakan (dahulu +4)');
+  betul(Array.isArray(a.julat) && a.julat[0] <= a.peluangMenang && a.julat[1] >= a.peluangMenang, 'julat'); betul(['Selesa', 'Seimbang', 'Sukar'].indexOf(a.label) >= 0); sama(a.ayunan, E.CONFIG.AYUNAN);
+  // ayunan: keputusan tidak lagi pasti untuk calon seimbang
+  const rng = Math.random;
+  const c = [{ nama: 'A', kekuatan: 60 }, { nama: 'B', kekuatan: 63 }, { nama: 'Anda', pemain: true, kekuatan: 61 }];
+  const out = new Set(); for (let i = 0; i < 40; i++) { out.add(E.undi ? E.undi(c, 1, 300, rng).jadual[0].nama : 'x'); } if (E.undi) { betul(out.size >= 2, 'pemenang berubah antara larian'); }
+  const w = K.getTetingkap('bahagian', 3); betul(w && !/(\d+)-\1\b/.test(w.label), 'tiada label "Bulan 6-6": ' + (w && w.label));
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
