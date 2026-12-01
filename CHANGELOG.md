@@ -6,7 +6,7 @@
 - **Service worker cache dahulu:** fail aplikasi diambil dari cache versi semasa (satu versi lengkap setiap keluaran); versi baharu dipasang di latar dan bar "Versi baharu tersedia" dipapar. Lawatan semula di 4G perlahan: **11.9 s → 1.4 s** (210 → 1 permintaan).
 - **Kamus EN ikut keperluan:** 8 fail kamus / tutorial EN (atribut `data-en` pada i18n.js) dimuat hanya apabila EN digunakan; pemain EN: dimuat serta-merta dan halaman dipapar selepas siap (tiada kelipan BM). Lawatan pertama BM: 11.7 s → 10.0 s.
 - **Semakan versi ringan:** `registration.update()` + `controllerchange` menggantikan ~205 permintaan HEAD.
-- Ujian: unit v14.56 (setiap skrip halaman ada dalam cache service worker; 279 ujian), `tools/ujian-prestasi.js`.
+- Ujian: unit v14.56 (setiap skrip halaman ada dalam cache service worker; 278 ujian), `tools/ujian-prestasi.js`.
 - ⚠️ Andaian: dihoskan di GitHub Pages. Fasa 2 (berkas / bundle untuk lawatan pertama) tidak dibuat.
 
 ## v14.55 — 🎖️ Gelaran Kebesaran ikut Negeri (mockup dipersetujui)

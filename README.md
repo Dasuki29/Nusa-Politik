@@ -267,6 +267,7 @@ node tools/ujian-kkdw.js         # pelayar: tab Pejabat KKDW, fokus agihan, kelu
 node tools/ujian-pm.js           # pelayar: tab Pejabat PM, tuntutan blok, agih portfolio, darurat, EN
 node tools/ujian-kln.js          # pelayar: tab Wisma Putra, lawatan, isu, konsular, FTA, EN
 node tools/ujian-kementerian.js  # pelayar: tab kementerian generik (Pendidikan, Kesihatan, Ekonomi, KPKT, KM Sabah, Premier Sarawak, MB / KM Semenanjung), EN
+node tools/ujian-prestasi.js     # pelayar: kamus EN tidak dimuat dalam BM, tukar ke EN, pemain EN tanpa kelipan, lawatan semula dari cache service worker
 node tools/ujian-gelaran.js      # pelayar: daftar dengan PhD (Dr.), kad Pendidikan, kad Anugerah & Gelaran (Datuk, Tun, negeri), EN
 node tools/ujian-fbn.js          # pelayar: Friends of BN (nota kuota, usul Majlis Tertinggi BN, menu, EN)
 node tools/ujian-sabah-bn.js     # pelayar: daftar MCA di Sabah, kad MCA Sabah: Membina Semula, Khidmat Masyarakat Bandar, EN
