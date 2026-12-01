@@ -279,7 +279,7 @@ node tools/ujian-audio.js        # pelayar: muzik latar UMNO dimuat untuk pemain
 node tools/ujian-rundingan.js    # pelayar: Presiden UMNO di Parlimen tergantung: dialog Rundingan Gabungan, pilih rakan, Bentuk Kerajaan, EN
 node tools/ujian-hemisikal.js    # pelayar: carta hemisikal tab Dewan (222 / DUN), kerusi pemain, animasi + Langkau, perubahan kerusi, sejarah PRU, carta undian, EN
 node tools/ujian-perlembagaan.js # pelayar: menu Perlembagaan UMNO bertab (6 dokumen), Struktur Organisasi Fasa A, EN
-node tools/ujian-gelaran.js      # pelayar: tangga gelaran Perak + darjah, gelaran Melaka kekal selepas pindah, Gelaran Utama, gelaran pasangan, EN
+node tools/ujian-gelaran-negeri.js # pelayar: tangga gelaran Perak + darjah, gelaran Melaka kekal selepas pindah, Gelaran Utama, gelaran pasangan, EN
 node tools/ujian-tutorial.js     # pelayar: tutorial teras 14 langkah, kad petua kontekstual, Codex Panduan Lanjutan / Pencabar / Simpanan, misi Utama, EN
 node tools/ujian-simpanan.js     # pelayar: Kesihatan Simpanan di Menu, titik Menu, modal sandaran selepas PRU, fail sandaran membawa pingat, jalur gagal simpan, EN
 ```

@@ -17,7 +17,7 @@
 - **Gelaran disimpan setiap negeri** dan kekal selepas pindah cawangan; gelaran kehormat negeri lain dikira sebagai T1 negeri itu. **Gelaran Utama** pada nama: automatik gelaran tertinggi (sama tahap: negeri cawangan semasa), atau dipilih pemain di kad Gelaran. **Gelaran pasangan** (Datin, Datin Wira, Datin Seri, Datin Seri Utama, Datin Amar / Patinggi, Puan Sri, Toh Puan) dipaparkan pada kad Keluarga.
 - Migrasi simpanan lama: Dato' lama = T1, Dato' Seri lama = T3 negeri cawangan semasa; Sarawak Amar / Patinggi / Pehin = T2 / T3 / T4.
 - ⚠️ Andaian: satu darjah wakil bagi setiap tahap; ejaan negeri beraja "Dato'", negeri TYT & WP "Datuk"; Dato' Seri Utama Kedah (DMK) dan Dato' Seri Setia Diraja Perlis tidak dimasukkan; syarat ialah penyeimbang permainan. Sumber: senarai darjah kebesaran negeri (Wikipedia).
-- Ujian: unit v14.55 (277 ujian), `tools/ujian-gelaran.js`.
+- Ujian: unit v14.55 (277 ujian), `tools/ujian-gelaran-negeri.js`.
 
 ## v14.54 — 🐸 Audit Blok Sayap & Lompat Parti (pembetulan pepijat; dibuat terus atas arahan "terus buat")
 
