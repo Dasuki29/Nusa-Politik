@@ -232,6 +232,7 @@
     if (opsi && opsi.simpan === false) { /* hanya paparan */ } else { tulisLS(l); simpanPemain(l); }
     butang();
     function terap() {
+      D.documentElement.classList.remove('i18n-memuat');
       if (lang !== l) { return; }
       if (pemerhati) { pemerhati.disconnect(); }
       try { if (l === 'EN') { guna(D.body); } else { pulih(); } } finally { sambung(); }

@@ -24,7 +24,7 @@ semak(!err.length,'Ralat JS (BM): '+err.join(' | '));await c.close();
 /* 2. Pemain EN */
 ({c,pg,err}=await buka('EN'));
 semak(/Actions/.test(await tab(pg)),'EN: tab sudah diterjemah sebaik dipapar: '+await tab(pg));
-semak(await pg.evaluate(()=>!document.documentElement.classList.contains('i18n-memuat')),'EN: halaman tidak lagi disembunyikan');
+await pg.waitForTimeout(1000);semak(await pg.evaluate(()=>!document.documentElement.classList.contains('i18n-memuat')&&getComputedStyle(document.body).visibility==='visible'),'EN: halaman tidak lagi disembunyikan (badan kelihatan)');
 semak(!err.length,'Ralat JS (EN): '+err.join(' | '));await c.close();
 /* 3. Service worker: cache dahulu */
 ({c,pg,err}=await buka('BM',true));
