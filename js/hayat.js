@@ -82,7 +82,7 @@
     if (!p || p.tamat) { return false; }
     var k = jawatanTertinggiSemasa(p), lama = p.jawatanTertinggi;
     if (!k || (lama && (lama.pangkat || 0) >= k.pangkat)) { return false; }
-    var r = s.applyEffects({}, { kiraTindakan: false, patch: { jawatanTertinggi: { jawatan: k.jawatan, pangkat: k.pangkat, peringkat: k.peringkat, tahun: p.tahun } } });
+    var r = s.applyEffects({}, { kiraTindakan: false, patch: { jawatanTertinggi: { jawatan: k.jawatan, pangkat: k.pangkat, peringkat: k.peringkat, tahun: p.tahun, pt: p.parti || 'UMNO' } } });
     return !!(r && r.ok);
   }
 
@@ -178,7 +178,7 @@
       tahunBerkhidmat: Math.max(0, p.tahun - mulaW),
       umurMula: p.dinasti && p.dinasti.umurMula ? p.dinasti.umurMula : (p.demografik ? p.demografik.umur : null),
       jawatanAkhir: p.tyt && p.tyt.aktif && root.MyPolitikTYT ? 'Yang di-Pertua Negeri ' + ((root.MyPolitikTYT.NEGERI[p.tyt.aktif.negeri] || {}).nama || '') : p.jawatan,
-      jawatanTertinggi: top.jawatan, pangkatTertinggi: top.pangkat || 0, gelaran: gelaranPangkat(top.pangkat || 0),   // v13.52 jawatanAkhir TYT; v14.41: medan ini dahulu tertelan oleh komen sebaris (Jawatan tertinggi kosong dalam rumusan)
+      jawatanTertinggi: top.jawatan, jawatanTertinggiParti: top.pt || null, pangkatTertinggi: top.pangkat || 0, gelaran: gelaranPangkat(top.pangkat || 0),   // v13.52 jawatanAkhir TYT; v14.41: medan ini dahulu tertelan oleh komen sebaris (Jawatan tertinggi kosong dalam rumusan)
       gaya: w ? w.nama : null, gayaHuraian: w ? w.huraian : null,
       ip: p.ip, myr: p.myr, reputasi: p.reputasi, bilTindakan: p.bilTindakan || 0,
       modalSosial: et ? et.modal : null, hukumanDisiplin: et ? et.salah : 0,

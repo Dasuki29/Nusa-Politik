@@ -444,7 +444,7 @@
     });
 
     if (opts.log) {
-      var entri = { masa: new Date().toISOString(), tahun: p.tahun, bulan: p.bulan, perubahan: perubahan };
+      var entri = { masa: new Date().toISOString(), tahun: p.tahun, bulan: p.bulan, pt: p.parti || 'UMNO', perubahan: perubahan };   // v14.63: parti pada masa itu
       for (var l in opts.log) { entri[l] = opts.log[l]; }
       p.log.unshift(entri);
       p.log = p.log.slice(0, MAKS_LOG);

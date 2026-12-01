@@ -33,7 +33,7 @@
       if (!p || p.tamat) { return ''; }
       var k = LP.keadaan(p), h = '<section class="card lp-kad"><h2 class="card__title" style="margin:0 0 4px">🔀 Lompat Parti</h2>';
       if (k.katak) { h += '<p class="note">🐸 Label "Katak Politik" aktif.</p>'; }
-      if (k.lompat.sejarah.length) { h += '<p class="note">Rekod: ' + esc(k.lompat.sejarah.map(function (x) { return x.dari + ' → ' + x.ke + ' (' + x.tahun + ')'; }).join(' · ')) + '</p>'; }
+      if (k.lompat.sejarah.length) { h += '<p class="note" data-jenama-skip>Rekod: ' + esc(k.lompat.sejarah.map(function (x) { return x.dari + ' → ' + x.ke + ' (' + x.tahun + ')'; }).join(' · ')) + '</p>'; }
       if (!k.boleh) { return h + '<p class="note">🔒 ' + esc(k.sebab) + '</p></section>'; }
       h += '<p class="note" style="margin:0 0 4px">Keluar parti dan sertai parti lain di negeri anda. Watak dan harta kekal; kerjaya parti bermula semula. Sekali setiap ' + LP.CONFIG.JEDA_TAHUN + ' tahun.</p>';
       // v13.90: grid cip ikut gabungan; parti yang tidak bergerak di negeri anda dilipat

@@ -902,7 +902,7 @@
     $('s-log').innerHTML = log.length ? log.slice(0, 10).map(function (e) {
       var d = e.perubahan || {}, baik = (d.ip || 0) > 0 || (d.reputasi || 0) > 0, buruk = (d.ip || 0) < 0;
       return '<div class="event-log__item' + (baik ? ' is-good' : buruk ? ' is-bad' : '') + '"><time>' + esc(e.tahun) + ' · ' +
-        esc(e.masa ? new Date(e.masa).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }) : '') + '</time>' + esc(e.nama || e.tindakan) + '</div>';
+        esc(e.masa ? new Date(e.masa).toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit' }) : '') + '</time><span' + (e.tindakan === 'lompat_parti' ? ' data-jenama-skip' : e.pt ? ' data-jenama-parti="' + esc(e.pt) + '"' : '') + '>' + esc(e.nama || e.tindakan) + '</span></div>';   // v14.63: log ikut parti pada masa itu
     }).join('') : '<p class="empty">Tiada peristiwa lagi.</p>';
   }
 
@@ -1730,7 +1730,7 @@
     var DISIPLIN = { baik: 'Baik (tiada sekatan)', digantung: 'Digantung', dilarang: 'Dilarang bertanding', dipecat: 'Dipecat' };
     var gel = (t.gelarList && t.gelarList.length) ? t.gelarList : [{ ikon: '\uD83D\uDEA9', nama: t.gelaran, huraian: '' }];
     var baris = [['Umur terakhir', t.umur + ' tahun'], ['Tempoh berkhidmat', t.tahunBerkhidmat + ' tahun (' + t.tahunMula + '\u2013' + t.tahun + ')'],
-      ['Jawatan tertinggi', t.jawatanTertinggi], ['Jawatan terakhir', t.jawatanAkhir],
+      ['Jawatan tertinggi', t.jawatanTertinggi, t.jawatanTertinggiParti], ['Jawatan terakhir', t.jawatanAkhir],
       ['Sokongan akar umbi (akhir)', (t.kesetiaanAkarUmbi === undefined ? '\u2013' : t.kesetiaanAkarUmbi + '%')],
       ['Status disiplin', (DISIPLIN[t.statusDisiplin] || 'Baik') + (t.hukumanDisiplin ? ' \u00B7 ' + t.hukumanDisiplin + ' hukuman' : '')],
       ['Gaya kepimpinan', t.gaya || '\u2013'], ['Pengaruh (IP)', fmt(t.ip)], ['Reputasi Parti', t.reputasi + '%']];
@@ -1752,7 +1752,8 @@
     var RW = t.riwayat;                                                       // v14.41: riwayat penuh (cerita, puncak, garis masa)
     if (RW) {
       var sk = function (x) { return '<span data-i18n-skip>' + esc(x) + '</span>'; };
-      var item = function (g) { return '<li class="lg-tl--' + esc(g.k) + '"><b class="lg-tl__y">' + g.tahun + '</b>' + (g.ik ? g.ik + ' ' : '') + '<span>' + esc(g.x) + '</span>' + (g.s ? ' ' + sk(g.s) : '') + (g.m ? ' <small>(<span>' + esc(g.m) + '</span>)</small>' : '') + '</li>'; };
+      var jen = function (pt) { return pt === 'skip' ? ' data-jenama-skip' : pt ? ' data-jenama-parti="' + esc(pt) + '"' : ''; };   // v14.63: rekod ikut parti pada masa itu
+      var item = function (g) { return '<li class="lg-tl--' + esc(g.k) + '"' + jen(g.jenama) + '><b class="lg-tl__y">' + g.tahun + '</b>' + (g.ik ? g.ik + ' ' : '') + '<span>' + esc(g.x) + '</span>' + (g.s ? ' ' + sk(g.s) : '') + (g.m ? ' <small>(<span>' + esc(g.m) + '</span>)</small>' : '') + '</li>'; };
       var pk = RW.puncakParti, gk = RW.puncakKerajaan, prw = RW.pilihanRaya, prx = [];
       if (prw.PRU) { prx.push('PRU ' + prw.PRU); } if (prw.PRN) { prx.push('PRN ' + prw.PRN); } if (prw.PRK) { prx.push('PRK ' + prw.PRK); }
       var kad = function (lbl, n, sub) { return '<div class="lg-puncak__k"><small>' + lbl + '</small><b>' + n + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>'; };
@@ -1764,13 +1765,13 @@
       stat.push(['Integriti', (RW.sprm.dakwa ? RW.sprm.dakwa + ' kes SPRM' + (RW.sprm.penjara ? ' \u00B7 dipenjara' : RW.sprm.bebas ? ' \u00B7 dibebaskan' : '') : 'Tiada kes SPRM') + ' \u00B7 Hukuman disiplin ' + (t.hukumanDisiplin || 0) + (RW.pecat ? ' \u00B7 pernah dipecat' : '')]);
       baris.filter(function (b) { return /^(Gelaran kurniaan|Pendidikan|Gaya kepimpinan|Sokongan akar umbi)/.test(b[0]); }).forEach(function (b) { stat.push(b); });
       l.innerHTML = '<div class="legasi__kepala"><p class="legasi__kecil">Rumusan Kerjaya \u00B7 ' + esc(t.tajuk) + ' \u00B7 ' + RW.mula + '\u2013' + RW.akhir + '</p><h1>' + esc((W.MyPolitikGelaran && W.MyPolitikGelaran.awalan ? W.MyPolitikGelaran.awalan(p) : '') + p.nama) + '</h1><p class="legasi__gelaran">' + esc(gel[0].nama) + '</p></div>' +
-        '<div class="lg-cerita">' + RW.ceritaAyat.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join(' ') + '</div>' +
-        '<div class="lg-puncak">' + kad('Puncak parti', pk ? esc(pk.n) : '\u2013', pk ? pk.l + ' \u00B7 ' + pk.tahun + ' thn' : '') + kad('Puncak kerajaan', gk ? esc(gk.n) : '\u2013', gk ? gk.l + ' \u00B7 ' + gk.tahun + ' thn' : '') +
+        '<div class="lg-cerita">' + RW.ceritaAyat.map(function (x, n) { return '<span' + jen((RW.ceritaJenama || [])[n]) + '>' + esc(x) + '</span>'; }).join(' ') + '</div>' +
+        '<div class="lg-puncak">' + kad('Puncak parti', pk ? '<span' + jen(pk.pt) + '>' + esc(pk.n) + '</span>' : '\u2013', pk ? pk.l + ' \u00B7 ' + pk.tahun + ' thn' : '') + kad('Puncak kerajaan', gk ? esc(gk.n) : '\u2013', gk ? gk.l + ' \u00B7 ' + gk.tahun + ' thn' : '') +
           kad('Pilihan raya', prw.jumlah ? prw.menang + ' / ' + prw.jumlah + ' <span>menang</span>' : '<span>Tidak pernah bertanding</span>', prx.join(' \u00B7 ')) + '</div>' +
         (W.NusaPencapaian_UI && W.NusaPencapaian_UI.ringkas ? W.NusaPencapaian_UI.ringkas(S.loadPlayer()) : '') +   // v14.48: trofi kerjaya
         '<h2 class="legasi__sub">\u23F3 Garis Masa</h2><ul class="lg-tl">' + RW.garisMasa.map(item).join('') + '</ul>' +
         (RW.penuh.length > RW.garisMasa.length ? '<details class="lg-penuh"><summary><span>Garis masa penuh</span> (' + RW.penuh.length + ')</summary><ul class="lg-tl">' + RW.penuh.map(item).join('') + '</ul></details>' : '') +
-        '<h2 class="legasi__sub">\uD83C\uDFF3\uFE0F Parti</h2><div class="lg-parti">' + RW.parti.map(function (x, n) { return '<span style="flex:' + Math.max(x.tahun, 0.5) / jumT + ';background:' + WARNA[n % WARNA.length] + '" title="' + esc(x.n) + '">' + sk(x.n) + ' ' + esc(x.l) + '</span>'; }).join('') + '</div>' +
+        '<h2 class="legasi__sub">\uD83C\uDFF3\uFE0F Parti</h2><div class="lg-parti" data-jenama-skip>' + RW.parti.map(function (x, n) { return '<span style="flex:' + Math.max(x.tahun, 0.5) / jumT + ';background:' + WARNA[n % WARNA.length] + '" title="' + esc(x.n) + '">' + sk(x.n) + ' ' + esc(x.l) + '</span>'; }).join('') + '</div>' +
         '<h2 class="legasi__sub">Gelaran Politik</h2><ul class="legasi__gelar">' + gel.map(function (g) { return '<li><span aria-hidden="true">' + g.ikon + '</span><div><b>' + esc(g.nama) + '</b><small>' + esc(g.huraian) + '</small></div></li>'; }).join('') + '</ul>' +
         '<h2 class="legasi__sub">Statistik Kerjaya</h2><div class="legasi__jadual">' + stat.map(function (b) { return '<div class="kv"><span>' + esc(b[0]) + '</span><b>' + esc(b[1]) + '</b></div>'; }).join('') + '</div>' +
         (t.gayaHuraian ? '<p class="note" style="margin-top:12px">' + esc(t.gayaHuraian) + '</p>' : '') +
@@ -1780,7 +1781,7 @@
     l.innerHTML = '<div class="legasi__kepala"><p class="legasi__kecil">Rumusan Kerjaya \u00B7 ' + esc(t.tajuk) + '</p><h1>' + esc((W.MyPolitikGelaran && W.MyPolitikGelaran.awalan ? W.MyPolitikGelaran.awalan(p) : '') + p.nama) + '</h1><p class="legasi__gelaran">' + esc(gel[0].nama) + '</p></div>' +
       '<p class="legasi__mesej">' + esc(t.mesej) + '</p>' +
       '<h2 class="legasi__sub">Gelaran Politik</h2><ul class="legasi__gelar">' + gel.map(function (g) { return '<li><span aria-hidden="true">' + g.ikon + '</span><div><b>' + esc(g.nama) + '</b><small>' + esc(g.huraian) + '</small></div></li>'; }).join('') + '</ul>' +
-      '<h2 class="legasi__sub">Statistik Kerjaya</h2><div class="legasi__jadual">' + baris.map(function (b) { return '<div class="kv"><span>' + esc(b[0]) + '</span><b>' + esc(b[1]) + '</b></div>'; }).join('') + '</div>' +
+      '<h2 class="legasi__sub">Statistik Kerjaya</h2><div class="legasi__jadual">' + baris.map(function (b) { return '<div class="kv"><span>' + esc(b[0]) + '</span><b' + (b[2] ? ' data-jenama-parti="' + esc(b[2]) + '"' : '') + '>' + esc(b[1]) + '</b></div>'; }).join('') + '</div>' +   // v14.63
       (t.gayaHuraian ? '<p class="note" style="margin-top:12px">' + esc(t.gayaHuraian) + '</p>' : '') +
       '<div class="legasi__butang"><button type="button" class="btn btn--gold" data-act="legasi-baharu">Main Semula (mula umur 18)</button> <a class="btn btn--ghost" href="' + INDEX_URL + '">Menu Utama</a></div>' +
       '<p class="legasi__nota">Simulasi permainan. Umur dan risiko kesihatan ialah angka permainan, bukan ramalan sebenar.</p>';

@@ -4624,6 +4624,26 @@ ujian('v14.62 Dewan Rakyat: undian ikut Whip, lobi +2..5 (had 4), Soalan Lisan M
   S.clearPlayer();
 });
 
+ujian('v14.63 Rekod sejarah ikut parti pada masa itu (UMNO -> PKR -> DAP): Rumusan, log, rekod lompat, pembaikan rekod lama', () => {
+  const PT = g.MyPolitikParti, RW = g.MyPolitikRiwayat, LP = g.MyPolitikLompat;
+  sama(PT.keUntuk('Lompat parti UMNO', 'UMNO'), 'Lompat parti UMNO'); betul(/DAPSY/.test(PT.keUntuk('Ketua Pemuda Cawangan', 'DAP')), 'keUntuk DAP');
+  sama(PT.dariUntuk(PT.keUntuk('Ketua Pemuda Bahagian', 'PKR'), 'PKR'), 'Ketua Pemuda Bahagian', 'dariUntuk songsang');
+  P.kosongkan(); P.daftar({ umur: 30 }); P.tetap({ parti: 'UMNO', tahun: 2030, bulan: 3, reputasi: 70, jawatanList: [{ kod: 'sayap_bahagian_pemuda', jawatan: 'Ketua Pemuda Bahagian', peringkat: 'bahagian', kumpulan: 'sayap', sayap: 'pemuda', pangkat: 6, tahun: 2029 }] });
+  RW.kemaskini(); S.applyEffects({ ip: 1 }, { kiraTindakan: false, log: { tindakan: 'uji', nama: 'Uji log' } }); sama(S.loadPlayer().log[0].pt, 'UMNO', 'log dicop parti');
+  const lompat = (ke, th) => { const lama = S.loadPlayer(); lama.lompatTertunda = { ke }; lama.tahun = th; lama.bulan = 5; const b = JSON.parse(JSON.stringify(lama)); b.parti = ke; b.jawatanList = []; delete b.riwayat; delete b.lompat; S.savePlayer(LP.gabung(lama, b)); RW.kemaskini(); };
+  lompat('PKR', 2032); lompat('DAP', 2038);
+  const rm = RW.rumusan(S.loadPlayer(), 'bersara_sukarela'), gm = rm.penuh;
+  const mula = gm.filter((x) => x.x === 'Menyertai')[0]; betul(/^UMNO/.test(mula.s) && mula.jenama === 'skip', 'Menyertai UMNO (skip)');
+  const jw = gm.filter((x) => x.x === 'Ketua Pemuda Bahagian')[0]; betul(jw && jw.jenama === 'UMNO', 'jawatan era UMNO dijenamakan UMNO: ' + JSON.stringify(jw));
+  betul(gm.filter((x) => x.x === 'Lompat parti').map((x) => x.s).join('|') === 'UMNO → PKR|PKR → DAP', 'urutan lompat');
+  sama(rm.puncakParti.pt, 'UMNO'); betul(rm.ceritaJenama.length === rm.ceritaAyat.length); betul(rm.ceritaJenama.indexOf('skip') > 0, 'ayat berpindah parti = skip');
+  // rekod lama dibina selepas lompat (parti permulaan tersalah = parti semasa)
+  const p = S.loadPlayer(), R = JSON.parse(JSON.stringify(p.riwayat)); R.mula.parti = 'DAP'; R.tempoh.forEach((t) => { if (t.k === 'parti' && t.m === R.mula.i) { t.n = 'DAP'; } }); R.penanda.forEach((x) => { if (x.x === 'Menyertai') { x.s = x.s.replace(/^UMNO/, 'DAP'); } });
+  const Rb = RW.baiki(R, p); sama(Rb.mula.parti, 'UMNO'); betul(/^UMNO/.test(Rb.penanda.filter((x) => x.x === 'Menyertai')[0].s), 'penanda Menyertai dibaiki');
+  sama(RW.partiPada(Rb, 2030 * 12), 'UMNO'); sama(RW.partiPada(Rb, 2035 * 12), 'PKR'); sama(RW.partiPada(Rb, 2039 * 12), 'DAP');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

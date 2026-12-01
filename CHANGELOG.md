@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.63 — 🐸 Pembetulan: rekod sejarah ikut parti pada masa itu
+
+- **Pepijat (laporan pemain):** pemain UMNO → PKR → DAP melihat Garis Masa "Menyertai DAP", "Lompat parti DAP → PKR", "Ketua DAPSY …" untuk jawatan era UMNO. Punca: penjenamaan parti (js/parti.js) menukar setiap "UMNO" dan istilah UMNO (Pemuda, Bahagian, PAU) dalam halaman kepada parti **semasa**, termasuk rekod sejarah. Masalah sama ditemui pada log aktiviti ("Lompat parti: UMNO → PKR" menjadi "DAP → PKR") dan rekod pada kad Lompat Parti.
+- **Pembetulan umum:** atribut baharu `data-jenama-parti="KOD"` (jenamakan ikut parti pada masa itu) dan `data-jenama-skip` (nama parti eksplisit) dihormati oleh penjenamaan DOM **dan** terjemahan EN (js/i18n.js). Pemain UMNO yang pernah berada dalam parti lain juga melihat istilah parti lama dengan betul.
+- **Rumusan Kerjaya:** setiap penanda Garis Masa, ayat cerita, Puncak parti dan jalur Parti dipapar ikut parti pada masa itu; nama jawatan riwayat disimpan dalam bentuk asal. Rekod lama yang dibina selepas lompat (parti permulaan tersalah) dibaiki daripada sejarah lompat.
+- **Log aktiviti:** setiap entri baharu dicop parti pada masa itu; entri lompat parti tidak dijenamakan. Rekod lompat pada kad Lompat Parti tidak dijenamakan.
+- Ujian: unit v14.63 (285 ujian), `tools/ujian-rekod-parti.js` baharu (BM / EN).
+
 ## v14.62 — 🏛️ Audit Tab Dewan Rakyat: mekanik & kosmetik (mockup dipersetujui)
 
 - **Audit** (simulasi 200 undian × 4 senario kerusi × 4 RUU; tangkapan skrin MP biasa dan Menteri): undian RUU ditentukan oleh lobi, bukan majoriti (hanya 62–90% MP kerajaan dikira menyokong; 122 kerusi tanpa lobi gagal, 6 lobi = pasti lulus); MP biasa hampir tiada tugas dan pembangkang tidak boleh menyoal Menteri; jawapan Defensif sentiasa lebih buruk daripada Diplomatik; perkara mendesak Menteri di bawah carta kerusi; kad undian mengulang angka 3 kali; MP biasa melihat nota "hanya Menteri boleh membentang".

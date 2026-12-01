@@ -133,24 +133,30 @@
   }
   /** Terjemah satu rentetan BM (tanpa ruang hujung). Pulang EN atau null jika tiada terjemahan. */
   var RE_BM_SISA = /\b(dan|yang|ditutup|anda|kerana|secara|usul|tahun|bulan|Kongres|Mesyuarat|Kebangsaan|Sayap|dibuka|Sekarang|jawatan|tanpa|kekalahan|pemilihan|dengan|untuk|kepada|perlu|boleh|tidak|sebagai|ke)\b/;
+  /* v14.63: konteks parti nod (rekod sejarah: data-jenama-parti / data-jenama-skip) supaya terjemahan tidak menjenamakan semula ikut parti semasa */
+  var konteks = null;
+  function ptDari(s) { var PT = W.MyPolitikParti; return !PT ? s : konteks ? PT.dariUntuk(s, konteks) : PT.dari(s); }
+  function ptKe(s) { var PT = W.MyPolitikParti; return !PT ? s : konteks ? PT.keUntuk(s, konteks) : PT.ke(s); }
+  function ptAlt(s) { var PT = W.MyPolitikParti; if (!PT || !PT.dariAlt) { return null; } if (konteks && konteks !== PT.kini()) { return konteks === 'UMNO' ? [] : [PT.dariUntuk(s, konteks)]; } return PT.dariAlt(s); }
+  function konteksNod(el) { if (!el || !el.closest) { return null; } if (el.closest('[data-jenama-skip]')) { return 'UMNO'; } var j = el.closest('[data-jenama-parti]'); return j ? j.getAttribute('data-jenama-parti') : null; }
   function terjemah(s) {
     if (!s) { return null; }
     if (!sediaKamus) { bina(); }                                                  // v14.56: indeks dibina apabila mula diperlukan
     s = String(s).replace(/\s+/g, ' ').trim();
-    var PT = W.MyPolitikParti, d = PT ? PT.dari(s) : s;                               // v8.32: teks dijenamakan (PBB) -> kunci kamus (UMNO)
+    var PT = W.MyPolitikParti, d = ptDari(s);                               // v8.32: teks dijenamakan (PBB) -> kunci kamus (UMNO)
     if (PT && PT.dariAlt) {                                                            // v11.1: padanan tepat dahulu (PAU / Perhimpunan Agung UMNO / (PAU) tidak boleh dibezakan selepas dijenamakan)
-      var cal = PT.dariAlt(s);
-      for (var ci = 0; ci < cal.length; ci++) { var cx = cal[ci]; T.NORMAL.forEach(function (n) { cx = cx.replace(n[0], n[1]); }); var rt = tepat(cx); if (rt !== null && ((cal[ci] !== s && !(cal.ketat && cal.ketat.indexOf(cal[ci]) >= 0)) || !RE_BM_SISA.test(rt))) { return PT.ke(rt); } }   // v14.2: calon tanpa rujukan Perlembagaan juga mesti diterjemah sepenuhnya   // v13.93: calon teks asal (DAP) mesti diterjemah sepenuhnya
+      var cal = ptAlt(s) || [];
+      for (var ci = 0; ci < cal.length; ci++) { var cx = cal[ci]; T.NORMAL.forEach(function (n) { cx = cx.replace(n[0], n[1]); }); var rt = tepat(cx); if (rt !== null && ((cal[ci] !== s && !(cal.ketat && cal.ketat.indexOf(cal[ci]) >= 0)) || !RE_BM_SISA.test(rt))) { return ptKe(rt); } }   // v14.2: calon tanpa rujukan Perlembagaan juga mesti diterjemah sepenuhnya   // v13.93: calon teks asal (DAP) mesti diterjemah sepenuhnya
     }
     var hasil = dalam(d); if (hasil === null && d !== s) { hasil = dalam(s); }
-    if (hasil === null && PT && PT.dariAlt) { var al = PT.dariAlt(s); for (var ai = 0; ai < al.length && hasil === null; ai++) { if (al[ai] !== d && al[ai] !== s && !(al.ketat && al.ketat.indexOf(al[ai]) >= 0)) { hasil = dalam(al[ai]); } } }   // v11.1: calon songsangan PBB (PAU/Konvensyen, bulan)          // v9.6: jika songsangan istilah gagal (cth "Majlis Tertinggi" asli), cuba teks asal
+    if (hasil === null && PT && PT.dariAlt) { var al = ptAlt(s) || []; for (var ai = 0; ai < al.length && hasil === null; ai++) { if (al[ai] !== d && al[ai] !== s && !(al.ketat && al.ketat.indexOf(al[ai]) >= 0)) { hasil = dalam(al[ai]); } } }   // v11.1: calon songsangan PBB (PAU/Konvensyen, bulan)          // v9.6: jika songsangan istilah gagal (cth "Majlis Tertinggi" asli), cuba teks asal
     return hasil;
   }
   function dalam(s) {
     var PT = W.MyPolitikParti;
     T.NORMAL.forEach(function (n) { s = s.replace(n[0], n[1]); });
     if (/^(Wikipedia|mStar|Laman rasmi UMNO)\b/.test(s)) { return null; }          // tajuk sumber rujukan kekal
-    if (cache.has(s)) { var cr = cache.get(s); return cr !== null && PT ? PT.ke(cr) : cr; }
+    if (cache.has(s)) { var cr = cache.get(s); return cr !== null && PT ? ptKe(cr) : cr; }
     var r = tepat(s), aw = null;
     if (r === null) { r = peraturan(s); }
     if (r === null) { r = gubah(s); }
@@ -161,7 +167,7 @@
     if (r === null && (aw = s.match(/^([^A-Za-zÀ-ÿ0-9(+\-−]{1,6}\s*)(.+)$/u))) { var d = terjemah(aw[2]); if (d !== null) { r = aw[1] + d; } }   // awalan emoji / simbol
     if (cache.size > 6000) { cache.clear(); }
     cache.set(s, r);
-    return r !== null && PT ? PT.ke(r) : r;
+    return r !== null && PT ? ptKe(r) : r;
   }
   /** t('branchMeeting') -> teks dalam bahasa semasa. */
   function t(kunci) { var K = lang === 'EN' ? T.EN : T.BM; return K[kunci] !== undefined ? K[kunci] : (T.BM[kunci] !== undefined ? T.BM[kunci] : kunci); }
@@ -171,7 +177,8 @@
   function nodTeks(n) {
     var v = n.nodeValue, rec = teks.get(n);
     if (!v || !v.trim() || (rec && v === rec.en) || terkecuali(n.parentElement)) { return; }
-    var en = terjemah(v); if (en === null) { return; }
+    konteks = konteksNod(n.parentElement); var en; try { en = terjemah(v); } finally { konteks = null; }   // v14.63
+    if (en === null) { return; }
     var baru = v.match(/^\s*/)[0] + en + v.match(/\s*$/)[0];
     if (baru === v) { return; }
     teks.set(n, { bm: v, en: baru, dij: n.__npKe === v }); n.__npKe = baru; n.nodeValue = baru;      // v11.3: __npKe = teks sudah dijenamakan (js/parti.js tidak menukar lagi)

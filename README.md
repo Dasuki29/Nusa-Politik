@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `parti.js`, `i18n.js`, `riwayat.js` (v14.63) | Rekod sejarah dijenamakan ikut parti pada masa itu (`data-jenama-parti`, `data-jenama-skip`): Rumusan Kerjaya, log aktiviti, rekod lompat parti |
 | `dewan.js`, `dewan-rakyat.js`, `dewan-ui.js` (v14.62) | Undian RUU ikut Whip, lobi +2..5 (had 4), Soalan Lisan MP, Defensif ikut KPI, susun atur tab Dewan (perkara mendesak di atas, carta dilipat, bar undian) |
 | `meeting.js` (v14.61) | Ganjaran Sokongan tidak diredam, penalti diredam, label IP sebenar, blok penentang usul, penalti pengerusi tidak hadir |
 | `election.js`, `jawatan.js`, `calendar.js` (v14.60) | Ayunan hari mengundi ±6, pesaing ikut takrif jawatan (Ahli MKT 45 calon), anggaran peluang dengan label + julat, susun atur tab Pemilihan |
@@ -277,6 +278,7 @@ node tools/ujian-kempen.js       # pelayar: kad Kempen PRU dengan lencana kekuat
 node tools/ujian-mesyuarat.js    # pelayar: label Kesukaran usul dan ganjaran Pembawa pada kad Mesyuarat, EN
 node tools/ujian-kerajaan.js     # pelayar: Tekanan Kepimpinan PM, rangkap Menteri Kewangan membuka tab Pejabat MOF, EN
 node tools/ujian-pemilihan.js    # pelayar: peringkat musim seterusnya dibuka, Pertandingan Lain tertutup, julat Anggar Peluang, EN
+node tools/ujian-rekod-parti.js  # pelayar: UMNO → PKR → DAP, Rumusan Kerjaya ikut parti pada masa itu (BM / EN)
 node tools/ujian-prestasi.js     # pelayar: kamus EN tidak dimuat dalam BM, tukar ke EN, pemain EN tanpa kelipan, lawatan semula dari cache service worker
 node tools/ujian-gelaran.js      # pelayar: daftar dengan PhD (Dr.), kad Pendidikan, kad Anugerah & Gelaran (Datuk, Tun, negeri), EN
 node tools/ujian-fbn.js          # pelayar: Friends of BN (nota kuota, usul Majlis Tertinggi BN, menu, EN)
