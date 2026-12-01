@@ -4585,6 +4585,24 @@ ujian('v14.60 Pemilihan: ayunan hari mengundi, pesaing ikut takrif jawatan, jula
   S.clearPlayer();
 });
 
+ujian('v14.61 Mesyuarat: ganjaran Sokongan tidak diredam, penalti diredam, IP sebenar pada label, blok penentang, pengerusi tidak hadir', () => {
+  const KC = { kod: 'ketua_cawangan', jawatan: 'Ketua Cawangan', peringkat: 'cawangan', kumpulan: 'utama', sayap: null, pangkat: 3, tahun: 2026 };
+  P.kosongkan(); P.daftar({}); P.tetap({ parti: 'UMNO', bulan: 4, ip: 300, ap: 20, kesetiaan: { akarUmbi: 50, ajk: 50, ketuaCawangan: 50, perwakilan: 50 } });
+  const r = M.mulaMesyuarat('cawangan'); betul(r.ok, r.ralat);
+  const us = r.mesyuarat.agenda.filter((a) => a.jenis === 'usul' && a.sumber === 'kolam');
+  betul(us.length > 0 && us.every((u) => u.penentang >= 0 && u.penentang <= 20), 'penentang 0-20');
+  const k = M.kesukaran(us[0], S.loadPlayer(), 'cawangan'); betul(k.ip <= Math.ceil(k.ipAsas / 5), 'IP sebenar pada IP 300: ' + k.ip + '/' + k.ipAsas); betul(k.ipDitolak > -4 && k.ipDitolak < 0, 'penalti diredam: ' + k.ipDitolak); betul(k.penentang && k.penentang.label);
+  sama(k.sokongan.akarUmbi, 2); sama(M.sokonganPeranan('bahagian', 'pembawa', true, true).perwakilan, 3); sama(M.sokonganPeranan('pau', 'pembawa', false, false).perwakilan, -2);
+  const ak0 = S.loadPlayer().kesetiaan.akarUmbi, x = M.pilihPeranan('cawangan', us[0].id, 'pembawa', 'sokong', { rng: () => 0.5 }); betul(x.ok, x.ralat);
+  const dAk = S.loadPlayer().kesetiaan.akarUmbi - ak0; betul(x.keputusan.lulus ? dAk >= 2 : dAk <= -1, 'Sokongan berubah: ' + dAk); if (!x.keputusan.lulus) { betul(x.keputusan.ip > -4); }
+  sama(M.popBersih({ populariti: 60, penentang: 15 }), 45);
+  // pengerusi
+  sama(M.pengerusiPonteng('cawangan'), null, 'bukan pengerusi');
+  P.tetap({ jawatanList: [KC], jawatan: 'Ketua Cawangan' }); betul(M.pengerusi(S.loadPlayer(), 'cawangan'));
+  const a0 = S.loadPlayer().kesetiaan.akarUmbi, pg = M.pengerusiPonteng('cawangan'); betul(pg && /tidak mempengerusikan/.test(pg.mesej)); sama(S.loadPlayer().kesetiaan.akarUmbi, a0 - 5);
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

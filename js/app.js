@@ -1466,6 +1466,8 @@
   /* ---------- Panel: Mesyuarat & Usul ---------- */
   var STATUS_MES = { belum_tiba: ['Belum Tiba', 'is-lock'], terlepas: ['Terlepas', 'is-lock'], terkunci: ['Terkunci', 'is-lock'], tidak_layak: ['Tidak Layak', 'is-lock'], boleh_mula: ['Sedia', 'is-open'], sedang: ['Berlangsung', 'is-open'], selesai: ['Selesai', 'is-done'] };
 
+  var NAMA_SOK = { akarUmbi: 'Akar Umbi', ajk: 'AJK', perwakilan: 'Perwakilan', ketuaCawangan: 'Ketua Cawangan' };
+  function teksSok(x) { return x ? Object.keys(x).map(function (k) { return ' · <span>' + (NAMA_SOK[k] || k) + ' ' + (x[k] > 0 ? '+' : '') + x[k] + '</span>'; }).join('') : ''; }   // v14.61
   function butangPeranan(lvl, u, ap) {
     var pr = M.senaraiPeranan(), h = '<div class="roles" role="group" aria-label="Peranan anda">';
     function b(id, pend, label) {
@@ -1537,6 +1539,8 @@
       var hk = '<section class="card"><div class="item__head"><div><h2 class="card__title" style="margin:0">' + esc(lv.nama) + '</h2><p class="item__desc">' + esc(lv.jenisUsul) + (lv.tetingkap ? ' · ' + esc(lv.tetingkap.label) : '') + '</p></div>' +
         '<span class="status-chip ' + cs[1] + '">' + cs[0] + '</span></div>';
       if (lv.status === 'terkunci' || lv.status === 'tidak_layak' || lv.status === 'belum_tiba' || lv.status === 'terlepas') { hk += '<p class="note" style="margin-top:12px">' + esc(lv.sebab) + '</p>'; }
+      var pgr = (lv.status === 'boleh_mula' || lv.status === 'terkunci') && M.pengerusi ? M.pengerusi(p, lv.kod) : null;   // v14.61: amaran pengerusi
+      if (pgr && lv.tetingkap) { hk += '<div class="banner banner--warn" style="margin-top:10px"><strong>⚠️ Anda Pengerusi</strong><span>Mesyuarat ini mesti dibuka sebelum bulan ' + lv.tetingkap.tamat + ' berakhir. Jika terlepas, Sokongan −5.</span></div>'; }
       if (lv.status === 'boleh_mula') {
         hk += '<div style="margin-top:12px"><button type="button" class="btn btn--primary" data-act="mula" data-lvl="' + lv.kod + '" data-fk="mula:' + lv.kod + '">Mulakan ' + esc(lv.nama) + '</button></div>';
       }
@@ -1545,8 +1549,10 @@
           hk += '<div class="item" style="margin-top:12px"><div class="item__head"><div class="item__title">' + esc(u.tajuk) + (u.sumber === 'sayap' ? ' <span class="badge badge--gold">Usul Sayap</span>' : '') + '</div>' +
             '<span class="status-chip' + (u.status === 'selesai' ? ' is-done' : '') + '">' + (u.jenis === 'pemilihan' ? 'Pemilihan' : u.jenis === 'ucapan_dasar' ? 'Ucapan Dasar' : u.status === 'selesai' ? 'Diputuskan' : 'Terbuka') + '</span></div>' +
             '<p class="item__desc">' + esc(u.penerangan || '') + '</p>';
-          var ksk = lv.status === 'sedang' && u.status !== 'selesai' && M.kesukaran ? M.kesukaran(u) : null;   // v14.58: label kesukaran usul
-          if (ksk) { hk += '<p class="item__desc"><span class="badge' + (ksk.label === 'Mudah' ? ' badge--success' : ksk.label === 'Sederhana' ? ' badge--gold' : ' badge--red') + '">Kesukaran: ' + ksk.label + '</span> · Pembawa lulus: +' + ksk.ip + ' IP</p>'; }
+          var ksk = lv.status === 'sedang' && u.status !== 'selesai' && M.kesukaran ? M.kesukaran(u, p, lv.kod) : null;   // v14.58: label kesukaran usul; v14.61: IP sebenar, penentang, Sokongan
+          if (ksk) { hk += '<p class="item__desc"><span class="badge' + (ksk.label === 'Mudah' ? ' badge--success' : ksk.label === 'Sederhana' ? ' badge--gold' : ' badge--red') + '">Kesukaran: ' + ksk.label + '</span>' +
+            (ksk.penentang ? ' <span class="badge' + (ksk.penentang.label === 'Lemah' ? ' badge--success' : ksk.penentang.label === 'Sederhana' ? ' badge--gold' : ' badge--red') + '">Penentang: ' + ksk.penentang.label + '</span>' : '') + '</p>' +
+            '<p class="item__desc"><span>Pembawa lulus: +' + ksk.ip + ' IP</span>' + teksSok(ksk.sokongan) + ' · <span>ditolak: ' + ksk.ipDitolak + ' IP</span>' + teksSok(ksk.sokonganDitolak) + '</p>'; }
           if (u.jenis === 'pemilihan') { hk += '<p class="item__desc">Keputusan pemilihan dikira apabila mesyuarat ditutup. Pastikan anda sudah mendaftar bertanding di tab Pemilihan.</p>'; }
           else if (u.status === 'selesai' && u.keputusan) {
             var kp = u.keputusan, pil = u.pilihan;

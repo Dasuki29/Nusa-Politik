@@ -66,7 +66,12 @@
     IP_RUJUK: { cawangan: 100, sayap_cawangan: 100, bahagian: 400, sayap_bahagian: 400, pau: 1500, sayap_pau: 1500 },
     SKALA_DEWAN: { cawangan: 1, sayap_cawangan: 1, bahagian: 0.8, sayap_bahagian: 0.8, pau: 0.6, sayap_pau: 0.6 },
     SKALA_BAHAS: { cawangan: 1, sayap_cawangan: 1, bahagian: 0.7, sayap_bahagian: 0.7, pau: 0.4, sayap_pau: 0.4 },
-    KESUKARAN: { min: 0.6, maks: 1.5, bahagi: 40 }, REP_BURUK: 1.5, ULANG_SIMPAN: 6
+    KESUKARAN: { min: 0.6, maks: 1.5, bahagi: 40 }, REP_BURUK: 1.5, ULANG_SIMPAN: 6,
+    /* v14.61 (audit tab Mesyuarat): ganjaran Sokongan (tidak diredam), blok penentang, pengerusi tidak hadir. */
+    SOKONGAN: { pembawaLulus: { cawangan: { akarUmbi: 2, ajk: 2 }, atas: { perwakilan: 3 } }, pembahasPadan: { cawangan: { akarUmbi: 1 }, atas: { perwakilan: 1 } },
+                pembawaDitolak: { cawangan: { akarUmbi: -1 }, atas: { perwakilan: -2 } } },
+    PENENTANG_MAKS: 20, PENENTANG_LABEL: [[14, 'Kuat'], [7, 'Sederhana'], [0, 'Lemah']],
+    PENGERUSI_PONTENG: { cawangan: { akarUmbi: -5, ajk: -5 }, bahagian: { perwakilan: -5 } }
   };
 
   // v6.1: setiap peringkat utama didahului mesyuarat sayap yang membawa SATU usul ke mesyuarat utama (laluan sayap sahaja).
@@ -700,6 +705,7 @@
         populariti: clamp(Math.round(u.populariti + (rng() * 16 - 8)), 5, 95), nilai: u.nilai,
         status: 'terbuka', pilihan: null, keputusan: null
       });
+      agenda[agenda.length - 1].penentang = Math.round(rng() * CONFIG.PENENTANG_MAKS);   // v14.61: blok penentang usul
     }
 
     if (peringkat === 'pau') {
@@ -754,22 +760,37 @@
   }
 
   function selesaikanUsul(usul, pengaruh, hadir, rng) {
-    var sokongan = clamp(Math.round(usul.populariti + pengaruh + normal(rng, 0, CONFIG.SISIHAN_RAWAK)), 0, 100);
+    var sokongan = clamp(Math.round(popBersih(usul) + pengaruh + normal(rng, 0, CONFIG.SISIHAN_RAWAK)), 0, 100);   // v14.61: tolak blok penentang
     var sokong = Math.round(hadir * clamp(sokongan / 100, 0.02, 0.98));
     return { lulus: sokong > hadir - sokong, sokongan: sokongan, hadir: hadir, undiSokong: sokong, undiBantah: hadir - sokong };
   }
 
-  /** v14.58: faktor ganjaran Pembawa = (100 - populariti) / 40, had 0.6 hingga 1.5 (usul buruk tidak melebihi 1). */
+  /** v14.61: populariti bersih = populariti − blok penentang. */
+  function popBersih(usul) { return (Number(usul && usul.populariti) || 50) - (Number(usul && usul.penentang) || 0); }
+  function labelPenentang(n) { var L = CONFIG.PENENTANG_LABEL; for (var i = 0; i < L.length; i++) { if (n >= L[i][0]) { return L[i][1]; } } return L[L.length - 1][1]; }
+  /** v14.61: perubahan Sokongan (tidak diredam) bagi peranan & keputusan. */
+  function sokonganPeranan(peringkat, peranan, padan, lulus) {
+    var S0 = CONFIG.SOKONGAN, aras = String(peringkat).replace(/^sayap_/, '') === 'cawangan' ? 'cawangan' : 'atas', x = null;
+    if (peranan === 'pembawa') { x = lulus ? S0.pembawaLulus[aras] : S0.pembawaDitolak[aras]; }
+    else if (peranan === 'pembahas' && padan) { x = S0.pembahasPadan[aras]; }
+    return x ? salin(x) : null;
+  }
+  /** v14.58: faktor ganjaran Pembawa = (100 - populariti) / 40, had 0.6 hingga 1.5 (usul buruk tidak melebihi 1). v14.61: populariti bersih. */
   function faktorKesukaran(usul) {
-    var K = CONFIG.KESUKARAN, f = clamp((100 - (Number(usul && usul.populariti) || 50)) / K.bahagi, K.min, K.maks);
+    var K = CONFIG.KESUKARAN, f = clamp((100 - popBersih(usul)) / K.bahagi, K.min, K.maks);
     return usul && usul.nilai < 0 ? Math.min(1, f) : f;
   }
   /** v14.58: label kesukaran usul untuk paparan. */
-  function kesukaran(usul) {
+  function kesukaran(usul, p, peringkat) {
     if (!usul || usul.jenis !== 'usul') { return null; }
-    var pop = Number(usul.populariti) || 50;
-    return { label: usul.nilai < 0 ? 'Kontroversi' : pop >= 65 ? 'Mudah' : pop >= 50 ? 'Sederhana' : 'Sukar', ip: Math.round(CONFIG.GANJARAN_IP.pembawa.lulus * faktorKesukaran(usul)) };
+    var pop = popBersih(usul), ipA = Math.round(CONFIG.GANJARAN_IP.pembawa.lulus * faktorKesukaran(usul)), pd = Number(usul.penentang) || 0;
+    var lv = peringkat || String(usul.id || '').split('-')[0];
+    return { label: usul.nilai < 0 ? 'Kontroversi' : pop >= 65 ? 'Mudah' : pop >= 50 ? 'Sederhana' : 'Sukar', ip: p && S.ipSebenar ? S.ipSebenar(p, ipA) : ipA, ipAsas: ipA,   // v14.61: IP sebenar selepas redaman
+      ipDitolak: p ? ipKalah(p) : CONFIG.GANJARAN_IP.pembawa.ditolak, penentang: usul.penentang == null ? null : { nilai: pd, label: labelPenentang(pd) },
+      sokongan: sokonganPeranan(lv, 'pembawa', true, true), sokonganDitolak: sokonganPeranan(lv, 'pembawa', false, false) };
   }
+  /** v14.61: penalti IP Pembawa ditolak diredam seperti ganjaran (−4 × faktor redaman, sekurang-kurangnya −1). */
+  function ipKalah(p) { var g = -CONFIG.GANJARAN_IP.pembawa.ditolak; return -(S.ipSebenar ? S.ipSebenar(p, g) : g); }
   function kesanPeranan(peranan, pendirian, lulus, usul) {
     var padan = pendirian === 'sokong' || pendirian === 'bantah' ? ((pendirian === 'sokong') === lulus) : false;
     var ip = 0, reputasi = 0, g = CONFIG.GANJARAN_IP[peranan];
@@ -954,11 +975,13 @@
     var rng = opts.rng || Math.random;
     var hasil = selesaikanUsul(usul, pengaruhPemain(p, peringkat, peranan, pendirian), bilHadir(p, peringkat), rng);
     var kesan = kesanPeranan(peranan, pendirian, hasil.lulus, usul);
+    if (peranan === 'pembawa' && !hasil.lulus) { kesan.ip = ipKalah(p); }               // v14.61: penalti diredam
     var ipTerima = kesan.ip > 0 && S.ipSebenar ? S.ipSebenar(p, kesan.ip) : kesan.ip;   // v13.43 (baris 33): simpan IP sebenar selepas redaman, bukan nilai asas
+    var sokP = sokonganPeranan(peringkat, peranan, kesan.padan, hasil.lulus);            // v14.61: ganjaran Sokongan (tidak diredam)
 
     usul.status = 'selesai';
     usul.pilihan = { peranan: peranan, pendirian: pendirian };
-    usul.keputusan = { lulus: hasil.lulus, sokongan: hasil.sokongan, hadir: hasil.hadir, undiSokong: hasil.undiSokong, undiBantah: hasil.undiBantah, padan: kesan.padan, ip: ipTerima, ipAsas: kesan.ip, reputasi: kesan.reputasi };
+    usul.keputusan = { lulus: hasil.lulus, sokongan: hasil.sokongan, hadir: hasil.hadir, undiSokong: hasil.undiSokong, undiBantah: hasil.undiBantah, padan: kesan.padan, ip: ipTerima, ipAsas: kesan.ip, reputasi: kesan.reputasi, sokongan: sokP };
 
     // v7.54: usul isu tempatan (Sembang Warung) yang LULUS menyelesaikan isu itu pada papan Isu Tempatan; akar umbi +3.
     var patchUsul = { mesyuarat: ms }, kesetiaanUsul = null, isuSelesai = null;
@@ -973,6 +996,7 @@
       }
     }
     var kesanUsul = { ap: -CONFIG.KOS_AP[peranan], ip: kesan.ip, reputasi: kesan.reputasi };
+    if (sokP) { kesetiaanUsul = kesetiaanUsul || {}; Object.keys(sokP).forEach(function (k) { kesetiaanUsul[k] = (kesetiaanUsul[k] || 0) + sokP[k]; }); }
     if (kesetiaanUsul) { kesanUsul.kesetiaan = kesetiaanUsul; }
     var r = S.applyEffects(kesanUsul, {
       patch: patchUsul,
@@ -986,6 +1010,22 @@
     return { ok: true, mesej: mesej, keputusan: usul.keputusan, usul: usul, perubahan: r.perubahan, profil: r.profil };
   }
 
+  /** v14.61: pemain ialah pengerusi mesyuarat peringkat ini (Ketua Cawangan / Ketua Bahagian / Ketua Sayap). Pulang nama jawatan atau null. */
+  function pengerusi(p, peringkat) {
+    if (!J || !J.pegang || !p) { return null; }
+    var w = sayapPemain(p), kod = { cawangan: 'ketua_cawangan', bahagian: 'ketua_bahagian', sayap_cawangan: w ? 'sayap_cawangan_' + w : null, sayap_bahagian: w ? 'sayap_bahagian_' + w : null }[peringkat];
+    if (!kod || !J.pegang(p, kod)) { return null; }
+    var j = (J.getJawatan ? J.getJawatan(p) : []).filter(function (x) { return x.kod === kod; })[0];
+    return (j && j.jawatan) || kod;
+  }
+  /** v14.61: pengerusi tidak membuka mesyuarat sendiri sebelum musim tamat (dipanggil oleh calendar.tutupMusim). */
+  function pengerusiPonteng(peringkat) {
+    var p = S.loadPlayer(), jw = pengerusi(p, peringkat); if (!jw) { return null; }
+    var k = CONFIG.PENGERUSI_PONTENG[String(peringkat).replace(/^sayap_/, '')]; if (!k) { return null; }
+    var r = S.applyEffects({ kesetiaan: salin(k) }, { kiraTindakan: false, log: { tindakan: 'pengerusi_ponteng', nama: PERINGKAT[peringkat].nama + ' tidak dipengerusikan', peringkat: peringkat } });
+    if (!r.ok) { return null; }
+    return { jenis: 'pengerusi_ponteng', mesej: 'Sebagai ' + jw + ', anda tidak mempengerusikan ' + PERINGKAT[peringkat].nama + '. ' + S.ringkasPerubahan(r.perubahan) + '.' };
+  }
   function presidenPemain(p) { var l = Array.isArray(p && p.jawatanList) ? p.jawatanList : []; return /^Presiden$/i.test(String((p && p.jawatan) || '')) || l.some(function (j) { return /^Presiden$/i.test(String(j && j.jawatan || '')); }); }
   /** v13.22: Presiden menyampaikan Ucapan Dasar dengan tema pilihan. */
   function ucapanPresiden(peringkat, usulId, kodTema, opts) {
@@ -1127,7 +1167,7 @@
     TEMA_PRESIDEN: TEMA_PRESIDEN, UCAPAN: UCAPAN, presidenPemain: presidenPemain, ucapanPresiden: ucapanPresiden,
     PERINGKAT: PERINGKAT,
     KOLAM: KOLAM, KOLAM_PARTI: KOLAM_PARTI, TEMA_PARTI: TEMA_PARTI, senaraiPusat: senaraiPusat, peranSayap: peranSayap, bilHadir: bilHadir, janaAgendaUji: janaAgenda,
-    senaraiPeranan: senaraiPeranan, kesukaran: kesukaran, faktorKesukaran: faktorKesukaran, pengaruhPemain: pengaruhPemain,
+    pengerusi: pengerusi, pengerusiPonteng: pengerusiPonteng, sokonganPeranan: sokonganPeranan, popBersih: popBersih, senaraiPeranan: senaraiPeranan, kesukaran: kesukaran, faktorKesukaran: faktorKesukaran, pengaruhPemain: pengaruhPemain,
     getKeadaanMesyuarat: getKeadaanMesyuarat,
     getStatusPerwakilan: getStatusPerwakilan,
     getRingkasan: getRingkasan,

@@ -1,4 +1,4 @@
-/* Nusa Politik — tools/ujian-mesyuarat.js (v14.58): kad Mesyuarat memaparkan label Kesukaran usul dan ganjaran Pembawa;
+/* Nusa Politik — tools/ujian-mesyuarat.js (v14.58): kad Mesyuarat memaparkan label Kesukaran usul dan ganjaran Pembawa; v14.61: lencana Penentang, Sokongan & penalti;
    EN tanpa BM bocor. Guna: node tools/ujian-mesyuarat.js  (SHOT=/tmp/x.png untuk tangkap skrin, BM=1 untuk Bahasa Melayu) */
 const fs=require('fs'),path=require('path'),http=require('http');const PW=require('playwright');const ROOT=path.join(__dirname,'..');const P=require('./persekitaran');
 const g=P.muat(),S=g.MyPolitikSave,M=g.MyPolitikMeeting;
@@ -16,7 +16,9 @@ for(let i=0;i<6;i++){await pg.waitForTimeout(300);const b=await pg.$('#modal.is-
 await pg.evaluate(()=>{const t=document.querySelector('[data-tab="mesyuarat"]');if(t)t.click();});await pg.waitForTimeout(600);
 const ksk=await pg.$$eval('#panel-mesyuarat .badge',b=>b.map(e=>e.textContent).filter(t=>/Kesukaran|Difficulty/.test(t)));semak(ksk.length>=2,'label kesukaran: '+JSON.stringify(ksk));
 const ip=await pg.$$eval('#panel-mesyuarat .item__desc',b=>b.map(e=>e.textContent).filter(t=>/(Pembawa lulus|Mover if passed): \+\d+ IP/.test(t)).length);semak(ip>=2,'ganjaran pembawa dipapar: '+ip);
-if(!process.env.BM){const bm=await pg.evaluate(()=>{const re=/\b(yang|dan|untuk|dengan|anda|kepada|tidak|Kesukaran|Mudah|Sederhana|Sukar|Pembawa|usul|Usul)\b/,o=[];const w=document.createTreeWalker(document.querySelector('#panel-mesyuarat'),4);let n;while((n=w.nextNode())){if(n.parentElement.closest('[data-i18n-skip]'))continue;const t=n.textContent.trim();if(t&&re.test(t))o.push(t);}return o;});semak(!bm.length,'Mesyuarat bocor dalam EN: '+bm.length+' '+JSON.stringify(bm.slice(0,8)));}
+const pen=await pg.$$eval('#panel-mesyuarat .badge',b=>b.map(e=>e.textContent).filter(t=>/Penentang|Opposition/.test(t)).length);semak(pen>=2,'lencana penentang (v14.61): '+pen);
+const sok=await pg.evaluate(()=>document.querySelector('#panel-mesyuarat').innerText);semak(/(Akar Umbi|Grassroots) \+2/.test(sok)&&/(ditolak|if rejected): -\d+ IP/.test(sok),'Sokongan & penalti pada label (v14.61)');
+if(!process.env.BM){const bm=await pg.evaluate(()=>{const re=/\b(yang|dan|untuk|dengan|anda|kepada|tidak|Kesukaran|Mudah|Sederhana|Sukar|Pembawa|usul|Usul|Penentang|Kuat|Lemah|ditolak|Akar|Umbi|Perwakilan)\b/,o=[];const w=document.createTreeWalker(document.querySelector('#panel-mesyuarat'),4);let n;while((n=w.nextNode())){if(n.parentElement.closest('[data-i18n-skip]'))continue;const t=n.textContent.trim();if(t&&re.test(t))o.push(t);}return o;});semak(!bm.length,'Mesyuarat bocor dalam EN: '+bm.length+' '+JSON.stringify(bm.slice(0,8)));}
 if(process.env.SHOT){await pg.screenshot({path:process.env.SHOT,fullPage:true});}
 semak(!err.length,'Ralat JavaScript: '+err.join(' | '));
 await br.close();srv.close();if(gagal.length){console.log('GAGAL:\n - '+gagal.join('\n - '));process.exit(1);}else{console.log('Ujian Mesyuarat lulus.');}})();

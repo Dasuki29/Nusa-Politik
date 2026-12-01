@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.61 — 📜 Audit Tab Mesyuarat (mockup dipersetujui)
+
+- **Audit** (simulasi 40 mesyuarat × 3 peringkat × 3 strategi; 150 agenda Cawangan): selepas IP ~270 ganjaran IP Pembawa (+14) menjadi +1 sebenar, sama dengan mengundi percuma, manakala penalti ditolak −4 tidak diredam; label memapar IP asas; usul baik lulus 94% walaupun pemain hanya mengundi (label Sukar 0 daripada 450); pengerusi yang tidak membuka mesyuarat sendiri tiada kesan.
+- **Ganjaran Sokongan (tidak diredam):** Pembawa lulus = Akar Umbi +2 & AJK +2 (Cawangan) atau Perwakilan +3 (Bahagian / PAU); Pembahas menang = +1; Pembawa ditolak = Akar Umbi −1 / Perwakilan −2. Penalti IP ditolak kini diredam seperti ganjaran.
+- **Label ganjaran sebenar:** IP selepas redaman, Sokongan dan kesan jika ditolak.
+- **Blok penentang 0–20** bagi setiap usul (lencana Lemah / Sederhana / Kuat); sokongan dan kesukaran dikira daripada populariti − penentang. Usul baik yang hanya diundi lulus ~70%.
+- **Pengerusi tidak hadir:** Ketua Cawangan / Ketua Bahagian / Ketua Sayap yang membiarkan mesyuarat sendiri terlepas: Sokongan −5 (Akar Umbi & AJK, atau Perwakilan). Amaran "⚠️ Anda Pengerusi" pada kad mesyuarat. ⚠️ Nilai −5 ialah andaian.
+- Ujian: unit v14.61 (283 ujian), `tools/ujian-mesyuarat.js` diperluas.
+
 ## v14.60 — 🗳️ Audit Tab Pemilihan (mockup dipersetujui)
 
 - **Audit** (simulasi 30 lokasi × 11 jawatan UMNO × 3 profil): keputusan hampir pasti (pesaing tetap ikut lokasi dan tahun; Naib Presiden hanya 3% lokasi "tegang"), jadi anggaran peluang mendedahkan keputusan; **pepijat** bilangan pesaing takrif jawatan (AJK Cawangan 9, AJK Bahagian 5, AJK sayap 5–6) tidak digunakan kerana tidak disalin semasa daftar; Ahli MKT 25 kerusi / 29 calon (pemain biasa menang 100%); pertandingan sendiri terlipat manakala "Pertandingan Lain" terbuka; label "Bulan 6-6".

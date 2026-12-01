@@ -6544,6 +6544,17 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.61 Mesyuarat */
+  ["Penentang: {a}", "Opposition: {a}"],
+  ["ditolak: {a} IP", "if rejected: {a} IP"],
+  ["Akar Umbi {a}", "Grassroots {a}"],
+  ["AJK {a}", "Committee {a}"],
+  ["Perwakilan {a}", "Delegates {a}"],
+  ["⚠️ Anda Pengerusi", "⚠️ You are the Chair"],
+  ["Mesyuarat ini mesti dibuka sebelum bulan {a} berakhir. Jika terlepas, Sokongan −5.", "This meeting must be opened before month {a} ends. If missed, Support −5."],
+  ["Sebagai {a}, anda tidak mempengerusikan {b}. {c}.", "As {a}, you did not chair the {b}. {c}."],
+  ["{a} tidak dipengerusikan", "{a} not chaired"],
+
   /* v14.60 Pemilihan */
   ["Selesa", "Comfortable"],
   ["Peluang menang", "Chance of winning"],
