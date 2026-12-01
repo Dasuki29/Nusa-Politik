@@ -85,7 +85,7 @@
     return h.join(' · ');
   }
   function kadKempen(p, ck) {
-    var a = ck.aktif, h = '<section class="card pru-kempen"><h2 class="card__title" style="margin:0 0 4px">🗳️ Kempen · ' + esc(a.kerusi ? a.kerusi.nama : '') + ' (' + (a.candidateType === 'DUN' ? 'DUN' : 'Parlimen') + ') ' + ck.ikonProfil + ' ' + esc(ck.profilNama) + '</h2>';
+    var a = ck.aktif, h = '<section class="card pru-kempen"><h2 class="card__title" style="margin:0 0 4px">🗳️ Kempen · ' + esc(a.kerusi ? a.kerusi.nama : '') + ' (' + (a.candidateType === 'DUN' ? 'DUN' : 'Parlimen') + ') ' + ck.ikonProfil + ' ' + esc(ck.profilNama) + lencanaKekuatan(ck.kekuatan) + '</h2>';
     h += '<p class="note">Hari <b>' + ck.hariSemasa + '/14</b> · ' + (a.isThreeCorneredFight ? '<b class="pru-ng">⚠️ Pertandingan 3-penjuru</b>' : 'Pertandingan 1-lawan-1') + ' · Populariti parti ' + a.partiPopulariti + '%</p>';
     h += '<div class="pru-hari" aria-hidden="true">';
     for (var i = 0; i < 14; i++) { h += '<i class="' + (i < ck.hariSemasa ? 'd' : i === ck.hariSemasa ? 'n' : '') + (i >= 12 ? ' f' : '') + '"></i>'; }
@@ -162,6 +162,7 @@
   function btnTindak(t) {
     return '<button type="button" class="choice" data-pru="tindak" data-id="' + esc(t.id) + '"' + (t.boleh ? '' : ' disabled') + '><span class="choice__title">' + t.ikon + ' ' + esc(t.nama) +
       (t.pengganda && t.pengganda !== 1 ? ' <span class="badge ' + (t.pengganda > 1 ? 'badge--gold' : 'badge--red') + '">×' + t.pengganda + '</span>' : '') + '</span><span class="choice__fx">' + fx(ringkasKesan(t)) + '</span>' +
+      (t.ulang && t.ulang < 1 ? '<span class="choice__desc" style="color:var(--warning, #d98b06)">Ulangan: kesan ' + Math.round(t.ulang * 100) + '%</span>' : '') +   // v14.57
       (t.boleh ? '' : '<span class="choice__desc" style="color:var(--danger)">' + esc(t.sebab) + '</span>') + '</button>';
   }
   function kadPRU(p) {
@@ -328,6 +329,12 @@
   }
 
   /* ---------------------------------------------------------------- ALIRAN */
+  /** v14.57: lencana kekuatan kerusi (Selamat / Marginal / Sukar). */
+  function lencanaKekuatan(k) {
+    if (!k) { return ''; }
+    var w = k.label === 'Selamat' ? 'badge--gold' : k.label === 'Sukar' ? 'badge--red' : '';
+    return ' <span class="badge ' + w + '" title="Kekuatan kerusi ikut parti dan kawasan">Kerusi ' + esc(k.label) + ' (' + (k.nilai > 0 ? '+' : '') + k.nilai + ')</span>';
+  }
   function opsi(id, tajuk, kecil, boleh) {
     return '<li><button type="button" class="acara__opsi' + (boleh ? '' : ' is-off') + '" data-pilih="' + esc(id) + '"' + (boleh ? '' : ' disabled') + '><b>' + tajuk + '</b><small>' + kecil + '</small></button></li>';
   }
@@ -343,7 +350,7 @@
     }
     function baris(jenis, nama) {
       var k = kl[jenis], ditolak = a.ditolak[jenis];
-      return opsi(jenis, (jenis === 'DUN' ? '🏛️ ' : '🏢 ') + 'Kerusi ' + nama + ' <span class="badge">' + r.ikonProfil + ' ' + esc(r.profilNama) + '</span>',
+      return opsi(jenis, (jenis === 'DUN' ? '🏛️ ' : '🏢 ') + 'Kerusi ' + nama + ' <span class="badge">' + r.ikonProfil + ' ' + esc(r.profilNama) + '</span>' + (PRU.kekuatanKerusi ? lencanaKekuatan(PRU.kekuatanKerusi(p, jenis)) : ''),
         (jenis === 'DUN' ? esc(p.dun || 'DUN') : esc(p.bahagian || 'Parlimen')) + ' · syor IP ≥ ' + k.ipMin + ' · peruntukan minimum RM ' + fmt(k.minPeruntukan) + '<br>' + (ditolak ? 'Permohonan sudah ditolak.' : k.boleh ? 'Peluang diluluskan ± ' + k.peluang + '%' : esc(k.sebab.join('; '))), k.boleh && !ditolak);
     }
     return modal({

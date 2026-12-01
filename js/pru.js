@@ -57,7 +57,8 @@
     GABUNGAN: { awal: 50, peluangRunding: 0.5 },
     NASIONAL: { JUMLAH: 222, MAJORITI: 112, GAGAL_PM_HUBUNGAN: -10, PENYANDANG_PM: 0.2 },    // v7.22: keputusan nasional (anggaran permainan) untuk Presiden parti; v13.44: bonus PM penyandang (parti lebih kecil)
     PECAH_3: 0.8,                       // bahagian undi 1-lawan-1 yang kekal pada anda dalam 3-penjuru (selebihnya ke rakan gabungan)
-    SKALA_GAIN: 0.6,                    // penyesuaian keseimbangan kesan tindakan kempen
+    SKALA_GAIN: 0.6,
+    ULANG: [0.8, 0.65],                 // v14.57: kesan tindakan kempen yang diulang berturut-turut (kali ke-2, ke-3+)                    // penyesuaian keseimbangan kesan tindakan kempen
     TEKANAN_LAWAN_HARIAN: 1.0,          // voterSupport susut sedikit setiap hari (lawan juga berkempen)
     JENTERA_MIN: 40,
     DERMA_MAKS: 3,
@@ -174,7 +175,68 @@
       pilihan: [
         { id: 'pujuk', label: 'Pujuk dengan makan malam', kesan: { dana: -900, jentera: 3, stress: 2 } },
         { id: 'tawar', label: 'Tawarkan insentif', kesan: { dana: -2000, jentera: 8 }, etika: { risiko: 6, lapor: { peluang: 20, berat: 1, perkara: 'Insentif kepada sukarelawan', fasal: 'Fasal 20.13' } } },
-        { id: 'biar', label: 'Biarkan mereka pergi', kesan: { jentera: -12, stress: 1 } }] }
+        { id: 'biar', label: 'Biarkan mereka pergi', kesan: { jentera: -12, stress: 1 } }] },
+    /* v14.57 (audit PRU): 10 kejutan umum baharu. Peristiwa rekaan permainan; angka ialah andaian. */
+    { id: 'debat_calon', jenis: 'lawatan', ikon: '🎙️', tajuk: 'Cabaran debat calon',
+      huraian: 'Calon lawan mencabar anda berdebat secara langsung di media sosial malam esok.', sensitif: 'URBAN',
+      pilihan: [
+        { id: 'terima', label: 'Terima cabaran debat', rawak: { p: 0.55, jaya: { vs: 6, stress: 5 }, gagal: { vs: -6, stress: 6 } } },
+        { id: 'syarat', label: 'Setuju dengan syarat moderator bebas', kesan: { dana: -500, vs: 1, stress: 3 } },
+        { id: 'tolak', label: 'Tolak, fokus turun padang', kesan: { vs: -2, jentera: 3 } }] },
+    { id: 'banjir_kilat', jenis: 'kontroversi', ikon: '🌊', tajuk: 'Banjir kilat',
+      huraian: 'Hujan lebat semalaman menyebabkan banjir kilat di beberapa taman dan kampung dalam kawasan anda.', sensitif: null,
+      pilihan: [
+        { id: 'turun', label: 'Gerakkan jentera membantu mangsa', kesan: { dana: -1500, jentera: -12, vs: 5, stress: 4 } },
+        { id: 'sumbang', label: 'Sumbang barangan keperluan', kesan: { dana: -1000, vs: 3, stress: 1 } },
+        { id: 'tangguh', label: 'Teruskan jadual kempen', kesan: { vs: -5, stress: 1 } }] },
+    { id: 'tinjauan_bocor', jenis: 'kontroversi', ikon: '📊', tajuk: 'Tinjauan dalaman bocor',
+      huraian: 'Keputusan tinjauan dalaman parti yang menunjukkan anda ketinggalan tersebar ke media.', sensitif: null,
+      pilihan: [
+        { id: 'sangkal', label: 'Sangkal dan dedahkan tinjauan sendiri', rawak: { p: 0.5, jaya: { vs: 3, stress: 3 }, gagal: { vs: -5, stress: 4 } } },
+        { id: 'underdog', label: 'Guna sebagai naratif "anak bawah"', kesan: { vs: 2, jentera: 5, stress: 3 } },
+        { id: 'diam', label: 'Berdiam diri', kesan: { vs: -3, jentera: -5 } }] },
+    { id: 'audio_palsu', jenis: 'kontroversi', ikon: '🎧', tajuk: 'Rakaman audio palsu tular',
+      huraian: 'Satu rakaman audio yang didakwa suara anda tular. Pakar mengatakan ia mungkin dijana AI (deepfake).', sensitif: 'URBAN',
+      pilihan: [
+        { id: 'forensik', label: 'Lantik pakar forensik dan buat laporan polis', kesan: { dana: -1500, vs: 1, stress: 4 } },
+        { id: 'langsung', label: 'Jawab secara langsung di media sosial', rawak: { p: 0.55, jaya: { vs: 3, stress: 3 }, gagal: { vs: -7, stress: 5 } } },
+        { id: 'abai', label: 'Abaikan', kesan: { vs: -6, stress: 2 } }] },
+    { id: 'penyokong_bergaduh', jenis: 'sabotaj', ikon: '😠', tajuk: 'Penyokong bergaduh',
+      huraian: 'Penyokong anda dan penyokong lawan bertelagah di tempat ceramah. Video kejadian mula tersebar.', sensitif: null,
+      pilihan: [
+        { id: 'tenang', label: 'Tenangkan keadaan dan mohon maaf', kesan: { vs: 1, jentera: -3, stress: 3 } },
+        { id: 'salah', label: 'Salahkan provokasi pihak lawan', rawak: { p: 0.45, jaya: { vs: 3, stress: 3 }, gagal: { vs: -7, stress: 5 } } },
+        { id: 'diam', label: 'Berdiam diri', kesan: { vs: -4, stress: 2 } }] },
+    { id: 'pengundi_luar', jenis: 'lawatan', ikon: '🚌', tajuk: 'Pengundi luar mahu pulang',
+      huraian: 'Ramai pengundi kawasan anda bekerja di luar negeri dan bertanya tentang tambang balik mengundi.', sensitif: 'RURAL',
+      pilihan: [
+        { id: 'bas', label: 'Anjur bas balik mengundi (perbelanjaan kempen sah)', kesan: { dana: -2500, vs: 4, stress: 2 } },
+        { id: 'galak', label: 'Galakkan mereka pulang melalui media sosial', kesan: { vs: 1 } },
+        { id: 'tunai', label: 'Beri wang tunai tambang', kesan: { dana: -1500, vs: 4, stress: 3 }, etika: { risiko: 10, lapor: { peluang: 30, berat: 2, perkara: 'Pemberian wang kepada pengundi', fasal: 'Fasal 20.13' } } }] },
+    { id: 'isu_air', jenis: 'kontroversi', ikon: '🚰', tajuk: 'Gangguan bekalan air',
+      huraian: 'Bekalan air terputus tiga hari di beberapa kawasan perumahan. Penduduk mahu tahu siapa bertanggungjawab.', sensitif: null,
+      pilihan: [
+        { id: 'tangki', label: 'Hantar lori tangki air', kesan: { dana: -1200, jentera: -6, vs: 4, stress: 3 } },
+        { id: 'desak', label: 'Desak syarikat air secara terbuka', rawak: { p: 0.55, jaya: { vs: 3, stress: 2 }, gagal: { vs: -4, stress: 3 } } },
+        { id: 'abai', label: 'Abaikan', kesan: { vs: -5, stress: 1 } }] },
+    { id: 'pemimpin_merajuk', jenis: 'sabotaj', ikon: '😒', tajuk: 'Pemimpin tempatan merajuk',
+      huraian: 'Seorang ketua cawangan berpengaruh merajuk kerana tidak dipilih sebagai calon dan enggan menggerakkan jentera.', sensitif: null,
+      pilihan: [
+        { id: 'ziarah', label: 'Ziarah rumahnya dan pujuk', kesan: { jentera: 6, stress: 2 } },
+        { id: 'jawatan', label: 'Janjikan jawatan selepas menang', kesan: { jentera: 10, stress: 1 }, etika: { risiko: 4 } },
+        { id: 'biar', label: 'Biarkan', kesan: { jentera: -10, vs: -2 } }] },
+    { id: 'tokoh_komuniti', jenis: 'lawatan', ikon: '🕌', tajuk: 'Sokongan tokoh komuniti',
+      huraian: 'Seorang tokoh komuniti yang dihormati bersedia menyatakan sokongan kepada anda secara terbuka.', sensitif: 'RURAL',
+      pilihan: [
+        { id: 'pentas', label: 'Jemput ke pentas ceramah', kesan: { dana: -800, vsMin: 4, vsMaks: 7, stress: 1 } },
+        { id: 'video', label: 'Rakam video sokongan', kesan: { dana: -400, vs: 3 } },
+        { id: 'sopan', label: 'Tolak sopan, elak politik di rumah ibadat', kesan: { vs: 1, stress: -1 } }] },
+    { id: 'hujan_ceramah', jenis: 'sabotaj', ikon: '⛈️', tajuk: 'Hujan lebat malam ceramah',
+      huraian: 'Ramalan cuaca menunjukkan hujan lebat pada malam ceramah perdana anda.', sensitif: null,
+      pilihan: [
+        { id: 'khemah', label: 'Sewa khemah besar', kesan: { dana: -1500, vs: 2, stress: 2 } },
+        { id: 'siar', label: 'Tukar kepada siaran langsung', kesan: { dana: -300, vs: 1 } },
+        { id: 'teruskan', label: 'Teruskan seperti biasa', rawak: { p: 0.5, jaya: { vs: 4, stress: 2 }, gagal: { vs: -3, jentera: -8, stress: 3 } } }] }
   ];
 
   /* v10.4: kejutan kempen khusus parti Sarawak mod ringan (PRS, SUPP, PDP, PSB). Peristiwa rekaan permainan, bukan kejadian sebenar; angka ialah andaian.
@@ -231,10 +293,44 @@
     ]
   };
   /** Senarai kejutan yang boleh dipilih untuk pemain: umum, dengan kejutan parti dalam kebarangkalian KEJUTAN_PARTI_PELUANG. */
-  function pilihKejutan(p, r) {
-    var kp = p && KEJUTAN_PARTI[p.parti];
-    return kp && kp.length && r() < KEJUTAN_PARTI_PELUANG ? kp[Math.floor(r() * kp.length)] : KEJUTAN[Math.floor(r() * KEJUTAN.length)];
+  /** v14.57: elak kejutan yang muncul dalam 2 PRU terakhir (p.pru.kejutanLalu) dan dalam kempen yang sama (elak[]). */
+  function pilihKejutan(p, r, elak) {
+    var kp = p && KEJUTAN_PARTI[p.parti], lalu = ((p && p.pru && p.pru.kejutanLalu) || []).concat(elak || []);
+    var bebas = function (ls) { var b = ls.filter(function (x) { return lalu.indexOf(x.id) < 0; }); return b.length ? b : ls; };
+    if (kp && kp.length && r() < KEJUTAN_PARTI_PELUANG) { var k1 = bebas(kp); return k1[Math.floor(r() * k1.length)]; }
+    var k2 = bebas(KEJUTAN); return k2[Math.floor(r() * k2.length)];
   }
+  /* v14.57 (audit PRU): kekuatan kerusi UMNO ikut peratus Melayu kerusi (data kerusi PKR, 222 Parlimen / 600 DUN).
+     ANDAIAN: penyeimbang permainan; kubu PAS (Kelantan, Terengganu -4; Kedah, Perlis -2). Sabah / Sarawak: 0. */
+  var UMNO_KUBU_PN = { '3': -4, '11': -4, '2': -2, '9': -2 };
+  function ofsetUMNO(p, jenis) {
+    var D = modul('MyPolitikPKRData', 'pkr-data.js'); if (!D || !D.parlimen || !p || !p.kod) { return 0; }
+    var kp = p.kod.parlimen ? 'P.' + String(parseInt(p.kod.parlimen, 10)).padStart(3, '0') : null, pl = kp ? D.parlimen[kp] : null;
+    if (!pl || pl.ng === '12' || pl.ng === '13') { return 0; }
+    var m = pl.m;
+    if (jenis === 'DUN' && p.kod.dun && parseInt(p.kod.dun, 10) > 0) { var dn = D.dun[pl.ng + '_N.' + String(parseInt(p.kod.dun, 10)).padStart(2, '0')]; if (dn && dn.m != null) { m = dn.m; } }
+    if (m == null) { return 0; }
+    var asas = m >= 70 ? 3 : m >= 55 ? 1 : m >= 40 ? -2 : -6;
+    return clamp(asas + (UMNO_KUBU_PN[pl.ng] || 0), -8, 6);
+  }
+  function ofsetLain(p, jenis) {
+    if (p && p.parti === 'UMNO') { return ofsetUMNO(p, jenis); }
+    if (p && p.parti === 'AMANAH') { var AM = modul('MyPolitikAmanah', 'amanah.js'); try { return AM && AM.ofset ? AM.ofset(p, jenis) : 0; } catch (e) { return 0; } }
+    return 0;
+  }
+  /** v14.57: kekuatan kerusi sendiri (ofset mata undi) dan label Selamat / Marginal / Sukar, untuk pencalonan dan kempen. */
+  function kekuatanKerusi(p, jenis) {
+    var n = 0, M = mca(p);
+    try {
+      if (jenis === 'DUN' && sarawak() && SW(p.parti)) { n = sarawak().ofset(p); }
+      else if (jenis === 'PARLIMEN' && SW(p.parti) && sarawak()) { n = sarawak().ofsetParlimen(p); }
+      else if (M && M.adalah && M.adalah(p)) { n = M.ofset(p, jenis); }
+      else { n = ofsetLain(p, jenis); }
+    } catch (e) { n = 0; }
+    n = Math.round((Number(n) || 0) * 10) / 10;
+    return { nilai: n, label: labelKekuatan(n) };
+  }
+  function labelKekuatan(n) { return n >= 3 ? 'Selamat' : n <= -3 ? 'Sukar' : 'Marginal'; }
   function kejutanId(id) { var q = KEJUTAN_PARTI, kk; for (kk in q) { if (Object.prototype.hasOwnProperty.call(q, kk)) { for (var z = 0; z < q[kk].length; z++) { if (q[kk][z].id === id) { return q[kk][z]; } } } } for (var i = 0; i < KEJUTAN.length; i++) { if (KEJUTAN[i].id === id) { return KEJUTAN[i]; } } return null; }
 
   var ISU_TEMPATAN = ['jalan_air', 'kerja_belia', 'klinik_warga', 'harga_barang', 'perumahan', 'pertanian'];
@@ -553,7 +649,8 @@
     }
     var kod = jenis === 'DUN' ? ((p.kod && p.kod.dun) || p.dun) : ((p.kod && p.kod.parlimen) || p.bahagian);
     a.candidateType = jenis; a.ofsetKerusi = jenis === 'DUN' && !lain && sarawak() ? sarawak().ofset(p) : (jenis === 'PARLIMEN' && !lain && SW(p.parti) && sarawak() ? sarawak().ofsetParlimen(p) : 0);
-    if (!lain && mca(p) && mca(p).adalah(p)) { a.ofsetKerusi = mca(p).ofset(p, jenis); a.lawan = mca(p).lawan(p, jenis); }      // v13.3: MIC ikut peratus India      // v13.1: MCA: kekuatan kerusi ikut peratus Cina
+    if (!lain && mca(p) && mca(p).adalah(p)) { a.ofsetKerusi = mca(p).ofset(p, jenis); a.lawan = mca(p).lawan(p, jenis); }
+    else if (!lain && (p.parti === 'UMNO' || p.parti === 'AMANAH')) { a.ofsetKerusi = ofsetLain(p, jenis); }   // v14.57: UMNO (baharu) dan AMANAH (ofset sedia ada dalam amanah.js yang belum disambung)      // v13.3: MIC ikut peratus India      // v13.1: MCA: kekuatan kerusi ikut peratus Cina
     a.kerusi = { jenis: jenis, nama: jenis === 'DUN' ? (p.dun || 'DUN') : (p.bahagian || 'Parlimen'), kod: kod || '' };
     if (jenis === 'PARLIMEN' && !lain && SW(p.parti) && sarawak() && sarawak().maklumatParlimen(p)) { var mpl = sarawak().maklumatParlimen(p); a.kerusi.nama = mpl.nama; a.kerusi.kod = mpl.kod; }   // v9.4
     a.calonImport = null;
@@ -693,8 +790,9 @@
     a.kejutanHari = {};
     while (n-- > 0 && hariSedia.length) {
       var i = Math.floor(r() * hariSedia.length), hr = hariSedia.splice(i, 1)[0];
-      a.kejutanHari[hr] = pilihKejutan(p, r).id;   // v10.4: kejutan khusus parti
+      a.kejutanHari[hr] = pilihKejutan(p, r, Object.keys(a.kejutanHari).map(function (k) { return a.kejutanHari[k]; })).id;   // v10.4: kejutan khusus parti; v14.57: tiada ulangan
     }
+    pru.kejutanLalu = ((pru.kejutanLalu || []).concat(Object.keys(a.kejutanHari).map(function (k) { return a.kejutanHari[k]; }))).slice(-8);   // v14.57: 2 PRU terakhir
     var WRm = warRoom(); if (WRm) { WRm.mula(a, p); }                            // v12.8: zon & jentera lapangan
     var PLm = polling(); if (PLm) { PLm.mula(a); }                              // v12.7: atas pagar awal ikut profil, manifesto & jentera
     a.log = [{ hari: 0, teks: 'Kempen bermula. Peruntukan RM ' + dana.toLocaleString('ms-MY') + '; manifesto: ' + ids.map(function (x) { return janjiId(x).nama; }).join(', ') + '.' }];
@@ -728,7 +826,8 @@
     var pg = PENGGANDA[a.constituencyType];
     function baris(t, final) {
       var st = statusTindakan(a, t, final), m = t.pengganda ? pg[t.pengganda] : 1;
-      return { id: t.id, ikon: t.ikon, nama: t.nama, dana: t.dana, jentera: t.jentera, gain: t.gain, stress: t.stress, pengganda: m, final: !!final,
+      var ul = !final && t.gain && t.gain[1] > 0 && a.ulang && a.ulang.id === t.id ? faktorUlang(a.ulang.n + 1) : 1;   // v14.57
+      return { id: t.id, ikon: t.ikon, nama: t.nama, dana: t.dana, jentera: t.jentera, gain: t.gain, stress: t.stress, pengganda: m, ulang: ul, final: !!final,
         risiko: t.risiko || 0, jenisRisiko: t.jenisRisiko || null, boleh: st.boleh, sebab: st.sebab,
         hasil: t.id === 'derma' ? [1000, 3000] : null };
     }
@@ -736,7 +835,7 @@
     var fin = hariFinal(a) ? ['jelajah', 'bantuan', 'media'].map(function (k) { return baris(FINAL[k], true); }) : [];
     var lw = a.lawan && a.lawan.length ? a.lawan : lawanPool(a.constituencyType), pk = pecahan(a);
     return { aktif: a, hariSemasa: a.hari, hariBaki: a.campaignDaysLeft, hariFinal: hariFinal(a), biasa: biasa, final: fin, pecahan: pk, lawan: lw,
-      profil: a.constituencyType, profilNama: PROFIL[a.constituencyType], ikonProfil: IKON_PROFIL[a.constituencyType], kejutan: a.kejutanAktif ? kejutanPapar(a) : null,
+      profil: a.constituencyType, profilNama: PROFIL[a.constituencyType], ikonProfil: IKON_PROFIL[a.constituencyType], kekuatan: a.calonImport || a.bebas ? null : { nilai: a.ofsetKerusi || 0, label: labelKekuatan(a.ofsetKerusi || 0) }, kejutan: a.kejutanAktif ? kejutanPapar(a) : null,
       janji: a.manifestoChoice.map(janjiId), polling: polling() ? polling().kira(a) : null, warRoom: warRoom() ? warRoom().kira(a) : null };
   }
 
@@ -752,8 +851,9 @@
   function guna(a, t, final, o) {
     var r = rng(o), pg = PENGGANDA[a.constituencyType], m = t.pengganda ? pg[t.pengganda] : 1, mesej;
     a.campaignFunds -= t.dana; a.jentera = clamp(a.jentera + t.jentera, 0, 100);
-    var gain = 0;
-    if (t.gain[1] > 0) { gain = antara(r, t.gain[0], t.gain[1]) * m * faktorJentera(a.jentera - t.jentera) * faktorTurun(a.voterSupport) * CONFIG.SKALA_GAIN; }
+    var gain = 0, fu = 1;
+    if (t.gain[1] > 0 && !final) { a.ulang = a.ulang && a.ulang.id === t.id ? { id: t.id, n: a.ulang.n + 1 } : { id: t.id, n: 1 }; fu = faktorUlang(a.ulang.n); }   // v14.57: kesan berkurang jika berulang
+    if (t.gain[1] > 0) { gain = antara(r, t.gain[0], t.gain[1]) * m * fu * faktorJentera(a.jentera - t.jentera) * faktorTurun(a.voterSupport) * CONFIG.SKALA_GAIN; }
     var WRg = warRoom(); if (WRg && gain > 0) { gain *= WRg.faktor(a); }          // v12.8: keletihan kempen (burnout)
     gain = Math.round(gain * 10) / 10;
     a.voterSupport = clamp(Math.round((a.voterSupport + gain) * 10) / 10, 0, 100);
@@ -761,10 +861,12 @@
       var d = Math.round(antara(r, 1000, 3000) * (0.5 + a.partiPopulariti / 100) / 50) * 50;
       a.campaignFunds += d; a.dermaGuna += 1; mesej = 'Derma terkumpul RM ' + d.toLocaleString('ms-MY') + '.';
     } else if (t.id === 'rehat') { mesej = 'Jentera berehat (+' + t.jentera + '%).'; }
-    else { mesej = t.nama + ': sokongan +' + gain + '%' + (m !== 1 ? ' (×' + m + ' kawasan ' + PROFIL[a.constituencyType] + ')' : '') + '.'; }
+    else { mesej = t.nama + ': sokongan +' + gain + '%' + (m !== 1 ? ' (×' + m + ' kawasan ' + PROFIL[a.constituencyType] + ')' : '') + '.' + (fu < 1 ? ' Ulangan berturut-turut: kesan ' + Math.round(fu * 100) + '%.' : ''); }
     return { gain: gain, mesej: mesej };
   }
 
+  /** v14.57: 1 = 100%, 2 = 80%, 3+ = 65%. */
+  function faktorUlang(n) { return n <= 1 ? 1 : n === 2 ? CONFIG.ULANG[0] : CONFIG.ULANG[1]; }
   function lanjutHari(pru, a, kes, patchStress, o) {
     var r = rng(o), pesan = [];
     a.hari += 1; a.campaignDaysLeft = CONFIG.HARI - a.hari;
@@ -1022,6 +1124,8 @@
     var rakan = Math.min(N.JUMLAH - parti, bulat(N.JUMLAH * antara(r, 0.14, 0.26)));
     var PASn = p && p.parti === 'BERSATU' ? modul('MyPolitikBersatu', 'bersatu.js') : p && p.parti === 'PAS' ? modul('MyPolitikPAS', 'pas.js') : p && p.parti === 'PKR' ? modul('MyPolitikPKR', 'pkr.js') : p && p.parti === 'DAP' ? modul('MyPolitikDAP', 'dap.js') : p && p.parti === 'AMANAH' ? modul('MyPolitikAmanah', 'amanah.js') : p && p.parti === 'BERJASA' ? modul('MyPolitikBERJASA', 'berjasa.js') : p && p.parti === 'WARISAN' ? modul('MyPolitikWarisan', 'warisan.js') : null;   // v13.53: BERJASA (parti kecil); v13.34: PKR (PH) juga; v13.37: DAP
     if (PASn && PASn.kerusiParlimen) { var kpN = PASn.kerusiParlimen(pop, r); parti = kpN.parti; rakan = kpN.rakan; }   // v13.31: PN (PAS + rakan) ikut formula PAS
+    var KB_N = { MCA: [0.08, 0.16], MIC: [0.03, 0.07], PPP: [0, 0.015] }[p && p.parti];             // v14.57 (audit PRU): MCA / MIC / PPP = bahagian kecil kerusi BN; selebihnya rakan BN
+    if (KB_N) { var jumBN = parti, sendiriBN = bulat(jumBN * antara(r, KB_N[0], KB_N[1])); parti = sendiriBN; rakan = Math.min(N.JUMLAH - parti, rakan + jumBN - sendiriBN); }
     var PBm = modul('MyPolitikPembangkang', 'pembangkang.js'), bkN = PBm && PBm.bonusKerusi ? PBm.bonusKerusi(p) : 0;   // v13.50: Naratif Pembangkang (+1 kerusi setiap 5 mata melebihi 50)
     if (bkN) { parti = clamp(parti + bkN, parti < 30 ? 0 : 30, 150); rakan = Math.min(N.JUMLAH - parti, rakan); }
     var GRs = modul('MyPolitikGerakan', 'gerakan.js'), gkN = GRs && GRs.bonusKerusi ? GRs.bonusKerusi(p) : 0;   // v14.10: Gerakan Parti Negeri (+1 kerusi setiap 5 mata di negeri Lemah/Swing, maks +10)
@@ -1186,7 +1290,7 @@
     CONFIG: CONFIG, PROFIL: PROFIL, IKON_PROFIL: IKON_PROFIL, PENGGANDA: PENGGANDA, JANJI: JANJI, TINDAKAN: TINDAKAN, FINAL: FINAL, KEJUTAN: KEJUTAN, KEJUTAN_PARTI: KEJUTAN_PARTI, KEJUTAN_PARTI_PELUANG: KEJUTAN_PARTI_PELUANG, pilihKejutan: pilihKejutan, KOS_RUNDING: KOS_RUNDING,
     setRng: function (f) { rngLalai = f || Math.random; },
     janaNasionalUji: function (p) { return janaNasional(p, getPRU(p), null, null, true); },      // v13.11: untuk ujian
-    getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
+    kekuatanKerusi: kekuatanKerusi, getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
     pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, adalahPresiden: adalahPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
     baikiStatusSarawak: baikiStatusSarawak, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
     janjiStatus: janjiStatus, majukanJanji: majukanJanji, pecahan: pecahan, hitungKeputusan: hitungKeputusan

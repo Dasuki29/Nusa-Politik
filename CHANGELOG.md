@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.57 — 🗳️ Audit PRU & Kempen (mockup dipersetujui)
+
+- **Audit** (simulasi ~2,400 kempen): pemain kuat yang bermain sempurna hanya menang 46% kerusi tanpa kekuatan kerusi; strategi kempen "selesai" (Ziarah sahaja di luar bandar); hanya 6 kejutan umum; Presiden MCA / MIC / PPP melihat ~75 kerusi parti. **Pembetulan dapatan:** kebanyakan parti (PAS, BERSATU, PKR, DAP, MCA, MIC, PPP, BERJASA, GRS, WARISAN, Sarawak) sudah mempunyai kekuatan kerusi ikut data kaum setiap kerusi; yang tiada ialah **UMNO** (parti lalai) dan **AMANAH** (ofset dalam amanah.js tidak disambung).
+- **Kekuatan kerusi UMNO** ikut peratus Melayu kerusi (data 222 Parlimen / 600 DUN): ≥ 70% +3, 55–70% +1, 40–55% −2, < 40% −6; kubu PAS Kelantan / Terengganu −4, Kedah / Perlis −2; Sabah / Sarawak 0. **AMANAH** kini guna ofset sedia ada (kuota tidak diubah).
+- **Lencana Kekuatan Kerusi** (Selamat ≥ +3, Sukar ≤ −3, selebihnya Marginal) pada kad pencalonan dan tajuk kad Kempen, untuk semua parti.
+- **Kesan berkurang jika berulang:** tindakan kempen yang sama berturut-turut 80% (kali ke-2) dan 65% (ke-3 dan seterusnya); tukar tindakan = 100%. Butang memaparkan "Ulangan: kesan 80%".
+- **Kejutan kempen 6 → 16** (debat calon, banjir kilat, tinjauan bocor, audio palsu, penyokong bergaduh, pengundi luar, bekalan air, pemimpin merajuk, tokoh komuniti, hujan lebat); tiada ulangan dalam kempen yang sama dan kejutan 2 PRU terakhir dielakkan.
+- **Kerusi nasional MCA / MIC / PPP:** bahagian kecil kerusi BN (MCA ~8–16%, MIC ~3–7%, PPP 0–1); selebihnya rakan BN, jadi jumlah gabungan dan status kerajaan kekal.
+- Ujian: unit v14.57 (279 ujian), `tools/ujian-kempen.js`; ujian PBB v9.4 kini mengelak ulangan.
+
 ## v14.56 — ⚡ Audit Prestasi & Masa Muat (mockup dipersetujui)
 
 - **Audit** (Chromium, telefon 390 px, CPU 4x perlahan, 4G perlahan 1.6 Mbps / 150 ms, gzip): papan pemuka memuat 198 skrip (5.6 MB, 1.7 MB gzip) setiap kali dibuka; service worker "rangkaian dahulu" menyebabkan lawatan semula sama perlahan (~12 s); kamus EN 1.4 MB dimuat walaupun bermain BM; pwa.js menghantar ~205 permintaan HEAD untuk semakan versi.

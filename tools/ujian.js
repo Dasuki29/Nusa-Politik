@@ -1222,7 +1222,7 @@ ujian('PBB v9.4: PRN (DUN) dan PRU (Parlimen) berasingan; lobi Premier terbuka u
     Math.random = () => 0.01; const r = PR.pilihKerusi(jenis, { rng: () => 0.01 }); betul(r.ok && r.diluluskan, r.mesej || r.ralat);
     let a = PR.getPRU(S.loadPlayer()).aktif; if (a.fasa === 'runding') { PR.runding('abai'); a = PR.getPRU(S.loadPlayer()).aktif; }
     const pil = PR.peruntukanPilihan(S.loadPlayer(), a); betul(PR.mulaKempen(PR.JANJI.map((x) => x.id).slice(0, 3), pil.pilihan[pil.pilihan.length - 1]).ok);
-    for (let i = 0; i < 40; i++) { const ck = PR.keadaanKempen(S.loadPlayer()); if (ck.kejutan) { PR.jawabKejutan(ck.kejutan.pilihan.filter((x) => x.boleh)[0].id); continue; } if (ck.hariBaki <= 0) { break; } const tt = (ck.hariFinal ? ck.final : []).concat(ck.biasa).filter((x) => x.boleh)[0]; if (!tt) { break; } PR.tindakanKempen(tt.id); }
+    for (let i = 0; i < 40; i++) { const ck = PR.keadaanKempen(S.loadPlayer()); if (ck.kejutan) { PR.jawabKejutan(ck.kejutan.pilihan.filter((x) => x.boleh)[0].id); continue; } if (ck.hariBaki <= 0) { break; } const tt = (ck.hariFinal ? ck.final : []).concat(ck.biasa).filter((x) => x.boleh && x.ulang === 1)[0] || (ck.hariFinal ? ck.final : []).concat(ck.biasa).filter((x) => x.boleh)[0]; if (!tt) { break; } PR.tindakanKempen(tt.id); }   // v14.57: elak ulangan
     const s = PR.selesaikan({ rng: () => 0.01 }); Math.random = lama; betul(s.ok, s.ralat); return s.keputusan;
   };
   sama(PR.ringkasan(S.loadPlayer()).jenisPBB, 'PRN');
@@ -4487,6 +4487,35 @@ ujian('v14.56 Prestasi: semua skrip halaman + kamus EN ada dalam cache service w
   betul(en.length >= 8 && en.every((x) => fs.existsSync(path.join(R, x))), 'senarai kamus EN wujud');
   const dash = fs.readFileSync(path.join(R, 'dashboard.html'), 'utf8');
   betul(en.every((x) => dash.indexOf('<script src="' + x + '"') < 0), 'kamus EN tidak dimuat secara statik');
+});
+
+ujian('v14.57 PRU: kekuatan kerusi UMNO / AMANAH, kesan berkurang jika berulang, 16 kejutan tanpa ulangan, kerusi nasional MCA / MIC / PPP', () => {
+  const PR = g.MyPolitikPRU;
+  // kekuatan kerusi UMNO ikut peratus Melayu + kubu PAS
+  P.kosongkan(); P.daftar({}); P.tetap({ parti: 'UMNO', kod: { parlimen: '093', dun: '0' } }); let k = PR.kekuatanKerusi(S.loadPlayer(), 'PARLIMEN'); sama(k.label, 'Selamat', 'Selangor majoriti Melayu: ' + k.nilai);
+  P.tetap({ kod: { parlimen: '046', dun: '0' } }); k = PR.kekuatanKerusi(S.loadPlayer(), 'PARLIMEN'); sama(k.label, 'Sukar', 'P.Pinang bukan Melayu: ' + k.nilai);
+  P.tetap({ kod: { parlimen: '019', dun: '0' } }); k = PR.kekuatanKerusi(S.loadPlayer(), 'PARLIMEN'); betul(k.nilai <= 0, 'kubu PAS Kelantan tidak selamat untuk UMNO: ' + k.nilai);
+  P.tetap({ parti: 'AMANAH', kod: { parlimen: '046', dun: '0' } }); betul(PR.kekuatanKerusi(S.loadPlayer(), 'PARLIMEN').nilai !== 0, 'AMANAH guna ofset amanah.js');
+  P.tetap({ parti: 'DAP' }); sama(PR.kekuatanKerusi(S.loadPlayer(), 'PARLIMEN').label, 'Selamat', 'DAP di kerusi bukan Melayu');
+  // kesan berkurang jika berulang
+  P.kosongkan(); P.daftar({}); P.tetap({ ip: 900, reputasi: 60, myr: 50000, jawatan: 'Ketua Cawangan', jawatanList: [pegang('ketua_cawangan')] });
+  let pru = PR.getPRU(S.loadPlayer()); P.tetap({ tahun: pru.tahunPRU, bulan: pru.bulanPRU }); betul(PR.isytihar('tamat_penggal', { rng: () => 0.01 }).ok);
+  betul(PR.pilihKerusi('DUN', { rng: () => 0.01 }).ok); let a = PR.getPRU(S.loadPlayer()).aktif; if (a.fasa === 'runding') { PR.runding('abai'); a = PR.getPRU(S.loadPlayer()).aktif; }
+  sama(a.ofsetKerusi, PR.kekuatanKerusi(S.loadPlayer(), 'DUN').nilai, 'ofset kerusi = kekuatan kerusi');
+  const pil = PR.peruntukanPilihan(S.loadPlayer(), a); betul(PR.mulaKempen(PR.JANJI.map((x) => x.id).slice(0, 3), pil.pilihan[pil.pilihan.length - 1], { rng: () => 0.5 }).ok);
+  a = PR.getPRU(S.loadPlayer()).aktif; a.kejutanHari = {}; const pr2 = PR.getPRU(S.loadPlayer()); pr2.aktif.kejutanHari = {}; S.applyEffects({}, { kiraTindakan: false, patch: { pru: pr2 } });
+  const r1 = PR.tindakanKempen('digital', { rng: () => 0.5 }), r2 = PR.tindakanKempen('digital', { rng: () => 0.5 }), r3 = PR.tindakanKempen('digital', { rng: () => 0.5 });
+  betul(r1.ok && r2.ok && r3.ok); betul(r2.gain < r1.gain && r3.gain < r2.gain, 'kesan berkurang: ' + [r1.gain, r2.gain, r3.gain]); betul(/Ulangan/.test(r2.mesej));
+  sama(PR.keadaanKempen(S.loadPlayer()).biasa.find((x) => x.id === 'digital').ulang, 0.65); sama(PR.keadaanKempen(S.loadPlayer()).biasa.find((x) => x.id === 'ziarah').ulang, 1);
+  const r4 = PR.tindakanKempen('ziarah', { rng: () => 0.5 }); betul(r4.ok && !/Ulangan/.test(r4.mesej), 'tukar tindakan: kesan penuh');
+  // kejutan: 16 umum; elak 2 PRU terakhir dan ulangan dalam kempen
+  betul(PR.KEJUTAN.length >= 16); const ids = new Set(PR.KEJUTAN.map((x) => x.id)); sama(ids.size, PR.KEJUTAN.length, 'id unik');
+  const pLalu = { parti: 'UMNO', pru: { kejutanLalu: PR.KEJUTAN.slice(0, 15).map((x) => x.id) } }; let rr = 0; const rngU = () => { rr = (rr + 0.37) % 1; return rr; };
+  for (let i = 0; i < 20; i++) { sama(PR.pilihKejutan(pLalu, rngU).id, PR.KEJUTAN[15].id, 'satu-satunya kejutan belum dilihat'); }
+  // kerusi nasional MCA / MIC / PPP
+  P.kosongkan(); P.daftar({}); P.tetap({ parti: 'MCA' }); PR.setRng(() => 0.5); const n = PR.janaNasionalUji(S.loadPlayer()); PR.setRng(Math.random);
+  betul(n.parti >= 5 && n.parti <= 20, 'MCA: kerusi parti realistik ' + n.parti); betul(n.parti + n.rakan >= 100, 'jumlah gabungan BN kekal');
+  S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

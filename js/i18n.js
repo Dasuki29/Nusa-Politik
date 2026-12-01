@@ -68,10 +68,12 @@
   }
   /* v14.56: pemain EN: mula muat kamus serta-merta (selari dengan skrip lain) dan sembunyikan halaman sehingga siap
      (tiada kelipan teks BM). Had keselamatan 8 saat. */
+  /** Tambah / buang / semak kelas html.i18n-memuat (selamat tanpa classList, cth. persekitaran ujian). */
+  function kelasMuat(x) { var c = D.documentElement && D.documentElement.classList; if (!c) { return false; } if (x === true) { c.add('i18n-memuat'); } else if (x === false) { c.remove('i18n-memuat'); } return c.contains('i18n-memuat'); }
   function mulaSembunyi() {
-    D.documentElement.classList.add('i18n-memuat');
+    kelasMuat(true);
     try { var st = D.createElement('style'); st.textContent = 'html.i18n-memuat body{visibility:hidden}'; (D.head || D.documentElement).appendChild(st); } catch (e) { /* abaikan */ }
-    W.setTimeout(function () { D.documentElement.classList.remove('i18n-memuat'); }, 8000);
+    W.setTimeout(function () { kelasMuat(false); }, 8000);
   }
   if (!enSiap && (bacaLS() || ((pemain() || {}).settings || {}).currentLang) === 'EN') {
     mulaSembunyi();
@@ -232,15 +234,15 @@
     if (opsi && opsi.simpan === false) { /* hanya paparan */ } else { tulisLS(l); simpanPemain(l); }
     butang();
     function terap() {
-      D.documentElement.classList.remove('i18n-memuat');
+      kelasMuat(false);
       if (lang !== l) { return; }
       if (pemerhati) { pemerhati.disconnect(); }
       try { if (l === 'EN') { guna(D.body); } else { pulih(); } } finally { sambung(); }
       if (ubah) { try { D.dispatchEvent(new CustomEvent('nusa:bahasa', { detail: { lang: l } })); } catch (e) { /* senyap */ } }
     }
     if (l === 'EN' && !(enSiap && sediaKamus)) {                                      // v14.56: muat kamus EN dahulu
-      if (!D.documentElement.classList.contains('i18n-memuat')) { mulaSembunyi(); }
-      sedia = pastikanEN().then(function () { D.documentElement.classList.remove('i18n-memuat'); terap(); return true; });
+      if (!kelasMuat()) { mulaSembunyi(); }
+      sedia = pastikanEN().then(function () { kelasMuat(false); terap(); return true; });
     } else { terap(); sedia = Promise.resolve(true); }
     return l;
   }

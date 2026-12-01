@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pru.js`, `pru-ui.js` (v14.57) | Kekuatan kerusi UMNO / AMANAH + lencana Selamat / Marginal / Sukar, kesan berkurang jika tindakan kempen berulang, 16 kejutan tanpa ulangan, kerusi nasional MCA / MIC / PPP |
 | `sw.js`, `pwa.js`, `i18n.js` (v14.56) | Prestasi: cache dahulu setiap versi, semakan versi ringan, kamus EN dimuat ikut keperluan (`data-en`) |
 | `gelaran.js` (v14.55) | Gelaran kebesaran: tangga sebenar setiap negeri (T1–T4, singkatan darjah), simpanan setiap negeri, Gelaran Utama (tertinggi / pilih sendiri), gelaran pasangan, WP |
 | `lompat.js` (v14.54), `blok.js` (v14.54) | Lompat parti mengekalkan rekod peribadi (bank, pendapatan, keluarga, riwayat, SPRM, Senator / Duta), Imej Awam −10; janji blok sayap yang ditepati = +1 kerusi perwakilan sayap |
@@ -267,6 +268,7 @@ node tools/ujian-kkdw.js         # pelayar: tab Pejabat KKDW, fokus agihan, kelu
 node tools/ujian-pm.js           # pelayar: tab Pejabat PM, tuntutan blok, agih portfolio, darurat, EN
 node tools/ujian-kln.js          # pelayar: tab Wisma Putra, lawatan, isu, konsular, FTA, EN
 node tools/ujian-kementerian.js  # pelayar: tab kementerian generik (Pendidikan, Kesihatan, Ekonomi, KPKT, KM Sabah, Premier Sarawak, MB / KM Semenanjung), EN
+node tools/ujian-kempen.js       # pelayar: kad Kempen PRU dengan lencana kekuatan kerusi dan amaran ulangan tindakan, EN
 node tools/ujian-prestasi.js     # pelayar: kamus EN tidak dimuat dalam BM, tukar ke EN, pemain EN tanpa kelipan, lawatan semula dari cache service worker
 node tools/ujian-gelaran.js      # pelayar: daftar dengan PhD (Dr.), kad Pendidikan, kad Anugerah & Gelaran (Datuk, Tun, negeri), EN
 node tools/ujian-fbn.js          # pelayar: Friends of BN (nota kuota, usul Majlis Tertinggi BN, menu, EN)
