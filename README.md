@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `sw.js`, `pwa.js`, `i18n.js` (v14.56) | Prestasi: cache dahulu setiap versi, semakan versi ringan, kamus EN dimuat ikut keperluan (`data-en`) |
 | `gelaran.js` (v14.55) | Gelaran kebesaran: tangga sebenar setiap negeri (T1–T4, singkatan darjah), simpanan setiap negeri, Gelaran Utama (tertinggi / pilih sendiri), gelaran pasangan, WP |
 | `lompat.js` (v14.54), `blok.js` (v14.54) | Lompat parti mengekalkan rekod peribadi (bank, pendapatan, keluarga, riwayat, SPRM, Senator / Duta), Imej Awam −10; janji blok sayap yang ditepati = +1 kerusi perwakilan sayap |
 | `tutorial.js` (v14.53), `misi.js` (v14.53) | Tutorial teras 14 langkah, petua kontekstual sebulan sekali, Codex (Panduan Lanjutan, Pencabar, Simpanan); Misi Bulanan 4 misi setiap sayap + laluan Utama |

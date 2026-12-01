@@ -13,9 +13,13 @@
   'use strict';
   var T = W.MyPolitikTranslations, D = W.document;
   if (!T || !D) { return; }
+  /* v14.56 (audit prestasi): kamus EN tambahan dimuat HANYA apabila bahasa EN digunakan. Senarai fail dalam atribut
+     data-en pada tag skrip i18n.js (dashboard). Pemain BM tidak memuat turun / menghurai ~1.4 MB kamus EN. */
+  var SKRIP = D.currentScript, FAIL_EN = SKRIP && SKRIP.getAttribute('data-en') ? SKRIP.getAttribute('data-en').split(',').filter(Boolean) : [];
+  var enSiap = !FAIL_EN.length, janjiEN = null, sediaKamus = false;
   var KUNCI = 'nusaLang', LANGKAU = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, TEXTAREA: 1, CODE: 1 };
   var ATTR = ['title', 'aria-label', 'placeholder', 'alt'];
-  var lang = 'BM', teks = new Map(), attr = new Map(), cache = new Map(), pemerhati = null;
+  var sedia = Promise.resolve(true), lang = 'BM', teks = new Map(), attr = new Map(), cache = new Map(), pemerhati = null;
 
   /* ---------- Simpanan ---------- */
   function sah(l) { return l === 'EN' ? 'EN' : 'BM'; }
@@ -31,7 +35,8 @@
   /* ---------- Enjin terjemahan ---------- */
   var BMWORDS = {}, ENWORDS = {}, KEKAL = {};
   function token(s) { return (s.match(/[A-Za-zÀ-ÿ’']{2,}/g) || []); }
-  (function bina() {
+  function bina() {                                                                  // v14.56: dibina apabila EN mula digunakan
+    BMWORDS = {}; ENWORDS = {}; KEKAL = {};
     var ke = T.KEKAL || [], i;
     for (i = 0; i < ke.length; i++) { KEKAL[ke[i].toLowerCase()] = 1; }
     Object.keys(T.EN).forEach(function (k) { token(T.EN[k]).forEach(function (w) { ENWORDS[w.toLowerCase()] = 1; }); });
@@ -42,10 +47,36 @@
     T.ISTILAH.forEach(function (r) { token(r[0]).forEach(function (w) { BMWORDS[w.toLowerCase()] = 1; }); });
     ('yang dan ke di untuk dengan daripada pada ialah atau dalam tidak belum sudah akan boleh anda lagi ini itu dari oleh juga kepada sebagai hanya semasa selepas sebelum setiap').split(' ').forEach(function (w) { BMWORDS[w] = 1; });
     Object.keys(BMWORDS).forEach(function (w) { if (ENWORDS[w] || KEKAL[w]) { delete BMWORDS[w]; } });
-  })();
-
-  var ISTILAH = T.ISTILAH.slice().sort(function (a, b) { return b[0].length - a[0].length; }), PETA = {};
-  var RE_ISTILAH = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + ISTILAH.map(function (r) { PETA[r[0]] = r[1]; return r[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-zÀ-ÿ])', 'g');
+    ISTILAH = T.ISTILAH.slice().sort(function (a, b) { return b[0].length - a[0].length; }); PETA = {};
+    RE_ISTILAH = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + ISTILAH.map(function (r) { PETA[r[0]] = r[1]; return r[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-zÀ-ÿ])', 'g');
+    cache.clear(); sediaKamus = true;
+  }
+  var ISTILAH = [], PETA = {}, RE_ISTILAH = /$^/;
+  /** v14.56: muat kamus EN tambahan (sekali, mengikut susunan) dan bina indeks. Pulang Promise. */
+  function pastikanEN() {
+    if (enSiap) { if (!sediaKamus) { bina(); } return Promise.resolve(true); }
+    if (janjiEN) { return janjiEN; }
+    janjiEN = new Promise(function (selesai) {
+      var baki = FAIL_EN.length, tamat = false;
+      function satu() { baki -= 1; if (baki <= 0 && !tamat) { tamat = true; enSiap = true; bina(); selesai(true); } }
+      FAIL_EN.forEach(function (src) {
+        if (D.querySelector('script[src="' + src + '"]')) { satu(); return; }
+        var sc = D.createElement('script'); sc.src = src; sc.async = false; sc.onload = satu; sc.onerror = satu; D.head.appendChild(sc);
+      });
+    });
+    return janjiEN;
+  }
+  /* v14.56: pemain EN: mula muat kamus serta-merta (selari dengan skrip lain) dan sembunyikan halaman sehingga siap
+     (tiada kelipan teks BM). Had keselamatan 8 saat. */
+  function mulaSembunyi() {
+    D.documentElement.classList.add('i18n-memuat');
+    try { var st = D.createElement('style'); st.textContent = 'html.i18n-memuat body{visibility:hidden}'; (D.head || D.documentElement).appendChild(st); } catch (e) { /* abaikan */ }
+    W.setTimeout(function () { D.documentElement.classList.remove('i18n-memuat'); }, 8000);
+  }
+  if (!enSiap && (bacaLS() || ((pemain() || {}).settings || {}).currentLang) === 'EN') {
+    mulaSembunyi();
+    sedia = pastikanEN();
+  }
 
   /** Baki BM? (ketat = huruf besar di awal ayat juga ditolak jika tidak dikenali; longgar = nama diri dibenarkan). */
   function bersih(s, ketat) {
@@ -102,6 +133,7 @@
   var RE_BM_SISA = /\b(dan|yang|ditutup|anda|kerana|secara|usul|tahun|bulan|Kongres|Mesyuarat|Kebangsaan|Sayap|dibuka|Sekarang|jawatan|tanpa|kekalahan|pemilihan|dengan|untuk|kepada|perlu|boleh|tidak|sebagai|ke)\b/;
   function terjemah(s) {
     if (!s) { return null; }
+    if (!sediaKamus) { bina(); }                                                  // v14.56: indeks dibina apabila mula diperlukan
     s = String(s).replace(/\s+/g, ' ').trim();
     var PT = W.MyPolitikParti, d = PT ? PT.dari(s) : s;                               // v8.32: teks dijenamakan (PBB) -> kunci kamus (UMNO)
     if (PT && PT.dariAlt) {                                                            // v11.1: padanan tepat dahulu (PAU / Perhimpunan Agung UMNO / (PAU) tidak boleh dibezakan selepas dijenamakan)
@@ -168,7 +200,7 @@
   function pantau() {
     if (pemerhati || typeof MutationObserver !== 'function' || !D.body) { return; }
     pemerhati = new MutationObserver(function (muts) {
-      if (lang !== 'EN') { return; }
+      if (lang !== 'EN' || !sediaKamus) { return; }
       pemerhati.disconnect();
       try {
         muts.forEach(function (m) {
@@ -198,10 +230,17 @@
     l = sah(l); var ubah = l !== lang; lang = l;
     D.documentElement.setAttribute('lang', l === 'EN' ? 'en' : 'ms');
     if (opsi && opsi.simpan === false) { /* hanya paparan */ } else { tulisLS(l); simpanPemain(l); }
-    if (pemerhati) { pemerhati.disconnect(); }
-    try { if (l === 'EN') { guna(D.body); } else { pulih(); } } finally { sambung(); }
     butang();
-    if (ubah) { try { D.dispatchEvent(new CustomEvent('nusa:bahasa', { detail: { lang: l } })); } catch (e) { /* senyap */ } }
+    function terap() {
+      if (lang !== l) { return; }
+      if (pemerhati) { pemerhati.disconnect(); }
+      try { if (l === 'EN') { guna(D.body); } else { pulih(); } } finally { sambung(); }
+      if (ubah) { try { D.dispatchEvent(new CustomEvent('nusa:bahasa', { detail: { lang: l } })); } catch (e) { /* senyap */ } }
+    }
+    if (l === 'EN' && !(enSiap && sediaKamus)) {                                      // v14.56: muat kamus EN dahulu
+      if (!D.documentElement.classList.contains('i18n-memuat')) { mulaSembunyi(); }
+      sedia = pastikanEN().then(function () { D.documentElement.classList.remove('i18n-memuat'); terap(); return true; });
+    } else { terap(); sedia = Promise.resolve(true); }
     return l;
   }
   function toggleLanguage() { return setLanguage(lang === 'EN' ? 'BM' : 'EN'); }
@@ -218,6 +257,6 @@
   }
   if (D.readyState === 'loading') { D.addEventListener('DOMContentLoaded', mula); } else { mula(); }
 
-  W.MyPolitikI18n = { t: t, terjemah: terjemah, toggleLanguage: toggleLanguage, setLanguage: setLanguage, getLanguage: getLanguage, guna: guna };
+  W.MyPolitikI18n = { sedia: function () { return sedia; }, pastikanEN: pastikanEN, t: t, terjemah: terjemah, toggleLanguage: toggleLanguage, setLanguage: setLanguage, getLanguage: getLanguage, guna: guna };
   W.toggleLanguage = toggleLanguage;
 })(window);

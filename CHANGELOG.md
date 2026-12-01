@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.56 — ⚡ Audit Prestasi & Masa Muat (mockup dipersetujui)
+
+- **Audit** (Chromium, telefon 390 px, CPU 4x perlahan, 4G perlahan 1.6 Mbps / 150 ms, gzip): papan pemuka memuat 198 skrip (5.6 MB, 1.7 MB gzip) setiap kali dibuka; service worker "rangkaian dahulu" menyebabkan lawatan semula sama perlahan (~12 s); kamus EN 1.4 MB dimuat walaupun bermain BM; pwa.js menghantar ~205 permintaan HEAD untuk semakan versi.
+- **Service worker cache dahulu:** fail aplikasi diambil dari cache versi semasa (satu versi lengkap setiap keluaran); versi baharu dipasang di latar dan bar "Versi baharu tersedia" dipapar. Lawatan semula di 4G perlahan: **11.9 s → 1.4 s** (210 → 1 permintaan).
+- **Kamus EN ikut keperluan:** 8 fail kamus / tutorial EN (atribut `data-en` pada i18n.js) dimuat hanya apabila EN digunakan; pemain EN: dimuat serta-merta dan halaman dipapar selepas siap (tiada kelipan BM). Lawatan pertama BM: 11.7 s → 10.0 s.
+- **Semakan versi ringan:** `registration.update()` + `controllerchange` menggantikan ~205 permintaan HEAD.
+- Ujian: unit v14.56 (setiap skrip halaman ada dalam cache service worker; 279 ujian), `tools/ujian-prestasi.js`.
+- ⚠️ Andaian: dihoskan di GitHub Pages. Fasa 2 (berkas / bundle untuk lawatan pertama) tidak dibuat.
+
 ## v14.55 — 🎖️ Gelaran Kebesaran ikut Negeri (mockup dipersetujui)
 
 - **Audit:** 12 negeri hanya ada 2 gelaran generik ("Dato'" / "Dato' Seri"); Johor dan Kelantan tersilap mengurnia "Dato' Seri" (kedua-duanya hanya "Dato'"); pemain Wilayah Persekutuan tidak boleh mendapat gelaran wilayah; nama darjah tidak dipaparkan; **pepijat:** gelaran negeri disimpan tanpa nama negeri, jadi "Datuk Wira" Melaka bertukar nama sendiri selepas pindah cawangan ke negeri lain.

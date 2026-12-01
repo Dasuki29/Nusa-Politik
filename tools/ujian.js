@@ -4472,6 +4472,23 @@ ujian('v14.55 Gelaran ikut negeri: tangga sebenar, simpanan setiap negeri, Gelar
   S.clearPlayer();
 });
 
+ujian('v14.56 Prestasi: semua skrip halaman + kamus EN ada dalam cache service worker; kamus EN tidak dimuat secara statik', () => {
+  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
+  const sw = fs.readFileSync(path.join(R, 'sw.js'), 'utf8'), ASAS = eval(sw.match(/var ASAS = (\[[\s\S]*?\]);/)[1]);
+  betul(/caches\.open\(VERSI\)[\s\S]*c\.match\(r/.test(sw), 'cache dahulu');
+  const perlu = new Set(); let en = [];
+  ['dashboard.html', 'index.html'].forEach((pg) => {
+    const h = fs.readFileSync(path.join(R, pg), 'utf8');
+    for (const m of h.matchAll(/<script[^>]*src="([^"]+)"/g)) { if (!/^(https?:)?\/\//.test(m[1])) { perlu.add(m[1].split('?')[0]); } }
+    for (const m of h.matchAll(/<link[^>]*href="([^"]+\.css)"/g)) { if (!/^(https?:)?\/\//.test(m[1])) { perlu.add(m[1]); } }
+    const d = h.match(/data-en="([^"]+)"/); if (d) { en = d[1].split(','); en.forEach((x) => perlu.add(x)); }
+  });
+  const tiada = [...perlu].filter((x) => ASAS.indexOf(x) < 0); sama(tiada.join(' '), '', 'fail tiada dalam ASAS');
+  betul(en.length >= 8 && en.every((x) => fs.existsSync(path.join(R, x))), 'senarai kamus EN wujud');
+  const dash = fs.readFileSync(path.join(R, 'dashboard.html'), 'utf8');
+  betul(en.every((x) => dash.indexOf('<script src="' + x + '"') < 0), 'kamus EN tidak dimuat secara statik');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -2413,7 +2413,8 @@
   function mula() {
     var p = S && S.loadPlayer();
     if (!p) { W.location.replace(INDEX_URL); return; }
-    $('kandungan').hidden = false;
+    var I18 = W.MyPolitikI18n;                                       // v14.56: pemain EN: papar selepas kamus EN siap
+    if (I18 && I18.sedia) { I18.sedia().then(function () { $('kandungan').hidden = false; }, function () { $('kandungan').hidden = false; }); } else { $('kandungan').hidden = false; }
     var h = (W.location.hash || '').replace('#', '');
     if (TAB_LAMA[h]) { h = TAB_LAMA[h]; }
     if (TABS.indexOf(h) >= 0) { state.tab = h; }

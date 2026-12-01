@@ -4,29 +4,10 @@
 (function () {
   'use strict';
   var SELANG_MS = 15 * 60 * 1000, JARAK_MIN_MS = 5 * 60 * 1000;
-  var asas = null, terakhir = 0, dipaparkan = false, dilepaskan = false;
+  var terakhir = 0, dipaparkan = false, dilepaskan = false;
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* senyap */ }); });
-  }
-
-  /** Senarai fail tempatan yang membentuk halaman ini (halaman, skrip, helaian gaya). */
-  function senaraiFail() {
-    var o = {}, d = document;
-    o[location.pathname] = 1;
-    Array.prototype.forEach.call(d.querySelectorAll('script[src], link[rel="stylesheet"][href]'), function (e) {
-      try { var u = new URL(e.getAttribute('src') || e.getAttribute('href'), location.href); if (u.origin === location.origin) { o[u.pathname] = 1; } } catch (x) { /* abaikan */ }
-    });
-    return Object.keys(o);
-  }
-
-  /** Tandatangan versi: ETag/Last-Modified/saiz bagi setiap fail (permintaan HEAD sahaja, tanpa cache). Pulang null jika gagal. */
-  function tandatangan() {
-    return Promise.all(senaraiFail().map(function (f) {
-      return fetch(f, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
-        return r.ok ? f + '|' + (r.headers.get('etag') || '') + '|' + (r.headers.get('last-modified') || '') + '|' + (r.headers.get('content-length') || '') : null;
-      });
-    })).then(function (a) { return a.some(function (x) { return x === null; }) ? null : a.join('\n'); }).catch(function () { return null; });
   }
 
   function papar() {
@@ -43,21 +24,21 @@
     document.body.appendChild(b);
   }
 
-  /** Bandingkan dengan versi semasa memuat. paksa = abaikan jarak minimum. */
+  /* v14.56 (audit prestasi): semakan ringan. Service worker (cache dahulu) memasang versi baharu di latar apabila sw.js
+     berubah; bar dipapar apabila versi baharu mengambil alih (controllerchange). Satu permintaan sw.js, bukan ~205 HEAD. */
+  var adaPengawal = !!(navigator.serviceWorker && navigator.serviceWorker.controller);
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.addEventListener('controllerchange', function () { if (adaPengawal) { papar(); } adaPengawal = true; });
+  }
   function semak(paksa) {
     var kini = Date.now();
-    if (!paksa && (kini - terakhir < JARAK_MIN_MS || document.visibilityState === 'hidden' || navigator.onLine === false)) { return Promise.resolve(false); }
+    if (!navigator.serviceWorker || (!paksa && (kini - terakhir < JARAK_MIN_MS || document.visibilityState === 'hidden' || navigator.onLine === false))) { return Promise.resolve(false); }
     terakhir = kini;
-    return tandatangan().then(function (t) {
-      if (t === null) { return false; }
-      if (asas === null) { asas = t; return false; }
-      if (t !== asas) { papar(); return true; }
-      return false;
-    });
+    return navigator.serviceWorker.getRegistration().then(function (r) { return r ? r.update().then(function () { return true; }) : false; }).catch(function () { return false; });
   }
 
-  window.addEventListener('load', function () { setTimeout(function () { semak(true); }, 3000); });          // tetapkan asas
+  window.addEventListener('load', function () { setTimeout(function () { semak(true); }, 3000); });
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { semak(false); } });
   setInterval(function () { semak(false); }, SELANG_MS);
-  window.MyPolitikPWA = { semak: semak, tandatangan: tandatangan };
+  window.MyPolitikPWA = { semak: semak, papar: papar };
 })();

@@ -4,7 +4,7 @@
           permainan boleh dibuka luar talian sejak lawatan pertama. Satu fail yang gagal dimuat tidak lagi
           menggagalkan pemasangan. Fail data besar lain (data/dun.json, data/dm-*.json) dicache selepas dimuat.
    Tukar VERSI apabila senarai ASAS berubah supaya cache lama dibuang. */
-var VERSI = 'nusa-v14.55';
+var VERSI = 'nusa-v14.56';
 var ASAS = [
   'index.html', 'dashboard.html', '404.html', 'manifest.webmanifest',
   'css/style.css', 'css/responsive.css', 'css/tema.css', 'css/tema-index.css', 'css/rival.css', 'css/map.css', 'css/paparan.css',
@@ -39,16 +39,24 @@ self.addEventListener('activate', function (e) {
   }).then(function () { return self.clients.claim(); }));
 });
 
+/* v14.56 (audit prestasi): CACHE DAHULU bagi fail aplikasi. Setiap keluaran menukar VERSI, jadi cache = satu versi lengkap
+   yang konsisten (halaman + skrip). Versi baharu dipasang di latar (pemasangan memuat ASAS dengan cache: 'reload'), kemudian
+   halaman memaparkan bar "Versi baharu tersedia" (js/pwa.js, controllerchange). Lawatan semula: tiada muat turun skrip.
+   Fail di luar cache dimuat dari rangkaian dan disimpan. Luar talian: halaman navigasi jatuh ke index.html. */
 self.addEventListener('fetch', function (e) {
   var r = e.request, u = new URL(r.url);
   if (r.method !== 'GET' || u.origin !== self.location.origin) { return; }       // abaikan Sheets, analitik dan fon luar
   if (r.headers.has('range')) { return; }                                         // v13.27: strim audio (206) tidak boleh disimpan dalam cache
-  e.respondWith(fetch(r).then(function (res) {
-    if (res && res.ok && res.type === 'basic') { var salin = res.clone(); caches.open(VERSI).then(function (c) { c.put(r, salin); }); }
-    return res;
-  }).catch(function () {
-    return caches.match(r, { ignoreSearch: r.mode === 'navigate' }).then(function (m) {
-      return m || (r.mode === 'navigate' ? caches.match('index.html') : Response.error());
+  if (/\/sw\.js$/.test(u.pathname)) { return; }
+  e.respondWith(caches.open(VERSI).then(function (c) {
+    return c.match(r, { ignoreSearch: r.mode === 'navigate' }).then(function (m) {
+      if (m) { return m; }
+      return fetch(r).then(function (res) {
+        if (res && res.ok && res.type === 'basic') { c.put(r, res.clone()); }
+        return res;
+      }).catch(function () {
+        return r.mode === 'navigate' ? c.match('index.html').then(function (x) { return x || Response.error(); }) : Response.error();
+      });
     });
   }));
 });
