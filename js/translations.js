@@ -298,6 +298,8 @@
     [/^(Ketua|Naib Ketua) (Pemuda|Wanita|Puteri)$/, function (m) { return m[2] + ' Wing ' + (m[1] === 'Ketua' ? '' : 'Vice ') + 'Chief'; }],
     [/^Teruskan ke Bulan (\d+) \((\w+)\) →$/, function (m) { return 'Continue to Month ' + m[1] + ' (' + (MINGGU[m[2]] || m[2]) + ') →'; }],
     [/^Bulan (\d+) \((\w+)\) (\d{4})$/, function (m) { return 'Month ' + m[1] + ' (' + (MINGGU[m[2]] || m[2]) + ') ' + m[3]; }],
+    [/^Bulan (\d+)$/, function (m) { return 'Month ' + m[1]; }],                                                   // v14.60: label musim bulan tunggal
+    [/^(.+) · Bulan (\d+)$/, function (m, tr) { var r = tr(m[1], true); return r ? r + ' · Month ' + m[2] : null; }],
     [/^Bulan (\d+) \((\w+)\) · (.+)$/, function (m, tr) { var r = tr(m[3], true); return r ? 'Month ' + m[1] + ' (' + (MINGGU[m[2]] || m[2]) + ') · ' + r : null; }],
     [/^(Januari|Februari|Mac|April|Mei|Jun|Julai|Ogos|September|Oktober|November|Disember): (.+)$/, function (m, tr) { var r = tr(m[2], true); return r ? MINGGU[m[1]] + ': ' + r : null; }],
     [/^(\d+) kerusi$/, function (m) { return m[1] + ' seat' + (m[1] === '1' ? '' : 's'); }],

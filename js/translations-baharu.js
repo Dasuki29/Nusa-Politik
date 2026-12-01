@@ -322,6 +322,7 @@
   ["G2 {w}: 2 wakil ke Perhimpunan {w} Pusat", "G2 {w}: 2 delegates to the {w} Central Assembly"],
   ["AJK {w} Pusat", "{w} Central AJK"],
   ["Usul Isu Golongan {w} · Bulan {a}-{b}", "{w} Group Issues Motion · Months {a}-{b}"],
+  ["Usul Isu Golongan {w} · Bulan {a}", "{w} Group Issues Motion · Month {a}"],
   ["Menjadi wakil {w} Cawangan tahun {y} dahulu.", "Be a {w} Branch delegate for {y} first."]
   ]);
   /* Fasa 6a: app.js, hayat.js, calendar.js */

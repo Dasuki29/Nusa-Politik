@@ -27,6 +27,8 @@
   ["Bulan 9 · Presiden, Timbalan Presiden, 3 Naib Presiden dan MKT. Hanya satu jawatan bagi setiap peringkat boleh dipegang (jika kedua-dua jawatan utama dan sayap dimenangi, yang lebih tinggi dikekalkan); perwakilan dipertandingkan bersama.", "Month 9 · President, Deputy President, 3 Vice Presidents and MKT. Only one post per level may be held (if both the main and wing posts are won, the higher is kept); delegates are contested together."],
   ["{n} kerusi · perlu {i} IP · pengundian bulan {a}-{b} · {c}", "{n} seat(s) · requires {i} IP · voting in month {a}-{b} · {c}"],
   ["{n} kerusi · pengundian bulan {a}-{b} · {c}", "{n} seat(s) · voting in month {a}-{b} · {c}"],
+  ["{n} kerusi · perlu {i} IP · pengundian bulan {a} · {c}", "{n} seat(s) · requires {i} IP · voting in month {a} · {c}"],   // v14.60: bulan tunggal
+  ["{n} kerusi · pengundian bulan {a} · {c}", "{n} seat(s) · voting in month {a} · {c}"],
   ["Perlu memegang jawatan sekurang-kurangnya AJK Cawangan dahulu.", "You must first hold at least a Branch Committee (AJK) post."],
   ["Menangi Perwakilan Cawangan tahun {x} dahulu.", "Win Branch Delegate in {x} first."],
   ["Perlu menjadi ahli sekurang-kurangnya 3 tahun (Fasal 15.5). Anda ahli {x} bulan; {y} bulan lagi.", "You must be a member for at least 3 years (Clause 15.5). You have been a member for {x} months; {y} months to go."],

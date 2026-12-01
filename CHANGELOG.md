@@ -7,6 +7,7 @@
 - **Pesaing ikut takrif jawatan** (pembetulan pepijat); Ahli MKT kini 45 calon. AJK Cawangan pemain lemah 79% → 44%; Ahli MKT pemain biasa 100% → 92%.
 - **Anggar Peluang / Simulasi Pengundian** memapar label Selesa (≥ 70%) / Seimbang (30–69%) / Sukar (< 30%) dan julat tinjauan (±1 sisihan antara kumpulan larian) dengan bar julat.
 - **Susun atur:** peringkat musim seterusnya yang masih boleh didaftar dibuka secara automatik (lencana bulan musim); "Pertandingan Lain" tertutup secara lalai; label bulan tunggal "Bulan 6".
+- Terjemahan EN bagi label musim bulan tunggal ("Month 6", "Usul Isu Golongan {sayap} · Bulan 5", baris pertandingan).
 - Ujian: unit v14.60 (282 ujian), `tools/ujian-pemilihan.js` baharu.
 
 ## v14.59 — 🏛️ Audit Kerajaan & Kabinet (mockup dipersetujui)
