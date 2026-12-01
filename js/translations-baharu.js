@@ -1425,6 +1425,7 @@
   ["+{a} IP, -MYR {b}, -{c} AP, +{d} Sokongan Akar Umbi, +{e} Sokongan Perwakilan PAU, ahli baharu dan +1 kerusi perwakilan", "+{a} IP, -MYR {b}, -{c} AP, +{d} Grassroots Support, +{e} PAU Delegate Support, new members and +1 delegate seat"],
   ["Ex-officio sebagai {x}", "Ex-officio as {x}"],
   ["Dibuka bulan {a}-{b}", "Opens months {a}-{b}"],
+  ["Dibuka bulan {a}", "Opens month {a}"],
   ["{n} bulan lagi", "{n} months left"],
   ["{x} dibuka pada bulan {a}. Sekarang bulan {n}. Anda layak hadir.", "{x} opens in month {a}. It is now month {n}. You are eligible to attend."],
   ["{x} dibuka pada bulan {a}. Sekarang bulan {n}. Anda belum layak hadir.", "{x} opens in month {a}. It is now month {n}. You are not yet eligible to attend."],
