@@ -37,7 +37,9 @@
   var CONFIG = {
     JUMLAH: 222, AMBANG: 112,
     SESI: [3, 7, 10], BULAN_BAJET: 10,                       // bulan sidang Dewan; Bajet dibentang bulan 10
-    LOBI_MAKS: 6, AP_LOBI: 1,
+    LOBI_MAKS: 4, AP_LOBI: 1,                                // v14.62: had lobi 6 -> 4
+    WHIP: { asas: 0.9, kontroversi: 0.6, stabil: 500, min: 0.75, maks: 0.97 }, ATAS_JULAT: [0.25, 0.65],   // v14.62: MP kerajaan ikut Whip; atas pagar sokong 25-65%
+    DEFENSIF: { min: 0.3, maks: 0.85, jaya: 8 },
     ATAS_SOKONG: 0.30,                                        // anggaran bahagian MP atas pagar yang mengundi sokong
     LULUS: { ip: 200, rating: 15, kestabilan: 5 },
     GAGAL: { rating: -20, kestabilan: -15, tekanan: 8 },
@@ -78,7 +80,7 @@
 
   /* ---------- Data: tindakan lobi ---------- */
   var LOBI = {
-    atas_pagar:  { id: 'atas_pagar',  nama: 'Lobi MP atas pagar', huraian: 'RM 6,000 · +6 hingga +10 undi · tiada risiko', myr: 6000, ip: 0 },
+    atas_pagar:  { id: 'atas_pagar',  nama: 'Lobi MP atas pagar', huraian: 'RM 6,000 · +2 hingga +5 undi · tiada risiko', myr: 6000, ip: 0 },   // v14.62
     cdf:         { id: 'cdf',         nama: 'Tawar projek CDF kepada MP yang goyah', huraian: '-40 IP · +5 undi · 20% dilihat berpolitik (Reputasi -2)', myr: 0, ip: 40 },
     pembangkang: { id: 'pembangkang', nama: 'Rundingan dengan pembangkang (PH/PN)', huraian: 'RM 10,000 · +3 hingga +6 undi · peluang 35%', myr: 10000, ip: 0 }
   };
@@ -192,13 +194,15 @@
   }
 
   /* ---------- Undian RUU / Bajet ---------- */
-  function bahagiUndi(k, asas, silang) {
-    var G = k.BN, opp = k.PH + k.PN, sokong = Math.round(G * asas), atas = Math.round((G - sokong) * 0.6) + Math.round(k.LAIN * 0.7) + Math.round(opp * silang);
+  /** v14.62: bahagian MP kerajaan yang mengundi ikut Whip (0.75-0.97) ikut tahap kontroversi RUU (asas) dan kestabilan gabungan. */
+  function whip(asas, stab) { var W = CONFIG.WHIP; return clamp(W.asas + (asas - 0.8) * W.kontroversi + ((stab == null ? 50 : stab) - 50) / W.stabil, W.min, W.maks); }
+  function bahagiUndi(k, asas, silang, stab) {
+    var G = k.BN, opp = k.PH + k.PN, sokong = Math.round(G * whip(asas, stab)), atas = (G - sokong) + Math.round(k.LAIN * 0.7) + Math.round(opp * silang);   // v14.62: selebihnya MP kerajaan = atas pagar
     atas = Math.min(atas, k.jumlah - sokong);
     return { sokong: sokong, atas: atas, bantah: k.jumlah - sokong - atas };
   }
   function anggaranKebarangkalian(u) {
-    var jangka = u.sokong + u.atas * CONFIG.ATAS_SOKONG;
+    var jangka = u.sokong + u.atas * (CONFIG.ATAS_JULAT[0] + CONFIG.ATAS_JULAT[1]) / 2;   // v14.62
     return jangka >= CONFIG.AMBANG + 10 ? 'tinggi' : jangka >= CONFIG.AMBANG ? 'sederhana' : jangka >= CONFIG.AMBANG - 8 ? 'tipis' : 'rendah';
   }
   function mulaBentang(id, o) {
@@ -207,7 +211,7 @@
     if (id === 'bajet') { if (!sb.bajet) { return { ok: false, ralat: 'Bajet hanya dibentang bulan ' + CONFIG.BULAN_BAJET + ', sekali setahun.' }; } r = sb.bajet; }
     else { if (!sb.ruu.length) { return { ok: false, ralat: sb.sebabRUU || 'Tiada RUU boleh dibentang.' }; } r = cariRUU(id, p.tahun); if (!r || !sb.ruu.some(function (x) { return x.id === id; })) { return { ok: false, ralat: 'RUU tidak sah untuk portfolio anda.' }; } }
     if (r.jenis === 'bajet') { var MF = modul('MyPolitikMOF', 'mof.js'), lm = MF && MF.larasDewan ? MF.larasDewan(p) : 0; var PPMd = modul('MyPolitikPejabatPM', 'pejabat-pm.js'); lm += PPMd && PPMd.larasDewan ? PPMd.larasDewan(p) : 0; if (lm) { r = Object.assign({}, r, { asas: r.asas + lm }); } }   // v13.70: Bajet Tahunan MOF; v14.36: Bajet diluluskan PM
-    var k = kerusi(p), b = bahagiUndi(k, r.asas, r.silang), d = getDewan(p);
+    var k = kerusi(p), b = bahagiUndi(k, r.asas, r.silang, kestabilan(p)), d = getDewan(p);
     d.undi = { id: r.id, jenis: r.jenis === 'bajet' ? 'bajet' : 'ruu', tajuk: r.tajuk, kategori: r.kategori, sokong: b.sokong, atas: b.atas, bantah: b.bantah, lobi: 0, tahun: p.tahun, bulan: p.bulan };
     if (d.undi.jenis === 'bajet') { d.bajetTahun = p.tahun; } else { d.sesi = sesiKunci(p); }
     var res = simpan(d, {}, { log: { tindakan: 'dewan_bentang', nama: 'Membentang ' + r.tajuk, peringkat: 'ahli' } });
@@ -235,7 +239,7 @@
     var n = 0, mesej = '', kesan = { ap: -CONFIG.AP_LOBI }, rep = 0;
     if (t.myr) { kesan.myr = -t.myr; }
     if (t.ip) { kesan.ip = -t.ip; }
-    if (tindakId === 'atas_pagar') { n = pindah(u, 'atas', 'sokong', antara(r, 6, 10)); mesej = 'Lobi MP atas pagar: +' + n + ' undi sokong.'; }
+    if (tindakId === 'atas_pagar') { n = pindah(u, 'atas', 'sokong', antara(r, 2, 5)); mesej = 'Lobi MP atas pagar: +' + n + ' undi sokong.'; }
     else if (tindakId === 'cdf') {
       n = pindah(u, 'atas', 'sokong', 5); if (n < 5) { n += pindah(u, 'bantah', 'sokong', 5 - n); }
       mesej = 'Projek CDF ditawarkan: +' + n + ' undi sokong.';
@@ -254,7 +258,7 @@
   function undi(o) {
     var p = S().loadPlayer(), d = getDewan(p), u = d.undi, r = rng(o);
     if (!u) { return { ok: false, ralat: 'Tiada undian sedang berjalan.' }; }
-    var q = clamp(CONFIG.ATAS_SOKONG + (r() - 0.5) * 0.2, 0.2, 0.4), sokong = u.sokong + Math.round(u.atas * q), bantah = CONFIG.JUMLAH - sokong, lulus = sokong >= CONFIG.AMBANG;
+    var q = CONFIG.ATAS_JULAT[0] + r() * (CONFIG.ATAS_JULAT[1] - CONFIG.ATAS_JULAT[0]), sokong = u.sokong + Math.round(u.atas * q), bantah = CONFIG.JUMLAH - sokong, lulus = sokong >= CONFIG.AMBANG;
     var bajetJenis = u.jenis === 'bajet', kes = {}, kesanP = {}, mesej;
     if (lulus) {
       var e = (cariRUU(u.id, u.tahun) || {}).ekstra || {};
@@ -381,11 +385,13 @@
     var q = pool[Math.floor(r() * pool.length)], yb = YB[Math.floor(r() * YB.length)];
     return { id: q.id, soal: q.soal, isu: q.isu, yb: yb, bulan: p.bulan, tahun: p.tahun };
   }
+  /** v14.62: Defensif berjaya ikut KPI Portfolio (30-85%); berjaya = Tadbir Urus +8. */
+  function defensif(p) { var C = CONFIG.DEFENSIF, x = JAWAPAN.defensif.rawak, rt = rating(p); return { p: clamp((rt == null ? 50 : rt) / 100, C.min, C.maks), jaya: Object.assign({}, x.jaya, { rating: C.jaya }), gagal: x.gagal }; }
   function soalanSemasa(p) {
     var d = getDewan(p), q = d.soalan; if (!q) { return null; }
     return { id: q.id, soal: q.soal, isu: q.isu, yb: q.yb, jawapan: Object.keys(JAWAPAN).map(function (k) {
       var j = JAWAPAN[k];
-      return { id: k, nama: j.nama, ikon: j.ikon, teks: j.teks.replace('{isu}', q.isu), kesan: j.kesan || null, rawak: j.rawak || null };
+      return { id: k, nama: j.nama, ikon: j.ikon, teks: j.teks.replace('{isu}', q.isu), kesan: j.kesan || null, rawak: k === 'defensif' ? defensif(p) : (j.rawak || null) };   // v14.62
     }) };
   }
   function jawabSoalan(jawapanId, o) {
@@ -393,6 +399,7 @@
     if (!q) { return { ok: false, ralat: 'Tiada soalan menunggu.' }; }
     if (!j) { return { ok: false, ralat: 'Jawapan tidak sah.' }; }
     var x, jaya = null, mesej = j.nama + '.';
+    if (jawapanId === 'defensif') { j = Object.assign({}, j, { rawak: defensif(p) }); }   // v14.62: peluang ikut KPI Portfolio
     if (j.rawak) { jaya = r() < j.rawak.p; x = jaya ? j.rawak.jaya : j.rawak.gagal; mesej += jaya ? ' Jawapan meyakinkan.' : ' Dibidas balas oleh pembangkang.'; } else { x = j.kesan; }
     var kesan = {}; if (x.ip) { kesan.ip = x.ip; } if (x.rep) { kesan.reputasi = x.rep; }
     if (x.kestabilan) { d.laras = clamp((Number(d.laras) || 0) + x.kestabilan, -60, 60); }
@@ -448,7 +455,7 @@
     CONFIG: CONFIG, KATEGORI: KATEGORI, RUU: RUU, LOBI: LOBI, TP_TINDAK: TP_TINDAK, SOALAN: SOALAN, JAWAPAN: JAWAPAN,
     setRng: function (f) { rngLalai = f || Math.random; },
     getDewan: getDewan, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, kategoriPemain: kategoriPemain, senaraiBentang: senaraiBentang,
-    mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
+    whip: whip, bahagiUndi: bahagiUndi, defensif: defensif, mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
     tpSemasa: tpSemasa, tindakTP: tindakTP, selesaikanTP: selesaikanTP, bolehPicuTP: bolehPicuTP,
     soalanSemasa: soalanSemasa, jawabSoalan: jawabSoalan, prosesBulan: prosesBulan, ringkasan: ringkasan
   };

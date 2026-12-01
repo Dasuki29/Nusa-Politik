@@ -18,8 +18,11 @@
     var h = '<section class="card dr-kad" data-dr-bahas><h2 class="card__title" style="margin:0 0 4px">🎙️ <span>Perbahasan</span></h2>';
     if (!k.topik.length) { return h + nota('Dewan Rakyat bersidang pada bulan Mac, Julai dan Oktober. Anda boleh berucap sekali bagi setiap RUU semasa sidang.') + '</section>'; }
     k.topik.forEach(function (t) {
-      h += '<div class="sn-ruu"><b>' + (t.jenis === 'titah' ? '👑 ' : '📜 ') + esc(t.tajuk) + '</b>';
-      if (t.sudah) { h += '<small>✓ Anda sudah berucap.</small></div>'; return; }
+      h += '<div class="sn-ruu"><b>' + (t.jenis === 'titah' ? '👑 ' : t.jenis === 'soalan' ? '❓ ' : '📜 ') + esc(t.tajuk) + '</b>';
+      if (t.sudah) { h += '<small>' + (t.jenis === 'soalan' ? '✓ Soalan lisan sudah dikemukakan.' : '✓ Anda sudah berucap.') + '</small></div>'; return; }
+      if (t.jenis === 'soalan') { h += '<small>Satu soalan lisan bagi setiap sidang.</small><div class="sn-opt">' + k.pilihanSoalan.map(function (o) {   // v14.62
+          return '<button type="button" class="sn-o' + (o.id === 'pedas' ? ' is-r' : '') + '" data-dr="soal:' + esc(t.kunci) + ':' + o.id + '"' + (o.boleh ? '' : ' disabled title="' + esc(o.sebab) + '"') + '><b>' + o.ikon + ' ' + esc(o.nama) + ' · ' + o.ap + ' AP</b>' + (o.huraian ? '<span>' + esc(o.huraian) + '</span> · ' : '') + bh(esc(o.kesan)) + '</button>';
+        }).join('') + '</div></div>'; return; }
       if (t.jenis === 'titah') { h += '<small>Ucapan perbahasan titah Yang di-Pertuan Agong pada pembukaan penggal. Percuma.</small><div class="sn-opt"><button type="button" class="sn-o" data-dr="bahas:' + esc(t.kunci) + ':titah"><b>🎤 Berucap</b>IP +' + DR.CONFIG.TITAH.ip + '</button></div></div>'; return; }
       h += '<small>Pilih pendekatan ucapan anda (sekali bagi RUU ini).</small><div class="sn-opt">' + k.pilihanBahas.map(function (o) {
         return '<button type="button" class="sn-o' + (o.id === 'bangkang' ? ' is-r' : '') + '" data-dr="bahas:' + esc(t.kunci) + ':' + o.id + '"' + (o.boleh ? '' : ' disabled title="' + esc(o.sebab) + '"') + '><b>' + o.ikon + ' ' + esc(o.nama) + ' · ' + o.ap + ' AP</b>' + bh(esc(o.kesan)) + '</button>';
@@ -63,23 +66,25 @@
     return h + '</section>';
   }
   /** Balut kandungan Dewan Rakyat (dewan-ui.js) dengan sub-tab. sw = butang tukar dewan; isi = kandungan sedia ada. */
-  function bungkus(p, sw, isi) {
+  function bungkus(p, sw, isi, desak) {
+    desak = desak || '';                                                          // v14.62: perkara mendesak (undian, soalan Menteri, TP) di atas
     try {
-      var k = DR.keadaan(p); if (!k.mp && !k.speaker) { return sw + isi; }
+      var k = DR.keadaan(p); if (!k.mp && !k.speaker) { return sw + desak + isi; }
       var LBL = { sidang: '🗳️ Sidang', jpk: '📑 Jawatankuasa', speaker: '⚖️ Speaker' }, bil = { sidang: k.topik.filter(function (t) { return !t.sudah; }).length, speaker: k.isu ? 1 : 0 };
       var h = sw + '<div class="tn-seg" role="tablist" aria-label="Dewan Rakyat">' + Object.keys(LBL).map(function (id) {
         return '<button type="button" role="tab" class="tn-seg__b' + (id === tab ? ' is-on' : '') + '" aria-selected="' + (id === tab) + '" data-dr="tab:' + id + '">' + LBL[id] + (bil[id] ? '<i>' + bil[id] + '</i>' : '') + '</button>';
       }).join('') + '</div>';
       if (tab === 'jpk') { return h + kadJPK(k); }
       if (tab === 'speaker') { return h + kadSpeaker(k); }
-      return h + kadBahas(k) + isi;
-    } catch (e) { return sw + isi; }
+      return h + desak + kadBahas(k) + isi;
+    } catch (e) { return sw + desak + isi; }
   }
   W.document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-dr]') : null; if (!b || b.disabled) { return; }
     var x = b.getAttribute('data-dr').split(':'), r = null;
     if (x[0] === 'tab') { tab = x[1]; }
     else if (x[0] === 'bahas') { r = DR.bahas(x.slice(1, -1).join(':'), x[x.length - 1]); }
+    else if (x[0] === 'soal') { r = DR.soal(x.slice(1, -1).join(':'), x[x.length - 1]); }   // v14.62
     else if (x[0] === 'jpk') { r = DR.sertaiJPK(x[1]); }
     else if (x[0] === 'jpk-tugas') { r = DR.tugasJPK(); }
     else if (x[0] === 'jpk-lobi') { r = DR.lobiPengerusi(); }

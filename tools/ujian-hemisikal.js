@@ -2,7 +2,7 @@
 /* ==========================================================================
    Nusa Politik — tools/ujian-hemisikal.js   (v13.25)
    Ujian pelayar (Playwright): carta hemisikal tab Dewan: 222 titik, kerusi pemain ditonjolkan, animasi sekali dan Langkau, EN tanpa BM bocor.
-   v13.26: perubahan kerusi (lencana, senarai, kelip), sejarah PRU, carta undian RUU dan Undi Tidak Percaya.
+   v13.26: perubahan kerusi (lencana, senarai, kelip), sejarah PRU, carta undian RUU dan Undi Tidak Percaya. v14.62: undian RUU = bar ringkas.
    Dilangkau (kod keluar 0) jika Playwright atau Chromium tiada. Guna: node tools/ujian-hemisikal.js
    ========================================================================== */
 'use strict';
@@ -72,9 +72,9 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   const vt = await pg.evaluate(() => { const S = MyPolitikSave, p = S.loadPlayer(), d = Object.assign({}, p.dewan || {});
     d.undi = { id: 'x', jenis: 'ruu', tajuk: 'RUU Ujian', kategori: 'ekonomi', sokong: 98, atas: 34, bantah: 90, lobi: 0, tahun: p.tahun, bulan: p.bulan };
     S.applyEffects({}, { kiraTindakan: false, patch: { dewan: d } }); NusaUI.render();
-    const c = Array.from(document.querySelectorAll('#panel-dewan .dw-hemi')).filter((x) => /Atas pagar/.test(x.textContent))[0];
-    return c ? { n: c.querySelectorAll('circle').length } : null; });
-  semak(vt && vt.n === 222, 'carta undian RUU (Sokong / Atas pagar / Bantah): ' + JSON.stringify(vt));
+    const c = document.querySelector('#panel-dewan .dw-ubar');                     // v14.62: bar undian ringkas menggantikan carta kedua
+    return c ? { n: c.querySelectorAll('i').length, l: c.getAttribute('aria-label') } : null; });
+  semak(vt && vt.n === 3 && /98/.test(vt.l), 'bar undian RUU (Sokong / Atas pagar / Bantah): ' + JSON.stringify(vt));
   if (process.env.SKRIN2) { const k = await pg.$('#panel-dewan'); if (k) { await k.screenshot({ path: process.env.SKRIN2 }).catch(() => {}); } }
   await pg.evaluate(() => MyPolitikI18n.setLanguage('EN')); await pg.waitForTimeout(600);
   const bocor2 = await pg.evaluate((src) => { const re = new RegExp(src, 'i'), out = []; document.querySelectorAll('#panel-dewan .dw-hemi, #panel-dewan .dw-ubah').forEach((k) => { const w = document.createTreeWalker(k, 4); let n; while ((n = w.nextNode())) { const t = n.textContent.trim(); if (t && re.test(t)) { out.push(t.slice(0, 120)); } } }); return out; }, BM.source + '|Kerajaan|Pembangkang|Sokong|Bantah|Atas pagar|merampas|Semasa|Berbanding|Mac\\b|Ogos|Disember');

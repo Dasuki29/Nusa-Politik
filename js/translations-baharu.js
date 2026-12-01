@@ -6544,6 +6544,20 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.62 Dewan Rakyat */
+  ["Satu soalan lisan bagi setiap sidang.", "One oral question per sitting."],
+  ["✓ Soalan lisan sudah dikemukakan.", "✓ Oral question submitted."],
+  ["Isu kawasan", "Constituency issue"],
+  ["jalan, banjir, klinik di kerusi anda", "roads, floods, clinics in your seat"],
+  ["Isu nasional", "National issue"],
+  ["kos sara hidup, pendidikan", "cost of living, education"],
+  ["Soalan pedas kepada Menteri", "Pointed question to a Minister"],
+  ["Tiada sesi soalan lisan sekarang.", "No oral question session now."],
+  ["Anda sudah mengemukakan soalan lisan dalam sidang ini.", "You have already asked an oral question this sitting."],
+  ["Soalan lisan ({a}): {b}.", "Oral question ({a}): {b}."],
+  ["Soalan lisan: {a}", "Oral question: {a}"],
+  ["RM 6,000 · +2 hingga +5 undi · tiada risiko", "RM 6,000 · +2 to +5 votes · no risk"],
+
   /* v14.61 Mesyuarat */
   ["Penentang: {a}", "Opposition: {a}"],
   ["ditolak: {a} IP", "if rejected: {a} IP"],

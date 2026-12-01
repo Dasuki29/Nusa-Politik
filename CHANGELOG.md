@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.62 — 🏛️ Audit Tab Dewan Rakyat: mekanik & kosmetik (mockup dipersetujui)
+
+- **Audit** (simulasi 200 undian × 4 senario kerusi × 4 RUU; tangkapan skrin MP biasa dan Menteri): undian RUU ditentukan oleh lobi, bukan majoriti (hanya 62–90% MP kerajaan dikira menyokong; 122 kerusi tanpa lobi gagal, 6 lobi = pasti lulus); MP biasa hampir tiada tugas dan pembangkang tidak boleh menyoal Menteri; jawapan Defensif sentiasa lebih buruk daripada Diplomatik; perkara mendesak Menteri di bawah carta kerusi; kad undian mengulang angka 3 kali; MP biasa melihat nota "hanya Menteri boleh membentang".
+- **Undian ikut Whip:** MP kerajaan menyokong 75–97% ikut tahap kontroversi RUU dan kestabilan gabungan; selebihnya atas pagar (sokong 25–65% rawak). Lobi MP atas pagar +2 hingga +5 undi (dahulu +6 hingga +10), had 4 lobi. Majoriti selesa lulus tanpa lobi; majoriti tipis memerlukan lobi.
+- **Soalan Lisan Ahli Parlimen** (bukan menteri), sekali setiap bulan sidang, 1 AP: Isu kawasan (Akar Umbi +3), Isu nasional (IP +6, Imej Awam +2), Soalan pedas (pembangkang IP +10, Imej Awam +3; kerajaan IP +4, Pematuhan Whip −3).
+- **Defensif ikut KPI:** peluang berjaya = Penarafan Tadbir Urus (30–85%); berjaya Tadbir Urus +8.
+- **Susun atur:** Undian / Soalan Menteri / Undi Tidak Percaya di atas Perbahasan; carta Dewan boleh dilipat (tertutup apabila ada perkara mendesak); kad undian = satu bar dengan garis majoriti; nota "hanya Menteri" dibuang untuk MP biasa.
+- Ujian: unit v14.62 (284 ujian); ujian v14.35 dikemas kini (Titah + RUU + Soalan Lisan); `tools/ujian-dewan-rakyat.js` dan `tools/ujian-hemisikal.js` dikemas kini.
+
 ## v14.61 — 📜 Audit Tab Mesyuarat (mockup dipersetujui)
 
 - **Audit** (simulasi 40 mesyuarat × 3 peringkat × 3 strategi; 150 agenda Cawangan): selepas IP ~270 ganjaran IP Pembawa (+14) menjadi +1 sebenar, sama dengan mengundi percuma, manakala penalti ditolak −4 tidak diredam; label memapar IP asas; usul baik lulus 94% walaupun pemain hanya mengundi (label Sukar 0 daripada 450); pengerusi yang tidak membuka mesyuarat sendiri tiada kesan.

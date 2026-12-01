@@ -1382,3 +1382,9 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .pel-bar { position: relative; height: 10px; border-radius: 6px; background: rgba(127,127,127,.18); }
 .pel-bar i { position: absolute; top: 0; bottom: 0; background: var(--gold); border-radius: 6px; opacity: .8; }
 .pel-bar b { position: absolute; top: -3px; width: 3px; height: 16px; background: var(--red-light, #c8102e); transform: translateX(-1px); }
+
+/* v14.62: tab Dewan — kad undian ringkas, carta boleh dilipat */
+.dw-ubar { position: relative; display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: rgba(127,127,127,.18); margin-top: 6px; }
+.dw-ubar i { display: block; height: 100%; }
+.dw-ubar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text, #111); }
+.dw-carta > .card { margin-top: 8px; }

@@ -37,6 +37,11 @@
       bangkang: { ikon: '🔥', nama: 'Bangkang keras', ap: 1, akar: 3, whip: 5 }
     },
     TITAH: { ip: 5 },
+    SOALAN: {                                                                       // v14.62: Soalan Lisan Ahli Parlimen (bukan menteri), sekali setiap bulan sidang
+      kawasan: { ikon: '🏘️', nama: 'Isu kawasan', huraian: 'jalan, banjir, klinik di kerusi anda', ap: 1, akar: 3 },
+      nasional: { ikon: '🇲🇾', nama: 'Isu nasional', huraian: 'kos sara hidup, pendidikan', ap: 1, ip: 6, imej: 2 },
+      pedas: { ikon: '🔥', nama: 'Soalan pedas kepada Menteri', ap: 1, pembangkang: { ip: 10, imej: 3 }, kerajaan: { ip: 4, whip: 3 } }
+    },
     JPK: [
       { id: 'pac', ikon: '💼', nama: 'Kira-Kira Wang Negara (PAC)', pengerusi: 'pembangkang' },
       { id: 'pertahanan', ikon: '🛡️', nama: 'Pertahanan dan Hal Ehwal Dalam Negeri', pengerusi: 'kerajaan' },
@@ -87,7 +92,32 @@
     else if (b === 10) { t = 'Bajet Negara ' + (Number(p.tahun) + 1); }
     else if (D && D.RUU && D.RUU.length) { var L = D.RUU, i = Math.abs((Number(p.tahun) * 7 + b * 3 + String(p.nama || '').length)) % L.length; t = L[i].tajuk; }
     if (t) { var k = 'ruu|' + p.tahun + '|' + b; out.push({ kunci: k, tajuk: t, jenis: 'ruu', sudah: !!d.bahas[k] }); }
+    if (!menteri(p)) { var ks = 'soalan|' + p.tahun + '|' + b; out.push({ kunci: ks, tajuk: 'Soalan Lisan kepada Menteri', jenis: 'soalan', sudah: !!d.bahas[ks] }); }   // v14.62
     return out;
+  }
+  /** v14.62: pilihan Soalan Lisan (kesan ikut kerajaan / pembangkang). */
+  function pilihanSoalan(p) {
+    var gov = kerajaan(p), ap = Number(p.ap) || 0;
+    return Object.keys(CONFIG.SOALAN).map(function (id) {
+      var x = CONFIG.SOALAN[id], sebab = ap < x.ap ? 'AP tidak mencukupi (perlu ' + x.ap + ').' : '', z = id === 'pedas' ? (gov ? x.kerajaan : x.pembangkang) : x;
+      var kesan = [z.akar ? 'Sokongan Akar Umbi +' + z.akar : '', z.ip ? 'IP +' + z.ip : '', z.imej ? 'Imej Awam +' + z.imej : '', z.whip ? 'Pematuhan Whip −' + z.whip : ''].filter(Boolean).join(' · ');
+      return { id: id, ikon: x.ikon, nama: x.nama, huraian: x.huraian || '', ap: x.ap, kesan: kesan, boleh: !sebab, sebab: sebab };
+    });
+  }
+  function soal(kunci, pilihan) {
+    var p = S().loadPlayer(), t = topik(p).filter(function (x) { return x.kunci === kunci && x.jenis === 'soalan'; })[0];
+    if (!t) { return { ok: false, ralat: 'Tiada sesi soalan lisan sekarang.' }; }
+    if (t.sudah) { return { ok: false, ralat: 'Anda sudah mengemukakan soalan lisan dalam sidang ini.' }; }
+    var x = CONFIG.SOALAN[pilihan]; if (!x) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    if ((Number(p.ap) || 0) < x.ap) { return { ok: false, ralat: 'AP tidak mencukupi (perlu ' + x.ap + ').' }; }
+    var gov = kerajaan(p), z = pilihan === 'pedas' ? (gov ? x.kerajaan : x.pembangkang) : x, kesan = { ap: -x.ap }, patch = {}, bh = [];
+    if (z.akar) { kesan.kesetiaan = { akarUmbi: z.akar }; bh.push('Sokongan Akar Umbi +' + z.akar); }
+    if (z.ip) { kesan.ip = z.ip; bh.push('IP +' + z.ip); }
+    if (z.imej && p.media && typeof p.media === 'object') { var md = salin(p.media); md.persepsi = clamp((Number(md.persepsi) || 0) - z.imej, 0, 100); patch.media = md; bh.push('Imej Awam +' + z.imej); }
+    if (z.whip && INT()) { var ig = INT().getIntegriti(p); ig.whip = clamp((Number(ig.whip) || 0) - z.whip, 0, 100); patch.integriti = ig; bh.push('Pematuhan Whip −' + z.whip); }
+    var d = getDR(p); d.bahas[kunci] = pilihan; rekod(d, p, 'Soalan lisan: ' + x.nama);
+    var r = simpan(d, kesan, { tindakan: 'dr_soalan', nama: 'Soalan lisan: ' + x.nama, peringkat: 'parlimen' }, patch);
+    return r.ok ? { ok: true, mesej: ipBetul('Soalan lisan (' + x.nama + '): ' + bh.join(', ') + '.', r) } : r;
   }
   function pilihanBahas(p) {
     var gov = kerajaan(p), ap = Number(p.ap) || 0;
@@ -248,13 +278,13 @@
   }
   function keadaan(p) {
     var s = speaker(p), js = jpkSemasa(p);
-    return { aktif: aktif(p), mp: adaMP(p), kerajaan: kerajaan(p), menteri: menteri(p), speaker: s, namaSpeaker: namaJawatan(p), topik: topik(p), pilihanBahas: pilihanBahas(p),
+    return { aktif: aktif(p), mp: adaMP(p), kerajaan: kerajaan(p), menteri: menteri(p), speaker: s, namaSpeaker: namaJawatan(p), topik: topik(p), pilihanBahas: pilihanBahas(p), pilihanSoalan: pilihanSoalan(p),
       jpk: js, jpkInfo: js ? cariJPK(js.id) : null, bolehJPK: bolehJPK(p), bolehPengerusi: bolehPengerusi(p), peluangPengerusi: Math.round(peluangPengerusi(p) * 100),
       syaratSpeaker: syaratSpeaker(p), bolehSpeaker: { speaker: bolehSpeaker(p, 'speaker'), timbalan: bolehSpeaker(p, 'timbalan') },
       isu: s && s.isu ? CONFIG.ISU_SPEAKER.filter(function (x) { return x.id === s.isu; })[0] : null, sejarah: getDR(p).sejarah };
   }
 
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, aktif: aktif, speaker: speaker, namaJawatan: namaJawatan, topik: topik, bahas: bahas,
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, aktif: aktif, speaker: speaker, namaJawatan: namaJawatan, topik: topik, bahas: bahas, soal: soal, pilihanSoalan: pilihanSoalan,
     sertaiJPK: sertaiJPK, tugasJPK: tugasJPK, lobiPengerusi: lobiPengerusi, syaratSpeaker: syaratSpeaker, bolehSpeaker: bolehSpeaker, lobiSpeaker: lobiSpeaker,
     tugasSpeaker: tugasSpeaker, putusIsu: putusIsu, prosesBulan: prosesBulan, keadaan: keadaan, penggal: penggal };
 });

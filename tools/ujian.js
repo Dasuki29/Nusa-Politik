@@ -3953,7 +3953,7 @@ ujian('v14.34 Barisan EXCO Negeri: calon setiap portfolio, kuota rakan/wanita, l
 
 ujian('v14.35 Dewan Rakyat Fasa 1: perbahasan, Titah Diraja, Jawatankuasa Pilihan Khas, Speaker', () => {
   const DR = g.MyPolitikDewanRakyat, mp = (o) => { P.daftar({ umur: 50 }); const pr = { status: { jenis: 'MP', kerusi: 'Kangar', sejakTahun: 2026, sejakBulan: 3, kerajaan: true } }; P.tetap(Object.assign({ tahun: 2027, bulan: 3, ap: 20, myr: 50000, ip: 3000 }, o || {})); const p0 = S.loadPlayer(); P.tetap({ pru: Object.assign({}, p0.pru, pr, { mulaIdx: 2027 * 12 + 2 }) }); return S.loadPlayer(); };
-  let p = mp(); betul(DR.aktif(p)); let t = DR.topik(p); sama(t.length, 2, 'bulan 3: Titah + RUU'); sama(t[0].jenis, 'titah');
+  let p = mp(); betul(DR.aktif(p)); let t = DR.topik(p); sama(t.length, 3, 'bulan 3: Titah + RUU + Soalan Lisan (v14.62)'); sama(t[0].jenis, 'titah');
   let r = DR.bahas(t[0].kunci); betul(r.ok, r.ralat); betul(DR.topik(S.loadPlayer())[0].sudah, 'titah sekali setahun');
   const ip0 = S.loadPlayer().ip; r = DR.bahas(t[1].kunci, 'sokong'); betul(r.ok, r.ralat); betul(S.loadPlayer().ip > ip0, 'sokong: IP naik'); betul(r.mesej.indexOf('IP +' + (S.loadPlayer().ip - ip0)) >= 0, 'mesej IP sebenar'); betul(!DR.bahas(t[1].kunci, 'sokong').ok, 'satu ucapan setiap RUU');
   P.tetap({ bulan: 4 }); sama(DR.topik(S.loadPlayer()).length, 0, 'bukan bulan sidang');
@@ -4600,6 +4600,27 @@ ujian('v14.61 Mesyuarat: ganjaran Sokongan tidak diredam, penalti diredam, IP se
   sama(M.pengerusiPonteng('cawangan'), null, 'bukan pengerusi');
   P.tetap({ jawatanList: [KC], jawatan: 'Ketua Cawangan' }); betul(M.pengerusi(S.loadPlayer(), 'cawangan'));
   const a0 = S.loadPlayer().kesetiaan.akarUmbi, pg = M.pengerusiPonteng('cawangan'); betul(pg && /tidak mempengerusikan/.test(pg.mesej)); sama(S.loadPlayer().kesetiaan.akarUmbi, a0 - 5);
+  S.clearPlayer();
+});
+
+ujian('v14.62 Dewan Rakyat: undian ikut Whip, lobi +2..5 (had 4), Soalan Lisan MP, Defensif ikut KPI', () => {
+  const D = g.MyPolitikDewan, DR = g.MyPolitikDewanRakyat, KB = g.MyPolitikKabinet;
+  betul(D.whip(0.9, 50) > D.whip(0.62, 50), 'RUU kontroversi: Whip lebih rendah'); betul(D.whip(0.8, 80) > D.whip(0.8, 20), 'kestabilan menaikkan Whip'); betul(D.whip(0.1, 0) >= 0.75 && D.whip(1, 100) <= 0.97);
+  const k = { jumlah: 222, BN: 122, PH: 60, PN: 30, LAIN: 10 }, b = D.bahagiUndi(k, 0.78, 0.05, 50);
+  sama(b.sokong + b.atas + b.bantah, 222); betul(b.sokong >= 105, 'majoriti 122: MP kerajaan ikut Whip ' + b.sokong);
+  sama(D.CONFIG.LOBI_MAKS, 4); betul(/\+2 hingga \+5/.test(D.LOBI.atas_pagar.huraian));
+  // majoriti selesa: RUU biasa lulus tanpa lobi kebanyakan masa
+  const mp = (o) => { P.kosongkan(); P.daftar({ umur: 50 }); P.tetap(Object.assign({ tahun: 2027, bulan: 3, ap: 20, myr: 50000, ip: 3000, kerusiNasional: { parti: 80, rakan: 42, pembangkang: 90, bebas: 10, kerajaan: true, tahun: 2027, bulan: 2 } }, o || {})); const p0 = S.loadPlayer(); P.tetap({ pru: Object.assign({}, p0.pru, { status: { jenis: 'MP', kerusi: 'Kangar', sejakTahun: 2027, sejakBulan: 2, kerajaan: true }, mulaIdx: 2027 * 12 + 2 }) }); return S.loadPlayer(); };
+  let lulus = 0; for (let i = 0; i < 20; i++) { mp(); P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }) }); betul(D.mulaBentang('ruu_jalan').ok); if (D.undi().lulus) { lulus++; } }
+  betul(lulus >= 16, 'RUU biasa, 122 kerusi, tanpa lobi: ' + lulus + '/20');
+  // Soalan Lisan
+  let p = mp(); const t = DR.topik(p).filter((x) => x.jenis === 'soalan')[0]; betul(t, 'Soalan Lisan untuk MP');
+  const ak = p.kesetiaan.akarUmbi; let r = DR.soal(t.kunci, 'kawasan'); betul(r.ok, r.ralat); sama(S.loadPlayer().kesetiaan.akarUmbi, ak + 3); betul(!DR.soal(t.kunci, 'nasional').ok, 'sekali sesidang');
+  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Pertanian' }) });
+  betul(!DR.topik(S.loadPlayer()).some((x) => x.jenis === 'soalan'), 'Menteri tiada Soalan Lisan');
+  // Defensif ikut KPI
+  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { governanceRating: 80 }) }); const df = D.defensif(S.loadPlayer()); sama(df.p, 0.8); sama(df.jaya.rating, 8);
+  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { governanceRating: 10 }) }); sama(D.defensif(S.loadPlayer()).p, 0.3);
   S.clearPlayer();
 });
 
