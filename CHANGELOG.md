@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.55 — 🎖️ Gelaran Kebesaran ikut Negeri (mockup dipersetujui)
+
+- **Audit:** 12 negeri hanya ada 2 gelaran generik ("Dato'" / "Dato' Seri"); Johor dan Kelantan tersilap mengurnia "Dato' Seri" (kedua-duanya hanya "Dato'"); pemain Wilayah Persekutuan tidak boleh mendapat gelaran wilayah; nama darjah tidak dipaparkan; **pepijat:** gelaran negeri disimpan tanpa nama negeri, jadi "Datuk Wira" Melaka bertukar nama sendiri selepas pindah cawangan ke negeri lain.
+- **Tangga gelaran sebenar setiap negeri** (T1 Asas, T2 Khas, T3 Seri, T4 Tertinggi) dengan singkatan darjah, cth. Perak Dato' (DPMP) → Dato' Pahlawan (DPTS) → Dato' Seri (SPMP) → Dato' Seri Diraja (SPSN); Melaka Datuk → Datuk Wira → Datuk Seri → Datuk Seri Utama; Pahang Dato' Indera / Dato' Sri Diraja; Selangor Dato' Setia; Negeri Sembilan / Terengganu / Pulau Pinang / WP Seri Utama; Sabah Datuk Seri Panglima; Johor / Kelantan Dato' sahaja (darjah naik, gelaran kekal). Sarawak kekal.
+- **Syarat:** T1 ADUN / EXCO 36 bulan (sama); **T2 baharu** EXCO / MB 36 bulan, Integriti ≥ 65; T3 MB / KM 36 bulan (sama); **T4 baharu** MB / KM 60 bulan, Integriti ≥ 75, tiada hukuman disiplin (Reputasi +3). **Wilayah Persekutuan:** Ahli Parlimen WP / Menteri atau Timbalan Menteri / PM atau TPM.
+- **Gelaran disimpan setiap negeri** dan kekal selepas pindah cawangan; gelaran kehormat negeri lain dikira sebagai T1 negeri itu. **Gelaran Utama** pada nama: automatik gelaran tertinggi (sama tahap: negeri cawangan semasa), atau dipilih pemain di kad Gelaran. **Gelaran pasangan** (Datin, Datin Wira, Datin Seri, Datin Seri Utama, Datin Amar / Patinggi, Puan Sri, Toh Puan) dipaparkan pada kad Keluarga.
+- Migrasi simpanan lama: Dato' lama = T1, Dato' Seri lama = T3 negeri cawangan semasa; Sarawak Amar / Patinggi / Pehin = T2 / T3 / T4.
+- ⚠️ Andaian: satu darjah wakil bagi setiap tahap; ejaan negeri beraja "Dato'", negeri TYT & WP "Datuk"; Dato' Seri Utama Kedah (DMK) dan Dato' Seri Setia Diraja Perlis tidak dimasukkan; syarat ialah penyeimbang permainan. Sumber: senarai darjah kebesaran negeri (Wikipedia).
+- Ujian: unit v14.55 (277 ujian), `tools/ujian-gelaran.js`.
+
 ## v14.54 — 🐸 Audit Blok Sayap & Lompat Parti (pembetulan pepijat; dibuat terus atas arahan "terus buat")
 
 - **Audit Lompat Parti:** `gabung()` hanya mengekalkan senarai medan v13.51, jadi sistem baharu hilang apabila pemain lompat parti: **bank & saham** (simpanan dan pinjaman), **penyata pendapatan** (bulan bekerja untuk kenaikan gaji), **keluarga & dinasti**, **riwayat kerjaya** (Rumusan Kerjaya), **Rehat**, **sampingan**, **jawatan komuniti**, **Senator / Duta**, dan **Risiko SPRM dipadam** (pemain boleh lompat parti untuk menghapuskan siasatan).

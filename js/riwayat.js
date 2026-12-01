@@ -45,7 +45,9 @@
     cuba(function () { var a = p.tyt && p.tyt.aktif, T = modul('MyPolitikTYT', 'tyt.js'); if (a) { s.khas.tyt = { n: 'Yang di-Pertua Negeri ' + ((T && T.NEGERI[a.negeri] || {}).nama || ''), ik: '👑', w: 8 }; } });
     cuba(function () { var x = p.sprm; if (x) { s.sprm = x.penjara && idx(p) < x.penjara.hingga ? 'penjara:' + x.penjara.tahun : x.kes ? x.kes.tahap : ''; } });
     cuba(function () { var g = modul('MyPolitikGelaran', 'gelaran.js').ringkasan(p); if (g.dato) { s.gelaran.dato = 'Datuk'; } if (g.tansri) { s.gelaran.tansri = 'Tan Sri'; } if (g.tun) { s.gelaran.tun = 'Tun'; }
-      g.negeri.forEach(function (x) { if (x.diperoleh) { s.gelaran['n' + x.kod] = x.nama + ' (' + g.negeriNama + ')'; } }); });
+      var LK = g.sarawak ? { t1: 't1', t2: 'amar', t3: 'patinggi', t4: 'pehin' } : { t1: 't1', t2: 't2b', t3: 't2', t4: 't4' };   // v14.55: kunci serasi simpanan lama
+      g.negeri.forEach(function (x) { if (x.diperoleh && !x.diperoleh.kehormat) { s.gelaran['n' + LK[x.kod]] = x.nama + ' (' + g.negeriNama + ')'; } });
+      (g.semuaNegeri || []).forEach(function (x) { if (x.negeri !== g.negeriNama && !x.kehormat) { s.gelaran['n' + x.kod + '@' + x.negeri] = x.nama + ' (' + x.negeri + ')'; } }); });
     return s;
   }
 

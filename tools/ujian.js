@@ -1640,7 +1640,7 @@ ujian('v13.13: awalan nama: Datuk (persekutuan), gelaran negeri, Tan Sri, Tun da
   const GL = g.MyPolitikGelaran || require('../js/gelaran.js'), x = { tahun: 2030, bulan: 1 };
   P.daftar({}); const ng = S.loadPlayer().negeri;
   P.tetap({ gelaran: { dato: x }, pendidikan: { tahap: 'ijazah' } }); sama(GL.awalan(S.loadPlayer()), 'Datuk ', 'Datuk persekutuan (bukan Dato\')');
-  const t2 = GL.tanggaNegeri(S.loadPlayer())[1].nama;
+  const t2 = GL.tanggaNegeri(S.loadPlayer()).filter((y) => y.kod === 't3')[0].nama;   // v14.55: t2 lama = T3 Seri
   P.tetap({ gelaran: { dato: x, negeri: { t1: x, t2: x } } }); sama(GL.awalan(S.loadPlayer()), t2 + ' ', 'Datuk tidak diulang jika ada gelaran negeri (' + ng + ')');
   P.tetap({ gelaran: { dato: x, tansri: x, negeri: { t1: x, t2: x } }, pendidikan: { tahap: 'phd' } }); sama(GL.awalan(S.loadPlayer()), 'Tan Sri ' + t2 + ' Dr. ');
   P.tetap({ gelaran: { dato: x, tansri: x, tun: x, negeri: { t1: x } } }); sama(GL.awalan(S.loadPlayer()), 'Tun Dr. ', 'Tun memadai');
@@ -1648,8 +1648,8 @@ ujian('v13.13: awalan nama: Datuk (persekutuan), gelaran negeri, Tan Sri, Tun da
   P.tetap({ gelaran: {}, pendidikan: { tahap: 'phd' } }); sama(GL.awalan(S.loadPlayer()), 'Dr. ');
   P.tetap({ gelaran: {}, pendidikan: undefined }); sama(g.MyPolitikPendidikan.getPendidikan(S.loadPlayer()).tahap, 'ijazah', 'simpanan lama = Ijazah');
   // nama negeri ikut negeri cawangan; Sarawak 4 tahap
-  sama(GL.tanggaNegeri({ negeri: 'Sabah', parti: 'UMNO' })[1].nama, 'Datuk Seri Panglima'); sama(GL.tanggaNegeri({ negeri: 'Pahang', parti: 'UMNO' })[1].nama, "Dato' Sri");
-  sama(GL.tanggaNegeri({ negeri: 'Melaka', parti: 'UMNO' })[0].nama, 'Datuk'); sama(GL.tanggaNegeri({ negeri: 'Johor', parti: 'UMNO' })[1].nama, "Dato' Seri");
+  sama(GL.tanggaNegeri({ negeri: 'Sabah', parti: 'UMNO' })[1].nama, 'Datuk Seri Panglima'); sama(GL.tanggaNegeri({ negeri: 'Pahang', parti: 'UMNO' })[1].nama, "Dato' Indera");
+  sama(GL.tanggaNegeri({ negeri: 'Melaka', parti: 'UMNO' })[0].nama, 'Datuk'); sama(GL.tanggaNegeri({ negeri: 'Johor', parti: 'UMNO' })[1].nama, "Dato'", 'Johor: Dato\' sahaja');
   sama(GL.tanggaNegeri({ negeri: 'Sarawak', parti: 'PBB' }).map((y) => y.nama).join(), 'Datuk,Datuk Amar,Datuk Patinggi,Pehin Sri');
   P.tetap({ parti: 'PBB', negeri: 'Sarawak', gelaran: { dato: x, tansri: x, negeri: { t1: x, amar: x, patinggi: x } }, pendidikan: { tahap: 'ijazah' } });
   sama(GL.awalan(S.loadPlayer()), 'Datuk Patinggi Tan Sri ', 'Sarawak: Datuk Patinggi didahulukan');
@@ -1660,7 +1660,7 @@ ujian('v13.13: kurniaan Tun (PM 36 bulan, Integriti >= 75) dan gelaran negeri (A
   P.daftar({}); P.tetap({ tahun: 2035, bulan: 1, integriti: { skor: 80 }, gelaran: { dato: { tahun: 2030 }, tansri: { tahun: 2032 }, bulanPM: 35, bulanN1: 35 },
     kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }, pru: { status: { jenis: 'ADUN', kerusi: 'X', kerajaan: true } } });
   const rep = S.loadPlayer().reputasi, ev = GL.prosesBulan().peristiwa, d = GL.getGelaran(S.loadPlayer());
-  betul(d.tun, 'Tun dikurniakan'); betul(d.negeri.t1, 'gelaran negeri tahap 1'); betul(ev.some((e) => /Tun/.test(e.mesej)) && ev.some((e) => /gelaran negeri/.test(e.mesej)));
+  betul(d.tun, 'Tun dikurniakan'); betul(GL.gelaranNegeriSemua(d).length === 1, 'gelaran negeri tahap 1'); betul(ev.some((e) => /Tun/.test(e.mesej)) && ev.some((e) => /gelaran negeri/.test(e.mesej)));
   betul(S.loadPlayer().reputasi >= rep + 5, 'Reputasi +3 (Tun) +2 (negeri)');
   // tanpa integriti cukup: tiada Tun
   P.tetap({ integriti: { skor: 70 }, gelaran: { dato: { tahun: 2030 }, tansri: { tahun: 2032 }, bulanPM: 50 } }); GL.prosesBulan(); sama(GL.getGelaran(S.loadPlayer()).tun, null, 'Integriti 70: tiada Tun');
@@ -2174,8 +2174,8 @@ ujian('v13.88 Gelaran: Tan Sri, gelaran negeri tahap 2 dan Datuk Amar perlu 3 ge
   betul(d.tansri, 'Tan Sri: 3 gelaran'); sama(GL.ringkasan(S.loadPlayer()).tahapDatuk, 3);
   // gelaran negeri tahap 2 (MB)
   P.daftar({}); P.tetap({ tahun: 2040, bulan: 1, gelaran: { dato: x, negeri: { t1: x }, bulanN2: 40, luar: [] } }); jadi('MENTERI_BESAR');
-  GL.prosesBulan({ rng: () => 0.99 }); betul(!GL.getGelaran(S.loadPlayer()).negeri.t2, 't2 belum: 2 gelaran');
-  d = GL.getGelaran(S.loadPlayer()); P.tetap({ gelaran: Object.assign(d, { luar: [L1] }) }); GL.prosesBulan({ rng: () => 0.99 }); betul(GL.getGelaran(S.loadPlayer()).negeri.t2, 't2: 3 gelaran');
+  GL.prosesBulan({ rng: () => 0.99 }); const ngP = GL.tanggaNegeri(S.loadPlayer()) && S.loadPlayer().negeri; betul(!GL.getGelaran(S.loadPlayer()).negeriN[ngP].t3, 'T3 belum: 2 gelaran');
+  d = GL.getGelaran(S.loadPlayer()); P.tetap({ gelaran: Object.assign(d, { luar: [L1] }) }); GL.prosesBulan({ rng: () => 0.99 }); betul(GL.getGelaran(S.loadPlayer()).negeriN[ngP].t3, 'T3: 3 gelaran');
   // simpanan lama: Tan Sri dengan 1 gelaran tahap Datuk kekal
   P.tetap({ gelaran: { dato: x, tansri: x, negeri: {}, luar: [] } }); GL.prosesBulan({ rng: () => 0.99 }); betul(GL.getGelaran(S.loadPlayer()).tansri, 'tidak ditarik balik');
   S.clearPlayer();
@@ -4433,6 +4433,43 @@ ujian('v14.54 Lompat Parti & Blok: rekod peribadi kekal, SPRM tidak dipadam, Ime
   sama(S.loadPlayer().bonusKuota.kerusi, 1); sama(S.loadPlayer().bonusKuota.tahun, t0 + 1);
   P.tetap({ blok: { laras: 0, janji: [{ tahun: t0, nama: 'Y', dun: 1, parlimen: 0, mata: 1, status: 'menunggu' }], kerusiDiperoleh: 0 } });
   const o2 = BK.prosesTahunBaharu({ rng: () => 0.999 }); betul(o2.peristiwa.some((e) => e.jenis === 'blok_janji_mungkir') && !o2.peristiwa.some((e) => e.jenis === 'blok_kuota'), 'janji dimungkiri tiada bonus');
+});
+
+ujian('v14.55 Gelaran ikut negeri: tangga sebenar, simpanan setiap negeri, Gelaran Utama, WP, migrasi, pasangan', () => {
+  const GL = g.MyPolitikGelaran, KB = g.MyPolitikKabinet, x = { tahun: 2030, bulan: 1 };
+  function jadi(role, nama) { const k = KB.getKabinet(S.loadPlayer()); Object.assign(k, { hasGovernmentRole: !!role, roleLevel: role || 'NONE', portfolioName: nama || '' }); S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: k } }); }
+  sama(GL.TANGGA.Melaka.map((y) => y[1]).join(), 'Datuk,Datuk Wira,Datuk Seri,Datuk Seri Utama');
+  sama(GL.TANGGA.Johor.map((y) => y[1]).join(), "Dato',Dato'", 'Johor hanya Dato\'');
+  sama(GL.NEGERI_LUAR['Pulau Pinang'], 'Datuk'); betul(!GL.NEGERI_LUAR['Wilayah Persekutuan']);
+  // Melaka: EXCO 36 bulan = T1 + T2 Datuk Wira
+  P.kosongkan(); P.daftar({ jantina: 'L' }); P.tetap({ negeri: 'Melaka', tahun: 2040, bulan: 1, integriti: { skor: 70 }, gelaran: { negeriN: { Melaka: { t1: x, b1: 40, b2: 35 } } } }); jadi('EXCO_NEGERI', 'EXCO Pelancongan');
+  GL.prosesBulan({ rng: () => 0.99 }); let d = GL.getGelaran(S.loadPlayer());
+  betul(d.negeriN.Melaka.t2, 'Datuk Wira'); sama(GL.awalan(S.loadPlayer()), 'Datuk Wira ');
+  // pindah ke Perak: Datuk Wira kekal (tertinggi); kiraan Perak bermula
+  P.tetap({ negeri: 'Perak', gelaran: Object.assign(d, { luar: [{ negeri: 'Perak', nama: "Dato'", sebab: 'fed', tahun: 2041, bulan: 1 }] }) }); jadi(null);
+  sama(GL.awalan(S.loadPlayer()), 'Datuk Wira ', 'gelaran Melaka kekal selepas pindah'); sama(GL.ringkasan(S.loadPlayer()).negeri[0].diperoleh.kehormat, true, 'Perak T1 kehormat');
+  sama(GL.ringkasan(S.loadPlayer()).tahapDatuk, 2, 'Melaka + Perak (luar tidak dikira dua kali)');
+  betul(GL.pilihUtama('Perak|t1').ok); sama(GL.awalan(S.loadPlayer()), "Dato' ", 'pilih sendiri'); betul(!GL.pilihUtama('Kedah|t4').ok, 'gelaran tidak dimiliki');
+  GL.pilihUtama(''); d = GL.getGelaran(S.loadPlayer()); d.negeriN.Perak = { t1: x, t2: x, t3: x, t4: x, b1: 0, b2: 0, b3: 0, b4: 0 }; P.tetap({ gelaran: d });
+  sama(GL.awalan(S.loadPlayer()), "Dato' Seri Diraja ", 'T4 Perak menjadi utama'); sama(GL.gelaranPasangan(S.loadPlayer()), 'Datin Seri');
+  P.tetap({ gelaran: Object.assign(GL.getGelaran(S.loadPlayer()), { tansri: x }) }); sama(GL.gelaranPasangan(S.loadPlayer()), 'Puan Sri');
+  // MB Perak 60 bulan, rekod bersih = T4; T3 perlu T2 dahulu
+  P.kosongkan(); P.daftar({}); P.tetap({ negeri: 'Perak', tahun: 2040, bulan: 1, integriti: { skor: 80 }, gelaran: { dato: x, luar: [{ negeri: 'Kedah', tahun: 2031 }], negeriN: { Perak: { t1: x, b1: 99, b2: 10, b3: 59, b4: 59 } } } }); jadi('MENTERI_BESAR', 'Menteri Besar');
+  GL.prosesBulan({ rng: () => 0.99 }); d = GL.getGelaran(S.loadPlayer()); betul(!d.negeriN.Perak.t3, 'T3 menunggu T2 (Perak ada Dato\' Pahlawan)');
+  d.negeriN.Perak.b2 = 40; P.tetap({ gelaran: d }); GL.prosesBulan({ rng: () => 0.99 }); d = GL.getGelaran(S.loadPlayer()); betul(d.negeriN.Perak.t2, 'T2 Pahlawan');
+  GL.prosesBulan({ rng: () => 0.99 }); GL.prosesBulan({ rng: () => 0.99 }); d = GL.getGelaran(S.loadPlayer()); betul(d.negeriN.Perak.t3 && d.negeriN.Perak.t4, 'T3 + T4');
+  // Johor: T1 -> T3 (Dato' SPMJ), awalan kekal Dato'
+  P.kosongkan(); P.daftar({}); P.tetap({ negeri: 'Johor', tahun: 2040, bulan: 1, integriti: { skor: 80 }, gelaran: { dato: x, luar: [{ negeri: 'Kedah', tahun: 2031 }], negeriN: { Johor: { t1: x, b1: 99, b3: 40, b4: 40 } } } }); jadi('MENTERI_BESAR', 'Menteri Besar');
+  GL.prosesBulan({ rng: () => 0.99 }); d = GL.getGelaran(S.loadPlayer()); betul(d.negeriN.Johor.t3 && !d.negeriN.Johor.t2 && !d.negeriN.Johor.t4); sama(GL.awalan(S.loadPlayer()), "Dato' ");
+  // Wilayah Persekutuan: Ahli Parlimen WP 36 bulan = Datuk (PMW)
+  P.kosongkan(); P.daftar({}); P.tetap({ negeri: 'Wilayah Persekutuan', tahun: 2040, bulan: 1, integriti: { skor: 70 }, gelaran: { negeriN: { 'Wilayah Persekutuan': { b1: 35 } } }, pru: { status: { jenis: 'MP', kerusi: 'Y', kerajaan: false } } });
+  GL.prosesBulan({ rng: () => 0.99 }); betul(GL.getGelaran(S.loadPlayer()).negeriN['Wilayah Persekutuan'].t1, 'WP: Datuk PMW'); sama(GL.awalan(S.loadPlayer()), 'Datuk ');
+  // migrasi simpanan lama: t2 lama = T3; Sarawak amar/patinggi
+  P.kosongkan(); P.daftar({}); P.tetap({ negeri: 'Negeri Sembilan', gelaran: { negeri: { t1: x, t2: x }, bulanN1: 50, bulanN2: 40 } });
+  d = GL.getGelaran(S.loadPlayer()); betul(d.negeriN['Negeri Sembilan'].t3 && !d.negeriN['Negeri Sembilan'].t2); sama(GL.awalan(S.loadPlayer()), "Dato' Seri ");
+  P.tetap({ parti: 'PBB', negeri: 'Sarawak', gelaran: { negeri: { t1: x, amar: x, patinggi: x }, bulanPremier: 30 } }); d = GL.getGelaran(S.loadPlayer());
+  betul(d.negeriN.Sarawak.t3 && d.negeriN.Sarawak.t2); sama(d.negeriN.Sarawak.b3, 30); sama(GL.awalan(S.loadPlayer()), 'Datuk Patinggi ');
+  S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

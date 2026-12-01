@@ -67,7 +67,7 @@
     if (w) { Object.keys(w).forEach(function (k) { if (w[k] > t) { t = w[k]; m = k; } }); }
     return m || 'melayu';
   }
-  function bersih(n) { return String(n || '').replace(/^(Tun|Tan Sri|Puan Sri|Toh Puan|Datuk Seri|Dato' Seri|Datuk Patinggi|Datuk Amar|Datuk|Dato'|Datin Paduka|Datin|Dr\.|Ir\.)\s+/i, '').trim(); }
+  function bersih(n) { return String(n || '').replace(/^(Tun|Tan Sri|Puan Sri|Toh Puan|Pehin Sri|(?:Datuk|Dato'?|Datin) (?:Seri Utama|Seri Diraja|Sri Diraja|Seri Panglima|Seri|Sri|Wira|Pahlawan|Indera|Setia|Patinggi|Amar|Paduka)|Datuk|Dato'|Datin Paduka|Datin|Dr\.|Ir\.)\s+/i, '').trim(); }
   function namaDiri(n) { return bersih(n).split(/\s+(bin|binti|bt|bte|a\/l|a\/p)\s+/i)[0]; }
   function namaBapa(p, k) { return jantinaPemain(p) === 'L' ? namaDiri(p.nama) : (k.pasangan ? namaDiri(k.pasangan.nama) : namaDiri(p.nama)); }
   function janaNama(r, j, kaum) { var D = Dt(); try { return D && D.janaNama ? D.janaNama(r, j, null, { etnik: kaum }) : (j === 'L' ? 'Ahmad' : 'Aminah'); } catch (e) { return j === 'L' ? 'Ahmad' : 'Aminah'; } }

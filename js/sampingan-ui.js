@@ -53,14 +53,25 @@
     h += '<li' + (r.tansri ? '' : ' style="opacity:.55"') + '>' + (r.tansri ? '✅' : '🔒') + ' <b>Tan Sri</b> · Naib Presiden / Presiden / Timbalan PM / PM, Integriti ≥ 70, ' + TP + ' gelaran tahap Datuk' + (r.tansri ? ' · <i>dikurniakan</i>' : (r.bulanTan ? ' · ' + Math.min(r.bulanTan, r.bulanLayak) + '/' + r.bulanLayak + ' bulan' : '') + kurangD()) + '</li>';
     var T = GL.CONFIG.TUN, N = GL.CONFIG.NEGERI;                                                         // v13.13: Tun dan gelaran negeri
     h += '<li' + (r.tun ? '' : ' style="opacity:.55"') + '>' + (r.tun ? '✅' : '🔒') + ' <b>Tun</b> · bekas / penyandang Perdana Menteri ' + T.bulanPM + ' bulan, Integriti ≥ ' + T.integriti + ', tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri' + (r.tun ? ' · <i>dikurniakan</i>' : (r.bulanPM ? ' · PM ' + Math.min(r.bulanPM, T.bulanPM) + '/' + T.bulanPM + ' bulan' : '')) + '</li></ul>';
-    var syarat = r.sarawak ? { t1: 'ADUN / Menteri Negeri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, amar: 'Menteri Kanan / Premier ' + N.amar + ' bulan, ' + TP + ' gelaran tahap Datuk', patinggi: 'Premier ' + N.patinggi + ' bulan', pehin: 'Premier ' + N.pehin + ' bulan (jumlah)' }
-      : { t1: 'ADUN / EXCO ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t2: 'MB / Ketua Menteri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int2 + ', ' + TP + ' gelaran tahap Datuk' };
-    var kira = { t1: r.bulanN1, t2: r.bulanN2, amar: r.bulanAmar, patinggi: r.bulanPremier, pehin: r.bulanPremier }, had = { t1: N.bulan, t2: N.bulan, amar: N.amar, patinggi: N.patinggi, pehin: N.pehin };
-    h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🏵️ Gelaran Negeri ' + esc(r.negeriNama) + '</h3><ul style="list-style:none;padding:0;margin:6px 0">';
+    var syarat = r.sarawak ? { t1: 'ADUN / Menteri Negeri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t2: 'Menteri Kanan / Premier ' + N.amar + ' bulan, ' + TP + ' gelaran tahap Datuk', t3: 'Premier ' + N.patinggi + ' bulan', t4: 'Premier ' + N.pehin + ' bulan (jumlah)' }
+      : r.wp ? { t1: 'Ahli Parlimen kerusi Wilayah Persekutuan ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t3: 'Menteri / Timbalan Menteri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int2, t4: 'Perdana Menteri / Timbalan PM ' + N.bulan + ' bulan, Integriti ≥ ' + N.int4 }
+      : { t1: 'ADUN / EXCO ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t2: 'EXCO / MB ' + N.bulan + ' bulan, Integriti ≥ ' + N.int3, t3: 'MB / Ketua Menteri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int2 + ', ' + TP + ' gelaran tahap Datuk', t4: 'MB / Ketua Menteri ' + N.mb4 + ' bulan, Integriti ≥ ' + N.int4 + ', tiada hukuman disiplin' };
+    var had = r.sarawak ? { t1: N.bulan, t2: N.amar, t3: N.patinggi, t4: N.pehin } : { t1: N.bulan, t2: N.bulan, t3: N.bulan, t4: r.wp ? N.bulan : N.mb4 };
+    h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🏵️ Gelaran Negeri ' + esc(r.negeriNama) + '</h3><ul style="list-style:none;padding:0;margin:6px 0">';   // v14.55: tangga gelaran sebenar negeri
     r.negeri.forEach(function (x) {
-      h += '<li' + (x.diperoleh ? '' : ' style="opacity:.55"') + '>' + (x.diperoleh ? '✅' : '🔒') + ' <b>' + esc(x.nama) + '</b> · ' + esc(syarat[x.kod]) + (x.diperoleh ? ' · <i>dikurniakan</i>' : (kira[x.kod] ? ' · ' + Math.min(kira[x.kod], had[x.kod]) + '/' + had[x.kod] + ' bulan' : '') + (x.kod === 't2' || x.kod === 'amar' ? kurangD() : '')) + '</li>';
+      h += '<li' + (x.diperoleh ? '' : ' style="opacity:.55"') + '>' + (x.diperoleh ? '✅' : '🔒') + ' <b data-i18n-skip>' + esc(x.nama) + '</b> <small data-i18n-skip>' + esc(x.darjah) + '</small> · ' + esc(syarat[x.kod] || '') +
+        (x.diperoleh ? ' · <i>' + (x.diperoleh.kehormat ? 'kehormat' : 'dikurniakan') + '</i>' : (x.bulan ? ' · ' + Math.min(x.bulan, had[x.kod]) + '/' + had[x.kod] + ' bulan' : '')) + '</li>';
     });
     h += '</ul>';
+    if (r.semuaNegeri.length) {                                                                          // v14.55: semua gelaran negeri + Gelaran Utama
+      h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🗺️ Gelaran Saya</h3><ul style="list-style:none;padding:0;margin:6px 0">';
+      r.semuaNegeri.forEach(function (x) { h += '<li>✅ <b data-i18n-skip>' + esc(x.nama) + '</b> <small data-i18n-skip>' + esc(x.darjah) + '</small> · ' + esc(x.negeri) + (x.kehormat ? ' · <i>kehormat</i>' : '') + '</li>'; });
+      h += '</ul><p class="note" style="margin:6px 0 2px"><b>Gelaran Utama pada nama</b></p><div class="pc-cip" role="group">';
+      var pilih = [{ v: '', l: 'Automatik (tertinggi)' }].concat(r.semuaNegeri.map(function (x) { return { v: x.negeri + '|' + x.kod, l: x.nama, n: x.negeri }; }));
+      pilih.forEach(function (c) { var on = (r.utama || '') === c.v; h += '<button type="button" class="pc-c' + (on ? ' is-on' : '') + '" data-gelaran-utama="' + esc(c.v) + '" aria-pressed="' + on + '">' + (c.n ? '<span data-i18n-skip>' + esc(c.l) + '</span> · ' + esc(c.n) : esc(c.l)) + '</button>'; });
+      h += '</div>';
+      if (r.pasangan && p.keluarga && p.keluarga.pasangan && p.keluarga.pasangan.j === 'P') { h += '<p class="note" style="font-size:.78rem;margin:4px 0">Gelaran pasangan: <b data-i18n-skip>' + esc(r.pasangan) + '</b></p>'; }
+    }
     var LU = GL.CONFIG.LUAR;                                                                              // v13.30: gelaran negeri lain
     h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🌏 Gelaran Negeri Lain (' + r.luar.length + ' / ' + LU.had + ')</h3><ul style="list-style:none;padding:0;margin:6px 0">';
     r.luar.forEach(function (x) { h += '<li>✅ <b>' + esc(x.nama) + '</b> · ' + esc(x.negeri) + ' · ' + x.tahun + '</li>'; });
@@ -73,6 +84,11 @@
     try { return (SM ? kadSampingan(p) : '') + (GL ? kadGelaran(p) : ''); } catch (e) { return ''; }
   }
 
+  W.document.addEventListener('click', function (ev) {                                          // v14.55: pilih Gelaran Utama
+    var gu = ev.target.closest ? ev.target.closest('[data-gelaran-utama]') : null;
+    if (!gu || !GL || !GL.pilihUtama) { return; }
+    var r = GL.pilihUtama(gu.getAttribute('data-gelaran-utama')); toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); if (r.ok) { segarkan(); }
+  });
   W.document.addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('[data-sampingan]') : null;
     if (!t || t.disabled || !SM) { return; }

@@ -23,7 +23,7 @@
       var k = K.keadaan(p), h = '<section class="card kl-kad"><h2 class="card__title" style="margin:0 0 4px">👪 Keluarga</h2>';
       if (k.dinasti && k.anakTokoh) { h += '<p class="note">⭐ Anak Tokoh hingga ' + k.dinasti.anakTokohHingga + ': kekuatan pemilihan cawangan dan bahagian +' + C.WARIS.tokohBonus + ', risiko tuduhan nepotisme.</p>'; }
       if (k.pasangan) {
-        h += '<div class="prkl-act"><div><b>💍 Pasangan</b><small>' + nm(k.pasangan.nama) + '</small><small>' + k.umurPasangan + ' tahun · berkahwin ' + k.pasangan.tahun + '</small></div><span class="badge-office">Berkahwin</span></div>';
+        h += '<div class="prkl-act"><div><b>💍 Pasangan</b><small>' + nm((k.pasangan.j === 'P' && W.MyPolitikGelaran && W.MyPolitikGelaran.gelaranPasangan ? (W.MyPolitikGelaran.gelaranPasangan(p) + ' ').replace(/^ $/, '') : '') + k.pasangan.nama) + '</small><small>' + k.umurPasangan + ' tahun · berkahwin ' + k.pasangan.tahun + '</small></div><span class="badge-office">Berkahwin</span></div>';
       } else {
         var s = k.kahwin;
         h += '<div class="prkl-act"><div><b>💍 Bujang</b><small>Berkahwin: umur ' + C.KAHWIN.umurMin + ' hingga ' + C.KAHWIN.umurMaks + ', ' + C.KAHWIN.ap + ' AP, ' + rm(C.KAHWIN.myr) + ', Reputasi +' + C.KAHWIN.reputasi + '. Selepas berkahwin, peluang dapat anak setiap tahun (maksimum ' + C.ANAK.maks + ').</small>' + (s.boleh ? '' : '<small>⚠️ ' + esc(s.sebab) + '</small>') + '</div>' + btn('kahwin', '💍 Berkahwin', s.boleh, 'btn--gold') + '</div>';

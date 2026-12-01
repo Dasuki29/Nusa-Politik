@@ -21,6 +21,12 @@
      Nama tahap 1 ikut negeri (dipermudahkan): Dato' / Datuk. Awalan nama tidak berubah. State: luar [{ negeri, nama, sebab, tahun, bulan }], bulanLuarF, bulanLuarP.
    State: p.gelaran = { bulanDato, bulanTan, dato, tansri, tun, bulanPM, negeri:{t1,t2,amar,patinggi,pehin}, bulanN1, bulanN2, bulanAmar, bulanPremier,
                         anugerah:{kod:{tahun,bulan}}, ditarik, sejarah }
+   v14.55 (mockup "Gelaran Kebesaran ikut Negeri", dipersetujui): setiap negeri mempunyai tangga gelaran sebenar yang lazim
+     dikurniakan (TANGGA: T1 Asas, T2 Khas, T3 Seri, T4 Tertinggi; negeri tanpa sesuatu tahap melangkaunya), dengan singkatan darjah.
+     Gelaran disimpan SETIAP NEGERI (d.negeriN[Negeri] = { t1..t4, b1..b4 }) supaya gelaran lama kekal selepas pindah cawangan.
+     Kiraan khidmat T1–T4 di negeri cawangan semasa. Wilayah Persekutuan: Ahli Parlimen WP / Menteri / PM-TPM.
+     Gelaran Utama pada nama = gelaran negeri tertinggi (T4 > T3 > T2 > T1; sama tahap: negeri cawangan semasa), atau dipilih pemain (d.utama).
+     Gelaran pasangan (Datin, Datin Seri, Datin Wira, Puan Sri, Toh Puan...) bagi pemain lelaki.
    ANDAIAN: nama, syarat dan tempoh ialah rekaan permainan; gelaran sebenar dikurniakan oleh Sultan/Yang di-Pertua Negeri, bukan parti atau kerajaan.
    ========================================================================== */
 (function (root, factory) {
@@ -49,7 +55,7 @@
     KERAJAAN_TAN: ['TIMBALAN_PM', 'PERDANA_MENTERI'],
     TUN: { bulanPM: 36, integriti: 75, reputasi: 3 },
     TAHAP_DATUK: 3,                                                                         // v13.88: syarat Dato' Seri / Datuk Amar / Tan Sri (maklum balas pemain)                                      // v13.13
-    NEGERI: { bulan: 36, int1: 60, int2: 70, reputasi: 2, amar: 36, patinggi: 24, pehin: 60 },
+    NEGERI: { bulan: 36, int1: 60, int2: 70, reputasi: 2, amar: 36, patinggi: 24, pehin: 60, int3: 65, int4: 75, mb4: 60, repT4: 3 },   // v14.55: int3 = T2 Khas, int4 / mb4 = T4 Tertinggi
     LUAR: { fed: 24, parti: 36, integriti: 65, had: 3, reputasi: 1, pangkat: 10, jelajah: 6, berat: 3, KERAJAAN: ['MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'] },   // v13.30
     ANUGERAH: [
       { kod: 'pingat', ikon: '🥉', nama: 'Pingat Khidmat Cemerlang', tahun: 3, integriti: 60, pangkat: 0, bersih: false, syarat: '3 tahun berkhidmat, Integriti ≥ 60' },
@@ -64,7 +70,21 @@
     for (var f in b) { if (d[f] === undefined) { d[f] = b[f]; } }
     if (!d.anugerah || typeof d.anugerah !== 'object') { d.anugerah = {}; }
     if (!d.negeri || typeof d.negeri !== 'object') { d.negeri = {}; }
+    migrasiNegeri(p, d);
     return d;
+  }
+  /** v14.55: pindah gelaran negeri lama (d.negeri tanpa nama negeri + pembilang bulanN*) ke d.negeriN[negeri cawangan semasa]. */
+  function migrasiNegeri(p, d) {
+    if (d.negeriN && typeof d.negeriN === 'object') { return; }
+    d.negeriN = {};
+    var o = d.negeri || {}, ng = negeriKini(p), sw = ng === 'Sarawak';
+    if (!ng) { return; }
+    var r = rekNegeri(d, ng), ada = tangga(ng).map(function (x) { return x.kod; });
+    if (o.t1) { r.t1 = o.t1; }
+    if (sw) { if (o.amar) { r.t2 = o.amar; } if (o.patinggi) { r.t3 = o.patinggi; } if (o.pehin) { r.t4 = o.pehin; } r.b2 = d.bulanAmar || 0; r.b3 = d.bulanPremier || 0; }
+    else { if (o.t2 && ada.indexOf('t3') >= 0) { r.t3 = o.t2; } r.b2 = d.bulanN2 || 0; r.b3 = d.bulanN2 || 0; }
+    r.b1 = d.bulanN1 || 0;
+    if (!Object.keys(r).some(function (k) { return /^t/.test(k) || r[k]; })) { delete d.negeriN[ng]; }
   }
   function simpan(d, kesan, opts) {
     opts = opts || {};
@@ -77,7 +97,7 @@
   function skorIntegriti(p) { var I = IG(); return I ? I.getIntegriti(p).skor : 70; }
   function tahunBerkhidmat(p) { var m = p && p.dinasti && Number(p.dinasti.tahunMula) ? Number(p.dinasti.tahunMula) : CONFIG.TAHUN_MULA; return Math.max(0, (parseInt(p.tahun, 10) || m) - m); }   // v14.18: waris dinasti
   /** v13.88: bilangan gelaran tahap Datuk (Datuk persekutuan + Dato' negeri sendiri + Dato' negeri lain, maks. 5). */
-  function kiraDatuk(d) { return (d.dato ? 1 : 0) + (d.negeri && d.negeri.t1 ? 1 : 0) + (Array.isArray(d.luar) ? d.luar.length : 0); }
+  function kiraDatuk(d) { return (d.dato ? 1 : 0) + gelaranNegeriSemua(d).length; }   // v14.55: setiap negeri bergelar dikira sekali
   function cukupDatuk(d) { return kiraDatuk(d) >= CONFIG.TAHAP_DATUK; }
   function bersihRekod(p) { var E = ET(); return !E || (E.getEtika(p).salah || 0) === 0; }
 
@@ -87,44 +107,114 @@
   function SWp(p) { return !!p && /^(PBB|PRS|SUPP|PDP|PSB)$/.test(p.parti || ''); }
   function PRU() { return modul('MyPolitikPRU', 'pru.js'); }
   function PD() { return modul('MyPolitikPendidikan', 'pendidikan.js'); }
-  /** v13.13: nama gelaran negeri ikut negeri cawangan. Sarawak: 4 tahap. */
-  function tanggaNegeri(p) {
-    if (SWp(p)) { return [{ kod: 't1', nama: 'Datuk' }, { kod: 'amar', nama: 'Datuk Amar' }, { kod: 'patinggi', nama: 'Datuk Patinggi' }, { kod: 'pehin', nama: 'Pehin Sri' }]; }
-    var n = String((p && p.negeri) || '').toLowerCase(), a = ["Dato'", "Dato' Seri"];
-    if (n === 'sabah') { a = ['Datuk', 'Datuk Seri Panglima']; } else if (n === 'melaka' || n === 'pulau pinang') { a = ['Datuk', 'Datuk Seri']; } else if (n === 'pahang') { a = ["Dato'", "Dato' Sri"]; }
-    return [{ kod: 't1', nama: a[0] }, { kod: 't2', nama: a[1] }];
-  }
-  /** v13.30: nama gelaran tahap 1 bagi setiap negeri (dipermudahkan). */
-  var NEGERI_LUAR = { 'Johor': "Dato'", 'Kedah': "Dato'", 'Kelantan': "Dato'", 'Negeri Sembilan': "Dato'", 'Pahang': "Dato'", 'Perak': "Dato'", 'Perlis': "Dato'",
-    'Selangor': "Dato'", 'Terengganu': "Dato'", 'Melaka': 'Datuk', 'Pulau Pinang': 'Datuk', 'Sabah': 'Datuk', 'Sarawak': 'Datuk' };
-  function negeriSendiri(p) { return SWp(p) ? 'sarawak' : String((p && p.negeri) || '').toLowerCase(); }
+
+  /* v14.55: tangga gelaran sebenar setiap negeri [kod, nama, singkatan darjah]. Sumber: senarai darjah kebesaran negeri (Wikipedia). */
+  var TANGGA = {
+    'Johor':               [['t1', "Dato'", 'DPMJ'], ['t3', "Dato'", 'SPMJ']],
+    'Kedah':               [['t1', "Dato'", 'DSDK'], ['t2', "Dato' Wira", 'DGMK'], ['t3', "Dato' Seri", 'SSDK'], ['t4', "Dato' Seri Diraja", 'SHMS']],
+    'Kelantan':            [['t1', "Dato'", 'DPMK'], ['t3', "Dato'", 'SPMK']],
+    'Melaka':              [['t1', 'Datuk', 'DMSM'], ['t2', 'Datuk Wira', 'DCSM'], ['t3', 'Datuk Seri', 'DGSM'], ['t4', 'Datuk Seri Utama', 'DUNM']],
+    'Negeri Sembilan':     [['t1', "Dato'", 'DPNS'], ['t3', "Dato' Seri", 'SSNS'], ['t4', "Dato' Seri Utama", 'SUNS']],
+    'Pahang':              [['t1', "Dato'", 'DIMP'], ['t2', "Dato' Indera", 'SIMP'], ['t3', "Dato' Sri", 'SSAP'], ['t4', "Dato' Sri Diraja", 'SDSA']],
+    'Pulau Pinang':        [['t1', 'Datuk', 'DMPN'], ['t3', 'Datuk Seri', 'DGPN'], ['t4', 'Datuk Seri Utama', 'DUPN']],
+    'Perak':               [['t1', "Dato'", 'DPMP'], ['t2', "Dato' Pahlawan", 'DPTS'], ['t3', "Dato' Seri", 'SPMP'], ['t4', "Dato' Seri Diraja", 'SPSN']],
+    'Perlis':              [['t1', "Dato'", 'DPMP'], ['t2', "Dato' Wira", 'DWSJ'], ['t3', "Dato' Seri", 'SPMP'], ['t4', "Dato' Seri Diraja", 'SSPJ']],
+    'Sabah':               [['t1', 'Datuk', 'PGDK'], ['t3', 'Datuk Seri Panglima', 'SPDK']],
+    'Sarawak':             [['t1', 'Datuk', 'PGBK'], ['t2', 'Datuk Amar', 'DA'], ['t3', 'Datuk Patinggi', 'DP'], ['t4', 'Pehin Sri', 'SBS']],
+    'Selangor':            [['t1', "Dato'", 'DPMS'], ['t2', "Dato' Setia", 'SSIS'], ['t3', "Dato' Seri", 'SPMS']],
+    'Terengganu':          [['t1', "Dato'", 'DPMT'], ['t3', "Dato' Seri", 'SSMT'], ['t4', "Dato' Seri Utama", 'SUMZ']],
+    'Wilayah Persekutuan': [['t1', 'Datuk', 'PMW'], ['t3', 'Datuk Seri', 'SMW'], ['t4', 'Datuk Seri Utama', 'SUMW']]
+  };
+  var PANGKAT_T = { t1: 1, t2: 2, t3: 3, t4: 4 };
+  var WP = 'Wilayah Persekutuan';
+  function namaNegeri(n) { var l = String(n || '').toLowerCase(), k = Object.keys(TANGGA); for (var i = 0; i < k.length; i++) { if (k[i].toLowerCase() === l) { return k[i]; } } return ''; }
+  /** Negeri gelaran pemain (cawangan semasa; parti Sarawak = Sarawak). */
+  function negeriKini(p) { return SWp(p) ? 'Sarawak' : namaNegeri(p && p.negeri); }
+  function negeriSendiri(p) { return negeriKini(p).toLowerCase(); }
+  function tangga(ng) { return (TANGGA[ng] || TANGGA['Selangor']).map(function (x) { return { kod: x[0], nama: x[1], darjah: x[2] }; }); }
+  function tahapNama(ng, kod) { var t = tangga(ng).filter(function (x) { return x.kod === kod; })[0]; return t || null; }
+  /** v13.13 / v14.55: tangga gelaran negeri cawangan semasa. */
+  function tanggaNegeri(p) { return tangga(negeriKini(p) || 'Selangor'); }
+  /** v13.30: nama gelaran tahap 1 bagi setiap negeri (gelaran kehormat negeri lain); v14.55: ikut TANGGA. */
+  var NEGERI_LUAR = {};
+  Object.keys(TANGGA).forEach(function (n) { if (n !== WP) { NEGERI_LUAR[n] = TANGGA[n][0][1]; } });
   function pilihNegeriLuar(p, d, rng) {
     var sendiri = negeriSendiri(p), ada = (d.luar || []).map(function (x) { return x.negeri; });
     var U = modul('MyPolitikUMNO', 'umno.js'), jl = U && U.kiraJelajahNegeri ? U.kiraJelajahNegeri(p) : {};
-    var calon = Object.keys(NEGERI_LUAR).filter(function (n) { return n.toLowerCase() !== sendiri && ada.indexOf(n) < 0; });
+    var calon = Object.keys(NEGERI_LUAR).filter(function (n) { return n.toLowerCase() !== sendiri && ada.indexOf(n) < 0 && !(d.negeriN && d.negeriN[n] && d.negeriN[n].t1); });
     if (!calon.length) { return null; }
     var berat = calon.map(function (n) { return (jl[n] || 0) >= CONFIG.LUAR.jelajah ? CONFIG.LUAR.berat : 1; }), jum = berat.reduce(function (a, b) { return a + b; }, 0), t = (rng || Math.random)() * jum;
     for (var i = 0; i < calon.length; i++) { t -= berat[i]; if (t < 0) { return calon[i]; } }
     return calon[calon.length - 1];
   }
-  function negeriTertinggi(p, d) { var t = tanggaNegeri(p), h = ''; t.forEach(function (x) { if (d.negeri[x.kod]) { h = x.nama; } }); return h; }
+  /** v14.55: rekod satu negeri ({ t1..t4, b1..b4 }). */
+  function rekNegeri(d, ng) { d.negeriN = d.negeriN || {}; var r = d.negeriN[ng] = d.negeriN[ng] || {}; ['b1', 'b2', 'b3', 'b4'].forEach(function (k) { r[k] = Number(r[k]) || 0; }); return r; }
+  /** v14.55: semua gelaran negeri dimiliki (tertinggi setiap negeri; gelaran kehormat = T1). [{ negeri, kod, nama, darjah, pangkat, tahun }] */
+  function gelaranNegeriSemua(d) {
+    var out = {}, nN = d.negeriN || {};
+    Object.keys(nN).forEach(function (ng) {
+      ['t4', 't3', 't2', 't1'].some(function (k) {
+        if (!nN[ng][k] || !tahapNama(ng, k)) { return false; }
+        var t = tahapNama(ng, k); out[ng] = { negeri: ng, kod: k, nama: t.nama, darjah: t.darjah, pangkat: PANGKAT_T[k], tahun: nN[ng][k].tahun }; return true;
+      });
+    });
+    (d.luar || []).forEach(function (x) { var ng = namaNegeri(x.negeri); if (ng && !out[ng] && TANGGA[ng]) { out[ng] = { negeri: ng, kod: 't1', nama: TANGGA[ng][0][1], darjah: TANGGA[ng][0][2], pangkat: 1, tahun: x.tahun, kehormat: true }; } });
+    return Object.keys(out).map(function (k) { return out[k]; });
+  }
+  /** v14.55: gelaran negeri pada nama: pilihan pemain (d.utama = 'Negeri|kod') jika masih sah, atau tertinggi (sama tahap: negeri semasa). */
+  function gelaranUtama(p, d) {
+    var semua = gelaranNegeriSemua(d), kini = negeriKini(p);
+    if (!semua.length) { return null; }
+    if (d.utama) { var pl = semua.filter(function (x) { return x.negeri + '|' + x.kod === d.utama; })[0]; if (pl) { return pl; } }
+    semua.sort(function (a, b) { return (b.pangkat - a.pangkat) || ((b.negeri === kini ? 1 : 0) - (a.negeri === kini ? 1 : 0)) || ((a.tahun || 0) - (b.tahun || 0)); });
+    return semua[0];
+  }
+  function negeriTertinggi(p, d) { var u = gelaranUtama(p, d); return u ? u.nama : ''; }
   /** Awalan nama, cth. "Datuk ", "Tan Sri Dato' Seri Dr. ", "Tun Dr. ". Gelaran kosong jika ditahan atau ditarik; "Dr." kekal. */
   function awalan(p) {
-    var d = getGelaran(p), P = PD(), dr = P && P.dr ? (P.dr(p) ? 'Dr.' : '') : '', fed = '', neg = '', bah;
+    var d = getGelaran(p), P = PD(), dr = P && P.dr ? (P.dr(p) ? 'Dr.' : '') : '', fed = '', u = null, neg = '', bah;
     if (!(d.ditarik || statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat')) {
-      fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; neg = negeriTertinggi(p, d);
+      fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = gelaranUtama(p, d); neg = u ? u.nama : '';
     }
     if (fed === 'Tun') { bah = ['Tun', dr]; }
-    else if (SWp(p) && (d.negeri.patinggi || d.negeri.pehin)) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
+    else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
     bah = bah.filter(Boolean);
     return bah.length ? bah.join(' ') + ' ' : '';
   }
+  /** v14.55: gelaran pasangan (isteri) bagi pemain lelaki. '' jika tiada. */
+  function gelaranPasangan(p) {
+    var d = getGelaran(p);
+    if (!p || p.jantina === 'P' || d.ditarik || statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat') { return ''; }
+    if (d.tun) { return 'Toh Puan'; }
+    if (d.tansri) { return 'Puan Sri'; }
+    var u = gelaranUtama(p, d), n = u ? u.nama : (d.dato ? 'Datuk' : '');
+    if (!n) { return ''; }
+    if (/Pehin Sri/.test(n)) { return 'Puan Sri'; }
+    if (/Seri Utama/.test(n)) { return 'Datin Seri Utama'; }
+    if (/Patinggi/.test(n)) { return 'Datin Patinggi'; }
+    if (/Amar/.test(n)) { return 'Datin Amar'; }
+    if (/Wira/.test(n)) { return 'Datin Wira'; }
+    if (/ Sri\b/.test(n)) { return 'Datin Sri'; }
+    if (/ Seri\b/.test(n)) { return 'Datin Seri'; }
+    return 'Datin';
+  }
+  /** v14.55: pilih gelaran utama ('' = automatik / tertinggi). */
+  function pilihUtama(nilai) {
+    var p = S() && S().loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada watak.' }; }
+    var d = getGelaran(p);
+    if (nilai && !gelaranNegeriSemua(d).some(function (x) { return x.negeri + '|' + x.kod === nilai; })) { return { ok: false, ralat: 'Gelaran tidak dimiliki.' }; }
+    d.utama = nilai || null;
+    var h = simpan(d, {});
+    return h.ok ? { ok: true, mesej: 'Gelaran utama dikemas kini: ' + (awalan(S().loadPlayer()) + p.nama) } : { ok: false, ralat: h.ralat };
+  }
   function ringkasan(p) {
     var d = getGelaran(p), tahun = tahunBerkhidmat(p), skor = skorIntegriti(p), pangkat = pangkatSemasa(p);
-    var tangga = tanggaNegeri(p);
-    return { awalan: awalan(p), dato: d.dato, tansri: d.tansri, tun: d.tun, bulanPM: d.bulanPM, sarawak: SWp(p), negeriNama: p.negeri || '',
-      negeri: tangga.map(function (x) { return { kod: x.kod, nama: x.nama, diperoleh: d.negeri[x.kod] || null }; }), bulanN1: d.bulanN1, bulanN2: d.bulanN2, bulanAmar: d.bulanAmar, bulanPremier: d.bulanPremier,
+    var ng = negeriKini(p), rk = (d.negeriN || {})[ng] || {}, luarNg = (d.luar || []).filter(function (x) { return namaNegeri(x.negeri) === ng; })[0], u = gelaranUtama(p, d);
+    return { awalan: awalan(p), dato: d.dato, tansri: d.tansri, tun: d.tun, bulanPM: d.bulanPM, sarawak: ng === 'Sarawak', wp: ng === WP, negeriNama: ng || p.negeri || '',
+      negeri: tanggaNegeri(p).map(function (x) { return { kod: x.kod, nama: x.nama, darjah: x.darjah, diperoleh: rk[x.kod] || (x.kod === 't1' && luarNg ? { tahun: luarNg.tahun, kehormat: true } : null), bulan: Number(rk['b' + x.kod.slice(1)]) || 0 }; }),
+      semuaNegeri: gelaranNegeriSemua(d), utama: d.utama || '', utamaKini: u, pasangan: gelaranPasangan(p),
+      bulanN1: Number(rk.b1) || 0, bulanN2: Number(rk.b3) || 0, bulanAmar: Number(rk.b2) || 0, bulanPremier: Number(rk.b3) || 0,
       ditarik: d.ditarik, ditahan: !d.ditarik && !!(d.dato || d.tansri || d.tun || negeriTertinggi(p, d)) && (statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat'), bulanDato: d.bulanDato, bulanTan: d.bulanTan, bulanLayak: CONFIG.BULAN_LAYAK,
       anugerah: CONFIG.ANUGERAH.map(function (a) { return { kod: a.kod, ikon: a.ikon, nama: a.nama, syarat: a.syarat, diperoleh: d.anugerah[a.kod] || null }; }),
       sejarah: d.sejarah || [], tahun: tahun, skor: skor, pangkat: pangkat,
@@ -136,7 +226,7 @@
     if (!p || p.tamat) { return { peristiwa: ev }; }
     var d = getGelaran(p), st = statusEtika(p), kes = {}, ubah = false, skor = skorIntegriti(p);
     if (st === 'dipecat') {
-      if (!d.ditarik && (d.dato || d.tansri || d.tun || Object.keys(d.negeri).length || (d.luar || []).length || Object.keys(d.anugerah).length)) { d.ditarik = true; rekod(d, p, 'Gelaran ditarik balik (dipecat)'); ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Gelaran kurniaan anda ditarik balik kerana keahlian dipecat.' }); ubah = true; }
+      if (!d.ditarik && (d.dato || d.tansri || d.tun || gelaranNegeriSemua(d).length || Object.keys(d.anugerah).length)) { d.ditarik = true; rekod(d, p, 'Gelaran ditarik balik (dipecat)'); ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Gelaran kurniaan anda ditarik balik kerana keahlian dipecat.' }); ubah = true; }
       if (ubah) { simpan(d, kes); }
       return { peristiwa: ev };
     }
@@ -160,21 +250,43 @@
         d.tun = { tahun: p.tahun, bulan: p.bulan }; kes.reputasi = (kes.reputasi || 0) + T.reputasi; rekod(d, p, 'Dikurniakan Tun');
         ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Tun (fiksyen permainan), gelaran persekutuan tertinggi. Reputasi +' + T.reputasi + '.' });
       }
-      var adun = !!(R && R.pegang && R.pegang(p, 'ADUN')), mb = tahap === 'MENTERI_BESAR', kanan = mb || (tahap === 'EXCO_NEGERI' && /Kanan/.test(kb.portfolioName || ''));
-      if (adun || tahap === 'EXCO_NEGERI' || mb) { d.bulanN1 += 1; ubah = true; }
-      if (mb) { d.bulanN2 += 1; d.bulanPremier += 1; }
-      if (kanan) { d.bulanAmar += 1; }
-      var tg = tanggaNegeri(p), nm = {}; tg.forEach(function (x) { nm[x.kod] = x.nama; });
-      function kurnia(kod) {
-        d.negeri[kod] = { tahun: p.tahun, bulan: p.bulan }; kes.reputasi = (kes.reputasi || 0) + N.reputasi; rekod(d, p, 'Gelaran negeri: ' + nm[kod]);
-        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran negeri ' + nm[kod] + ' oleh ' + (p.negeri || 'negeri') + ' (fiksyen permainan). Reputasi +' + N.reputasi + '.' });
+      /* v14.55: gelaran negeri cawangan semasa (T1–T4), kiraan khidmat disimpan setiap negeri */
+      var adun = !!(R && R.pegang && R.pegang(p, 'ADUN')), mp = !!(R && R.pegang && R.pegang(p, 'MP')), mb = tahap === 'MENTERI_BESAR', exco = tahap === 'EXCO_NEGERI' || mb;
+      var kanan = mb || (tahap === 'EXCO_NEGERI' && /Kanan/.test(kb.portfolioName || ''));
+      var ngK = negeriKini(p), sw = ngK === 'Sarawak', wp = ngK === WP;
+      if (ngK) {
+        var rk = rekNegeri(d, ngK), ada = {}; tangga(ngK).forEach(function (x) { ada[x.kod] = x; });
+        if (wp) {
+          if (mp) { rk.b1 += 1; ubah = true; }
+          if (['MENTERI_PENUH', 'TIMBALAN_MENTERI', 'TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(tahap) >= 0) { rk.b3 += 1; ubah = true; }
+          if (['TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(tahap) >= 0) { rk.b4 += 1; }
+        } else {
+          if (adun || exco) { rk.b1 += 1; ubah = true; }
+          if (sw ? kanan : exco) { rk.b2 += 1; }
+          if (mb) { rk.b3 += 1; rk.b4 += 1; }
+        }
+        var luarNg = (d.luar || []).some(function (x) { return namaNegeri(x.negeri) === ngK; });
+        var kurnia = function (kod, rep) {
+          rk[kod] = { tahun: p.tahun, bulan: p.bulan }; rep = rep || N.reputasi; kes.reputasi = (kes.reputasi || 0) + rep;
+          var nm = ada[kod].nama + ' (' + ada[kod].darjah + ')'; rekod(d, p, 'Gelaran negeri: ' + nm);
+          ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran negeri ' + nm + ' oleh ' + ngK + ' (fiksyen permainan). Reputasi +' + rep + '.' });
+        };
+        var t1 = rk.t1 || luarNg;
+        if (!t1 && rk.b1 >= N.bulan && skor >= N.int1) { kurnia('t1'); t1 = true; }
+        if (sw) {
+          if (t1 && !rk.t2 && rk.b2 >= N.amar && cukupDatuk(d)) { kurnia('t2'); }
+          if (rk.t2 && !rk.t3 && rk.b3 >= N.patinggi) { kurnia('t3'); }
+          if (rk.t3 && !rk.t4 && rk.b3 >= N.pehin) { kurnia('t4', N.repT4); }
+        } else if (wp) {
+          if (t1 && !rk.t3 && rk.b3 >= N.bulan && skor >= N.int2) { kurnia('t3'); }
+          if (rk.t3 && !rk.t4 && rk.b4 >= N.bulan && skor >= N.int4) { kurnia('t4', N.repT4); }
+        } else {
+          if (t1 && ada.t2 && !rk.t2 && rk.b2 >= N.bulan && skor >= N.int3) { kurnia('t2'); }
+          var sedia3 = t1 && (!ada.t2 || rk.t2 || rk.t3);
+          if (sedia3 && ada.t3 && !rk.t3 && rk.b3 >= N.bulan && skor >= N.int2 && cukupDatuk(d)) { kurnia('t3'); }
+          if (rk.t3 && ada.t4 && !rk.t4 && rk.b4 >= N.mb4 && skor >= N.int4 && bersih) { kurnia('t4', N.repT4); }
+        }
       }
-      if (!d.negeri.t1 && d.bulanN1 >= N.bulan && skor >= N.int1) { kurnia('t1'); }
-      if (SWp(p)) {
-        if (d.negeri.t1 && !d.negeri.amar && d.bulanAmar >= N.amar && cukupDatuk(d)) { kurnia('amar'); }
-        if (d.negeri.amar && !d.negeri.patinggi && d.bulanPremier >= N.patinggi) { kurnia('patinggi'); }
-        if (d.negeri.patinggi && !d.negeri.pehin && d.bulanPremier >= N.pehin) { kurnia('pehin'); }
-      } else if (d.negeri.t1 && !d.negeri.t2 && d.bulanN2 >= N.bulan && skor >= N.int2 && cukupDatuk(d)) { kurnia('t2'); }
       // v13.30: gelaran negeri lain (kehormat)
       var LU = CONFIG.LUAR; d.luar = Array.isArray(d.luar) ? d.luar : [];
       if (d.luar.length < LU.had) {
@@ -226,5 +338,5 @@
     return t === 'tan' ? 'Tan Sri ' : "Dato' ";
   }
 
-  return { NEGERI_LUAR: NEGERI_LUAR, pilihNegeriLuar: pilihNegeriLuar, CONFIG: CONFIG, NPC: NPC, awalanNPC: awalanNPC, getGelaran: getGelaran, awalan: awalan, tanggaNegeri: tanggaNegeri, ringkasan: ringkasan, prosesBulan: prosesBulan };
+  return { TANGGA: TANGGA, gelaranNegeriSemua: gelaranNegeriSemua, gelaranUtama: function (p) { return gelaranUtama(p, getGelaran(p)); }, gelaranPasangan: gelaranPasangan, pilihUtama: pilihUtama, NEGERI_LUAR: NEGERI_LUAR, pilihNegeriLuar: pilihNegeriLuar, CONFIG: CONFIG, NPC: NPC, awalanNPC: awalanNPC, getGelaran: getGelaran, awalan: awalan, tanggaNegeri: tanggaNegeri, ringkasan: ringkasan, prosesBulan: prosesBulan };
 });
