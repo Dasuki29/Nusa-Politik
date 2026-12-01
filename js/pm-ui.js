@@ -43,6 +43,11 @@
     }
     var hRingkas = h; h = '';   // v14.36: dipecah kepada sub-tab Ringkasan / Kuasa (js/pejabat-pm-ui.js)
     h += '<h3 class="mof-h">🏛️ Kuasa eksekutif</h3>';
+    var RK = r.rangkap, RC = C.RANGKAP;                                              // v14.59: rangkap Menteri Kewangan
+    h += '<div class="kdn-ag"><div><b>💰 Rangkap portfolio Menteri Kewangan</b><p>' + (RK.mof ? '<span>Kini merangkap Menteri Kewangan: tab Pejabat MOF dibuka; Bajet tahunan diurus di MOF.</span> · ' : '<span>Membuka tab Pejabat MOF (Bajet, cukai dan subsidi).</span> · ') +
+      'elaun rangkap RM ' + RC.elaun.toLocaleString('en') + ' · Stress +' + RC.stress + ' sebulan · tukar sekali setahun</p></div><div class="md-sel">' +
+      '<button type="button" class="btn btn--sm" data-pm="rangkap" data-id="ya"' + (RK.sebab || RK.mof ? ' disabled' + (RK.sebab ? ' title="' + esc(RK.sebab) + '"' : '') : '') + '>Rangkap Menteri Kewangan</button>' +
+      '<button type="button" class="btn btn--sm" data-pm="rangkap" data-id="tidak"' + (RK.sebab || (RK.dipilih && !RK.mof) ? ' disabled' + (RK.sebab ? ' title="' + esc(RK.sebab) + '"' : '') : '') + '>Kekal tanpa portfolio</button></div></div>';
     h += '<div class="kdn-ag"><div><b>🔄 Rombakan Kabinet</b><p>Pilih semula menteri di kad Jemaah Menteri · sekali setahun · kestabilan kabinet ikut Kesetiaan baharu</p></div><button type="button" class="btn btn--sm" data-pm="rombak"' + (r.rombak.boleh ? '' : ' disabled title="' + esc(r.rombak.sebab) + '"') + '>Rombak</button></div>';
     var blokRakan = r.blok.filter(function (b) { return b.kod !== 'sendiri'; });
     h += '<div class="kdn-ag"><div><b>🎁 Agih portfolio kepada blok</b><p>Kepuasan blok +' + A.blok + ' · kestabilan kabinet ' + A.stabil + ' · sekali setiap ' + A.selang + ' bulan</p></div><div class="md-sel">' +
@@ -63,7 +68,7 @@
     if (!t || t.disabled) { return; }
     var a = t.getAttribute('data-pm'), id = t.getAttribute('data-id'), r = null;
     if (a === 'tuntutan') { r = PM.jawabTuntutan(id); } else if (a === 'agih') { r = PM.agihPortfolio(id); } else if (a === 'rombak') { r = PM.rombakKabinet(); }
-    else if (a === 'dasar') { r = PM.umumDasar(id); } else if (a === 'tegas') { r = PM.langkahTegas(); } else if (a === 'darurat') { r = PM.isytiharDarurat(); }
+    else if (a === 'dasar') { r = PM.umumDasar(id); } else if (a === 'tegas') { r = PM.langkahTegas(); } else if (a === 'darurat') { r = PM.isytiharDarurat(); } else if (a === 'rangkap') { r = PM.pilihRangkap(id === 'ya'); }
     if (r) { toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan(); }
   });
 

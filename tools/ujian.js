@@ -4539,6 +4539,35 @@ ujian('v14.58 Mesyuarat: pengaruh ikut peringkat, ganjaran Pembawa ikut kesukara
   S.clearPlayer();
 });
 
+ujian('v14.59 Kerajaan: PM / MB tidak dirombak (Tekanan Kepimpinan), susutan rombakan ikut penarafan, isu ikut peringkat, PM rangkap Menteri Kewangan', () => {
+  const KB = g.MyPolitikKabinet, PMm = g.MyPolitikPM, MF = g.MyPolitikMOF, PD = g.MyPolitikPendapatan;
+  const jadi = (lv, pf, x) => { P.kosongkan(); P.daftar({}); P.tetap(Object.assign({ ip: 500, myr: 100000 }, x || {})); P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: lv, portfolioName: pf }) }); };
+  // A: PM tidak digugurkan walaupun penarafan kritikal; kestabilan kabinet turun
+  jadi('PERDANA_MENTERI', 'Perdana Menteri'); P.tetap({ pm: Object.assign({}, PMm.getPM(S.loadPlayer()), { cabinetStability: 60 }) });
+  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { governanceRating: 10, ratingRendah: 1, risikoRombak: 90 }) });
+  let r = KB.prosesBulan({ rng: () => 0 }); let k = KB.getKabinet(S.loadPlayer());
+  betul(k.hasGovernmentRole && k.roleLevel === 'PERDANA_MENTERI', 'PM kekal'); sama(S.loadPlayer().pm.cabinetStability, 57, 'Kestabilan Kabinet -3');
+  betul(r.peristiwa.some((e) => /Tekanan Kepimpinan/.test(e.mesej))); sama(k.acara, null, 'PM tiada isu generik'); betul(KB.ringkasan(S.loadPlayer()).ketua);
+  // MB kekal
+  jadi('MENTERI_BESAR', 'Menteri Besar'); P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { governanceRating: 10, ratingRendah: 1, risikoRombak: 90 }) });
+  KB.prosesBulan({ rng: () => 0 }); betul(KB.getKabinet(S.loadPlayer()).hasGovernmentRole, 'MB kekal');
+  // Menteri masih boleh dirombak
+  jadi('MENTERI_PENUH', 'Menteri Pertanian'); P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { governanceRating: 10, ratingRendah: 1 }) });
+  KB.prosesBulan({ rng: () => 0 }); betul(!KB.getKabinet(S.loadPlayer()).hasGovernmentRole, 'Menteri dirombak');
+  // B: susutan ikut penarafan
+  sama(KB.susutRombak(80), 6); sama(KB.susutRombak(55), 4); sama(KB.susutRombak(40), 3);
+  // C: isu negeri tanpa "kementerian"
+  jadi('EXCO_NEGERI', 'EXCO Kerja Raya'); P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { acara: { id: 'projek' } }) });
+  const ac = KB.acaraSemasa(S.loadPlayer()); betul(ac.negeri && /jabatan negeri/.test(ac.huraian) && !/kementerian/.test(ac.huraian), ac.huraian);
+  // D: PM rangkap Menteri Kewangan
+  jadi('PERDANA_MENTERI', 'Perdana Menteri'); betul(!MF.aktif(S.loadPlayer())); const x = PMm.pilihRangkap(true); betul(x.ok, x.ralat);
+  betul(MF.aktif(S.loadPlayer()), 'Pejabat MOF dibuka'); betul(PMm.rangkapMOF(S.loadPlayer())); betul(!PMm.pilihRangkap(false).ok, 'sekali setahun');
+  betul(KB.pegangPortfolio(S.loadPlayer(), /^Menteri Kewangan$/));
+  const m0 = S.loadPlayer().myr, s0 = S.loadPlayer().stress || 0; PMm.prosesBulan({ rng: () => 0.99 }); betul(S.loadPlayer().myr - m0 >= 2000, 'elaun rangkap'); betul((S.loadPlayer().stress || 0) >= s0 + 2, 'Stress +2');
+  if (PD && PD.penyata) { betul(JSON.stringify(PD.penyata(S.loadPlayer())).indexOf('Elaun rangkap Menteri Kewangan') >= 0, 'penyata pendapatan'); }
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

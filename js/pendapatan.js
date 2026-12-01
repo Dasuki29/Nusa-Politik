@@ -72,6 +72,7 @@
       var PR = modul('MyPolitikPRU', 'pru.js');
       if (d.jpk && d.jpk.pengerusi && PR && PR.pegang && PR.pegang(p, 'MP')) { tambah('gaji', 'Elaun Pengerusi Jawatankuasa Pilihan Khas', DR.CONFIG.LOBI_JPK.elaun, '', { sayap: true }); }
     });
+    cuba(function () { var PMm = modul('MyPolitikPM', 'pm.js'); if (PMm && PMm.isPrimeMinister(p) && PMm.rangkapMOF(p)) { tambah('gaji', 'Elaun rangkap Menteri Kewangan', PMm.CONFIG.RANGKAP.elaun, '', { sayap: true }); } });   // v14.59
     cuba(function () { var TP = modul('MyPolitikTPM', 'tpm.js'); if (TP && TP.adalahTPM(p) && kab.rangkap && kab.rangkap.nama) { tambah('gaji', 'Elaun rangkap portfolio', TP.CONFIG.RANGKAP.elaun, '', { sayap: true }); } });
     cuba(function () { var DT = modul('MyPolitikDuta', 'duta.js'); if (DT && DT.aktif(p)) { var pos = DT.cari(DT.getD(p).aktif.pos); tambah('gaji', 'Elaun ' + (pos && DT.gelaran ? DT.gelaran(pos) : 'Duta'), DT.CONFIG.ELAUN); } });
     cuba(function () { var TY = modul('MyPolitikTYT', 'tyt.js'); if (TY && p.tyt && p.tyt.aktif) { tambah('gaji', 'Elaun Yang di-Pertua Negeri', TY.CONFIG.ELAUN); } });

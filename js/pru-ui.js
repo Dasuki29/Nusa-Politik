@@ -250,11 +250,11 @@
     }
     var arah = k.arah > 0 ? ' ▲ +' + k.arah : k.arah < 0 ? ' ▼ ' + k.arah : ' ▬';
     h += bar('KPI Portfolio · ' + k.kpiLabel + arah, k.governanceRating, k.governanceRating < 30) + bar('Tekanan politik', k.tekananPolitik, k.tekananPolitik >= 70) +
-      bar('Populariti nasional', k.popularitiNasional, k.popularitiNasional < 30) + bar('Risiko rombakan kabinet', k.risikoRombak, k.risikoRombak >= 60);
+      bar('Populariti nasional', k.popularitiNasional, k.popularitiNasional < 30) + (k.ketua ? bar('Tekanan Kepimpinan', k.risikoRombak, k.risikoRombak >= 60) : bar('Risiko rombakan kabinet', k.risikoRombak, k.risikoRombak >= 60));   // v14.59
     h += '<p class="note" style="margin:6px 0 4px"><b>🏗️ Peruntukan Projek (CDF)</b> · baki RM ' + fmt(k.cdfBaki) + ' · digunakan ' + k.cdfBulan + '/' + k.cdfHad + ' bulan ini. Salur ke kawasan sendiri untuk IP; jumlah besar menjejaskan KPI.</p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">' +
       k.cdfPilihan.map(function (x) { return '<button type="button" class="btn btn--sm" data-pru="cdf" data-jumlah="' + x.jumlah + '"' + (x.boleh ? '' : ' disabled title="' + esc(x.sebab) + '"') + '>RM ' + fmt(x.jumlah) + ' → +' + x.ip + ' IP</button>'; }).join('') + '</div>';
-    if (k.ratingRendah > 0) { h += '<div class="banner banner--warn" role="alert"><strong>Amaran rombakan</strong>Penarafan di bawah 30% sudah ' + k.ratingRendah + ' bulan. Satu bulan lagi anda digugurkan.</div>'; }
-    if (k.acara) { h += '<button type="button" class="btn btn--primary btn--block" data-pru="acara">⚠️ <span>Isu kementerian menunggu:</span> <span>' + esc(k.acara.tajuk) + '</span></button>'; }
+    if (k.ratingRendah > 0) { h += k.ketua ? '<div class="banner banner--warn" role="alert"><strong>Tekanan Kepimpinan</strong>Penarafan di bawah 30% menjejaskan kestabilan kerajaan setiap bulan.</div>' : '<div class="banner banner--warn" role="alert"><strong>Amaran rombakan</strong>Penarafan di bawah 30% sudah ' + k.ratingRendah + ' bulan. Satu bulan lagi anda digugurkan.</div>'; }   // v14.59
+    if (k.acara) { h += '<button type="button" class="btn btn--primary btn--block" data-pru="acara">⚠️ <span>' + (k.roleLevel === 'EXCO_NEGERI' || k.roleLevel === 'MENTERI_BESAR' ? 'Isu kerajaan negeri menunggu:' : 'Isu kementerian menunggu:') + '</span> <span>' + esc(k.acara.tajuk) + '</span></button>'; }
     return h + '</section>' + (SW(p.parti) ? '<p class="note" style="font-size:.78rem">Di Sarawak, anggota kabinet negeri dipanggil Menteri, bukan EXCO. Dalam permainan, elaun dan peraturan sama dengan EXCO Negeri.</p>' : '');
   }
   /* v13.69: Pejabat EXCO / Portfolio Saya: satu tindakan khas sebulan. */

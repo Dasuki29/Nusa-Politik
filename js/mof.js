@@ -74,7 +74,7 @@
   function aktif(p) {
     var K = KB(); if (!p || !K) { return false; }
     var k = K.getKabinet(p);
-    return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_PENUH' && /^Menteri Kewangan$/.test(String(k.portfolioName || '')));
+    return !!(k.hasGovernmentRole && ((k.roleLevel === 'MENTERI_PENUH' && /^Menteri Kewangan$/.test(String(k.portfolioName || ''))) || (k.roleLevel === 'PERDANA_MENTERI' && k.rangkap && k.rangkap.id === 'mof')));   // v14.59: PM rangkap
   }
   function pilihan(tuil, id) { var t = TUIL[tuil]; for (var i = 0; i < t.pilihan.length; i++) { if (t.pilihan[i].id === id) { return t.pilihan[i]; } } return t.pilihan[1]; }
 

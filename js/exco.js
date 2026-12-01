@@ -206,5 +206,5 @@
   }
 
   return { CONFIG: CONFIG, JENIS_LABEL: JENIS_LABEL, adalahKetua: adalahKetua, adalahExco: adalahExco, portfolio: portfolio, calon: calon, lalai: lalai, nilai: nilai,
-    perluBentuk: perluBentuk, umumkan: umumkan, bolehRombak: bolehRombak, rombak: rombak, senarai: senarai, prosesBulan: prosesBulan, kunciPenggal: kunciPenggal, beraja: beraja };
+    perluBentuk: perluBentuk, umumkan: umumkan, bolehRombak: bolehRombak, rombak: rombak, senarai: senarai, prosesBulan: prosesBulan, kunciPenggal: kunciPenggal, beraja: beraja, meterPejabat: meterPejabat };
 });

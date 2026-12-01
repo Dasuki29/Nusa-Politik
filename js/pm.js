@@ -38,6 +38,7 @@
     JAWAB: { terima: { blok: 20, stabil: -5, rizab: 1.0 }, runding: { ap: 1, peluang: 0.55, jaya: 10, gagal: -5 }, tolak: { blok: -15, stabil: 3 } },
     AGIH: { blok: 15, stabil: -6, selang: 3 },
     TEGAS: { krisis: -15, pop: -3, bebas: -8 },
+    RANGKAP: { elaun: 2000, stress: 2 },                                                // v14.59: PM merangkap Menteri Kewangan (sama seperti rangkap TPM)
     DARURAT: { minKrisis: 60, krisis: -35, bulan: 6, pop: -8, reputasi: -5, bebas: -20, stabil: -10 },
     TP_JEDA_MAJORITI: 3
   };
@@ -63,7 +64,7 @@
   function penggal(p) { var sj = (kab(p).sejarah || []).filter(function (x) { return x && x.hasil === 'dilantik'; }), x = sj[sj.length - 1]; return x ? x.tahun + '-' + x.bulan : ''; }
   function dasar() {
     return { cabinetStability: CONFIG.STABIL_AWAL, nationalCrisisLevel: CONFIG.KRISIS_AWAL, blok: { rakan: { kepuasan: CONFIG.BLOK_AWAL, tarik: false }, borneo: { kepuasan: CONFIG.BLOK_AWAL, tarik: false } },
-      goyah: 0, tuntutan: null, agihIdx: -99, dasarTahun: 0, tegasBulan: 0, daruratHingga: 0, daruratPenggal: '', jemaahRujuk: '', lalu: null };
+      goyah: 0, tuntutan: null, rangkapTahun: 0, agihIdx: -99, dasarTahun: 0, tegasBulan: 0, daruratHingga: 0, daruratPenggal: '', jemaahRujuk: '', lalu: null };
   }
   function getPM(p) {
     var b = dasar(), m = p && p.pm && typeof p.pm === 'object' ? p.pm : {};
@@ -173,6 +174,17 @@
   }
 
   /* ---------- Bulanan (calendar.js, sebelum dewan.js) ---------- */
+  /* ---------- v14.59: rangkap Menteri Kewangan ---------- */
+  function rangkapMOF(p) { var k = kab(p); return !!(k.rangkap && k.rangkap.id === 'mof'); }
+  function bolehRangkap(p) { var m = getPM(p); return m.rangkapTahun === (parseInt(p.tahun, 10) || 0) ? 'Portfolio rangkap boleh ditukar sekali setahun.' : ''; }
+  function pilihRangkap(ya) {
+    var p = S().loadPlayer(); if (!isPrimeMinister(p)) { return { ok: false, ralat: 'Hanya Perdana Menteri.' }; }
+    var sb = bolehRangkap(p); if (sb) { return { ok: false, ralat: sb }; }
+    var K = KB(), k = JSON.parse(JSON.stringify(K.getKabinet(p))), m = getPM(p);
+    k.rangkap = ya ? { id: 'mof', nama: 'Menteri Kewangan' } : { id: 'tiada' }; m.rangkapTahun = parseInt(p.tahun, 10) || 0;
+    var r = simpan(m, {}, { tindakan: 'pm_rangkap', nama: ya ? 'PM merangkap Menteri Kewangan' : 'PM tanpa portfolio', peringkat: 'ahli' }, { kabinet: k });
+    return r.ok ? { ok: true, mesej: ya ? 'Anda kini Perdana Menteri merangkap Menteri Kewangan. Tab Pejabat MOF dibuka.' : 'Anda kekal Perdana Menteri tanpa portfolio.' } : r;
+  }
   function prosesBulan(o) {
     var p = S() && S().loadPlayer(), ev = [];
     if (!p || p.tamat || !isPrimeMinister(p)) { return { peristiwa: ev }; }
@@ -199,7 +211,8 @@
       var calon = BLOK.filter(function (x) { return kb[x.kod] && !m.blok[x.kod].tarik && m.blok[x.kod].kepuasan < C.TUNTUTAN_MAKS_PUAS; }).sort(function (a, b) { return m.blok[a.kod].kepuasan - m.blok[b.kod].kepuasan; })[0];
       if (calon) { var j = r() < 0.5 ? 'jawatan' : 'peruntukan'; m.tuntutan = { blok: calon.kod, jenis: j, bulan: 0 }; ev.push({ jenis: 'kabinet', mesej: 'Tuntutan baharu: ' + calon.nama + ' ' + TUNTUTAN[j] + '. Jawab di Pejabat PM.' }); }
     }
-    simpan(m, {});
+    var rk = rangkapMOF(p) ? { myr: C.RANGKAP.elaun } : {}, ptR = rangkapMOF(p) ? { stress: clamp((Number(p.stress) || 0) + C.RANGKAP.stress, 0, 100) } : null;   // v14.59
+    simpan(m, rk, null, ptR);
     lpop(d);
     var n = majoriti(S().loadPlayer());
     if (n !== null && n < C.AMBANG) { ev.push({ jenis: 'kabinet', mesej: 'Kerajaan kehilangan majoriti: ' + n + ' kerusi (ambang ' + C.AMBANG + ').' + (daruratAktif(p) ? ' Darurat menangguhkan usul tidak percaya.' : '') }); }
@@ -217,11 +230,11 @@
       agih: { boleh: ini - m.agihIdx >= C.AGIH.selang, selang: C.AGIH.selang },
       rombak: rb,
       dasar: DASAR.map(function (d) { return { id: d.id, ikon: d.ikon, nama: d.nama, huraian: d.huraian, kesan: d.kesan }; }), dasarBoleh: m.dasarTahun !== (parseInt(p.tahun, 10) || 0),
-      tegasBoleh: m.tegasBulan !== ini, darurat: { aktif: daruratAktif(p), hingga: m.daruratHingga, boleh: !sbD, sebab: sbD } };
+      tegasBoleh: m.tegasBulan !== ini, rangkap: { mof: rangkapMOF(p), dipilih: !!kab(p).rangkap, sebab: bolehRangkap(p) }, darurat: { aktif: daruratAktif(p), hingga: m.daruratHingga, boleh: !sbD, sebab: sbD } };
   }
 
   return { CONFIG: CONFIG, BLOK: BLOK, DASAR: DASAR, setRng: function (f) { rngLalai = f || Math.random; },
     getPM: getPM, isPrimeMinister: isPrimeMinister, kerusiBlok: kerusiBlok, majoriti: majoriti, majoritiKurang: majoritiKurang, daruratAktif: daruratAktif,
     jawabTuntutan: jawabTuntutan, agihPortfolio: agihPortfolio, rombakKabinet: rombakKabinet, umumDasar: umumDasar, langkahTegas: langkahTegas, isytiharDarurat: isytiharDarurat,
-    prosesBulan: prosesBulan, ringkasan: ringkasan };
+    prosesBulan: prosesBulan, ringkasan: ringkasan, pilihRangkap: pilihRangkap, rangkapMOF: rangkapMOF };
 });

@@ -44,7 +44,8 @@
     PELUANG_ACARA: 0.7,
     ROMBAK: { reputasi: -5 },
     POP_AWAL: 50, POP_RENDAH: 30, POP_IP_BAGI: 10, POP_IP_MIN: -3, POP_IP_MAKS: 5,       // populariti nasional -> bonus IP bulanan
-    ROMBAK_AMBANG: 60, ROMBAK_SUSUT: 3, ROMBAK_POP_RENDAH: 4, ROMBAK_PELUANG_MIN: 0.1, ROMBAK_PELUANG_MAKS: 0.6,
+    ROMBAK_AMBANG: 60, ROMBAK_SUSUT: 3, ROMBAK_SUSUT_TADBIR: [[70, 6], [50, 4]], KETUA_STABIL: -3, PM_RATING_SASARAN: 55,   // v14.59: susut ikut penarafan; tekanan kepimpinan PM / MB
+    ROMBAK_POP_RENDAH: 4, ROMBAK_PELUANG_MIN: 0.1, ROMBAK_PELUANG_MAKS: 0.6,
     DILEMA_PELUANG: 0.5,                                                                  // sebahagian acara bulanan ialah dilema
     CDF: { BULANAN: { EXCO_NEGERI: 3000, MENTERI_BESAR: 6000, TIMBALAN_MENTERI: 5000, MENTERI_PENUH: 8000, TIMBALAN_PM: 9000, PERDANA_MENTERI: 12000 }, TOPI_BULAN: 2, HAD_KALI: 2, RM_SEIP: 200,
            PILIHAN: [2000, 5000, 10000], KECIL: 2000, RATING_BESAR: -2, TEKANAN_BESAR: 3, ROMBAK_BESAR: 4, TERSADAI_RATING: -2 }
@@ -135,6 +136,7 @@
   /** v14.37: pemain memegang portfolio Menteri ini? Menteri Penuh, atau TPM yang merangkap portfolio itu (js/tpm.js). */
   function pegangPortfolio(p, re) {
     var k = getKabinet(p); if (!p || !k.hasGovernmentRole) { return false; }
+    if (k.roleLevel === 'PERDANA_MENTERI') { return !!(k.rangkap && k.rangkap.nama) && re.test(String(k.rangkap.nama)); }   // v14.59: PM rangkap Menteri Kewangan
     if (k.roleLevel === 'MENTERI_PENUH') { return re.test(String(k.portfolioName || '')); }
     return k.roleLevel === 'TIMBALAN_PM' && !!(k.rangkap && k.rangkap.nama) && re.test(String(k.rangkap.nama));
   }
@@ -502,6 +504,22 @@
     if (!adaJawatan) { return null; }                                          // hanya lobi terbuka: ditutup tanpa makluman
     return { jenis: 'kabinet_rombak', mesej: (sebab || 'Jawatan kerajaan anda ditamatkan.') + (nama ? ' Anda tidak lagi memegang jawatan ' + nama + '.' : '') };
   }
+  /** v14.59: Ketua Kerajaan (PM / MB / KM / Premier) tidak dirombak; jatuh melalui undi tidak percaya. */
+  function ketuaKerajaan(k) { return !!(k && (k.roleLevel === 'PERDANA_MENTERI' || k.roleLevel === 'MENTERI_BESAR')); }
+  function susutRombak(rating) { var t = CONFIG.ROMBAK_SUSUT_TADBIR; for (var i = 0; i < t.length; i++) { if ((Number(rating) || 0) >= t[i][0]) { return t[i][1]; } } return CONFIG.ROMBAK_SUSUT; }
+  /** v14.59: tekanan kepimpinan tinggi: PM = Kestabilan Kabinet −3 (pm.js); MB = Kestabilan Kerajaan Negeri −3 (meter pejabat ketua negeri). */
+  function tekananKetua(p, k, patch) {
+    var d = CONFIG.KETUA_STABIL;
+    if (k.roleLevel === 'PERDANA_MENTERI') {
+      if (!p.pm || typeof p.pm !== 'object') { return null; }
+      var m = JSON.parse(JSON.stringify(p.pm)); m.cabinetStability = clamp((Number(m.cabinetStability) || 0) + d, 0, 100); patch.pm = m;
+      return { jenis: 'kabinet', mesej: 'Tekanan Kepimpinan tinggi: Kestabilan Kabinet ' + d + '.' };
+    }
+    var EX = modul('MyPolitikExco', 'exco.js'), mp = EX && EX.meterPejabat ? EX.meterPejabat(p) : null;
+    if (!mp || !p[mp.kunci] || typeof p[mp.kunci][mp.meter] !== 'number') { return null; }
+    var pj = JSON.parse(JSON.stringify(p[mp.kunci])); pj[mp.meter] = clamp(pj[mp.meter] + d, 0, 100); patch[mp.kunci] = pj;
+    return { jenis: 'kabinet', mesej: 'Tekanan Kepimpinan tinggi: Kestabilan Kerajaan Negeri ' + d + '.' };
+  }
   function prosesBulan(o) {
     var p = S() && S().loadPlayer(), ev = [];
     if (!p || p.tamat) { return { peristiwa: ev }; }
@@ -512,8 +530,9 @@
     k.bulanBerjawatan += 1; k.ratingLalu = k.governanceRating; k.cdfBulan = 0;
     if (k.cdfBaki >= cdfHad) { k.governanceRating = clamp(k.governanceRating + cdf.TERSADAI_RATING, 0, 100); ev.push({ jenis: 'kabinet', mesej: 'Peruntukan projek (CDF) tersadai tanpa digunakan (Tadbir Urus ' + cdf.TERSADAI_RATING + '%).' }); }
     else { k.cdfBaki = Math.min(cdfHad, k.cdfBaki + cdf.BULANAN[k.roleLevel]); }
-    k.popularitiNasional = k.popularitiNasional + Math.sign(CONFIG.POP_AWAL - k.popularitiNasional);          // populariti beransur pulih ke 50
-    k.risikoRombak = clamp(k.risikoRombak - CONFIG.ROMBAK_SUSUT + (k.popularitiNasional < CONFIG.POP_RENDAH ? CONFIG.ROMBAK_POP_RENDAH : 0), 0, 100);
+    k.popularitiNasional = k.popularitiNasional + Math.sign(CONFIG.POP_AWAL - k.popularitiNasional);
+    if (k.roleLevel === 'PERDANA_MENTERI') { var dR = CONFIG.PM_RATING_SASARAN - k.governanceRating; k.governanceRating = clamp(k.governanceRating + Math.sign(dR) * Math.min(2, Math.abs(dR)), 0, 100); }   // v14.59: tiada isu generik; KPI PM beransur ke 55          // populariti beransur pulih ke 50
+    k.risikoRombak = clamp(k.risikoRombak - susutRombak(k.governanceRating) + (k.popularitiNasional < CONFIG.POP_RENDAH ? CONFIG.ROMBAK_POP_RENDAH : 0), 0, 100);   // v14.59
     kes.ip += clamp(Math.round((k.popularitiNasional - CONFIG.POP_AWAL) / CONFIG.POP_IP_BAGI), CONFIG.POP_IP_MIN, CONFIG.POP_IP_MAKS);
     if (k.acara) {                                                   // acara bulan lepas tidak dijawab: dianggap berdiam diri
       k.governanceRating = clamp(k.governanceRating - 6, 0, 100); k.tekananPolitik = clamp(k.tekananPolitik + 10, 0, 100);
@@ -523,18 +542,22 @@
     k.tekananPolitik = clamp(k.tekananPolitik - CONFIG.TEKANAN_SUSUT, 0, 100);
     if (k.tekananPolitik >= CONFIG.TEKANAN_TINGGI) { k.governanceRating = clamp(k.governanceRating - 3, 0, 100); ev.push({ jenis: 'kabinet', mesej: 'Tekanan politik tinggi menjejas penarafan anda (-3%).' }); }
     if (k.governanceRating < CONFIG.RATING_RENDAH) { k.ratingRendah += 1; } else { k.ratingRendah = 0; }
-    if (k.ratingRendah >= CONFIG.BULAN_RENDAH_ROMBAK) {
+    var patchK = {};
+    if (ketuaKerajaan(k)) {                                          // v14.59: PM / MB tidak dirombak; tekanan kepimpinan menjejas kestabilan kerajaan
+      if (k.ratingRendah >= CONFIG.BULAN_RENDAH_ROMBAK || k.risikoRombak >= CONFIG.ROMBAK_AMBANG) { var tk = tekananKetua(p, k, patchK); if (tk) { ev.push(tk); } }
+    }
+    else if (k.ratingRendah >= CONFIG.BULAN_RENDAH_ROMBAK) {
       ev.push(gugurkan(p, k, 'Penarafan tadbir urus terlalu rendah.'));
       return { peristiwa: ev };
     }
-    if (k.risikoRombak >= CONFIG.ROMBAK_AMBANG && rng(o)() < clamp((k.risikoRombak - 50) / 100, CONFIG.ROMBAK_PELUANG_MIN, CONFIG.ROMBAK_PELUANG_MAKS)) {
+    if (!ketuaKerajaan(k) && k.risikoRombak >= CONFIG.ROMBAK_AMBANG && rng(o)() < clamp((k.risikoRombak - 50) / 100, CONFIG.ROMBAK_PELUANG_MIN, CONFIG.ROMBAK_PELUANG_MAKS)) {
       ev.push(gugurkan(p, k, 'Risiko rombakan memuncak akibat keputusan politik anda.'));
       return { peristiwa: ev };
     }
-    else if (k.risikoRombak >= CONFIG.ROMBAK_AMBANG) { ev.push({ jenis: 'kabinet', mesej: 'Desas-desus rombakan kabinet semakin kuat (risiko ' + Math.round(k.risikoRombak) + '%).' }); }
-    k.acara = jana(k, o);
-    var ipE = kes.ip; delete kes.ip;
-    var res = simpan(k, kes, { patch: { ip: Math.max(0, (Number(p.ip) || 0) + ipE) }, log: { tindakan: 'elaun_kerajaan', nama: 'Elaun ' + tahap.nama + ': +RM ' + tahap.elaun.myr + ', +' + tahap.elaun.ip + ' IP', peringkat: 'bulan' } });
+    else if (!ketuaKerajaan(k) && k.risikoRombak >= CONFIG.ROMBAK_AMBANG) { ev.push({ jenis: 'kabinet', mesej: 'Desas-desus rombakan kabinet semakin kuat (risiko ' + Math.round(k.risikoRombak) + '%).' }); }
+    k.acara = k.roleLevel === 'PERDANA_MENTERI' ? null : jana(k, o);   // v14.59: PM diurus di Pejabat PM
+    var ipE = kes.ip; delete kes.ip; patchK.ip = Math.max(0, (Number(p.ip) || 0) + ipE);
+    var res = simpan(k, kes, { patch: patchK, log: { tindakan: 'elaun_kerajaan', nama: 'Elaun ' + tahap.nama + ': +RM ' + tahap.elaun.myr + ', +' + tahap.elaun.ip + ' IP', peringkat: 'bulan' } });
     if (k.acara) { ev.push({ jenis: 'kabinet_acara', mesej: 'Isu kementerian baharu menunggu keputusan anda.' }); }
     return { peristiwa: ev };
   }
@@ -549,7 +572,8 @@
     var d = acaraId(k.acara.id);
     if (!d) { return null; }
     var Sv = S(), papar = function (k) { return k && Sv.kesanPapar ? Sv.kesanPapar(p, k) : (k || null); }, fs = skalaAcara(k);     // v8.0: kos ikut tahap kesukaran
-    return { id: d.id, ikon: d.ikon, tajuk: d.tajuk, huraian: d.huraian, pengganda: fs, pilihan: d.pilihan.map(function (c0) {
+    var negeriK = k.roleLevel === 'EXCO_NEGERI' || k.roleLevel === 'MENTERI_BESAR';   // v14.59: kerajaan negeri tiada kementerian
+    return { id: d.id, ikon: d.ikon, tajuk: d.tajuk, huraian: negeriK ? d.huraian.replace(/kementerian/g, 'jabatan negeri') : d.huraian, negeri: negeriK, pengganda: fs, pilihan: d.pilihan.map(function (c0) {
       var c = skalaPilihan(c0, fs), kos = kosMaksAcara(c), boleh = !kos || (Sv.cukupDana ? Sv.cukupDana(p, kos) : (Number(p.myr) || 0) >= kos);
       return { id: c.id, label: c.label, kesan: papar(c.kesan), rawak: c.rawak ? { p: c.rawak.p, jaya: papar(c.rawak.jaya), gagal: papar(c.rawak.gagal) } : null, boleh: boleh, sebab: boleh ? '' : (Sv.ralatDana ? Sv.ralatDana(p, kos) : 'Dana tidak cukup.') };
     }) };
@@ -749,7 +773,7 @@
   function ringkasan(p) {
     var k = getKabinet(p), t = TAHAP[k.roleLevel] || null;
     return { hasGovernmentRole: k.hasGovernmentRole, roleLevel: k.roleLevel, tahapNama: t ? namaTahap(p, k.roleLevel) : '', portfolioName: k.portfolioName, governanceRating: k.governanceRating,
-      tekananPolitik: k.tekananPolitik, elaun: t ? t.elaun : null, bulanBerjawatan: k.bulanBerjawatan, ratingRendah: k.ratingRendah, lobi: k.lobi, acara: acaraSemasa(p),
+      tekananPolitik: k.tekananPolitik, ketua: ketuaKerajaan(k), elaun: t ? t.elaun : null, bulanBerjawatan: k.bulanBerjawatan, ratingRendah: k.ratingRendah, lobi: k.lobi, acara: acaraSemasa(p),
       sejarah: k.sejarah, portfolio: senaraiPortfolio(p),
       kpiLabel: labelKPI(k.governanceRating), ratingLalu: k.ratingLalu, arah: k.governanceRating - k.ratingLalu, popularitiNasional: k.popularitiNasional, risikoRombak: k.risikoRombak,
       cdfBaki: k.cdfBaki, cdfBulan: k.cdfBulan, cdfHad: CONFIG.CDF.HAD_KALI, cdfPilihan: pilihanCDF(p), mb: k.lobi || k.mbTertunda ? maklumatMB(p) : null, tpm: k.lobi ? maklumatTPM(p) : null, mbTertunda: !!k.mbTertunda,
@@ -758,7 +782,7 @@
 
   return {
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
-    kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio,
+    kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },
     getKabinet: getKabinet, lantikSenator: lantikSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
     laras: laras, tamatPenggal: tamatPenggal, lucutJawatan: lucutJawatan, prosesBulan: prosesBulan, acaraSemasa: acaraSemasa, jawabAcara: jawabAcara, ringkasan: ringkasan

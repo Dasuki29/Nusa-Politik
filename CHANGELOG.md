@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.59 — 🏛️ Audit Kerajaan & Kabinet (mockup dipersetujui)
+
+- **Audit** (simulasi 20 pemain × 24 bulan bagi 8 jawatan): PM dan Menteri Besar boleh "digugurkan dalam rombakan kabinet" (PM 5/20, MB 4/20); Menteri yang sentiasa memilih Tindakan Tegas (penarafan 64–75%) tetap dirombak 25–30%; PM menerima Isu Kementerian generik 73% bulan, bertindih dengan Pejabat PM; PM tidak boleh merangkap Menteri Kewangan.
+- **Ketua Kerajaan tidak dirombak:** bagi PM / MB / KM / Premier, Risiko Rombakan menjadi **Tekanan Kepimpinan**. Penarafan < 30% dua bulan atau tekanan ≥ 60%: PM = Kestabilan Kabinet −3 sebulan; MB = Kestabilan Kerajaan Negeri −3 sebulan. Jatuh hanya melalui undi tidak percaya (Dewan Rakyat / DUN, sedia ada).
+- **Rombakan lebih adil:** susutan Risiko Rombakan sebulan ikut penarafan: < 50% −3, 50–69% −4, ≥ 70% −6. Simulasi: Menteri / TM / TPM yang bertadbir baik dirombak 0–10% dalam 24 bulan.
+- **Isu ikut peringkat:** PM tidak lagi menerima Isu Kementerian generik (KPI PM beransur ke 55%); EXCO / MB melihat "Isu kerajaan negeri" dengan "jabatan negeri" menggantikan "kementerian".
+- **PM merangkap Menteri Kewangan** (Pejabat PM › Kuasa): membuka tab Pejabat MOF, Bajet tahunan diurus di MOF; elaun rangkap RM 2,000 dan Stress +2 sebulan; tukar sekali setahun. ⚠️ Nilai sama seperti rangkap TPM.
+- Ujian: unit v14.59 (281 ujian), `tools/ujian-kerajaan.js` baharu.
+
 ## v14.58 — 📜 Audit Mesyuarat Parti (mockup dipersetujui)
 
 - **Audit** (simulasi model mesyuarat): pengaruh IP tepu pada IP 100 di semua peringkat; Pembawa meluluskan usul popular / sederhana 100%; usul buruk lulus 88–98% apabila dibawa; seorang Pembahas boleh menjatuhkan usul PAU; kolam usul kecil (8 / 6 / 6) sehingga usul sama berulang.
