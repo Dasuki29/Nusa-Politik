@@ -61,7 +61,12 @@
     },
     HADIR: { cawangan: null, sayap_cawangan: null, sayap_bahagian: 60, sayap_pau: 300, bahagian: 125, pau: 1500 },
     TAHAP_HADIR_SAYAP: 0.2,                           // kehadiran sayap = 20% ahli cawangan, minimum 20 // pengundi simulasi (cawangan = 35% ahli, min 30)
-    TAHAP_HADIR_CAWANGAN: 0.35
+    TAHAP_HADIR_CAWANGAN: 0.35,
+    /* v14.58 (audit mesyuarat): pengaruh ikut peringkat (IP rujukan & skala dewan), ganjaran Pembawa ikut kesukaran, tiada ulangan usul 2 tahun. */
+    IP_RUJUK: { cawangan: 100, sayap_cawangan: 100, bahagian: 400, sayap_bahagian: 400, pau: 1500, sayap_pau: 1500 },
+    SKALA_DEWAN: { cawangan: 1, sayap_cawangan: 1, bahagian: 0.8, sayap_bahagian: 0.8, pau: 0.6, sayap_pau: 0.6 },
+    SKALA_BAHAS: { cawangan: 1, sayap_cawangan: 1, bahagian: 0.7, sayap_bahagian: 0.7, pau: 0.4, sayap_pau: 0.4 },
+    KESUKARAN: { min: 0.6, maks: 1.5, bahagi: 40 }, REP_BURUK: 1.5, ULANG_SIMPAN: 6
   };
 
   // v6.1: setiap peringkat utama didahului mesyuarat sayap yang membawa SATU usul ke mesyuarat utama (laluan sayap sahaja).
@@ -92,7 +97,13 @@
       { kod: 'lampu_cctv',      tajuk: 'Pasang lampu jalan dan CCTV di taman perumahan', penerangan: 'Mengurangkan kes kecurian dan meningkatkan keselamatan.', populariti: 66, nilai: 3 },
       { kod: 'naik_yuran',      tajuk: 'Naikkan yuran keahlian cawangan', penerangan: 'Menaikkan yuran bagi menampung kos aktiviti cawangan.', populariti: 30, nilai: -3 },
       { kod: 'sumbangan_wajib', tajuk: 'Wajibkan sumbangan dana tahunan setiap ahli', penerangan: 'Setiap ahli diwajibkan menyumbang kepada dana kempen cawangan.', populariti: 28, nilai: -4 },
-      { kod: 'had_gerai',       tajuk: 'Hadkan waktu operasi gerai malam', penerangan: 'Gerai ditutup awal bagi mengurangkan aduan kebisingan.', populariti: 35, nilai: -2 }
+      { kod: 'had_gerai',       tajuk: 'Hadkan waktu operasi gerai malam', penerangan: 'Gerai ditutup awal bagi mengurangkan aduan kebisingan.', populariti: 35, nilai: -2 },
+      { kod: 'harga_runcit', tajuk: 'Pantau harga barang runcit di kedai lokaliti', penerangan: 'Sukarelawan cawangan merekod harga mingguan dan melapor kenaikan melampau.', populariti: 64, nilai: 3 },
+      { kod: 'banjir_kampung', tajuk: 'Pelan tindakan banjir dan pusat pemindahan kampung', penerangan: 'Menyediakan bot, bekalan makanan dan senarai rumah berisiko sebelum musim tengkujuh.', populariti: 68, nilai: 4 },
+      { kod: 'wifi_komuniti', tajuk: 'Wi-Fi percuma di dewan dan perpustakaan desa', penerangan: 'Membantu pelajar dan peniaga kecil yang tiada akses internet di rumah.', populariti: 63, nilai: 3 },
+      { kod: 'klinik_bergerak', tajuk: 'Klinik bergerak bulanan untuk warga emas dan OKU', penerangan: 'Pemeriksaan kesihatan asas tanpa perlu ke hospital daerah.', populariti: 66, nilai: 3 },
+      { kod: 'tuisyen_percuma', tajuk: 'Kelas tuisyen percuma untuk calon SPM', penerangan: 'Guru sukarelawan membantu murid dari keluarga berpendapatan rendah.', populariti: 61, nilai: 3 },
+      { kod: 'tutup_padang', tajuk: 'Tukar padang permainan kepada tapak parkir', penerangan: 'Menambah parkir tetapi kanak-kanak kehilangan tempat bermain.', populariti: 33, nilai: -3 }   // v14.58
     ],
     bahagian: [
       { kod: 'calon_muda',      tajuk: 'Tampilkan calon muda untuk kerusi PRU bahagian', penerangan: 'Memberi ruang kepada pemimpin muda yang aktif di peringkat cawangan.', populariti: 55, nilai: 4 },
@@ -100,7 +111,13 @@
       { kod: 'pusat_khidmat',   tajuk: 'Wujudkan pusat khidmat penduduk di setiap DUN', penerangan: 'Pusat khidmat tetap untuk aduan dan bantuan penduduk.', populariti: 68, nilai: 4 },
       { kod: 'jentera_cawangan', tajuk: 'Mantapkan jentera pilihan raya peringkat cawangan', penerangan: 'Latihan dan pemetaan pengundi dibuat lebih awal.', populariti: 64, nilai: 3 },
       { kod: 'calon_luar',      tajuk: 'Terima calon luar bahagian untuk kerusi DUN', penerangan: 'Calon dibawa dari luar walaupun ada pemimpin setempat.', populariti: 32, nilai: -3 },
-      { kod: 'kempen_awal',     tajuk: 'Mulakan kempen PRU 18 bulan lebih awal', penerangan: 'Kempen awal berisiko meletihkan jentera dan membazir dana.', populariti: 40, nilai: -1 }
+      { kod: 'kempen_awal',     tajuk: 'Mulakan kempen PRU 18 bulan lebih awal', penerangan: 'Kempen awal berisiko meletihkan jentera dan membazir dana.', populariti: 40, nilai: -1 },
+      { kod: 'perumahan_mampu', tajuk: 'Kuota rumah mampu milik dalam setiap projek baharu', penerangan: 'Pemaju diwajibkan menyediakan unit mampu milik untuk penduduk tempatan.', populariti: 63, nilai: 3 },
+      { kod: 'tvet_daerah', tajuk: 'Pusat TVET di setiap daerah', penerangan: 'Latihan kemahiran teknikal dan vokasional dekat dengan rumah belia.', populariti: 62, nilai: 4 },
+      { kod: 'tebatan_banjir', tajuk: 'Desak projek tebatan banjir disegerakan', penerangan: 'Kawasan rendah dilanda banjir hampir setiap tahun.', populariti: 67, nilai: 3 },
+      { kod: 'bas_luar_bandar', tajuk: 'Laluan bas awam ke kawasan luar bandar', penerangan: 'Menghubungkan kampung dengan pekan, sekolah dan hospital.', populariti: 60, nilai: 3 },
+      { kod: 'digital_jentera', tajuk: 'Pangkalan data pengundi digital untuk jentera', penerangan: 'Pemetaan pengundi menggunakan aplikasi, dengan latihan untuk petugas berusia.', populariti: 55, nilai: 2 },
+      { kod: 'potong_peruntukan', tajuk: 'Potong peruntukan cawangan yang kurang aktif', penerangan: 'Peruntukan ditarik balik walaupun cawangan kecil bergantung kepadanya.', populariti: 35, nilai: -3 }   // v14.58
     ],
     pau: [
       { kod: 'sara_hidup',      tajuk: 'Bantuan sara hidup bersasar untuk isi rumah berpendapatan rendah', penerangan: 'Bantuan diberi kepada kumpulan yang paling terkesan oleh kos sara hidup.', populariti: 70, nilai: 4 },
@@ -108,7 +125,13 @@
       { kod: 'rumah_belia',     tajuk: 'Skim pemilikan rumah mampu milik untuk belia', penerangan: 'Skim pembiayaan dengan bayaran awal rendah untuk pembeli pertama.', populariti: 64, nilai: 3 },
       { kod: 'digital_luar',    tajuk: 'Pendigitalan perkhidmatan kerajaan di luar bandar', penerangan: 'Menambah akses internet dan kaunter digital di kawasan luar bandar.', populariti: 62, nilai: 3 },
       { kod: 'had_tempoh',      tajuk: 'Had tempoh memegang jawatan utama parti', penerangan: 'Pemegang jawatan utama dihadkan kepada dua penggal berturut-turut.', populariti: 45, nilai: 2 },
-      { kod: 'cukai_baharu',    tajuk: 'Perkenalkan cukai baharu bagi menampung subsidi', penerangan: 'Cukai baharu dicadang untuk membiayai bantuan, dengan risiko bantahan awam.', populariti: 30, nilai: -3 }
+      { kod: 'cukai_baharu',    tajuk: 'Perkenalkan cukai baharu bagi menampung subsidi', penerangan: 'Cukai baharu dicadang untuk membiayai bantuan, dengan risiko bantahan awam.', populariti: 30, nilai: -3 },
+      { kod: 'ekonomi_digital', tajuk: 'Pelan ekonomi digital untuk PKS', penerangan: 'Insentif pendigitalan dan latihan e-dagang untuk perniagaan kecil.', populariti: 60, nilai: 3 },
+      { kod: 'keselamatan_siber', tajuk: 'Perkukuh keselamatan siber dan lawan penipuan dalam talian', penerangan: 'Undang-undang lebih tegas dan pusat aduan penipuan sehenti.', populariti: 65, nilai: 3 },
+      { kod: 'tenaga_baharu', tajuk: 'Tenaga boleh baharu dan solar bumbung rakyat', penerangan: 'Rebat pemasangan panel solar untuk rumah dan masjid.', populariti: 58, nilai: 3 },
+      { kod: 'kesihatan_mental_nasional', tajuk: 'Dasar kesihatan mental nasional', penerangan: 'Kaunselor di sekolah dan klinik kesihatan di setiap daerah.', populariti: 61, nilai: 3 },
+      { kod: 'pengangkutan_awam', tajuk: 'Perluas pengangkutan awam bersepadu', penerangan: 'Rangkaian bas dan rel yang menghubungkan bandar kecil.', populariti: 62, nilai: 3 },
+      { kod: 'kurang_subsidi', tajuk: 'Mansuhkan subsidi minyak secara menyeluruh', penerangan: 'Penjimatan besar untuk kerajaan tetapi kos hidup rakyat meningkat mendadak.', populariti: 25, nilai: -4 }   // v14.58
     ],
     /* v6.0: usul isu golongan bagi Mesyuarat Sayap. Setiap sayap membincangkan isu kumpulannya sendiri. */
     sayap_cawangan_pemuda: [
@@ -636,6 +659,8 @@
     var agenda = [], pool = (adalahSayap(peringkat) ? (KOLAM[peringkat + '_' + sayapPemain(p)] || KOLAM[peringkat + '_pemuda']) : KOLAM[peringkat]).slice(), dipakai = {};
     var kp = !adalahSayap(peringkat) && KOLAM_PARTI[p.parti] ? (KOLAM_PARTI[p.parti][peringkat] || []).slice() : [], buang = TIADA_UMUM[p.parti] || [];   // v13.60: usul ikut komuniti parti
     if (buang.length) { pool = pool.filter(function (u) { return buang.indexOf(u.kod) < 0; }); }
+    var lalu = (p.usulLalu && p.usulLalu[peringkat]) || [], segar = pool.filter(function (u) { return lalu.indexOf(u.kod) < 0; });   // v14.58: tiada ulangan dalam 2 tahun
+    if (segar.length >= CONFIG.BIL_USUL) { pool = segar; }
 
     // Usul Lokaliti bermula daripada isu tempatan yang dicatat melalui Sembang Warung.
     if (peringkat === 'cawangan') {
@@ -720,10 +745,11 @@
      ------------------------------------------------------------------------ */
   function pengaruhPemain(p, peringkat, peranan, pendirian) {
     if (pendirian !== 'sokong' && pendirian !== 'bantah') { return 0; }
-    var tanda = pendirian === 'sokong' ? 1 : -1, ipN = Math.min(100, p.ip) / 100;
+    var tanda = pendirian === 'sokong' ? 1 : -1, ipN = Math.min(1, (Number(p.ip) || 0) / (CONFIG.IP_RUJUK[peringkat] || 100));   // v14.58: IP rujukan ikut peringkat
     var kes = PERINGKAT[peringkat].kesetiaan.map(function (k) { return p.kesetiaan[k]; });
     var lyl = kes.reduce(function (a, b) { return a + b; }, 0) / kes.length / 100;   // 0 hingga 1
-    var asas = peranan === 'pembawa' ? 6 + 24 * ipN : (peranan === 'pembahas' ? 3 + 14 * ipN : 2);
+    var sd = CONFIG.SKALA_DEWAN[peringkat] || 1, sb = CONFIG.SKALA_BAHAS[peringkat] || 1;
+    var asas = peranan === 'pembawa' ? (6 + 24 * ipN) * sd : (peranan === 'pembahas' ? (3 + 14 * ipN) * sb : 2 * sd);
     return tanda * asas * (0.6 + 0.8 * lyl);
   }
 
@@ -733,13 +759,24 @@
     return { lulus: sokong > hadir - sokong, sokongan: sokongan, hadir: hadir, undiSokong: sokong, undiBantah: hadir - sokong };
   }
 
+  /** v14.58: faktor ganjaran Pembawa = (100 - populariti) / 40, had 0.6 hingga 1.5 (usul buruk tidak melebihi 1). */
+  function faktorKesukaran(usul) {
+    var K = CONFIG.KESUKARAN, f = clamp((100 - (Number(usul && usul.populariti) || 50)) / K.bahagi, K.min, K.maks);
+    return usul && usul.nilai < 0 ? Math.min(1, f) : f;
+  }
+  /** v14.58: label kesukaran usul untuk paparan. */
+  function kesukaran(usul) {
+    if (!usul || usul.jenis !== 'usul') { return null; }
+    var pop = Number(usul.populariti) || 50;
+    return { label: usul.nilai < 0 ? 'Kontroversi' : pop >= 65 ? 'Mudah' : pop >= 50 ? 'Sederhana' : 'Sukar', ip: Math.round(CONFIG.GANJARAN_IP.pembawa.lulus * faktorKesukaran(usul)) };
+  }
   function kesanPeranan(peranan, pendirian, lulus, usul) {
     var padan = pendirian === 'sokong' || pendirian === 'bantah' ? ((pendirian === 'sokong') === lulus) : false;
     var ip = 0, reputasi = 0, g = CONFIG.GANJARAN_IP[peranan];
-    if (peranan === 'pembawa') { ip = lulus ? g.lulus : g.ditolak; }
+    if (peranan === 'pembawa') { ip = lulus ? Math.round(g.lulus * faktorKesukaran(usul)) : g.ditolak; }   // v14.58
     else if (pendirian === 'berkecuali') { ip = 0; }
     else { ip = padan ? g.padan : g.tidakPadan; }
-    if (padan) { reputasi = Math.round((pendirian === 'sokong' ? 1 : -1) * usul.nilai * CONFIG.KREDIT[peranan]); }
+    if (padan) { reputasi = Math.round((pendirian === 'sokong' ? 1 : -1) * usul.nilai * CONFIG.KREDIT[peranan] * (peranan === 'pembawa' && usul.nilai < 0 ? CONFIG.REP_BURUK : 1)); }   // v14.58: usul buruk dibawa lulus
     return { ip: ip, reputasi: reputasi, padan: padan };
   }
 
@@ -876,8 +913,10 @@
     if (st.status !== 'boleh_mula') { return gagal(st.status, st.sebab); }
 
     ms[peringkat] = { status: 'sedang', mula: new Date().toISOString(), bulanMula: p.bulan, asas: nilaiSumber(p), agenda: janaAgenda(p, peringkat), ringkasan: null };
+    var ul = Object.assign({}, p.usulLalu || {});                                   // v14.58: rekod usul kolam yang dibahas
+    ul[peringkat] = (ul[peringkat] || []).concat(ms[peringkat].agenda.filter(function (u) { return u.sumber === 'kolam'; }).map(function (u) { return u.kod; })).slice(-CONFIG.ULANG_SIMPAN);
     var r = S.applyEffects({}, {
-      kiraTindakan: false, patch: { mesyuarat: ms },
+      kiraTindakan: false, patch: { mesyuarat: ms, usulLalu: ul },
       log: { tindakan: 'mula_mesyuarat', nama: PERINGKAT[peringkat].nama + ' ' + p.tahun, peringkat: peringkat }
     });
     if (!r.ok) { return r; }
@@ -1088,7 +1127,7 @@
     TEMA_PRESIDEN: TEMA_PRESIDEN, UCAPAN: UCAPAN, presidenPemain: presidenPemain, ucapanPresiden: ucapanPresiden,
     PERINGKAT: PERINGKAT,
     KOLAM: KOLAM, KOLAM_PARTI: KOLAM_PARTI, TEMA_PARTI: TEMA_PARTI, senaraiPusat: senaraiPusat, peranSayap: peranSayap, bilHadir: bilHadir, janaAgendaUji: janaAgenda,
-    senaraiPeranan: senaraiPeranan,
+    senaraiPeranan: senaraiPeranan, kesukaran: kesukaran, faktorKesukaran: faktorKesukaran, pengaruhPemain: pengaruhPemain,
     getKeadaanMesyuarat: getKeadaanMesyuarat,
     getStatusPerwakilan: getStatusPerwakilan,
     getRingkasan: getRingkasan,

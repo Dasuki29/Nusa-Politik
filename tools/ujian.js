@@ -4518,6 +4518,27 @@ ujian('v14.57 PRU: kekuatan kerusi UMNO / AMANAH, kesan berkurang jika berulang,
   S.clearPlayer();
 });
 
+ujian('v14.58 Mesyuarat: pengaruh ikut peringkat, ganjaran Pembawa ikut kesukaran, kolam usul diperluas tanpa ulangan', () => {
+  P.kosongkan(); P.daftar({}); P.tetap({ ip: 100, kesetiaan: { akarUmbi: 50, ajk: 50, perwakilan: 50 } }); let p = S.loadPlayer();
+  const c = M.pengaruhPemain(p, 'cawangan', 'pembawa', 'sokong'), b = M.pengaruhPemain(p, 'bahagian', 'pembawa', 'sokong'), u = M.pengaruhPemain(p, 'pau', 'pembawa', 'sokong');
+  betul(c > b && b > u, 'IP 100: pengaruh menurun ikut peringkat ' + [c, b, u].map((x) => x.toFixed(1)));
+  P.tetap({ ip: 1500 }); p = S.loadPlayer(); const u2 = M.pengaruhPemain(p, 'pau', 'pembawa', 'sokong'); betul(u2 > u * 2, 'IP 1500 di PAU jauh lebih berpengaruh');
+  betul(Math.abs(M.pengaruhPemain(p, 'pau', 'pembahas', 'bantah')) < Math.abs(M.pengaruhPemain(p, 'cawangan', 'pembahas', 'bantah')), 'pembahas PAU tidak boleh menjatuhkan usul seorang diri');
+  // kesukaran
+  sama(M.kesukaran({ jenis: 'usul', populariti: 70, nilai: 3 }).label, 'Mudah'); sama(M.kesukaran({ jenis: 'usul', populariti: 55, nilai: 3 }).label, 'Sederhana'); sama(M.kesukaran({ jenis: 'usul', populariti: 40, nilai: 2 }).label, 'Sukar');
+  sama(M.kesukaran({ jenis: 'usul', populariti: 30, nilai: -3 }).label, 'Kontroversi'); sama(M.kesukaran({ jenis: 'pemilihan' }), null);
+  betul(M.kesukaran({ jenis: 'usul', populariti: 75, nilai: 3 }).ip < M.kesukaran({ jenis: 'usul', populariti: 40, nilai: 3 }).ip, 'usul sukar = ganjaran lebih besar');
+  betul(M.faktorKesukaran({ populariti: 25, nilai: -4 }) <= 1, 'usul buruk tidak diganjar lebih');
+  // kolam usul & tiada ulangan
+  P.kosongkan(); P.daftar({}); P.tetap({ bulan: 4, ip: 200, ap: 20 }); const r1 = M.mulaMesyuarat('cawangan'); betul(r1.ok, r1.ralat);
+  const k1 = r1.mesyuarat.agenda.filter((x) => x.sumber === 'kolam').map((x) => x.kod), lalu = S.loadPlayer().usulLalu.cawangan;
+  betul(k1.length > 0 && k1.every((k) => lalu.indexOf(k) >= 0), 'usul dicatat dalam usulLalu');
+  const ms = S.loadPlayer().mesyuarat; delete ms.cawangan; P.tetap({ mesyuarat: ms, tahun: S.loadPlayer().tahun + 1 });
+  const r2 = M.mulaMesyuarat('cawangan'); betul(r2.ok, r2.ralat); const k2 = r2.mesyuarat.agenda.filter((x) => x.sumber === 'kolam').map((x) => x.kod);
+  betul(k2.every((k) => k1.indexOf(k) < 0), 'tahun berikutnya tiada ulangan: ' + k1 + ' / ' + k2); betul(S.loadPlayer().usulLalu.cawangan.length <= 6, 'rekod dihad 6');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -1540,6 +1540,8 @@
           hk += '<div class="item" style="margin-top:12px"><div class="item__head"><div class="item__title">' + esc(u.tajuk) + (u.sumber === 'sayap' ? ' <span class="badge badge--gold">Usul Sayap</span>' : '') + '</div>' +
             '<span class="status-chip' + (u.status === 'selesai' ? ' is-done' : '') + '">' + (u.jenis === 'pemilihan' ? 'Pemilihan' : u.jenis === 'ucapan_dasar' ? 'Ucapan Dasar' : u.status === 'selesai' ? 'Diputuskan' : 'Terbuka') + '</span></div>' +
             '<p class="item__desc">' + esc(u.penerangan || '') + '</p>';
+          var ksk = lv.status === 'sedang' && u.status !== 'selesai' && M.kesukaran ? M.kesukaran(u) : null;   // v14.58: label kesukaran usul
+          if (ksk) { hk += '<p class="item__desc"><span class="badge' + (ksk.label === 'Mudah' ? ' badge--success' : ksk.label === 'Sederhana' ? ' badge--gold' : ' badge--red') + '">Kesukaran: ' + ksk.label + '</span> · Pembawa lulus: +' + ksk.ip + ' IP</p>'; }
           if (u.jenis === 'pemilihan') { hk += '<p class="item__desc">Keputusan pemilihan dikira apabila mesyuarat ditutup. Pastikan anda sudah mendaftar bertanding di tab Pemilihan.</p>'; }
           else if (u.status === 'selesai' && u.keputusan) {
             var kp = u.keputusan, pil = u.pilihan;

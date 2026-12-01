@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.58 — 📜 Audit Mesyuarat Parti (mockup dipersetujui)
+
+- **Audit** (simulasi model mesyuarat): pengaruh IP tepu pada IP 100 di semua peringkat; Pembawa meluluskan usul popular / sederhana 100%; usul buruk lulus 88–98% apabila dibawa; seorang Pembahas boleh menjatuhkan usul PAU; kolam usul kecil (8 / 6 / 6) sehingga usul sama berulang.
+- **Pengaruh ikut peringkat:** IP rujukan Cawangan 100, Bahagian 400, PAU 1,500 (sama bagi sayap). Skala dewan Pembawa / Pengundi ×1.0 / ×0.8 / ×0.6; Pembahas ×1.0 / ×0.7 / ×0.4.
+- **Ganjaran Pembawa ikut kesukaran:** IP lulus = 12 × (100 − populariti) / 40, had 0.6–1.5 (Mudah ~+9, Sederhana ~+14, Sukar ~+18); usul buruk tidak diganjar lebih. Usul buruk yang dibawa lulus: Reputasi Parti ×1.5. Label **Kesukaran: Mudah / Sederhana / Sukar / Kontroversi** dan "Pembawa lulus: +N IP" pada setiap usul terbuka.
+- **Kolam usul:** Cawangan 8 → 14, Bahagian 6 → 12, PAU 6 → 12 (banjir, Wi-Fi desa, klinik bergerak, TVET, bas luar bandar, keselamatan siber, tenaga solar, kesihatan mental, pengangkutan awam dan lain-lain). Usul yang dibahas 2 tahun terakhir (`usulLalu`, 6 terakhir setiap peringkat) tidak dipilih semula selagi kolam mencukupi.
+- Ujian: unit v14.58 (280 ujian), `tools/ujian-mesyuarat.js` baharu.
+
 ## v14.57 — 🗳️ Audit PRU & Kempen (mockup dipersetujui)
 
 - **Audit** (simulasi ~2,400 kempen): pemain kuat yang bermain sempurna hanya menang 46% kerusi tanpa kekuatan kerusi; strategi kempen "selesai" (Ziarah sahaja di luar bandar); hanya 6 kejutan umum; Presiden MCA / MIC / PPP melihat ~75 kerusi parti. **Pembetulan dapatan:** kebanyakan parti (PAS, BERSATU, PKR, DAP, MCA, MIC, PPP, BERJASA, GRS, WARISAN, Sarawak) sudah mempunyai kekuatan kerusi ikut data kaum setiap kerusi; yang tiada ialah **UMNO** (parti lalai) dan **AMANAH** (ofset dalam amanah.js tidak disambung).

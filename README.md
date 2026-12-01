@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `meeting.js` (v14.58) | Pengaruh mesyuarat ikut peringkat (IP rujukan 100 / 400 / 1,500), ganjaran Pembawa ikut kesukaran + label Kesukaran, kolam usul 14 / 12 / 12 tanpa ulangan 2 tahun |
 | `pru.js`, `pru-ui.js` (v14.57) | Kekuatan kerusi UMNO / AMANAH + lencana Selamat / Marginal / Sukar, kesan berkurang jika tindakan kempen berulang, 16 kejutan tanpa ulangan, kerusi nasional MCA / MIC / PPP |
 | `sw.js`, `pwa.js`, `i18n.js` (v14.56) | Prestasi: cache dahulu setiap versi, semakan versi ringan, kamus EN dimuat ikut keperluan (`data-en`) |
 | `gelaran.js` (v14.55) | Gelaran kebesaran: tangga sebenar setiap negeri (T1–T4, singkatan darjah), simpanan setiap negeri, Gelaran Utama (tertinggi / pilih sendiri), gelaran pasangan, WP |
@@ -269,6 +270,7 @@ node tools/ujian-pm.js           # pelayar: tab Pejabat PM, tuntutan blok, agih 
 node tools/ujian-kln.js          # pelayar: tab Wisma Putra, lawatan, isu, konsular, FTA, EN
 node tools/ujian-kementerian.js  # pelayar: tab kementerian generik (Pendidikan, Kesihatan, Ekonomi, KPKT, KM Sabah, Premier Sarawak, MB / KM Semenanjung), EN
 node tools/ujian-kempen.js       # pelayar: kad Kempen PRU dengan lencana kekuatan kerusi dan amaran ulangan tindakan, EN
+node tools/ujian-mesyuarat.js    # pelayar: label Kesukaran usul dan ganjaran Pembawa pada kad Mesyuarat, EN
 node tools/ujian-prestasi.js     # pelayar: kamus EN tidak dimuat dalam BM, tukar ke EN, pemain EN tanpa kelipan, lawatan semula dari cache service worker
 node tools/ujian-gelaran.js      # pelayar: daftar dengan PhD (Dr.), kad Pendidikan, kad Anugerah & Gelaran (Datuk, Tun, negeri), EN
 node tools/ujian-fbn.js          # pelayar: Friends of BN (nota kuota, usul Majlis Tertinggi BN, menu, EN)
