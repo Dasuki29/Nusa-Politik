@@ -4731,6 +4731,16 @@ ujian('v14.66 DAP / AMANAH: ingkar arahan parti = keahlian terhenti, kerusi diko
   S.clearPlayer();
 });
 
+ujian('v14.67 DAP: Pemilihan Pusat hanya Ahli JTP (Setiausaha Agung, Pengerusi & Naib Pengerusi Kebangsaan dipilih Mesyuarat Pertama JTP)', () => {
+  const E = g.MyPolitikElection, J = g.MyPolitikJawatan; let ty = 2028; P.daftar({}); P.tetap({ parti: 'DAP', tahun: ty, bulan: 1, keahlian: { sejakTahun: 2020, sejakBulan: 1 } });
+  while (!E.adalahTahunPemilihan(ty)) { ty++; P.tetap({ tahun: ty }); }
+  const kod = E.senaraiPertandingan(S.loadPlayer()).filter((x) => x.peringkat === 'pusat' && x.kumpulan === 'utama').map((x) => x.kod);
+  betul(kod.indexOf('ahli_mkt') >= 0, 'Ahli JTP ada: ' + kod); ['presiden', 'timbalan_presiden', 'naib_presiden'].forEach((k) => betul(kod.indexOf(k) < 0, k + ' tiada'));
+  betul(J.cariDef('presiden'), 'takrif kekal untuk keputusan Mesyuarat JTP');
+  P.tetap({ parti: 'UMNO' }); const ku = E.senaraiPertandingan(S.loadPlayer()).map((x) => x.kod); betul(ku.indexOf('presiden') >= 0 || !E.adalahTahunPemilihan(S.loadPlayer().tahun), 'UMNO tidak terjejas');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

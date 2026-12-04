@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v14.67 — 🐸 Pembetulan: Pemilihan Pusat DAP hanya untuk Ahli JTP
+
+- **Pepijat (laporan pemain):** tab Pemilihan › Pemilihan Pusat DAP memaparkan butang Daftar Bertanding bagi Setiausaha Agung, Pengerusi Kebangsaan dan Naib Pengerusi Kebangsaan, walhal jawatan ini dipilih 30 ahli JTP dalam Mesyuarat Pertama JTP (Perlembagaan DAP, Fasal X.1(a)), bukan di Kongres.
+- **Pembetulan:** struktur parti DAP (js/struktur.js) menutup tiga jawatan ini daripada pertandingan Kongres; Pemilihan Pusat DAP kini hanya Ahli JTP. Keputusan Mesyuarat Pertama JTP (js/dap.js) tidak berubah.
+- Nota Kongres dalam kad DAP dikemas kini mengikut v14.65 / v14.66 (dipecat kekal kerusi; ingkar arahan parti = keahlian terhenti).
+- Ujian: unit v14.67 (289 ujian).
+
 ## v14.66 — 🚪 DAP & AMANAH: keahlian terhenti apabila ingkar arahan parti (mockup dipersetujui)
 
 - **Peraturan baharu** (ikut pindaan perlembagaan AMANAH 18 Sep 2022 dan DAP 25 Sep 2022): wakil rakyat DAP / AMANAH yang memilih **🔥 Ingkar Arahan Parti** selepas amaran Lembaga Disiplin (acara Whip) **hilang keahlian secara automatik** (bukan dipecat). Pilihan itu kini memaparkan amaran Perlembagaan parti.

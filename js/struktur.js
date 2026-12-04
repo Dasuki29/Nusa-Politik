@@ -74,6 +74,7 @@
 
   var TUTUP_SAYAP_PAS = 'Cawangan PAS hanya memilih Ketua Jawatankuasa Pemuda dan Muslimat dalam Mesyuarat Agung Cawangan.';
 
+  var TUTUP_JTP_DAP = 'Dipilih oleh 30 ahli JTP dalam Mesyuarat Pertama JTP (Perlembagaan DAP, Fasal X.1(a)), bukan di Kongres. Menangi Ahli JTP dahulu.';
   var PERLU_DAP = { kod: ['ketua_cawangan'], sebab: 'Pegawai JPKP dipilih daripada kalangan anggota JPKP: jadilah Pengerusi Cawangan dahulu' };
   var PERLU_AMANAH_C = { kod: ['ajk_cawangan', 'naib_ketua_cawangan', 'ketua_cawangan'], sebab: 'Ketua dan Timbalan Ketua Cawangan dipilih oleh 11 AJK daripada kalangan mereka: menangi AJK Cawangan dahulu' };
   var PERLU_AMANAH_K = { kod: ['ajk_bahagian', 'naib_ketua_bahagian', 'timbalan_ketua_bahagian', 'ketua_bahagian'], sebab: 'Pimpinan Kawasan dipilih oleh 15 AJK dan 3 ketua sayap daripada kalangan AJK: menangi AJK Kawasan dahulu' };
@@ -142,7 +143,10 @@
         ajk_cawangan: { kerusi: 7, lantikan: 6, fasal: 'Fasal XXI.3, XXII.1' },             // SU, Pen. SU, Bendahari, SU Publisiti, SU Hal Ehwal Wanita, 2 AJK
         ajk_bahagian: { tutup: 'Ahli JPKP tidak dipilih: Ahli Parlimen, ADUN, Ketua Pemuda, Ketua Wanita dan Pengerusi Cawangan menganggotai JPKP secara automatik' },
         ketua_bahagian: { perlu: PERLU_DAP, pemilih: 'cawangan' }, timbalan_ketua_bahagian: { perlu: PERLU_DAP, pemilih: 'cawangan' }, naib_ketua_bahagian: { perlu: PERLU_DAP, pemilih: 'cawangan' },
-        ahli_mkt: { lantikan: 10, fasal: 'Fasal X.1(b)' }
+        ahli_mkt: { lantikan: 10, fasal: 'Fasal X.1(b)' },
+        /* v14.67 (laporan pemain): Setiausaha Agung, Pengerusi Kebangsaan dan Naib Pengerusi Kebangsaan dipilih 30 ahli JTP dalam Mesyuarat Pertama JTP
+           (Fasal X.1(a); js/dap.js), bukan di Kongres: tiada butang Daftar Bertanding dalam Pemilihan Pusat. */
+        presiden: { tutup: TUTUP_JTP_DAP }, timbalan_presiden: { tutup: TUTUP_JTP_DAP }, naib_presiden: { tutup: TUTUP_JTP_DAP }
       }
     },
     BERSATU: {

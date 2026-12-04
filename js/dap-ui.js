@@ -79,7 +79,7 @@
     // Peraturan Kongres dan caruman
     h += '<h3 class="pkr-h">⏳ Kongres &amp; caruman</h3>' +
       (typeof m.tangguhDari === 'number' ? kv('Kongres ditangguh', m.tangguhDari + ' → ' + m.asas) : '') +
-      '<p class="note">Jika Kongres jatuh dalam 24 bulan sebelum PRU, JTP menangguhkannya; Kongres diadakan selepas PRU (Perlembagaan DAP, Fasal VIII.1(c)). Wakil rakyat mencarum ' + Math.round(C.CARUMAN.kadar * 100) + '% elaun kepada dana parti (Fasal IV.12(a)). Ahli yang dipecat semasa menjadi wakil rakyat kehilangan kerusinya (Fasal IV.12(c)).</p>';
+      '<p class="note">Jika Kongres jatuh dalam 24 bulan sebelum PRU, JTP menangguhkannya; Kongres diadakan selepas PRU (Perlembagaan DAP, Fasal VIII.1(c)). Wakil rakyat mencarum ' + Math.round(C.CARUMAN.kadar * 100) + '% elaun kepada dana parti (Fasal IV.12(a)). Wakil rakyat yang terus ingkar arahan parti hilang keahlian secara automatik dan kerusinya dikosongkan (pindaan 2022); yang dipecat atas sebab lain kekal kerusi (Perkara 49A).</p>';
     return h;
   }
   W.document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.hasAttribute && t.hasAttribute('data-dap-kw')) { pilihKw = t.value; } });
