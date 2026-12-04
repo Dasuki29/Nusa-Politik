@@ -2476,7 +2476,7 @@ ujian('v13.38 DAP: Mesyuarat Pertama JTP (bulan 4 lobi, bulan 5 keputusan), had 
   M.prosesBulan(); betul(/3 penggal/.test(M.pilihSasaran('presiden').ralat || ''), 'had 3 penggal'); betul(M.pilihSasaran('timbalan_presiden').ok);
   S.clearPlayer();
 });
-ujian('v13.38 DAP: Kongres ditangguh sebelum PRU, caruman elaun, peta Fasal VII, dipecat = kerusi dikosongkan', () => {
+ujian('v13.38 DAP: Kongres ditangguh sebelum PRU, caruman elaun, peta Fasal VII, dipecat = kerusi kekal (v14.65)', () => {
   const M = g.MyPolitikDAP; P.daftar({}); P.tetap({ parti: 'DAP', tahun: 2028, bulan: 1, myr: 10000 });
   P.tetap({ pru: Object.assign({}, S.loadPlayer().pru, { tahunPRU: 2029, bulanPRU: 6 }) }); M.prosesBulan(); let p = S.loadPlayer();
   sama(p.dap.tangguhDari, 2028); sama(M.adalahTahunPemilihan(p, 2028), false); sama(M.adalahTahunPemilihan(p, 2029), false); sama(M.adalahTahunPemilihan(p, 2030), true); sama(M.tahunSeterusnya(p, 2028), 2030); sama(M.adalahTahunPemilihan(p, 2025), true);
@@ -2486,7 +2486,7 @@ ujian('v13.38 DAP: Kongres ditangguh sebelum PRU, caruman elaun, peta Fasal VII,
   sama(m0 - p.myr, 300, 'caruman 10% elaun MP'); betul(M.hubJTP(p) > h0, 'caruman menaikkan Hubungan JTP');
   sama(M.adjCalon(Object.assign({}, p, { dap: { hubJTP: 100 } })), 0.15); sama(M.adjCalon(Object.assign({}, p, { dap: { hubJTP: 0 } })), -0.15);
   P.tetap({ etika: Object.assign({}, p.etika || {}, { status: 'dipecat', hukuman: { jenis: 'dipecat', tahun: 2026, bulan: 6 } }) }); M.prosesBulan(); p = S.loadPlayer();
-  betul(!(p.pru.status && p.pru.status.jenis === 'MP'), 'kerusi dikosongkan'); betul(M.hubJTP(p) < h0 + 1, 'hukuman menurunkan Hubungan JTP');
+  betul(p.pru.status && p.pru.status.jenis === 'MP', 'v14.65: dipecat = kerusi kekal (Perkara 49A(2)(c))'); betul(M.hubJTP(p) < h0 + 1, 'hukuman menurunkan Hubungan JTP');
   S.clearPlayer();
 });
 /* ---------- v13.39: pembetulan baris 24 ---------- */
@@ -4689,6 +4689,19 @@ ujian('v14.64 Keluarga: subtab, pasangan berlatar, Keharmonian, belanja rumah ta
   P.tetap({ tahun: ty + 1, bulan: 5 }); betul(!K.kempenPasangan().ok || E.adalahTahunPemilihan(ty + 1), 'luar musim');
   // gaya hidup & kesediaan waris
   betul(K.setGaya('mewah').ok); sama(K.getK(S.loadPlayer()).gaya, 'mewah'); betul(!K.setGaya('x').ok); const w = K.warisTerkuat(S.loadPlayer()); sama(w.id, 'a1');
+  S.clearPlayer();
+});
+
+ujian('v14.65 Perkara 49A: Ahli Parlimen DAP dipecat kekal kerusi; lompat dari Bebas ke UMNO membawa kerusi; lompat terus dari parti mengosongkan kerusi', () => {
+  const LP = g.MyPolitikLompat, M = g.MyPolitikDAP;
+  function sedia(pecat) {
+    P.daftar({ parti: 'DAP' }); const p0 = S.loadPlayer(), pru = PRU.getPRU(p0); pru.status = { jenis: 'MP', kerusi: 'Cameron Highlands', kerajaan: true };
+    P.tetap({ parti: 'DAP', negeri: 'Pahang', reputasi: 60, pru, etika: Object.assign({}, p0.etika || {}, pecat ? { status: 'dipecat', hukuman: { jenis: 'dipecat', tahun: p0.tahun, bulan: p0.bulan } } : {}) });
+  }
+  function lompatKe(kod) { betul(LP.mula(kod).ok, 'mula lompat'); const lama = S.loadPlayer(), baru = JSON.parse(JSON.stringify(lama)); baru.parti = kod; delete baru.lompatTertunda; baru.pru = PRU.getPRU({}); delete baru.etika; return LP.gabung(lama, baru); }
+  sedia(true); M.prosesBulan(); let p = S.loadPlayer(); betul(p.pru.status && p.pru.status.kerusi === 'Cameron Highlands', 'dipecat: kerusi kekal');
+  sama(LP.kesan(p).kerusi.length, 0, 'dialog: tiada kerusi dikosongkan'); let n = lompatKe('UMNO'); sama(n.pru.status && n.pru.status.kerusi, 'Cameron Highlands', 'Bebas -> UMNO: kerusi dibawa'); sama(n.lompat.prk.length, 0, 'tiada PRK');
+  sedia(false); n = lompatKe('UMNO'); betul(!(n.pru.status && n.pru.status.jenis === 'MP'), 'DAP -> UMNO: kerusi dikosongkan'); sama(n.lompat.prk.length, 1, 'PRK dijadualkan');
   S.clearPlayer();
 });
 

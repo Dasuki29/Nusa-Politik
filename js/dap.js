@@ -23,7 +23,7 @@
      - Setiausaha Agung maksimum 3 penggal (Fasal X.2(b)); Kongres ditangguh automatik jika dalam 24 bulan sebelum PRU (Fasal VIII.1(c)),
        diadakan pada bulan 3 tahun selepas PRU (ANDAIAN; Perlembagaan: dalam 6 bulan).
      - Caruman elaun wakil rakyat 10% (Fasal IV.12(a), ANDAIAN kadar); rujukan disiplin -> Fasal VII (js/parti.js);
-       pemain dipecat semasa wakil rakyat: kerusi dikosongkan (Fasal IV.12(c), ANDAIAN tafsiran).
+       v14.65: pemain dipecat semasa wakil rakyat kekal kerusi sebagai Ahli Politik Bebas (Perkara 49A(2)(c)); dahulu kerusi dikosongkan.
    State: p.dap = { pusat:{kod:sokongan}, jelajahBulan, jtp:{tahun,sasaran,sokong,belum,lawan,lobiBulan,lobiBil,hasil}, pencalonan:{tahun,n,bulan},
      hubJTP, hubTahunJTP, hukumKunci, penggalSA, tangguhDari, asas, kosongKunci }
    SEMUA ANGKA BERTANDA ANDAIAN IALAH ANDAIAN PERMAINAN. Permainan simulasi; bukan laman rasmi parti.
@@ -312,16 +312,8 @@
     if (menangJTP) { var J0 = J(), d = J0 && J0.cariDef ? J0.cariDef(menangJTP) : null; if (d) { Object.assign(patch, J0.terapkan(p, Object.assign({}, d, { jawatan: d.jawatan }), true)); } }
     S().applyEffects(kesan, { kiraTindakan: false, patch: patch });
     if (car > 0) { ev.push({ jenis: 'dap', mesej: 'Caruman elaun wakil rakyat kepada dana parti: RM ' + car + ' (Perlembagaan DAP, Fasal IV.12(a)).' }); }
-    // v13.38: dipecat semasa wakil rakyat: kerusi dikosongkan (Fasal IV.12(c), ANDAIAN tafsiran)
-    var pk = S().loadPlayer(), e = pk.etika || {}, s2 = pk.pru && [pk.pru.status, pk.pru.statusKedua].filter(function (x) { return x && (x.jenis === 'MP' || x.jenis === 'ADUN'); });
-    if (e.status === 'dipecat' && s2 && s2.length) {
-      var L = modul('MyPolitikLetak', 'letak.js');
-      s2.forEach(function (x) {
-        var hasil = L && L.letakKerusi ? L.letakKerusi(x.jenis) : null;
-        if (!hasil || !hasil.ok) { var q = S().loadPlayer(), pr = Object.assign({}, q.pru); if (pr.status && pr.status.jenis === x.jenis) { pr.status = pr.statusKedua || null; pr.statusKedua = null; } else if (pr.statusKedua && pr.statusKedua.jenis === x.jenis) { pr.statusKedua = null; } S().applyEffects({}, { kiraTindakan: false, patch: { pru: pr } }); }
-        ev.push({ jenis: 'dap', mesej: 'Anda dipecat daripada DAP: kerusi ' + (x.jenis === 'MP' ? 'Parlimen' : 'DUN') + ' ' + (x.kerusi || '') + ' dikosongkan (Perlembagaan DAP, Fasal IV.12(c)).' });
-      });
-    }
+    // v14.65 (laporan pemain): pemecatan TIDAK lagi mengosongkan kerusi. Perkara 49A(2)(c): wakil rakyat yang dipecat kekal kerusi
+    // (Ahli Politik Bebas) dan boleh menyertai parti lain tanpa PRK (js/lompat.js). Dahulu v13.38 mengosongkan kerusi bulan berikutnya.
     segarPenyelaras();
     return { peristiwa: ev };
   }

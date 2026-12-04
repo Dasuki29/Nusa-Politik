@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `dap.js`, `lompat.js` (v14.65) | Perkara 49A: wakil rakyat yang dipecat kekal kerusi (Bebas) dan membawanya ke parti baharu; keluar parti terus = kerusi dikosongkan + PRK |
 | `keluarga.js`, `keluarga-ui.js` (v14.64) | Subtab 👪 Keluarga: pasangan berlatar, Keharmonian (↔ Stres), Masa bersama anak, sifat / Pendidikan / kerjaya anak, 8 peristiwa keluarga, belanja rumah tangga & gaya hidup, Pegawai Khas, sokong kempen anak |
 | `parti.js`, `i18n.js`, `riwayat.js` (v14.63) | Rekod sejarah dijenamakan ikut parti pada masa itu (`data-jenama-parti`, `data-jenama-skip`): Rumusan Kerjaya, log aktiviti, rekod lompat parti |
 | `dewan.js`, `dewan-rakyat.js`, `dewan-ui.js` (v14.62) | Undian RUU ikut Whip, lobi +2..5 (had 4), Soalan Lisan MP, Defensif ikut KPI, susun atur tab Dewan (perkara mendesak di atas, carta dilipat, bar undian) |

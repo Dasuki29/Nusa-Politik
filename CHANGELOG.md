@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v14.65 — 🐸 Pembetulan: Ahli Parlimen DAP yang dipecat kekal kerusi (Perkara 49A)
+
+- **Pepijat (laporan pemain):** Ahli Parlimen DAP (Cameron Highlands) dipecat, kemudian menyertai UMNO, tetapi kerusinya hilang. Punca: peraturan v13.38 dalam js/dap.js mengosongkan kerusi pemain DAP pada bulan selepas dipecat (tafsiran Fasal IV.12(c)), bercanggah dengan mesej pemecatan ("kerusi wakil rakyat kekal sehingga PRU") dan Perkara 49A(2)(c).
+- **Pembetulan:** pemecatan tidak lagi mengosongkan kerusi. Wakil rakyat yang dipecat menjadi Ahli Politik Bebas dan kekal kerusi; menyertai parti lain selepas dipecat membawa kerusi bersama (tiada PRK). Keluar parti terus ke parti lain (tanpa dipecat) masih mengosongkan kerusi dan mencetuskan PRK.
+- Ujian: unit v14.65 (287 ujian); ujian v13.38 dikemas kini.
+
 ## v14.64 — 👪 Subtab Keluarga dirombak (mockup dipersetujui)
 
 - **Subtab sendiri** Profil › 👪 Keluarga (Peribadi kekal untuk pendidikan, harta & gaya kepimpinan): ringkasan Keharmonian, belanja rumah tangga dan waris terkuat (Kesediaan); Pokok Dinasti dipindah ke sini. Lencana `!` apabila ada peristiwa keluarga.
