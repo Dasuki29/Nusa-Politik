@@ -4767,6 +4767,21 @@ ujian('v14.69 AMANAH: Pemilihan Pusat hanya Ahli JPN; Presiden, Timbalan & Naib 
   S.clearPlayer();
 });
 
+ujian('v14.71 DAP: calon pegawai JPKP = anggota JPKP (Pengerusi Cawangan, Ketua DAPSY / Wanita kawasan, ADUN, Ahli Parlimen)', () => {
+  const J = g.MyPolitikJawatan, d = J.cariDef('ketua_bahagian'), SB = /anggota Bahagian|anggota JPKP/;
+  const sebab = () => { const r = J.semakKelayakan(S.loadPlayer(), d); return r.terbuka ? '' : String(r.sebab || ''); };
+  P.daftar({}); P.tetap({ parti: 'DAP', tahun: 2028, bulan: 2, ip: 999, keahlian: { sejakTahun: 2015, sejakBulan: 1 }, jawatanList: [] });
+  betul(SB.test(sebab()), 'tanpa jawatan: disekat syarat anggota JPKP (' + sebab() + ')');
+  P.tetap({ jawatanList: [{ kod: 'sayap_bahagian_pemuda', jawatan: 'Ketua Pemuda Bahagian', peringkat: 'bahagian', kumpulan: 'sayap', sayap: 'pemuda', pangkat: 5, tahun: 2027 }] });
+  betul(!SB.test(sebab()), 'Ketua DAPSY kawasan layak (' + sebab() + ')');
+  P.tetap({ jawatanList: [], pru: Object.assign({}, S.loadPlayer().pru || {}, { status: { jenis: 'ADUN', kerusi: 'Uji', sejakTahun: 2026, sejakBulan: 1 } }) });
+  betul(!SB.test(sebab()), 'ADUN layak (' + sebab() + ')');
+  P.tetap({ jawatanList: [{ kod: 'ketua_cawangan', jawatan: 'Ketua Cawangan', peringkat: 'cawangan', kumpulan: 'utama', pangkat: 3, tahun: 2027 }], pru: Object.assign({}, S.loadPlayer().pru, { status: null }) });
+  betul(!SB.test(sebab()), 'Pengerusi Cawangan layak (' + sebab() + ')');
+  P.tetap({ parti: 'UMNO', jawatanList: [] }); betul(!SB.test(sebab()), 'UMNO tidak terjejas');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

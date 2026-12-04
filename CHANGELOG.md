@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v14.71 — 🚀 DAP: syarat calon pegawai JPKP ikut anggota JPKP
+
+- **Semakan (soalan pemain):** pegawai JPKP (Setiausaha, Bendahari, Setiausaha Organisasi) memang dipertandingkan. JPKP memilih mereka dari kalangan anggotanya dalam MB JPKP, yang dihadiri Pengerusi Cawangan dan wakil tambahan (Perlembagaan DAP, pindaan 2019, Fasal XVIII, XIX). Butang Daftar Bertanding kekal.
+- **Pembetulan syarat calon:** anggota JPKP ialah Ahli Parlimen, ADUN, Ketua Pemuda (DAPSY) dan Ketua Wanita kawasan, serta Pengerusi Cawangan yang layak. Dahulu hanya Pengerusi Cawangan boleh bertanding; kini ADUN, Ahli Parlimen, Ketua DAPSY kawasan dan Ketua Wanita DAP kawasan juga layak (js/struktur.js PERLU_DAP, js/jawatan.js).
+- Ujian: unit v14.71 (292 ujian).
+
 ## v14.70 — 🐸 Pembetulan: garis masa Rumusan Kerjaya & susun atur Keluarga
 
 - **Pepijat (laporan pemain, Rumusan Kerjaya):** kerjaya DAP 2083–2096 → UMNO 2096–2114. Jawatan era DAP dipaparkan dengan istilah UMNO ("Ketua Pemuda UMNO", "Ahli MKT UMNO", "Presiden UMNO", "Ketua Bahagian"). Punca: apabila kerjaya tamat semasa bermain, pemerhati DOM js/parti.js terlepas kad Rumusan, jadi rekod tidak dijenamakan ikut parti pada masa itu. Pembetulan: js/app.js memanggil MyPolitikParti.terapkan() selepas kad dibina. Kini dipaparkan "Ketua DAPSY DAP", "Ahli JTP DAP", "Setiausaha Agung DAP" dan "Setiausaha JPKP".

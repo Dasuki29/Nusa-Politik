@@ -76,7 +76,8 @@
 
   var TUTUP_JTP_DAP = 'Dipilih oleh 30 ahli JTP dalam Mesyuarat Pertama JTP (Perlembagaan DAP, Fasal X.1(a)), bukan di Kongres. Menangi Ahli JTP dahulu.';
   var TUTUP_JPN_AMANAH = 'Dipilih oleh mesyuarat 44 orang (27 ahli JPN, 3 ketua sayap dan 14 Pengerusi Negeri) dari kalangan 27 ahli JPN (Perlembagaan Amanah, Fasal 17.1(b)), bukan di Konvensyen Nasional. Menangi Ahli JPN dahulu.';
-  var PERLU_DAP = { kod: ['ketua_cawangan'], sebab: 'Pegawai JPKP dipilih daripada kalangan anggota JPKP: jadilah Pengerusi Cawangan dahulu' };
+  /* v14.71: anggota JPKP (Perlembagaan DAP pindaan 2019, Fasal XIX): Ahli Parlimen, ADUN, Ketua Pemuda (DAPSY) dan Ketua Wanita kawasan, serta Pengerusi Cawangan yang layak */
+  var PERLU_DAP = { kod: ['ketua_cawangan', 'sayap_bahagian_pemuda', 'sayap_bahagian_wanita'], wakilRakyat: ['MP', 'ADUN'], sebab: 'Pegawai JPKP dipilih daripada kalangan anggota JPKP: jadilah Pengerusi Cawangan, Ketua DAPSY atau Ketua Wanita kawasan, ADUN atau Ahli Parlimen dahulu (Fasal XIX)' };
   var PERLU_AMANAH_C = { kod: ['ajk_cawangan', 'naib_ketua_cawangan', 'ketua_cawangan'], sebab: 'Ketua dan Timbalan Ketua Cawangan dipilih oleh 11 AJK daripada kalangan mereka: menangi AJK Cawangan dahulu' };
   var PERLU_AMANAH_K = { kod: ['ajk_bahagian', 'naib_ketua_bahagian', 'timbalan_ketua_bahagian', 'ketua_bahagian'], sebab: 'Pimpinan Kawasan dipilih oleh 15 AJK dan 3 ketua sayap daripada kalangan AJK: menangi AJK Kawasan dahulu' };
   var TUTUP_SAYAP_AMANAH = 'Ketua AWAN, Pemuda Amanah dan WARDA Cawangan dilantik oleh Ketua Cawangan; tiada Naib atau AJK sayap Cawangan dipilih';
