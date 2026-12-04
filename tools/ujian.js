@@ -4753,6 +4753,20 @@ ujian('v14.68 DAP: langkah Pemilihan Pusat (Pencalonan, Kongres, Mesyuarat JTP, 
   S.clearPlayer();
 });
 
+ujian('v14.69 AMANAH: Pemilihan Pusat hanya Ahli JPN; Presiden, Timbalan & Naib Presiden dipilih Mesyuarat JPN; langkah dan lencana "!"', () => {
+  const E = g.MyPolitikElection, J = g.MyPolitikJawatan, A = require('../js/amanah.js'); P.daftar({}); P.tetap({ parti: 'AMANAH', tahun: 2028, bulan: 6, keahlian: { sejakTahun: 2020, sejakBulan: 1 } });
+  const kod = E.senaraiPertandingan(S.loadPlayer()).filter((x) => x.peringkat === 'pusat' && x.kumpulan === 'utama').map((x) => x.kod);
+  betul(kod.indexOf('ahli_mkt') >= 0, 'Ahli JPN ada: ' + kod); ['presiden', 'timbalan_presiden', 'naib_presiden'].forEach((k) => betul(kod.indexOf(k) < 0, k + ' tiada'));
+  betul(J.cariDef('presiden'), 'takrif kekal untuk keputusan Mesyuarat JPN');
+  betul(A.langkahPusat(S.loadPlayer()) === 1, 'bulan 6 tahun pemilihan = langkah 1'); P.tetap({ tahun: 2029, bulan: 6 }); betul(A.langkahPusat(S.loadPlayer()) === 0, 'luar musim = 0');
+  P.tetap({ tahun: 2028, bulan: 12, jawatanList: [{ kod: 'ahli_mkt', jawatan: 'Ahli MKT', peringkat: 'pusat', kumpulan: 'utama', pangkat: 8, tahun: 2028 }] });
+  betul(A.ahliJPNTahunIni(S.loadPlayer()) && A.langkahPusat(S.loadPlayer()) === 2, 'bulan 12 = langkah 2');
+  A.prosesBulan(); betul(A.perluSasaran(S.loadPlayer()), 'lencana "!" selepas Mesyuarat JPN dibuka');
+  betul(A.pilihSasaran(null).ok && !A.perluSasaran(S.loadPlayer()), 'lencana hilang selepas Tidak bertanding');
+  P.tetap({ tahun: 2029, bulan: 1 }); betul(A.langkahPusat(S.loadPlayer()) === 3, 'bulan 1 tahun berikutnya = langkah 3 (keputusan)');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.69 — 🟠 AMANAH: Pemilihan Pusat hanya Ahli JPN; langkah JPN dalam tab Pemilihan
+
+- **Semakan semua parti (susulan v14.67 / v14.68):** AMANAH mempunyai pepijat yang sama seperti DAP. Pemilihan Pusat memaparkan Daftar Bertanding bagi Presiden, Timbalan Presiden dan Naib Presiden, walhal Konvensyen Nasional hanya memilih 27 ahli Jawatankuasa Pimpinan Nasional (JPN). Mesyuarat 44 orang (27 JPN, 3 ketua sayap, 14 Pengerusi Negeri) kemudian memilih jawatan tertinggi dari kalangan 27 itu (Perlembagaan Amanah, Fasal 17.1). Parti lain memilih Presiden dan jawatan tertinggi secara terus oleh perwakilan (UMNO, MCA, MIC, PAS, PKR, BERSATU dan lain-lain), jadi tidak berubah.
+- **Pembetulan:** js/struktur.js menutup tiga jawatan ini bagi AMANAH; keputusan Mesyuarat JPN (js/amanah.js) tidak berubah.
+- **Tab Pemilihan › Pemilihan Pusat (AMANAH):** penunjuk langkah 1. Konvensyen Nasional (bulan 11), 2. Mesyuarat JPN (bulan 12), 3. Keputusan (bulan 1). Kad dipaparkan pada bulan 1 walaupun tiada baris pertandingan, supaya keputusan kelihatan. Lencana "!" pada bulan 12 jika belum memilih sasaran. Profil › Amanah: pautan "Buka tab Pemilihan".
+- Gaya langkah / pautan / lencana dipindah ke css/style.css (dikongsi DAP dan AMANAH).
+- Ujian: unit v14.69 (291 ujian); tools/ujian-amanah.js menyemak langkah, pautan dan lencana.
+
 ## v14.68 — 🗳️ DAP: semua langkah JTP dalam tab Pemilihan
 
 - **Laporan pemain:** selepas menang Ahli JTP, Mesyuarat Pertama JTP perlu dibuka di Profil › DAP, berasingan daripada tab Pemilihan; mengelirukan.

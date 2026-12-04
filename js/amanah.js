@@ -149,6 +149,18 @@
   function adjCalon(p) { return adalah(p) ? Math.round((hubJPN(p) - 50) / 50 * CONFIG.HUB.calon * 1000) / 1000 : 0; }
   function pegangKod(p, kod) { var J0 = J(); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === kod; })); }
   function penggalPresiden(p) { return Number(st(p).penggalPresiden) || 0; }
+  /** v14.69: Ahli JPN dimenangi di Konvensyen Nasional tahun ini (langkah 1 dalam tab Pemilihan). */
+  function ahliJPNTahunIni(p) { var J0 = J(), Y = parseInt(p.tahun, 10); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === 'ahli_mkt' && j.tahun === Y; })); }
+  /** v14.69: langkah semasa Pemilihan Pusat Amanah: 1 Konvensyen Nasional (hingga bulan 11), 2 Mesyuarat JPN (bulan 12), 3 Keputusan (bulan 1 tahun berikutnya); 0 di luar musim. */
+  function langkahPusat(p) {
+    if (!adalah(p)) { return 0; }
+    var Y = parseInt(p.tahun, 10), B = parseInt(p.bulan, 10) || 1, m = st(p);
+    if (B === 1 && m.jpn && m.jpn.tahun === Y - 1) { return 3; }
+    if (!adalahTahunPemilihan(p, Y)) { return 0; }
+    return B === CONFIG.MESYUARAT.bulan ? 2 : 1;
+  }
+  /** v14.69: lencana "!" pada tab Pemilihan: Ahli JPN belum memilih sasaran Mesyuarat JPN. */
+  function perluSasaran(p) { var mt = mesyuarat(p); return !!(mt && !mt.hasil && !mt.sasaran && !mt.putus && (parseInt(p.bulan, 10) || 1) === CONFIG.MESYUARAT.bulan); }
   /** Sekatan jawatan (js/jawatan.js): Presiden, Timbalan Presiden dan Naib Presiden dipilih dalam Mesyuarat JPN, bukan di Konvensyen (Fasal 17.1(b)). */
   function sekatanJawatan(p, d) {
     if (!adalah(p) || !d) { return null; }
@@ -177,7 +189,7 @@
     var p = S().loadPlayer(), s0 = statusMesyuarat(p); if (!s0.boleh) { return { ok: false, ralat: s0.sebab }; }
     if (kod && !CONFIG.SASARAN[kod]) { return { ok: false, ralat: 'Jawatan tidak sah.' }; }
     if (kod === 'presiden' && penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL) { return { ok: false, ralat: 'Presiden tidak boleh memegang jawatan melebihi 3 penggal berturut-turut (Perlembagaan Amanah, Fasal 17.1(b)).' }; }
-    var m = st(p); m.jpn.sasaran = kod || null;
+    var m = st(p); m.jpn.sasaran = kod || null; m.jpn.putus = true;   // v14.69: sudah memutuskan (termasuk Tidak bertanding)
     var x = simpan(p, m, {}); return x.ok ? { ok: true, mesej: kod ? 'Sasaran anda dalam Mesyuarat JPN: ' + CONFIG.SASARAN[kod] + '.' : 'Anda tidak bertanding jawatan pimpinan dalam Mesyuarat JPN.' } : { ok: false, ralat: x.ralat };
   }
   function statusLobi(p) {
@@ -304,6 +316,7 @@
     lantikanSemasa: function () { return null; }, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN, prosesBulan: prosesBulan, kerusiJawatan: kerusiJawatan,
     tahunKeahlian: tahunKeahlian, hubJPN: hubJPN, adjCalon: adjCalon, sekatanJawatan: sekatanJawatan, penggalPresiden: penggalPresiden,
     mesyuarat: mesyuarat, statusMesyuarat: statusMesyuarat, pilihSasaran: pilihSasaran, statusLobi: statusLobi, lobi: lobi,
+    ahliJPNTahunIni: ahliJPNTahunIni, langkahPusat: langkahPusat, perluSasaran: perluSasaran,
     negeriPemain: negeriPemain, ringkasNegeri: ringkasNegeri, jawatanNegeri: jawatanNegeri, statusNegeri: statusNegeri, pilihNegeri: pilihNegeri,
     naratif: function (p) { return st(p).naratif; }, statusCeramah: statusCeramah, ceramah: ceramah };
 });

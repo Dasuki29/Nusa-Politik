@@ -54,22 +54,41 @@
         r.senarai.map(function (x) { return '<option value="' + esc(x.kod) + '"' + (x.kod === pilihKw ? ' selected' : '') + '>' + esc(x.nama) + ' (' + esc(x.neg) + ') · ' + x.sokongan + '%</option>'; }).join('') + '</select>' +
         butang('jelajah', '🚗 Jelajah Kawasan (' + C.PUSAT.jelajahAP + ' AP, ' + rm(C.PUSAT.jelajahMYR) + ', +' + C.PUSAT.jelajahNaik + '%)', sj) + sebab(sj);
       // Hubungan JPN & Mesyuarat JPN
-      var hb = M.hubJPN(p), H = C.HUB, mt = M.mesyuarat(p), sm = M.statusMesyuarat(p), MS = C.MESYUARAT;
+      var hb = M.hubJPN(p), H = C.HUB;
       h += '<h3 class="pkr-h">🎯 Hubungan JPN</h3>' + meter('Hubungan JPN', hb, Math.round(hb) + ' / 100') +
         '<p class="note">Hubungan JPN memberi ±' + Math.round(H.calon * 100) + ' mata peluang dicalonkan dalam PRU. Naik apabila menjadi Ahli JPN (+' + H.ahliJPN + '), memenangi jawatan Negeri (+' + H.negeri + '), mencarum elaun (+' + H.caruman + ' sebulan, Fasal 23.7) atau melobi (+' + H.lobi + '); turun apabila dihukum Lembaga Tatatertib (' + H.hukum + ').</p>';
-      h += '<h3 class="pkr-h">🏛️ Mesyuarat JPN</h3><p class="note">27 ahli JPN yang dipilih, 3 ketua sayap dan 14 Pengerusi Negeri (44 orang) memilih Presiden, Timbalan Presiden dan Naib Presiden dari kalangan 27 itu (Perlembagaan Amanah, Fasal 17.1(b)). Perlu ' + MS.majoriti + ' / ' + MS.ahli + ' undi untuk Presiden atau Timbalan Presiden; Naib Presiden sekurang-kurangnya ' + MS.naibMin + ' undi. Presiden maksimum ' + C.PRESIDEN_PENGGAL + ' penggal berturut-turut.</p>';
-      if (mt) {
-        h += '<div class="dap-titik">' + titik(1, '#F7941D') + titik(mt.sokong, '#2e7d32') + titik(mt.belum, '#bdbdbd') + titik(mt.lawan, '#455a64') + '</div>' +
-          kv('Undian', 'Anda · ' + mt.sokong + ' menyokong · ' + mt.belum + ' belum memutuskan · ' + mt.lawan + ' menyokong lawan') + kv('Sasaran', mt.sasaran ? esc(C.SASARAN[mt.sasaran]) : 'Belum dipilih');
-        if (mt.hasil) { h += kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding'); }
-        else {
-          h += Object.keys(C.SASARAN).map(function (x) { return butang('sasaran', esc(C.SASARAN[x]), sm, ' data-kod="' + x + '"'); }).join(' ') + ' ' + butang('sasaran', 'Tidak bertanding', sm, ' data-kod=""') + sebab(sm);
-          var sl = M.statusLobi(p); h += '<div style="margin-top:6px">' + butang('lobi', '🤝 Lobi ahli mesyuarat (' + MS.lobiAP + ' AP, ' + rm(MS.lobiMYR) + ')', sl) + sebab(sl) + '</div>';
-        }
-      } else { h += '<p class="note">' + esc(sm.sebab) + '</p>'; }
-      h += kv('Penggal Presiden anda', M.penggalPresiden(p) + ' / ' + C.PRESIDEN_PENGGAL);
+      // v14.69: Mesyuarat JPN dipindah ke tab Pemilihan › Pemilihan Pusat
+      h += '<div class="dap-pautan"><b>🔗 Mesyuarat JPN</b><p class="note" style="margin:2px 0 6px">Kini di tab Pemilihan › Pemilihan Pusat, bersama pendaftaran Ahli JPN.</p>' +
+        '<button type="button" class="btn btn--sm btn--primary" data-act="ke-tab" data-v="pemilihan">Buka tab Pemilihan</button></div>';
       return h + '<p class="note" style="margin-top:8px">Struktur ikut Perlembagaan Parti Amanah Negara 2022. ⚠️ Takwim, kuota kerusi, Naratif Rahmah dan ambang undi ialah andaian permainan.</p></section>';
     } catch (e) { return ''; }
+  }
+  /* ---------- v14.69: langkah JPN dalam tab Pemilihan › Pemilihan Pusat (seperti DAP v14.68) ---------- */
+  var LANGKAH = [['1. Konvensyen Nasional', 'bulan 11'], ['2. Mesyuarat JPN', 'bulan 12'], ['3. Keputusan', 'bulan 1']];
+  function pusat(p) {
+    try {
+      if (!M.adalah(p) || !M.langkahPusat) { return null; }
+      var C = M.CONFIG, MS = C.MESYUARAT, L = M.langkahPusat(p), mt = M.mesyuarat(p), menang = M.ahliJPNTahunIni(p) || !!mt, sm = M.statusMesyuarat(p);
+      var a = '<div class="dap-langkah" role="list" aria-label="Langkah Pemilihan Pusat Amanah">' + LANGKAH.map(function (x, i) {
+        var n = i + 1, siap = L > n || (n === 3 && mt && mt.hasil), kl = siap ? ' is-siap' : L === n ? ' is-kini' : '';
+        return '<span role="listitem" class="dap-langkah__b' + kl + '"' + (L === n ? ' aria-current="step"' : '') + '>' + x[0] + '<small>' + x[1] + '</small></span>'; }).join('') + '</div>';
+      if (!L) { a += '<p class="note">Konvensyen Nasional seterusnya: ' + M.tahunSeterusnya(p, p.tahun) + ' (setiap 3 tahun). Langkah di bawah dibuka pada tahun pemilihan.</p>'; }
+      a += '<h3 class="pkr-h">🗳️ Langkah 1: Konvensyen Nasional (Ahli JPN)</h3>' +
+        (menang ? kv('Ahli JPN', '✅ Dipilih di Konvensyen Nasional') : L > 1 ? kv('Ahli JPN', 'Tidak dipilih tahun ini') : '<p class="note">Daftar bertanding Ahli JPN di bawah. Konvensyen Nasional memilih 27 ahli JPN pada bulan ' + C.BULAN_PUSAT + ' (Perlembagaan Amanah, Fasal 17.1(a)).</p>');
+      var b = '<h3 class="pkr-h">🏛️ Langkah 2: Mesyuarat JPN</h3><p class="note">27 ahli JPN yang dipilih, 3 ketua sayap dan 14 Pengerusi Negeri (44 orang) memilih Presiden, Timbalan Presiden dan Naib Presiden dari kalangan 27 itu (Perlembagaan Amanah, Fasal 17.1(b)). Perlu ' + MS.majoriti + ' / ' + MS.ahli + ' undi untuk Presiden atau Timbalan Presiden; Naib Presiden sekurang-kurangnya ' + MS.naibMin + ' undi. Presiden maksimum ' + C.PRESIDEN_PENGGAL + ' penggal berturut-turut.</p>';
+      if (mt) {
+        b += '<div class="dap-titik">' + titik(1, '#F7941D') + titik(mt.sokong, '#2e7d32') + titik(mt.belum, '#bdbdbd') + titik(mt.lawan, '#455a64') + '</div>' +
+          kv('Undian', 'Anda · ' + mt.sokong + ' menyokong · ' + mt.belum + ' belum memutuskan · ' + mt.lawan + ' menyokong lawan') +
+          kv('Sasaran', mt.sasaran ? esc(C.SASARAN[mt.sasaran]) : mt.putus ? 'Tidak bertanding' : 'Belum dipilih');
+        if (!mt.hasil) {
+          b += Object.keys(C.SASARAN).map(function (x) { return butang('sasaran', esc(C.SASARAN[x]), sm, ' data-kod="' + x + '"'); }).join(' ') + ' ' + butang('sasaran', 'Tidak bertanding', sm, ' data-kod=""') + sebab(sm);
+          var sl = M.statusLobi(p); b += '<div style="margin-top:6px">' + butang('lobi', '🤝 Lobi ahli mesyuarat (' + MS.lobiAP + ' AP, ' + rm(MS.lobiMYR) + ')', sl) + sebab(sl) + '</div>';
+        }
+      } else { b += '<p class="note">' + esc(sm.sebab) + '</p>'; }
+      b += kv('Penggal Presiden anda', M.penggalPresiden(p) + ' / ' + C.PRESIDEN_PENGGAL);
+      b += '<h3 class="pkr-h">📣 Langkah 3: Keputusan</h3>' + (mt && mt.hasil ? kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding') : '<p class="note">Keputusan Mesyuarat JPN diumumkan pada awal bulan 1 tahun berikutnya dan direkodkan dalam Kronik.</p>');
+      return { papar: L > 0, atas: a, bawah: b, buka: (L === 2 || L === 3) && !!mt, seru: !!(M.perluSasaran && M.perluSasaran(p)) };
+    } catch (e) { return null; }
   }
   W.document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.hasAttribute && t.hasAttribute('data-amn-kw')) { pilihKw = t.value; } });
   W.document.addEventListener('click', function (ev) {
@@ -84,5 +103,5 @@
   st.textContent = '.pkr-h{font-size:.92rem;margin:12px 0 4px}.pkr-rakan{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pkr-chip{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--garis,var(--border));border-radius:10px;padding:3px 8px;font-size:.8rem;font-weight:700;opacity:.75}' +
     '.pkr-chip img{width:26px;height:18px;object-fit:contain;border-radius:3px;background:#fff}.pkr-chip--anda{opacity:1}.dap-titik{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.dap-titik i{display:inline-block;width:13px;height:13px;border-radius:50%}';
   W.document.head.appendChild(st);
-  W.MyPolitikAmanahUI = { kad: kad };
+  W.MyPolitikAmanahUI = { kad: kad, pusat: pusat };
 })(window);

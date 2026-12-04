@@ -98,7 +98,7 @@
       } else { b += '<p class="note">' + esc(sm.sebab) + '</p>'; }
       b += kv('Penggal Setiausaha Agung anda', M.penggalSA(p) + ' / ' + C.SA_PENGGAL);
       b += '<h3 class="pkr-h">📣 Langkah 4: Keputusan</h3>' + (mt && mt.hasil ? kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding') : '<p class="note">Keputusan Mesyuarat Pertama JTP diumumkan pada awal bulan ' + (MS.bulan + 1) + ' dan direkodkan dalam Kronik.</p>');
-      return { atas: a, bawah: b, buka: L === 3 && !!mt, seru: !!(M.perluSasaran && M.perluSasaran(p)) };
+      return { papar: L > 0, atas: a, bawah: b, buka: L === 3 && !!mt, seru: !!(M.perluSasaran && M.perluSasaran(p)) };
     } catch (e) { return null; }
   }
   W.document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.hasAttribute && t.hasAttribute('data-dap-kw')) { pilihKw = t.value; } });
@@ -113,9 +113,6 @@
   var st = W.document.createElement('style');
   st.textContent = '.pkr-h{font-size:.92rem;margin:12px 0 4px}.pkr-rakan{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pkr-chip{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--garis,var(--border));border-radius:10px;padding:3px 8px;font-size:.8rem;font-weight:700;opacity:.75}' +
     '.pkr-chip img{width:26px;height:18px;object-fit:contain;border-radius:3px;background:#fff}.pkr-chip--anda{opacity:1;border-color:#00AEEF}';
-  st.textContent += '.dap-langkah{display:flex;gap:4px;margin:6px 0 8px}.dap-langkah__b{flex:1;text-align:center;border:2px solid var(--garis,var(--border));border-radius:8px;font-size:.72rem;font-weight:700;padding:3px 2px;line-height:1.2}.dap-langkah__b small{display:block;font-weight:400;opacity:.8}' +
-    '.dap-langkah__b.is-siap{background:rgba(46,125,50,.16)}.dap-langkah__b.is-kini{background:var(--text,#111);color:var(--bg,#fff)}.dap-pautan{border:2px dashed var(--garis,var(--border));border-radius:10px;padding:8px 10px;margin:10px 0}' +
-    '.tab-seru{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:var(--danger,#c62828);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}';
   st.textContent += '.dap-titik{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.dap-titik i{display:inline-block;width:13px;height:13px;border-radius:50%}';
   W.document.head.appendChild(st);
   W.MyPolitikDAPUI = { kad: kad, pusat: pusat };

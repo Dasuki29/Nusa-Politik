@@ -50,7 +50,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { ap: 10, myr: 20000, tahun: 2028, bulan: 9, reputasi: 70, jawatan: 'Ketua Bahagian', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2028 }] } }); NusaUI.render(); });
   await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(500);
   const pf = await pg.textContent('.amn-kad');
-  semak(/Naratif Rahmah/.test(pf) && /Konvensyen Negeri/.test(pf) && /Mesyuarat JPN/.test(pf) && /PKR/.test(pf) && /DAP/.test(pf), 'kad Amanah: ' + pf.slice(0, 120));
+  semak(/Naratif Rahmah/.test(pf) && /Konvensyen Negeri/.test(pf) && /Mesyuarat JPN/.test(pf) && /Buka tab Pemilihan/.test(pf) && /PKR/.test(pf) && /DAP/.test(pf), 'kad Amanah: ' + pf.slice(0, 120));
   await pg.click('[data-amn="ceramah"]'); await pg.waitForTimeout(400);
   semak(await pg.evaluate(() => MyPolitikAmanah.naratif(MyPolitikSave.loadPlayer())) === 54, 'Ceramah: Naratif 50 -> 54');
   await pg.click('[data-amn="negeri"][data-kod="pengerusi"]'); await pg.waitForTimeout(400);
@@ -61,7 +61,15 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   // Mesyuarat JPN (bulan 12)
   await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { bulan: 12, ap: 20, myr: 30000, jawatanList: p.jawatanList.concat([{ kod: 'ahli_mkt', jawatan: 'Ahli MKT', peringkat: 'pusat', kumpulan: 'utama', pangkat: 8, tahun: 2028 }]) } }); MyPolitikAmanah.prosesBulan(); NusaUI.render(); });
   await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(400);
+  semak(!(await pg.$('.amn-kad [data-amn="sasaran"]')), 'v14.69: Mesyuarat JPN tiada lagi dalam Profil');
+  semak(!!(await pg.$('#tab-pemilihan .tab-seru')), 'v14.69: lencana "!" pada tab Pemilihan');
+  await pg.click('.amn-kad [data-act="ke-tab"][data-v="pemilihan"]'); await pg.waitForTimeout(500);
+  const pmA = await pg.textContent('#panel-pemilihan');
+  semak(/Langkah 1: Konvensyen Nasional/.test(pmA) && /Langkah 2: Mesyuarat JPN/.test(pmA) && /Langkah 3: Keputusan/.test(pmA) && /Fasal 17\.1\(b\)/.test(pmA) && /27 Ahli JPN dipilih di Konvensyen Nasional/.test(pmA), 'v14.69: langkah JPN dalam Pemilihan Pusat');
+  semak(await pg.$eval('.dap-langkah__b.is-kini', (x) => /Mesyuarat JPN/.test(x.textContent)).catch(() => false), 'v14.69: langkah semasa = Mesyuarat JPN (bulan 12)');
+  if (process.env.SKRIN) { await pg.addStyleTag({ content: '.toast-stack,.toast,#mpa-bar,.tut-fab{display:none!important}' }); const kp = await pg.$('#panel-pemilihan section:has(.dap-langkah)'); if (kp) { await kp.screenshot({ path: process.env.SKRIN.replace(/\.png$/, '-pemilihan.png') }).catch(() => {}); } }
   await pg.click('[data-amn="sasaran"][data-kod="presiden"]'); await pg.waitForTimeout(300);
+  semak(!(await pg.$('#tab-pemilihan .tab-seru')), 'v14.69: lencana "!" hilang selepas pilih sasaran');
   await pg.click('[data-amn="lobi"]'); await pg.waitForTimeout(300);
   semak(await pg.evaluate(() => { const m = MyPolitikAmanah.mesyuarat(MyPolitikSave.loadPlayer()); return m && m.sasaran === 'presiden' && m.lobiBil === 1; }), 'Mesyuarat JPN: sasaran Presiden dan lobi');
   if (process.env.SKRIN) { await pg.addStyleTag({ content: '.toast-stack,.toast,#mpa-bar,.tut-fab{display:none!important}' }); const k = await pg.$('.amn-kad'); if (k) { await k.screenshot({ path: process.env.SKRIN }).catch(() => {}); } }

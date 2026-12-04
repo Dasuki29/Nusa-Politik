@@ -75,6 +75,7 @@
   var TUTUP_SAYAP_PAS = 'Cawangan PAS hanya memilih Ketua Jawatankuasa Pemuda dan Muslimat dalam Mesyuarat Agung Cawangan.';
 
   var TUTUP_JTP_DAP = 'Dipilih oleh 30 ahli JTP dalam Mesyuarat Pertama JTP (Perlembagaan DAP, Fasal X.1(a)), bukan di Kongres. Menangi Ahli JTP dahulu.';
+  var TUTUP_JPN_AMANAH = 'Dipilih oleh mesyuarat 44 orang (27 ahli JPN, 3 ketua sayap dan 14 Pengerusi Negeri) dari kalangan 27 ahli JPN (Perlembagaan Amanah, Fasal 17.1(b)), bukan di Konvensyen Nasional. Menangi Ahli JPN dahulu.';
   var PERLU_DAP = { kod: ['ketua_cawangan'], sebab: 'Pegawai JPKP dipilih daripada kalangan anggota JPKP: jadilah Pengerusi Cawangan dahulu' };
   var PERLU_AMANAH_C = { kod: ['ajk_cawangan', 'naib_ketua_cawangan', 'ketua_cawangan'], sebab: 'Ketua dan Timbalan Ketua Cawangan dipilih oleh 11 AJK daripada kalangan mereka: menangi AJK Cawangan dahulu' };
   var PERLU_AMANAH_K = { kod: ['ajk_bahagian', 'naib_ketua_bahagian', 'timbalan_ketua_bahagian', 'ketua_bahagian'], sebab: 'Pimpinan Kawasan dipilih oleh 15 AJK dan 3 ketua sayap daripada kalangan AJK: menangi AJK Kawasan dahulu' };
@@ -170,7 +171,9 @@
         ajk_bahagian: { kerusi: 15, lantikan: 8, fasal: 'Fasal 17.3' },
         naib_ketua_bahagian: { kerusi: 2, lantikan: 1, perlu: PERLU_AMANAH_K, pemilih: 18 },
         ketua_bahagian: { perlu: PERLU_AMANAH_K, pemilih: 18 }, timbalan_ketua_bahagian: { perlu: PERLU_AMANAH_K, pemilih: 18 },
-        'sayap_naib_cawangan_*': { tutup: TUTUP_SAYAP_AMANAH }, 'sayap_ajk_cawangan_*': { tutup: TUTUP_SAYAP_AMANAH }
+        'sayap_naib_cawangan_*': { tutup: TUTUP_SAYAP_AMANAH }, 'sayap_ajk_cawangan_*': { tutup: TUTUP_SAYAP_AMANAH },
+        /* v14.69: Presiden, Timbalan Presiden dan Naib Presiden dipilih dalam Mesyuarat JPN (js/amanah.js), bukan di Konvensyen: seperti DAP v14.67 */
+        presiden: { tutup: TUTUP_JPN_AMANAH }, timbalan_presiden: { tutup: TUTUP_JPN_AMANAH }, naib_presiden: { tutup: TUTUP_JPN_AMANAH }
       }
     },
     PBB: {

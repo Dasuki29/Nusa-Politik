@@ -1402,3 +1402,12 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .dw-ubar i { display: block; height: 100%; }
 .dw-ubar b { position: absolute; top: -2px; bottom: -2px; width: 2px; background: var(--text, #111); }
 .dw-carta > .card { margin-top: 8px; }
+
+/* v14.68 / v14.69: langkah Pemilihan Pusat DAP & Amanah, pautan Profil, lencana "!" tab Pemilihan */
+.dap-langkah{display:flex;gap:4px;margin:6px 0 8px}
+.dap-langkah__b{flex:1;text-align:center;border:2px solid var(--garis,var(--border));border-radius:8px;font-size:.72rem;font-weight:700;padding:3px 2px;line-height:1.2}
+.dap-langkah__b small{display:block;font-weight:400;opacity:.8}
+.dap-langkah__b.is-siap{background:rgba(46,125,50,.16)}
+.dap-langkah__b.is-kini{background:var(--text,#111);color:var(--bg,#fff)}
+.dap-pautan{border:2px dashed var(--garis,var(--border));border-radius:10px;padding:8px 10px;margin:10px 0}
+.tab-seru{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:var(--danger,#c62828);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}
