@@ -29,8 +29,9 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       const m = await pg.evaluate(() => MyPolitikSave.loadPlayer().keluarga.anak[1].minat); if (m !== 56) { gagal.push(n + ': masa bersama anak ' + m); }
       await pg.click('.kl-kad [data-kl="gaya:selesa"]'); await pg.waitForTimeout(200); if (!(await pg.$('.kl-kad [data-kl="gaya:selesa"].btn--gold'))) { gagal.push(n + ': gaya hidup'); }
       if (await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) { gagal.push(n + ': limpahan mendatar'); }
+      { const sempit = await pg.$$eval('.kl-kad .kl-baris__kiri', (l) => l.map((x) => Math.round(x.getBoundingClientRect().width)).filter((w) => w < 230)); if (sempit.length) { gagal.push(n + ': v14.70: lajur nama terhimpit oleh butang (' + sempit.join(', ') + ' px)'); } }
       if (EN) { const t = await (await pg.$('.kl-kad')).innerText(); if (RE.test(t)) { gagal.push(n + ': BM bocor (kad): ' + t.slice(0, 400)); } }
-      if (out) { await (await pg.$('.kl-kad')).screenshot({ path: out + '/keluarga-kad-' + n + '.png' }); }
+      if (out) { await (await pg.$('.kl-kad')).screenshot({ path: out + '/keluarga-kad-' + n + '.png' }).catch(() => {}); }
     }
     await pg.evaluate(() => { MyPolitikHayat.tamatkan('bersara_sukarela'); NusaUI.render(); }); await pg.waitForSelector('#legasi:not([hidden]) .kl-legasi');
     const pil = await pg.$$eval('.kl-legasi [data-kl^="waris:"]', (x) => x.length); if (pil !== 2) { gagal.push(n + ': calon waris ' + pil); }
@@ -38,7 +39,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     const tb = await pg.$eval('.kl-legasi [data-kl="teruskan"]', (b) => b.innerText); if (!/Nur Aisyah/.test(tb)) { gagal.push(n + ': pilih waris ' + tb); }
     await pg.click('.kl-legasi [data-kl="waris:0"]'); await pg.waitForTimeout(200);
     if (EN) { const t = await (await pg.$('.kl-legasi')).innerText(); if (RE.test(t)) { gagal.push(n + ': BM bocor (legasi): ' + t.slice(0, 400)); } }
-    if (out) { await (await pg.$('.kl-legasi')).screenshot({ path: out + '/keluarga-legasi-' + n + '.png' }); }
+    if (out) { await (await pg.$('.kl-legasi')).screenshot({ path: out + '/keluarga-legasi-' + n + '.png' }).catch(() => {}); }
     await Promise.all([pg.waitForNavigation(), pg.click('.kl-legasi [data-kl="teruskan"]')]); await pg.waitForSelector('#kandungan:not([hidden])'); await pg.addStyleTag({ content: sembunyi });
     for (let i = 0; i < 4; i++) { const b = await pg.$('#modal.is-open button'); if (!b) { break; } await b.click(); await pg.waitForTimeout(300); }
     const h = await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); return { nama: p.nama, umur: MyPolitikHayat.umurSemasa(p), jawatan: p.jawatan, gen: p.dinasti && p.dinasti.generasi.length }; });
@@ -46,7 +47,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     await pg.evaluate(() => NusaUI.gotoTab('profil')); await pg.waitForTimeout(300);
     const pk = await pg.$('.kl-pokok'); if (!pk) { gagal.push(n + ': Pokok Dinasti tiada'); } else {
       const t = await pk.innerText(); if (EN ? RE.test(t) : !/Generasi 2/.test(t)) { gagal.push(n + ': pokok: ' + t.slice(0, 300)); }
-      if (out) { await pk.screenshot({ path: out + '/keluarga-pokok-' + n + '.png' }); }
+      if (out) { await pk.screenshot({ path: out + '/keluarga-pokok-' + n + '.png' }).catch(() => {}); }
     }
     if (er.length) { gagal.push(n + ': ralat ' + er.join(' | ')); }
     await pg.close();

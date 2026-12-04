@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v14.70 — 🐸 Pembetulan: garis masa Rumusan Kerjaya & susun atur Keluarga
+
+- **Pepijat (laporan pemain, Rumusan Kerjaya):** kerjaya DAP 2083–2096 → UMNO 2096–2114. Jawatan era DAP dipaparkan dengan istilah UMNO ("Ketua Pemuda UMNO", "Ahli MKT UMNO", "Presiden UMNO", "Ketua Bahagian"). Punca: apabila kerjaya tamat semasa bermain, pemerhati DOM js/parti.js terlepas kad Rumusan, jadi rekod tidak dijenamakan ikut parti pada masa itu. Pembetulan: js/app.js memanggil MyPolitikParti.terapkan() selepas kad dibina. Kini dipaparkan "Ketua DAPSY DAP", "Ahli JTP DAP", "Setiausaha Agung DAP" dan "Setiausaha JPKP".
+- **Garis masa ringkas:** penanda pertukaran parti (Menyertai, Lompat parti, Dipecat daripada parti) sentiasa dipaparkan dan tidak lagi tercicir oleh jawatan yang lebih berat (js/riwayat.js).
+- **Pepijat (laporan pemain, Profil › Keluarga):** di telefon, butang "Tamatkan Pegawai Khas" menghimpit lajur nama anak sehingga lencana tersusun menegak. Kini lajur nama mengambil lebar penuh dan butang turun ke baris bawah (css .kl-baris).
+- Ujian: tools/ujian-rekod-tamat.js (baharu); tools/ujian-keluarga.js menyemak lebar lajur nama dan tidak lagi gagal semasa merakam tangkapan skrin.
+
 ## v14.69 — 🟠 AMANAH: Pemilihan Pusat hanya Ahli JPN; langkah JPN dalam tab Pemilihan
 
 - **Semakan semua parti (susulan v14.67 / v14.68):** AMANAH mempunyai pepijat yang sama seperti DAP. Pemilihan Pusat memaparkan Daftar Bertanding bagi Presiden, Timbalan Presiden dan Naib Presiden, walhal Konvensyen Nasional hanya memilih 27 ahli Jawatankuasa Pimpinan Nasional (JPN). Mesyuarat 44 orang (27 JPN, 3 ketua sayap, 14 Pengerusi Negeri) kemudian memilih jawatan tertinggi dari kalangan 27 itu (Perlembagaan Amanah, Fasal 17.1). Parti lain memilih Presiden dan jawatan tertinggi secara terus oleh perwakilan (UMNO, MCA, MIC, PAS, PKR, BERSATU dan lain-lain), jadi tidak berubah.

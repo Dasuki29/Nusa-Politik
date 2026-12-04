@@ -162,7 +162,8 @@
     var sprm = { kes: R.penanda.filter(function (x) { return /^Siasatan SPRM/.test(x.x); }).length, dakwa: R.penanda.filter(function (x) { return /^Didakwa/.test(x.x); }).length,
       penjara: R.penanda.filter(function (x) { return /^Disabitkan/.test(x.x); }).length, bebas: R.penanda.filter(function (x) { return /^Dibebaskan mahkamah/.test(x.x); }).length };
     /* garis masa ringkas: 12 penanda paling berat, susunan masa (mula dan akhir sentiasa) */
-    var dipilih = pen.map(function (x, n) { return { x: x, n: n }; }).sort(function (a, b) { return (b.x.w - a.x.w) || (a.n - b.n); }).slice(0, 12).sort(function (a, b) { return a.n - b.n; }).map(function (o) { return o.x; });
+    var wajib = function (x) { return /^(Menyertai|Lompat parti|Dipecat daripada parti)$/.test(x.x) ? 100 : 0; };   // v14.70: pertukaran parti sentiasa dalam garis masa ringkas
+    var dipilih = pen.map(function (x, n) { return { x: x, n: n }; }).sort(function (a, b) { return (b.x.w + wajib(b.x) - a.x.w - wajib(a.x)) || (a.n - b.n); }).slice(0, 12).sort(function (a, b) { return a.n - b.n; }).map(function (o) { return o.x; });
     var PT = modul('MyPolitikParti', 'parti.js'), normal = function (s, pt) { return PT && PT.dariUntuk && pt && pt !== 'UMNO' ? PT.dariUntuk(s, pt) : s; };   // v14.63
     var gm = function (L) { return L.map(function (x) {
       var pt = partiPada(R, x.i), eks = /^(Menyertai|Lompat parti|Dipecat daripada parti)$/.test(x.x), jw = x.k === 'parti' && !eks && (x.ik === '⭐' || x.ik === '🏛️');

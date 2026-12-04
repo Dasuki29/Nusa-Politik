@@ -48,7 +48,7 @@
     if (kod === 'suri') { return '<span class="kl-u">Keharmonian +' + L.harmoni + ' sebulan</span> · <span class="kl-u">Belanja rumah tangga −10%</span>'; }
     return '<span class="kl-u">Reputasi +' + L.rep6 + ' setiap 6 bulan</span> · <span class="kl-u">Stres pulih +' + (-L.stres) + ' sebulan</span>';
   }
-  function baris(kiri, kanan) { return '<div class="prkl-act"><div style="flex:1">' + kiri + '</div>' + (kanan ? '<div class="pbg-3" style="margin:0">' + kanan + '</div>' : '') + '</div>'; }
+  function baris(kiri, kanan) { return '<div class="prkl-act kl-baris"><div class="kl-baris__kiri">' + kiri + '</div>' + (kanan ? '<div class="pbg-3" style="margin:0">' + kanan + '</div>' : '') + '</div>'; }
   function btnS(id, teks, sebab, kelas) { return '<button type="button" class="btn btn--sm' + (kelas ? ' ' + kelas : '') + '" data-kl="' + esc(id) + '"' + (sebab ? ' disabled title="' + esc(sebab) + '"' : '') + '>' + esc(teks) + '</button>'; }
 
   /** Kad 👪 Keluarga (v14.64: subtab sendiri). */

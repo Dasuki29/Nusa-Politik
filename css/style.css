@@ -1411,3 +1411,8 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .dap-langkah__b.is-kini{background:var(--text,#111);color:var(--bg,#fff)}
 .dap-pautan{border:2px dashed var(--garis,var(--border));border-radius:10px;padding:8px 10px;margin:10px 0}
 .tab-seru{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:var(--danger,#c62828);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}
+
+/* v14.70: baris Keluarga: nama & lencana tidak terhimpit oleh butang pada skrin sempit */
+.kl-baris { flex-wrap: wrap; }
+.kl-baris__kiri { flex: 1 1 260px; min-width: 0; }
+.kl-baris > .pbg-3 { flex: 0 1 auto; margin-left: auto !important; }
