@@ -75,6 +75,7 @@
 
   /* ---------- Status ---------- */
   function kab(p) { var K = KB(); return K ? K.getKabinet(p) : { hasGovernmentRole: false, roleLevel: 'NONE' }; }
+  function LPh() { return modul('MyPolitikLompat', 'lompat.js'); }
   function wakil(p) { var P = PRU(); return !!(P && P.semuaStatus && P.semuaStatus(p).length); }
   function dipecat(p) { var E = ET(); return !!(E && E.getEtika(p).status === 'dipecat'); }
   function bebas(p) { return dipecat(p) && wakil(p); }
@@ -137,7 +138,8 @@
     var d = getIntegriti(p); if (!d.amaran) { return null; }
     return { perkara: d.amaran.perkara, pilihan: [
       { id: 'patuh', nama: '🤝 Patuh & Terima Teguran', huraian: 'Integriti +' + CONFIG.TEGURAN.skor + ' · Whip +' + CONFIG.TEGURAN.whip + ' · Sokongan pimpinan +' + CONFIG.TEGURAN.ajk + ' · Reputasi +' + CONFIG.TEGURAN.reputasi },
-      { id: 'ingkar', nama: '🔥 Ingkar Arahan Parti', huraian: 'Berisiko digantung atau dipecat (kira-kira ' + Math.round(peluangHukuman(p) * 100) + '%). Jika dipecat: Ahli Politik Bebas, kerusi kekal sehingga PRU.' }
+      LPh() && LPh().hentiAuto(p) ? { id: 'ingkar', nama: '🔥 Ingkar Arahan Parti', amaran: true, huraian: 'Perlembagaan ' + p.parti + ' (pindaan 2022): wakil rakyat yang terus ingkar arahan parti dalam isu asas hilang keahlian secara automatik (bukan dipecat). Perkara 49A(1)(a)(ii): kerusi anda dikosongkan dan PRK diadakan dalam 2 bulan. Jawatan kerajaan dan parti hilang.' }
+        : { id: 'ingkar', nama: '🔥 Ingkar Arahan Parti', huraian: 'Berisiko digantung atau dipecat (kira-kira ' + Math.round(peluangHukuman(p) * 100) + '%). Jika dipecat: Ahli Politik Bebas, kerusi kekal sehingga PRU.' }
     ] };
   }
   function peluangHukuman(p) {
@@ -154,7 +156,8 @@
       var res = simpan(d, { reputasi: CONFIG.TEGURAN.reputasi, kesetiaan: { ajk: CONFIG.TEGURAN.ajk } }, { log: { tindakan: 'integriti_teguran', nama: 'Menerima teguran Lembaga Disiplin', peringkat: 'ahli' } });
       return res.ok ? { ok: true, hukuman: null, mesej: 'Anda menerima teguran dengan hormat. Sokongan pimpinan meningkat dan reputasi parti pulih.' } : { ok: false, ralat: res.ralat };
     }
-    var peluang = peluangHukuman(p);
+    var LH = LPh(), henti = !!(LH && LH.hentiAuto(p));                                  // v14.66: DAP / AMANAH wakil rakyat: keahlian terhenti automatik
+    var peluang = henti ? 1 : peluangHukuman(p);
     d.skor = clamp(d.skor + CONFIG.INGKAR.skor, 0, 100); d.whip = clamp(d.whip + CONFIG.INGKAR.whip, 0, 100); d.amaran = null;
     if (r() >= peluang) {
       rekod(d, p, 'disiplin', 'Mengingkari arahan parti; tiada hukuman kali ini');
@@ -163,12 +166,13 @@
       var st = ST(); if (st && st.laras) { st.laras({ stress: CONFIG.INGKAR.stress }); }
       return { ok: true, hukuman: null, mesej: 'Anda mengingkari arahan parti tetapi Lembaga Disiplin belum bertindak. Hubungan dengan pimpinan renggang.' };
     }
-    var jenis = r() < CONFIG.INGKAR.peluangPecat ? 'dipecat' : 'digantung', perkara = a.perkara, wk = wakil(p);
+    var jenis = henti || r() < CONFIG.INGKAR.peluangPecat ? 'dipecat' : 'digantung', perkara = henti ? 'Keahlian terhenti kerana terus ingkar arahan parti (Perlembagaan ' + p.parti + ', pindaan 2022)' : a.perkara, wk = wakil(p);
     d.skor = Math.min(d.skor, CONFIG.SKOR_RENDAH);
     rekod(d, p, 'disiplin', (jenis === 'dipecat' ? 'Dipecat parti' : 'Digantung keahlian') + ': ' + perkara);
     simpan(d, {}, {});
     var E = ET(), hk = E && E.hukum ? E.hukum(jenis, perkara, jenis === 'dipecat' ? 'Fasal 20.10(d)' : 'Fasal 20.10(b)') : null;
     var K = KB(); if (K && K.tamatPenggal) { K.tamatPenggal(); }                                     // jawatan Kabinet/EXCO hilang
+    if (henti) { var hs = LH.henti(); return { ok: true, hukuman: 'dipecat', terhenti: true, bebas: false, mesej: 'Keahlian ' + p.parti + ' anda TERHENTI secara automatik (Perlembagaan ' + p.parti + ', pindaan 2022). Kerusi ' + (hs.kerusi || []).join(', ') + ' dikosongkan (Perkara 49A); PRK dalam 2 bulan. Pilih: bertanding sebagai Bebas, sertai parti lain, atau tidak bertanding.', hukumanMesej: hk && hk.mesej }; }
     var mesej = jenis === 'dipecat'
       ? 'Anda DIPECAT daripada parti (disahkan MKT).' + (wk ? ' Anda kini Ahli Politik Bebas; kerusi wakil rakyat kekal sehingga PRU (Perkara 49A), tetapi jawatan Kabinet/EXCO hilang.' : '')
       : 'Keahlian anda DIGANTUNG. Semua jawatan parti dan jawatan Kabinet/EXCO dilucutkan.';

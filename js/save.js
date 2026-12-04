@@ -138,7 +138,8 @@
       hukuman: e.hukuman || null,
       siasatan: e.siasatan || null,
       rekod: Array.isArray(e.rekod) ? e.rekod.slice(0, 20) : [],
-      notisRayu: !!e.notisRayu                              // v11.4: notis rayuan pemecatan telah ditunjukkan
+      notisRayu: !!e.notisRayu,                             // v11.4: notis rayuan pemecatan telah ditunjukkan
+      terhenti: e.status === 'dipecat' && e.terhenti && typeof e.terhenti === 'object' ? e.terhenti : null   // v14.66: keahlian terhenti (DAP / AMANAH)
     };
     return p;
   }

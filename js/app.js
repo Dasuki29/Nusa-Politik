@@ -759,7 +759,15 @@
   }
   function namaPartiP(p) { var PTn = W.MyPolitikParti && W.MyPolitikParti.jenama ? W.MyPolitikParti.jenama(p.parti) : null; return (PTn && PTn.pendek) || p.parti || 'parti'; }
   function bannerPecat(p, sa) {
-    var ry = sa.rg && sa.rg.rayuan;
+    var ry = sa.rg && sa.rg.rayuan, th = p.etika && p.etika.terhenti;
+    if (th) {                                                                                     // v14.66: keahlian terhenti (DAP / AMANAH)
+      var LPx = W.MyPolitikLompat, pk = LPx && LPx.prkTerhenti ? LPx.prkTerhenti(p) : [], x = pk[0];
+      var tk = x ? Math.floor((x.i - 1) / 12) : 0, bk = x ? ((x.i - 1) % 12) + 1 : 0;
+      return '<strong>🚪 <span>Keahlian anda terhenti:</span> ' + esc(th.parti) + ' (<span>Perlembagaan parti, pindaan 2022</span>)</strong>' +
+        '<span>Kerusi dikosongkan kerana anda terus ingkar arahan parti (Perkara 49A).</span>' + (x ? ' <span>PRK ' + esc(x.nama) + ' pada ' + bk + '/' + tk + '.</span>' + (x.bebas ? ' <span>Anda calon Bebas.</span>' : '') : '') +
+        '<span class="ban-btns">' + (x && !x.bebas ? '<button type="button" class="btn btn--gold btn--sm" data-act="prk-bebas">🗳️ <span>Bertanding PRK sebagai Bebas</span></button><button type="button" class="btn btn--sm" data-act="prk-tidak">Tidak bertanding</button>' : '') +
+        '<button type="button" class="btn btn--sm" data-act="ke-sub" data-v="profil:kerjaya">🔀 Sertai parti lain</button></span>';
+    }
     return '<strong>⛔ <span>Anda telah dipecat daripada</span> ' + esc(namaPartiP(p)) + (sa.sejak ? ' (' + sa.sejak + ')' : '') + '</strong>' +
       '<span>Anda bukan ahli: tidak boleh mencalon, mengundi atau bertanding dalam pemilihan parti.</span>' + (sa.bebas ? ' <span>Kerusi wakil rakyat anda kekal sebagai Ahli Politik Bebas.</span>' : '') +
       '<span class="ban-btns">' + (ry && ry.boleh ? '<button type="button" class="btn btn--gold btn--sm" data-act="rayu">⚖️ Hantar Rayuan</button>' : '<button type="button" class="btn btn--sm" disabled>⚖️ <span>Rayuan dibuka</span> ' + esc(sa.hingga) + '</button>') +
@@ -777,7 +785,7 @@
     var l = $('p-jawatan'); l.textContent = p.jawatan; l.className = 'badge-office badge-office--' + kelasLencana(p.jawatan);
     var sa = statusAhli(p), rg = sa.rg, gantung = sa.gantung, pecat = sa.pecat, bebasP = sa.bebas;   // v14.32: lencana status keahlian tersendiri
     if (gantung) { l.textContent = sa.hingga ? 'Ahli Digantung · hingga ' + sa.hingga : 'Ahli Digantung'; l.className = 'badge-office badge-office--gantung'; if (lp) { lp.hidden = true; } }     // v4.6
-    if (pecat) { l.textContent = bebasP ? 'Ahli Politik Bebas' : 'Dipecat · Bukan Ahli'; l.className = 'badge-office ' + (bebasP ? 'badge-office--bebas' : 'badge-office--pecat'); if (lp) { lp.hidden = true; } }   // v7.57/v7.58
+    if (pecat) { l.textContent = bebasP ? 'Ahli Politik Bebas' : (p.etika && p.etika.terhenti ? 'Keahlian Terhenti' : 'Dipecat · Bukan Ahli'); l.className = 'badge-office ' + (bebasP ? 'badge-office--bebas' : 'badge-office--pecat'); if (lp) { lp.hidden = true; } }   // v7.57/v7.58
     var kg = $('p-gantung');
     if (kg) {
       kg.hidden = !gantung && !pecat;
@@ -2162,6 +2170,7 @@
     else if (act === 'ke-tab') { setTab(t.getAttribute('data-v')); }
     else if (act === 'ke-sub') { var ks = (t.getAttribute('data-v') || '').split(':'); setTab(ks[0]); if (ks[0] === 'profil') { subProfil(ks[1]); } else if (ks[0] === 'tindakan') { subTindakan(ks[1]); } }   // v14.32
     else if (act === 'tn-sub') { subTindakan(t.getAttribute('data-v')); }
+    else if (act === 'prk-bebas' || act === 'prk-tidak') { var rPk = W.MyPolitikLompat.pilihPRK(act === 'prk-bebas' ? 'bebas' : 'tidak'); toast(rPk.ok ? rPk.mesej : rPk.ralat, rPk.ok ? 'ok' : 'ralat'); render(); }   // v14.66
     else if (act === 'pf-keluarga') { setTab('profil'); subProfil('keluarga'); }   // v14.64: Percutian dipindah ke Keluarga
     else if (act === 'pf-sub') { subProfil(t.getAttribute('data-v')); }   // v14.20: sub-tab Profil   // v14.19: sub-tab Tindakan
     else if (act === 'ulang-peta') { muatPeta(true); }

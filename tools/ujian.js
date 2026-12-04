@@ -4705,6 +4705,32 @@ ujian('v14.65 Perkara 49A: Ahli Parlimen DAP dipecat kekal kerusi; lompat dari B
   S.clearPlayer();
 });
 
+ujian('v14.66 DAP / AMANAH: ingkar arahan parti = keahlian terhenti, kerusi dikosongkan, PRK (Bebas / sertai parti / tidak bertanding); parti lain kekal peluang', () => {
+  const LP = g.MyPolitikLompat, I = g.MyPolitikIntegriti || require('../js/integriti.js'), K = g.MyPolitikPRK;
+  function sedia(parti, jenis) {
+    P.daftar({ parti }); const p0 = S.loadPlayer(), pru = PRU.getPRU(p0); pru.status = { jenis, kerusi: 'Cameron Highlands', kerajaan: true };
+    P.tetap({ parti, negeri: 'Pahang', reputasi: 60, myr: 50000, pru, integriti: Object.assign({}, p0.integriti || {}, { amaran: { perkara: 'Mengundi menentang arahan parti', tahun: p0.tahun, bulan: p0.bulan } }) });
+  }
+  // DAP MP: amaran menerangkan Perlembagaan; ingkar = terhenti (pasti), kerusi kosong, PRK 2 bulan
+  sedia('DAP', 'MP'); betul(/pindaan 2022/.test(I.amaranSemasa(S.loadPlayer()).pilihan[1].huraian));
+  let r = I.jawabAmaran('ingkar', { rng: () => 0.99 }); betul(r.ok && r.terhenti, JSON.stringify(r)); let p = S.loadPlayer();
+  sama(p.etika.status, 'dipecat'); betul(p.etika.terhenti && p.etika.terhenti.parti === 'DAP'); betul(!(p.pru.status && p.pru.status.jenis === 'MP'), 'kerusi dikosongkan');
+  sama(LP.prkTerhenti(p).length, 1); r = LP.pilihPRK('bebas'); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, 50000 - PRU.CONFIG.BEBAS.DEPOSIT.PARLIMEN);
+  P.tetap({ bulan: S.loadPlayer().bulan + 2 }); LP.prosesBulan(); p = S.loadPlayer(); const a = K.getPRK(p).aktif; betul(a && a.bebas, 'PRK Bebas'); sama(a.lawan, 'DAP', 'berdepan bekas parti'); sama(K.kelayakan(p).peluang, 100);
+  // AMANAH ADUN: ingkar = terhenti; sertai PKR -> PRK atas tiket parti baharu
+  sedia('AMANAH', 'ADUN'); r = I.jawabAmaran('ingkar', { rng: () => 0.99 }); betul(r.terhenti); betul(LP.mula('PKR').ok);
+  const lama = S.loadPlayer(), baru = JSON.parse(JSON.stringify(lama)); baru.parti = 'PKR'; delete baru.lompatTertunda; baru.pru = PRU.getPRU({}); delete baru.etika;
+  const n = LP.gabung(lama, baru); sama(n.lompat.prk.length, 1, 'PRK dibawa'); betul(n.lompat.prk[0].sertai); S.savePlayer(n);
+  P.tetap({ bulan: n.bulan + 2 }); LP.prosesBulan(); betul(K.getPRK(S.loadPlayer()).aktif && K.getPRK(S.loadPlayer()).aktif.lompat, 'PRK tiket PKR');
+  // DAP: tidak bertanding = PRK tanpa pemain
+  sedia('DAP', 'MP'); I.jawabAmaran('ingkar', { rng: () => 0.99 }); betul(LP.pilihPRK('tidak').ok); sama(LP.prkTerhenti(S.loadPlayer()).length, 0);
+  P.tetap({ bulan: S.loadPlayer().bulan + 2 }); LP.prosesBulan(); betul(!K.getPRK(S.loadPlayer()).aktif, 'tiada PRK pemain');
+  // UMNO: peraturan lama (peluang); jika dipecat, kerusi kekal
+  sedia('UMNO', 'MP'); betul(!/pindaan 2022/.test(I.amaranSemasa(S.loadPlayer()).pilihan[1].huraian)); r = I.jawabAmaran('ingkar', { rng: () => 0.01 }); p = S.loadPlayer();
+  betul(!r.terhenti); betul(p.pru.status && p.pru.status.jenis === 'MP', 'UMNO: kerusi kekal');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

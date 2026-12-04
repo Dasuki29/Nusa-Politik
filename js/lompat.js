@@ -139,7 +139,7 @@
     var l = getL(lama);
     l.kali += 1; l.sejarah = l.sejarah.concat([{ dari: lama.parti || 'UMNO', ke: n.parti, tahun: parseInt(lama.tahun, 10), bulan: parseInt(lama.bulan, 10) || 1 }]);
     if (!dp) { l.katakSehingga = mula + CONFIG.KATAK_BULAN; }
-    l.prk = kos.slice(0, 1);                                             // kerusi pertama: PRK pemain (tiket parti baharu)
+    l.prk = kos.length ? kos.slice(0, 1) : l.prk.filter(function (x) { return x.terhenti; }).map(function (x) { return { jenis: x.jenis, nama: x.nama, i: x.i, terhenti: true, sertai: true }; });   // kerusi pertama: PRK pemain (tiket parti baharu); v14.66: PRK selepas keahlian terhenti dibawa
     n.lompat = l;
     if (kos.length > 1) { n.letak = { kabinetSehingga: 0, prk: kos.slice(1), sejarah: [] }; }   // kerusi kedua: PRK calon parti
     n.log = (Array.isArray(n.log) ? n.log : []).concat([{ tahun: lama.tahun, bulan: lama.bulan, tindakan: 'lompat_parti', nama: 'Lompat parti: ' + (lama.parti || 'UMNO') + ' → ' + n.parti, peringkat: 'ahli' }]);
@@ -154,14 +154,52 @@
     var l = getL(p), kini = idx(p), tiba = l.prk.filter(function (x) { return x.i <= kini; });
     if (!tiba.length) { return { peristiwa: ev }; }
     var K = PRK(); if (!K || !K.triggerByElection) { return { peristiwa: ev }; }
-    var x = tiba[0], r = K.triggerByElection({ paksa: true, jenis: x.jenis, sebab: 'peletakan', pertahan: false, lompat: true, rng: o && o.rng });
+    var x = tiba[0];
+    if (x.terhenti && !x.bebas && dipecat(p)) {                           // v14.66: keahlian terhenti, tidak bertanding / belum menyertai parti
+      l.prk = l.prk.filter(function (y) { return y !== x; }); Sv.applyEffects({}, { kiraTindakan: false, patch: { lompat: l } });
+      ev.push({ jenis: 'lompat', mesej: 'PRK ' + (x.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + x.nama + ' diadakan tanpa anda selepas keahlian anda terhenti.' });
+      return { peristiwa: ev };
+    }
+    var r = K.triggerByElection({ paksa: true, jenis: x.jenis, sebab: 'peletakan', pertahan: false, lompat: !x.bebas, bebas: !!x.bebas, rng: o && o.rng });
     if (!r.ok) { return { peristiwa: ev }; }                              // pilihan raya lain berjalan: cuba bulan depan
     p = Sv.loadPlayer(); l = getL(p); l.prk = l.prk.filter(function (y) { return y !== x && !(y.jenis === x.jenis && y.nama === x.nama); });
     Sv.applyEffects({}, { kiraTindakan: false, patch: { lompat: l } });
     ev = ev.concat(r.peristiwa || []);
-    ev.push({ jenis: 'lompat', mesej: 'PRK ' + (x.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + x.nama + ' diadakan selepas anda lompat parti (Perkara 49A). Anda layak bertanding atas tiket ' + nama(p.parti) + '.' });
+    ev.push({ jenis: 'lompat', mesej: x.bebas ? 'PRK ' + (x.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + x.nama + ' diadakan. Anda bertanding sebagai calon Bebas.' : 'PRK ' + (x.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + x.nama + ' diadakan selepas anda lompat parti (Perkara 49A). Anda layak bertanding atas tiket ' + nama(p.parti) + '.' });
     return { peristiwa: ev };
   }
 
-  return { CONFIG: CONFIG, SENARAI: SENARAI, aktifDi: aktifDi, getL: getL, katak: katak, kunci: kunci, pilihan: pilihan, kesan: kesan, keadaan: keadaan, mula: mula, batal: batal, gabung: gabung, prosesBulan: prosesBulan };
+  /* ---------- v14.66: keahlian terhenti (DAP / AMANAH, ingkar arahan parti) ---------- */
+  var PARTI_HENTI = ['DAP', 'AMANAH'];
+  /** Parti yang perlembagaannya (pindaan 2022) menghentikan keahlian wakil rakyat yang ingkar arahan parti. */
+  function hentiAuto(p) { return !!(p && PARTI_HENTI.indexOf(p.parti) >= 0 && kerusi(p).length); }
+  /** Kosongkan kerusi (Perkara 49A(1)(a)(ii)) dan jadualkan PRK dua bulan kemudian. Dipanggil selepas etika.hukum('dipecat'). */
+  function henti() {
+    var Sv = S(), p = Sv.loadPlayer(); if (!p) { return { ok: false }; }
+    var R = PRU(), pr = R && R.getPRU ? R.getPRU(p) : salin(p.pru || {}), l = getL(p), ks = kerusi(p), e = salin(p.etika || {});
+    ks.forEach(function (s) { l.prk.push({ jenis: s.jenis === 'ADUN' ? 'DUN' : 'PARLIMEN', nama: s.kerusi || '', i: idx(p) + CONFIG.PRK_BULAN, terhenti: true }); });
+    if (pr.status && (pr.status.jenis === 'MP' || pr.status.jenis === 'ADUN')) { pr.status = null; }
+    if (pr.statusKedua && (pr.statusKedua.jenis === 'MP' || pr.statusKedua.jenis === 'ADUN')) { pr.statusKedua = null; }
+    if (!pr.status && pr.statusKedua) { pr.status = pr.statusKedua; pr.statusKedua = null; }
+    e.terhenti = { parti: p.parti, tahun: p.tahun, bulan: p.bulan, kerusi: ks.map(function (s) { return s.kerusi || ''; }) };
+    Sv.applyEffects({}, { kiraTindakan: false, patch: { pru: pr, lompat: l, etika: e }, log: { tindakan: 'keahlian_terhenti', nama: 'Keahlian ' + p.parti + ' terhenti: kerusi dikosongkan', peringkat: 'disiplin' } });
+    return { ok: true, kerusi: ks.map(function (s) { return s.kerusi || ''; }), prkI: idx(p) + CONFIG.PRK_BULAN };
+  }
+  function prkTerhenti(p) { return getL(p).prk.filter(function (x) { return x.terhenti && !x.sertai; }); }
+  /** Pilihan PRK selepas keahlian terhenti: 'bebas' (deposit) atau 'tidak'. */
+  function pilihPRK(pil) {
+    var Sv = S(), p = Sv.loadPlayer(); if (!p || !dipecat(p)) { return { ok: false, ralat: 'Tiada PRK keahlian terhenti.' }; }
+    var l = getL(p), x = l.prk.filter(function (y) { return y.terhenti && !y.sertai; })[0]; if (!x) { return { ok: false, ralat: 'Tiada PRK keahlian terhenti.' }; }
+    if (pil === 'tidak') { l.prk = l.prk.filter(function (y) { return y !== x; }); Sv.applyEffects({}, { kiraTindakan: true, patch: { lompat: l }, log: { tindakan: 'prk_tidak', nama: 'Tidak bertanding PRK ' + x.nama, peringkat: 'ahli' } }); return { ok: true, mesej: 'Anda tidak bertanding dalam PRK ' + x.nama + '.' }; }
+    if (pil !== 'bebas') { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    if (x.bebas) { return { ok: false, ralat: 'Anda sudah mendaftar sebagai calon Bebas.' }; }
+    var B = R0().CONFIG.BEBAS.DEPOSIT, dep = B[x.jenis] || 10000;
+    if (!Sv.cukupDana(p, dep)) { return { ok: false, ralat: 'Dana tidak mencukupi untuk deposit RM ' + dep.toLocaleString('en') + '.' }; }
+    x.bebas = true; x.deposit = dep;
+    var h = Sv.applyEffects({ myr: -dep }, { kiraTindakan: true, pindahan: true, patch: { lompat: l }, log: { tindakan: 'prk_bebas', nama: 'Calon Bebas PRK ' + x.nama + ' (deposit RM ' + dep + ')', peringkat: 'ahli' } });
+    return h.ok ? { ok: true, mesej: 'Anda mendaftar sebagai calon Bebas PRK ' + x.nama + ' (deposit RM ' + dep.toLocaleString('en') + ').' } : { ok: false, ralat: h.ralat };
+  }
+  function R0() { return PRU(); }
+
+  return { hentiAuto: hentiAuto, henti: henti, prkTerhenti: prkTerhenti, pilihPRK: pilihPRK, CONFIG: CONFIG, SENARAI: SENARAI, aktifDi: aktifDi, getL: getL, katak: katak, kunci: kunci, pilihan: pilihan, kesan: kesan, keadaan: keadaan, mula: mula, batal: batal, gabung: gabung, prosesBulan: prosesBulan };
 });

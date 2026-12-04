@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.66 — 🚪 DAP & AMANAH: keahlian terhenti apabila ingkar arahan parti (mockup dipersetujui)
+
+- **Peraturan baharu** (ikut pindaan perlembagaan AMANAH 18 Sep 2022 dan DAP 25 Sep 2022): wakil rakyat DAP / AMANAH yang memilih **🔥 Ingkar Arahan Parti** selepas amaran Lembaga Disiplin (acara Whip) **hilang keahlian secara automatik** (bukan dipecat). Pilihan itu kini memaparkan amaran Perlembagaan parti.
+- **Kesan:** kerusi Parlimen / DUN dikosongkan (Perkara 49A(1)(a)(ii)), PRK dalam 2 bulan; jawatan kerajaan & parti hilang; lencana "Keahlian Terhenti" dan banner dengan pilihan: 🗳️ **Bertanding PRK sebagai Bebas** (deposit RM 10,000 Parlimen / RM 5,000 DUN; populariti 30, jentera rendah; berdepan calon bekas parti), 🔀 **Sertai parti lain** (PRK atas tiket parti baharu, pencalonan dijamin) atau **Tidak bertanding** (PRK tanpa anda). Menang sebagai Bebas = wakil Bebas (menyertai parti kemudian mengosongkan kerusi).
+- Kekal: dipecat atas sebab lain = kerusi kekal (v14.65); wakil rakyat parti lain yang ingkar = peluang digantung / dipecat seperti dahulu.
+- ⚠️ Andaian: "isu asas" = acara Whip Dewan / DUN; deposit Bebas tidak dipulangkan dalam PRK.
+- Ujian: unit v14.66 (288 ujian), `tools/ujian-terhenti.js` baharu (BM / EN).
+
 ## v14.65 — 🐸 Pembetulan: Ahli Parlimen DAP yang dipecat kekal kerusi (Perkara 49A)
 
 - **Pepijat (laporan pemain):** Ahli Parlimen DAP (Cameron Highlands) dipecat, kemudian menyertai UMNO, tetapi kerusinya hilang. Punca: peraturan v13.38 dalam js/dap.js mengosongkan kerusi pemain DAP pada bulan selepas dipecat (tafsiran Fasal IV.12(c)), bercanggah dengan mesej pemecatan ("kerusi wakil rakyat kekal sehingga PRU") dan Perkara 49A(2)(c).
