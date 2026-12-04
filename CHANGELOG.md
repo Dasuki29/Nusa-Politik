@@ -1,5 +1,17 @@
 # Catatan Perubahan
 
+## v14.64 — 👪 Subtab Keluarga dirombak (mockup dipersetujui)
+
+- **Subtab sendiri** Profil › 👪 Keluarga (Peribadi kekal untuk pendidikan, harta & gaya kepimpinan): ringkasan Keharmonian, belanja rumah tangga dan waris terkuat (Kesediaan); Pokok Dinasti dipindah ke sini. Lencana `!` apabila ada peristiwa keluarga.
+- **Pasangan berlatar:** pilih seorang daripada dua calon semasa berkahwin. 🏠 Suri rumah (Keharmonian +1 sebulan, belanja −10%) · 💼 Ahli perniagaan (Dana +RM 800 sebulan, Risiko SPRM +1 sebulan semasa berjawatan kerajaan) · 🤝 Aktivis NGO (Akar Umbi +1 sebulan, kempen pasangan +5) · 🩺 Profesional (Reputasi +1 setiap 6 bulan, Stres pulih +1). Tindakan: 🍽️ Makan malam berdua (1 AP, RM 300, Keharmonian +6, sekali sebulan) dan 📣 Ajak pasangan berkempen (musim pemilihan parti: +3 mata kempen; kempen PRU: sokongan pengundi +2%; Keharmonian −5; sekali semusim).
+- **Keharmonian 0–100** (berkait Stres): AP habis pada akhir bulan −2, Stres ≥ 60 −1; ≥ 70 = Stres pulih +1 sebulan; < 30 = Stres +3 sebulan & 10% skandal rumah tangga (Reputasi −4); < 15 selama 3 bulan = pasangan memfailkan cerai (Reputasi −6, Dana −20%). 🏝️ Percutian keluarga dipindah dari kad Stres ke subtab ini (+15 Keharmonian).
+- **Anak lebih hidup:** sifat (📚 Rajin, 🔥 Memberontak, 📱 Influencer, 🤝 Peramah), Pendidikan, peringkat (sekolah → universiti pada umur 18 jika Pendidikan ≥ 50 → kerjaya pada umur 23: politik, profesional, peniaga atau aktivis), Kesediaan waris (juga pada skrin Legasi). **👨‍👩‍👧 Masa bersama anak** (1 AP sebulan untuk semua anak; fokus Politik / Pelajaran / Perniagaan / Masyarakat; Keharmonian +3) menggantikan butang Bimbing setiap anak.
+- **8 peristiwa keluarga** (sekitar setiap 6 bulan, 2 pilihan, luput 2 bulan = Keharmonian −5): anak sakit, majlis kahwin anak, anak tular, saham kontraktor untuk pasangan, ibu bapa uzur, rumah terbuka ikut kaum (Hari Raya / Tahun Baru Cina / Deepavali / Gawai / Kaamatan), biasiswa luar negara, ulang tahun perkahwinan.
+- **Rumah tangga:** belanja sebulan = asas RM 600 + pasangan RM 200 + RM 250 setiap anak bawah 23, × gaya hidup (Sederhana × 1, Selesa × 1.5 = Keharmonian +1, Mewah × 2.5 = Keharmonian +2, Reputasi −1 setiap 3 bulan, Risiko SPRM +1 sebulan semasa berjawatan kerajaan). Hanya bagi pemain berkeluarga; dipapar dalam Penyata Pendapatan (bersama perniagaan pasangan & gaji Pegawai Khas).
+- **Anak sebagai aset / liabiliti:** 🎖️ Pegawai Khas (anak 21+, anda berjawatan kerajaan atau Ketua Bahagian ke atas; seorang sahaja): AP +1 sebulan, gaji RM 1,500, Minat +2, 5% sebulan tuduhan nepotisme (Reputasi −3). 🎽 Sokong kempen anak (2 AP, RM 3,000): peluang naik jawatan sayap +15% pada pemilihan seterusnya; risiko nepotisme berganda jika anda memegang jawatan Pusat.
+- Simpanan lama dilengkapkan secara berbenih (latar pasangan, sifat & Pendidikan anak). ⚠️ Semua angka ialah nilai permainan.
+- Ujian: unit v14.64 (286 ujian), `tools/ujian-keluarga.js` dikemas kini (subtab, Masa bersama anak, gaya hidup, limpahan, BM / EN).
+
 ## v14.63 — 🐸 Pembetulan: rekod sejarah ikut parti pada masa itu
 
 - **Pepijat (laporan pemain):** pemain UMNO → PKR → DAP melihat Garis Masa "Menyertai DAP", "Lompat parti DAP → PKR", "Ketua DAPSY …" untuk jawatan era UMNO. Punca: penjenamaan parti (js/parti.js) menukar setiap "UMNO" dan istilah UMNO (Pemuda, Bahagian, PAU) dalam halaman kepada parti **semasa**, termasuk rekod sejarah. Masalah sama ditemui pada log aktiviti ("Lompat parti: UMNO → PKR" menjadi "DAP → PKR") dan rekod pada kad Lompat Parti.

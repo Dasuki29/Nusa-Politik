@@ -1192,6 +1192,20 @@ html, body { overflow-x: clip; }
 .kl-gen { position: relative; border: 2px solid var(--border); border-radius: var(--radius); padding: 7px 10px; margin: 6px 0; font-size: .86rem; }
 .kl-gen:before { content: ""; position: absolute; left: -17px; top: 12px; width: 10px; height: 10px; border-radius: 50%; background: #F5C518; border: 2px solid var(--border); }
 .kl-gen.is-on { border-color: #F5C518; }
+/* v14.64: subtab Keluarga */
+.kl-ring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
+.kl-ring > div { border: 2px solid var(--border); border-radius: var(--radius); padding: 6px 8px; background: #FFF6CC; font-size: .78rem; min-width: 0; }
+.kl-ring b { display: block; font-size: 1.05rem; overflow-wrap: anywhere; } .kl-ring small { display: block; }
+.kl-hbar { height: 8px !important; max-width: none !important; } .kl-hbar.is-g i { background: #22a35a; } .kl-hbar.is-r i { background: #e0533d; }
+.kl-h { margin: 12px 0 2px; font-size: .95rem; }
+.kl-tag { display: inline-block; font-size: .7rem; font-weight: 700; border: 1.5px solid var(--border); border-radius: 999px; padding: 0 6px; margin: 1px 2px 0 0; background: #fff; }
+.kl-ev { border: 2px solid var(--border); border-radius: var(--radius); background: #FFF6CC; padding: 8px 10px; margin: 8px 0; }
+.kl-calon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.kl-calon > div { border: 2px solid var(--border); border-radius: var(--radius); padding: 7px; font-size: .8rem; min-width: 0; } .kl-calon > div small { display: block; } .kl-calon > div .btn { margin-top: 6px; }
+.kl-fokus .btn, .kl-gaya .btn { display: block; text-align: left; white-space: normal; height: auto; padding: 6px 8px; } .kl-fokus .btn small, .kl-gaya .btn small { display: block; font-weight: 400; font-size: .72rem; }
+.kl-gaya { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.kl-u { color: #0a6b33; } .kl-r { color: #b3261e; }
+@media (max-width: 480px) { .kl-gaya { grid-template-columns: 1fr; } .kl-ring { grid-template-columns: 1fr 1fr; } }
 .kl-gen small { display: block; color: var(--text-muted); font-size: .78rem; margin-top: 2px; }
 .kl-legasi { margin-top: 14px; }
 

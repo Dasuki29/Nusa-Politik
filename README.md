@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `keluarga.js`, `keluarga-ui.js` (v14.64) | Subtab 👪 Keluarga: pasangan berlatar, Keharmonian (↔ Stres), Masa bersama anak, sifat / Pendidikan / kerjaya anak, 8 peristiwa keluarga, belanja rumah tangga & gaya hidup, Pegawai Khas, sokong kempen anak |
 | `parti.js`, `i18n.js`, `riwayat.js` (v14.63) | Rekod sejarah dijenamakan ikut parti pada masa itu (`data-jenama-parti`, `data-jenama-skip`): Rumusan Kerjaya, log aktiviti, rekod lompat parti |
 | `dewan.js`, `dewan-rakyat.js`, `dewan-ui.js` (v14.62) | Undian RUU ikut Whip, lobi +2..5 (had 4), Soalan Lisan MP, Defensif ikut KPI, susun atur tab Dewan (perkara mendesak di atas, carta dilipat, bar undian) |
 | `meeting.js` (v14.61) | Ganjaran Sokongan tidak diredam, penalti diredam, label IP sebenar, blok penentang usul, penalti pengerusi tidak hadir |
@@ -247,7 +248,7 @@ node tools/ujian-acara.js        # pelayar: acara rawak berskala (chip pengganda
 node tools/ujian-ph-sarawak.js   # pelayar: pendaftaran AMANAH/PKR Sarawak (petunjuk kuota PH Sarawak) dan jadual PRN Sarawak
 node tools/ujian-tpm.js          # pelayar: Pejabat TPM (rangkap KKDW, tugas, Pemangku PM) dan lobi semua portfolio dengan cip tapis (EN)
 node tools/ujian-senat.js        # pelayar: Dewan Negara (kad Senator, lantikan, undi RUU, tugas, EN)
-node tools/ujian-keluarga.js     # pelayar: Dinasti Politik (kad Keluarga, Teruskan Dinasti, Pokok Dinasti, EN)
+node tools/ujian-keluarga.js     # pelayar: subtab Keluarga (v14.64), Masa bersama anak, gaya hidup, Teruskan Dinasti, Pokok Dinasti (BM / EN)
 node tools/ujian-berjasa.js      # pelayar: menu Lain-lain, daftar BERJASA, kad Parti Kecil, kerusi, EN
 node tools/ujian-grs.js          # pelayar: menu GRS, daftar Gagasan (Beliawanis), kad GRS, krisis, LDP, kerusi, EN
 node tools/ujian-warisan.js      # pelayar: cip Warisan, daftar Sabah (Wira / Wirawati), kad Warisan, kerusi, EN

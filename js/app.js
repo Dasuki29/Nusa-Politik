@@ -835,7 +835,7 @@
           '<span>pulih</span> −' + stm.pulih + ' · <b>' + (stm.bersih > 0 ? '+' : '') + stm.bersih + ' <span>sebulan</span></b>';
         var mc = $('m-cuti'); if (!mc) { mc = W.document.createElement('div'); mc.id = 'm-cuti'; mc.className = 'm-cuti'; $('m-stress-info').parentNode.appendChild(mc); }   // sentiasa dipapar (termasuk telefon)
         mc.innerHTML = stm.penjara ? '' : (stm.rehat.boleh ? '<span>🛌 Rehat bulan ini: tersedia</span>' : '<span>🛌 Rehat bulan ini: sudah diambil</span>') +
-          ' <button type="button" class="btn btn--sm" data-act="percutian"' + (stm.cuti.boleh ? '' : ' disabled title="' + esc(stm.cuti.sebab) + '"') + '>🏝️ <span>Percutian</span> (RM ' + fmt(stm.cuti.kos) + ')</button>';
+          ' <button type="button" class="btn btn--sm" data-act="pf-keluarga">🏝️ <span>Percutian: Profil › Keluarga</span></button>';   // v14.64: dipindah ke subtab Keluarga
         var kl = stm.labelKesihatan === 'Kritikal' ? 'is-kritikal' : stm.labelKesihatan === 'Lemah' ? 'is-tinggi' : stm.labelKesihatan === 'Sederhana' ? 'is-sederhana' : '';
         $('m-kes').style.width = stm.kesihatan + '%'; $('m-kes').className = kl;
         $('m-kes-teks').textContent = stm.kesihatan + '% · ' + stm.labelKesihatan + (stm.hadKesihatan < 100 ? ' · had umur ' + stm.hadKesihatan : '');
@@ -1338,7 +1338,7 @@
   /* v14.20: tab Profil disusun semula (audit 9 peringkat + 6 parti, mockup dipersetujui).
      Sub-tab: Ringkasan (jubin identiti) · Jawatan · Parti · Peribadi · Pencapaian · Kerjaya.
      Semua sub-tab dirender (yang tidak aktif disembunyikan) supaya pautan dan ujian sedia ada kekal. */
-  var SUB_PROFIL = ['ringkasan', 'jawatan', 'parti', 'peribadi', 'pencapaian', 'kerjaya'];
+  var SUB_PROFIL = ['ringkasan', 'jawatan', 'parti', 'peribadi', 'keluarga', 'pencapaian', 'kerjaya'];   // v14.64: sub-tab Keluarga
   function subProfil(id) { if (id) { simpanLipat('_subProfil', id); state.subProfil = id; state.subProfilManual = true; render(); } return state.subProfil || bacaLipat()._subProfil || 'ringkasan'; }
   function buangBalut(html) { return String(html || '').replace(/^\s*<section[^>]*>/, '').replace(/<h2 class="card__title"[^>]*>[\s\S]*?<\/h2>/, '').replace(/<\/section>\s*$/, ''); }
   /** Jawatan & Mandat + Jawatan & Letak Jawatan digabung dalam satu kad. */
@@ -1378,7 +1378,7 @@
       var PD = W.MyPolitikPendidikan, pd = PD && PD.ringkasan ? PD.ringkasan(p) : null;
       if (pd) { jb('peribadi', 'Pendidikan', pd.nama, pd.belajar ? 'Sedang belajar: ' + pd.belajar.nama : (pd.bonusLobi ? 'Lobi portfolio +' + pd.bonusLobi + '%' : '')); }
       var KL = W.MyPolitikKeluarga;
-      if (KL && !p.tamat) { var kk = KL.keadaan(p); jb('peribadi', 'Keluarga', kk.pasangan ? 'Berkahwin' : 'Bujang', kk.pasangan ? 'Bilangan anak: ' + kk.anak.length : (kk.kahwin.boleh ? 'Boleh berkahwin' : '')); }
+      if (KL && !p.tamat) { var kk = KL.keadaan(p); jb('keluarga', 'Keluarga', kk.pasangan ? 'Berkahwin' : 'Bujang', kk.pasangan ? 'Bilangan anak: ' + kk.anak.length : (kk.kahwin.boleh ? 'Boleh berkahwin' : '')); }
       var HT = W.MyPolitikHarta, hr = HT && HT.ringkasan ? HT.ringkasan(p) : null;
       if (hr) { jb('peribadi', 'Harta bersih', 'RM ' + fmt(hr.bersih), 'Tunai RM ' + fmt(hr.tunai) + ' · aset RM ' + fmt(hr.nilaiAset), null, hr.menunggu ? 'is-w' : ''); }
     } catch (e) { /* abaikan */ }
@@ -1395,16 +1395,18 @@
     var saP = statusAhli(p);                                                            // v14.32: bukan ahli / digantung
     if (saP.pecat) { sParti = '<div class="banner banner--pecat pf-bukan-ahli" role="status">' + bannerPecat(p, saP) + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
     else if (saP.gantung) { sParti = '<div class="banner banner--gantung"><strong>⏸️ <span>Keahlian digantung hingga</span> ' + esc(saP.hingga) + '</strong><span>Tindakan parti dikunci sehingga tempoh gantung tamat.</span></div><div class="pf-kunci" inert>' + sParti.replace(lipatKad('pf-etika', kadEtika(p), { buka: true }), '') + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
-    var sPeribadi = (W.MyPolitikPendidikanUI ? lipatKad('pf-pendidikan', W.MyPolitikPendidikanUI.kad(p), { buka: true }) : '') + (W.MyPolitikKeluargaUI ? lipatKad('pf-keluarga', W.MyPolitikKeluargaUI.kad(p), { buka: true }) + lipatKad('pf-dinasti', W.MyPolitikKeluargaUI.pokok(p), { buka: true }) : '') +
+    var sPeribadi = (W.MyPolitikPendidikanUI ? lipatKad('pf-pendidikan', W.MyPolitikPendidikanUI.kad(p), { buka: true }) : '') + 
       (W.NusaHarta_UI ? lipat('pf-harta', '<span>💰 Harta</span>', W.NusaHarta_UI.panel(p), { buka: true, lencana: hm ? '!' : '' }) : '') + lipatKad('pf-gaya', kadWatak(p));
     var sPencapaian = W.NusaPencapaian_UI ? lipat('pf-pencapaian', '<span>🏆 Pencapaian</span>', W.NusaPencapaian_UI.panel(p), { buka: true, lencana: nb ? String(nb) : '' }) : '';
     var kTYT = W.MyPolitikTYTUI ? W.MyPolitikTYTUI.kad(p) : '', kSel = W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.kad(p) : '';
     var sKerjaya = (kTYT ? lipatKad('pf-tyt', kTYT, { buka: true }) : '') + (kSel ? lipatKad('pf-selepas', kSel, { buka: true }) : '') + (W.NusaPindah_UI ? lipatKad('pf-pindah', W.NusaPindah_UI.kad(p), { buka: true }) : '') + (W.MyPolitikLompatUI ? lipatKad('pf-lompat', W.MyPolitikLompatUI.kad(p), { buka: true }) : '');
     var segera = !!(kSel || (p.tyt && p.tyt.tawaran));
-    var isi = { ringkasan: jubinProfil(p), jawatan: sJawatan, parti: sParti, peribadi: sPeribadi, pencapaian: sPencapaian, kerjaya: sKerjaya };
+    var sKeluarga = W.MyPolitikKeluargaUI ? W.MyPolitikKeluargaUI.kad(p) + lipatKad('pf-dinasti', W.MyPolitikKeluargaUI.pokok(p), { buka: true }) : '';   // v14.64
+    var isi = { ringkasan: jubinProfil(p), jawatan: sJawatan, parti: sParti, peribadi: sPeribadi, keluarga: sKeluarga, pencapaian: sPencapaian, kerjaya: sKerjaya };
     var PTn = W.MyPolitikParti && W.MyPolitikParti.jenama ? W.MyPolitikParti.jenama(p.parti) : null;
-    var LBL = { ringkasan: '👤 Ringkasan', jawatan: '🏛️ Jawatan', parti: '🗳️ ' + esc((PTn && PTn.pendek) || p.parti || 'Parti'), peribadi: '👪 Peribadi', pencapaian: '🏆 Pencapaian', kerjaya: '🔀 Kerjaya' };
-    var bil = { pencapaian: nb ? String(nb) : '', peribadi: hm ? '!' : '', kerjaya: segera ? '!' : '' };
+    var LBL = { ringkasan: '👤 Ringkasan', jawatan: '🏛️ Jawatan', parti: '🗳️ ' + esc((PTn && PTn.pendek) || p.parti || 'Parti'), peribadi: '🎓 Peribadi', keluarga: '👪 Keluarga', pencapaian: '🏆 Pencapaian', kerjaya: '🔀 Kerjaya' };
+    var klP = W.MyPolitikKeluarga && !p.tamat ? W.MyPolitikKeluarga.keadaan(p).peristiwa : null;   // v14.64
+    var bil = { pencapaian: nb ? String(nb) : '', peribadi: hm ? '!' : '', keluarga: klP ? '!' : '', kerjaya: segera ? '!' : '' };
     var aktif = subProfil(); if (segera && !state.subProfilManual) { aktif = 'kerjaya'; } if (!isi[aktif]) { aktif = 'ringkasan'; }
     var h = '<div class="tn-seg" role="tablist" aria-label="Bahagian profil">' + SUB_PROFIL.filter(function (k) { return isi[k]; }).map(function (k) {
       return '<button type="button" role="tab" class="tn-seg__b' + (k === aktif ? ' is-on' : '') + '" aria-selected="' + (k === aktif) + '" data-act="pf-sub" data-v="' + k + '">' + LBL[k] + (bil[k] ? '<i>' + bil[k] + '</i>' : '') + '</button>';
@@ -2160,6 +2162,7 @@
     else if (act === 'ke-tab') { setTab(t.getAttribute('data-v')); }
     else if (act === 'ke-sub') { var ks = (t.getAttribute('data-v') || '').split(':'); setTab(ks[0]); if (ks[0] === 'profil') { subProfil(ks[1]); } else if (ks[0] === 'tindakan') { subTindakan(ks[1]); } }   // v14.32
     else if (act === 'tn-sub') { subTindakan(t.getAttribute('data-v')); }
+    else if (act === 'pf-keluarga') { setTab('profil'); subProfil('keluarga'); }   // v14.64: Percutian dipindah ke Keluarga
     else if (act === 'pf-sub') { subProfil(t.getAttribute('data-v')); }   // v14.20: sub-tab Profil   // v14.19: sub-tab Tindakan
     else if (act === 'ulang-peta') { muatPeta(true); }
     else if (act === 'daftar') { operasiPemilihan(function () { return E.daftarBertanding(kod); }); }

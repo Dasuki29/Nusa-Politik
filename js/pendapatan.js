@@ -110,6 +110,13 @@
         tambah('kos', 'Caruman elaun kepada parti', -car, m[2] + ' · ' + Math.round(C.kadar * 100) + '%');
       });
     });
+    cuba(function () {                                                                                   // v14.64: rumah tangga & pasangan (keluarga.js)
+      var KL = modul('MyPolitikKeluarga', 'keluarga.js'); if (!KL || !KL.belanja) { return; }
+      var b = KL.belanja(p), pp = KL.pendapatanPasangan(p);
+      if (pp) { tambah('kerjaya', 'Perniagaan pasangan', pp); }
+      if (b.rumah) { tambah('kos', 'Belanja rumah tangga', -b.rumah, 'gaya hidup ' + ({ sederhana: 'Sederhana', selesa: 'Selesa', mewah: 'Mewah' })[b.gaya]); }
+      if (b.pegawai) { tambah('kos', 'Gaji Pegawai Khas (anak)', -b.pegawai); }
+    });
     if (cukai > 0) { tambah('kos', 'Cukai kekayaan terkumpul', -cukai, 'dibayar semasa pengisytiharan harta', { info: true }); }
     /* 6. bonus sayap Utama (+10% dana masuk bukan pindahan) */
     cuba(function () {
