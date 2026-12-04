@@ -166,6 +166,8 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `dap.js`, `dap-ui.js`, `app.js` (v14.68) | DAP: semua langkah JTP (Pencalonan → Kongres → Mesyuarat Pertama JTP → Keputusan) dalam tab Pemilihan › Pemilihan Pusat; lencana "!" bulan 4 |
+| `struktur.js`, `dap-ui.js` (v14.67) | DAP: Pemilihan Pusat hanya Ahli JTP; pegawai JTP dipilih Mesyuarat Pertama JTP |
 | `integriti.js`, `lompat.js`, `prk.js` (v14.66) | DAP / AMANAH: ingkar arahan parti = keahlian terhenti, kerusi dikosongkan, PRK (Bebas / parti baharu / tidak bertanding) |
 | `dap.js`, `lompat.js` (v14.65) | Perkara 49A: wakil rakyat yang dipecat kekal kerusi (Bebas) dan membawanya ke parti baharu; keluar parti terus = kerusi dikosongkan + PRK |
 | `keluarga.js`, `keluarga-ui.js` (v14.64) | Subtab 👪 Keluarga: pasangan berlatar, Keharmonian (↔ Stres), Masa bersama anak, sifat / Pendidikan / kerjaya anak, 8 peristiwa keluarga, belanja rumah tangga & gaya hidup, Pegawai Khas, sokong kempen anak |

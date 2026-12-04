@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nusa Politik — js/dap-ui.js   (v13.37; v13.38: Fasa 2: Hubungan JTP, Pencalonan Cawangan, Mesyuarat Pertama JTP, caruman, tangguh Kongres)
+   Nusa Politik — js/dap-ui.js   (v13.37; v13.38: Fasa 2: Hubungan JTP, Pencalonan Cawangan, Mesyuarat Pertama JTP, caruman, tangguh Kongres; v14.68: langkah JTP dalam tab Pemilihan)
    Kad "DAP: Parti & Kongres Kebangsaan" di tab Profil (logik dalam js/dap.js).
    ========================================================================== */
 (function (W) {
@@ -58,29 +58,48 @@
     h += '<h3 class="pkr-h">🎯 Hubungan JTP</h3>' + meter('Hubungan JTP', hb, Math.round(hb) + ' / 100') +
       '<p class="note">Pemilihan calon pilihan raya ialah hak mutlak Jawatankuasa Tertinggi Pusat (Perlembagaan DAP, Fasal XII). Hubungan JTP memberi ±' + Math.round(H.calon * 100) + ' mata peluang dicalonkan. Naik apabila menjadi Ahli JTP (+' + H.ahliJTP + '), mencarum elaun (+' + H.caruman + ' sebulan) atau melobi rakan JTP (+' + H.lobi + '); turun apabila dihukum Jawatankuasa Tatatertib (' + H.hukum + ') atau skor Integriti bawah 40 (' + H.integritiRendah + ' sebulan).</p>' +
       kv('Tempoh keahlian', Math.floor(M.tahunKeahlian(p)) + ' tahun' + (M.tahunKeahlian(p) < C.PENCALONAN.tahunAhli ? ' ⚠️ perlu 2 tahun untuk calon JTP dan calon PRU' : ' ✅'));
-    // Pencalonan Cawangan
-    var sp = M.statusPencalonan(p);
-    h += '<h3 class="pkr-h">📋 Pencalonan ke JTP</h3><p class="note">Calon JTP mesti dicalonkan oleh sekurang-kurangnya 2 Cawangan dan menjadi ahli sekurang-kurangnya 2 tahun (Perlembagaan DAP, Fasal XXX). Pengerusi Cawangan mendapat 1 pencalonan daripada Cawangannya sendiri.</p>' +
-      kv('Pencalonan', M.pencalonan(p) + ' / ' + C.PENCALONAN.perlu) + butang('calon', '📨 Kumpul Pencalonan Cawangan (' + C.PENCALONAN.ap + ' AP)', sp) + sebab(sp);
-    // Mesyuarat Pertama JTP
-    var mt = M.mesyuarat(p), sm = M.statusMesyuarat(p), MS = C.MESYUARAT;
-    h += '<h3 class="pkr-h">🗳️ Mesyuarat Pertama JTP</h3><p class="note">30 ahli JTP memilih Setiausaha Agung, Pengerusi Kebangsaan dan Naib Pengerusi Kebangsaan dari kalangan mereka (Perlembagaan DAP, Fasal X.1). Perlu ' + MS.majoriti + ' / ' + MS.ahli + ' undi untuk Setiausaha Agung atau Pengerusi Kebangsaan; Naib Pengerusi sekurang-kurangnya ' + MS.naibMin + ' undi. Setiausaha Agung maksimum ' + C.SA_PENGGAL + ' penggal (Fasal X.2(b)).</p>';
-    if (mt) {
-      h += '<div class="dap-titik">' + titik(1, '#E50019') + titik(mt.sokong, '#2e7d32') + titik(mt.belum, '#bdbdbd') + titik(mt.lawan, '#455a64') + '</div>' +
-        kv('Undian', 'Anda · ' + mt.sokong + ' menyokong · ' + mt.belum + ' belum memutuskan · ' + mt.lawan + ' menyokong lawan') +
-        kv('Sasaran', mt.sasaran ? esc(C.SASARAN[mt.sasaran]) : 'Belum dipilih');
-      if (mt.hasil) { h += kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding'); }
-      else {
-        h += Object.keys(C.SASARAN).map(function (k) { return butang('sasaran', esc(C.SASARAN[k]), sm, ' data-kod="' + k + '"'); }).join(' ') + ' ' + butang('sasaran', 'Tidak bertanding', sm, ' data-kod=""') + sebab(sm);
-        var sl = M.statusLobi(p); h += '<div style="margin-top:6px">' + butang('lobi', '🤝 Lobi rakan JTP (' + MS.lobiAP + ' AP, ' + rm(MS.lobiMYR) + ')', sl) + sebab(sl) + '</div>';
-      }
-    } else { h += '<p class="note">' + esc(sm.sebab) + '</p>'; }
-    h += kv('Penggal Setiausaha Agung anda', M.penggalSA(p) + ' / ' + C.SA_PENGGAL);
+    // v14.68: Pencalonan Cawangan dan Mesyuarat Pertama JTP dipindah ke tab Pemilihan › Pemilihan Pusat
+    h += '<div class="dap-pautan"><b>🔗 Pencalonan Cawangan &amp; Mesyuarat Pertama JTP</b><p class="note" style="margin:2px 0 6px">Kini di tab Pemilihan › Pemilihan Pusat, bersama pendaftaran Ahli JTP.</p>' +
+      '<button type="button" class="btn btn--sm btn--primary" data-act="ke-tab" data-v="pemilihan">Buka tab Pemilihan</button></div>';
     // Peraturan Kongres dan caruman
     h += '<h3 class="pkr-h">⏳ Kongres &amp; caruman</h3>' +
       (typeof m.tangguhDari === 'number' ? kv('Kongres ditangguh', m.tangguhDari + ' → ' + m.asas) : '') +
       '<p class="note">Jika Kongres jatuh dalam 24 bulan sebelum PRU, JTP menangguhkannya; Kongres diadakan selepas PRU (Perlembagaan DAP, Fasal VIII.1(c)). Wakil rakyat mencarum ' + Math.round(C.CARUMAN.kadar * 100) + '% elaun kepada dana parti (Fasal IV.12(a)). Wakil rakyat yang terus ingkar arahan parti hilang keahlian secara automatik dan kerusinya dikosongkan (pindaan 2022); yang dipecat atas sebab lain kekal kerusi (Perkara 49A).</p>';
     return h;
+  }
+  /* ---------- v14.68: langkah JTP dalam tab Pemilihan › Pemilihan Pusat ---------- */
+  var LANGKAH = [['1. Pencalonan', 'bulan 1–2'], ['2. Kongres', 'bulan 3'], ['3. Mesyuarat JTP', 'bulan 4'], ['4. Keputusan', 'bulan 5']];
+  function pusat(p) {
+    try {
+      if (!M.adalah(p) || !M.langkahPusat) { return null; }
+      var C = M.CONFIG, MS = C.MESYUARAT, L = M.langkahPusat(p), mt = M.mesyuarat(p), menang = M.ahliJTPTahunIni(p), sp = M.statusPencalonan(p), sm = M.statusMesyuarat(p);
+      var a = '<div class="dap-langkah" role="list" aria-label="Langkah Pemilihan Pusat DAP">' + LANGKAH.map(function (x, i) {
+        var n = i + 1, siap = L > n || (n === 4 && mt && mt.hasil), kl = siap ? ' is-siap' : L === n ? ' is-kini' : '';
+        return '<span role="listitem" class="dap-langkah__b' + kl + '"' + (L === n ? ' aria-current="step"' : '') + '>' + x[0] + '<small>' + x[1] + '</small></span>'; }).join('') + '</div>';
+      if (!L) { a += '<p class="note">Kongres Kebangsaan seterusnya: ' + M.tahunSeterusnya(p, p.tahun) + ' (setiap 3 tahun). Langkah di bawah dibuka pada tahun Kongres.</p>'; }
+      // Langkah 1
+      a += '<h3 class="pkr-h">📋 Langkah 1: Pencalonan Cawangan</h3><p class="note">Calon JTP mesti dicalonkan oleh sekurang-kurangnya 2 Cawangan dan menjadi ahli sekurang-kurangnya 2 tahun (Perlembagaan DAP, Fasal XXX). Pengerusi Cawangan mendapat 1 pencalonan daripada Cawangannya sendiri.</p>' +
+        kv('Pencalonan', M.pencalonan(p) + ' / ' + C.PENCALONAN.perlu + (M.pencalonan(p) >= C.PENCALONAN.perlu ? ' ✅' : '')) +
+        kv('Tempoh keahlian', Math.floor(M.tahunKeahlian(p)) + ' tahun' + (M.tahunKeahlian(p) < C.PENCALONAN.tahunAhli ? ' ⚠️ perlu 2 tahun' : ' ✅')) +
+        butang('calon', '📨 Kumpul Pencalonan Cawangan (' + C.PENCALONAN.ap + ' AP)', sp) + sebab(sp);
+      // Langkah 2
+      a += '<h3 class="pkr-h">🗳️ Langkah 2: Kongres Kebangsaan (Ahli JTP)</h3>' +
+        (menang ? kv('Ahli JTP', '✅ Dipilih di Kongres ' + p.tahun) : L > 2 ? kv('Ahli JTP', 'Tidak dipilih tahun ini') : '<p class="note">Daftar bertanding Ahli JTP di bawah. Wakil Cawangan mengundi di Kongres pada bulan ' + C.BULAN_PUSAT + '.</p>');
+      // Langkah 3 & 4
+      var b = '<h3 class="pkr-h">🏛️ Langkah 3: Mesyuarat Pertama JTP</h3><p class="note">30 ahli JTP memilih Setiausaha Agung, Pengerusi Kebangsaan dan Naib Pengerusi Kebangsaan dari kalangan mereka (Perlembagaan DAP, Fasal X.1). Perlu ' + MS.majoriti + ' / ' + MS.ahli + ' undi untuk Setiausaha Agung atau Pengerusi Kebangsaan; Naib Pengerusi sekurang-kurangnya ' + MS.naibMin + ' undi. Setiausaha Agung maksimum ' + C.SA_PENGGAL + ' penggal (Fasal X.2(b)).</p>';
+      if (mt) {
+        b += '<div class="dap-titik">' + titik(1, '#E50019') + titik(mt.sokong, '#2e7d32') + titik(mt.belum, '#bdbdbd') + titik(mt.lawan, '#455a64') + '</div>' +
+          kv('Undian', 'Anda · ' + mt.sokong + ' menyokong · ' + mt.belum + ' belum memutuskan · ' + mt.lawan + ' menyokong lawan') +
+          kv('Sasaran', mt.sasaran ? esc(C.SASARAN[mt.sasaran]) : mt.putus ? 'Tidak bertanding' : 'Belum dipilih');
+        if (!mt.hasil) {
+          b += Object.keys(C.SASARAN).map(function (k) { return butang('sasaran', esc(C.SASARAN[k]), sm, ' data-kod="' + k + '"'); }).join(' ') + ' ' + butang('sasaran', 'Tidak bertanding', sm, ' data-kod=""') + sebab(sm);
+          var sl = M.statusLobi(p); b += '<div style="margin-top:6px">' + butang('lobi', '🤝 Lobi rakan JTP (' + MS.lobiAP + ' AP, ' + rm(MS.lobiMYR) + ')', sl) + sebab(sl) + '</div>';
+        }
+      } else { b += '<p class="note">' + esc(sm.sebab) + '</p>'; }
+      b += kv('Penggal Setiausaha Agung anda', M.penggalSA(p) + ' / ' + C.SA_PENGGAL);
+      b += '<h3 class="pkr-h">📣 Langkah 4: Keputusan</h3>' + (mt && mt.hasil ? kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding') : '<p class="note">Keputusan Mesyuarat Pertama JTP diumumkan pada awal bulan ' + (MS.bulan + 1) + ' dan direkodkan dalam Kronik.</p>');
+      return { atas: a, bawah: b, buka: L === 3 && !!mt, seru: !!(M.perluSasaran && M.perluSasaran(p)) };
+    } catch (e) { return null; }
   }
   W.document.addEventListener('change', function (ev) { var t = ev.target; if (t && t.hasAttribute && t.hasAttribute('data-dap-kw')) { pilihKw = t.value; } });
   W.document.addEventListener('click', function (ev) {
@@ -94,7 +113,10 @@
   var st = W.document.createElement('style');
   st.textContent = '.pkr-h{font-size:.92rem;margin:12px 0 4px}.pkr-rakan{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}.pkr-chip{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--garis,var(--border));border-radius:10px;padding:3px 8px;font-size:.8rem;font-weight:700;opacity:.75}' +
     '.pkr-chip img{width:26px;height:18px;object-fit:contain;border-radius:3px;background:#fff}.pkr-chip--anda{opacity:1;border-color:#00AEEF}';
+  st.textContent += '.dap-langkah{display:flex;gap:4px;margin:6px 0 8px}.dap-langkah__b{flex:1;text-align:center;border:2px solid var(--garis,var(--border));border-radius:8px;font-size:.72rem;font-weight:700;padding:3px 2px;line-height:1.2}.dap-langkah__b small{display:block;font-weight:400;opacity:.8}' +
+    '.dap-langkah__b.is-siap{background:rgba(46,125,50,.16)}.dap-langkah__b.is-kini{background:var(--text,#111);color:var(--bg,#fff)}.dap-pautan{border:2px dashed var(--garis,var(--border));border-radius:10px;padding:8px 10px;margin:10px 0}' +
+    '.tab-seru{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;background:var(--danger,#c62828);color:#fff;font-size:.7rem;font-weight:800;vertical-align:middle}';
   st.textContent += '.dap-titik{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}.dap-titik i{display:inline-block;width:13px;height:13px;border-radius:50%}';
   W.document.head.appendChild(st);
-  W.MyPolitikDAPUI = { kad: kad };
+  W.MyPolitikDAPUI = { kad: kad, pusat: pusat };
 })(window);

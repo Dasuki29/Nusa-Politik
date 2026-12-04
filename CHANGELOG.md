@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.68 — 🗳️ DAP: semua langkah JTP dalam tab Pemilihan
+
+- **Laporan pemain:** selepas menang Ahli JTP, Mesyuarat Pertama JTP perlu dibuka di Profil › DAP, berasingan daripada tab Pemilihan; mengelirukan.
+- **Tab Pemilihan › Pemilihan Pusat (DAP)** kini memaparkan penunjuk langkah dan keempat-empat langkah dalam satu kad: 1. Pencalonan Cawangan (bulan 1–2), 2. Kongres Kebangsaan: daftar Ahli JTP (bulan 3), 3. Mesyuarat Pertama JTP: pilih sasaran & lobi (bulan 4), 4. Keputusan (bulan 5). Langkah 3 dikunci dengan sebab jika belum menang Ahli JTP. Kad dibuka sendiri dengan lencana "Mesyuarat JTP" pada bulan 4.
+- Subtajuk kad Pemilihan Pusat DAP kini menyatakan pegawai JTP dipilih dalam Mesyuarat Pertama JTP.
+- **Lencana "!"** pada tab Pemilihan semasa bulan 4 jika anda Ahli JTP dan belum memilih sasaran (hilang selepas memilih, termasuk "Tidak bertanding").
+- **Profil › DAP** mengekalkan Hubungan JTP, Kongres & caruman, dengan pautan "Buka tab Pemilihan".
+- Logik permainan tidak berubah (syarat, undi, lobi kekal seperti v13.38). Terjemahan EN ditambah.
+- Ujian: unit v14.68 (290 ujian); tools/ujian-dap.js menyemak langkah, pautan dan lencana.
+
 ## v14.67 — 🐸 Pembetulan: Pemilihan Pusat DAP hanya untuk Ahli JTP
 
 - **Pepijat (laporan pemain):** tab Pemilihan › Pemilihan Pusat DAP memaparkan butang Daftar Bertanding bagi Setiausaha Agung, Pengerusi Kebangsaan dan Naib Pengerusi Kebangsaan, walhal jawatan ini dipilih 30 ahli JTP dalam Mesyuarat Pertama JTP (Perlembagaan DAP, Fasal X.1(a)), bukan di Kongres.

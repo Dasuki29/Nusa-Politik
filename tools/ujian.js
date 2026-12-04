@@ -4741,6 +4741,18 @@ ujian('v14.67 DAP: Pemilihan Pusat hanya Ahli JTP (Setiausaha Agung, Pengerusi &
   S.clearPlayer();
 });
 
+ujian('v14.68 DAP: langkah Pemilihan Pusat (Pencalonan, Kongres, Mesyuarat JTP, Keputusan) dan lencana "!"', () => {
+  const D = require('../js/dap.js'); let ty = 2028; P.daftar({}); P.tetap({ parti: 'DAP', tahun: ty, bulan: 1, keahlian: { sejakTahun: 2020, sejakBulan: 1 } });
+  while (!D.adalahTahunPemilihan(S.loadPlayer(), ty)) { ty++; P.tetap({ tahun: ty }); }
+  [[1, 1], [2, 1], [3, 2], [4, 3], [5, 4], [9, 4]].forEach(([b, l]) => { P.tetap({ bulan: b }); betul(D.langkahPusat(S.loadPlayer()) === l, 'bulan ' + b + ' -> langkah ' + l + ' (dapat ' + D.langkahPusat(S.loadPlayer()) + ')'); });
+  P.tetap({ tahun: ty + 1, bulan: 4 }); betul(D.langkahPusat(S.loadPlayer()) === 0, 'luar tahun Kongres = 0');
+  P.tetap({ tahun: ty, bulan: 4, jawatanList: [{ kod: 'ahli_mkt', jawatan: 'Ahli MKT', peringkat: 'pusat', kumpulan: 'utama', pangkat: 8, tahun: ty }] });
+  betul(D.ahliJTPTahunIni(S.loadPlayer()), 'Ahli JTP tahun ini');
+  D.prosesBulan(); betul(D.perluSasaran(S.loadPlayer()), 'lencana "!" selepas Mesyuarat dibuka');
+  betul(D.pilihSasaran(null).ok, 'Tidak bertanding'); betul(!D.perluSasaran(S.loadPlayer()), 'lencana hilang selepas memutuskan (Tidak bertanding)');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -74,9 +74,16 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
     jawatanList: p.jawatanList.concat([{ kod: 'ahli_mkt', jawatan: 'Ahli MKT', peringkat: 'pusat', kumpulan: 'utama', pangkat: 8, tahun: 2028 }]) } }); MyPolitikDAP.prosesBulan(); NusaUI.render(); });
   await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(400);
   const f2 = await pg.textContent('.dap-kad');
-  semak(/Hubungan JTP/.test(f2) && /Pencalonan ke JTP/.test(f2) && /Mesyuarat Pertama JTP/.test(f2) && /Fasal X\.1/.test(f2) && /Fasal IV\.12/.test(f2), 'kad DAP Fasa 2');
+  semak(/Hubungan JTP/.test(f2) && /Pencalonan Cawangan &? ?.*Mesyuarat Pertama JTP/.test(f2) && /Fasal IV\.12/.test(f2) && !(await pg.$('.dap-kad [data-dap="sasaran"]')), 'kad DAP Fasa 2: Hubungan JTP + pautan ke tab Pemilihan (v14.68)');
+  semak(!!(await pg.$('#tab-pemilihan .tab-seru')), 'v14.68: lencana "!" pada tab Pemilihan (Ahli JTP belum pilih sasaran)');
+  await pg.click('.dap-kad [data-act="ke-tab"][data-v="pemilihan"]'); await pg.waitForTimeout(500);
+  const pmD = await pg.textContent('#panel-pemilihan');
+  semak(/Langkah 1: Pencalonan Cawangan/.test(pmD) && /Langkah 2: Kongres Kebangsaan/.test(pmD) && /Langkah 3: Mesyuarat Pertama JTP/.test(pmD) && /Langkah 4: Keputusan/.test(pmD) && /Fasal X\.1/.test(pmD), 'v14.68: langkah JTP dalam Pemilihan Pusat');
+  if (process.env.SKRIN) { await pg.addStyleTag({ content: '.toast-stack,.toast,#mpa-bar,.tut-fab{display:none!important}' }); const kp = await pg.$('#panel-pemilihan section:has(.dap-langkah)'); if (kp) { await kp.screenshot({ path: process.env.SKRIN.replace(/\.png$/, '-pemilihan.png') }).catch(() => {}); } }
+  semak(await pg.$eval('.dap-langkah__b.is-kini', (x) => /Mesyuarat JTP/.test(x.textContent)).catch(() => false), 'v14.68: langkah semasa = Mesyuarat JTP (bulan 4)');
   semak(await pg.$$eval('.dap-titik i', (l) => l.length) === 30, '30 titik ahli JTP');
   await pg.click('[data-dap="sasaran"][data-kod="presiden"]'); await pg.waitForTimeout(300);
+  semak(!(await pg.$('#tab-pemilihan .tab-seru')), 'v14.68: lencana "!" hilang selepas pilih sasaran');
   const s0 = await pg.evaluate(() => MyPolitikDAP.mesyuarat(MyPolitikSave.loadPlayer()).sokong);
   await pg.evaluate(() => { Math.random = () => 0; }); await pg.click('[data-dap="lobi"]'); await pg.waitForTimeout(300);
   semak(await pg.evaluate((a) => MyPolitikDAP.mesyuarat(MyPolitikSave.loadPlayer()).sasaran === 'presiden' && MyPolitikDAP.mesyuarat(MyPolitikSave.loadPlayer()).sokong === a + 1, s0), 'sasaran Setiausaha Agung + lobi');

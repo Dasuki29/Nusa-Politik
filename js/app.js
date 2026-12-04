@@ -1209,6 +1209,7 @@
   };
   function tajukPeringkat(p, lv) {
     var Um = W.MyPolitikUMNO; if (TAJUK_UMNO[lv] && Um && Um.baharu && Um.baharu(p)) { return TAJUK_UMNO[lv]; }
+    if (lv === 'pusat' && W.MyPolitikDAP && W.MyPolitikDAP.adalah(p)) { return ['Pemilihan Pusat', 'Bulan ' + W.MyPolitikDAP.CONFIG.BULAN_PUSAT + ' · 30 Ahli JTP dipilih di Kongres Kebangsaan; Setiausaha Agung, Pengerusi Kebangsaan dan Naib Pengerusi Kebangsaan dipilih dalam Mesyuarat Pertama JTP (langkah 3)']; }   // v14.68
     var St = W.MyPolitikStruktur, mz = function (k) { return St && St.mesyuarat ? St.mesyuarat(p, k) : null; };   // v14.3: tanpa G10 / G2 bagi parti selain UMNO
     if (lv === 'sayap_bahagian' && mz('tanpaG10')) { return ['Pemilihan Sayap Bahagian', 'Bulan 6 · Ketua, Naib Ketua dan AJK Sayap Bahagian (tahun pemilihan)' + (mz('g2Kerusi') ? ' dan ' + mz('g2Kerusi') + ' Perwakilan Sayap Bahagian ke Perhimpunan Sayap Pusat' : '')]; }
     if (lv === 'sayap_bahagian' && mz('g10')) { return ['Pemilihan Sayap Bahagian', 'Bulan 6 · Ketua, Naib Ketua dan AJK Sayap Bahagian (tahun pemilihan) dan ' + mz('g10') + ' Wakil Sayap ke Mesyuarat Perwakilan Bahagian']; }
@@ -1442,12 +1443,15 @@
       var baris = st.pertandingan.filter(function (e) { return e.peringkat === lv; });
       if (!baris.length) { return; }
       var cLv = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">' + tajukPeringkat(p, lv)[0] + '</h2><p class="note"><span>' + tajukPeringkat(p, lv)[1] + '</span><span>. Hanya satu jawatan bagi setiap peringkat boleh dipegang (jika kedua-dua jawatan utama dan sayap dimenangi, yang lebih tinggi dikekalkan); perwakilan dipertandingkan bersama.</span></p>';
+      var dapP = lv === 'pusat' && W.MyPolitikDAPUI && W.MyPolitikDAPUI.pusat ? W.MyPolitikDAPUI.pusat(p) : null;   // v14.68: langkah JTP DAP dalam Pemilihan Pusat
+      if (dapP) { cLv += dapP.atas; }
       baris.forEach(function (e) { cLv += barisPertandingan(e); });
+      if (dapP) { cLv += dapP.bawah; }
       cLv += '</section>';
-      var aktifLv = baris.some(function (e) { return !e.selesai && (e.didaftar || (e.tetingkap && e.tetingkap.status === 'dibuka')); });   // v8.30: hanya peringkat aktif dibuka
+      var aktifLv = baris.some(function (e) { return !e.selesai && (e.didaftar || (e.tetingkap && e.tetingkap.status === 'dibuka')); }) || !!(dapP && dapP.buka);   // v8.30: hanya peringkat aktif dibuka
       if (!aktifLv && !bukaSeterusnya && baris.some(function (e) { return e.terbuka && !e.selesai && (!e.tetingkap || e.tetingkap.status === 'belum_tiba'); })) { aktifLv = true; bukaSeterusnya = true; }   // v14.60: musim seterusnya yang masih boleh didaftar
       var lblLv = baris.filter(function (e) { return e.tetingkap; })[0];
-      h += lipatKad('pm-' + lv, cLv, { buka: aktifLv, lencana: baris.some(function (e) { return e.didaftar && !e.selesai; }) ? 'Didaftar' : (aktifLv && lblLv ? lblLv.tetingkap.label : '') });
+      h += lipatKad('pm-' + lv, cLv, { buka: aktifLv, lencana: dapP && dapP.buka ? 'Mesyuarat JTP' : baris.some(function (e) { return e.didaftar && !e.selesai; }) ? 'Didaftar' : (aktifLv && lblLv ? lblLv.tetingkap.label : '') });
     });
     if (W.MyPolitikSokongUI) { var cSk = W.MyPolitikSokongUI.kad(p); if (cSk) { h += lipatKad('pm-sokong', cSk, { buka: false }); } }   // v14.8: sokong calon pertandingan lain; v14.60: tertutup secara lalai
 
@@ -1711,7 +1715,8 @@
       if (a && t === 'pilihanraya' && b.scrollIntoView && !b.hidden) { try { b.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* abaikan */ } }
     });
     Array.prototype.forEach.call($('bottom-nav').querySelectorAll('button'), function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === state.tab); });
-    var tp = $('tab-pemilihan'); tp.innerHTML = '🗳️ Pemilihan' + (adalahTahunPemilihan(p.tahun) ? '<span class="dot" title="Tahun pemilihan"></span>' : '');
+    var tp = $('tab-pemilihan'), seruD = !!(W.MyPolitikDAP && W.MyPolitikDAP.perluSasaran && W.MyPolitikDAP.perluSasaran(p));   // v14.68: "!" Mesyuarat Pertama JTP menunggu sasaran
+    tp.innerHTML = '🗳️ Pemilihan' + (seruD ? '<b class="tab-seru" title="Mesyuarat Pertama JTP: pilih jawatan sasaran">!</b>' : adalahTahunPemilihan(p.tahun) ? '<span class="dot" title="Tahun pemilihan"></span>' : '');
     var tm = $('tab-mesyuarat'), sedia = M && M.getKeadaanMesyuarat(p).peringkat.some(function (x) { return x.status === 'boleh_mula' || x.status === 'sedang'; });
     var nb = W.NusaPencapaian_UI ? W.NusaPencapaian_UI.bilBaru() : 0, hm = W.MyPolitikHarta && W.MyPolitikHarta.menunggu(S.loadPlayer());   // v8.30: lencana Profil (trofi baharu, pengisytiharan harta)
     var tpf = $('tab-profil'); if (tpf) { tpf.innerHTML = '👤 Profil' + (nb || hm ? '<span class="dot" title="Ada perkara baharu di Profil"></span>' : ''); }

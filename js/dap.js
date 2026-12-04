@@ -188,6 +188,16 @@
   function sekatanCalon(p) { return adalah(p) && tahunKeahlian(p) < CONFIG.PENCALONAN.tahunAhli ? 'Ahli DAP kurang daripada 2 tahun tidak layak menjadi calon pilihan raya (Perlembagaan DAP, Fasal XXX).' : null; }
   function pegangKod(p, kod) { var J0 = J(); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === kod; })); }
   function penggalSA(p) { return Number(st(p).penggalSA) || 0; }
+  /** v14.68: Ahli JTP dimenangi di Kongres tahun ini (langkah 2 dalam tab Pemilihan). */
+  function ahliJTPTahunIni(p) { var J0 = J(), Y = parseInt(p.tahun, 10); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === 'ahli_mkt' && j.tahun === Y; })); }
+  /** v14.68: langkah semasa Pemilihan Pusat DAP: 1 Pencalonan (bulan 1-2), 2 Kongres (bulan 3), 3 Mesyuarat JTP (bulan 4), 4 Keputusan (bulan 5+); 0 di luar tahun Kongres. */
+  function langkahPusat(p) {
+    if (!adalah(p) || !adalahTahunPemilihan(p, p.tahun)) { return 0; }
+    var B = parseInt(p.bulan, 10) || 1;
+    return B <= CONFIG.PENCALONAN.bulanAkhir ? 1 : B <= CONFIG.BULAN_PUSAT ? 2 : B === CONFIG.MESYUARAT.bulan ? 3 : 4;
+  }
+  /** v14.68: lencana "!" pada tab Pemilihan: Ahli JTP belum memilih sasaran Mesyuarat Pertama JTP. */
+  function perluSasaran(p) { var mt = mesyuarat(p); return !!(mt && !mt.hasil && !mt.sasaran && !mt.putus && (parseInt(p.bulan, 10) || 1) === CONFIG.MESYUARAT.bulan); }
   function pencalonan(p) { var m = st(p), c = m.pencalonan && m.pencalonan.tahun === parseInt(p.tahun, 10) ? m.pencalonan.n : 0; return c + (pegangKod(p, 'ketua_cawangan') ? 1 : 0); }
   /** Sekatan jawatan (js/jawatan.js): jawatan pegawai JTP tidak dipertandingkan di Kongres; syarat calon Ahli JTP (Fasal XXX). */
   function sekatanJawatan(p, d) {
@@ -235,7 +245,7 @@
     var p = S().loadPlayer(), s0 = statusMesyuarat(p); if (!s0.boleh) { return { ok: false, ralat: s0.sebab }; }
     if (kod && !CONFIG.SASARAN[kod]) { return { ok: false, ralat: 'Jawatan tidak sah.' }; }
     if (kod === 'presiden' && penggalSA(p) >= CONFIG.SA_PENGGAL) { return { ok: false, ralat: 'Setiausaha Agung tidak boleh memegang jawatan melebihi 3 penggal (Perlembagaan DAP, Fasal X.2(b)).' }; }
-    var m = st(p); m.jtp.sasaran = kod || null;
+    var m = st(p); m.jtp.sasaran = kod || null; m.jtp.putus = true;   // v14.68: sudah memutuskan (termasuk Tidak bertanding)
     var x = simpan(p, m, {}); return x.ok ? { ok: true, mesej: kod ? 'Sasaran anda dalam Mesyuarat Pertama JTP: ' + CONFIG.SASARAN[kod] + '.' : 'Anda tidak bertanding jawatan pegawai JTP.' } : { ok: false, ralat: x.ralat };
   }
   function statusLobi(p) {
@@ -324,5 +334,6 @@
     lantikanSemasa: function () { return null; }, akanTangguh: akanTangguh, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN, prosesBulan: prosesBulan,
     wakilCawangan: wakilCawangan, ahliParlimen: ahliParlimen, penyelaras: penyelaras, segarPenyelaras: segarPenyelaras, kerusiJawatan: kerusiJawatan, bonusJTP: bonusJTP,
     tahunKeahlian: tahunKeahlian, hubJTP: hubJTP, adjCalon: adjCalon, sekatanCalon: sekatanCalon, sekatanJawatan: sekatanJawatan, pencalonan: pencalonan, statusPencalonan: statusPencalonan, kumpulPencalonan: kumpulPencalonan,
-    mesyuarat: mesyuarat, statusMesyuarat: statusMesyuarat, pilihSasaran: pilihSasaran, statusLobi: statusLobi, lobi: lobi, penggalSA: penggalSA };
+    mesyuarat: mesyuarat, statusMesyuarat: statusMesyuarat, pilihSasaran: pilihSasaran, statusLobi: statusLobi, lobi: lobi, penggalSA: penggalSA,
+    ahliJTPTahunIni: ahliJTPTahunIni, langkahPusat: langkahPusat, perluSasaran: perluSasaran };
 });
