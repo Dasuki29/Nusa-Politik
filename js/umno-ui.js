@@ -49,9 +49,13 @@
       else { h += '<p class="note">MKT boleh menangguhkan pemilihan jika PRU dijangka dalam 12 bulan selepas musim pemilihan, dengan syarat pemilihan sudah diadakan dalam penggal Parlimen semasa (Fasal 10.16).</p>'; }
       // Pemilihan Pusat
       var r = M.ringkasPusat(p), sj = M.statusJelajah(p), sp = M.statusPenerangan(p);
-      h += '<h3 class="umno-h">Pemilihan Pusat: perwakilan Bahagian</h3><p class="note">Presiden, Timbalan Presiden, 3 Naib Presiden dan 25 ahli MKT diundi oleh semua perwakilan Mesyuarat Perwakilan Bahagian di ' + r.bilBahagian + ' Bahagian (Fasal 9.3). Ketua sayap Malaysia diundi oleh Mesyuarat Perwakilan sayap Bahagian (Fasal 9.4).</p>' +
+      var sengit = r.senarai.filter(function (x) { return x.sokongan >= 45 && x.sokongan < 55; }).sort(function (x, y) { return Math.abs(x.sokongan - 50) - Math.abs(y.sokongan - 50) || y.wakil - x.wakil; }).slice(0, 4);   // v14.73: Bahagian sengit
+      h += '<h3 class="umno-h">Pemilihan Pusat: kolej ' + r.bilBahagian + ' Bahagian</h3><p class="note">Presiden, Timbalan Presiden, 3 Naib Presiden dan 25 ahli MKT diundi dalam Mesyuarat Perwakilan Bahagian (Fasal 9.3); Ketua sayap Malaysia dalam Mesyuarat Perwakilan sayap Bahagian (Fasal 9.4). Setiap Bahagian = 1 undi kepada calon teratas di Bahagian itu (Naib Presiden: 3 teratas; MKT: 25 teratas). Pemenang = paling banyak Bahagian; tidak perlu 50% + 1. Seri: undi perwakilan.</p>' +
+        '<div class="umno-strip"><div><span>Bahagian condong</span><b>' + r.condong + ' / ' + r.bilBahagian + '</b></div><div><span>Sengit (45–55%)</span><b>' + r.sengit + '</b></div><div><span>Undi popular</span><b>' + Math.round(r.purata) + '%</b></div></div>' +
+        (sengit.length ? '<p class="note" style="margin:6px 0 2px"><b>🎯 Bahagian sengit (jelajah di sini paling berbaloi)</b></p>' + sengit.map(function (x) { return kv(esc(x.nama), x.sokongan + '% · ' + fmt(x.wakil) + ' perwakilan'); }).join('') : '') +
+        '<p class="note">Menang besar di Bahagian sendiri tidak menambah undi kolej: 1 Bahagian tetap 1 undi.</p>' +
         '<p class="note umno-panduan">Naikkan sokongan perwakilan sebelum PAU. Jelajah: +' + C.PUSAT.jelajahNaik + '% di satu Bahagian pilihan. Majlis Penerangan: +' + C.PUSAT.penerangNaik + '% di semua Bahagian dalam satu negeri. Setiap satu sekali sebulan.</p>' +
-        meter('Sokongan perwakilan Bahagian', r.purata, fmt(r.sokongUndi) + ' / ' + fmt(r.pengundi)) + kv('Bahagian condong kepada anda', r.condong + ' / ' + r.bilBahagian);
+        meter('Sokongan perwakilan Bahagian', r.purata, fmt(r.sokongUndi) + ' / ' + fmt(r.pengundi));
       if (!pilihBhg || !r.senarai.some(function (x) { return x.kod === pilihBhg; })) { pilihBhg = r.senarai[0] && r.senarai[0].kod; }
       h += '<label class="note" for="umno-bhg">Bahagian untuk jelajah</label><select id="umno-bhg" class="select" style="width:100%;margin:4px 0 6px" data-umno-bhg>' +
         r.senarai.map(function (x) { return '<option value="' + esc(x.kod) + '"' + (x.kod === pilihBhg ? ' selected' : '') + '>' + esc(x.nama) + ' · ' + x.sokongan + '% · ' + fmt(x.wakil) + ' perwakilan</option>'; }).join('') + '</select>' +

@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.73 — 🗳️ UMNO: Pemilihan Pusat ikut kolej Bahagian
+
+- **Soalan pemain:** pemilihan Presiden UMNO bukan undi popular, tetapi berdasarkan bilangan Bahagian yang dimenangi. Benar bagi semua jawatan pusat sejak 2013: 2018 Presiden 99 / 61 / 30 Bahagian (39,197 / 32,592 / 20,462 undi perwakilan); 2013 Naib Presiden Hishammuddin menang Bahagian walaupun Mukhriz lebih undi popular; 2023 Naib Presiden 124 / 114 / 107 Bahagian; Pengerusi Tetap 178 Bahagian.
+- **Enjin (js/election.js `undiKolej`):** bagi UMNO, Presiden, Timbalan Presiden, Naib Presiden, MKT, serta Ketua / Naib Ketua sayap Malaysia diundi Bahagian demi Bahagian. Kekuatan pemain di setiap Bahagian ikut sokongan perwakilan Bahagian itu, dengan hingar tempatan setiap calon dan ayunan hari mengundi seluruh negara. Calon teratas (atau kerusi teratas) di setiap Bahagian mendapat 1 undi kolej. Pemenang = paling banyak Bahagian, tidak perlu 50% + 1; seri diputuskan undi perwakilan. ⚠️ Bagi sayap, sistem kolej ialah andaian (Fasal 9.4), dan sokongan sayap dianggap sama di semua Bahagian.
+- **Keseimbangan:** peluang menang hampir sama seperti undi popular (simulasi: kekuatan ±5, 1 dan 3 kerusi). Anggaran menggunakan 120 larian.
+- **Paparan:** keputusan memaparkan "x / 191 Bahagian, y undi perwakilan" dan jadual calon (Bahagian, undi perwakilan), dengan amaran jika pemenang undi popular kalah. Anggaran peluang memaparkan julat Bahagian dimenangi (persentil 10–90). Profil › UMNO: kolej 191 Bahagian, Bahagian condong, Bahagian sengit (45–55%), undi popular, dan 4 Bahagian sengit sebagai sasaran jelajah. Terjemahan EN.
+- Parti lain tidak berubah. Kos, AP, jelajah dan peratus sokongan tidak berubah.
+- Ujian: unit v14.73 (293 ujian); tools/ujian-umno.js menyemak kad kolej, undian MKT ikut kolej dan jadual keputusan.
+
 ## v14.72 — 🟡 PPP: struktur pusat ikut penyelidikan 2023–2026
 
 Sumber: laporan penyelidikan "Perlembagaan dan struktur PPP" (berita 2018–2026; teks perlembagaan PPP tidak tersedia di internet).

@@ -1171,13 +1171,23 @@
       '<p class="note">Gaya ini dikira daripada pilihan anda dalam permainan dan boleh berubah.</p></section>';
   }
 
+  /** v14.73: jadual keputusan kolej Bahagian UMNO: calon, Bahagian dimenangi, undi perwakilan (pemenang + 2 terdekat, dan anda). */
+  function jadualKolej(kep) {
+    var j = (kep.jadual || []).filter(function (x, i) { return i < Math.min(kep.kerusi || 1, 3) + 2 || x.pemain; }), maksU = 0, pU = null;
+    j.forEach(function (x) { if (x.undi > maksU) { maksU = x.undi; pU = x; } });
+    var t = '<table class="tb-kolej"><thead><tr><th>Calon</th><th>Bahagian</th><th>Undi perwakilan</th></tr></thead><tbody>' + j.map(function (x) {
+      return '<tr' + (x.pemain ? ' class="is-anda"' : '') + '><td>' + (x.menang ? '✅ ' : '') + (x.pemain ? 'Anda' : '<span data-i18n-skip>' + esc(x.nama) + '</span>') + '</td><td><b>' + fmt(x.bahagian || 0) + '</b></td><td' + (x === pU ? ' style="font-weight:800"' : '') + '>' + fmt(x.undi) + '</td></tr>'; }).join('') + '</tbody></table>';
+    if (pU && !pU.menang) { t += '<p class="note">⚠️ Calon dengan undi perwakilan tertinggi kalah kerana kurang Bahagian. Ini pernah berlaku dalam pemilihan Naib Presiden UMNO 2013.</p>'; }
+    return t;
+  }
   function barisPertandingan(e) {
     var a = state.anggaran[e.kod], kep = e.keputusan, h = '', cb = state.cabaran;
     var dicabar = !!(cb && e.jenis === 'jawatan' && !e.selesai && (cb.kod ? cb.kod === e.kod : cb.jawatanDicabar === e.jawatan));   // v8.0
     h += '<div class="item"><div class="item__head"><div><div class="item__title">' + esc(e.jawatan) + (e.pertahan ? ' <span class="badge badge--gold">Pertahan</span>' : '') + (dicabar ? ' <span class="badge badge--red" title="Pencabar menguatkan calon lawan">Dicabar: ' + esc(cb.penentang && cb.penentang.nama) + '</span>' : '') + (e.kumpulan === 'sayap' ? ' <span class="badge">Sayap</span>' : '') + '</div>' +
       '<p class="item__desc">' + fmt(e.kerusi) + ' kerusi' + (e.ipPerlu && !e.pertahan ? ' · perlu ' + e.ipPerlu + ' IP' : '') + (e.tetingkap ? ' · pengundian ' + esc(e.tetingkap.label.toLowerCase()) : '') + (e.sebab && !e.terbuka ? ' · ' + esc(e.sebab) : '') + '</p></div>' + chipPertandingan(e) + '</div>';
     if (kep) {
-      h += '<p class="result ' + (kep.menang ? 'is-good' : 'is-bad') + '">' + (kep.menang ? 'Menang' : 'Kalah') + ': kedudukan ' + kep.kedudukan + ' daripada ' + kep.jumlahCalon + ' calon, ' + fmt(kep.undi) + ' undi.</p>';
+      h += kep.kolej ? '<p class="result ' + (kep.menang ? 'is-good' : 'is-bad') + '">' + (kep.menang ? 'Menang' : 'Kalah') + ': kedudukan ' + kep.kedudukan + ' daripada ' + kep.jumlahCalon + ' calon, ' + kep.bahagian + ' / ' + kep.kolej + ' Bahagian, ' + fmt(kep.undi) + ' undi perwakilan.</p>' + jadualKolej(kep)   // v14.73: UMNO kolej Bahagian
+        : '<p class="result ' + (kep.menang ? 'is-good' : 'is-bad') + '">' + (kep.menang ? 'Menang' : 'Kalah') + ': kedudukan ' + kep.kedudukan + ' daripada ' + kep.jumlahCalon + ' calon, ' + fmt(kep.undi) + ' undi.</p>';
     } else {
       h += '<div class="item__row">';
       if (!e.didaftar) { h += '<button type="button" class="btn btn--primary btn--sm" data-act="daftar" data-kod="' + esc(e.kod) + '" data-fk="d:' + esc(e.kod) + '"' + (e.terbuka ? '' : ' disabled') + '>' + (e.pertahan ? 'Pertahankan Jawatan' : 'Daftar Bertanding') + '</button>'; }
@@ -1189,6 +1199,7 @@
       h += '</div>';
       if (a) { h += a.ok ? '<div class="result pel-julat"><p style="margin:0"><span class="badge' + (a.label === 'Selesa' ? ' badge--success' : a.label === 'Seimbang' ? ' badge--gold' : ' badge--red') + '">' + esc(a.label) + '</span> <span>Peluang menang</span> <b>' + a.peluangMenang + '%</b> · <span>julat tinjauan ' + a.julat[0] + '-' + a.julat[1] + '%</span></p>' +   // v14.60: julat & label
         '<div class="pel-bar" aria-hidden="true"><i style="left:' + a.julat[0] + '%;width:' + Math.max(1, a.julat[1] - a.julat[0]) + '%"></i><b style="left:' + a.peluangMenang + '%"></b></div>' +
+        (a.bahagian ? '<p class="note" style="margin:0"><span>Anggaran Bahagian dimenangi</span> <b>' + a.bahagian.bawah + '–' + a.bahagian.atas + ' / ' + a.bahagian.jumlah + '</b> · <span>dikira Bahagian demi Bahagian (satu Bahagian satu undi)</span></p>' : '') +   // v14.73
         '<p class="note" style="margin:0"><span>Kekuatan anda ' + a.kekuatan + '/100</span> · <span>' + a.jumlahCalon + ' calon</span> · <span>kedudukan purata ' + a.kedudukanPurata + '</span> · <span>ayunan hari mengundi ±' + a.ayunan + '</span></p></div>' : '<p class="result">' + esc(a.ralat) + '</p>'; }
     }
     return h + '</div>';
@@ -1938,7 +1949,7 @@
       h += '<h3>Keputusan Pemilihan</h3><ul class="ring__usul">';
       r.pemilihan.forEach(function (x) {
         h += '<li><span class="ring__tag ring__tag--' + (x.menang ? 'ya' : 'tidak') + '">' + (x.menang ? 'MENANG' : 'KALAH') + '</span><b>' + esc(x.jawatan) + '</b>' +
-          '<small>Kedudukan ' + x.kedudukan + ' daripada ' + x.jumlahCalon + ' calon (' + x.kerusi + ' kerusi, ' + fmt(x.undi) + ' undi) · ' + tanda(x.ip) + ' IP</small></li>';
+          '<small>Kedudukan ' + x.kedudukan + ' daripada ' + x.jumlahCalon + ' calon (' + x.kerusi + ' kerusi, ' + (x.kolej ? x.bahagian + ' / ' + x.kolej + ' Bahagian, ' + fmt(x.undi) + ' undi perwakilan' : fmt(x.undi) + ' undi') + ') · ' + tanda(x.ip) + ' IP</small></li>';   // v14.73
       });
       h += '</ul>';
     }

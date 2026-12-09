@@ -48,7 +48,13 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   semak(await pg.evaluate(() => !!MyPolitikSave.loadPlayer().umno.penerangan), 'Majlis Penerangan diadakan');
   await pg.click('[data-umno="ketua"][data-pr-umno="bahagian"][data-pilih-umno="muda"]'); await pg.waitForTimeout(400);
   semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().umno.lantikKetua.bahagian.pilihan === 'muda'), 'lantikan pelapis muda');
+  pf = await pg.textContent('#panel-profil');
+  semak(/kolej 191 Bahagian/.test(pf) && /Bahagian condong/.test(pf) && /Sengit \(45–55%\)/.test(pf) && /Undi popular/.test(pf) && /1 Bahagian tetap 1 undi/.test(pf), 'v14.73: kad UMNO kolej Bahagian (condong, sengit, undi popular)');
+  const kj = await pg.evaluate(() => { const E = MyPolitikElection; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { bulan: 6, ip: 900, penggalSelesai: true } }); const d = E.daftarBertanding('ahli_mkt'); if (!d.ok) { return 'daftar: ' + d.ralat; } const r = E.jalankanPemilihan('ahli_mkt'); NusaUI.render(); return r.ok ? r.keputusan.kolej : 'undi: ' + r.ralat; });
+  semak(kj === 191, 'v14.73: MKT diundi ikut kolej 191 Bahagian (' + kj + ')');
   await pg.click('[data-tab="pemilihan"]'); await pg.waitForTimeout(500);
+  semak(await pg.$eval('#panel-pemilihan', (x) => !!x.querySelector('.tb-kolej') && /Bahagian, [\d,]+ undi perwakilan/.test(x.textContent)).catch(() => false), 'v14.73: jadual keputusan kolej (Bahagian dan undi perwakilan)');
+  if (process.env.SKRIN) { await pg.addStyleTag({ content: '.toast-stack,.toast,#mpa-bar,.tut-fab{display:none!important}' }); const it = await pg.$('#panel-pemilihan .item:has(.tb-kolej)'); if (it) { await it.screenshot({ path: process.env.SKRIN.replace(/\.png$/, '-keputusan.png') }).catch(() => {}); } await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(400); const kd = await pg.$('.umno-kad'); if (kd) { await kd.screenshot({ path: process.env.SKRIN }).catch(() => {}); } await pg.click('[data-tab="pemilihan"]'); await pg.waitForTimeout(400); }
   const pm = await pg.textContent('#panel-pemilihan');
   semak(/Tempoh Pemilihan/.test(pm), 'banner Tempoh Pemilihan');
   semak(/diundi oleh perwakilan Mesyuarat Perwakilan Bahagian di 191 Bahagian/.test(pm) && !/Pemilihan Pusat \(PAU\)/.test(pm), 'tajuk Pemilihan Pusat di Bahagian');

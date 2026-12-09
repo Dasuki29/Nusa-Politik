@@ -4782,6 +4782,28 @@ ujian('v14.71 DAP: calon pegawai JPKP = anggota JPKP (Pengerusi Cawangan, Ketua 
   S.clearPlayer();
 });
 
+ujian('v14.73 UMNO: Pemilihan Pusat ikut kolej Bahagian (satu Bahagian satu undi; Naib Presiden 3 teratas; pemenang paling banyak Bahagian)', () => {
+  // undiKolej asas: setiap Bahagian satu undi kepada calon teratas; jumlah undi kolej = bilangan Bahagian x kerusi
+  let sd = 7; const rng = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+  const kol = { purata: 50, b: Array.from({ length: 191 }, (_, i) => ({ kod: 'b' + i, w: 300 + (i % 7) * 50, s: 50 })) };
+  const c1 = [{ nama: 'A', pemain: true, kekuatan: 50 }, { nama: 'B', kekuatan: 50 }, { nama: 'C', kekuatan: 40 }];
+  let h = E.undiKolej(c1, 1, kol, rng); sama(h.kolej, 191); sama(h.jadual.reduce((a, j) => a + j.bahagian, 0), 191, '191 undi kolej (1 kerusi)');
+  betul(h.jadual[0].menang && h.jadual[0].bahagian >= h.jadual[1].bahagian, 'pemenang paling banyak Bahagian');
+  h = E.undiKolej(c1.concat([{ nama: 'D', kekuatan: 45 }]), 3, kol, rng); sama(h.jadual.reduce((a, j) => a + j.bahagian, 0), 191 * 3, 'Naib Presiden: 3 undi kolej setiap Bahagian');
+  // sokongan Bahagian menentukan Bahagian yang dimenangi pemain
+  const kol2 = { purata: 50, b: kol.b.map((x, i) => Object.assign({}, x, { s: i < 120 ? 80 : 20 })) };
+  let bh = 0; for (let i = 0; i < 20; i++) { bh += E.undiKolej([{ nama: 'A', pemain: true, kekuatan: 50 }, { nama: 'B', kekuatan: 50 }], 1, kol2, rng).jadual.find((j) => j.pemain).bahagian; }
+  betul(bh / 20 > 100, 'Bahagian sokongan tinggi dimenangi (purata ' + bh / 20 + ')');
+  // enjin: UMNO pusat guna kolej, peringkat lain tidak
+  P.daftar({}); P.tetap({ ip: 600, keahlian: { sejakTahun: 2010, sejakBulan: 1 }, penggalSelesai: true, jawatan: 'Ketua Bahagian', jawatanList: [pegang('ketua_bahagian', 2026)], bulan: 6 });
+  betul(E.daftarBertanding('ahli_mkt').ok, 'daftar MKT');
+  const a = E.anggarkanPeluang('ahli_mkt', { rng: rng, ulangan: 20 }); betul(a.ok && a.bahagian && a.bahagian.jumlah === 191 && a.bahagian.bawah <= a.bahagian.atas, 'anggaran julat Bahagian');
+  const r = E.jalankanPemilihan('ahli_mkt', { rng: rng }); betul(r.ok, r.ralat); sama(r.keputusan.kolej, 191); betul(typeof r.keputusan.bahagian === 'number', 'keputusan ada Bahagian dimenangi');
+  betul(r.keputusan.jadual.every((j, i, x) => i === 0 || x[i - 1].bahagian >= j.bahagian), 'jadual tersusun ikut Bahagian');
+  sama(typeof g.MyPolitikUMNO.ringkasPusat(S.loadPlayer()).sengit, 'number', 'ringkasan: Bahagian sengit');
+  P.tetap({ parti: 'MCA' }); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

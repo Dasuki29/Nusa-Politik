@@ -1416,3 +1416,12 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .kl-baris { flex-wrap: wrap; }
 .kl-baris__kiri { flex: 1 1 260px; min-width: 0; }
 .kl-baris > .pbg-3 { flex: 0 1 auto; margin-left: auto !important; }
+
+/* v14.73: jadual keputusan kolej Bahagian UMNO */
+.tb-kolej { width: 100%; border-collapse: collapse; font-size: .8rem; margin: 4px 0 6px; }
+.tb-kolej th, .tb-kolej td { text-align: left; padding: 3px 4px; border-bottom: 1px dashed var(--garis, #bbb); }
+.tb-kolej th + th, .tb-kolej td + td { text-align: right; }
+.tb-kolej tr.is-anda td { font-weight: 700; background: rgba(245, 180, 0, .15); }
+.umno-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0; }
+.umno-strip > div { border: 2px solid var(--garis, #111); border-radius: 10px; padding: 5px 7px; background: rgba(245, 180, 0, .12); font-size: .74rem; }
+.umno-strip b { display: block; font-size: 1rem; }

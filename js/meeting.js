@@ -1108,7 +1108,7 @@
       tanpaPenyertaan: tanpaPenyertaan.length,
       pemilihan: pemilihan.filter(function (x) { return x.ok; }).map(function (x) {
         var k = x.keputusan;
-        return { kod: k.kod, jawatan: k.jawatan, menang: k.menang, kedudukan: k.kedudukan, jumlahCalon: k.jumlahCalon, kerusi: k.kerusi, undi: k.undi, ip: x.perubahan ? x.perubahan.ip : 0 };
+        return { kod: k.kod, jawatan: k.jawatan, menang: k.menang, kedudukan: k.kedudukan, jumlahCalon: k.jumlahCalon, kerusi: k.kerusi, undi: k.undi, bahagian: k.bahagian, kolej: k.kolej, ip: x.perubahan ? x.perubahan.ip : 0 };
       }),
       bulanTutup: p.bulan,
       usul: usulList.map(function (a) {

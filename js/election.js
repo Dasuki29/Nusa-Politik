@@ -81,6 +81,7 @@
     BONUS_SAYAP: 8,                      // kekuatan tambahan dalam pertandingan sayap sendiri
     BONUS_PENCABAR: { amaran: 5, kritikal: 8 },   // v8.0: kekuatan tambahan calon yang mencabar jawatan anda (ikut tahap amaran)
     ANGGARAN_ULANGAN: 300,
+    KOLEJ: { faktor: 0.6, tempatan: 5, ulangan: 120 },   // v14.73: UMNO kolej Bahagian: kesan sokongan Bahagian pada kekuatan pemain, hingar tempatan setiap calon, larian anggaran
     AYUNAN: 6,                           // v14.60: ayunan kekuatan setiap calon pada hari mengundi (sisihan piawai)
     LABEL_PELUANG: [[70, 'Selesa'], [30, 'Seimbang'], [0, 'Sukar']],               // bilangan larian simulasi pengundian
     // Berat kekuatan calon (jumlah setiap peringkat = 1)
@@ -533,19 +534,43 @@
   }
 
   /** Satu pusingan undi blok: setiap pengundi boleh menanda sehingga 'kerusi' calon. */
-  function undi(calon, kerusi, pemilih, rng) {
+  function undi(calon, kerusi, pemilih, rng, tanpaAyunan) {
     var hadir = Math.round(pemilih * (0.55 + rng() * 0.25));
-    var ay = CONFIG.AYUNAN || 0, w = calon.map(function (c) { return Math.exp((c.kekuatan + (ay ? normal(rng, 0, ay) : 0)) / 18); });   // v14.60: ayunan hari mengundi
+    var ay = tanpaAyunan ? 0 : (CONFIG.AYUNAN || 0), w = calon.map(function (c) { return Math.exp((c.kekuatan + (ay ? normal(rng, 0, ay) : 0)) / 18); });   // v14.60: ayunan hari mengundi
     var jumlahW = w.reduce(function (a, b) { return a + b; }, 0);
     var jadual = calon.map(function (c, i) {
       var kebarangkalian = Math.min(0.97, 0.9 * kerusi * w[i] / jumlahW);
       var jangka = hadir * kebarangkalian, sisihan = Math.sqrt(hadir * kebarangkalian * (1 - kebarangkalian));
-      return { nama: c.nama, pemain: c.pemain, undi: clamp(Math.round(normal(rng, jangka, sisihan)), 0, hadir) };
+      return { nama: c.nama, pemain: c.pemain, undi: clamp(Math.round(normal(rng, jangka, sisihan)), 0, hadir), i: i };
     });
     jadual.sort(function (a, b) { return b.undi - a.undi; });
     jadual.forEach(function (j, i) { j.kedudukan = i + 1; j.menang = i < kerusi; });
+    if (!tanpaAyunan) { jadual.forEach(function (j) { delete j.i; }); }
     return { hadir: hadir, jadual: jadual };
   }
+  /** v14.73: UMNO kolej Bahagian (Fasal 9.3): setiap Bahagian mengundi berasingan; calon teratas (kerusi teratas) di Bahagian itu mendapat 1 undi kolej.
+   *  Pemenang = paling banyak Bahagian (tidak perlu 50% + 1); seri: undi perwakilan. Ayunan hari mengundi sekali bagi setiap calon (seluruh negara). */
+  function undiKolej(calon, kerusi, kolej, rng) {
+    var K = CONFIG.KOLEJ, ay = CONFIG.AYUNAN || 0, tot = calon.map(function () { return { u: 0, b: 0 }; }), hadir = 0;
+    var hari = calon.map(function () { return ay ? normal(rng, 0, ay) : 0; });
+    kolej.b.forEach(function (bh) {
+      var cl = calon.map(function (c, i) { return { nama: c.nama, pemain: c.pemain, kekuatan: c.kekuatan + hari[i] + (c.pemain ? (bh.s - kolej.purata) * K.faktor : 0) + normal(rng, 0, K.tempatan) }; });
+      var h = undi(cl, kerusi, bh.w, rng, true); hadir += h.hadir;
+      h.jadual.forEach(function (j) { tot[j.i].u += j.undi; if (j.menang) { tot[j.i].b++; } });
+    });
+    var jadual = calon.map(function (c, i) { return { nama: c.nama, pemain: c.pemain, undi: tot[i].u, bahagian: tot[i].b }; });
+    jadual.sort(susunKolej);
+    jadual.forEach(function (j, i) { j.kedudukan = i + 1; j.menang = i < kerusi; });
+    return { hadir: hadir, jadual: jadual, kolej: kolej.b.length };
+  }
+  function susunKolej(a, b) { return ((b.bahagian || 0) - (a.bahagian || 0)) || (b.undi - a.undi); }
+  /** v14.73: data kolej untuk pertandingan pusat UMNO (jawatan induk dan Ketua / Naib Ketua sayap Malaysia); null bagi parti / peringkat lain. */
+  function kolejUntuk(p, peringkat, jenis) {
+    if (jenis === 'perwakilan' || (peringkat !== 'pusat' && peringkat !== 'sayap_pau')) { return null; }
+    var um = umnoP(p, true); if (!um || !um.M.kolejPusat) { return null; }
+    try { return um.M.kolejPusat(p, peringkat === 'sayap_pau'); } catch (e) { return null; }
+  }
+  function undiBina(b, rng) { return b.kolej ? undiKolej(b.calon, b.kerusi, b.kolej, rng) : undi(b.calon, b.kerusi, b.pemilih, rng); }
 
   function bina(p, st, d, opts) {
     var peringkat = d.peringkat, kerusi = d.jenis === 'perwakilan' ? (d.kerusi || 1) : kerusiParti(p, d);   // v13.37: DAP: Ahli JTP 30; v13.57: struktur parti (MCA 4 Naib Presiden, MIC 21 CWC, ...)
@@ -576,7 +601,7 @@
     var SKb = gR && gR.MyPolitikSokong, bSk = SKb && SKb.bonusSekutu ? SKb.bonusSekutu(p) : 0;
     var KLb = gR && gR.MyPolitikKeluarga; if (KLb && KLb.bonusPemilihan) { bSk += KLb.bonusPemilihan(p, peringkat); }   // v14.18: Anak Tokoh (dinasti)   // v14.8: sekutu daripada sokongan pertandingan lain
     calon.push({ nama: p.nama, pemain: true, kekuatan: kekuatanPemain(p, st, peringkat, d) + bSk });
-    return { calon: calon, kerusi: kerusi, pemilih: pemilihParti(p, d, opts) || bilPemilih(p, peringkat, opts) };
+    return { calon: calon, kerusi: kerusi, pemilih: pemilihParti(p, d, opts) || bilPemilih(p, peringkat, opts), kolej: kolejUntuk(p, peringkat, d.jenis) };
   }
 
   /** v8.0: cabaran aktif terhadap jawatan yang sedang dipertandingkan (null jika tiada). */
@@ -595,11 +620,11 @@
     if (!p) { return gagal('tiada_profil', 'Tiada profil pemain.'); }
     var st = getKeadaanPemilihan(p), d = st.daftar[kod];
     if (!d) { return gagal('belum_daftar', 'Daftar bertanding dahulu.'); }
-    var b = bina(p, st, d, opts), rng = opts.rng || Math.random, n = opts.ulangan || CONFIG.ANGGARAN_ULANGAN;
+    var b = bina(p, st, d, opts), rng = opts.rng || Math.random, n = opts.ulangan || (b.kolej ? CONFIG.KOLEJ.ulangan : CONFIG.ANGGARAN_ULANGAN), bhg = [];   // v14.73: kolej Bahagian lebih berat, larian dikurangkan
     var menang = 0, jumlahKedudukan = 0, kump = 10, saiz = Math.max(1, Math.floor(n / kump)), mk = [], mKini = 0;   // v14.60: julat tinjauan antara kumpulan larian
     for (var i = 0; i < n; i++) {
-      var h = undi(b.calon, b.kerusi, b.pemilih, rng);
-      var sendiri = h.jadual.filter(function (j) { return j.pemain; })[0];
+      var h = undiBina(b, rng);
+      var sendiri = h.jadual.filter(function (j) { return j.pemain; })[0]; if (b.kolej) { bhg.push(sendiri.bahagian); }
       if (sendiri.menang) { menang++; mKini++; }
       jumlahKedudukan += sendiri.kedudukan;
       if ((i + 1) % saiz === 0) { mk.push(100 * mKini / saiz); mKini = 0; }
@@ -609,7 +634,8 @@
       ok: true, kod: kod, jawatan: d.jawatan, kerusi: b.kerusi, jumlahCalon: b.calon.length,
       kekuatan: Math.round(b.calon[b.calon.length - 1].kekuatan),
       peluangMenang: pM, kedudukanPurata: Math.round(10 * jumlahKedudukan / n) / 10, ulangan: n,
-      julat: [Math.max(0, Math.round(pM - sdM)), Math.min(100, Math.round(pM + sdM))], label: labelPeluang(pM), ayunan: CONFIG.AYUNAN
+      julat: [Math.max(0, Math.round(pM - sdM)), Math.min(100, Math.round(pM + sdM))], label: labelPeluang(pM), ayunan: CONFIG.AYUNAN,
+      bahagian: b.kolej ? (function () { bhg.sort(function (x, y) { return x - y; }); return { bawah: bhg[Math.floor(bhg.length * 0.1)], atas: bhg[Math.min(bhg.length - 1, Math.floor(bhg.length * 0.9))], jumlah: b.kolej.b.length }; })() : undefined   // v14.73: julat Bahagian dimenangi (persentil 10-90)
     };
   }
 
@@ -791,7 +817,7 @@
         (win.status === 'belum_tiba' ? 'Sekarang bulan ' + p.bulan + ', teruskan ke bulan seterusnya.' : 'Musim ini sudah tamat.'));
     }
 
-    var rng = opts.rng || Math.random, b = bina(p, st, d, opts), h = undi(b.calon, b.kerusi, b.pemilih, rng);
+    var rng = opts.rng || Math.random, b = bina(p, st, d, opts), h = undiBina(b, rng);   // v14.73: UMNO pusat ikut kolej Bahagian
     tambahUndiPemain(h.jadual, b.kerusi, pilihanKertas(st, kod));                    // v14.27: undi anda dalam kertas undi mesyuarat
     var sendiri = h.jadual.filter(function (j) { return j.pemain; })[0], menang = sendiri.menang;
     var jenis = d.jenis === 'perwakilan' ? 'perwakilan' : 'jawatan';
@@ -806,7 +832,7 @@
 
     var keputusan = {
       kod: kod, jawatan: d.jawatan, peringkat: d.peringkat, kerusi: b.kerusi, pemilih: b.pemilih, hadir: h.hadir,
-      menang: menang, kedudukan: sendiri.kedudukan, undi: sendiri.undi, jumlahCalon: b.calon.length, dilantik: dilantik || undefined, pemenang: h.jadual.filter(function (j) { return j.menang; }).map(function (j) { return j.nama; }),
+      menang: menang, kedudukan: sendiri.kedudukan, undi: sendiri.undi, bahagian: h.kolej ? sendiri.bahagian : undefined, kolej: h.kolej || undefined, jumlahCalon: b.calon.length, dilantik: dilantik || undefined, pemenang: h.jadual.filter(function (j) { return j.menang; }).map(function (j) { return j.nama; }),
       jadual: h.jadual.filter(function (j, i) { return i < 10 || j.pemain; }), tahun: p.tahun, tarikh: new Date().toISOString()
     };
     st.keputusan[kod] = keputusan;
@@ -922,7 +948,7 @@
   function tambahUndiPemain(jadual, kerusi, pilihan) {
     if (!pilihan || !pilihan.length) { return; }
     jadual.forEach(function (j) { if (pilihan.indexOf(j.nama) >= 0) { j.undi += 1; j.undiAnda = true; } });
-    jadual.sort(function (a, b) { return b.undi - a.undi; });
+    jadual.sort(susunKolej);   // v14.73: kolej: Bahagian dahulu (undi anda hanya menambah undi perwakilan)
     jadual.forEach(function (j, i) { j.kedudukan = i + 1; j.menang = i < kerusi; });
   }
   /**
@@ -942,7 +968,7 @@
         jd = kp.jadual || [];
       } else {
         var rng = opts.rng || S.rngBerbenih(p.id + '|' + p.tahun + '|' + h.kod + '|kertas'), d = { kod: h.kod, jenis: h.jenis || 'jawatan', peringkat: h.peringkat, kerusi: h.kerusi };
-        var u = undi(h.calon, h.kerusi, pemilihParti(p, d) || bilPemilih(p, h.peringkat), rng); jd = u.jadual;
+        var kj = kolejUntuk(p, h.peringkat, d.jenis), u = kj ? undiKolej(h.calon, h.kerusi, kj, rng) : undi(h.calon, h.kerusi, pemilihParti(p, d) || bilPemilih(p, h.peringkat), rng); jd = u.jadual;   // v14.73
         tambahUndiPemain(jd, h.kerusi, pilihan);
         if (OGn && OGn.kemasKeputusan) { var pp = npc ? Object.assign({}, p, { npc: npc }) : p, b = OGn.kemasKeputusan(pp, h.kod, jd); if (b) { npc = b; } }
       }
@@ -1039,7 +1065,7 @@
     tarikBalik: tarikBalik,
     senaraiKempen: senaraiKempen,
     jalankanKempen: jalankanKempen,
-    undi: undi, labelPeluang: labelPeluang, anggarkanPeluang: anggarkanPeluang,
+    undi: undi, undiKolej: undiKolej, labelPeluang: labelPeluang, anggarkanPeluang: anggarkanPeluang,
     jalankanPemilihan: jalankanPemilihan,
     jalankanPemilihanPeringkat: jalankanPemilihanPeringkat,
     kertasUndi: kertasUndi, kertasDihantar: kertasDihantar, hantarUndi: hantarUndi, jalankanKertas: jalankanKertas,

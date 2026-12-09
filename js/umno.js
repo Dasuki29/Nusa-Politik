@@ -236,9 +236,15 @@
   function ringkasPusat(p) {
     var sb = sokonganBahagian(p), d = DATA(), ks = Object.keys(sb), jum = 0, condong = 0, pengundi = 0;
     ks.forEach(function (k) { var w = perwakilan(k); pengundi += w; jum += sb[k] * w; if (sb[k] >= 50) { condong++; } });
-    var purata = pengundi ? jum / pengundi : 0;
-    return { purata: Math.round(purata * 10) / 10, condong: condong, bilBahagian: ks.length, pengundi: pengundi, sokongUndi: Math.round(pengundi * purata / 100),
+    var purata = pengundi ? jum / pengundi : 0, sengit = ks.filter(function (k) { return sb[k] >= 45 && sb[k] < 55; }).length;   // v14.73: Bahagian sengit (45-55%)
+    return { purata: Math.round(purata * 10) / 10, condong: condong, sengit: sengit, bilBahagian: ks.length, pengundi: pengundi, sokongUndi: Math.round(pengundi * purata / 100),
       senarai: ks.map(function (k) { return { kod: k, nama: d.bahagian[k].n, negeri: d.bahagian[k].ng, sokongan: Math.round(sb[k]), wakil: perwakilan(k) }; }).sort(function (a, b) { return a.sokongan - b.sokongan || a.nama.localeCompare(b.nama); }) };
+  }
+  /** v14.73: kolej Bahagian (Fasal 9.3; amalan 2013, 2018, 2023): sokongan dan perwakilan setiap Bahagian untuk undian satu Bahagian satu undi.
+   *  sayap: tiada sokongan sayap ikut Bahagian, jadi semua Bahagian = purata (hanya hingar tempatan). */
+  function kolejPusat(p, sayap) {
+    var sb = sokonganBahagian(p), ks = Object.keys(sb), r = ringkasPusat(p);
+    return { purata: r.purata, b: ks.map(function (k) { return { kod: k, w: perwakilan(k), s: sayap ? r.purata : sb[k] }; }) };
   }
   function bonusPusat(p) {
     if (!adalah(p)) { return 0; }
@@ -418,7 +424,7 @@
   function kiraJelajahNegeri(p) { try { var m = st(p); return Object.assign({}, m.jelajahNegeri || {}); } catch (e) { return {}; } }
   return { CONFIG: CONFIG, kiraJelajahNegeri: kiraJelajahNegeri, adalah: adalah, khasDari: khasDari, kit: kit, musim: musim, senaraiTahun: senaraiTahun, adalahTahunPemilihan: adalahTahunPemilihan, tahunLepas: tahunLepas, tahunSeterusnya: tahunSeterusnya,
     lama: lama, baharu: baharu, kitaranId: kitaranId, takwimKini: takwimKini, musimKhasKini: musimKhasKini, kunciMesyuarat: kunciMesyuarat, tempohPemilihan: tempohPemilihan, statusKitaran: statusKitaran,
-    sokonganBahagian: sokonganBahagian, perwakilan: perwakilan, ringkasPusat: ringkasPusat, bonusPusat: bonusPusat, bonusSayap: bonusSayap,
+    sokonganBahagian: sokonganBahagian, perwakilan: perwakilan, ringkasPusat: ringkasPusat, kolejPusat: kolejPusat, bonusPusat: bonusPusat, bonusSayap: bonusSayap,
     statusJelajah: statusJelajah, jelajah: jelajah, statusPenerangan: statusPenerangan, penerangan: penerangan, senaraiNegeri: senaraiNegeri,
     statusLantikKetua: statusLantikKetua, lantikKetua: lantikKetua, adalahPresiden: adalahPresiden, statusLantikPresiden: statusLantikPresiden, lantikPresiden: lantikPresiden,
     lantikanSemasa: lantikanSemasa, dekat: dekat, statusMohon: statusMohon, mohon: mohon, etikaKempen: etikaKempen, prosesBulan: prosesBulan };
