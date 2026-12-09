@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.72 — 🟡 PPP: struktur pusat ikut penyelidikan 2023–2026
+
+Sumber: laporan penyelidikan "Perlembagaan dan struktur PPP" (berita 2018–2026; teks perlembagaan PPP tidak tersedia di internet).
+- **Timbalan Presiden dibuka semula.** Dahulu ditutup dengan nota "PPP tiada jawatan Timbalan Presiden" (Wikipedia). Hakikatnya, AGM ke-71 (1 Sep 2024) menamakan semula Timbalan Presiden Kanan sebagai Timbalan Presiden, dan penyandangnya ialah Datuk Mohan Kandasamy. ⚠️ Kaedah pemilihan oleh perwakilan Perhimpunan Agung ialah andaian.
+- **Majlis Tertinggi: 15 → 18 kerusi dipilih** (Mac 2023: 24 ahli = 18 dipilih + 6 dilantik). Naib Presiden kekal 3 dipilih (2023: 3 dipilih + 2 dilantik).
+- **Kitaran pemilihan: setiap 3 tahun dari 2027 → setiap 5 tahun dari 2028.** ⚠️ Andaian berdasarkan penggal 2014 → 2019 dan pemilihan 19 Mac 2023; tiada sumber terus.
+- Istilah PPP (js/parti.js) tidak lagi membuang "Timbalan Presiden". Kad PPP: "Seterusnya … (setiap 5 tahun)", dengan terjemahan EN.
+- Tidak berubah: fasal 9.10 (pemangku Presiden) tidak dimodelkan kerana permainan tiada mekanik kekosongan jawatan Presiden NPC; data 39 bahagian / 1,455 cawangan kekal (dakwaan parti: 119 / 3,119).
+- Ujian: unit v13.8, v13.57, v13.60, v13.98 dikemas kini (292 ujian); tools/ujian-ppp.js lulus.
+
 ## v14.71 — 🚀 DAP: syarat calon pegawai JPKP ikut anggota JPKP
 
 - **Semakan (soalan pemain):** pegawai JPKP (Setiausaha, Bendahari, Setiausaha Organisasi) memang dipertandingkan. JPKP memilih mereka dari kalangan anggotanya dalam MB JPKP, yang dihadiri Pengerusi Cawangan dan wakil tambahan (Perlembagaan DAP, pindaan 2019, Fasal XVIII, XIX). Butang Daftar Bertanding kekal.

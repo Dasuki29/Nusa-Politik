@@ -229,14 +229,13 @@
       jawatan: { ajk_cawangan: { kerusi: 9 }, ajk_bahagian: { kerusi: 15 }, naib_ketua_bahagian: { tutup: 'Bahagian parti ini memilih Ketua, Timbalan Ketua dan AJK sahaja (andaian permainan).' }, naib_presiden: { kerusi: 3 }, ahli_mkt: { kerusi: 15 } }
     },
     PPP: {
-      sumber: 'Wikipedia (ANDAIAN)',
+      sumber: 'Wikipedia; berita 2023-2026 (v14.72: Timbalan Presiden sejak AGM 1-9-2024; Majlis Tertinggi 18 dipilih + 6 dilantik, Mac 2023)',
       jawatan: {
         ajk_cawangan: { kerusi: 7 },
         naib_ketua_bahagian: { tutup: 'Bahagian PPP memilih Pengerusi, Timbalan Pengerusi dan AJK sahaja (andaian permainan).' },
         ajk_bahagian: { kerusi: 9 },
-        timbalan_presiden: { tutup: 'PPP tiada jawatan Timbalan Presiden; barisan kepimpinan ialah Presiden dan Naib Presiden (Wikipedia).' },
         naib_presiden: { kerusi: 3 },
-        ahli_mkt: { kerusi: 15 }                                                       // Majlis Tertinggi
+        ahli_mkt: { kerusi: 18 }                                                       // v14.72: Majlis Tertinggi 24 = 18 dipilih + 6 dilantik (Mac 2023)
       },
       tanpaG10: true, g2Kerusi: 5                                                 // v13.99: Perhimpunan Agung Pemuda / Puteri / Wanita / Putera PPP (ANDAIAN 5 perwakilan)
     },

@@ -2870,6 +2870,7 @@
   ["✅ dalam kuota MIC ({n})", "✅ within the MIC quota ({n})"],
   ["⛔ di luar kuota MIC ({n})", "⛔ outside the MIC quota ({n})"],
   ["Seterusnya {n} (setiap 3 tahun)", "Next {n} (every 3 years)"],
+  ["Seterusnya {n} (setiap 5 tahun)", "Next {n} (every 5 years)"],   // v14.72 PPP
   ["RM {n} (Perkara 94)", "RM {n} (Article 94)"],
   ["Tangga kerjaya", "Career ladder"],
   ["Pengerusi Cawangan sekarang", "Serving Branch Chairman"],

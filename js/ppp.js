@@ -31,7 +31,7 @@
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
   var CONFIG = {
-    TAHUN_MULA: 2027, KITARAN_TAHUN: 3, BULAN_PUSAT: 9,                   // ANDAIAN: Perhimpunan Agung Tahunan bulan 9 (pemilihan Presiden 1-9-2024); pemilihan setiap 3 tahun dari 2027
+    TAHUN_MULA: 2028, KITARAN_TAHUN: 5, BULAN_PUSAT: 9,                   // ANDAIAN: Perhimpunan Agung Tahunan bulan 9 (pemilihan Presiden 1-9-2024); v14.72: penggal Majlis Tertinggi 5 tahun (2014 → 2019; AGM pemilihan 19-3-2023) → pemilihan 2028, 2033, ...
     KUOTA_PARLIMEN: 0, KUOTA_DUN: 0,                                    // tiada kerusi tetap dalam BN
     PENGARUH: { awal: 20, lobiAP: 2, lobiMYR: 2000, lobiNaik: 6, pangkatMin: 7, jenteraAP: 2, jenteraMenang: 10, jenteraKalah: 3, peluangBNMenang: 0.55, susut: 0.5 },
     RUNDING: { bulanSebelum: 12, tolakPL: 30, maksPL: 60, tolakDUN: 15, maksDUN: 75, pangkatDUN: 3 },

@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `struktur.js`, `ppp.js`, `parti.js` (v14.72) | PPP ikut penyelidikan 2023–2026: Timbalan Presiden dipertandingkan, Majlis Tertinggi 18 kerusi dipilih, pemilihan setiap 5 tahun dari 2028 |
 | `struktur.js`, `jawatan.js` (v14.71) | DAP: calon Setiausaha / Bendahari / Setiausaha Organisasi JPKP = anggota JPKP (Pengerusi Cawangan, Ketua DAPSY / Wanita kawasan, ADUN, Ahli Parlimen) |
 | `app.js`, `riwayat.js`, `keluarga-ui.js` (v14.70) | Rumusan Kerjaya: istilah parti pada masa itu walaupun kerjaya tamat semasa bermain; pertukaran parti sentiasa dalam garis masa; baris Keluarga tidak terhimpit di telefon |
 | `struktur.js`, `amanah.js`, `amanah-ui.js` (v14.69) | AMANAH: Pemilihan Pusat hanya Ahli JPN; Presiden, Timbalan & Naib Presiden dipilih Mesyuarat JPN; langkah JPN dalam tab Pemilihan |

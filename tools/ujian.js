@@ -1521,7 +1521,7 @@ ujian('v13.8: PPP: data 39 kawasan campuran, takwim 3/5/9, Putera, tiada kerusi 
   S.savePlayer(S.buildPlayerProfile({ parti: 'PPP', nama: 'Uji PPP', demografik: D.tentukanDemografi('Lelaki', 25, 'PPP'), cawangan: ib.dun[0].cawangan[0], sayap: 'putera', avatar: 'pemuda', tahunAhli: 3 }));
   let p = S.loadPlayer(); sama(p.parti, 'PPP'); sama(p.sayap, 'putera'); sama(p.umno, undefined, 'tiada penanda UMNO');
   betul(J.katalogUntuk(p).some((d) => d.kod === 'sayap_cawangan_putera'), 'jawatan Ketua Putera Cawangan');
-  sama(E.adalahTahunPemilihan(2026), false); sama(E.adalahTahunPemilihan(2027), true); sama(K.getTetingkap('cawangan', 1).mula, 3); sama(K.getTetingkap('bahagian', 1).mula, 5); sama(K.getTetingkap('pau', 1).mula, 9);
+  sama(E.adalahTahunPemilihan(2027), false); sama(E.adalahTahunPemilihan(2028), true); sama(E.adalahTahunPemilihan(2031), false); sama(E.adalahTahunPemilihan(2033), true);   /* v14.72: penggal 5 tahun dari 2028 */ sama(K.getTetingkap('cawangan', 1).mula, 3); sama(K.getTetingkap('bahagian', 1).mula, 5); sama(K.getTetingkap('pau', 1).mula, 9);
   const kw = M.kawasan(p); sama(kw.parlimen.n, 'Ipoh Barat'); betul(!kw.kuotaPL && !kw.kuotaDUN, 'tiada kerusi tetap');
   const kl = PRU.kelayakan ? PRU.kelayakan(S.loadPlayer()) : null; if (kl) { betul(kl.PARLIMEN.sebab.some((x) => /Tuntut Kerusi BN/.test(x)), 'PRU: perlu Tuntut Kerusi BN'); }
   sama(M.pengaruh(p), 20, 'Pengaruh awal'); sama(M.statusLobi(p).boleh, false, 'lobi perlu Ketua Bahagian');
@@ -1542,7 +1542,7 @@ ujian('v13.8: PPP: krisis kepimpinan dan pembekuan ROS', () => {
   const M = g.MyPolitikPPP, D = g.MyPolitikData, J = g.MyPolitikJawatan, fs = require('fs'), path = require('path');
   const h = D.rowsToHierarchy(D.teksKeBaris(fs.readFileSync(path.join(__dirname, '..', 'data', 'ppp-semenanjung.csv'), 'utf8')));
   S.savePlayer(S.buildPlayerProfile({ parti: 'PPP', nama: 'Uji PPP', demografik: D.tentukanDemografi('Lelaki', 40, 'PPP'), cawangan: h.bahagian[0].dun[0].cawangan[0], sayap: 'utama', avatar: 'biasa', tahunAhli: 5 }));
-  P.tetap({ tahun: 2027, bulan: 1, ap: 10 });
+  P.tetap({ tahun: 2028, bulan: 1, ap: 10 });   // v14.72: tahun pemilihan PPP 2028
   let ev = M.prosesBulan({ rng: () => 0.01 }).peristiwa; betul(ev.some((x) => /Krisis kepimpinan PPP/.test(x.mesej)), 'krisis bermula dalam tahun pemilihan');
   let r = M.pilihKrisis('pencabar'); betul(r.ok, r.ralat);
   P.tetap({ bulan: 3 }); ev = M.prosesBulan({ rng: () => 0.01 }).peristiwa;      // Presiden menang (0.01 < 0.6) -> penyokong pencabar digantung; ROS beku (0.01 < 0.2)
@@ -3010,13 +3010,13 @@ ujian('v13.97 MIC berdiri sendiri: tiada G10, 5 Perwakilan ke Perhimpunan Agung 
   sama(PT.ke('Perhimpunan Putera (Pra-PAU)'), 'Perhimpunan Agung Putera MIC'); sama(PT.ke('🕌 Pengerusi Masjid'), '🏘️ Pengerusi Persatuan Penduduk');
   sama(PT.dari('Perhimpunan Agung Puteri MIC'), 'Perhimpunan Puteri Pusat');
 });
-ujian('v13.98 audit PPP: Pengerusi Cawangan / Bahagian, tiada Timbalan Presiden, sayap Putera, Jawatankuasa Disiplin PPP', () => {
+ujian('v13.98 audit PPP: Pengerusi Cawangan / Bahagian, Timbalan Presiden (v14.72), sayap Putera, Jawatankuasa Disiplin PPP', () => {
   const PT = g.MyPolitikParti; P.daftar(); P.tetap({ parti: 'PPP' });
   sama(PT.ke('Bulan 4-5 · Ketua, Naib Ketua dan AJK Cawangan'), 'Bulan 3 · Pengerusi, Naib Pengerusi dan AJK Cawangan');
   sama(PT.ke('Ketua, Timbalan Ketua, Naib Ketua dan AJK Bahagian'), 'Pengerusi, Timbalan Pengerusi dan AJK Bahagian');
-  sama(PT.ke('Presiden, Timbalan Presiden, 3 Naib Presiden dan MKT'), 'Presiden, 3 Naib Presiden dan MT');
+  sama(PT.ke('Presiden, Timbalan Presiden, 3 Naib Presiden dan MKT'), 'Presiden, Timbalan Presiden, 3 Naib Presiden dan MT');   // v14.72: Timbalan Presiden wujud sejak AGM 1-9-2024
   sama(PT.ke('Jika anda dalam laluan Pemuda, Puteri atau Wanita'), 'Jika anda dalam laluan Pemuda, Puteri, Putera atau Wanita');
-  sama(PT.ke('Amaran rasmi Lembaga Disiplin'), 'Amaran rasmi Jawatankuasa Disiplin PPP'); sama(PT.dari('Presiden, 3 Naib Presiden dan MT'), 'Presiden, Timbalan Presiden, 3 Naib Presiden dan MKT');
+  sama(PT.ke('Amaran rasmi Lembaga Disiplin'), 'Amaran rasmi Jawatankuasa Disiplin PPP'); sama(PT.dari('Presiden, Timbalan Presiden, 3 Naib Presiden dan MT'), 'Presiden, Timbalan Presiden, 3 Naib Presiden dan MKT');
 });
 ujian('v13.99 PPP berdiri sendiri: tiada G10, 5 Perwakilan ke Perhimpunan Agung Pemuda PPP, Persatuan Penduduk', () => {
   const PT = g.MyPolitikParti; P.daftar(); const p = P.tetap({ parti: 'PPP', sayap: 'pemuda', jawatanSayap: 'pemuda' });
@@ -3075,7 +3075,7 @@ ujian('v13.57 Enjin pemilihan ikut parti (Fasa 1 BN): MCA, MIC, PPP dan PBRS ber
   const um = kod('UMNO');
   betul(um.indexOf('naib_ketua_bahagian') >= 0 && um.indexOf('ajk_bahagian') >= 0 && um.indexOf('naib_pengerusi_cawangan') < 0, 'UMNO katalog asal');
   ['MCA', 'MIC', 'PPP', 'PBRS'].forEach((k) => { betul(kod(k).join() !== um.join(), k + ' bukan salinan UMNO'); });
-  betul(kod('MIC').join() !== kod('PPP').join() && kod('PPP').join() !== kod('PBRS').join(), 'PPP dan PBRS bukan salinan MIC');
+  betul((kod('PPP').join() !== kod('PBRS').join() || ST.kerusi({ parti: 'PPP' }, J.cariDef('naib_presiden')) !== ST.kerusi({ parti: 'PBRS' }, J.cariDef('naib_presiden'))) && (kod('MIC').join() !== kod('PPP').join() || ST.kerusi({ parti: 'MIC' }, J.cariDef('ahli_mkt')) !== ST.kerusi({ parti: 'PPP' }, J.cariDef('ahli_mkt'))), 'PPP dan PBRS bukan salinan MIC');
   // MCA: Naib Pengerusi Cawangan, 4 Naib Pengerusi Bahagian, 10 AJK, 4 Naib Presiden, wakil Cawangan Perkara 94
   const mca = { parti: 'MCA' }; betul(kod('MCA').indexOf('naib_pengerusi_cawangan') >= 0);
   sama(ST.kerusi(mca, J.cariDef('ajk_cawangan')), 10); sama(ST.kerusi(mca, J.cariDef('naib_ketua_bahagian')), 4); sama(ST.kerusi(mca, J.cariDef('ajk_bahagian')), 10); sama(ST.kerusi(mca, J.cariDef('naib_presiden')), 4);
@@ -3087,9 +3087,9 @@ ujian('v13.57 Enjin pemilihan ikut parti (Fasa 1 BN): MCA, MIC, PPP dan PBRS ber
   sama(J.pangkatMinParti(mic, J.cariDef('ketua_bahagian')), 3, 'tangga MIC: Pengerusi Cawangan terus ke Pengerusi Bahagian'); sama(J.pangkatMinParti({ parti: 'UMNO' }, J.cariDef('ketua_bahagian')), 4);
   sama(J.pangkatMinParti(mic, J.cariDef('sayap_ajk_pusat_pemuda')), 3, 'tangga fallback bila AJK Bahagian ditutup');
   sama(ST.perwakilanPA(mic).kod, 'ketua_cawangan');
-  // PPP: tiada Timbalan Presiden, Majlis Tertinggi 15; PBRS: Timbalan Presiden ada, 2 Naib Presiden
-  betul(kod('PPP').indexOf('timbalan_presiden') < 0 && kod('PBRS').indexOf('timbalan_presiden') >= 0);
-  sama(ST.kerusi({ parti: 'PPP' }, J.cariDef('ahli_mkt')), 15); sama(ST.kerusi({ parti: 'PBRS' }, J.cariDef('naib_presiden')), 2);
+  // v14.72 PPP: Timbalan Presiden ada (AGM 1-9-2024), Majlis Tertinggi 18 dipilih; PBRS: Timbalan Presiden ada, 2 Naib Presiden
+  betul(kod('PPP').indexOf('timbalan_presiden') >= 0 && kod('PBRS').indexOf('timbalan_presiden') >= 0);
+  sama(ST.kerusi({ parti: 'PPP' }, J.cariDef('ahli_mkt')), 18); sama(ST.kerusi({ parti: 'PBRS' }, J.cariDef('naib_presiden')), 2);
   // enjin: senarai pertandingan MIC tahun pemilihan 2027 ikut struktur
   P.daftar({}); P.tetap({ parti: 'MIC', tahun: 2027, bulan: 1, ip: 999, jawatanList: [pegang('ketua_cawangan', 2024)] });
   const sn = E.senaraiPertandingan(S.loadPlayer()), cari = (k) => sn.find((x) => x.kod === k);
@@ -3155,7 +3155,7 @@ ujian('v13.60 Enjin mesyuarat ikut parti (Fasa 1 BN): wakil, bilangan hadir, taj
   // MCA 4 Naib, MIC sayap Timbalan tanpa AJK, PPP tanpa Timbalan Presiden, PBRS 2 Naib
   sama(M0.senaraiPusat(Object.assign({}, p, { parti: 'MCA' })), 'Presiden, Timbalan Presiden, 4 Naib Presiden, MKT');
   sama(M0.peranSayap(Object.assign({}, p, { parti: 'MIC', sayap: 'pemuda' }), 'cawangan'), 'Ketua, Naib Ketua');
-  sama(M0.senaraiPusat(Object.assign({}, p, { parti: 'PPP' })), 'Presiden, 3 Naib Presiden, MKT');
+  sama(M0.senaraiPusat(Object.assign({}, p, { parti: 'PPP' })), 'Presiden, Timbalan Presiden, 3 Naib Presiden, MKT');
   sama(M0.senaraiPusat(Object.assign({}, p, { parti: 'PBRS' }), true), 'Presiden, Timbalan Presiden, 2 Naib Presiden dan MKT');
   // usul komuniti: MCA tiada usul surau, ada usul MCA
   P.tetap({ parti: 'MCA' }); p = S.loadPlayer();
