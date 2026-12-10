@@ -4804,6 +4804,27 @@ ujian('v14.73 UMNO: Pemilihan Pusat ikut kolej Bahagian (satu Bahagian satu undi
   P.tetap({ parti: 'MCA' }); S.clearPlayer();
 });
 
+ujian('v14.74 Senarai pencalonan: Parlimen ikut tahap jawatan (bukan syarat mutlak Ketua Bahagian), jawatankuasa ikut parti, lobi, bantu kempen', () => {
+  const R = g.MyPolitikPRU, jw = (kod, pg, kumpulan, peringkat) => ({ kod: kod, jawatan: kod, peringkat: peringkat || 'bahagian', kumpulan: kumpulan || 'utama', pangkat: pg, tahun: 2026 });
+  P.daftar({}); P.tetap({ ip: 650, myr: 50000, ap: 10, reputasi: 50, jawatanList: [jw('ketua_bahagian', 7)] });
+  const asas = R.kelayakan(S.loadPlayer()).PARLIMEN; betul(asas.boleh && asas.kurangTahap === 0, 'Ketua Bahagian: tiada potongan');
+  P.tetap({ jawatanList: [jw('timbalan_ketua_bahagian', 6.5)] }); let k = R.kelayakan(S.loadPlayer()).PARLIMEN;
+  betul(k.boleh && k.kurangTahap === 10 && k.peluang <= asas.peluang - 10 + 1, 'Timbalan Ketua Bahagian layak, -10 (' + k.peluang + ' vs ' + asas.peluang + ')');
+  P.tetap({ jawatanList: [jw('ketua_cawangan', 3, 'utama', 'cawangan')] }); k = R.kelayakan(S.loadPlayer()).PARLIMEN; betul(k.boleh && k.kurangTahap === 20, 'Ketua Cawangan layak, -20');
+  P.tetap({ jawatanList: [jw('sayap_bahagian_pemuda', 5, 'sayap')] }); k = R.kelayakan(S.loadPlayer()).PARLIMEN; betul(k.boleh && k.kurangTahap === 0, 'Ketua Pemuda Bahagian: tiada potongan (Tenggara PRU15)');
+  P.tetap({ jawatanList: [jw('ajk_cawangan', 1, 'utama', 'cawangan')] }); k = R.kelayakan(S.loadPlayer()).PARLIMEN; betul(!k.boleh && /Ketua Cawangan atau AJK Bahagian/.test(k.sebab.join()), 'AJK Cawangan tidak layak Parlimen');
+  betul(R.kelayakan(S.loadPlayer()).DUN.boleh, 'DUN: AJK Cawangan masih layak');
+  sama(R.jawatankuasaCalon({ parti: 'UMNO' }), '"Top 5" UMNO (lima jawatan tertinggi)'); betul(/Majlis Syura/.test(R.jawatankuasaCalon({ parti: 'PAS' })) && /DAP/.test(R.jawatankuasaCalon({ parti: 'DAP' })) && /JPRP/.test(R.jawatankuasaCalon({ parti: 'PKR' })) && /MCA/.test(R.jawatankuasaCalon({ parti: 'MCA' })), 'jawatankuasa ikut parti');
+  // aliran: serah nama -> senarai pendek -> lobi -> tidak dipilih (paksa) -> bantu kempen
+  P.tetap({ jawatanList: [jw('timbalan_ketua_bahagian', 6.5)] }); R.isytihar('tamat_penggal', { rng: () => 0.5 });
+  const sp = R.senaraiPendek(S.loadPlayer(), 'PARLIMEN'); betul(sp && sp.pesaing.length === 2 && sp.pesaing[0].jawatan === 'Ketua Bahagian', 'senarai pendek: Ketua Bahagian NPC sebagai pesaing utama');
+  sama(R.senaraiPendek(S.loadPlayer(), 'PARLIMEN').pesaing[0].nama, sp.pesaing[0].nama, 'pesaing tetap sepanjang musim');
+  const ap0 = S.loadPlayer().ap; betul(R.lobiCalon().ok, 'lobi'); sama(S.loadPlayer().ap, ap0 - 2); betul(!R.lobiCalon().ok, 'lobi sekali sahaja');
+  const r = R.pilihKerusi('PARLIMEN', { rng: () => 0.999 }); betul(r.ok && !r.diluluskan && /memilih/.test(r.mesej), 'tidak dipilih: ' + r.mesej);
+  const rep = S.loadPlayer().reputasi, tb = R.tidakBertanding({ bantu: true }); betul(tb.ok && tb.bantu && S.loadPlayer().reputasi === rep + 1, 'bantu kempen: reputasi +1');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -351,16 +351,35 @@
     function baris(jenis, nama) {
       var k = kl[jenis], ditolak = a.ditolak[jenis];
       return opsi(jenis, (jenis === 'DUN' ? '🏛️ ' : '🏢 ') + 'Kerusi ' + nama + ' <span class="badge">' + r.ikonProfil + ' ' + esc(r.profilNama) + '</span>' + (PRU.kekuatanKerusi ? lencanaKekuatan(PRU.kekuatanKerusi(p, jenis)) : ''),
-        (jenis === 'DUN' ? esc(p.dun || 'DUN') : esc(p.bahagian || 'Parlimen')) + ' · syor IP ≥ ' + k.ipMin + ' · peruntukan minimum RM ' + fmt(k.minPeruntukan) + '<br>' + (ditolak ? 'Permohonan sudah ditolak.' : k.boleh ? 'Peluang diluluskan ± ' + k.peluang + '%' : esc(k.sebab.join('; '))), k.boleh && !ditolak);
+        (jenis === 'DUN' ? esc(p.dun || 'DUN') : esc(p.bahagian || 'Parlimen')) + ' · syor IP ≥ ' + k.ipMin + ' · peruntukan minimum RM ' + fmt(k.minPeruntukan) + '<br>' + (ditolak ? 'Tidak dipilih jawatankuasa.' : k.boleh ? 'Serahkan nama · peluang dipilih ± ' + k.peluang + '%' + (k.kurangTahap ? ' (−' + k.kurangTahap + ': ' + esc(k.tahap) + ')' : '') : esc(k.sebab.join('; '))), k.boleh && !ditolak);   // v14.74: senarai pencalonan
     }
     return modal({
       tajuk: 'Pengisytiharan Pilihan Raya',
-      isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + sebabLawan + '.</b> Hari mengundi dalam 14 hari. Populariti parti: <b>' + a.partiPopulariti + '%</b>. Mohon dicalonkan bertanding:</p>' +
+      isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + sebabLawan + '.</b> Hari mengundi dalam 14 hari. Populariti parti: <b>' + a.partiPopulariti + '%</b>. 📋 Serahkan nama ke senarai pencalonan:</p>' +
         '<ul class="acara__pil">' + baris('DUN', 'DUN') + baris('PARLIMEN', 'Parlimen') + (kl.DUN.boleh && kl.PARLIMEN.boleh && !a.ditolak.DUN && !a.ditolak.PARLIMEN ? opsi('KEDUA', '🏛️🏢 Kedua-dua: Parlimen + DUN (serentak)', 'Satu kempen 14 hari, dua keputusan. Tumpuan terbahagi: sokongan -3%, jentera -8. Peluang diluluskan: Parlimen ' + kl.PARLIMEN.peluang + '%, DUN ' + kl.DUN.peluang + '%. Menang kedua-dua = dua jawatan wakil rakyat.', true) : '') + barisBebas('DUN', 'DUN') + barisBebas('PARLIMEN', 'Parlimen') + opsi('NONE', 'Tidak bertanding', 'Fokus jawatan parti. Tiada risiko kehilangan IP.', true) + '</ul>' +
         (bolehLain ? opsi('LAIN', '🗺️ Kerusi lain…', 'Bertanding di Parlimen atau DUN lain (calon dari luar). Peluang diluluskan lebih rendah, sokongan awal dan kos kempen terjejas; kerusi sukar memberi ganjaran IP lebih tinggi.', true) : '') +
-        '<p style="font-size:.8rem">Keputusan pencalonan oleh Majlis Tertinggi bergantung IP, reputasi dan kedudukan parti.</p>',
+        ((a.ditolak.DUN || a.ditolak.PARLIMEN) ? '<ul class="acara__pil">' + opsi('BANTU', '🤝 Bantu kempen calon parti', 'Tidak bertanding; Reputasi Parti +1 dan sokongan akar umbi +3.', true) + '</ul>' : '') +   // v14.74
+        '<p style="font-size:.8rem">Bahagian menghantar senarai nama; calon dipilih oleh ' + esc(PRU.jawatankuasaCalon ? PRU.jawatankuasaCalon(p) : 'Majlis Tertinggi') + ' (IP, reputasi, kedudukan parti). Parlimen: Ketua Bahagian diutamakan, tetapi bukan syarat mutlak.</p>',
       butang: []
     });
+  }
+  /** v14.74: senarai pendek Jawatankuasa Pemilihan Calon: anda + 2 pesaing, lobi sekali, dengar keputusan. Pulang 'dengar' atau null. */
+  async function modSenarai(jenis, lk) {
+    for (var g = 0; g < 4; g++) {
+      var p = S.loadPlayer(), a = PRU.getPRU(p).aktif, jl = jenis === 'KEDUA' ? ['PARLIMEN', 'DUN'] : [jenis], kl = PRU.kelayakan(p, !!lk), st = PRU.statusLobiCalon(p), C = PRU.CONFIG && PRU.CONFIG.SENARAI, tambah = a && a.lobiCalon && C ? C.lobiTambah : 0, jk = PRU.jawatankuasaCalon(p);
+      var isi = '<p class="acara__ikon" aria-hidden="true">🏛️</p><p style="margin:0">Senarai pendek:</p><p style="margin:0 0 4px"><b>' + esc(jk) + '</b></p><p class="note">Pesaing ialah nama lain dari Bahagian anda; jawatankuasa boleh juga memilih calon muka baharu.</p>' + jl.map(function (z) {
+        var sp = PRU.senaraiPendek(p, z), pel = kl[z].peluang;
+        if (lk) { try { pel = PRU.peluangKerusi(p, z, lk.kerusi).peluang || pel; } catch (e) { /* abaikan */ } }
+        pel = Math.min(95, pel + tambah);
+        return '<h3 class="pkr-h" style="margin:8px 0 2px">' + (z === 'DUN' ? '🏛️ DUN ' : '🏢 Parlimen ') + esc(lk ? lk.kerusi.nama || '' : (z === 'DUN' ? p.dun || '' : p.bahagian || '')) + '</h3>' +
+          (sp ? sp.pesaing.map(function (x) { return '<div class="kv"><span><span data-i18n-skip>' + esc(x.nama) + '</span> · <i>' + esc(x.jawatan) + '</i></span><b>' + esc(x.kuat) + '</b></div>'; }).join('') : '') +
+          '<div class="kv"><span><b>Anda</b>' + (kl[z].tahap ? ' · <i>' + esc(kl[z].tahap) + '</i>' : '') + '</span><b>' + pel + '%</b></div>';
+      }).join('') + (tambah ? '<p class="note">🤝 Lobi jawatankuasa: +' + tambah + ' peluang.</p>' : '') + (st.boleh || tambah ? '' : '<p class="note">Lobi: ' + esc(st.sebab) + '</p>');
+      var pil = await modal({ tajuk: '📋 Senarai Pencalonan', isi: isi, butang: [{ label: 'Kembali', nilai: false }, { label: '🤝 Lobi (' + (C ? C.lobiAP : 2) + ' AP, RM ' + fmt(C ? C.lobiMYR : 2000) + ')', nilai: 'lobi', nonaktif: !st.boleh }, { label: '⚖️ Dengar keputusan', nilai: 'dengar', kelas: 'btn--gold' }] });
+      if (pil === 'lobi') { var lr = PRU.lobiCalon(); toast(lr.mesej || lr.ralat, lr.ok ? 'ok' : 'ralat'); segarkan(); continue; }
+      return pil;
+    }
+    return null;
   }
   /** v8.17: pemilih kerusi lain (Parlimen / DUN, semua negeri kecuali Sarawak). Pulang { jenis, kerusi } atau null. */
   async function modKerusiLain(p) {
@@ -481,10 +500,13 @@
           if (j === 'NONE') {
             var tb = PRU.tidakBertanding(); toast(tb.mesej || tb.ralat, tb.ok ? 'ok' : 'ralat'); segarkan(); if (tb.nasional) { await nasional(); } break;
           }
+          if (j === 'BANTU') { var bt = PRU.tidakBertanding({ bantu: true }); toast(bt.mesej || bt.ralat, bt.ok ? 'ok' : 'ralat'); segarkan(); if (bt.nasional) { await nasional(); } break; }   // v14.74
           if ((j === 'PARLIMEN' || j === 'KEDUA') && W.MyPolitikSenatUI && !(await W.MyPolitikSenatUI.sahkanBertanding())) { continue; }   // v14.21: Senator perlu letak jawatan (Perkara 49)
+          if (PRU.senaraiPendek && (await modSenarai(j, lk)) !== 'dengar') { continue; }   // v14.74: senarai pendek & Jawatankuasa Pemilihan Calon
           var r = PRU.pilihKerusi(j, lk ? { kerusi: lk.kerusi } : undefined);
           if (!r.ok) { toast(r.ralat, 'ralat'); continue; }
-          toast(r.mesej, r.diluluskan ? 'ok' : 'ralat'); segarkan();
+          segarkan();
+          if (r.diluluskan) { toast(r.mesej, 'ok'); } else { await modal({ tajuk: '❌ Tidak dipilih', isi: '<p>' + esc(r.mesej) + '</p><p class="note">Anda boleh menyerahkan nama bagi kerusi lain, membantu kempen calon parti, atau bertanding Bebas.</p>' }); }
           if (r.lain && r.diluluskan) { toast('Calon dari luar: sokongan awal lebih rendah dan kos kempen lebih tinggi.', 'ok'); }
           if (!r.diluluskan) {
             var p2 = S.loadPlayer(), k2 = PRU.kelayakan(p2), a2 = PRU.getPRU(p2).aktif;

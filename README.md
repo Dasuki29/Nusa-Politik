@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pru.js`, `pru-ui.js` (v14.74) | Senarai pencalonan & Jawatankuasa Pemilihan Calon (semua parti): serah nama, senarai pendek 2 pesaing, lobi, Parlimen ikut tahap jawatan (bukan syarat mutlak Ketua Bahagian), bantu kempen |
 | `election.js`, `umno.js`, `umno-ui.js`, `app.js` (v14.73) | UMNO: Pemilihan Pusat ikut kolej 191 Bahagian (satu Bahagian satu undi; Naib Presiden 3 teratas, MKT 25 teratas; pemenang paling banyak Bahagian) |
 | `struktur.js`, `ppp.js`, `parti.js` (v14.72) | PPP ikut penyelidikan 2023–2026: Timbalan Presiden dipertandingkan, Majlis Tertinggi 18 kerusi dipilih, pemilihan setiap 5 tahun dari 2028 |
 | `struktur.js`, `jawatan.js` (v14.71) | DAP: calon Setiausaha / Bendahari / Setiausaha Organisasi JPKP = anggota JPKP (Pengerusi Cawangan, Ketua DAPSY / Wanita kawasan, ADUN, Ahli Parlimen) |
@@ -290,6 +291,7 @@ node tools/ujian-kerajaan.js     # pelayar: Tekanan Kepimpinan PM, rangkap Mente
 node tools/ujian-pemilihan.js    # pelayar: peringkat musim seterusnya dibuka, Pertandingan Lain tertutup, julat Anggar Peluang, EN
 node tools/ujian-terhenti.js     # pelayar: keahlian terhenti DAP, banner & PRK Bebas (BM / EN)
 node tools/ujian-rekod-parti.js  # pelayar: UMNO → PKR → DAP, Rumusan Kerjaya ikut parti pada masa itu (BM / EN)
+node tools/ujian-senarai-calon.js  # pelayar: senarai pencalonan PRU: Timbalan Ketua Bahagian serah nama Parlimen, lobi, tidak dipilih, bantu kempen (BM / EN)
 node tools/ujian-rekod-tamat.js  # pelayar: DAP → UMNO, kerjaya tamat semasa bermain: garis masa guna istilah DAP bagi era DAP
 node tools/ujian-prestasi.js     # pelayar: kamus EN tidak dimuat dalam BM, tukar ke EN, pemain EN tanpa kelipan, lawatan semula dari cache service worker
 node tools/ujian-gelaran.js      # pelayar: daftar dengan PhD (Dr.), kad Pendidikan, kad Anugerah & Gelaran (Datuk, Tun, negeri), EN

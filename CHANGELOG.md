@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.74 — 📋 Senarai pencalonan & Jawatankuasa Pemilihan Calon
+
+- **Soalan pemain:** syarat "Perlu Ketua Bahagian" untuk kerusi Parlimen tidak adil; calon dipilih pucuk pimpinan, bukan ditentukan jawatan (cth. Tenggara PRU15: Ketua Bahagian digugurkan, Ketua Pemuda Bahagian menjadi calon; Ketua Bahagian bertanding DUN Pasir Raja dalam PRN Johor 2026).
+- **Amalan parti (semua):** peringkat bawah menghantar beberapa nama setiap kerusi, pimpinan memutuskan. UMNO: Bahagian → Badan Perhubungan → "Top 5". PAS: kawasan 2–5 nama → tapisan Majlis Syura Ulama. DAP: jawatankuasa negeri (temuduga) → Jawatankuasa Pemilihan Calon Pusat. PKR: permohonan dalam talian → Jabatan Pilihan Raya Pusat (JPRP). Parti lain: ⚠️ andaian corak sama.
+- **Aliran PRU baharu (js/pru.js, js/pru-ui.js):** serahkan nama (DUN, Parlimen, kedua-dua, kerusi lain) → senarai pendek (anda + 2 pesaing rekaan, tetap sepanjang musim) → Lobi Jawatankuasa (2 AP, RM 2,000, +8 peluang, sekali) → Dengar keputusan. Tidak dipilih: mesej menamakan calon pilihan (pesaing utama, atau calon muka baharu pilihan pusat 25%), dengan pilihan baharu **Bantu kempen calon parti** (tidak bertanding, Reputasi +1, akar umbi +3) selain kerusi lain dan calon Bebas.
+- **Syarat Parlimen:** bukan lagi syarat mutlak Ketua Bahagian. Ketua Bahagian, Ketua sayap Bahagian, jawatan Pusat: ±0; Timbalan / Naib Ketua Bahagian: −10; AJK Bahagian / jawatan sayap Bahagian / Ketua Cawangan: −20; AJK Cawangan / tiada jawatan: tidak layak. DUN tidak berubah.
+- Nama badan yang memutuskan ikut parti (UMNO "Top 5", PAS, DAP, PKR, lain-lain). Syarat lain kekal: IP, kuota BN, Restu Majlis Syura, 3 tahun keahlian MCA, musim PRN / PRU. PRK kekal keputusan serta-merta (kempen kilat 7 hari), tetapi ikut syarat tahap yang sama.
+- Ujian: unit v14.74 (294 ujian); tools/ujian-senarai-calon.js (baharu, BM / EN).
+
 ## v14.73 — 🗳️ UMNO: Pemilihan Pusat ikut kolej Bahagian
 
 - **Soalan pemain:** pemilihan Presiden UMNO bukan undi popular, tetapi berdasarkan bilangan Bahagian yang dimenangi. Benar bagi semua jawatan pusat sejak 2013: 2018 Presiden 99 / 61 / 30 Bahagian (39,197 / 32,592 / 20,462 undi perwakilan); 2013 Naib Presiden Hishammuddin menang Bahagian walaupun Mukhriz lebih undi popular; 2023 Naib Presiden 124 / 114 / 107 Bahagian; Pengerusi Tetap 178 Bahagian.

@@ -237,6 +237,9 @@ const BENAR = /(Wikipedia|mStar|Laman rasmi|data-i18n-skip|Cawangan Contoh|Neger
   if (kt.sarawak) { ralat.push('Sarawak sepatutnya tiada dalam senarai'); }
   if (!/Approval chance/.test(kt.ringkas) || /Peluang diluluskan|Calon dari luar|negeri/.test(kt.ringkas)) { ralat.push('ringkasan kerusi EN salah: ' + kt.ringkas.slice(0, 200)); }
   await pu.locator('#modal-kaki button:last-child').evaluate((e) => e.click()); await pu.waitForTimeout(900);
+  const sen = await pu.evaluate(() => (document.getElementById('modal-isi') || {}).innerText || '');   // v14.74: senarai pendek Jawatankuasa Pemilihan Calon
+  if (!/Shortlist/.test(sen)) { ralat.push('senarai pendek tiada/EN salah: ' + sen.slice(0, 160)); }
+  await pu.locator('#modal-kaki button:last-child').evaluate((e) => e.click()); await pu.waitForTimeout(900);
   const kr = await pu.evaluate(() => { const a = window.MyPolitikPRU.getPRU(window.MyPolitikSave.loadPlayer()).aktif; return a && a.kerusi ? { lain: !!a.kerusi.lain, ci: !!a.calonImport, nama: a.kerusi.nama } : null; });
   if (!kr || !kr.lain || !kr.ci) { ralat.push('calon kerusi lain tidak direkod: ' + JSON.stringify(kr)); }
   await pu.evaluate(() => { try { window.MyPolitikPRU.setRng(null); } catch (e) { /* abaikan */ } });
