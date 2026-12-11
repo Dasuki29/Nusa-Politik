@@ -1,6 +1,8 @@
 /* ==========================================================================
-   Nusa Politik — js/pendidikan-ui.js   (v13.13)
+   Nusa Politik — js/pendidikan-ui.js   (v13.13; v14.76: Pendidikan diperluas)
    Kad "🎓 Pendidikan" di tab Profil (logik dalam js/pendidikan.js).
+   v14.76: sejarah ijazah (tahap, bidang, institusi), kelebihan, bahasa, gelaran akademik, pendidikan anak (Keluarga),
+   peristiwa pengajian, topik tesis, modal sambung belajar (bidang, institusi, mod, ijazah kilang), kursus & bahasa, biasiswa anak kawasan.
    ========================================================================== */
 (function (W) {
   'use strict';
@@ -9,41 +11,122 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rm(n) { return 'RM ' + Number(n || 0).toLocaleString('en'); }
   function U() { return W.NusaUI || {}; }
+  function kv(k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }
+  function titik(n) { var s = ''; for (var i = 0; i < 3; i++) { s += i < n ? '●' : '○'; } return s; }
+  function anak(p) {
+    try {
+      var K = W.MyPolitikKeluarga, k = K && K.getK ? K.getK(p) : null; if (!k || !k.anak) { return []; }
+      return k.anak.map(function (a) { var u = (parseInt(p.tahun, 10) || 0) - a.lahir; return { nama: a.nama, umur: u, tahap: a.tahap, didik: a.didik }; }).filter(function (a) { return a.umur >= 7; });
+    } catch (e) { return []; }
+  }
   function kad(p) {
     try {
       if (p.tamat) { return ''; }
       var r = M.ringkasan(p), C = M.CONFIG, h = '<section class="card pdk-kad"><h2 class="card__title" style="margin:0 0 4px">🎓 Pendidikan</h2>';
-      h += '<p class="pdk-tahap"><b>' + esc(r.ikon) + ' ' + esc(r.nama) + '</b>' + (r.dr ? ' <span class="badge">Dr.</span>' : '') + '</p>';
-      if (r.bonusLobi) { h += '<p class="note">Peluang lobi portfolio +' + r.bonusLobi + '%.</p>'; }
-      if (r.belajar) {
-        var w = Math.round(r.belajar.bulan / r.belajar.jumlah * 100);
-        h += '<div class="loy__row"><div class="loy__label"><span>' + esc(r.belajar.nama) + ' (sedang belajar)</span><b>' + r.belajar.bulan + ' / ' + r.belajar.jumlah + ' bulan</b></div>' +
-          '<div class="progress progress--sm" role="progressbar" aria-label="' + esc(r.belajar.nama) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + w + '"><div class="progress__bar" style="width:' + w + '%"></div></div></div>' +
-          '<button type="button" class="btn btn--sm btn--ghost" style="margin-top:6px" data-pdk="tangguh">⏸️ Tangguh pengajian</button>';
-      } else if (r.seterusnya) {
-        var n = r.seterusnya;
-        h += '<button type="button" class="btn btn--sm btn--ghost" style="margin-top:4px" data-pdk="sambung"' + (r.status.boleh ? '' : ' disabled') + '>' + esc(n.ikon) + ' Sambung ' + esc(n.nama) + ' (' + rm(n.myr) + ', ' + n.bulan + ' bulan)</button>' +
-          (r.status.boleh ? '' : ' <small class="note">' + esc(r.status.sebab) + '</small>');
+      h += '<p class="pdk-tahap"><b>' + esc(r.ikon) + ' ' + esc(r.nama) + '</b>' + (r.dr ? ' <span class="badge">Dr.</span>' : '') + (r.kilang ? ' <span class="badge" title="Universiti meragukan">⚠️</span>' : '') + '</p>';
+      // sejarah ijazah
+      if (r.ijazah.length) { h += r.ijazah.slice().reverse().map(function (x) { return kv(esc(x.ikon) + ' ' + esc(x.tahap) + ' · ' + esc(x.bidang), (x.kilang ? '⚠️ ' : '') + esc(x.inst)); }).join(''); }
+      if (r.terbongkar) { h += '<p class="note">📰 Ijazah meragukan terbongkar pada ' + r.terbongkar.bulan + '/' + r.terbongkar.tahun + '.</p>'; }
+      // peristiwa
+      if (r.peristiwa) {
+        h += '<div class="pdk-pe"><b>' + esc(r.peristiwa.ikon) + ' ' + esc(r.peristiwa.tajuk) + '</b><p class="note" style="margin:2px 0 6px">' + esc(r.peristiwa.teks) + '</p>' +
+          r.peristiwa.pilihan.map(function (x) { return '<button type="button" class="btn btn--sm btn--ghost" data-pdk="pe" data-v="' + esc(x.id) + '">' + esc(x.label) + '</button> <small class="note">' + esc(x.nota) + '</small>'; }).join('<br>') + '</div>';
       }
-      h += '<p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan. Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan "Dr.".</p>';
-      if (r.kehormat) { h += '<p class="note">🎖️ Doktor Kehormat (tanpa awalan "Dr.")</p>'; }
+      // sedang belajar
+      if (r.belajar) {
+        var w = Math.round(r.belajar.bulan / r.belajar.jumlah * 100), bi = r.belajarInfo || {};
+        h += '<div class="loy__row"><div class="loy__label"><span>' + esc(r.belajar.nama) + ' · ' + esc(bi.bidang || '') + ' (' + esc(bi.inst || '') + (bi.mod === 'jauh' ? ', jarak jauh' : '') + ')</span><b>' + r.belajar.bulan + ' / ' + r.belajar.jumlah + ' bulan</b></div>' +
+          '<div class="progress progress--sm" role="progressbar" aria-label="' + esc(r.belajar.nama) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + w + '"><div class="progress__bar" style="width:' + w + '%"></div></div></div>';
+        if (bi.topik) { h += '<p class="note">📄 Tesis: ' + esc(bi.topik) + (bi.viva === 'betul' ? ' · pembetulan selepas viva' : bi.viva === 'gagal' ? ' · tulis semula selepas viva gagal' : ' · viva pada bulan akhir') + '</p>'; }
+        if (r.perluTopik) {
+          h += '<div class="pdk-pe"><b>📄 Pilih topik tesis</b><p class="note" style="margin:2px 0 6px">Topik diterbitkan sebagai buku (Reputasi +1), tetapi viva boleh meminta pembetulan (25%) atau gagal (5%). Tanpa topik: tamat seperti biasa.</p>' +
+            r.topik.map(function (t, i) { return '<button type="button" class="btn btn--sm btn--ghost" data-pdk="topik" data-v="' + i + '">' + esc(t) + '</button>'; }).join(' ') + '</div>';
+        }
+        h += '<button type="button" class="btn btn--sm btn--ghost" style="margin-top:6px" data-pdk="tangguh">⏸️ Tangguh pengajian</button>';
+      }
+      // kelebihan
+      var kl = [];
+      r.bidangDimiliki.forEach(function (b) { kl.push(kv(esc(b.ikon) + ' ' + esc(b.nama), esc(b.kelebihan))); });
+      r.instDimiliki.forEach(function (i) { kl.push(kv(esc(i.ikon) + ' ' + esc(i.nama), esc(i.kelebihan))); });
+      if (r.bonusLobi) { kl.push(kv('🏛️ Lobi portfolio', '+' + r.bonusLobi + '%')); }
+      if (r.bonusDebat) { kl.push(kv('🎙️ Debat Dewan', '+' + r.bonusDebat + '%')); }
+      if (r.bonusLantikan) { kl.push(kv('🌐 Pencalonan PRU', '+' + r.bonusLantikan + '%')); }
+      if (kl.length) { h += '<h3 class="pkr-h">Kelebihan</h3>' + kl.join(''); }
+      // bahasa
+      h += '<h3 class="pkr-h">🗣️ Bahasa</h3>' + kv('Inggeris <span class="pdk-t">' + titik(r.bahasa.inggeris) + '</span> · Mandarin <span class="pdk-t">' + titik(r.bahasa.mandarin) + '</span> · Tamil <span class="pdk-t">' + titik(r.bahasa.tamil) + '</span>', r.kursus ? 'sedang kursus' : '');
+      // gelaran akademik
+      var gl = []; if (r.kehormat) { gl.push('🎖️ Doktor Kehormat'); } if (r.akademik.adjung) { gl.push('🎓 Profesor Adjung'); } if (r.akademik.felo) { gl.push('🏅 Felo Kehormat'); } if (r.akademik.procanselor) { gl.push('🏛️ Pro-Canselor'); }
+      if (gl.length) { h += '<h3 class="pkr-h">🏅 Gelaran akademik</h3><p class="note">' + gl.join(' · ') + '</p>'; }
+      // anak
+      var an = anak(p);
+      if (an.length) { h += '<h3 class="pkr-h">👨‍👩‍👧 Pendidikan anak</h3>' + an.map(function (a) { return kv('<span data-i18n-skip>' + esc(a.nama) + '</span> (' + a.umur + ')', a.tahap === 'universiti' ? '🎓 Universiti' : a.tahap === 'kerja' ? '💼 Bekerja' : a.umur < 18 ? '📚 Sekolah · pendidikan ' + Math.round(a.didik || 0) : '—'); }).join(''); }
+      // butang
+      h += '<div class="pdk-btn">';
+      if (!r.belajar && r.seterusnya) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="sambung">' + esc(r.seterusnya.ikon) + ' Sambung ' + esc(r.seterusnya.nama) + '</button>'; }
+      h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kursus">🗣️ Kursus &amp; bahasa</button>';
+      if (r.biasiswa.boleh || /sudah/.test(r.biasiswa.sebab)) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="biasiswa"' + (r.biasiswa.boleh ? '' : ' disabled') + '>🎒 Biasiswa anak kawasan (' + rm(M.PDK.BIASISWA.myr) + ')</button>'; }
+      h += '</div><p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan "Dr.".</p>';
       return h + '</section>';
     } catch (e) { return ''; }
   }
+  /* ---------- modal sambung belajar ---------- */
+  function ringkas(p, o) {
+    var ps = M.pilihanSambung(p, o), st = M.statusSambung(p, o); if (!ps) { return ''; }
+    return kv('Yuran', rm(ps.myr)) + kv('Tempoh', ps.bulan + ' bulan') + kv('AP / Stres sebulan', '−' + ps.ap + ' / +' + ps.stres) + kv('Prestij', '★★★★★'.slice(0, ps.inst.prestij)) +
+      '<p class="note">' + esc(ps.inst.kelebihan) + ' · ' + esc(ps.bidang.kelebihan) + '</p>' + (st.boleh ? '' : '<p class="note" style="color:var(--danger,#c62828)">' + esc(st.sebab) + '</p>');
+  }
+  function nilai() { var g = function (id) { var el = W.document.getElementById(id); return el ? el.value : ''; }; return { bidang: g('pdk-bidang'), inst: g('pdk-inst'), mod: g('pdk-mod') }; }
+  async function modalSambung() {
+    var p = S.loadPlayer(), n = M.seterusnya(p); if (!n) { return null; }
+    var sel = function (id, l) { return '<select id="' + id + '" class="pdk-sel">' + l + '</select>'; };
+    var isi = '<p class="note">Pilih bidang, institusi dan mod. Prestij institusi menentukan Reputasi semasa tamat dan bonus alumni.</p>' +
+      '<label class="pdk-lbl">Bidang ' + sel('pdk-bidang', M.BIDANG.map(function (b) { return '<option value="' + b.kod + '"' + (b.kod === 'politik' ? ' selected' : '') + '>' + b.ikon + ' ' + esc(b.nama) + '</option>'; }).join('')) + '</label>' +
+      '<label class="pdk-lbl">Institusi ' + sel('pdk-inst', M.INSTITUSI.map(function (i) { return '<option value="' + i.kod + '"' + (i.kod === 'ukm' ? ' selected' : '') + '>' + i.ikon + ' ' + esc(i.nama) + ' ' + '★★★★★'.slice(0, i.prestij) + '</option>'; }).join('')) + '</label>' +
+      '<label class="pdk-lbl">Mod ' + sel('pdk-mod', '<option value="separuh">Separuh masa</option><option value="jauh">📡 Jarak jauh (tempoh ×1.5, stres +1)</option>') + '</label>' +
+      '<div id="pdk-ringkas">' + ringkas(p, { bidang: 'politik', inst: 'ukm', mod: 'separuh' }) + '</div>';
+    var sk = M.statusKilang(p);
+    var t = W.setTimeout(function () { ['pdk-bidang', 'pdk-inst', 'pdk-mod'].forEach(function (id) { var el = W.document.getElementById(id); if (el) { el.addEventListener('change', function () { var rb = W.document.getElementById('pdk-ringkas'); if (rb) { rb.innerHTML = ringkas(S.loadPlayer(), nilai()); } }); } }); }, 0);
+    var pil = await U().modal({ tajuk: '📚 Sambung ' + n.nama, isi: isi, butang: [{ label: 'Batal', nilai: false }, { label: '⚠️ Ijazah kilang (' + rm(Math.round(n.myr * M.PDK.KILANG.yuran)) + ')', nilai: 'kilang', nonaktif: !sk.boleh }, { label: 'Mula pengajian', nilai: 'mula', kelas: 'btn--gold' }] });
+    W.clearTimeout(t);
+    var v = nilai();
+    if (pil === 'mula') { return M.sambung(v); }
+    if (pil === 'kilang') {
+      var ya = await U().modal({ tajuk: '⚠️ Ijazah kilang', isi: '<p>Anda memperoleh ' + esc(n.nama) + ' serta-merta daripada universiti meragukan. Risiko terbongkar setiap bulan: ' + (M.PDK.KILANG.risiko * 100) + '% (' + (M.PDK.KILANG.risikoTinggi * 100) + '% jika Menteri / MB ke atas). Jika terbongkar: kelayakan dan gelaran ditarik, Reputasi ' + M.PDK.KILANG.reputasi + ', tular.</p>',
+        butang: [{ label: 'Batal', nilai: false }, { label: 'Ya, beli', nilai: 'ya', kelas: 'btn--danger' }] });
+      return ya === 'ya' ? M.beliKilang(v.bidang) : null;
+    }
+    return null;
+  }
+  async function modalKursus() {
+    var p = S.loadPlayer(), d = M.ringkasan(p), P = M.PDK;
+    var baris = function (id, ikon, nama, desc) { var st = M.statusKursus(p, id); return '<li><button type="button" class="acara__opsi" data-pilih="' + id + '"' + (st.boleh ? '' : ' disabled') + '><b>' + ikon + ' ' + nama + '</b><small>' + desc + (st.boleh ? '' : ' · ' + esc(st.sebab)) + '</small></button></li>'; };
+    var isi = '<ul class="acara__pil">' +
+      baris('kepimpinan', '🎯', 'Kursus kepimpinan eksekutif', rm(P.KEPIMPINAN.myr) + ' · ' + P.KEPIMPINAN.ap + ' AP · Reputasi +' + P.KEPIMPINAN.reputasi + ' (sekali)') +
+      baris('inggeris', '🗣️', 'Bahasa Inggeris ' + titik(d.bahasa.inggeris), rm(P.BAHASA.myr) + ' · ' + P.BAHASA.bulan + ' bulan · debat Dewan +2% setiap tahap; kerusi bandar') +
+      baris('mandarin', '🗣️', 'Bahasa Mandarin ' + titik(d.bahasa.mandarin), rm(P.BAHASA.myr) + ' · ' + P.BAHASA.bulan + ' bulan · sokongan PRU ikut % pengundi Cina') +
+      baris('tamil', '🗣️', 'Bahasa Tamil ' + titik(d.bahasa.tamil), rm(P.BAHASA.myr) + ' · ' + P.BAHASA.bulan + ' bulan · sokongan PRU ikut % pengundi India') + '</ul>';
+    var pil = await U().modal({ tajuk: '🗣️ Kursus & bahasa', isi: isi, butang: [{ label: 'Tutup', nilai: false }] });
+    return pil ? M.kursus(pil) : null;
+  }
   W.document.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-pdk]') : null; if (!b || b.disabled) { return; }
-    var a = b.getAttribute('data-pdk'), r;
+    var a = b.getAttribute('data-pdk'), v = b.getAttribute('data-v'), r = null;
     if (a === 'tangguh' && U().modal) {
       var ya = await U().modal({ tajuk: 'Tangguh pengajian?', isi: '<p>Yuran tidak dipulangkan. Anda perlu bermula semula untuk tahap ini.</p>', butang: [{ label: 'Ya, tangguh', nilai: 'ya', kelas: 'btn--danger' }, { label: 'Batal', nilai: '', kelas: 'btn--ghost' }] });
       if (ya !== 'ya') { return; }
-    }
-    r = a === 'sambung' ? M.sambung() : a === 'tangguh' ? M.tangguh() : null;
+      r = M.tangguh();
+    } else if (a === 'sambung') { r = U().modal ? await modalSambung() : M.sambung(); }
+    else if (a === 'kursus' && U().modal) { r = await modalKursus(); }
+    else if (a === 'biasiswa') { r = M.biasiswa(); }
+    else if (a === 'pe') { r = M.jawabPeristiwa(v); }
+    else if (a === 'topik') { r = M.pilihTopik(v); }
     if (!r) { return; }
     if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (U().render) { U().render(); }
   });
   var st = W.document.createElement('style');
-  st.textContent = '.pdk-tahap{margin:4px 0 6px;font-size:1rem}';
+  st.textContent = '.pdk-tahap{margin:4px 0 6px;font-size:1rem}.pdk-pe{border:2px solid var(--gold,#f5b400);background:rgba(245,180,0,.12);border-radius:10px;padding:8px 10px;margin:8px 0}' +
+    '.pdk-btn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pdk-t{letter-spacing:1px}.pdk-lbl{display:block;font-size:.8rem;font-weight:700;margin:6px 0 2px}.pdk-sel{display:block;width:100%;margin-top:2px}';
   W.document.head.appendChild(st);
   W.MyPolitikPendidikanUI = { kad: kad };
 })(window);

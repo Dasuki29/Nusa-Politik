@@ -4838,6 +4838,56 @@ ujian('v14.75 MCA / MIC: amaran awal ketidakhadiran (2 bulan), notisAbsen, kiraa
   S.clearPlayer();
 });
 
+ujian('v14.76 Pendidikan diperluas: bidang, institusi, viva, ijazah kilang, bahasa, gelaran akademik, bonus', () => {
+  const PD = g.MyPolitikPendidikan;
+  P.daftar({}); P.tetap({ myr: 500000, ap: 20, reputasi: 50, tahun: 2026, bulan: 1, pendidikan: { tahap: 'ijazah' } });
+  let p = S.loadPlayer(), d = PD.getPendidikan(p);
+  sama(d.ijazah.map((x) => x.tahap + '/' + x.bidang + '/' + x.inst).join(), 'diploma/politik/ukm,ijazah/politik/ukm', 'migrasi simpanan lama');
+  sama(d.bahasa.inggeris, 0); sama(d.akademik.adjung, null);
+  // pilihan: yuran, tempoh, syarat
+  let ps = PD.pilihanSambung(p, { bidang: 'undang', inst: 'oxbridge', mod: 'separuh' }); sama(ps.myr, 93750); sama(ps.ap, 2); sama(ps.stres, 3); sama(ps.sebab, '');
+  ps = PD.pilihanSambung(p, { bidang: 'ekonomi', inst: 'swasta', mod: 'jauh' }); sama(ps.bulan, Math.round(24 * 0.75 * 1.5), 'swasta ×0.75, jarak jauh ×1.5');
+  betul(/Pengajian Islam/.test(PD.statusSambung(p, { bidang: 'ekonomi', inst: 'azhar' }).sebab), 'al-Azhar: Pengajian Islam sahaja');
+  betul(/Bumiputera/.test(PD.statusSambung(Object.assign({}, p, { parti: 'MCA' }), { bidang: 'politik', inst: 'uitm' }).sebab), 'UiTM: bukan untuk ahli MCA');
+  betul(/Ijazah ke atas/.test(PD.statusSambung(Object.assign({}, p, { pendidikan: { tahap: 'spm' } }), { inst: 'oxbridge' }).sebab), 'Oxford perlu Ijazah');
+  // sambung + topik + tamat (viva lulus dengan rng berbenih tidak dipaksa: set jumlah dan pilih topik lalu hantar ke bulan akhir tanpa viva)
+  let r = PD.sambung({ bidang: 'undang', inst: 'oxbridge' }); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, 500000 - 93750);
+  sama(PD.perluTopik(S.loadPlayer()), false, 'topik dibuka 3 bulan terakhir'); p = S.loadPlayer(); d = PD.getPendidikan(p); d.belajar.bulan = d.belajar.jumlah - 2; P.tetap({ pendidikan: d });
+  betul(PD.perluTopik(S.loadPlayer()), 'perlu topik'); r = PD.pilihTopik(0); betul(r.ok, r.ralat); sama(PD.getPendidikan(S.loadPlayer()).belajar.topik, 'Reformasi Perkara 49A');
+  p = S.loadPlayer(); d = PD.getPendidikan(p); d.belajar.bulan = d.belajar.jumlah - 1; d.belajar.viva = 'betul'; P.tetap({ pendidikan: d, reputasi: 50 });
+  const ev = PD.prosesBulan().peristiwa; p = S.loadPlayer(); d = PD.getPendidikan(p);
+  sama(d.tahap, 'sarjana'); sama(p.reputasi, 50 + 2 + 2 + 1, 'Reputasi: Sarjana +2, Oxford +2, buku +1'); betul(ev.some((e) => /diterbitkan sebagai buku/.test(e.mesej)), 'buku');
+  sama(Math.round(PD.bonusDebat(p) * 100), 5, 'Undang-undang: debat +5%');
+  sama(Math.round(PD.bonusLobi(p, { kategori: 'integriti' }) * 100), Math.round(PD.bonusLobi(p) * 100) + 3, 'bidang sepadan portfolio +3%');
+  sama(PD.bonusLantikan(p), 3, 'Oxford: lantikan +3');
+  // bonus parti institusi semasa tamat (UiTM, UMNO)
+  P.tetap({ kesetiaan: { ajk: 50 }, pendidikan: Object.assign(d, { belajar: { ke: 'phd', bulan: 35, jumlah: 36, bidang: 'politik', inst: 'uitm', mod: 'separuh', ap: 1, stres: 2 } }) });
+  PD.prosesBulan(); p = S.loadPlayer(); sama(p.kesetiaan.ajk, 52, 'alumni UiTM: AJK +2 (UMNO)'); betul(PD.dr(p));
+  // kempen PRU
+  const a = { constituencyType: 'URBAN', voterSupport: 40 }; PD.bonusKempen(p, a); betul(a.voterSupport >= 44 && a.bonusPendidikan.length >= 2, 'bonus kempen bandar (' + a.voterSupport + ')');
+  const a2 = { constituencyType: 'RURAL', voterSupport: 40 }; PD.bonusKempen(p, a2); betul(a2.bonusPendidikan.some((x) => x.n === -1), 'Oxford: imej elit di luar bandar');
+  // kursus
+  P.tetap({ ap: 5, myr: 100000 }); r = PD.kursus('kepimpinan'); betul(r.ok, r.ralat); betul(!PD.kursus('kepimpinan').ok, 'kepimpinan sekali');
+  r = PD.kursus('inggeris'); betul(r.ok, r.ralat); betul(!PD.kursus('mandarin').ok, 'satu kursus bahasa pada satu masa');
+  PD.prosesBulan(); PD.prosesBulan(); sama(PD.getPendidikan(S.loadPlayer()).bahasa.inggeris, 1); sama(Math.round(PD.bonusDebat(S.loadPlayer()) * 100), 7);
+  // gelaran akademik
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar' }, pendidikan: Object.assign(PD.getPendidikan(S.loadPlayer()), { bulanKerajaan: 35, bulanTinggi: 23 }) });
+  PD.prosesBulan(); d = PD.getPendidikan(S.loadPlayer()); betul(d.akademik.adjung && d.akademik.felo && d.akademik.procanselor, 'Profesor Adjung, Felo Kehormat, Pro-Canselor');
+  // biasiswa
+  sama(PD.statusBiasiswa(S.loadPlayer()).boleh, false, 'bukan wakil rakyat');
+  P.tetap({ myr: 50000, ap: 5, kesetiaan: { akarUmbi: 40 }, pru: { status: { jenis: 'MP' } } }); r = PD.biasiswa(); betul(r.ok, r.ralat);
+  p = S.loadPlayer(); sama(p.myr, 30000); sama(p.kesetiaan.akarUmbi, 43); sama(PD.statusBiasiswa(p).boleh, false, 'sekali setahun');
+  // ijazah kilang: beli dan terbongkar
+  P.daftar({}); P.tetap({ myr: 100000, pendidikan: { tahap: 'ijazah' }, reputasi: 50 }); r = PD.beliKilang('ekonomi'); betul(r.ok, r.ralat);
+  p = S.loadPlayer(); sama(PD.getPendidikan(p).tahap, 'sarjana'); sama(p.myr, 100000 - 12500);
+  sama(PD.bonusLobi(p, { kategori: 'ekonomi' }), PD.bonusLobi(p), 'ijazah kilang: tiada bonus bidang');
+  const asal = PD.PDK.KILANG.risiko; PD.PDK.KILANG.risiko = 1; PD.prosesBulan(); PD.PDK.KILANG.risiko = asal;
+  p = S.loadPlayer(); d = PD.getPendidikan(p); sama(d.tahap, 'ijazah', 'kelayakan ditarik'); betul(d.terbongkar); sama(p.reputasi, 42);
+  // peristiwa
+  P.tetap({ ap: 5, pendidikan: Object.assign(d, { belajar: { ke: 'sarjana', bulan: 3, jumlah: 24, bidang: 'politik', inst: 'ukm', mod: 'separuh', ap: 1, stres: 2 }, peristiwa: { id: 'tembung', bulan: 3 } }) });
+  r = PD.jawabPeristiwa('politik'); betul(r.ok, r.ralat); d = PD.getPendidikan(S.loadPlayer()); sama(d.belajar.jumlah, 26); sama(d.peristiwa, null);
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

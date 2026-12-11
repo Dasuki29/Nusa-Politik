@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.76 — 🎓 Pendidikan diperluas: bidang, institusi bernama, alumni, bahasa, gelaran akademik
+
+- **Sambung belajar:** pilih 6 bidang (Undang-undang, Ekonomi, Sains Politik, Pengajian Islam, Kejuruteraan, Perubatan), 10 institusi bernama (UM, UKM / USM / UPM, UiTM, UIAM, TAR UMT, AIMST, Monash / Taylor's / Sunway, Oxford / Cambridge / LSE, Melbourne / Sydney / NUS, al-Azhar) dan mod (separuh masa / jarak jauh). Yuran, tempoh, AP dan Stres ikut institusi; syarat (UiTM Bumiputera, al-Azhar Pengajian Islam, luar negara perlu Ijazah).
+- **Kelebihan:** bidang (debat Dewan, lobi portfolio sepadan, sokongan awal kempen, pencalonan parti Islam); alumni (lantikan / pencalonan, sokongan AJK parti semasa tamat, Reputasi luar negara); bonus kempen PRU (bandar, alumni tempatan / swasta, imej "elit" luar bandar, bahasa di kawasan majmuk, serangan kelayakan akademik jika SPM).
+- **Peristiwa pengajian** (bertembung jadual, penyelia minta bantuan politik, tuduhan plagiat) dan **topik tesis** (buku Reputasi +1, viva boleh minta pembetulan atau gagal).
+- **⚠️ Ijazah kilang:** pintasan murah dengan risiko terbongkar bulanan (lebih tinggi bagi Menteri / MB ke atas).
+- **Kursus:** kepimpinan eksekutif; Bahasa Inggeris / Mandarin / Tamil (3 tahap).
+- **Gelaran akademik:** Profesor Adjung, Felo Kehormat, Pro-Canselor. **Biasiswa anak kawasan** (Ahli Parlimen / ADUN). Kad memaparkan pendidikan anak daripada Keluarga.
+- Simpanan lama: ijazah sedia ada dikira Sains Politik di IPTA tempatan. Terjemahan EN.
+- Ujian: unit v14.76 (296 ujian); tools/ujian-pendidikan.js (kad, modal sambung, peristiwa, topik, kursus, EN).
+
 ## v14.75 — ⚠️ Ketidakhadiran MCA / MIC: amaran sebelum hilang jawatan
 
 - **Laporan pemain (MCA, laluan Wanita):** jawatan Ketua Wanita Cawangan, Ketua Wanita Bahagian dan AJK Wanita Pusat hilang satu demi satu selepas beberapa bulan, dan hanya "Ahli Biasa" tinggal selepas permainan dibuka semula. **Bukan masalah simpanan:** peraturan ketidakhadiran (MCA Perkara 157; MIC Perkara 37.4, 85) melucutkan jawatan tertinggi selepas 3 bulan tanpa sebarang tindakan jika tiada rayuan dalam bulan itu, dan kiraan berulang. Notis sebelum ini hanya dipaparkan dalam Profil › MCA / MIC, jadi mudah terlepas.

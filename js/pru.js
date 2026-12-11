@@ -517,7 +517,7 @@
     simpanPRU(pru, { ap: -C.lobiAP, myr: -C.lobiMYR }, { pindahan: true, log: { tindakan: 'pru_lobi_calon', nama: 'Lobi ' + jawatankuasaCalon(p), peringkat: 'ahli' } });
     return { ok: true, mesej: 'Anda melobi ' + jawatankuasaCalon(p) + ': peluang dipilih +' + C.lobiTambah + '.' };
   }
-  function bonusLobi(a) { return a && a.lobiCalon ? CONFIG.SENARAI.lobiTambah : 0; }
+  function bonusLobi(a) { var PDb = modul('MyPolitikPendidikan', 'pendidikan.js'), pb = 0; try { pb = PDb && PDb.bonusLantikan ? PDb.bonusLantikan(S().loadPlayer()) : 0; } catch (e) { pb = 0; } return (a && a.lobiCalon ? CONFIG.SENARAI.lobiTambah : 0) + pb; }   // v14.76: + alumni / kaitan parti institusi
   /** v14.74: mesej apabila tidak dipilih: siapa calon pilihan jawatankuasa. */
   function calonPilihan(p, a, jenis, r) {
     var ps = a.senarai && a.senarai[jenis];
@@ -846,7 +846,8 @@
     if (a.kerusi2) { a.voterSupport = clamp(a.voterSupport - 3, 10, 70); a.jentera = clamp(a.jentera - 8, 25, 85); }   // v7.55: tumpuan terbahagi dua kerusi
     if (a.bebas) { a.jentera = clamp(CONFIG.BEBAS.JENTERA + bulat(((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) - 50) * 0.2), 20, 45); }   // v13.87: tanpa jentera parti
     a.hari = 0; a.campaignDaysLeft = CONFIG.HARI; a.fasa = 'kempen';
-    var FBNm = modul('MyPolitikFBN', 'friends-bn.js'); if (FBNm && FBNm.bonusKempen) { FBNm.bonusKempen(p, a); }          // v13.15: sokongan India +1% (BN terima sokongan pemain)
+    var FBNm = modul('MyPolitikFBN', 'friends-bn.js'); if (FBNm && FBNm.bonusKempen) { FBNm.bonusKempen(p, a); }
+    var PDKm = modul('MyPolitikPendidikan', 'pendidikan.js'); if (PDKm && PDKm.bonusKempen) { try { PDKm.bonusKempen(p, a); } catch (e) { /* abaikan */ } }   // v14.76: bandar, bahasa, Sains Politik, alumni, serangan kelayakan          // v13.15: sokongan India +1% (BN terima sokongan pemain)
     var n = CONFIG.KEJUTAN_BILANGAN[0] + Math.floor(r() * (CONFIG.KEJUTAN_BILANGAN[1] - CONFIG.KEJUTAN_BILANGAN[0] + 1)), hariSedia = [], h;
     for (h = 2; h <= CONFIG.HARI - CONFIG.HARI_FINAL - 1; h++) { hariSedia.push(h); }
     a.kejutanHari = {};

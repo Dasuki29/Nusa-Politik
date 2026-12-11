@@ -400,7 +400,8 @@
     if (!j) { return { ok: false, ralat: 'Jawapan tidak sah.' }; }
     var x, jaya = null, mesej = j.nama + '.';
     if (jawapanId === 'defensif') { j = Object.assign({}, j, { rawak: defensif(p) }); }   // v14.62: peluang ikut KPI Portfolio
-    if (j.rawak) { jaya = r() < j.rawak.p; x = jaya ? j.rawak.jaya : j.rawak.gagal; mesej += jaya ? ' Jawapan meyakinkan.' : ' Dibidas balas oleh pembangkang.'; } else { x = j.kesan; }
+    var PDb = root.MyPolitikPendidikan, bdb = PDb && PDb.bonusDebat ? PDb.bonusDebat(p) : 0;   // v14.76: Undang-undang +5%, Bahasa Inggeris +2% setiap tahap
+    if (j.rawak) { jaya = r() < Math.min(0.95, j.rawak.p + bdb); x = jaya ? j.rawak.jaya : j.rawak.gagal; mesej += jaya ? ' Jawapan meyakinkan.' : ' Dibidas balas oleh pembangkang.'; } else { x = j.kesan; }
     var kesan = {}; if (x.ip) { kesan.ip = x.ip; } if (x.rep) { kesan.reputasi = x.rep; }
     if (x.kestabilan) { d.laras = clamp((Number(d.laras) || 0) + x.kestabilan, -60, 60); }
     d.soalan = null;

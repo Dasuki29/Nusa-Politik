@@ -366,15 +366,15 @@
   /** v14.74: senarai pendek Jawatankuasa Pemilihan Calon: anda + 2 pesaing, lobi sekali, dengar keputusan. Pulang 'dengar' atau null. */
   async function modSenarai(jenis, lk) {
     for (var g = 0; g < 4; g++) {
-      var p = S.loadPlayer(), a = PRU.getPRU(p).aktif, jl = jenis === 'KEDUA' ? ['PARLIMEN', 'DUN'] : [jenis], kl = PRU.kelayakan(p, !!lk), st = PRU.statusLobiCalon(p), C = PRU.CONFIG && PRU.CONFIG.SENARAI, tambah = a && a.lobiCalon && C ? C.lobiTambah : 0, jk = PRU.jawatankuasaCalon(p);
+      var p = S.loadPlayer(), a = PRU.getPRU(p).aktif, jl = jenis === 'KEDUA' ? ['PARLIMEN', 'DUN'] : [jenis], kl = PRU.kelayakan(p, !!lk), st = PRU.statusLobiCalon(p), C = PRU.CONFIG && PRU.CONFIG.SENARAI, tambah = a && a.lobiCalon && C ? C.lobiTambah : 0, jk = PRU.jawatankuasaCalon(p), alm = W.MyPolitikPendidikan && W.MyPolitikPendidikan.bonusLantikan ? W.MyPolitikPendidikan.bonusLantikan(p) : 0;
       var isi = '<p class="acara__ikon" aria-hidden="true">🏛️</p><p style="margin:0">Senarai pendek:</p><p style="margin:0 0 4px"><b>' + esc(jk) + '</b></p><p class="note">Pesaing ialah nama lain dari Bahagian anda; jawatankuasa boleh juga memilih calon muka baharu.</p>' + jl.map(function (z) {
         var sp = PRU.senaraiPendek(p, z), pel = kl[z].peluang;
         if (lk) { try { pel = PRU.peluangKerusi(p, z, lk.kerusi).peluang || pel; } catch (e) { /* abaikan */ } }
-        pel = Math.min(95, pel + tambah);
+        pel = Math.min(95, pel + tambah + alm);   // v14.76: alumni / kaitan parti institusi
         return '<h3 class="pkr-h" style="margin:8px 0 2px">' + (z === 'DUN' ? '🏛️ DUN ' : '🏢 Parlimen ') + esc(lk ? lk.kerusi.nama || '' : (z === 'DUN' ? p.dun || '' : p.bahagian || '')) + '</h3>' +
           (sp ? sp.pesaing.map(function (x) { return '<div class="kv"><span><span data-i18n-skip>' + esc(x.nama) + '</span> · <i>' + esc(x.jawatan) + '</i></span><b>' + esc(x.kuat) + '</b></div>'; }).join('') : '') +
           '<div class="kv"><span><b>Anda</b>' + (kl[z].tahap ? ' · <i>' + esc(kl[z].tahap) + '</i>' : '') + '</span><b>' + pel + '%</b></div>';
-      }).join('') + (tambah ? '<p class="note">🤝 Lobi jawatankuasa: +' + tambah + ' peluang.</p>' : '') + (st.boleh || tambah ? '' : '<p class="note">Lobi: ' + esc(st.sebab) + '</p>');
+      }).join('') + (tambah ? '<p class="note">🤝 Lobi jawatankuasa: +' + tambah + ' peluang.</p>' : '') + (alm ? '<p class="note">🎓 Alumni / rangkaian institusi: +' + alm + ' peluang.</p>' : '') + (st.boleh || tambah ? '' : '<p class="note">Lobi: ' + esc(st.sebab) + '</p>');
       var pil = await modal({ tajuk: '📋 Senarai Pencalonan', isi: isi, butang: [{ label: 'Kembali', nilai: false }, { label: '🤝 Lobi (' + (C ? C.lobiAP : 2) + ' AP, RM ' + fmt(C ? C.lobiMYR : 2000) + ')', nilai: 'lobi', nonaktif: !st.boleh }, { label: '⚖️ Dengar keputusan', nilai: 'dengar', kelas: 'btn--gold' }] });
       if (pil === 'lobi') { var lr = PRU.lobiCalon(); toast(lr.mesej || lr.ralat, lr.ok ? 'ok' : 'ralat'); segarkan(); continue; }
       return pil;

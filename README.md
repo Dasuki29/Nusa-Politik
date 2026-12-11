@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pendidikan.js`, `pendidikan-ui.js` (v14.76) | Pendidikan diperluas: 6 bidang, 10 institusi bernama, mod jarak jauh, alumni, peristiwa & tesis, ijazah kilang, kursus bahasa, gelaran akademik, biasiswa, pendidikan anak |
 | `mca.js`, `mic.js`, `app.js` (v14.75) | Ketidakhadiran MCA (Perkara 157) / MIC: amaran awal 2 bulan, banner notis di semua tab, pengesahan Bulan seterusnya, mesej jawatan seterusnya yang terjejas |
 | `pru.js`, `pru-ui.js` (v14.74) | Senarai pencalonan & Jawatankuasa Pemilihan Calon (semua parti): serah nama, senarai pendek 2 pesaing, lobi, Parlimen ikut tahap jawatan (bukan syarat mutlak Ketua Bahagian), bantu kempen |
 | `election.js`, `umno.js`, `umno-ui.js`, `app.js` (v14.73) | UMNO: Pemilihan Pusat ikut kolej 191 Bahagian (satu Bahagian satu undi; Naib Presiden 3 teratas, MKT 25 teratas; pemenang paling banyak Bahagian) |
@@ -265,6 +266,7 @@ node tools/ujian-grs.js          # pelayar: menu GRS, daftar Gagasan (Beliawanis
 node tools/ujian-warisan.js      # pelayar: cip Warisan, daftar Sabah (Wira / Wirawati), kad Warisan, kerusi, EN
 node tools/ujian-amanah.js       # pelayar: cip Amanah (PH), daftar (WARDA / AWAN), kad Amanah, Konvensyen Negeri, Mesyuarat JPN, EN
 node tools/ujian-isu.js          # pelayar: Isu Semasa dan Sidang Media
+node tools/ujian-pendidikan.js   # pelayar: kad Pendidikan, modal sambung belajar (bidang / institusi), peristiwa, topik tesis, kursus bahasa, EN
 node tools/ujian-mca.js          # pelayar: daftar sebagai ahli MCA (istilah, kad MCA, Perlembagaan MCA, peta)
 node tools/ujian-mic.js          # pelayar: daftar sebagai ahli MIC (sayap Putera, kad MIC, Perlembagaan MIC, EN)
 node tools/ujian-umno.js         # pelayar: Fasa B UMNO 2025 (takwim, kad UMNO, tajuk Pusat di Bahagian, tangguh, EN)

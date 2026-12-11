@@ -242,7 +242,7 @@
     return { ok: !!(r && r.ok) };
   }
   function peluang(p, def) {
-    var PD = modul('MyPolitikPendidikan', 'pendidikan.js'), bp = PD && PD.bonusLobi ? PD.bonusLobi(p) : 0;          // v13.13: pendidikan (Ijazah +2%, Sarjana +4%, PhD +6%)
+    var PD = modul('MyPolitikPendidikan', 'pendidikan.js'), bp = PD && PD.bonusLobi ? PD.bonusLobi(p, def) : 0;   // v14.76: + institusi dan bidang sepadan portfolio          // v13.13: pendidikan (Ijazah +2%, Sarjana +4%, PhD +6%)
     var PK = p && p.parti === 'PKR' ? modul('MyPolitikPKR', 'pkr.js') : null, kem = PK && PK.adjLantikan ? PK.adjLantikan(p) : 0;   // v13.36: kem lawan menguasai MPP
     var kl = p && p.kabinet && p.kabinet.lobi, sn = kl && kl.sumber === 'SENAT' ? -0.10 : 0;   // v14.22: Senator tiada kerusi
     return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn, 0.1, 0.95);

@@ -40,9 +40,9 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(500);
   const pf = await pg.textContent('#panel-profil');
   semak(/Pendidikan/.test(pf) && /Sarjana/.test(pf) && /Sambung PhD/.test(pf), 'kad Pendidikan');
-  await pg.click('[data-pdk="sambung"]'); await pg.waitForTimeout(500);
+  await pg.click('[data-pdk="sambung"]'); await pg.waitForTimeout(500); await pg.click('#modal-kaki button:has-text("Mula pengajian")'); await pg.waitForTimeout(500);   // v14.76: modal pilih bidang / institusi
   semak(await pg.evaluate(() => { const d = MyPolitikPendidikan.getPendidikan(MyPolitikSave.loadPlayer()); return d.belajar && d.belajar.ke === 'phd'; }), 'sambung PhD bermula');
-  semak(/PhD \(sedang belajar\)/.test(await pg.textContent('#panel-profil')), 'meter pengajian');
+  semak(/PhD · Sains Politik \(UKM \/ USM \/ UPM\)/.test(await pg.textContent('#panel-profil')), 'meter pengajian');
   if (process.env.SKRIN) { await (await pg.$('.pdk-kad')).screenshot({ path: process.env.SKRIN }).catch(() => {}); }
   await pg.click('[data-tab="tindakan"]').catch(() => {}); await pg.waitForTimeout(500);
   const tk = await pg.evaluate(() => document.body.textContent);
