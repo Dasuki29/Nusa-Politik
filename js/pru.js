@@ -847,6 +847,7 @@
     if (a.bebas) { a.jentera = clamp(CONFIG.BEBAS.JENTERA + bulat(((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) - 50) * 0.2), 20, 45); }   // v13.87: tanpa jentera parti
     a.hari = 0; a.campaignDaysLeft = CONFIG.HARI; a.fasa = 'kempen';
     var FBNm = modul('MyPolitikFBN', 'friends-bn.js'); if (FBNm && FBNm.bonusKempen) { FBNm.bonusKempen(p, a); }
+    var KLk = modul('MyPolitikKeluarga', 'keluarga.js'); if (KLk && KLk.bonusKempen) { try { KLk.bonusKempen(p, a); } catch (e) { /* abaikan */ } }   // v14.77: adik-beradik guru (jentera kempen)
     var PDKm = modul('MyPolitikPendidikan', 'pendidikan.js'); if (PDKm && PDKm.bonusKempen) { try { PDKm.bonusKempen(p, a); } catch (e) { /* abaikan */ } }   // v14.76: bandar, bahasa, Sains Politik, alumni, serangan kelayakan          // v13.15: sokongan India +1% (BN terima sokongan pemain)
     var n = CONFIG.KEJUTAN_BILANGAN[0] + Math.floor(r() * (CONFIG.KEJUTAN_BILANGAN[1] - CONFIG.KEJUTAN_BILANGAN[0] + 1)), hariSedia = [], h;
     for (h = 2; h <= CONFIG.HARI - CONFIG.HARI_FINAL - 1; h++) { hariSedia.push(h); }
@@ -1165,6 +1166,8 @@
       var Kb2 = modul('MyPolitikKabinet', 'kabinet.js');
       if (Kb2 && Kb2.getKabinet && Kb2.lepaskanLobi && Kb2.getKabinet(S().loadPlayer()).lobi) { Kb2.lepaskanLobi(); }
     }
+    var KLp = modul('MyPolitikKeluarga', 'keluarga.js');                       // v14.77: anak dicadangkan sebagai calon DUN (serah kerusi)
+    if (KLp && KLp.keputusanPRUAnak) { try { var anakM = KLp.keputusanPRUAnak({ rng: r }); if (anakM.length) { k.anakPRU = anakM; var pK = S().loadPlayer(), prK = getPRU(pK); if (prK.aktif && prK.aktif.keputusan) { prK.aktif.keputusan.anakPRU = anakM; S().applyEffects({}, { kiraTindakan: false, patch: { pru: prK } }); } } } catch (e) { /* abaikan */ } }
     var GLn = modul('MyPolitikGLC', 'glc.js');                                 // v8.19: lobi jawatan GLC (kerajaan terbentuk / kalah); selainnya tutup lobi lapuk
     if (GLn && GLn.bukaLobi && !k.nasional) { GLn.bukaLobi(kabinetBuka ? 'kerajaan' : (!k.menang ? 'kalah' : null)); }
     return { ok: true, keputusan: k };

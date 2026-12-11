@@ -127,7 +127,8 @@
     var l = laras({ stress: C.stress, kesihatan: C.kesihatan });
     var KL = root.MyPolitikKeluarga || (typeof require === 'function' ? tryReq('./keluarga.js') : null), kh = KL && KL.CONFIG ? KL.CONFIG.HARMONI.cuti : 0;   // v14.64: Keharmonian keluarga
     if (KL && KL.tambahHarmoni) { KL.tambahHarmoni(kh); }
-    return { ok: true, mesej: 'Percutian keluarga: Stres ' + C.stress + ', Kesihatan +' + C.kesihatan + (kh ? ', Keharmonian +' + kh : '') + ' (kos RM ' + c.kos.toLocaleString('en') + ').', stress: l.stress, kesihatan: l.kesihatan };
+    var bj = KL && KL.risikoCuti ? KL.risikoCuti() : '';   // v14.77: wakil rakyat bercuti ketika banjir
+    return { ok: true, mesej: 'Percutian keluarga: Stres ' + C.stress + ', Kesihatan +' + C.kesihatan + (kh ? ', Keharmonian +' + kh : '') + ' (kos RM ' + c.kos.toLocaleString('en') + ').' + (bj ? ' ' + bj : ''), stress: l.stress, kesihatan: l.kesihatan, banjir: !!bj };
   }
 
   function SY() { return root.MyPolitikSayap || (typeof require === 'function' ? tryReq('./sayap.js') : null); }

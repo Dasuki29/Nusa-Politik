@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.77 — 👪 Keluarga diperluas: menantu & cucu, serah kerusi, keluarga besar, harta & amanah
+
+- **A. Tangga politik anak:** anak kini boleh naik hingga Ketua Sayap Bahagian. Ahli Parlimen / ADUN boleh **serah kerusi**: anak (AJK Sayap Bahagian ke atas) dicadangkan sebagai calon DUN pada PRU akan datang (jawatankuasa memilih, kemudian keputusan kerusi; kritikan "politik dinasti"). Anak "memberontak" boleh mahu menyertai parti lawan.
+- **B. Menantu & cucu:** Jodohkan anak 24+ dengan 1 daripada 3 calon (anak tokoh parti = besan politik, anak ahli perniagaan, profesional). Cucu lahir setiap tahun (30%), dipaparkan dalam kad dan boleh menjadi waris generasi ketiga.
+- **C. Pasangan:** sertai sayap parti dan naik jawatan sendiri; Yayasan kebajikan (PM / TPM / MB) dengan risiko isu dana.
+- **D. Keluarga besar:** ibu bapa (menua, wafat) dan 1–4 adik-beradik (kontraktor, guru, penjawat awam, ahli politik). Guru = sokongan awal kempen PRU; kontraktor boleh meminta projek.
+- **E. Harta & amanah:** beli rumah teres / banglo (belanja rumah tangga turun), isytihar harta keluarga (Integriti +3, sekali 5 tahun), amanah keluarga (waris menerima 100%).
+- **F. 7 peristiwa baharu** dan **G. media:** wawancara keluarga, kempen digital anak influencer, risiko dikritik bercuti ketika banjir.
+- Simpanan lama: ibu bapa dan adik-beradik dijana secara berbenih. Terjemahan EN.
+- Ujian: unit v14.77 (297 ujian); tools/ujian-keluarga2.js (kad, calon menantu, serah kerusi, amanah, EN).
+
 ## v14.76 — 🎓 Pendidikan diperluas: bidang, institusi bernama, alumni, bahasa, gelaran akademik
 
 - **Sambung belajar:** pilih 6 bidang (Undang-undang, Ekonomi, Sains Politik, Pengajian Islam, Kejuruteraan, Perubatan), 10 institusi bernama (UM, UKM / USM / UPM, UiTM, UIAM, TAR UMT, AIMST, Monash / Taylor's / Sunway, Oxford / Cambridge / LSE, Melbourne / Sydney / NUS, al-Azhar) dan mod (separuh masa / jarak jauh). Yuran, tempoh, AP dan Stres ikut institusi; syarat (UiTM Bumiputera, al-Azhar Pengajian Islam, luar negara perlu Ijazah).

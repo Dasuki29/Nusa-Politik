@@ -585,6 +585,7 @@
       h += '<h3 style="margin:12px 0 4px">Kesan</h3><div class="kv"><span>Pengaruh (IP)</span><b class="pru-ng">−100</b></div><p style="font-size:.85rem;margin-top:8px">Anda kekal dengan jawatan dalam parti. Boleh bertanding semula pada pilihan raya akan datang.</p>';
     }
     if (kp.siasatMsg) { h += '<p class="' + (kp.petisyen ? 'pru-ng' : '') + '" style="font-size:.85rem;margin-top:8px">' + esc(kp.siasatMsg) + '</p>'; }
+    if (kp.anakPRU && kp.anakPRU.length) { h += kp.anakPRU.map(function (m) { return '<p style="font-size:.85rem;margin-top:6px">' + esc(m) + '</p>'; }).join(''); }   // v14.77: kerusi anak
     if (kp.kedua) {                                                          // v7.55: kerusi kedua (kempen serentak)
       var k2 = kp.kedua, m2 = k2.menang && !k2.petisyen;
       h += '<hr><div class="pru-menang' + (m2 ? '' : ' pru-kalah') + '">' + (m2 ? '🎉 Menang kerusi kedua!' : 'Kalah kerusi kedua') + '</div><p style="text-align:center"><b>' + (m2 ? (k2.jenis === 'DUN' ? 'ADUN ' : 'Ahli Parlimen ') : 'Kerusi ') + esc(k2.kerusi || '') + '</b></p>' + pecahHtml(k2.pecah) +

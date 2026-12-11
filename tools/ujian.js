@@ -4888,6 +4888,50 @@ ujian('v14.76 Pendidikan diperluas: bidang, institusi, viva, ijazah kilang, baha
   r = PD.jawabPeristiwa('politik'); betul(r.ok, r.ralat); d = PD.getPendidikan(S.loadPlayer()); sama(d.belajar.jumlah, 26); sama(d.peristiwa, null);
   S.clearPlayer();
 });
+ujian('v14.77 Keluarga diperluas: ibu bapa & adik-beradik, menantu & cucu, serah kerusi, pasangan bersayap, Yayasan, harta & amanah, wawancara, peristiwa baharu', () => {
+  const K = g.MyPolitikKeluarga, C = K.CONFIG; P.daftar({ umur: 40, nama: 'Rahim bin Osman' });
+  P.tetap({ tahun: 2030, bulan: 3, ap: 10, myr: 2000000, reputasi: 50, keluarga: { kaum: 'melayu', pasangan: { nama: 'Salmah binti Ali', j: 'P', lahir: 1992, tahun: 2015, latar: 'aktivis' }, harmoni: 72, tahunProses: 2030,
+    anak: [{ id: 'a1', nama: 'Aminah binti Rahim', j: 'P', lahir: 2001, minat: 70, sayap: 'wanita', sayapTahun: 2026, aras: 4, bimbing: 0, sifat: 'influencer', didik: 70, kerjaya: 'politik' },
+      { id: 'a2', nama: 'Danial bin Rahim', j: 'L', lahir: 2005, minat: 20, sayap: null, aras: 0, bimbing: 0, sifat: 'rajin', didik: 60, kerjaya: 'peniaga' }] } });
+  // D: keluarga besar berbenih dan stabil
+  let k = K.getK(S.loadPlayer()), k2 = K.getK(S.loadPlayer());
+  betul(k.ibubapa && k.ibubapa.ayah.lahir < 1990 && k.saudara.length >= 1 && k.saudara.length <= 4, 'ibu bapa / adik-beradik dijana'); sama(JSON.stringify(k.saudara), JSON.stringify(k2.saudara), 'berbenih');
+  // B: menantu
+  const cm = K.calonMenantu(S.loadPlayer(), k, k.anak[0]); sama(cm.map((m) => m.jenis).join(), 'besan,peniaga,profesional'); betul(/^Dato' /.test(cm[0].besan));
+  let r = K.jodohkan('a1', 'besan'); betul(r.ok, r.ralat); let p = S.loadPlayer(); sama(p.keluarga.anak[0].menantu.jenis, 'besan'); betul(K.adaBesan(p)); sama(K.bonusPemilihan(p, 'pusat'), C.MENANTU.besan.bonus, 'besan: kekuatan pemilihan');
+  betul(!K.jodohkan('a1', 'peniaga').ok, 'sudah berkahwin');
+  r = K.jodohkan('a2', 'peniaga'); betul(r.ok, r.ralat); sama(K.pendapatanMenantu(K.getK(S.loadPlayer())), C.MENANTU.peniaga.myr);
+  // A: tangga anak (aras 5 = Ketua Wanita Bahagian), serah kerusi
+  betul(/Ahli Parlimen \/ ADUN/.test(K.keadaan(S.loadPlayer()).anak[0].semakSerah), 'perlu wakil rakyat');
+  P.tetap({ pru: { status: { jenis: 'MP', kerusi: 'P.100' } }, dun: 'Bukit Indah', reputasi: 60 });
+  r = K.serahKerusi('a1', { rng: () => 0.9 }); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(p.reputasi, 60 + C.SERAH.rep); sama(p.keluarga.anak[0].calonPRU.kerusi, 'Bukit Indah');
+  betul(!K.serahKerusi('a1').ok, 'sekali');
+  let m = K.keputusanPRUAnak({ rng: () => 0.1 }); betul(/menang kerusi DUN Bukit Indah/.test(m[0]), m.join()); p = S.loadPlayer(); sama(p.keluarga.anak[0].wakil.jenis, 'ADUN'); betul(K.keadaan(p).anak[0].kesediaan >= 60);
+  // kenaikan ke Ketua Sayap Bahagian
+  k = K.getK(S.loadPlayer()); k.anak[0].wakil = null; P.tetap({ keluarga: k, tahun: 2032, bulan: 1 }); const E = g.MyPolitikElection, asal = E.adalahTahunPemilihan; E.adalahTahunPemilihan = () => true;
+  K.prosesBulan({ rng: () => 0.01 }); E.adalahTahunPemilihan = asal; p = S.loadPlayer(); sama(p.keluarga.anak[0].aras, 5); betul(K.keadaan(p).anak[0].jawatan === 'Ketua Wanita Bahagian', K.keadaan(p).anak[0].jawatan);
+  betul(p.keluarga.anak[0].cucu.length === 1 && p.keluarga.cucuBaru, 'cucu pertama'); 
+  // C: pasangan sertai sayap; Yayasan hanya PM / TPM / MB
+  P.tetap({ ap: 5 }); r = K.pasanganSertai(); betul(r.ok, r.ralat); betul(S.loadPlayer().keluarga.pasangan.sayap, 'pasangan bersayap');
+  betul(/Menteri Besar/.test(K.keadaan(S.loadPlayer()).v77.semakYayasan));
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar' } }); r = K.tubuhYayasan(); betul(r.ok, r.ralat); betul(S.loadPlayer().keluarga.yayasan);
+  // E: rumah, isytihar, amanah (waris 100%)
+  const b0 = K.belanja(S.loadPlayer()).jumlah; r = K.beliRumah('banglo'); betul(r.ok, r.ralat); sama(K.belanja(S.loadPlayer()).jumlah, Math.round(b0 * C.RUMAH.banglo.belanja));
+  r = K.isytiharHarta(); betul(r.ok, r.ralat); betul(!K.isytiharHarta().ok, 'sekali sepenggal');
+  r = K.simpanAmanah(50000); betul(r.ok, r.ralat); sama(K.getK(S.loadPlayer()).amanah, 50000); betul(!K.simpanAmanah(123).ok);
+  // G: wawancara (Keharmonian tinggi), kempen PRU (guru)
+  k = K.getK(S.loadPlayer()); k.harmoni = 80; P.tetap({ keluarga: k, ap: 5, reputasi: 50 }); r = K.wawancara(); betul(r.ok, r.ralat); sama(S.loadPlayer().reputasi, 52); betul(!K.wawancara().ok, '6 bulan');
+  k = K.getK(S.loadPlayer()); k.saudara = [{ nama: 'Rosnah', j: 'P', kerjaya: 'guru' }, { nama: 'Faizal', j: 'L', kerjaya: 'kontraktor' }]; P.tetap({ keluarga: k });
+  const a = { voterSupport: 40 }; sama(K.bonusKempen(S.loadPlayer(), a), 1); sama(a.voterSupport, 41);
+  // F: peristiwa baharu: projek adik kontraktor, berpaling tadah
+  k = K.getK(S.loadPlayer()); k.peristiwa = { kod: 'projek', mula: 0, anak: null }; P.tetap({ keluarga: k });
+  betul(/Faizal \(kontraktor\)/.test(K.keadaan(S.loadPlayer()).peristiwa.tajuk)); r = K.jawabPeristiwa('b'); betul(r.ok, r.ralat);
+  k = K.getK(S.loadPlayer()); k.anak[0].sifat = 'memberontak'; k.peristiwa = { kod: 'tadah', mula: 0, anak: 'a1' }; P.tetap({ keluarga: k, kesetiaan: { ajk: 50 } });
+  r = K.jawabPeristiwa('b'); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(p.keluarga.anak[0].sayap, null); betul(p.keluarga.anak[0].tadah); sama(p.kesetiaan.ajk, 47);
+  // waris: amanah 100%
+  P.tetap({ tamat: { tahun: 2033, bulan: 1, tajuk: 'Bersara' }, myr: 100000 }); r = K.teruskan(0); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, 1000 + 25000 + 50000, 'dana 25% + amanah 100%');
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
