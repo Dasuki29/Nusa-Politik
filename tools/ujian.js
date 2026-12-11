@@ -4986,6 +4986,58 @@ ujian('v14.78 Pilihan raya diperluas: penamaan, debat, tokoh, undi awal, hari me
     betul(g.MyPolitikPRK.getPRK(S.loadPlayer()).aktif && g.MyPolitikPRK.getPRK(S.loadPlayer()).aktif.sebab === 'petisyen', 'PRK diadakan');
   } finally { PRU.setRng(null); S.clearPlayer(); }
 });
+ujian('v14.79 Mesyuarat diperluas: draf usul, lobi, pakatan, pindaan, bahas interaktif, tergempar, resolusi, AJK bulanan, usul tidak percaya, minit', () => {
+  const M2 = g.MyPolitikMesyuarat2, C = M2.CONFIG;
+  P.daftar({}); P.tetap({ bulan: 3, ip: 200, ap: 20, myr: 50000, kesetiaan: { ajk: 60, akarUmbi: 50, perwakilan: 50, ketuaCawangan: 50 } });
+  // A: draf usul + penyokong
+  const isu = M2.pilihanIsu(S.loadPlayer(), 'cawangan'); betul(isu.length >= 2);
+  let r = M2.gubalUsul('cawangan', isu[0].kod, 'radikal'); betul(r.ok, r.ralat);
+  r = M2.cariPenyokong('cawangan', { rng: () => 0 }); betul(r.ok, r.ralat); betul(!M2.cariPenyokong('cawangan').ok, 'sudah ada penyokong');
+  P.tetap({ bulan: 4 }); r = M.mulaMesyuarat('cawangan'); betul(r.ok, r.ralat);
+  const ag = r.mesyuarat.agenda.filter((a) => a.jenis === 'usul'), draf = ag[0]; sama(draf.sumber, 'draf'); sama(draf.penentang, C.DRAF.nada.radikal.penentang);
+  sama(M2.getM2(S.loadPlayer()).draf.cawangan, undefined, 'draf digunakan');
+  // B: lobi
+  const u2 = ag[1], u3 = ag[2];
+  r = M2.lobi('cawangan', u2.id, 'telefon'); betul(r.ok, r.ralat); betul(!M2.lobi('cawangan', u2.id, 'telefon').ok, 'sekali setiap cara');
+  const rep0 = S.loadPlayer().reputasi; r = M2.lobi('cawangan', u2.id, 'jamuan', { rng: () => 0 }); betul(r.ok && /politik wang/.test(r.mesej), r.mesej); sama(S.loadPlayer().reputasi, rep0 - 3);
+  r = M2.lobi('cawangan', draf.id, 'pakatan'); betul(r.ok, r.ralat); const pk = M2.getM2(S.loadPlayer()).pakatan; betul(pk && pk.usul !== draf.id, 'pakatan ke usul lain');
+  // D: pindaan (draf radikal: penentang 8 ≥ 7)
+  betul(M2.adaPindaan(S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === draf.id)), 'pindaan ditawarkan');
+  r = M2.jawabPindaan('cawangan', draf.id, true); betul(r.ok, r.ralat); const dp = S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === draf.id); betul(/dipinda/.test(dp.tajuk) && dp.pindaan === 'terima');
+  // C: bahas interaktif sebagai Pembawa usul sendiri (IP ×1.3)
+  r = M2.bahas('cawangan', draf.id, 'pembawa', 'sokong', ['fakta', 'kompromi'], 'tenang', { rng: () => 0 }); betul(r.ok, r.ralat); betul(/Sorakan dewan/.test(r.mesej)); betul(r.keputusan.lulus, 'usul sendiri lulus');
+  betul(!M2.bahas('cawangan', u2.id, 'pembahas', 'sokong', ['fakta', 'fakta']).ok, 'dua hujah berbeza');
+  // pakatan dimungkiri
+  const pkU = S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === pk.usul), kw0 = S.loadPlayer().kesetiaan.perwakilan;
+  r = M.pilihPeranan('cawangan', pkU.id, 'undi', 'bantah', { rng: () => 0.5 }); betul(r.ok && /mungkir/.test(r.mesej), r.mesej); sama(S.loadPlayer().kesetiaan.perwakilan, kw0 + C.LOBI.pakatan.mungkir);
+  // tutup → minit + resolusi
+  r = M.tutupMesyuarat('cawangan', { rng: () => 0.5 }); betul(r.ok, r.ralat);
+  let m2 = M2.getM2(S.loadPlayer()); betul(m2.minit.length >= 2 && m2.minit.some((x) => x.milik && x.peranan === 'pembawa'), 'minit'); betul(m2.resolusi.some((x) => x.milik), 'resolusi usul anda');
+  // F: pantau & laksana
+  const res = m2.resolusi.find((x) => x.milik); P.tetap({ ap: 10 }); r = M2.pantau(res.id); betul(r.ok, r.ralat); betul(!M2.pantau(res.id).ok, 'sekali sebulan');
+  m2 = M2.getM2(S.loadPlayer()); m2.resolusi.find((x) => x.id === res.id).kemajuan = 99; P.tetap({ mesy2: m2, reputasi: 50 });
+  let ev = M2.prosesBulan({ rng: () => 0.5 }).peristiwa; betul(ev.some((e) => /dilaksanakan/.test(e.mesej)), JSON.stringify(ev)); sama(S.loadPlayer().reputasi, 52);
+  // G: mesyuarat AJK bulanan & ponteng
+  P.tetap({ jawatanList: [{ kod: 'ketua_cawangan', jawatan: 'Ketua Cawangan', peringkat: 'cawangan', kumpulan: 'utama', sayap: null, pangkat: 3, tahun: 2026 }] });
+  M2.prosesBulan({ rng: () => 0.99 }); let rk = M2.ringkasan(S.loadPlayer()); betul(rk.ajk && rk.ajk.status === 'terbuka', 'agenda AJK');
+  r = M2.jawabAJK(rk.ajk.pilihan[0].id); betul(r.ok, r.ralat); betul(!M2.jawabAJK(rk.ajk.pilihan[0].id).ok);
+  const ajk0 = S.loadPlayer().kesetiaan.ajk;
+  for (let i = 0; i < 4; i++) { const pp = S.loadPlayer(); P.tetap({ bulan: pp.bulan === 12 ? 1 : pp.bulan + 1, tahun: pp.bulan === 12 ? pp.tahun + 1 : pp.tahun }); ev = M2.prosesBulan({ rng: () => 0.99 }).peristiwa; if (ev.some((e) => /surat amaran|Surat amaran/i.test(e.mesej))) { break; } }
+  sama(S.loadPlayer().kesetiaan.ajk, ajk0 + C.AJK.amaran, 'amaran ponteng 3 kali');
+  // H: usul tidak percaya (pemain AJK Bahagian)
+  P.tetap({ ap: 20, myr: 50000, ip: 800, kesetiaan: { ajk: 60, akarUmbi: 50, perwakilan: 90, ketuaCawangan: 50 }, jawatanList: [{ kod: 'ajk_bahagian', jawatan: 'AJK Bahagian', peringkat: 'bahagian', kumpulan: 'utama', sayap: null, pangkat: 5, tahun: 2026 }] });
+  const sas = M2.sasaranTP(S.loadPlayer()); betul(sas > 0); betul(!M2.egm().ok, 'belum cukup');
+  for (let i = 0; i < 12 && M2.getM2(S.loadPlayer()).tp?.tandatangan !== sas; i++) { r = M2.kumpulTandatangan({ rng: () => 0.99 }); betul(r.ok, r.ralat); const pp = S.loadPlayer(); P.tetap({ bulan: pp.bulan === 12 ? 1 : pp.bulan + 1, tahun: pp.bulan === 12 ? pp.tahun + 1 : pp.tahun }); }
+  r = M2.egm({ rng: () => 0 }); betul(r.ok && r.jaya, r.ralat || r.mesej);
+  // Ketua Bahagian menjadi sasaran → kalah undian → hilang jawatan
+  P.tetap({ kesetiaan: { ajk: 60, akarUmbi: 50, perwakilan: 20, ketuaCawangan: 50 }, jawatan: 'Ketua Bahagian', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', sayap: null, pangkat: 6, tahun: 2026 }] });
+  ev = M2.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /tidak percaya terhadap anda/.test(e.mesej)), JSON.stringify(ev));
+  r = M2.jawabSasaran('undi', { rng: () => 0.99 }); betul(r.ok && r.kekal === false, r.ralat || r.mesej); betul(!S.loadPlayer().jawatanList.some((j) => j.kod === 'ketua_bahagian'), 'jawatan dilepaskan');
+  // E: usul tergempar (berbenih) untuk PAU
+  let ada = false; for (let i = 0; i < 20 && !ada; i++) { const pp = Object.assign({}, S.loadPlayer(), { id: 'uji' + i }); ada = M2.sisipAgenda(pp, 'pau', []).agenda.some((a) => a.tergempar); } betul(ada, 'usul tergempar muncul');
+  sama(M2.sisipAgenda(S.loadPlayer(), 'cawangan', []).agenda.length, 0, 'tiada tergempar di Cawangan');
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

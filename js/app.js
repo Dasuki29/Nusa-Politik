@@ -1554,6 +1554,7 @@
     if (!M) { return '<div class="card"><p class="empty">Modul mesyuarat tidak dimuatkan.</p></div>'; }
     var k = M.getKeadaanMesyuarat(p), h = '';
     h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Mesyuarat berlangsung mengikut urutan: Cawangan, Bahagian, kemudian Perhimpunan Agung (PAU). Jika anda dalam laluan ' + (esSW(p.parti) ? 'Pemuda atau Wanita' : 'Pemuda, Puteri atau Wanita') + ', setiap peringkat didahului mesyuarat sayap anda; mesyuarat utama terkunci sehingga mesyuarat sayap selesai, dan sayap membawa satu usul ke mesyuarat utama. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi. Setiap pilihan mempengaruhi IP dan Reputasi Parti.</div>';
+    if (W.MyPolitikMesyuarat2UI) { h += W.MyPolitikMesyuarat2UI.atas(p); }   // v14.79: draf usul, AJK bulanan, resolusi, usul tidak percaya, minit
     var sp = M.getStatusPerwakilan(p);
     function kadPerw(nama, st) {
       var w = st.tetingkap, jarak = w ? (w.status === 'dibuka' ? 'Dibuka sekarang' : w.status === 'belum_tiba' ? 'Dibuka bulan ' + w.label.replace('Bulan ', '') + ' (' + w.jarak + ' bulan lagi)' : 'Musim tahun ini tamat') : '';
@@ -1589,7 +1590,7 @@
             if (pil && pil.peranan === 'presiden') { hk += '<p class="result ' + (kp.lulus ? 'is-good' : 'is-bad') + '">' + (kp.lulus ? 'DITERIMA' : 'KURANG SAMBUTAN') + ': ' + kp.sokongan + '% perwakilan menyokong · ' + (kp.ip >= 0 ? '+' : '') + kp.ip + ' IP, ' + (kp.reputasi >= 0 ? '+' : '') + kp.reputasi + ' Reputasi' + (kp.gagalRisiko ? ' · serangan menjadi tular' : '') + '</p>'; }
             else hk += '<p class="result ' + (kp.padan ? 'is-good' : pil ? 'is-bad' : '') + '">' + (kp.lulus ? 'LULUS' : 'DITOLAK') + ': ' + fmt(kp.undiSokong) + ' sokong, ' + fmt(kp.undiBantah) + ' bantah' +
               (pil ? ' · anda: ' + esc(pil.peranan) + ' (' + esc(pil.pendirian) + '): ' + (kp.ip >= 0 ? '+' : '') + kp.ip + ' IP, ' + (kp.reputasi >= 0 ? '+' : '') + kp.reputasi + ' Reputasi' : ' · tiada penyertaan') + '</p>';
-          } else if (lv.status === 'sedang') { hk += butangPeranan(lv.kod, u, p.ap); }
+          } else if (lv.status === 'sedang') { hk += (W.MyPolitikMesyuarat2UI ? W.MyPolitikMesyuarat2UI.usul(lv.kod, u, p) : '') + butangPeranan(lv.kod, u, p.ap); }   // v14.79: lobi, pindaan, bahas interaktif
           hk += '</div>';
         });
         if (lv.status === 'sedang') {

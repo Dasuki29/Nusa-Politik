@@ -598,6 +598,8 @@
     if (SBNm && SBNm.prosesBulan) { peristiwa = peristiwa.concat(SBNm.prosesBulan().peristiwa || []); }
     var FBN = muat('MyPolitikFBN', 'friends-bn.js');                                            // v13.15: Friends of BN (usul Majlis Tertinggi BN)
     if (FBN && FBN.prosesBulan) { peristiwa = peristiwa.concat(FBN.prosesBulan().peristiwa || []); }
+    var MS2 = muat('MyPolitikMesyuarat2', 'mesyuarat2.js');                                    // v14.79: resolusi, mesyuarat AJK bulanan, usul tidak percaya
+    if (MS2 && MS2.prosesBulan) { peristiwa = peristiwa.concat(MS2.prosesBulan().peristiwa || []); }
     var PDK = muat('MyPolitikPendidikan', 'pendidikan.js');                                    // v13.13: pengajian separuh masa & Doktor Kehormat
     if (PDK && PDK.prosesBulan) { peristiwa = peristiwa.concat(PDK.prosesBulan().peristiwa || []); }
     var GLN = muat('MyPolitikGelaran', 'gelaran.js');                                           // v7.64: Anugerah & Gelaran Kurniaan

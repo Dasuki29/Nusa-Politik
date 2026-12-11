@@ -1,5 +1,19 @@
 # Catatan Perubahan
 
+## v14.79 — 📜 Mesyuarat diperluas: draf usul, lobi, bahas interaktif, resolusi, AJK bulanan, usul tidak percaya
+
+Modul baharu `js/mesyuarat2.js` + `js/mesyuarat2-ui.js` (hook kecil dalam meeting.js, app.js, calendar.js):
+- **A. Gubal usul sendiri** (Cawangan / Bahagian / PAU): pilih isu (termasuk Sembang Warung) dan nada (sederhana / tegas / radikal); cari penyokong usul (1 AP, sekali sebulan). Usul masuk agenda jika ada penyokong; Pembawa usul sendiri IP ×1.3.
+- **B. Lobi perwakilan** setiap usul: telefon (+3, 1 AP), jamuan (+6, RM 5,000, 10% "politik wang"), pakatan puak (+8; anda mesti menyokong usul lain, mungkir = Kesetiaan Perwakilan −5). Maksimum +15.
+- **C. Bahas interaktif**: peranan & pendirian, 2 hujah (fakta / sentimen / serang / kompromi), celahan perwakilan; sorakan dewan menjadi pengaruh tambahan.
+- **D. Pindaan usul** (blok penentang ≥ 7): terima (sokongan +8, nilai ×0.7) atau tolak (penentang +3).
+- **E. Usul tergempar** di Bahagian / PAU (berbenih, 45%): Pembawa IP ×1.5.
+- **F. Resolusi**: usul lulus dijejak 12 bulan (dilaksana / diabaikan); pantau pelaksanaan (1 AP).
+- **G. Mesyuarat AJK bulanan** untuk pemegang jawatan (6 jenis agenda); ponteng 3 kali = surat amaran.
+- **H. Usul tidak percaya** terhadap Ketua Bahagian (tandatangan ⅓ perwakilan → Mesyuarat Agung Khas); Ketua Bahagian dengan Kesetiaan Perwakilan rendah boleh menjadi sasaran (pujuk / hadapi undian; kalah = hilang jawatan).
+- **I. Minit & rekod** usul anda dan statistik Pembawa.
+- Terjemahan EN. Ujian: unit v14.79 (299 ujian); tools/ujian-mesyuarat2.js.
+
 ## v14.78 — 🗳️ Pilihan raya diperluas: Hari Penamaan, debat, hari mengundi, PACA, malam keputusan, penyata
 
 - **A. Hari Penamaan Calon** (hari 0): bantah kertas lawan (3-penjuru boleh jadi 1-lawan-1; peluang kecil menang tanpa bertanding), perarakan penyokong (risiko pergaduhan) atau penamaan sederhana.

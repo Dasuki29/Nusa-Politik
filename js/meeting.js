@@ -499,6 +499,7 @@
 
   /* v13.5: UMNO (js/umno.js): kunci mesyuarat tahunan (musim pemilihan khas mendapat set mesyuarat baharu) dan Pusat diundi di Bahagian. */
   function umnoM() { var g = typeof globalThis !== 'undefined' ? globalThis : null; if (g && g.MyPolitikUMNO) { return g.MyPolitikUMNO; } try { return typeof require === 'function' ? require('./umno.js') : null; } catch (e) { return null; } }
+  function m2() { var g = typeof globalThis !== 'undefined' ? globalThis : null; if (g && g.MyPolitikMesyuarat2) { return g.MyPolitikMesyuarat2; } if (typeof require === 'function') { try { return require('./mesyuarat2.js'); } catch (e) { return null; } } return null; }   // v14.79
   function kunci(p) { var U = umnoM(); return U && U.kunciMesyuarat ? U.kunciMesyuarat(p) : p.tahun; }
   /** v13.61: tetapan mesyuarat parti (js/struktur.js): gabungMesyuarat, g10, tanpaG2, wakilDewanPA. */
   function mz(p, k) { var St = typeof globalThis !== 'undefined' ? globalThis.MyPolitikStruktur : null; return St && St.mesyuarat ? St.mesyuarat(p, k) : null; }
@@ -934,14 +935,16 @@
     if (st.status !== 'boleh_mula') { return gagal(st.status, st.sebab); }
 
     ms[peringkat] = { status: 'sedang', mula: new Date().toISOString(), bulanMula: p.bulan, asas: nilaiSumber(p), agenda: janaAgenda(p, peringkat), ringkasan: null };
+    var M2s = m2(), sis = M2s && M2s.sisipAgenda ? M2s.sisipAgenda(p, peringkat, ms[peringkat].agenda) : null;   // v14.79: draf usul pemain & usul tergempar
+    if (sis) { ms[peringkat].agenda = sis.agenda; }
     var ul = Object.assign({}, p.usulLalu || {});                                   // v14.58: rekod usul kolam yang dibahas
     ul[peringkat] = (ul[peringkat] || []).concat(ms[peringkat].agenda.filter(function (u) { return u.sumber === 'kolam'; }).map(function (u) { return u.kod; })).slice(-CONFIG.ULANG_SIMPAN);
     var r = S.applyEffects({}, {
-      kiraTindakan: false, patch: { mesyuarat: ms, usulLalu: ul },
+      kiraTindakan: false, patch: sis ? { mesyuarat: ms, usulLalu: ul, mesy2: sis.mesy2 } : { mesyuarat: ms, usulLalu: ul },
       log: { tindakan: 'mula_mesyuarat', nama: PERINGKAT[peringkat].nama + ' ' + p.tahun, peringkat: peringkat }
     });
     if (!r.ok) { return r; }
-    return { ok: true, mesej: PERINGKAT[peringkat].nama + ' dimulakan. ' + ms[peringkat].agenda.length + ' perkara dalam agenda.', mesyuarat: ms[peringkat], profil: r.profil };
+    return { ok: true, mesej: PERINGKAT[peringkat].nama + ' dimulakan. ' + ms[peringkat].agenda.length + ' perkara dalam agenda.' + (sis && sis.nota.length ? ' ' + sis.nota.join(' ') : ''), mesyuarat: ms[peringkat], profil: r.profil };
   }
 
   /**
@@ -973,8 +976,11 @@
     if (p.ap < CONFIG.KOS_AP[peranan]) { return gagal('ap', 'AP tidak mencukupi (perlu ' + CONFIG.KOS_AP[peranan] + ').'); }
 
     var rng = opts.rng || Math.random;
-    var hasil = selesaikanUsul(usul, pengaruhPemain(p, peringkat, peranan, pendirian), bilHadir(p, peringkat), rng);
+    var M2p = m2(), ub = M2p && M2p.ubahSuai ? M2p.ubahSuai(p, peringkat, usul, peranan, pendirian, opts) : null;   // v14.79: lobi, bahas interaktif, draf / tergempar, pakatan
+    var hasil = selesaikanUsul(usul, pengaruhPemain(p, peringkat, peranan, pendirian) + (ub ? ub.pengaruh : 0), bilHadir(p, peringkat), rng);
     var kesan = kesanPeranan(peranan, pendirian, hasil.lulus, usul);
+    if (ub && kesan.ip > 0 && ub.faktorIP !== 1) { kesan.ip = Math.round(kesan.ip * ub.faktorIP); }
+    if (ub && ub.rep) { kesan.reputasi += ub.rep; }
     if (peranan === 'pembawa' && !hasil.lulus) { kesan.ip = ipKalah(p); }               // v14.61: penalti diredam
     var ipTerima = kesan.ip > 0 && S.ipSebenar ? S.ipSebenar(p, kesan.ip) : kesan.ip;   // v13.43 (baris 33): simpan IP sebenar selepas redaman, bukan nilai asas
     var sokP = sokonganPeranan(peringkat, peranan, kesan.padan, hasil.lulus);            // v14.61: ganjaran Sokongan (tidak diredam)
@@ -997,6 +1003,8 @@
     }
     var kesanUsul = { ap: -CONFIG.KOS_AP[peranan], ip: kesan.ip, reputasi: kesan.reputasi };
     if (sokP) { kesetiaanUsul = kesetiaanUsul || {}; Object.keys(sokP).forEach(function (k) { kesetiaanUsul[k] = (kesetiaanUsul[k] || 0) + sokP[k]; }); }
+    if (ub && ub.kesetiaan) { kesetiaanUsul = kesetiaanUsul || {}; Object.keys(ub.kesetiaan).forEach(function (k) { kesetiaanUsul[k] = (kesetiaanUsul[k] || 0) + ub.kesetiaan[k]; }); }
+    if (ub) { patchUsul.mesy2 = p.mesy2; }   // v14.79
     if (kesetiaanUsul) { kesanUsul.kesetiaan = kesetiaanUsul; }
     var r = S.applyEffects(kesanUsul, {
       patch: patchUsul,
@@ -1006,7 +1014,7 @@
 
     var nama = { pembawa: 'Pembawa', pembahas: 'Pembahas', undi: 'Mengundi' }[peranan];
     var mesej = nama + ' (' + pendirian + '): usul ' + (hasil.lulus ? 'LULUS' : 'DITOLAK') + ' dengan ' + hasil.undiSokong + ' sokong dan ' +
-                hasil.undiBantah + ' bantah. ' + S.ringkasPerubahan(r.perubahan) + '.' + (isuSelesai ? ' Isu tempatan diselesaikan: ' + isuSelesai.tajuk + ' (Akar Umbi +3).' : '');
+                hasil.undiBantah + ' bantah. ' + S.ringkasPerubahan(r.perubahan) + '.' + (isuSelesai ? ' Isu tempatan diselesaikan: ' + isuSelesai.tajuk + ' (Akar Umbi +3).' : '') + (ub && ub.nota.length ? ' ' + ub.nota.join(' ') : '');
     return { ok: true, mesej: mesej, keputusan: usul.keputusan, usul: usul, perubahan: r.perubahan, profil: r.profil };
   }
 
@@ -1093,7 +1101,7 @@
         a.status = 'selesai';
         a.keputusan = hs.length ? { dijalankan: true, bil: hs.length, menang: hs.filter(function (x) { return x.keputusan.menang; }).length } : { dijalankan: false, bil: 0, menang: 0 };
       } else if (a.status !== 'selesai') {
-        var k = selesaikanUsul(a, 0, hadir, rng);
+        var k = selesaikanUsul(a, Number(a.lobiBonus) || 0, hadir, rng);   // v14.79: lobi kekal walaupun pemain tidak berbahas
         a.status = 'selesai'; a.pilihan = null;
         a.keputusan = { lulus: k.lulus, sokongan: k.sokongan, hadir: k.hadir, undiSokong: k.undiSokong, undiBantah: k.undiBantah, padan: false, ip: 0, reputasi: 0 };
         tanpaPenyertaan.push(a.tajuk);
@@ -1146,9 +1154,10 @@
     ringkasan.perubahanPemilihanIP = kesanPemilihan.ip;
     pemilihan.forEach(function (x) { if (x.ok) { x.peristiwa.forEach(function (e) { ringkasan.peristiwa.push(e.mesej); }); } });
     m.status = 'selesai'; m.tamat = new Date().toISOString(); m.ringkasan = ringkasan;
+    var M2t = m2(), st2 = M2t && M2t.selepasTutup ? M2t.selepasTutup(p, peringkat, m) : null;   // v14.79: minit, resolusi, pakatan dimungkiri
 
-    var r = S.applyEffects({}, {
-      kiraTindakan: false, patch: { mesyuarat: ms },
+    var r = S.applyEffects(st2 ? st2.kesan : {}, {
+      kiraTindakan: false, patch: st2 ? { mesyuarat: ms, mesy2: st2.mesy2 } : { mesyuarat: ms },
       log: { tindakan: 'tutup_mesyuarat', nama: PERINGKAT[peringkat].nama + ' ' + p.tahun + ' ditutup', peringkat: peringkat }
     });
     if (!r.ok) { return r; }
