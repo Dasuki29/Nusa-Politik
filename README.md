@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pru.js`, `pru-ui.js`, `prk.js` (v14.78) | Pilihan raya diperluas: Hari Penamaan, had perbelanjaan & penyata 31 hari, debat calon, tokoh turun padang, undi awal, hari mengundi & keluar mengundi, PACA, kiraan langsung, kiraan semula, ucapan & petisyen |
 | `keluarga.js`, `keluarga-ui.js` (v14.77) | Keluarga diperluas: Ketua Sayap Bahagian & serah kerusi DUN kepada anak, menantu / besan / cucu, pasangan bersayap & Yayasan, ibu bapa & adik-beradik, rumah / isytihar harta / amanah, wawancara, kempen digital, 7 peristiwa |
 | `pendidikan.js`, `pendidikan-ui.js` (v14.76) | Pendidikan diperluas: 6 bidang, 10 institusi bernama, mod jarak jauh, alumni, peristiwa & tesis, ijazah kilang, kursus bahasa, gelaran akademik, biasiswa, pendidikan anak |
 | `mca.js`, `mic.js`, `app.js` (v14.75) | Ketidakhadiran MCA (Perkara 157) / MIC: amaran awal 2 bulan, banner notis di semua tab, pengesahan Bulan seterusnya, mesej jawatan seterusnya yang terjejas |
@@ -267,6 +268,7 @@ node tools/ujian-grs.js          # pelayar: menu GRS, daftar Gagasan (Beliawanis
 node tools/ujian-warisan.js      # pelayar: cip Warisan, daftar Sabah (Wira / Wirawati), kad Warisan, kerusi, EN
 node tools/ujian-amanah.js       # pelayar: cip Amanah (PH), daftar (WARDA / AWAN), kad Amanah, Konvensyen Negeri, Mesyuarat JPN, EN
 node tools/ujian-isu.js          # pelayar: Isu Semasa dan Sidang Media
+node tools/ujian-pilihanraya.js  # pelayar: Pilihan raya v14.78 (penamaan, hari mengundi, keputusan, penyata, EN)
 node tools/ujian-keluarga2.js    # pelayar: Keluarga v14.77 (ibu bapa, adik-beradik, menantu, cucu, serah kerusi, amanah, EN)
 node tools/ujian-pendidikan.js   # pelayar: kad Pendidikan, modal sambung belajar (bidang / institusi), peristiwa, topik tesis, kursus bahasa, EN
 node tools/ujian-mca.js          # pelayar: daftar sebagai ahli MCA (istilah, kad MCA, Perlembagaan MCA, peta)

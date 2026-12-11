@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.78 — 🗳️ Pilihan raya diperluas: Hari Penamaan, debat, hari mengundi, PACA, malam keputusan, penyata
+
+- **A. Hari Penamaan Calon** (hari 0): bantah kertas lawan (3-penjuru boleh jadi 1-lawan-1; peluang kecil menang tanpa bertanding), perarakan penyokong (risiko pergaduhan) atau penamaan sederhana.
+- **B. Had perbelanjaan** (Akta Kesalahan Pilihan Raya 1954: Parlimen RM200,000, DUN RM100,000): bar perbelanjaan kempen; melebihi had = risiko petisyen jika menang. **Penyata perbelanjaan** perlu diserahkan dalam 31 hari (banner Tindakan); gagal = Reputasi −3.
+- **C. Debat calon** (hari 5–9, sekali): fakta & dasar, serang rekod lawan, bahasa rakyat, atau tolak ("lari debat"). Peluang ikut Reputasi, bonus debat Pendidikan / Bahasa dan Stres.
+- **D. Tokoh turun padang** (sekali): Presiden parti, Ketua Sayap atau pemimpin rakan gabungan (watak rekaan).
+- **E. Undi awal** (tentera / polis, 0–8% pengundi, dikunci hari ke-10; lawatan kem) dan kempen **balik mengundi**.
+- **F. Hari mengundi**: hari, cuaca dan unjuran keluar mengundi; arahan jentera (gerak keluar mengundi / PACA penuh / biar semula jadi). **G. PACA** menentukan undi rosak dan kiraan semula.
+- **H. Malam keputusan**: kiraan langsung saluran demi saluran, undi awal, keluar mengundi, undi rosak; **kiraan semula** automatik jika beza < 2% (PACA melindungi kemenangan tipis); ucapan selepas keputusan (Reputasi +1) atau **petisyen** (RM 20,000; jika berjaya, PRK diadakan).
+- Terjemahan EN. Ujian: unit v14.78 (298 ujian); tools/ujian-pilihanraya.js (penamaan, panel, hari mengundi, keputusan, penyata, EN).
+
 ## v14.77 — 👪 Keluarga diperluas: menantu & cucu, serah kerusi, keluarga besar, harta & amanah
 
 - **A. Tangga politik anak:** anak kini boleh naik hingga Ketua Sayap Bahagian. Ahli Parlimen / ADUN boleh **serah kerusi**: anak (AJK Sayap Bahagian ke atas) dicadangkan sebagai calon DUN pada PRU akan datang (jawatankuasa memilih, kemudian keputusan kerusi; kritikan "politik dinasti"). Anak "memberontak" boleh mahu menyertai parti lawan.

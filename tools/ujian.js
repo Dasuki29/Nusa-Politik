@@ -1120,7 +1120,7 @@ ujian('PRN Sarawak (PBB): jadual 2027, kekuatan kerusi ikut etnik, lawan ikut ka
   sama(PRU.kelayakan(S.loadPlayer()).PARLIMEN.boleh, false, 'PBB tidak bertanding Parlimen pada fasa ini');
   const a = { constituencyType: 'URBAN', manifestoChoice: [], isuTempatan: 'x', voterSupport: 60, isThreeCorneredFight: false, candidateType: 'DUN', lawan: ['DAP', 'PSB'] };
   const r0 = PRU.hitungKeputusan(S.loadPlayer(), Object.assign({ ofsetKerusi: 0 }, a), { rng: () => 0.5 }), r1 = PRU.hitungKeputusan(S.loadPlayer(), Object.assign({ ofsetKerusi: -12 }, a), { rng: () => 0.5 });
-  betul(r0.anda - r1.anda > 11.9 && r0.anda - r1.anda < 12.1, 'ofset -12 mengurangkan undi: ' + r0.anda + ' vs ' + r1.anda); sama(r1.pecah[r1.pecah.length - 1].nama, 'DAP');
+  betul(r0.anda - r1.anda > 10.8 && r0.anda - r1.anda < 13.2, 'ofset -12 mengurangkan undi (v14.78: ± kesan keluar mengundi): ' + r0.anda + ' vs ' + r1.anda); sama(r1.pecah[r1.pecah.length - 1].nama, 'DAP');
   S.clearPlayer();
 });
 ujian('PBB v9.0: imbangan blok Bumiputera/Pesaka (giliran Presiden, ofset jawatan Pusat, sokongan antara blok)', () => {
@@ -4931,6 +4931,60 @@ ujian('v14.77 Keluarga diperluas: ibu bapa & adik-beradik, menantu & cucu, serah
   // waris: amanah 100%
   P.tetap({ tamat: { tahun: 2033, bulan: 1, tajuk: 'Bersara' }, myr: 100000 }); r = K.teruskan(0); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, 1000 + 25000 + 50000, 'dana 25% + amanah 100%');
   S.clearPlayer();
+});
+ujian('v14.78 Pilihan raya diperluas: penamaan, debat, tokoh, undi awal, hari mengundi, PACA, kiraan semula, had perbelanjaan, penyata, ucapan & petisyen', () => {
+  PRU.setRng(sedikit);
+  try {
+    const V = PRU.CONFIG.V78; sama(V.HAD.PARLIMEN, 200000); sama(V.HAD.DUN, 100000);
+    keManifesto({ kesukaran: 'NORMAL', myr: 300000 }); P.tetap({ ap: 10, reputasi: 60 });
+    betul(PRU.mulaKempen(JANJI3(), 150000).ok, 'kempen');
+    let pru = PRU.getPRU(S.loadPlayer()), a = pru.aktif; a.kejutanHari = {}; a.isThreeCorneredFight = false; S.applyEffects({}, { kiraTindakan: false, patch: { pru } });
+    let ck = PRU.keadaanKempen(S.loadPlayer()); betul(ck.v78 && ck.v78.status.penamaan === null, 'penamaan dibuka hari 0'); betul(ck.v78.mengundi.undiAwal >= 0 && ck.v78.mengundi.undiAwal <= 8);
+    // A: penamaan (bantah, rng 0.01 → menang tanpa bertanding dalam 1-lawan-1)
+    let r = PRU.penamaan('bantah', { rng: () => 0.01 }); betul(r.ok && r.tanpaBertanding, r.ralat || r.mesej);
+    betul(!PRU.penamaan('arak').ok, 'sekali'); betul(!PRU.tindakanKempen('rehat').ok, 'kempen tamat');
+    r = PRU.selesaikan({ rng: sedikit }); betul(r.ok, r.ralat); betul(r.keputusan.menang && r.keputusan.tanpaBertanding); betul(!PRU.getPRU(S.loadPlayer()).penyata, 'tiada penyata jika tanpa bertanding');
+    betul(PRU.ucapan('terima').ok); betul(!PRU.ucapan('petisyen').ok, 'sekali'); PRU.tutupKeputusan();
+    // kempen kedua: debat, tokoh, kem, balik, arahan hari mengundi
+    keManifesto({ kesukaran: 'NORMAL', myr: 300000 }); P.tetap({ ap: 10, reputasi: 60, kesetiaan: { ajk: 60, akarUmbi: 50 } });
+    betul(PRU.mulaKempen(JANJI3(), 120000).ok);
+    pru = PRU.getPRU(S.loadPlayer()); a = pru.aktif; a.kejutanHari = {}; a.undiAwal = 6; S.applyEffects({}, { kiraTindakan: false, patch: { pru } });
+    r = PRU.penamaan('arak', { rng: () => 0.9 }); betul(r.ok, r.ralat); sama(PRU.getPRU(S.loadPlayer()).aktif.penamaan, 'arak');
+    betul(/hari ke-5/.test(PRU.debat('fakta').ralat), 'debat belum dibuka');
+    r = PRU.jemputTokoh('presiden', { rng: () => 0.01 }); betul(/hari ke-1/.test(r.ralat), 'tokoh hari 0');
+    PRU.tindakanKempen('rehat'); r = PRU.lawatKem(); betul(r.ok, r.ralat); betul(!PRU.lawatKem().ok);
+    const vs0 = PRU.getPRU(S.loadPlayer()).aktif.voterSupport; r = PRU.jemputTokoh('presiden', { rng: () => 0.01 }); betul(r.ok && r.setuju, r.ralat);
+    sama(PRU.getPRU(S.loadPlayer()).aktif.voterSupport, Math.min(100, vs0 + V.TOKOH.presiden.vs)); sama(S.loadPlayer().kesetiaan.ajk, 58); betul(!PRU.jemputTokoh('sayap').ok, 'sekali');
+    r = PRU.balikMengundi(); betul(r.ok, r.ralat);
+    for (let i = 0; i < 4; i++) { PRU.tindakanKempen('rehat'); }
+    sama(PRU.getPRU(S.loadPlayer()).aktif.hari, 5); r = PRU.debat('serang', { rng: () => 0.01 }); betul(r.ok, r.ralat); betul(/\+6%/.test(r.mesej), r.mesej); betul(!PRU.debat('fakta').ok);
+    for (let i = 0; i < 9; i++) { const c0 = PRU.keadaanKempen(S.loadPlayer()); if (c0.kejutan) { PRU.jawabKejutan(c0.kejutan.pilihan[0].id, { rng: sedikit }); } PRU.tindakanKempen('rehat'); }
+    a = PRU.getPRU(S.loadPlayer()).aktif; sama(a.campaignDaysLeft, 0); betul(a.awalSnap != null, 'undi awal dikunci hari 10');
+    betul(!PRU.debat('fakta').ok); const to0 = PRU.turnout(a);
+    r = PRU.arahanMengundi('gerak'); betul(r.ok, r.ralat); a = PRU.getPRU(S.loadPlayer()).aktif; sama(PRU.turnout(a), to0 + V.MENGUNDI.gerak.turnout); betul(!PRU.arahanMengundi('paca').ok, 'sekali');
+    betul(a.belanja >= V.BALIK.dana + V.MENGUNDI.gerak.dana.DUN, 'perbelanjaan dijejak');
+    r = PRU.selesaikan({ rng: sedikit }); betul(r.ok, r.ralat); const k = r.keputusan;
+    betul(k.kiraan.length >= 3 && k.turnout === to0 + 4 && k.undiAwal === 6, 'kiraan langsung & keluar mengundi');
+    let py = PRU.getPRU(S.loadPlayer()).penyata; betul(py && !py.siap && py.had === 100000, 'penyata menunggu');
+    PRU.tutupKeputusan();
+    // B: penyata lewat → Reputasi −3
+    P.tetap({ reputasi: 50, bulan: (S.loadPlayer().bulan % 12) + 1, tahun: S.loadPlayer().bulan === 12 ? S.loadPlayer().tahun + 1 : S.loadPlayer().tahun }); P.tetap({ bulan: (S.loadPlayer().bulan % 12) + 1 });
+    const ev = PRU.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((e) => /31 hari/.test(e.mesej)), JSON.stringify(ev)); sama(S.loadPlayer().reputasi, 47); sama(PRU.getPRU(S.loadPlayer()).penyata, null);
+    // serah penyata
+    pru = PRU.getPRU(S.loadPlayer()); pru.penyata = { tenggat: 99999, belanja: 250000, had: 200000, siap: false }; S.applyEffects({}, { kiraTindakan: false, patch: { pru, ap: 5 } });
+    r = PRU.serahPenyata(); betul(r.ok && /melebihi had/.test(r.mesej), r.ralat || r.mesej);
+    // G: PACA (arahan PACA atau jentera ≥ 60)
+    betul(PRU.adaPACA({ jentera: 30, mengundi: { arahan: 'paca' } }) && PRU.adaPACA({ jentera: 70, mengundi: {} }) && !PRU.adaPACA({ jentera: 50, mengundi: { arahan: 'gerak' } }), 'PACA');
+    // petisyen difailkan → PRK selepas 2 bulan jika berjaya
+    keManifesto({ kesukaran: 'NORMAL', myr: 300000 }); betul(PRU.mulaKempen(JANJI3(), 5000).ok);
+    pru = PRU.getPRU(S.loadPlayer()); a = pru.aktif; a.kejutanHari = {}; a.voterSupport = 0; a.hari = 14; a.campaignDaysLeft = 0; S.applyEffects({}, { kiraTindakan: false, patch: { pru, myr: 50000 } });
+    r = PRU.selesaikan({ rng: sedikit }); betul(r.ok && !r.keputusan.menang, 'kalah');
+    const myr0 = S.loadPlayer().myr; r = PRU.ucapan('petisyen'); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, myr0 - 20000);
+    betul(PRU.getPRU(S.loadPlayer()).petisyenTunggu, 'petisyen menunggu'); PRU.tutupKeputusan();
+    pru = PRU.getPRU(S.loadPlayer()); pru.petisyenTunggu.idx = 0; pru.penyata = null; S.applyEffects({}, { kiraTindakan: false, patch: { pru } });
+    const ev2 = PRU.prosesBulan({ rng: () => 0.01 }).peristiwa; betul(ev2.some((e) => /membatalkan keputusan/.test(e.mesej)), JSON.stringify(ev2));
+    betul(g.MyPolitikPRK.getPRK(S.loadPlayer()).aktif && g.MyPolitikPRK.getPRK(S.loadPlayer()).aktif.sebab === 'petisyen', 'PRK diadakan');
+  } finally { PRU.setRng(null); S.clearPlayer(); }
 });
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });

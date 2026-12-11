@@ -59,7 +59,7 @@
     rehat:   { id: 'rehat',   ikon: '⛺', nama: 'Rehatkan Jentera', dana: 0, jentera: 25, gain: [0, 0], stress: -4 },
     derma:   { id: 'derma',   ikon: '💰', nama: 'Kutip Derma Penyokong', dana: 0, jentera: 0, gain: [0, 0], stress: 2 }
   };
-  var SEBAB = { kematian: 'Penyandang meninggal dunia', peletakan: 'Penyandang meletakkan jawatan' };
+  var SEBAB = { kematian: 'Penyandang meninggal dunia', peletakan: 'Penyandang meletakkan jawatan', petisyen: 'Mahkamah Pilihan Raya membatalkan keputusan (petisyen)' };   // v14.78
 
   /* ---------------------------------------------------------------- STATE */
   function dasar() { return { sentimen: 0, aktif: null, sejarah: [] }; }
@@ -129,7 +129,7 @@
     var boleh = jenisBoleh(p);
     var jenis = o.jenis && boleh.indexOf(o.jenis) >= 0 ? o.jenis : (boleh.length === 1 ? boleh[0] : (r() < CONFIG.PELUANG_DUN ? 'DUN' : 'PARLIMEN'));
     if (boleh.indexOf(jenis) < 0) { return { ok: false, peristiwa: [], ralat: 'Jenis kerusi tidak sah.' }; }
-    var sebab = o.sebab === 'kematian' || o.sebab === 'peletakan' ? o.sebab : (r() < CONFIG.PELUANG_KEMATIAN ? 'kematian' : 'peletakan');
+    var sebab = o.sebab === 'kematian' || o.sebab === 'peletakan' || o.sebab === 'petisyen' ? o.sebab : (r() < CONFIG.PELUANG_KEMATIAN ? 'kematian' : 'peletakan');
     var pertahan = o.pertahan !== undefined ? !!o.pertahan : r() < CONFIG.PELUANG_PERTAHAN;
     var profil = PRU().profilKawasan(p);
     var lawanSenarai = lawanPRK(p, profil, o.lompat, o.bebas);
