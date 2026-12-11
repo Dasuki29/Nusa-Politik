@@ -4825,6 +4825,19 @@ ujian('v14.74 Senarai pencalonan: Parlimen ikut tahap jawatan (bukan syarat mutl
   S.clearPlayer();
 });
 
+ujian('v14.75 MCA / MIC: amaran awal ketidakhadiran (2 bulan), notisAbsen, kiraan bermula semula', () => {
+  for (const [pt, M, re] of [['MCA', g.MyPolitikMCA, /Perkara 157/], ['MIC', g.MyPolitikMIC, /meletak jawatan/]]) {
+    P.daftar({ jantina: 'P' }); P.tetap({ parti: pt, sayap: 'wanita', tahun: 2026, bulan: 3, jawatanList: [{ kod: 'sayap_cawangan_wanita', jawatan: 'Ketua Wanita Cawangan', peringkat: 'cawangan', kumpulan: 'sayap', sayap: 'wanita', pangkat: 3, tahun: 2026 }, { kod: 'sayap_bahagian_wanita', jawatan: 'Ketua Wanita Bahagian', peringkat: 'bahagian', kumpulan: 'sayap', sayap: 'wanita', pangkat: 5, tahun: 2026 }] });
+    const evs = []; for (let i = 0; i < 6; i++) { const r = M.prosesBulan({ rng: () => 0.99 }); (r.peristiwa || []).forEach((e) => evs.push(e.mesej)); P.tetap({ bulan: S.loadPlayer().bulan + 1 }); }
+    betul(evs.some((x) => /^⚠️ 2 bulan tanpa tindakan/.test(x)), pt + ': amaran awal 2 bulan (' + evs.join(' || ').slice(0, 300) + ')');
+    betul(evs.some((x) => /Kiraan bermula semula: 3 bulan lagi tanpa tindakan akan menjejaskan Ketua Wanita Cawangan/.test(x)), pt + ': kiraan bermula semula menamakan jawatan seterusnya');
+    const pp = S.loadPlayer(), m = Object.assign({}, pp[pt.toLowerCase()]); m.rayuan = { kod: 'sayap_cawangan_wanita', jawatan: 'Ketua Wanita Cawangan', sehingga: 0 }; P.tetap({ [pt.toLowerCase()]: m });
+    const n = M.notisAbsen(S.loadPlayer()); betul(n && n.jawatan === 'Ketua Wanita Cawangan' && n.ap >= 1, pt + ': notisAbsen');
+    sama(M.notisAbsen(Object.assign({}, S.loadPlayer(), { parti: 'UMNO' })), null);
+  }
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `mca.js`, `mic.js`, `app.js` (v14.75) | Ketidakhadiran MCA (Perkara 157) / MIC: amaran awal 2 bulan, banner notis di semua tab, pengesahan Bulan seterusnya, mesej jawatan seterusnya yang terjejas |
 | `pru.js`, `pru-ui.js` (v14.74) | Senarai pencalonan & Jawatankuasa Pemilihan Calon (semua parti): serah nama, senarai pendek 2 pesaing, lobi, Parlimen ikut tahap jawatan (bukan syarat mutlak Ketua Bahagian), bantu kempen |
 | `election.js`, `umno.js`, `umno-ui.js`, `app.js` (v14.73) | UMNO: Pemilihan Pusat ikut kolej 191 Bahagian (satu Bahagian satu undi; Naib Presiden 3 teratas, MKT 25 teratas; pemenang paling banyak Bahagian) |
 | `struktur.js`, `ppp.js`, `parti.js` (v14.72) | PPP ikut penyelidikan 2023–2026: Timbalan Presiden dipertandingkan, Majlis Tertinggi 18 kerusi dipilih, pemilihan setiap 5 tahun dari 2028 |

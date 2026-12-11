@@ -794,6 +794,10 @@
         '<span>Semua jawatan anda telah dilucutkan (Fasal 20.10b).</span>' + (rg.hukuman && rg.hukuman.jawatanDilucut ? ' <span>Jawatan dilucutkan:</span> ' + esc(rg.hukuman.jawatanDilucut) + '.' : '') +
         ' <span>Anda tidak boleh mencalon, mengundi atau bertanding dalam pemilihan parti, dan tidak boleh menggunakan AP untuk tugas rasmi jawatan.</span>' : '';
     }
+    var nA = notisAbsen(p); if (kg && nA && !gantung && !pecat) {   // v14.75: notis ketidakhadiran MCA / MIC kelihatan dalam semua tab
+      kg.hidden = false; kg.className = 'banner banner--gantung';
+      kg.innerHTML = '<strong>⚠️ <span>Notis ketidakhadiran (Perkara ' + esc(nA.fasal) + ')</span></strong><span>Anda tidak hadir 3 mesyuarat berturut-turut. Anda akan hilang kerusi ' + esc(nA.jawatan) + ' kecuali merayu bulan ini.</span> <button type="button" class="btn btn--sm btn--primary" ' + nA.butang + '>' + esc(nA.label) + ' (' + nA.ap + ' AP, peluang ' + nA.peluang + '%)</button>';
+    }
     var SPj = W.MyPolitikSPRM; if (kg && SPj && SPj.dipenjara(p)) {                     // v14.40: penjara
       var kj = SPj.keadaan(p); kg.hidden = false; kg.className = 'banner banner--pecat';
       kg.innerHTML = '<strong>🔒 <span>Anda sedang menjalani hukuman penjara</span> · <span>bebas</span> ' + esc(kj.bebasLabel) + '</strong><span>Tiada AP, elaun atau jawatan kerajaan. Rayuan, pengampunan dan memoir di tab Profil › Harta › Integriti.</span>';
@@ -1999,8 +2003,21 @@
     if (/bahagian/.test(lvl) && W.MyPolitikNegeri) { await tawarkanLobi(W.MyPolitikNegeri); await tawarkanLobi(W.MyPolitikNegeri.sayap); }                  // v7.34: lobi Presiden selepas keputusan Bahagian
   }
 
+  /** v14.75: notis ketidakhadiran aktif (MCA Perkara 157 / MIC Perkara 37.4, 85). */
+  function notisAbsen(p) {
+    var ms = [W.MyPolitikMCA, W.MyPolitikMIC];
+    for (var i = 0; i < ms.length; i++) { try { var n = ms[i] && ms[i].notisAbsen && ms[i].notisAbsen(p); if (n) { n.mod = ms[i]; return n; } } catch (e) { /* abaikan */ } }
+    return null;
+  }
   async function lanjutBulan() {
     if (!K) { toast('Modul takwim (js/calendar.js) tidak dimuatkan.', 'ralat'); return; }
+    var nA0 = notisAbsen(S.loadPlayer());   // v14.75: pengesahan sebelum bulan berganti semasa notis ketidakhadiran aktif
+    if (nA0) {
+      var pA = await modal({ tajuk: '⚠️ Notis Perkara ' + nA0.fasal + ' belum dijawab', isi: '<p>Jika anda teruskan ke bulan seterusnya tanpa merayu, anda <b>hilang kerusi ' + esc(nA0.jawatan) + '</b>.</p>',
+        butang: [{ label: 'Kembali', nilai: false }, { label: 'Teruskan (terima kehilangan)', nilai: 'teruskan' }, { label: nA0.label + ' sekarang (' + nA0.ap + ' AP, peluang ' + nA0.peluang + '%)', nilai: 'rayu', kelas: 'btn--gold', nonaktif: (Number(S.loadPlayer().ap) || 0) < nA0.ap }] });
+      if (pA === 'rayu') { var rA = nA0.mod.rayuan(); toast(rA.mesej || rA.ralat, rA.ok && rA.jaya ? 'ok' : 'ralat'); render(); return; }
+      if (pA !== 'teruskan') { return; }
+    }
     if (W.NusaHarta_UI && W.MyPolitikHarta && W.MyPolitikHarta.menunggu(S.loadPlayer())) { await W.NusaHarta_UI.isytihar(); if (W.MyPolitikHarta.menunggu(S.loadPlayer())) { return; } }   // v8.13: pengisytiharan wajib sebelum bulan dimajukan
     var pv = K.pratonton();
     if (!pv) { return; }

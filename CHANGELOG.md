@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.75 — ⚠️ Ketidakhadiran MCA / MIC: amaran sebelum hilang jawatan
+
+- **Laporan pemain (MCA, laluan Wanita):** jawatan Ketua Wanita Cawangan, Ketua Wanita Bahagian dan AJK Wanita Pusat hilang satu demi satu selepas beberapa bulan, dan hanya "Ahli Biasa" tinggal selepas permainan dibuka semula. **Bukan masalah simpanan:** peraturan ketidakhadiran (MCA Perkara 157; MIC Perkara 37.4, 85) melucutkan jawatan tertinggi selepas 3 bulan tanpa sebarang tindakan jika tiada rayuan dalam bulan itu, dan kiraan berulang. Notis sebelum ini hanya dipaparkan dalam Profil › MCA / MIC, jadi mudah terlepas.
+- **Amaran awal:** notifikasi selepas 2 bulan tanpa tindakan, menamakan jawatan yang terdedah.
+- **Banner notis global** (kelihatan dalam semua tab, termasuk Tindakan) dengan butang Rayuan / Beri penjelasan.
+- **Pengesahan "Bulan seterusnya"** semasa notis aktif: Rayuan sekarang, Teruskan (terima kehilangan) atau Kembali.
+- **Selepas kehilangan:** mesej menyatakan jawatan seterusnya yang akan terjejas jika kiraan berulang.
+- Peraturan, AP dan peluang rayuan tidak berubah. Terjemahan EN.
+- Ujian: unit v14.75 (295 ujian); tools/ujian-mca.js menyemak banner, pengesahan dan EN.
+
 ## v14.74 — 📋 Senarai pencalonan & Jawatankuasa Pemilihan Calon
 
 - **Soalan pemain:** syarat "Perlu Ketua Bahagian" untuk kerusi Parlimen tidak adil; calon dipilih pucuk pimpinan, bukan ditentukan jawatan (cth. Tenggara PRU15: Ketua Bahagian digugurkan, Ketua Pemuda Bahagian menjadi calon; Ketua Bahagian bertanding DUN Pasir Raja dalam PRN Johor 2026).

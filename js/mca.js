@@ -237,13 +237,14 @@
     if (m.rayuan && m.rayuan.sehingga < sekarang) {
       var jr = { kod: m.rayuan.kod, jawatan: m.rayuan.jawatan }; m.rayuan = null; m.absen = 0;
       var rl = lucut(p, jr, {}, 'Hilang kerusi (tidak hadir 3 mesyuarat): ' + jr.jawatan);
-      if (rl && rl.ok) { ev.push({ jenis: 'mca', mesej: 'Anda tidak merayu dalam tempoh. Anda hilang kerusi ' + jr.jawatan + ' kerana tidak hadir 3 mesyuarat berturut-turut (Perkara 157).' }); }
       p = Sv.loadPlayer(); m = st(p);
+      if (rl && rl.ok) { var js1 = jawatanTertinggi(p, ['cawangan', 'bahagian', 'pusat']); ev.push({ jenis: 'mca', mesej: 'Anda tidak merayu dalam tempoh. Anda hilang kerusi ' + jr.jawatan + ' kerana tidak hadir 3 mesyuarat berturut-turut (Perkara 157).' + (js1 ? ' Kiraan bermula semula: 3 bulan lagi tanpa tindakan akan menjejaskan ' + js1.jawatan + '.' : '') }); }   // v14.75
     }
     // 2. kehadiran: bulan tanpa sebarang tindakan = tidak hadir mesyuarat jawatankuasa
     var J0 = J(), adaJawatan = !!jawatanTertinggi(p, ['cawangan', 'bahagian', 'pusat']);
     if (typeof m.tindakanLepas === 'number' && adaJawatan) { m.absen = (p.bilTindakan || 0) > m.tindakanLepas ? 0 : (m.absen || 0) + 1; } else { m.absen = 0; }
     m.tindakanLepas = p.bilTindakan || 0;
+    if (m.absen === CONFIG.ABSEN.had - 1 && !m.rayuan && adaJawatan) { ev.push({ jenis: 'mca', mesej: '⚠️ ' + m.absen + ' bulan tanpa tindakan. Satu bulan lagi tanpa sebarang tindakan = tidak hadir 3 mesyuarat jawatankuasa (Perkara 157). Anda boleh hilang kerusi ' + jawatanTertinggi(p, ['cawangan', 'bahagian', 'pusat']).jawatan + '. Buat sekurang-kurangnya 1 tindakan bulan ini.' }); }   // v14.75: amaran awal
     if (m.absen >= CONFIG.ABSEN.had && !m.rayuan && adaJawatan) {
       var ja = jawatanTertinggi(p, ['cawangan', 'bahagian', 'pusat']);
       m.rayuan = { kod: ja.kod, jawatan: ja.jawatan, sehingga: sekarang };
@@ -292,5 +293,7 @@
 
   return { CONFIG: CONFIG, adalah: adalah, kawasan: kawasan, sebabKuota: sebabKuota, ofset: ofset, lawan: lawan, senaraiTahun: senaraiTahun, adalahTahunPemilihan: adalahTahunPemilihan, tahunLepas: tahunLepas, tahunSeterusnya: tahunSeterusnya,
     bulanKeahlian: bulanKeahlian, cukupKeahlian: cukupKeahlian, sokonganBahagian: sokonganBahagian, perwakilan: perwakilan, ringkasPusat: ringkasPusat, bonusPusat: bonusPusat, statusJelajah: statusJelajah, jelajah: jelajah,
-    adalahPresiden: adalahPresiden, lantikanSemasa: lantikanSemasa, dekat: dekat, statusMohon: statusMohon, mohon: mohon, statusLantikPresiden: statusLantikPresiden, lantikPresiden: lantikPresiden, rayuan: rayuan, prosesBulan: prosesBulan };
+    adalahPresiden: adalahPresiden, lantikanSemasa: lantikanSemasa, dekat: dekat, statusMohon: statusMohon, mohon: mohon, statusLantikPresiden: statusLantikPresiden, lantikPresiden: lantikPresiden, rayuan: rayuan, prosesBulan: prosesBulan,
+    /** v14.75: notis ketidakhadiran aktif (untuk banner global dan pengesahan Bulan seterusnya). */
+    notisAbsen: function (p) { if (!p || !adalah(p)) { return null; } var m = st(p); return m.rayuan ? { jawatan: m.rayuan.jawatan, fasal: '157', ap: CONFIG.ABSEN.rayuanAP, peluang: Math.round(CONFIG.ABSEN.rayuanPeluang * 100), butang: 'data-mca="rayuan"', label: 'Rayuan' } : null; } };
 });
