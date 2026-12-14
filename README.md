@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pru.js`, `tools/sim-imbangan.js` (v14.80) | Imbangan PRU: pulangan berkurang bagi bonus khas bertindih, angka tindakan v14.78 dikurangkan |
 | `mesyuarat2.js`, `mesyuarat2-ui.js`, `meeting.js` (v14.79) | Mesyuarat diperluas: draf usul & penyokong, lobi perwakilan, bahas interaktif, pindaan, usul tergempar, resolusi 12 bulan, mesyuarat AJK bulanan, usul tidak percaya, minit |
 | `pru.js`, `pru-ui.js`, `prk.js` (v14.78) | Pilihan raya diperluas: Hari Penamaan, had perbelanjaan & penyata 31 hari, debat calon, tokoh turun padang, undi awal, hari mengundi & keluar mengundi, PACA, kiraan langsung, kiraan semula, ucapan & petisyen |
 | `keluarga.js`, `keluarga-ui.js` (v14.77) | Keluarga diperluas: Ketua Sayap Bahagian & serah kerusi DUN kepada anak, menantu / besan / cucu, pasangan bersayap & Yayasan, ibu bapa & adik-beradik, rumah / isytihar harta / amanah, wawancara, kempen digital, 7 peristiwa |

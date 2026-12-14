@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.80 — ⚖️ Imbangan PRU: pulangan berkurang bagi bonus bertindih
+
+Berdasarkan simulasi `tools/sim-imbangan.js` (~250 kempen DUN setiap konfigurasi): tindakan v14.78 bertindih tanpa had dan menaikkan kadar menang kerusi Marginal kepada 94–100%.
+- **Pulangan berkurang** (`CONFIG.V78.KHAS`): bonus khas (Pendidikan, Keluarga, perarakan, tokoh, debat, balik mengundi, gerak keluar mengundi) dikira penuh sehingga 1.5 mata undi; selebihnya 25%.
+- **Angka dikurangkan:** tokoh Presiden +4→+3; debat fakta +4→+3, serang +6→+5, bahasa rakyat +3→+2; jentera perarakan +5→+3; lawatan kem +5→+3; gerak keluar mengundi +1.5→+0.75; balik mengundi 1.5/1/0.5→1/0.5/0.5.
+- Hasil simulasi: semua bonus +5.6–6.9 → +1.9–3.5 mata undi; kadar menang 96–100% → 79–96%. Reputasi kekal penting.
+- Ujian: unit v14.80 (300 ujian).
+
 ## v14.79 — 📜 Mesyuarat diperluas: draf usul, lobi, bahas interaktif, resolusi, AJK bulanan, usul tidak percaya
 
 Modul baharu `js/mesyuarat2.js` + `js/mesyuarat2-ui.js` (hook kecil dalam meeting.js, app.js, calendar.js):

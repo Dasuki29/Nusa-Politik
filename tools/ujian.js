@@ -4957,7 +4957,7 @@ ujian('v14.78 Pilihan raya diperluas: penamaan, debat, tokoh, undi awal, hari me
     sama(PRU.getPRU(S.loadPlayer()).aktif.voterSupport, Math.min(100, vs0 + V.TOKOH.presiden.vs)); sama(S.loadPlayer().kesetiaan.ajk, 58); betul(!PRU.jemputTokoh('sayap').ok, 'sekali');
     r = PRU.balikMengundi(); betul(r.ok, r.ralat);
     for (let i = 0; i < 4; i++) { PRU.tindakanKempen('rehat'); }
-    sama(PRU.getPRU(S.loadPlayer()).aktif.hari, 5); r = PRU.debat('serang', { rng: () => 0.01 }); betul(r.ok, r.ralat); betul(/\+6%/.test(r.mesej), r.mesej); betul(!PRU.debat('fakta').ok);
+    sama(PRU.getPRU(S.loadPlayer()).aktif.hari, 5); r = PRU.debat('serang', { rng: () => 0.01 }); betul(r.ok, r.ralat); betul(/\+5%/.test(r.mesej), r.mesej); betul(!PRU.debat('fakta').ok);
     for (let i = 0; i < 9; i++) { const c0 = PRU.keadaanKempen(S.loadPlayer()); if (c0.kejutan) { PRU.jawabKejutan(c0.kejutan.pilihan[0].id, { rng: sedikit }); } PRU.tindakanKempen('rehat'); }
     a = PRU.getPRU(S.loadPlayer()).aktif; sama(a.campaignDaysLeft, 0); betul(a.awalSnap != null, 'undi awal dikunci hari 10');
     betul(!PRU.debat('fakta').ok); const to0 = PRU.turnout(a);
@@ -5037,6 +5037,19 @@ ujian('v14.79 Mesyuarat diperluas: draf usul, lobi, pakatan, pindaan, bahas inte
   let ada = false; for (let i = 0; i < 20 && !ada; i++) { const pp = Object.assign({}, S.loadPlayer(), { id: 'uji' + i }); ada = M2.sisipAgenda(pp, 'pau', []).agenda.some((a) => a.tergempar); } betul(ada, 'usul tergempar muncul');
   sama(M2.sisipAgenda(S.loadPlayer(), 'cawangan', []).agenda.length, 0, 'tiada tergempar di Cawangan');
   S.clearPlayer();
+});
+ujian('v14.80 Imbangan PRU: pulangan berkurang bagi bonus khas (KHAS) dan angka v14.78 dikurangkan', () => {
+  const V = PRU.CONFIG.V78; sama(V.KHAS.bebas, 1.5); sama(V.KHAS.kadar, 0.25); sama(V.TOKOH.presiden.vs, 3); sama(V.MENGUNDI.gerak.s1, 0.75);
+  PRU.setRng(sedikit);
+  try {
+    const kira = (khas, arahan) => { keManifesto({ kesukaran: 'NORMAL', myr: 300000 }); betul(PRU.mulaKempen(JANJI3(), 50000).ok);
+      const pru = PRU.getPRU(S.loadPlayer()), a = pru.aktif; a.kejutanHari = {}; a.hari = 14; a.campaignDaysLeft = 0; a.voterSupport = 50; a.bonusKhas = khas; a.mengundi = Object.assign({}, a.mengundi || {}, { arahan: arahan || null });
+      S.applyEffects({}, { kiraTindakan: false, patch: { pru } }); return PRU.hitungKeputusan(S.loadPlayer(), PRU.getPRU(S.loadPlayer()).aktif, { rng: () => 0.5 }).anda; };
+    const u0 = kira(0), u3 = kira(3), u10 = kira(10), u10g = kira(10, 'gerak');
+    betul(Math.abs(u3 - u0) < 0.15, 'di bawah had (1.2 < 1.5): tiada potongan (' + (u3 - u0) + ')');
+    const potong = (10 * 0.4 - 1.5) * 0.75; betul(u0 - u10 > potong * 0.6 && u0 - u10 < potong * 1.2, 'melebihi had: hanya 25% dikira (potong ' + (u0 - u10) + ', s1 ' + potong + '; undi diagih antara calon)');
+    betul(u10g - u10 > 0 && u10g - u10 < 0.75, 'gerak turut tertakluk had; baki dari keluar mengundi (' + (u10g - u10) + ')');
+  } finally { PRU.setRng(null); S.clearPlayer(); }
 });
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });

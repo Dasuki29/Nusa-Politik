@@ -79,21 +79,22 @@
        angka lain ialah andaian permainan. */
     BEBAS: { DEPOSIT: { DUN: 5000, PARLIMEN: 10000 }, HANGUS: 12.5, JENTERA: 30, PENYANDANG: 8, LABEL_BULAN: 24, MENANG_REP: 5, KALAH_REP: -2, HANGUS_REP: -4,
       ANDA: 0.75, PARTI_LAWAN: 0.45 },
-    /* v14.78: had perbelanjaan calon (Akta Kesalahan Pilihan Raya 1954: Parlimen RM200,000, DUN RM100,000) dan penyata dalam 31 hari (≈ 1 bulan permainan).
+    /* v14.80 (imbangan, tools/sim-imbangan.js): angka tokoh / debat / perarakan / kem / balik / gerak dikurangkan, KHAS diaktifkan.
+       v14.78: had perbelanjaan calon (Akta Kesalahan Pilihan Raya 1954: Parlimen RM200,000, DUN RM100,000) dan penyata dalam 31 hari (≈ 1 bulan permainan).
        Angka lain ialah andaian permainan. */
     V78: {
       HAD: { DUN: 100000, PARLIMEN: 200000 }, LEBIH: { petisyen: 0.35 },
       PENYATA: { ap: 1, bulan: 1, rep: -3 },
-      PENAMAAN: { bantah: { ap: 1, tolak: 0.08, semua: 0.02 }, arak: { jentera: 5, vs: 1, gaduh: 0.15, vsGaduh: -3 }, sederhana: { stress: -2 }, dibantah: 0.05 },
+      PENAMAAN: { bantah: { ap: 1, tolak: 0.08, semua: 0.02 }, arak: { jentera: 3, vs: 1, gaduh: 0.15, vsGaduh: -3 }, sederhana: { stress: -2 }, dibantah: 0.05 },
       DEBAT: { hariMin: 5, hariMaks: 9, stress: 3, pilihan: {
-        fakta: { nama: 'Fakta & dasar', p: 0.55, jaya: 4, gagal: -1, profil: { URBAN: 1.3 } }, serang: { nama: 'Serang rekod lawan', p: 0.45, jaya: 6, gagal: -5 },
-        rakyat: { nama: 'Bahasa rakyat', p: 0.55, jaya: 3, gagal: -1, profil: { RURAL: 1.3 } }, tolak: { nama: 'Tolak jemputan', vs: -2, repBandar: -1 } } },
-      TOKOH: { hariMaks: 12, asas: 0.5, marginal: 0.2, presiden: { nama: 'Presiden parti', vs: 4, ajk: -2 }, sayap: { nama: 'Ketua Sayap Pemuda / Wanita', vs: 2, jentera: 5 }, gabungan: { nama: 'Pemimpin rakan gabungan', vs: 2, hubungan: 50 } },
-      AWAL: { maks: 8, hari: 10, kemMin: 3, kem: { ap: 1, bonus: 5 } },
-      BALIK: { dana: 2000, vs: { RURAL: 1.5, MIXED: 1, URBAN: 0.5 } },
-      MENGUNDI: { asas: { DUN: 72, PARLIMEN: 76 }, hujan: -4, kerja: -3, peluangHujan: 0.3, peluangKerja: 0.3, gerak: { dana: { DUN: 3000, PARLIMEN: 6000 }, turnout: 4, s1: 1.5 }, paca: { dana: 1500 }, kesan: 0.08, pacaMin: 60, tanpaPaca: { jentera: 40, s1: -1 } },
+        fakta: { nama: 'Fakta & dasar', p: 0.55, jaya: 3, gagal: -1, profil: { URBAN: 1.3 } }, serang: { nama: 'Serang rekod lawan', p: 0.45, jaya: 5, gagal: -5 },
+        rakyat: { nama: 'Bahasa rakyat', p: 0.55, jaya: 2, gagal: -1, profil: { RURAL: 1.3 } }, tolak: { nama: 'Tolak jemputan', vs: -2, repBandar: -1 } } },
+      TOKOH: { hariMaks: 12, asas: 0.5, marginal: 0.2, presiden: { nama: 'Presiden parti', vs: 3, ajk: -2 }, sayap: { nama: 'Ketua Sayap Pemuda / Wanita', vs: 2, jentera: 5 }, gabungan: { nama: 'Pemimpin rakan gabungan', vs: 2, hubungan: 50 } },
+      AWAL: { maks: 8, hari: 10, kemMin: 3, kem: { ap: 1, bonus: 3 } },
+      BALIK: { dana: 2000, vs: { RURAL: 1, MIXED: 0.5, URBAN: 0.5 } },
+      MENGUNDI: { asas: { DUN: 72, PARLIMEN: 76 }, hujan: -4, kerja: -3, peluangHujan: 0.3, peluangKerja: 0.3, gerak: { dana: { DUN: 3000, PARLIMEN: 6000 }, turnout: 4, s1: 0.75 }, paca: { dana: 1500 }, kesan: 0.08, pacaMin: 60, tanpaPaca: { jentera: 40, s1: -1 } },
       KIRA_SEMULA: { ambang: 2, ubah: 0.3, terbalik: 0.3 },
-      KHAS: null,   // imbangan: { bebas, kadar } apabila diaktifkan
+      KHAS: { bebas: 1.5, kadar: 0.25 },   // v14.80: pulangan berkurang bagi bonus khas bertindih (tools/sim-imbangan.js)
       UCAPAN: { terima: 1, petisyen: { myr: 20000, bulan: 2, p: 0.1, paca: 0.1, tipis: 0.1, rep: 3 } }
     }
   };
