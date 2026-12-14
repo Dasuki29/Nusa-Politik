@@ -5099,6 +5099,14 @@ ujian('v14.81 PRK: penamaan, debat, tokoh, hari mengundi, kiraan langsung, penya
     r = PRK.selesaikan({ rng: sedikit }); betul(r.ok && r.keputusan.menang && r.keputusan.tanpaBertanding, r.ralat);
   } finally { PRK.setRng(null); S.clearPlayer(); }
 });
+ujian('v14.82 Semakan kamus terjemahan: tiada templat lemah / pemegang tempat tidak sepadan / percanggahan BAHARU', () => {
+  const ST = require('./semak-terjemahan.js'), fs = require('fs');
+  const h = ST.semak(), asas = JSON.parse(fs.readFileSync(ST.ASAS, 'utf8')), b = ST.banding(h, asas);
+  betul(h.bilBaris > 10000, 'kamus dimuat (' + h.bilBaris + ')');
+  sama(b.lemah.join(' | '), '', 'templat lemah baharu (guna ayat penuh, bukan "{x}: {n}")');
+  sama(b.pemegang.join(' | '), '', 'pemegang tempat tidak sepadan');
+  sama(b.konflik.join(' | '), '', 'kunci BM pendua dengan EN berbeza');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

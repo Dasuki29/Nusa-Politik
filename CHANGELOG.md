@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.82 — 🧰 Kestabilan: semakan kamus terjemahan, ujian lebih stabil, pelari ujian
+
+Tiada perubahan gameplay.
+- **`tools/semak-terjemahan.js`** (juga dijalankan dalam `tools/ujian.js`): gagal jika ada templat terjemahan lemah BAHARU (bermula dengan pemegang tempat dan < 4 huruf tetap, cth. `{x}: {n}` yang merosakkan 15 skrin dalam v14.79), pemegang tempat BM/EN tidak sepadan, atau kunci BM pendua dengan EN berbeza. Isu lama direkod dalam `tools/terjemahan-asas.json` (11 templat, 38 percanggahan).
+- 47 entri pendua dalam blok terjemahan v14.76–v14.81 dibuang (kunci sudah wujud).
+- **Petua tutorial** tidak dipaparkan dalam pelayar automatik (`navigator.webdriver`) kecuali `window.__UJI_PETUA__` (kad petua menutup butang dalam ujian). Pemain sebenar tidak terjejas.
+- `tools/ujian-rundingan.js`: terima hasil "Talks failed" (punca ujian goyah: hasil rundingan rawak).
+- **`tools/jalan-ujian.js`**: pelari semua ujian (unit, terjemahan, pelayar selari), ulang yang gagal sekali dan lapor ujian "goyah" serta yang paling lambat.
+
 ## v14.81 — 🧹 Kemas perkara tertunggak (v14.76–v14.79) + PRK dengan ciri pilihan raya baharu
 
 1. **Kiraan semula: ambang 4%** (Peraturan 25(13) Peraturan-Peraturan Pilihan Raya (Penjalanan Pilihan Raya) 1981; sebelum ini 2%).

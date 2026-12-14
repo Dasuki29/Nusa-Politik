@@ -22,6 +22,7 @@ await bocor('.tut-kad','Kad tutorial');
 await pg.evaluate(()=>MyPolitikTutorial.skip());await pg.waitForTimeout(300);
 for(let i=0;i<5;i++){const b=await pg.$('#modal.is-open button');if(!b)break;await b.click();await pg.waitForTimeout(300);}
 /* 2. petua: bulan tamat tutorial hanya merekod; bulan berikutnya satu kad kecil */
+await pg.evaluate(()=>{window.__UJI_PETUA__=true;});   // v14.82: petua disekat dalam pelayar automatik kecuali diminta
 semak(await pg.evaluate(()=>MyPolitikTutorial.cubaPetua()===null),'tiada petua pada bulan tutorial tamat');
 await pg.evaluate(()=>{const S=MyPolitikSave,p=S.loadPlayer();p.bulan=(p.bulan%12)+1;S.savePlayer(p);});
 await pg.waitForSelector('#tut-petua',{timeout:6000}).catch(()=>{});

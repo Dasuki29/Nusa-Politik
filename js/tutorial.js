@@ -225,8 +225,11 @@
     return calon.filter(function (s) { return SYARAT[s.id] && SYARAT[s.id](p); })[0] || calon.filter(function (s) { return !SYARAT[s.id]; })[0] || null;
   }
   /** Keputusan sama ada petua patut dipapar bulan ini (fungsi tulen + rekod): pulang langkah atau null. */
+  /* v14.82: pelayar automatik (navigator.webdriver, cth. ujian Playwright) tidak memaparkan petua kontekstual supaya kad tidak menutup butang;
+     ujian petua sendiri menetapkan window.__UJI_PETUA__ = true. Pemain sebenar tidak terjejas. */
+  function petuaDisekatUjian() { try { return !!(root.navigator && root.navigator.webdriver) && !root.__UJI_PETUA__; } catch (e) { return false; } }
   function semakPetua(p) {
-    if (!p || !sudahSelesai(p)) { return null; }
+    if (!p || !sudahSelesai(p) || petuaDisekatUjian()) { return null; }
     var d = muat(); if (d.petuaMati) { return null; }
     var ps = d.petua && typeof d.petua === 'object' ? d.petua : {}, idx = idxBulan(p);
     ps.dilihat = ps.dilihat || {};

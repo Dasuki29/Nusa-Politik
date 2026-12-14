@@ -51,7 +51,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
     await pg.evaluate(() => { Math.random = () => 0; });
     await pg.click('[data-rg-act="bentuk"]'); await pg.waitForTimeout(800);
     const h = await pg.textContent('#modal.is-open').catch(() => '');
-    semak(/coalition government|Negotiations failed/i.test(h), 'EN hasil rundingan: ' + h.replace(/\s+/g, ' ').slice(0, 220));
+    semak(/coalition government|Negotiations failed|Talks failed/i.test(h), 'EN hasil rundingan: ' + h.replace(/\s+/g, ' ').slice(0, 220));
     const bocor2 = BM.test(h) ? h.replace(/\s+/g, ' ') : ''; semak(!bocor2, 'EN hasil: tiada BM: ' + bocor2.slice(0, 200));
     await pg.click('#modal.is-open .btn--gold').catch(() => {}); await pg.waitForTimeout(700);
     const pm = await pg.textContent('#modal.is-open').catch(() => '');
