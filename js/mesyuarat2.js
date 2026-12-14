@@ -38,10 +38,11 @@
     LOBI: { telefon: { nama: 'Telefon perwakilan', ap: 1, n: 3 }, jamuan: { nama: 'Jamuan perwakilan', myr: 5000, n: 6, risiko: 0.1, rep: -3, integriti: -3 }, pakatan: { nama: 'Pakatan puak', n: 8, mungkir: -5 }, maks: 15 },
     HUJAH: { fakta: { nama: 'Fakta', ikon: '📊' }, sentimen: { nama: 'Sentimen', ikon: '❤️' }, serang: { nama: 'Serang penentang', ikon: '⚔️' }, kompromi: { nama: 'Kompromi', ikon: '🤝' } },
     CELAHAN: { peluang: 0.5, tenang: 2, sinis: 5, sinisRep: -1, abaikan: -3 },
-    PINDAAN: { penentangMin: 7, pop: 8, nilai: 0.7, tolak: 3 },
+    PINDAAN: { penentangMin: 14, pop: 8, nilai: 0.7, tolak: 3 },   // v14.81: hanya apabila blok penentang "Kuat"
     TERGEMPAR: { peluang: 0.45, faktorIP: 1.5 },
     RESOLUSI: { bulan: 12, kadar: { cawangan: 12, bahagian: 9, pau: 6 }, pantau: { ap: 1, n: 25, pemegang: 40 }, rep: 2, kecewa: -3, maks: 12 },
     AJK: { ponteng: 3, amaran: -5 },
+    MOMENTUM: { bonus: 8, tahun: 3 },   // v14.81: usul tidak percaya berjaya → kekuatan pemilihan Bahagian
     TIDAK_PERCAYA: { ap: 1, myr: 1000, asas: 5, rawak: 8, nisbah: 1 / 3, jaya: 0.35, ganjaran: { rep: 3, ip: 40, perwakilan: 5 }, gagal: { rep: -3, ajk: -8 }, sasaran: { peluang: 0.03, perwakilan: 40, pujuk: { ap: 2, perwakilan: 8 }, kekal: 0.4 } },
     MINIT: 40
   };
@@ -323,7 +324,7 @@
     var T = CONFIG.TIDAK_PERCAYA, m2 = getM2(p);
     if (!m2.tp || m2.tp.tandatangan < sasaranTP(p)) { return gagal('Tandatangan belum mencukupi.'); }
     var kes = (p.kesetiaan && p.kesetiaan.perwakilan) || 50, pel = clamp(T.jaya + (kes - 50) / 150 + Math.min(0.15, (Number(p.ip) || 0) / 4000), 0.1, 0.85), jaya = rngO(o)() < pel, kesan, ms;
-    if (jaya) { kesan = { reputasi: T.ganjaran.rep, ip: T.ganjaran.ip, kesetiaan: { perwakilan: T.ganjaran.perwakilan } }; ms = '⚖️ Mesyuarat Agung Khas meluluskan usul tidak percaya. Ketua Bahagian meletak jawatan; anda dilihat sebagai pemimpin baharu bahagian. Reputasi +' + T.ganjaran.rep + ', IP +' + T.ganjaran.ip + '.'; }
+    if (jaya) { kesan = { reputasi: T.ganjaran.rep, ip: T.ganjaran.ip, kesetiaan: { perwakilan: T.ganjaran.perwakilan } }; m2.momentum = { tahun: parseInt(p.tahun, 10) || 0 }; ms = '⚖️ Mesyuarat Agung Khas meluluskan usul tidak percaya. Ketua Bahagian meletak jawatan; anda dilihat sebagai pemimpin baharu bahagian. Reputasi +' + T.ganjaran.rep + ', IP +' + T.ganjaran.ip + '. Kekuatan pemilihan Bahagian +' + CONFIG.MOMENTUM.bonus + ' selama ' + CONFIG.MOMENTUM.tahun + ' tahun.'; }
     else { kesan = { reputasi: T.gagal.rep, kesetiaan: { ajk: T.gagal.ajk } }; ms = '⚖️ Mesyuarat Agung Khas menolak usul tidak percaya (peluang ' + Math.round(pel * 100) + '%). Anda dilabel pengkhianat: Reputasi ' + T.gagal.rep + ', Kesetiaan AJK ' + T.gagal.ajk + '.'; }
     m2.tp = null; m2.minit.unshift({ tahun: p.tahun, peringkat: 'bahagian', tajuk: 'Usul tidak percaya terhadap Ketua Bahagian', peranan: 'pembawa', pendirian: 'sokong', lulus: jaya, ip: jaya ? T.ganjaran.ip : 0, milik: true });
     var h = simpan(m2, kesan, { tindakan: 'egm', nama: 'Mesyuarat Agung Khas (usul tidak percaya)', peringkat: 'bahagian' });
@@ -383,6 +384,11 @@
     if (ubah) { simpan(m2, kesan, { tindakan: 'mesy2_bulan', nama: 'Resolusi / Mesyuarat AJK', peringkat: 'bulan' }); }
     return { peristiwa: ev };
   }
+  /** v14.81: bonus kekuatan pemilihan Bahagian selepas usul tidak percaya berjaya (election.js). */
+  function bonusPemilihan(p, peringkat) {
+    var m = p && p.mesy2 && p.mesy2.momentum; if (!m || peringkat !== 'bahagian') { return 0; }
+    return (parseInt(p.tahun, 10) || 0) - m.tahun < CONFIG.MOMENTUM.tahun ? CONFIG.MOMENTUM.bonus : 0;
+  }
   function ringkasan(p) {
     var m2 = getM2(p), ag = m2.ajk ? AGENDA_AJK.filter(function (x) { return x.kod === m2.ajk.kod; })[0] : null, st = { lulus: 0, ditolak: 0 };
     m2.minit.forEach(function (x) { if (x.peranan === 'pembawa') { if (x.lulus) { st.lulus++; } else { st.ditolak++; } } });
@@ -390,10 +396,11 @@
       draf: CONFIG.UTAMA.map(function (k) { var st0 = statusMesy(p, k); return { peringkat: k, nama: st0 ? st0.nama : k, draf: m2.draf[k] && m2.draf[k].tahun === p.tahun ? m2.draf[k] : null, sebab: semakDraf(p, k), isu: pilihanIsu(p, k) }; }),
       resolusi: m2.resolusi, minit: m2.minit, statistik: st, pakatan: m2.pakatan,
       ajk: m2.ajk && ag ? { aras: m2.ajk.aras, nama: NAMA_AJK_ARAS[m2.ajk.aras], tajuk: ag.tajuk, pilihan: ag.pilihan, status: m2.ajk.status, dipilih: m2.ajk.pilihan, ponteng: m2.ponteng } : null,
+      momentum: m2.momentum && (parseInt(p.tahun, 10) || 0) - m2.momentum.tahun < CONFIG.MOMENTUM.tahun ? m2.momentum.tahun + CONFIG.MOMENTUM.tahun - 1 : null,
       tp: { sebab: semakTP(p), tandatangan: m2.tp ? m2.tp.tandatangan : 0, sasaran: sasaranTP(p), bulanIni: !!(m2.tp && m2.tp.bulan === idx(p)) }, sasaran: m2.sasaran, ketuaBahagian: ketuaBahagian(p)
     };
   }
   return { CONFIG: CONFIG, TERGEMPAR: TERGEMPAR, AGENDA_AJK: AGENDA_AJK, getM2: getM2, pilihanIsu: pilihanIsu, semakDraf: semakDraf, gubalUsul: gubalUsul, cariPenyokong: cariPenyokong, sisipAgenda: sisipAgenda,
     lobi: lobi, sediaBahas: sediaBahas, bahas: bahas, adaPindaan: adaPindaan, jawabPindaan: jawabPindaan, ubahSuai: ubahSuai, selepasTutup: selepasTutup, pantau: pantau,
-    jawabAJK: jawabAJK, kumpulTandatangan: kumpulTandatangan, egm: egm, jawabSasaran: jawabSasaran, prosesBulan: prosesBulan, ringkasan: ringkasan, sasaranTP: sasaranTP };
+    jawabAJK: jawabAJK, kumpulTandatangan: kumpulTandatangan, egm: egm, jawabSasaran: jawabSasaran, prosesBulan: prosesBulan, ringkasan: ringkasan, sasaranTP: sasaranTP, bonusPemilihan: bonusPemilihan };
 });

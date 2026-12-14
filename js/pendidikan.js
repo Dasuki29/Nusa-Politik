@@ -46,7 +46,8 @@
     { kod: 'politik', nama: 'Sains Politik', ikon: '🗳️', kempen: 2, kelebihan: 'sokongan awal kempen +2', topik: ['Politik gabungan', 'Pengundi muda', 'Desentralisasi'] },
     { kod: 'islam', nama: 'Pengajian Islam', ikon: '🕌', parti: { PAS: 3, AMANAH: 2, BERJASA: 2 }, kelebihan: 'PAS / AMANAH / BERJASA: pencalonan +2–3%', topik: ['Maqasid syariah dan dasar awam', 'Pentadbiran zakat', 'Pendidikan tahfiz'] },
     { kod: 'jurutera', nama: 'Kejuruteraan', ikon: '🏗️', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pengangkutan awam', 'Tebatan banjir', 'Tenaga boleh baharu'] },
-    { kod: 'perubatan', nama: 'Perubatan', ikon: '🩺', kategori: 'kesihatan', minTahap: 'ijazah', kelebihan: 'lobi portfolio kesihatan +3%', topik: ['Kesihatan awam luar bandar', 'Dasar ubat', 'Kesihatan mental'] }
+    { kod: 'perubatan', nama: 'Perubatan', ikon: '🩺', kategori: 'kesihatan', minTahap: 'ijazah', kelebihan: 'lobi portfolio kesihatan +3%', topik: ['Kesihatan awam luar bandar', 'Dasar ubat', 'Kesihatan mental'] },
+    { kod: 'umum', nama: 'Pengajian Am', ikon: '🎓', tersembunyi: true, kelebihan: '', topik: ['Pembangunan komuniti', 'Dasar awam', 'Kepimpinan setempat'] }   // v14.81: ijazah yang tidak dipilih pemain (tiada kelebihan)
   ];
   var INSTITUSI = [
     { kod: 'um', nama: 'Universiti Malaya', ikon: '🏛️', prestij: 4, yuran: 1, tempoh: 1, ap: 1, stres: 2, lantikan: 2, kelebihan: 'alumni elit; lantikan +2%' },
@@ -58,7 +59,8 @@
     { kod: 'swasta', nama: "Monash / Taylor's / Sunway", ikon: '🏢', prestij: 3, yuran: 1.5, tempoh: 0.75, ap: 1, stres: 2, bandar: 1, kelebihan: 'tempoh ×0.75; kerusi bandar +1' },
     { kod: 'oxbridge', nama: 'Oxford / Cambridge / LSE', ikon: '✈️', prestij: 5, yuran: 3.75, tempoh: 1, ap: 2, stres: 3, luar: true, rep: 2, lobi: 0.03, lantikan: 3, luarBandar: -1, minTahap: 'ijazah', kelebihan: 'Reputasi +2; lobi portfolio +3%; "elit" −1 luar bandar' },
     { kod: 'aus', nama: 'Melbourne / Sydney / NUS', ikon: '✈️', prestij: 4, yuran: 2.75, tempoh: 1, ap: 2, stres: 3, luar: true, rep: 1, lantikan: 3, minTahap: 'ijazah', kelebihan: 'Reputasi +1; alumni: lantikan +3%' },
-    { kod: 'azhar', nama: 'Universiti al-Azhar (Mesir)', ikon: '🕌', prestij: 4, yuran: 1.5, tempoh: 1, ap: 2, stres: 3, luar: true, rep: 1, bidang: ['islam'], parti: { PAS: 4, BERJASA: 3, AMANAH: 2 }, kelebihan: 'Pengajian Islam sahaja; PAS: pencalonan +4%' }
+    { kod: 'azhar', nama: 'Universiti al-Azhar (Mesir)', ikon: '🕌', prestij: 4, yuran: 1.5, tempoh: 1, ap: 2, stres: 3, luar: true, rep: 1, bidang: ['islam'], parti: { PAS: 4, BERJASA: 3, AMANAH: 2 }, kelebihan: 'Pengajian Islam sahaja; PAS: pencalonan +4%' },
+    { kod: 'ipta', nama: 'IPTA (am)', ikon: '🏛️', prestij: 2, yuran: 1, tempoh: 1, ap: 1, stres: 2, tersembunyi: true, kelebihan: '' }   // v14.81
   ];
   var PDK = { PERISTIWA: 0.08, KILANG: { yuran: 0.5, risiko: 0.005, risikoTinggi: 0.02, reputasi: -8 }, VIVA: { lulus: 0.7, betul: 0.95, bulanBetul: 3, bulanGagal: 6, buku: 1 },
     KEPIMPINAN: { myr: 3000, ap: 1, reputasi: 1 }, BAHASA: { myr: 2000, bulan: 2, maks: 3, stres: 1 }, JAUH: { tempoh: 1.5, stres: 1 },
@@ -94,7 +96,14 @@
     for (var k in b) { if (x[k] === undefined) { x[k] = b[k]; } }
     x.tahap = tahapSah(x.tahap);
     if (!Array.isArray(x.sejarah)) { x.sejarah = []; }
-    if (!Array.isArray(x.ijazah)) { x.ijazah = TAHAP.slice(1, indeks(x.tahap) + 1).map(function (t) { return { tahap: t.kod, bidang: 'politik', inst: 'ukm' }; }); }   // v14.76: simpanan lama = Sains Politik, IPTA tempatan
+    if (!Array.isArray(x.ijazah)) { x.ijazah = TAHAP.slice(1, indeks(x.tahap) + 1).map(function (t) { return { tahap: t.kod, bidang: 'umum', inst: 'ipta' }; }); x.v81 = true; }   // v14.81: ijazah tidak dipilih = Pengajian Am (tiada kelebihan)
+    if (!x.v81) {   // v14.81: pindah ijazah v14.76 yang dijana automatik (Sains Politik / UKM tanpa rekod "Tamat … (bidang, institusi)")
+      x.ijazah.forEach(function (e) {
+        var nm = cari(e.tahap).nama, sebenar = x.sejarah.some(function (s0) { return String(s0 && s0.teks || '').indexOf('Tamat ' + nm + ' (') === 0; });
+        if (e.bidang === 'politik' && e.inst === 'ukm' && !e.topik && !e.kilang && !sebenar) { e.bidang = 'umum'; e.inst = 'ipta'; }
+      });
+      x.v81 = true;
+    }
     x.bahasa = Object.assign({ inggeris: 0, mandarin: 0, tamil: 0 }, x.bahasa || {});
     x.akademik = Object.assign({ adjung: null, felo: null, procanselor: null }, x.akademik || {});
     return x;
@@ -118,7 +127,8 @@
     var n = seterusnya(p); if (!n) { return null; }
     var ni = indeks(n.kod), mod = o && o.mod === 'jauh' ? 'jauh' : 'separuh', b = cariB(o && o.bidang), i = cariI(o && o.inst);
     var sebab = '';
-    if (b.minTahap && ni < indeks(b.minTahap)) { sebab = b.nama + ' hanya untuk Ijazah ke atas.'; }
+    if (b.tersembunyi || i.tersembunyi) { sebab = 'Pilihan tidak sah.'; }
+    else if (b.minTahap && ni < indeks(b.minTahap)) { sebab = b.nama + ' hanya untuk Ijazah ke atas.'; }
     else if (i.minTahap && ni < indeks(i.minTahap)) { sebab = i.nama + ' hanya untuk Ijazah ke atas.'; }
     else if (i.bidang && i.bidang.indexOf(b.kod) < 0) { sebab = i.nama + ': Pengajian Islam sahaja.'; }
     else if (i.bumi && !bumi(p)) { sebab = 'UiTM untuk Bumiputera sahaja.'; }
@@ -322,7 +332,7 @@
       ijazah: d.ijazah.map(function (x) { var t0 = cari(x.tahap), b0 = cariB(x.bidang), i0 = x.kilang ? { nama: 'universiti meragukan', ikon: '⚠️' } : cariI(x.inst); return { tahap: t0.nama, ikon: t0.ikon, bidang: b0.nama, bidangIkon: b0.ikon, inst: i0.nama, kilang: !!x.kilang, topik: x.topik }; }),
       bahasa: d.bahasa, kursus: d.kursus, kepimpinan: !!d.kepimpinan, akademik: d.akademik, peristiwa: d.peristiwa ? PERISTIWA.filter(function (x) { return x.id === d.peristiwa.id; })[0] : null,
       perluTopik: perluTopik(p), topik: d.belajar ? cariB(d.belajar.bidang).topik : [], belajarInfo: d.belajar ? { bidang: cariB(d.belajar.bidang).nama, inst: cariI(d.belajar.inst).nama, mod: d.belajar.mod, topik: d.belajar.topik || null, viva: d.belajar.viva || null } : null,
-      bidangDimiliki: BIDANG.filter(function (b) { return asli(p).some(function (x) { return x.bidang === b.kod; }); }), instDimiliki: instDimiliki(p).filter(function (v, i, a) { return a.indexOf(v) === i; }),
+      bidangDimiliki: BIDANG.filter(function (b) { return !b.tersembunyi && asli(p).some(function (x) { return x.bidang === b.kod; }); }), instDimiliki: instDimiliki(p).filter(function (v, i, a) { return !v.tersembunyi && a.indexOf(v) === i; }),
       bonusDebat: Math.round(bonusDebat(p) * 100), bonusLantikan: bonusLantikan(p), kilang: d.ijazah.some(function (x) { return x.kilang; }), terbongkar: d.terbongkar || null, biasiswa: statusBiasiswa(p) };
   }
   return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, dr: dr, bonusLobi: bonusLobi,

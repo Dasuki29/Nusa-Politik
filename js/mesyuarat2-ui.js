@@ -53,6 +53,7 @@
         }).join('') + '<p class="note">Pantau pelaksanaan: ' + C.RESOLUSI.pantau.ap + ' AP, +' + C.RESOLUSI.pantau.n + '% (+' + C.RESOLUSI.pantau.pemegang + '% jika anda pemegang jawatan peringkat itu). Resolusi usul anda dilaksana: Reputasi +' + C.RESOLUSI.rep + '; diabaikan selepas 12 bulan: ' + C.RESOLUSI.kecewa + '.</p>';
       }
       // H: usul tidak percaya
+      if (r.momentum) { h += '<p class="note">🚀 Momentum Bahagian: kekuatan pemilihan Bahagian +' + C.MOMENTUM.bonus + ' hingga ' + r.momentum + '.</p>'; }   // v14.81
       if (!r.tp.sebab) {
         var tp = r.tp, w = Math.round(tp.tandatangan / tp.sasaran * 100);
         h += '<h3 class="m2-h">⚠️ Usul tidak percaya terhadap Ketua Bahagian</h3><div class="loy__row"><div class="loy__label"><span>Tandatangan perwakilan (⅓ untuk Mesyuarat Agung Khas)</span><b>' + tp.tandatangan + ' / ' + tp.sasaran + '</b></div>' +

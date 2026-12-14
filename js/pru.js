@@ -93,7 +93,7 @@
       AWAL: { maks: 8, hari: 10, kemMin: 3, kem: { ap: 1, bonus: 3 } },
       BALIK: { dana: 2000, vs: { RURAL: 1, MIXED: 0.5, URBAN: 0.5 } },
       MENGUNDI: { asas: { DUN: 72, PARLIMEN: 76 }, hujan: -4, kerja: -3, peluangHujan: 0.3, peluangKerja: 0.3, gerak: { dana: { DUN: 3000, PARLIMEN: 6000 }, turnout: 4, s1: 0.75 }, paca: { dana: 1500 }, kesan: 0.08, pacaMin: 60, tanpaPaca: { jentera: 40, s1: -1 } },
-      KIRA_SEMULA: { ambang: 2, ubah: 0.3, terbalik: 0.3 },
+      KIRA_SEMULA: { ambang: 4, ubah: 0.3, terbalik: 0.3 },   // v14.81: Peraturan 25(13) Peraturan-Peraturan Pilihan Raya (Penjalanan Pilihan Raya) 1981: beza < 4%
       KHAS: { bebas: 1.5, kadar: 0.25 },   // v14.80: pulangan berkurang bagi bonus khas bertindih (tools/sim-imbangan.js)
       UCAPAN: { terima: 1, petisyen: { myr: 20000, bulan: 2, p: 0.1, paca: 0.1, tipis: 0.1, rep: 3 } }
     }
@@ -1618,6 +1618,6 @@
     pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
     baikiStatusSarawak: baikiStatusSarawak, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
     janjiStatus: janjiStatus, majukanJanji: majukanJanji, pecahan: pecahan, hitungKeputusan: hitungKeputusan,
-    /* v14.78 */ kiraSemulaUji: kiraSemula, penamaan: penamaan, debat: debat, jemputTokoh: jemputTokoh, lawatKem: lawatKem, balikMengundi: balikMengundi, arahanMengundi: arahanMengundi, infoMengundi: infoMengundi, serahPenyata: serahPenyata, ucapan: ucapan, turnout: turnout, adaPACA: adaPACA
+    /* v14.78 */ kiraSemulaUji: kiraSemula, kiraSemula: kiraSemula, janaKiraan: janaKiraan, potongKhas: potongKhas, tambahKhas: tambahKhas, labelKekuatan: labelKekuatan, penamaan: penamaan, debat: debat, jemputTokoh: jemputTokoh, lawatKem: lawatKem, balikMengundi: balikMengundi, arahanMengundi: arahanMengundi, infoMengundi: infoMengundi, serahPenyata: serahPenyata, ucapan: ucapan, turnout: turnout, adaPACA: adaPACA
   };
 });

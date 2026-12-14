@@ -4842,7 +4842,7 @@ ujian('v14.76 Pendidikan diperluas: bidang, institusi, viva, ijazah kilang, baha
   const PD = g.MyPolitikPendidikan;
   P.daftar({}); P.tetap({ myr: 500000, ap: 20, reputasi: 50, tahun: 2026, bulan: 1, pendidikan: { tahap: 'ijazah' } });
   let p = S.loadPlayer(), d = PD.getPendidikan(p);
-  sama(d.ijazah.map((x) => x.tahap + '/' + x.bidang + '/' + x.inst).join(), 'diploma/politik/ukm,ijazah/politik/ukm', 'migrasi simpanan lama');
+  sama(d.ijazah.map((x) => x.tahap + '/' + x.bidang + '/' + x.inst).join(), 'diploma/umum/ipta,ijazah/umum/ipta', 'migrasi simpanan lama (v14.81: Pengajian Am, tiada kelebihan)');
   sama(d.bahasa.inggeris, 0); sama(d.akademik.adjung, null);
   // pilihan: yuran, tempoh, syarat
   let ps = PD.pilihanSambung(p, { bidang: 'undang', inst: 'oxbridge', mod: 'separuh' }); sama(ps.myr, 93750); sama(ps.ap, 2); sama(ps.stres, 3); sama(ps.sebab, '');
@@ -5002,7 +5002,9 @@ ujian('v14.79 Mesyuarat diperluas: draf usul, lobi, pakatan, pindaan, bahas inte
   const rep0 = S.loadPlayer().reputasi; r = M2.lobi('cawangan', u2.id, 'jamuan', { rng: () => 0 }); betul(r.ok && /politik wang/.test(r.mesej), r.mesej); sama(S.loadPlayer().reputasi, rep0 - 3);
   r = M2.lobi('cawangan', draf.id, 'pakatan'); betul(r.ok, r.ralat); const pk = M2.getM2(S.loadPlayer()).pakatan; betul(pk && pk.usul !== draf.id, 'pakatan ke usul lain');
   // D: pindaan (draf radikal: penentang 8 ≥ 7)
-  betul(M2.adaPindaan(S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === draf.id)), 'pindaan ditawarkan');
+  betul(!M2.adaPindaan(S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === draf.id)), 'v14.81: penentang 8 (< 14) tiada pindaan');
+  { const ms = S.loadPlayer().mesyuarat; ms.cawangan.agenda.find((a) => a.id === draf.id).penentang = 15; P.tetap({ mesyuarat: ms }); }
+  betul(M2.adaPindaan(S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === draf.id)), 'pindaan ditawarkan (penentang Kuat)');
   r = M2.jawabPindaan('cawangan', draf.id, true); betul(r.ok, r.ralat); const dp = S.loadPlayer().mesyuarat.cawangan.agenda.find((a) => a.id === draf.id); betul(/dipinda/.test(dp.tajuk) && dp.pindaan === 'terima');
   // C: bahas interaktif sebagai Pembawa usul sendiri (IP ×1.3)
   r = M2.bahas('cawangan', draf.id, 'pembawa', 'sokong', ['fakta', 'kompromi'], 'tenang', { rng: () => 0 }); betul(r.ok, r.ralat); betul(/Sorakan dewan/.test(r.mesej)); betul(r.keputusan.lulus, 'usul sendiri lulus');
@@ -5050,6 +5052,52 @@ ujian('v14.80 Imbangan PRU: pulangan berkurang bagi bonus khas (KHAS) dan angka 
     const potong = (10 * 0.4 - 1.5) * 0.75; betul(u0 - u10 > potong * 0.6 && u0 - u10 < potong * 1.2, 'melebihi had: hanya 25% dikira (potong ' + (u0 - u10) + ', s1 ' + potong + '; undi diagih antara calon)');
     betul(u10g - u10 > 0 && u10g - u10 < 0.75, 'gerak turut tertakluk had; baki dari keluar mengundi (' + (u10g - u10) + ')');
   } finally { PRU.setRng(null); S.clearPlayer(); }
+});
+ujian('v14.81 Kemas: kiraan semula 4%, pindaan Kuat, Pengajian Am, momentum Bahagian, keluarkan amanah', () => {
+  // 1: kiraan semula 4%
+  sama(PRU.CONFIG.V78.KIRA_SEMULA.ambang, 4);
+  const k = { menang: false, anda: 48.5, tertinggiLain: 51.5, majoritiPct: 3, majoriti: 900, jumlahUndi: 30000, pecah: [{ ke: 'anda', nilai: 48.5 }, { ke: 'lawan', nilai: 51.5 }] };
+  PRU.kiraSemulaUji({ jentera: 70, mengundi: {} }, k, () => 0.9); betul(k.kiraSemula && k.kiraSemula.dipohon, 'beza 3% layak kiraan semula');
+  // 2: pindaan hanya penentang ≥ 14
+  const M2 = g.MyPolitikMesyuarat2; betul(!M2.adaPindaan({ jenis: 'usul', status: 'terbuka', penentang: 13, nilai: 2 })); betul(M2.adaPindaan({ jenis: 'usul', status: 'terbuka', penentang: 14, nilai: 2 }));
+  // 3: Pengajian Am; ijazah sebenar (ada rekod "Tamat … (") kekal
+  const PD = g.MyPolitikPendidikan, nmIj = PD.TAHAP ? PD.TAHAP.find((t) => t.kod === 'ijazah').nama : 'Ijazah Sarjana Muda';
+  P.daftar({}); P.tetap({ pendidikan: { tahap: 'ijazah', ijazah: [{ tahap: 'diploma', bidang: 'politik', inst: 'ukm' }, { tahap: 'ijazah', bidang: 'politik', inst: 'ukm' }], sejarah: [{ tahun: 2027, bulan: 3, teks: 'Tamat ' + nmIj + ' (Sains Politik, UKM / USM / UPM)' }] } });
+  let p = S.loadPlayer(), d = PD.getPendidikan(p); sama(d.ijazah.map((x) => x.bidang + '/' + x.inst).join(), 'umum/ipta,politik/ukm', 'hanya ijazah dijana automatik dipinda');
+  sama(PD.ringkasan(p).bidangDimiliki.map((b) => b.kod).join(), 'politik', 'Pengajian Am tidak dipaparkan sebagai kelebihan');
+  P.tetap({ pendidikan: d, myr: 500000 }); betul(/tidak sah/.test(PD.statusSambung(S.loadPlayer(), { bidang: 'umum', inst: 'ukm' }).sebab), 'Pengajian Am tidak boleh dipilih');
+  P.daftar({}); const a0 = { constituencyType: 'RURAL', voterSupport: 40 }; PD.bonusKempen(S.loadPlayer(), a0); betul(!(a0.bonusPendidikan || []).some((x) => /Sains Politik|tempatan/.test(x.sebab || x.nama || '')), 'tiada bonus tersembunyi: ' + JSON.stringify(a0.bonusPendidikan));
+  // 4: momentum Bahagian
+  P.tetap({ tahun: 2030, mesy2: { momentum: { tahun: 2030 } } }); p = S.loadPlayer(); sama(M2.bonusPemilihan(p, 'bahagian'), 8); sama(M2.bonusPemilihan(p, 'pusat'), 0);
+  P.tetap({ tahun: 2033 }); sama(M2.bonusPemilihan(S.loadPlayer(), 'bahagian'), 0, 'tamat selepas 3 tahun');
+  // 5: keluarkan amanah
+  const K = g.MyPolitikKeluarga; P.tetap({ myr: 100000 }); let r = K.simpanAmanah(50000); betul(r.ok, r.ralat);
+  const myr1 = S.loadPlayer().myr; r = K.keluarAmanah(10000); betul(r.ok, r.ralat); const dm = S.loadPlayer().myr - myr1; betul(dm >= 8000 && dm <= 8800, 'terima 80% (selepas gandaan kesukaran): ' + dm); sama(K.getK(S.loadPlayer()).amanah, 40000);
+  betul(/Sekali setahun/.test(K.keluarAmanah(10000).ralat)); betul(!K.keluarAmanah(123).ok);
+  S.clearPlayer();
+});
+ujian('v14.81 PRK: penamaan, debat, tokoh, hari mengundi, kiraan langsung, penyata', () => {
+  PRK.setRng(sedikit);
+  try {
+    P.daftar({}); P.tetap({ ip: 400, reputasi: 60, ap: 10, jawatan: 'AJK Cawangan', jawatanList: [pegang('ajk_cawangan')], myr: 60000, kesetiaan: { ajk: 70, akarUmbi: 55, perwakilan: 55, ketuaCawangan: 55 } });
+    betul(PRK.triggerByElection({ paksa: true, jenis: 'DUN', rng: sedikit }).ok); const m = PRK.mohonCalon({ rng: sedikit }); betul(m.ok && m.diluluskan, m.ralat || m.mesej);
+    betul(PRK.byElectionCampaign(20000).ok);
+    let a = PRK.getPRK(S.loadPlayer()).aktif; betul(a.mengundi && a.belanja === 0 && a.candidateType === 'DUN', 'data v14.81');
+    betul(/hari ke-1/.test(PRK.tokohPRK('sayap').ralat)); let r = PRK.penamaanPRK('arak', { rng: () => 0.9 }); betul(r.ok, r.ralat); betul(!PRK.penamaanPRK('sederhana').ok, 'sekali');
+    PRK.tindakanKilat('ziarah'); r = PRK.tokohPRK('sayap', { rng: () => 0.01 }); betul(r.ok && r.setuju, r.ralat);
+    PRK.tindakanKilat('rehat'); r = PRK.debatPRK('fakta', { rng: () => 0.01 }); betul(r.ok, r.ralat); betul(!PRK.debatPRK('serang').ok, 'sekali');
+    while (PRK.getPRK(S.loadPlayer()).aktif.hariBaki > 0) { const t = PRK.tindakanKilat('ziarah'); if (!t.ok) { PRK.tindakanKilat('rehat'); } }
+    a = PRK.getPRK(S.loadPlayer()).aktif; betul(a.belanja > 0 && a.bonusKhas > 0, 'perbelanjaan & bonus khas dijejak');
+    const to0 = PRK.turnoutPRK(a); r = PRK.arahanMengundiPRK('gerak'); betul(r.ok, r.ralat); sama(PRK.turnoutPRK(PRK.getPRK(S.loadPlayer()).aktif), to0 + PRU.CONFIG.V78.MENGUNDI.gerak.turnout);
+    r = PRK.selesaikan({ rng: sedikit }); betul(r.ok, r.ralat); const k = r.keputusan;
+    betul(k.kiraan.length >= 3 && k.turnout > 0 && k.belanja > 0 && k.had === 100000, 'kiraan langsung, keluar mengundi, perbelanjaan');
+    const py = PRU.getPRU(S.loadPlayer()).penyata; betul(py && !py.siap && py.had === 100000, 'penyata 31 hari');
+    PRK.tutupKeputusan();
+    // tanpa bertanding
+    P.daftar({}); P.tetap({ ip: 400, ap: 10, myr: 60000, jawatan: 'AJK Cawangan', jawatanList: [pegang('ajk_cawangan')] }); betul(PRK.triggerByElection({ paksa: true, jenis: 'DUN', rng: sedikit }).ok); betul(PRK.mohonCalon({ rng: sedikit }).diluluskan); betul(PRK.byElectionCampaign(20000).ok);
+    r = PRK.penamaanPRK('bantah', { rng: () => 0.01 }); betul(r.ok && r.tanpaBertanding, r.ralat || r.mesej);
+    r = PRK.selesaikan({ rng: sedikit }); betul(r.ok && r.keputusan.menang && r.keputusan.tanpaBertanding, r.ralat);
+  } finally { PRK.setRng(null); S.clearPlayer(); }
 });
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });

@@ -6547,6 +6547,13 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.81 Kemas perkara tertunggak */
+  ["Pengajian Am", "General Studies"], ["IPTA (am)", "Public university (general)"], ["Pembangunan komuniti", "Community development"], ["Dasar awam", "Public policy"], ["Kepimpinan setempat", "Local leadership"],
+  ["Waris menerima 100% amanah (dana peribadi hanya {n}%). Boleh dikeluarkan sekali setahun dengan penalti {m}%.", "Heirs receive 100% of the trust (personal funds only {n}%). Can be withdrawn once a year with a {m}% penalty."],
+  ["🔓 −RM {x}", "🔓 −RM {x}"], ["Amanah tidak mencukupi.", "Not enough in the trust."], ["Sekali setahun.", "Once a year."],
+  ["🔓 RM {x} dikeluarkan daripada amanah keluarga; anda menerima RM {y} selepas penalti {n}%.", "🔓 RM {x} withdrawn from the family trust; you receive RM {y} after a {n}% penalty."],
+  ["🚀 Momentum Bahagian: kekuatan pemilihan Bahagian +{n} hingga {m}.", "🚀 Division momentum: Division election strength +{n} until {m}."],
+  ["⚖️ Mesyuarat Agung Khas meluluskan usul tidak percaya. Ketua Bahagian meletak jawatan; anda dilihat sebagai pemimpin baharu bahagian. Reputasi +{n}, IP +{m}. Kekuatan pemilihan Bahagian +{k} selama {a} tahun.", "⚖️ The Extraordinary General Meeting passes the no-confidence motion. The Division Chief resigns; you are seen as the division's new leader. Reputation +{n}, IP +{m}. Division election strength +{k} for {a} years."],
   /* v14.79 Mesyuarat diperluas */
   ["🧭 Gerak kerja mesyuarat", "🧭 Meeting groundwork"], ["⚠️ Usul tidak percaya terhadap anda", "⚠️ No-confidence motion against you"], ["mengumpul tandatangan perwakilan untuk menjatuhkan anda sebagai Ketua Bahagian.", "is collecting delegates' signatures to topple you as Division Chief."],
   ["🤝 Pujuk perwakilan ({n} AP)", "🤝 Win over delegates ({n} AP)"], ["⚖️ Hadapi undian Mesyuarat Agung Khas", "⚖️ Face the Extraordinary General Meeting vote"],

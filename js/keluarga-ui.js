@@ -119,7 +119,7 @@
       h += baris('<b>🏠 ' + esc(v.rumah ? (v.rumah.jenis === 'banglo' ? 'Banglo' : 'Rumah teres') + ' (' + v.rumah.tahun + ')' : 'Belum memiliki rumah') + '</b><small><span>Teres RM ' + rmT(C.RUMAH.teres.myr) + ': belanja −' + Math.round((1 - C.RUMAH.teres.belanja) * 100) + '%</span> · <span>Banglo RM ' + rmT(C.RUMAH.banglo.myr) + ': belanja −' + Math.round((1 - C.RUMAH.banglo.belanja) * 100) + '%, Keharmonian +' + C.RUMAH.banglo.harmoni + ' sebulan</span></small>',
         (v.rumah ? '' : btnS('rumah:teres', 'Teres', v.semakRumah && v.semakRumah.teres) + ' ') + btnS('rumah:banglo', 'Banglo', v.semakRumah && v.semakRumah.banglo));
       h += baris('<b>📋 Isytihar harta keluarga</b><small><span class="kl-u">Integriti +' + C.ISYTIHAR.integriti + '</span> · <span>sekali setiap ' + C.ISYTIHAR.tahun + ' tahun</span></small>', btnS('isytihar', 'Isytihar', v.semakIsytihar));
-      h += baris('<b>🔐 Amanah keluarga: RM ' + rmT(v.amanah) + '</b><small><span>Waris menerima 100% amanah (dana peribadi hanya ' + Math.round(C.WARIS.danaKadar * 100) + '%). Tidak boleh dikeluarkan.</span></small>', C.AMANAH.map(function (n) { return btnS('amanah:' + n, '+RM ' + rmT(n), null); }).join(' '));
+      h += baris('<b>🔐 Amanah keluarga: RM ' + rmT(v.amanah) + '</b><small><span>Waris menerima 100% amanah (dana peribadi hanya ' + Math.round(C.WARIS.danaKadar * 100) + '%). Boleh dikeluarkan sekali setahun dengan penalti ' + Math.round(C.AMANAH_KELUAR.penalti * 100) + '%.</span></small>', C.AMANAH.map(function (n) { return btnS('amanah:' + n, '+RM ' + rmT(n), null); }).join(' ') + (v.amanah ? ' ' + C.AMANAH.map(function (n, ix) { return btnS('keluar:' + n, '🔓 −RM ' + rmT(n), v.semakKeluar && v.semakKeluar[ix]); }).join(' ') : ''));
       if (k.berkeluarga) {
         var be = k.belanja, B = C.BELANJA;
         h += '<h3 class="kl-h">🏠 Rumah tangga</h3>' + be.butiran.map(function (x) { return '<div class="kv"><span>' + esc(x.nama) + (x.bil ? ' (' + x.bil + ')' : '') + '</span><b>RM ' + rmT(x.jumlah) + '</b></div>'; }).join('') +
@@ -206,6 +206,7 @@
     if (a.indexOf('rumah:') === 0) { lapor(K.beliRumah(a.slice(6))); return; }
     if (a === 'isytihar') { lapor(K.isytiharHarta()); return; }
     if (a.indexOf('amanah:') === 0) { lapor(K.simpanAmanah(a.slice(7))); return; }
+    if (a.indexOf('keluar:') === 0) { lapor(K.keluarAmanah(a.slice(7))); return; }
     if (a === 'wawancara') { lapor(K.wawancara()); return; }
     if (a.indexOf('jodoh:') === 0) { jodoh(a.slice(6)); return; }
     if (a.indexOf('waris:') === 0) { pilihan = parseInt(a.slice(6), 10) || 0; pasangLegasi(W.document.getElementById('legasi'), S.loadPlayer()); return; }

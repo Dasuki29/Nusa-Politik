@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.81 — 🧹 Kemas perkara tertunggak (v14.76–v14.79) + PRK dengan ciri pilihan raya baharu
+
+1. **Kiraan semula: ambang 4%** (Peraturan 25(13) Peraturan-Peraturan Pilihan Raya (Penjalanan Pilihan Raya) 1981; sebelum ini 2%).
+2. **Pindaan usul** hanya apabila blok penentang "Kuat" (≥ 14); sebelum ini ≥ 7, menyebabkan semua usul 2026 mendapat kotak pindaan.
+3. **Pengajian Am**: ijazah yang tidak dipilih pemain (simpanan lama, pendaftaran) kini Pengajian Am di IPTA (am) tanpa kelebihan (sebelum ini Sains Politik / UKM tersembunyi: kempen +2, alumni +1). Ijazah yang ditamatkan melalui Sambung belajar kekal.
+4. **Usul tidak percaya berjaya**: momentum Bahagian, kekuatan pemilihan Bahagian +8 selama 3 tahun (election.js).
+5. **Amanah keluarga** boleh dikeluarkan sekali setahun dengan penalti 20%.
+6. **PRK** kini ada Hari Penamaan, debat calon, tokoh turun padang, hari mengundi (keluar mengundi, gerak / PACA), kiraan langsung, kiraan semula (< 4%), had perbelanjaan dan penyata 31 hari. Pulangan berkurang v14.80 turut terpakai. Tidak dibawa: undi awal, balik mengundi, lawatan kem.
+- Ujian: unit v14.81 (302 ujian); tools/ujian-prk81.js. Terjemahan EN.
+
 ## v14.80 — ⚖️ Imbangan PRU: pulangan berkurang bagi bonus bertindih
 
 Berdasarkan simulasi `tools/sim-imbangan.js` (~250 kempen DUN setiap konfigurasi): tindakan v14.78 bertindih tanpa had dan menaikkan kadar menang kerusi Marginal kepada 94–100%.

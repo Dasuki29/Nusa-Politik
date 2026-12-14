@@ -891,7 +891,8 @@
       h += '<p class="note">Hari <b>' + ck.hariSemasa + '/7</b> · sentimen nasional <b>' + (ck.sentimen > 0 ? '+' : '') + ck.sentimen + '</b> · lawan: ' + esc(a.lawan) + (a.pertahan ? ' · kerusi dipertahankan' : ' · kerusi lawan') + '</p><div class="pru-hari" aria-hidden="true">';
       for (var i = 0; i < 7; i++) { h += '<i class="' + (i < ck.hariSemasa ? 'd' : i === ck.hariSemasa ? 'n' : '') + '"></i>'; }
       h += '</div>' + pecahHtml(ck.pecahan) + bar('Sokongan pengundi', a.voterSupport, a.voterSupport < 30) + bar('Dana kempen', Math.min(100, a.campaignFunds / 150), a.campaignFunds < 2500, 'RM ' + fmt(a.campaignFunds)) + bar('Tenaga jentera', a.jentera, a.jentera < 35) + bar('Stress', p.stress || 0, (p.stress || 0) >= 60);
-      if (ck.hariBaki <= 0) { return h + '<button type="button" class="btn btn--primary btn--block" data-pru="prk-selesai">🗳️ Hari Mengundi: Lihat Keputusan</button></section>'; }
+      h += panelPRK81(p, a);   // v14.81
+      if (ck.hariBaki <= 0) { var mgP = PK.infoMengundiPRK ? PK.infoMengundiPRK(a) : null; return h + kadMengundi(mgP, true) + '<button type="button" class="btn btn--primary btn--block" data-pru="prk-selesai">🗳️ ' + (mgP && mgP.tanpaBertanding ? 'Lihat Keputusan' : 'Hari Mengundi: Lihat Keputusan') + '</button></section>'; }
       h += '<div class="choice-list">' + ck.tindakan.map(function (t) {
         return '<button type="button" class="choice" data-pru="prk-tindak" data-id="' + esc(t.id) + '"' + (t.boleh ? '' : ' disabled') + '><span class="choice__title">' + t.ikon + ' ' + esc(t.nama) + (t.pengganda !== 1 ? ' <span class="badge ' + (t.pengganda > 1 ? 'badge--gold' : 'badge--red') + '">×' + t.pengganda + '</span>' : '') + '</span><span class="choice__fx">' +
           fx((t.dana ? '−RM ' + fmt(t.dana) + ' · ' : '') + (t.gain[1] ? 'Sokongan +' + t.gain[0] + '–' + t.gain[1] + '% · ' : '') + 'Stress ' + tanda(t.stress)) + '</span>' + (t.boleh ? '' : '<span class="choice__desc" style="color:var(--danger)">' + esc(t.sebab) + '</span>') + '</button>';
@@ -901,6 +902,42 @@
     }
     if (a.fasa === 'keputusan') { return '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚡ Keputusan PRK ' + kenal + '</h2><button type="button" class="btn btn--primary btn--block" data-pru="prk-keputusan">Lihat Keputusan</button></section>'; }
     return '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚡ Pilihan Raya Kecil · ' + kenal + '</h2><p class="note">' + esc(r.sebab) + '. Bulan tidak boleh dimajukan sehingga PRK selesai.</p><button type="button" class="btn btn--primary btn--block" data-pru="prk-buka">Teruskan</button>' + (a.fasa === 'calon' ? '<button type="button" class="btn btn--ghost btn--block" style="margin-top:8px" data-pru="prk-tarik">Tarik diri (tidak bertanding)</button>' : '') + '</section>';
+  }
+  /* v14.81: ciri v14.78 dalam kempen kilat PRK */
+  function panelPRK81(p, a) {
+    if (!PK || !PK.status81) { return ''; }
+    var st = PK.status81(p, a), h = '';
+    if (!st.penamaan) {
+      var P0 = V78.PENAMAAN;
+      h += '<div class="v78"><h3>📝 Hari Penamaan Calon</h3><p class="note" style="margin:0 0 6px"><span>Kertas penamaan dan deposit diserahkan.</span> <span>Tempoh bantahan 1 jam: pilih satu sebelum hari pertama kempen.</span></p><div class="v78-btn">' +
+        b78p('penamaan:bantah', '⚖️ Bantah kertas lawan (' + P0.bantah.ap + ' AP)', null) + b78p('penamaan:arak', '🎺 Perarakan penyokong', null) + b78p('penamaan:sederhana', '🙏 Penamaan sederhana', null) + '</div></div>';
+    }
+    var mg = PK.infoMengundiPRK(a);
+    h += '<div class="v78"><h3>🎯 Tindakan khas kempen</h3><div class="v78-btn">' + b78p('debat', '🎙️ Debat calon' + (a.debat ? ' ✓' : ''), st.debat) + b78p('tokoh', '⭐ Jemput tokoh' + (a.tokoh ? (a.tokoh.setuju ? ' ✓' : ' ✗') : ''), st.tokoh) + '</div>' +
+      bar('Perbelanjaan kempen (had Akta Kesalahan Pilihan Raya 1954)', mg.belanja / mg.had * 100, mg.belanja > mg.had, 'RM ' + fmt(mg.belanja) + ' / ' + fmt(mg.had)) + '</div>';
+    return h;
+  }
+  function b78p(act, label, sebab) { return '<button type="button" class="btn btn--sm btn--ghost" data-pru="prk78" data-act="' + act + '"' + (sebab ? ' disabled title="' + esc(sebab) + '"' : '') + '>' + label + '</button>'; }
+  async function aksiPRK81(act) {
+    if (sibuk || !PK) { return; }
+    var r = null, x = act.split(':'), a = PK.getPRK(S.loadPlayer()).aktif;
+    if (x[0] === 'penamaan') { r = PK.penamaanPRK(x[1]); }
+    else if (x[0] === 'debat') {
+      var D = V78.DEBAT.pilihan, prf = a ? a.constituencyType : '';
+      var id = await modal({ tajuk: '🎙️ Debat calon', isi: '<p class="note">Kejayaan bergantung pada Reputasi, bonus debat (Pendidikan / Bahasa Inggeris) dan Stres.</p><ul class="acara__pil">' +
+        ['fakta', 'serang', 'rakyat'].map(function (k) { var c = D[k], mm = c.profil && c.profil[prf]; return opsi(k, esc(c.nama), '<span>' + Math.round(c.p * 100) + '% asas</span> · <span>berjaya +' + c.jaya + '%</span> · <span>gagal ' + c.gagal + '%</span>' + (mm ? ' · <span>×' + mm + ' kawasan ini</span>' : ''), true); }).join('') +
+        opsi('tolak', esc(D.tolak.nama), '<span>Sokongan ' + D.tolak.vs + '% ("lari debat")</span>', true) + '</ul>', butang: [] });
+      if (!id) { return; } r = PK.debatPRK(id);
+    } else if (x[0] === 'tokoh') {
+      var T = V78.TOKOH, pr = PRU.ringkasan ? S.loadPlayer() : null, hub = Number(PRU.getPRU(S.loadPlayer()).hubunganGabungan) || 0, pres = PRU.adalahPresiden ? PRU.adalahPresiden(S.loadPlayer()) : false;
+      var id2 = await modal({ tajuk: '⭐ Jemput tokoh turun padang', isi: '<p class="note">Sekali sahaja. Peluang tokoh bersetuju lebih tinggi di kerusi Marginal dan jika Kesetiaan AJK tinggi. Semua tokoh ialah watak rekaan.</p><ul class="acara__pil">' +
+        opsi('presiden', esc(T.presiden.nama), '<span>Sokongan +' + T.presiden.vs + '%</span> · <span>Kesetiaan AJK ' + T.presiden.ajk + ' (terhutang budi)</span>', !pres) +
+        opsi('sayap', esc(T.sayap.nama), '<span>Sokongan +' + T.sayap.vs + '%</span> · <span>jentera +' + T.sayap.jentera + '%</span>', true) +
+        opsi('gabungan', esc(T.gabungan.nama), '<span>Sokongan +' + T.gabungan.vs + '%</span> · <span>perlu hubungan gabungan ' + T.gabungan.hubungan + '+ (kini ' + hub + ')</span>', hub >= T.gabungan.hubungan) + '</ul>', butang: [] });
+      if (!id2) { return; } r = PK.tokohPRK(id2);
+    }
+    if (!r) { return; }
+    toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan();
   }
   async function alirPRK() {
     if (sibuk || !PK) { return; }
@@ -950,6 +987,15 @@
     var t = PK.tidakBertanding(); toast(t.mesej || t.ralat, t.ok ? 'ok' : 'ralat'); segarkan();
   }
   async function selesaiPRK() {
+    var aP = PK.getPRK(S.loadPlayer()).aktif, mg = aP && PK.infoMengundiPRK ? PK.infoMengundiPRK(aP) : null;   // v14.81: arahan hari mengundi
+    if (mg && !mg.tanpaBertanding && !mg.arahan) {
+      var ar = await modal({ tajuk: '🗳️ Hari Mengundi', isi: kadMengundi(mg, true) + '<p class="note">Arahan jentera hari mengundi (pilih satu):</p><ul class="acara__pil">' +
+        opsi('gerak', '🚐 Gerak keluar mengundi', '<span>RM ' + fmt(mg.kos.gerak) + '</span> · <span>keluar mengundi +' + V78.MENGUNDI.gerak.turnout + '%, penyokong anda turun</span>', aP.campaignFunds >= mg.kos.gerak) +
+        opsi('paca', '🧾 PACA penuh', '<span>RM ' + fmt(mg.kos.paca) + '</span> · <span>elak undi rosak dan pertikaian; perlu untuk kiraan semula</span>', aP.campaignFunds >= mg.kos.paca) +
+        opsi('biasa', '☕ Biar semula jadi', '<span>Tiada kos</span>' + (mg.paca ? '' : ' · <span>jentera rendah: PACA tidak mencukupi</span>'), true) + '</ul>', butang: [] });
+      if (!ar) { segarkan(); return; }
+      var ra = PK.arahanMengundiPRK(ar); if (!ra.ok) { toast(ra.ralat, 'ralat'); segarkan(); return; }
+    }
     var r = PK.selesaikan();
     if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
     segarkan(); await keputusanPRK();
@@ -960,7 +1006,8 @@
     var k = a.keputusan, h = '<div class="pru-menang' + (k.menang ? '' : ' pru-kalah') + '">' + (k.menang ? '🎉 Anda Menang PRK!' : 'Anda Tewas PRK') + '</div>';
     h += '<p style="text-align:center"><b>' + (k.menang ? (a.jenis === 'DUN' ? 'ADUN ' : 'Ahli Parlimen ') : 'Kerusi ') + esc(a.nama) + '</b></p>';
     h += pecahHtml([{ nama: 'Anda (UMNO)', nilai: k.anda, ke: 'anda' }, { nama: k.lawanNama, nilai: k.lawan, ke: 'lawan' }]);
-    h += '<div class="kv"><span>Majoriti</span><b>' + (k.menang ? '' : 'kalah ') + fmt(k.majoriti) + ' undi</b></div><div class="kv"><span>Ayunan sentimen nasional</span><b>' + (k.sentimen > 0 ? '+' : '') + k.sentimen + '%</b></div>';
+    h += info78(k);   // v14.81: kiraan langsung, keluar mengundi, kiraan semula, perbelanjaan
+    h += '<div class="kv"><span>Majoriti</span><b>' + (k.tanpaBertanding ? 'tanpa bertanding' : (k.menang ? '' : 'kalah ') + fmt(k.majoriti) + ' undi') + '</b></div><div class="kv"><span>Ayunan sentimen nasional</span><b>' + (k.sentimen > 0 ? '+' : '') + k.sentimen + '%</b></div>';
     h += k.menang ? '<h3 style="margin:12px 0 4px">Ganjaran</h3><div class="kv"><span>Pengaruh (IP)</span><b class="pru-ok">+' + k.bonusIp + '</b></div><div class="kv"><span>Kestabilan</span><b class="pru-ok">' + esc(k.stabil) + '</b></div>'
       : '<h3 style="margin:12px 0 4px">Penalti</h3><div class="kv"><span>Pengaruh (IP)</span><b class="pru-ng">−' + k.penaltiIp + '</b></div><div class="kv"><span>Kestabilan</span><b class="pru-ng">' + esc(k.stabil) + '</b></div>';
     await modal({ tajuk: 'Keputusan PRK', isi: h, butang: [{ label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] });
@@ -990,6 +1037,7 @@
     if (a === 'buka') { alir(); } else if (a === 'tindak') { tindak(t.getAttribute('data-id')); } else if (a === 'jentera') { hantarJentera(t.getAttribute('data-i')); } else if (a === 'kejutan') { sibuk = true; kejutan().then(function () { sibuk = false; segarkan(); }, function () { sibuk = false; }); }
     else if (a === 'penyata') { var rp = PRU.serahPenyata(); toast(rp.ok ? rp.mesej : rp.ralat, rp.ok ? 'ok' : 'ralat'); segarkan(); }
     else if (a === 'v78') { aksi78(t.getAttribute('data-act')); }   // v14.78
+    else if (a === 'prk78') { aksiPRK81(t.getAttribute('data-act')); }   // v14.81
     else if (a === 'selesai') { selesai(); } else if (a === 'nasional') { nasional(); } else if (a === 'keputusan') { keputusan(); } else if (a === 'lobi') { lobi(); } else if (a === 'mb') { menteriBesar(); } else if (a === 'acara') { acara(); } else if (a === 'tarik') { tarikDiriPRU(); } else if (a === 'prk-tarik') { tarikDiriPRK(); } else if (a === 'prk-buka') { alirPRK(); } else if (a === 'prk-tindak') { tindakPRK(t.getAttribute('data-id')); } else if (a === 'prk-selesai') { selesaiPRK(); } else if (a === 'prk-keputusan') { keputusanPRK(); } else if (a === 'cdf') { salurCDF(t.getAttribute('data-jumlah')); } else if (a === 'janji') { majuJanji(t.getAttribute('data-id')); }
     else if (a === 'exco-tab') { var tid = t.getAttribute('data-id'), kems = W.MyPolitikKementerian ? W.MyPolitikKementerian.senarai().map(function (mk) { return mk.def.kunci; }) : []; tabEXCO = ['pejabat', 'mof', 'kdn', 'mindef', 'kkdw', 'pm', 'tpm', 'kln'].concat(kems).indexOf(tid) >= 0 ? tid : 'ringkasan'; segarkan(); } else if (a === 'exco-tindak') { tindakEXCO(t.getAttribute('data-id')); }   // v13.69
   });

@@ -80,8 +80,8 @@
     var p = S.loadPlayer(), n = M.seterusnya(p); if (!n) { return null; }
     var sel = function (id, l) { return '<select id="' + id + '" class="pdk-sel">' + l + '</select>'; };
     var isi = '<p class="note">Pilih bidang, institusi dan mod. Prestij institusi menentukan Reputasi semasa tamat dan bonus alumni.</p>' +
-      '<label class="pdk-lbl">Bidang ' + sel('pdk-bidang', M.BIDANG.map(function (b) { return '<option value="' + b.kod + '"' + (b.kod === 'politik' ? ' selected' : '') + '>' + b.ikon + ' ' + esc(b.nama) + '</option>'; }).join('')) + '</label>' +
-      '<label class="pdk-lbl">Institusi ' + sel('pdk-inst', M.INSTITUSI.map(function (i) { return '<option value="' + i.kod + '"' + (i.kod === 'ukm' ? ' selected' : '') + '>' + i.ikon + ' ' + esc(i.nama) + ' ' + '★★★★★'.slice(0, i.prestij) + '</option>'; }).join('')) + '</label>' +
+      '<label class="pdk-lbl">Bidang ' + sel('pdk-bidang', M.BIDANG.filter(function (b) { return !b.tersembunyi; }).map(function (b) { return '<option value="' + b.kod + '"' + (b.kod === 'politik' ? ' selected' : '') + '>' + b.ikon + ' ' + esc(b.nama) + '</option>'; }).join('')) + '</label>' +
+      '<label class="pdk-lbl">Institusi ' + sel('pdk-inst', M.INSTITUSI.filter(function (i) { return !i.tersembunyi; }).map(function (i) { return '<option value="' + i.kod + '"' + (i.kod === 'ukm' ? ' selected' : '') + '>' + i.ikon + ' ' + esc(i.nama) + ' ' + '★★★★★'.slice(0, i.prestij) + '</option>'; }).join('')) + '</label>' +
       '<label class="pdk-lbl">Mod ' + sel('pdk-mod', '<option value="separuh">Separuh masa</option><option value="jauh">📡 Jarak jauh (tempoh ×1.5, stres +1)</option>') + '</label>' +
       '<div id="pdk-ringkas">' + ringkas(p, { bidang: 'politik', inst: 'ukm', mod: 'separuh' }) + '</div>';
     var sk = M.statusKilang(p);

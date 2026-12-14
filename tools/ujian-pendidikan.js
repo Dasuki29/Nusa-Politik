@@ -38,7 +38,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(400);
   await pg.evaluate(() => { try { NusaUI.subProfil('peribadi', true); } catch (e) { /* abaikan */ } }); await pg.waitForTimeout(400);
   let kad = await pg.textContent('.pdk-kad').catch(() => '');
-  semak(/Ijazah Sarjana Muda · Sains Politik/.test(kad) && /UKM \/ USM \/ UPM/.test(kad) && /Kelebihan/.test(kad) && /Bahasa/.test(kad), 'kad: ijazah lama dipindah (Sains Politik, IPTA) dan kelebihan (' + kad.slice(0, 300) + ')');
+  semak(/Ijazah Sarjana Muda · Pengajian Am/.test(kad) && /IPTA \(am\)/.test(kad) && /Kelebihan/.test(kad) && /Bahasa/.test(kad), 'kad: ijazah lama dipindah (v14.81: Pengajian Am, IPTA am) dan kelebihan (' + kad.slice(0, 300) + ')');
   await pg.click('.pdk-kad [data-pdk="sambung"]'); await pg.waitForTimeout(600);
   await pg.selectOption('#pdk-bidang', 'undang'); await pg.selectOption('#pdk-inst', 'oxbridge'); await pg.waitForTimeout(300);
   const rk = await pg.textContent('#pdk-ringkas').catch(() => '');

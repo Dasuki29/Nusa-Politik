@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `prk.js`, `pru-ui.js`, `pendidikan.js`, `mesyuarat2.js`, `keluarga.js` (v14.81) | Kemas: kiraan semula 4%, pindaan hanya penentang Kuat, Pengajian Am, momentum Bahagian, keluarkan amanah, PRK dengan ciri v14.78 |
 | `pru.js`, `tools/sim-imbangan.js` (v14.80) | Imbangan PRU: pulangan berkurang bagi bonus khas bertindih, angka tindakan v14.78 dikurangkan |
 | `mesyuarat2.js`, `mesyuarat2-ui.js`, `meeting.js` (v14.79) | Mesyuarat diperluas: draf usul & penyokong, lobi perwakilan, bahas interaktif, pindaan, usul tergempar, resolusi 12 bulan, mesyuarat AJK bulanan, usul tidak percaya, minit |
 | `pru.js`, `pru-ui.js`, `prk.js` (v14.78) | Pilihan raya diperluas: Hari Penamaan, had perbelanjaan & penyata 31 hari, debat calon, tokoh turun padang, undi awal, hari mengundi & keluar mengundi, PACA, kiraan langsung, kiraan semula, ucapan & petisyen |
@@ -271,6 +272,7 @@ node tools/ujian-warisan.js      # pelayar: cip Warisan, daftar Sabah (Wira / Wi
 node tools/ujian-amanah.js       # pelayar: cip Amanah (PH), daftar (WARDA / AWAN), kad Amanah, Konvensyen Negeri, Mesyuarat JPN, EN
 node tools/ujian-isu.js          # pelayar: Isu Semasa dan Sidang Media
 node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod bonus); KHAS=1.5,0.25 CADANGAN=1 untuk uji penalaan
+node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-mesyuarat2.js   # pelayar: Mesyuarat v14.79 (draf usul, AJK bulanan, lobi, bahas interaktif, EN)
 node tools/ujian-pilihanraya.js  # pelayar: Pilihan raya v14.78 (penamaan, hari mengundi, keputusan, penyata, EN)
 node tools/ujian-keluarga2.js    # pelayar: Keluarga v14.77 (ibu bapa, adik-beradik, menantu, cucu, serah kerusi, amanah, EN)

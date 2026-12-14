@@ -209,7 +209,7 @@
     var MDq = root.MyPolitikMedia || (typeof require === 'function' ? (function () { try { return require('./media.js'); } catch (e) { return null; } })() : null), bkQ = MDq && MDq.bonusKempen ? MDq.bonusKempen(p, a.constituencyType) : null;   // v14.51
     a.voterSupport = clamp(Math.round(asas * 0.85) + (bkQ ? bkQ.jumlah : 0), 15, 65); if (bkQ) { a.bonusMedia = bkQ; }
     a.campaignFunds = dana; a.jentera = a.bebas ? clamp(30 + Math.round(akar * 0.15), 30, 50) : clamp(60 + Math.round(akar * 0.25), 40, 85);   // v14.66: Bebas tanpa jentera parti
-    a.hari = 0; a.hariBaki = CONFIG.HARI; a.fasa = 'kempen';
+    a.hari = 0; a.hariBaki = CONFIG.HARI; a.fasa = 'kempen'; a.bonusKhas = bkQ ? Math.max(0, bkQ.jumlah) : 0; pastikan81(a);   // v14.81
     a.log = [{ hari: 0, teks: 'Kempen kilat 7 hari bermula. Peruntukan RM ' + dana.toLocaleString('ms-MY') + '. Sentimen nasional ' + (a.sentimenSemasa > 0 ? '+' : '') + a.sentimenSemasa + '.' }];
     var res = simpan(prk, { myr: -dana }, { pindahan: true, log: { tindakan: 'prk_kempen', nama: 'Kempen kilat PRK (RM ' + dana + ')', peringkat: 'ahli' } });   // v8.0: peruntukan = pindahan dana
     if (!res.ok) { return { ok: false, ralat: res.ralat }; }
@@ -245,7 +245,7 @@
     if (!st.boleh) { return { ok: false, ralat: st.sebab }; }
     var pg = PRU().PENGGANDA[a.constituencyType], m = t.pengganda ? pg[t.pengganda] : 1, mesej, gain = 0;
     var letih = (Number(p.stress) || 0) >= CONFIG.STRESS_LETIH ? CONFIG.FAKTOR_LETIH : 1;
-    a.campaignFunds -= t.dana;
+    a.campaignFunds -= t.dana; pastikan81(a); a.belanja += t.dana;   // v14.81: jejak perbelanjaan
     if (t.gain[1] > 0) { gain = r1(antara(r, t.gain[0], t.gain[1]) * m * faktorJentera(a.jentera) * faktorTurun(a.voterSupport) * CONFIG.SKALA_GAIN * letih); }
     a.jentera = clamp(a.jentera + t.jentera, 0, 100);
     a.voterSupport = clamp(r1(a.voterSupport + gain), 0, 100);
@@ -261,16 +261,131 @@
     return { ok: true, mesej: mesej, gain: gain, tamat: a.hariBaki <= 0 };
   }
 
+  /* ------------------------------------------------------------------------
+     v14.81: ciri pilihan raya v14.78 untuk PRK (kempen 7 hari): Hari Penamaan, debat calon, tokoh turun padang,
+     hari mengundi (keluar mengundi, gerak / PACA), kiraan langsung, kiraan semula (< 4%), penyata 31 hari.
+     Tidak dibawa: undi awal, balik mengundi, lawatan kem. Angka daripada PRU CONFIG.V78; pulangan berkurang (KHAS) terpakai.
+     ------------------------------------------------------------------------ */
+  var P78 = { DEBAT: { hariMin: 2, hariMaks: 5 }, TOKOH: { hariMaks: 5 }, TURNOUT: { DUN: 60, PARLIMEN: 64 } };
+  function V78() { var P = PRU(); return P && P.CONFIG ? P.CONFIG.V78 : null; }
+  function benihPRK(teks) { var Sv = S(); return Sv && Sv.rngBerbenih ? Sv.rngBerbenih(teks) : Math.random; }
+  function pastikan81(a) {
+    var V = V78(); if (!a || !V) { return a; }
+    if (a.belanja == null) { a.belanja = 0; }
+    if (!a.mengundi) { var rb = benihPRK('prk81|' + a.nama + '|' + a.jenis); a.mengundi = { hari: rb() < V.MENGUNDI.peluangKerja ? 'kerja' : 'sabtu', cuaca: rb() < V.MENGUNDI.peluangHujan ? 'hujan' : 'cerah', arahan: null }; }
+    a.candidateType = a.jenis === 'DUN' ? 'DUN' : 'PARLIMEN';
+    return a;
+  }
+  function turnoutPRK(a) {
+    var V = V78(), M = V.MENGUNDI, m = a.mengundi || {}, t = P78.TURNOUT[a.jenis === 'DUN' ? 'DUN' : 'PARLIMEN'];
+    if (m.cuaca === 'hujan') { t += M.hujan; } if (m.hari === 'kerja') { t += M.kerja; } if (m.arahan === 'gerak') { t += M.gerak.turnout; }
+    return t;
+  }
+  function aktifPRK() { var p = S().loadPlayer(), prk = getPRK(p), a = prk.aktif; if (!a || a.fasa !== 'kempen') { return null; } pastikan81(a); return { p: p, prk: prk, a: a }; }
+  function logPRK(a, teks) { a.log.unshift({ hari: a.hari, teks: teks }); a.log = a.log.slice(0, 10); }
+  function status81(p, a) {
+    var x = {};
+    x.penamaan = a.hari === 0 && !a.penamaan && !a.tanpaBertanding ? null : 'Hanya pada hari penamaan (sebelum hari pertama kempen).';
+    x.debat = a.debat ? 'Debat sudah diadakan.' : a.hari < P78.DEBAT.hariMin || a.hari > P78.DEBAT.hariMaks ? 'Debat diadakan antara hari ke-' + P78.DEBAT.hariMin + ' dan ke-' + P78.DEBAT.hariMaks + '.' : null;
+    x.tokoh = a.tokoh ? 'Tokoh sudah dijemput.' : a.hari < 1 || a.hari > P78.TOKOH.hariMaks ? 'Boleh dijemput dari hari ke-1 hingga ke-' + P78.TOKOH.hariMaks + '.' : a.bebas ? 'Calon Bebas tiada tokoh parti.' : null;
+    return x;
+  }
+  function penamaanPRK(pilihan, o) {
+    var x = aktifPRK(); if (!x) { return { ok: false, ralat: 'Tiada kempen kilat aktif.' }; }
+    var a = x.a, p = x.p, P0 = V78().PENAMAAN, r = rng(o), kes = {}, m, stres = 0, Pk = PRU(), st = status81(p, a);
+    if (st.penamaan) { return { ok: false, ralat: st.penamaan }; }
+    if (['bantah', 'arak', 'sederhana'].indexOf(pilihan) < 0) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    if (pilihan === 'bantah') {
+      if ((Number(p.ap) || 0) < P0.bantah.ap) { return { ok: false, ralat: 'AP tidak mencukupi.' }; }
+      kes.ap = -P0.bantah.ap;
+      if (r() < P0.bantah.semua) { a.tanpaBertanding = true; a.hari = CONFIG.HARI; a.hariBaki = 0; m = 'Bantahan diterima: kertas penamaan lawan ditolak. Anda MENANG TANPA BERTANDING!'; }
+      else { m = 'Pegawai Pengurus menolak bantahan anda. Semua calon sah.'; stres = 1; }
+    } else if (pilihan === 'arak') {
+      a.jentera = clamp(a.jentera + P0.arak.jentera, 0, 100);
+      if (r() < P0.arak.gaduh) { a.voterSupport = clamp(a.voterSupport + P0.arak.vsGaduh, 0, 100); m = 'Perarakan penyokong bertembung dengan penyokong lawan. Sokongan ' + P0.arak.vsGaduh + '%, jentera +' + P0.arak.jentera + '%.'; stres = 2; }
+      else { a.voterSupport = clamp(a.voterSupport + P0.arak.vs, 0, 100); Pk.tambahKhas(a, P0.arak.vs); m = 'Perarakan penyokong meriah. Sokongan +' + P0.arak.vs + '%, jentera +' + P0.arak.jentera + '%.'; }
+    } else { m = 'Penamaan sederhana tanpa perarakan. Stres ' + P0.sederhana.stress + '.'; stres = P0.sederhana.stress; }
+    a.penamaan = pilihan; logPRK(a, '📝 Hari Penamaan: ' + m);
+    var res = simpan(x.prk, kes, { log: { tindakan: 'prk_penamaan', nama: 'Hari Penamaan PRK: ' + pilihan, peringkat: 'ahli' } });
+    if (!res.ok) { return { ok: false, ralat: res.ralat }; }
+    if (stres) { laras({ stress: stres }); }
+    return { ok: true, mesej: '📝 ' + m, tanpaBertanding: !!a.tanpaBertanding };
+  }
+  function debatPRK(pendekatan, o) {
+    var x = aktifPRK(); if (!x) { return { ok: false, ralat: 'Tiada kempen kilat aktif.' }; }
+    var a = x.a, p = x.p, D = V78().DEBAT, c = D.pilihan[pendekatan], kes = {}, m, st = status81(p, a), Pk = PRU();
+    if (st.debat) { return { ok: false, ralat: st.debat }; }
+    if (!c) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    var prf = PRU().PENGGANDA ? a.constituencyType : null;
+    if (pendekatan === 'tolak') {
+      a.voterSupport = clamp(a.voterSupport + c.vs, 0, 100); m = 'Anda menolak jemputan debat. Lawan menuduh anda "lari debat": sokongan ' + c.vs + '%.';
+    } else {
+      var PDb = modul('MyPolitikPendidikan', 'pendidikan.js'), bd = 0; try { bd = PDb && PDb.bonusDebat ? PDb.bonusDebat(p) : 0; } catch (e) { bd = 0; }
+      var pel = clamp(c.p + bd + ((Number(p.reputasi) || 50) - 50) / 200 - ((Number(p.stress) || 0) >= 70 ? 0.1 : 0), 0.1, 0.9), jaya = rng(o)() < pel;
+      var vs = r1((jaya ? c.jaya : c.gagal) * (jaya && c.profil && c.profil[prf] ? c.profil[prf] : 1));
+      a.voterSupport = clamp(r1(a.voterSupport + vs), 0, 100); if (vs > 0) { Pk.tambahKhas(a, vs); }
+      m = 'Debat calon (' + c.nama + '): ' + (jaya ? 'anda menguasai pentas' : 'anda tersilap langkah') + '. Sokongan ' + (vs > 0 ? '+' : '') + vs + '% (peluang ' + Math.round(pel * 100) + '%).';
+    }
+    a.debat = pendekatan; logPRK(a, '🎙️ ' + m);
+    var res = simpan(x.prk, kes, { log: { tindakan: 'prk_debat', nama: 'Debat calon PRK: ' + pendekatan, peringkat: 'ahli' } });
+    if (!res.ok) { return { ok: false, ralat: res.ralat }; }
+    laras({ stress: D.stress });
+    return { ok: true, mesej: '🎙️ ' + m };
+  }
+  function tokohPRK(jenis, o) {
+    var x = aktifPRK(); if (!x) { return { ok: false, ralat: 'Tiada kempen kilat aktif.' }; }
+    var a = x.a, p = x.p, T = V78().TOKOH, c = T[jenis], kes = {}, m, st = status81(p, a), Pk = PRU();
+    if (st.tokoh) { return { ok: false, ralat: st.tokoh }; }
+    if (!c || !c.vs) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    if (jenis === 'presiden' && Pk.adalahPresiden && Pk.adalahPresiden(p)) { return { ok: false, ralat: 'Anda sendiri Presiden parti.' }; }
+    if (jenis === 'gabungan' && (Number(Pk.getPRU(p).hubunganGabungan) || 0) < c.hubungan) { return { ok: false, ralat: 'Hubungan gabungan perlu sekurang-kurangnya ' + c.hubungan + '.' }; }
+    var pel = clamp(T.asas + T.marginal + (((p.kesetiaan && p.kesetiaan.ajk) || 50) - 50) / 200, 0.1, 0.95), setuju = rng(o)() < pel;   // PRK sentiasa dianggap kerusi panas
+    a.tokoh = { jenis: jenis, setuju: setuju };
+    if (setuju) {
+      a.voterSupport = clamp(a.voterSupport + c.vs, 0, 100); Pk.tambahKhas(a, c.vs); if (c.jentera) { a.jentera = clamp(a.jentera + c.jentera, 0, 100); } if (c.ajk) { kes.kesetiaan = { ajk: c.ajk }; }
+      m = c.nama + ' turun padang ke kawasan anda. Sokongan +' + c.vs + '%' + (c.jentera ? ', jentera +' + c.jentera + '%' : '') + (c.ajk ? '. Anda kini terhutang budi (Kesetiaan AJK ' + c.ajk + ')' : '') + '.';
+    } else { m = c.nama + ' tidak dapat hadir kerana jadual padat (peluang ' + Math.round(pel * 100) + '%).'; }
+    logPRK(a, '⭐ ' + m);
+    var res = simpan(x.prk, kes, { log: { tindakan: 'prk_tokoh', nama: 'Jemput tokoh PRK: ' + c.nama, peringkat: 'ahli' } });
+    return res.ok ? { ok: true, setuju: setuju, mesej: '⭐ ' + m } : { ok: false, ralat: res.ralat };
+  }
+  function arahanMengundiPRK(id) {
+    var x = aktifPRK(); if (!x) { return { ok: false, ralat: 'Tiada kempen kilat aktif.' }; }
+    var a = x.a, M = V78().MENGUNDI;
+    if (a.hariBaki > 0) { return { ok: false, ralat: 'Hari mengundi belum tiba.' }; }
+    if (a.tanpaBertanding) { return { ok: false, ralat: 'Anda menang tanpa bertanding.' }; }
+    if (['gerak', 'paca', 'biasa'].indexOf(id) < 0) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    if (a.mengundi.arahan) { return { ok: false, ralat: 'Arahan sudah diberi.' }; }
+    var dana = id === 'gerak' ? M.gerak.dana[a.candidateType] : id === 'paca' ? M.paca.dana : 0;
+    if (dana > a.campaignFunds) { return { ok: false, ralat: 'Dana kempen tidak cukup (RM ' + dana.toLocaleString('ms-MY') + ').' }; }
+    a.campaignFunds -= dana; a.belanja += dana; a.mengundi.arahan = id;
+    var res = simpan(x.prk, {}, { log: { tindakan: 'prk_mengundi', nama: 'Arahan hari mengundi PRK: ' + id, peringkat: 'ahli' } });
+    return res.ok ? { ok: true, mesej: id === 'gerak' ? '🚐 Jentera menggerakkan penyokong keluar mengundi.' : id === 'paca' ? '🧾 PACA ditempatkan di setiap saluran.' : '☕ Hari mengundi berjalan seperti biasa.' } : { ok: false, ralat: res.ralat };
+  }
+  function infoMengundiPRK(a) {
+    pastikan81(a); var V = V78(), Pk = PRU();
+    return { hari: a.mengundi.hari, cuaca: a.mengundi.cuaca, arahan: a.mengundi.arahan, turnout: turnoutPRK(a), paca: Pk.adaPACA(a), undiAwal: 0, belanja: a.belanja, had: V.HAD[a.candidateType],
+      kos: { gerak: V.MENGUNDI.gerak.dana[a.candidateType], paca: V.MENGUNDI.paca.dana }, tanpaBertanding: !!a.tanpaBertanding };
+  }
+
   /* ------------------------------------------- 3. KEPUTUSAN & IMPAK PRK */
   /** Undi PRK: sokongan kempen + sentimen nasional (ayunan protes lebih besar daripada PRU) + isu rawak. */
   function hitungKeputusan(p, a, o) {
     var r = rng(o), rawak = (r() + r() + r() - 1.5) * 5;                         // +/- ~7.5: PRK lebih tidak menentu
     var sentimen = a.sentimenSemasa * CONFIG.SENTIMEN_KESAN * (a.pertahan ? 1 : 0.8);    // kerusi lawan kurang terkesan sentimen parti
     var s1 = clamp(30 + a.voterSupport * 0.4 + sentimen + rawak * 0.5, 5, 95);
+    /* v14.81: keluar mengundi, gerak / PACA, pulangan berkurang (seperti PRU v14.78 / v14.80) */
+    pastikan81(a); var Pk = PRU(), V = V78(), M78 = V.MENGUNDI, to = turnoutPRK(a);
+    if (a.tanpaBertanding) { return { menang: true, tanpaBertanding: true, anda: 100, lawan: 0, lawanNama: a.lawan, sentimen: r1(sentimen), majoritiPct: 100, jumlahUndi: 0, majoriti: 0, kiraan: [] }; }
+    s1 += (to - P78.TURNOUT[a.candidateType]) * M78.kesan * (s1 >= 50 ? 1 : -1);
+    if (a.mengundi.arahan === 'gerak') { s1 += M78.gerak.s1; }
+    if (!Pk.adaPACA(a) && (Number(a.jentera) || 0) < M78.tanpaPaca.jentera) { s1 += M78.tanpaPaca.s1; }
+    s1 = clamp(s1 - Pk.potongKhas(a), 5, 95);
     var lawan = 100 - s1, menang = s1 > lawan, c = CONFIG[a.jenis];
     var jumlah = Math.round(antara(r, c.pengundi[0], c.pengundi[1]) * 0.7 / 100) * 100;     // keluar mengundi PRK lebih rendah
     var majPct = Math.abs(s1 - lawan);
-    return { menang: menang, anda: r1(s1), lawan: r1(lawan), lawanNama: a.lawan, sentimen: r1(sentimen), majoritiPct: r1(majPct), jumlahUndi: jumlah, majoriti: Math.round(majPct / 100 * jumlah / 10) * 10 };
+    return { menang: menang, anda: r1(s1), lawan: r1(lawan), lawanNama: a.lawan, sentimen: r1(sentimen), majoritiPct: r1(majPct), jumlahUndi: jumlah, majoriti: Math.round(majPct / 100 * jumlah / 10) * 10,
+      turnout: to, undiAwal: 0, undiRosak: r1(1.2 + (Pk.adaPACA(a) ? 0 : 0.8)), paca: Pk.adaPACA(a), arahan: a.mengundi.arahan || 'biasa' };   // v14.81
   }
   function selesaikan(o) {
     var p = S().loadPlayer(), prk = getPRK(p), a = prk.aktif;
@@ -278,6 +393,14 @@
     if (a.hariBaki > 0) { return { ok: false, ralat: 'Kempen belum tamat (' + a.hariBaki + ' hari lagi).' }; }
     var k = hitungKeputusan(p, a, o), c = CONFIG[a.jenis], kes = { myr: Math.max(0, a.campaignFunds || 0) }, ipD, patch = {}, kab = KB(), kb = kab && kab.getKabinet ? kab.getKabinet(p) : null;
     var pru = PRU().getPRU(p);
+    if (!a.tanpaBertanding) {   // v14.81: kiraan semula (< 4%), kiraan langsung, perbelanjaan, penyata 31 hari
+      var Pk = PRU(), kk = { menang: k.menang, anda: k.anda, tertinggiLain: k.lawan, majoritiPct: k.majoritiPct, majoriti: k.majoriti, jumlahUndi: k.jumlahUndi, pecah: [{ ke: 'anda', nilai: k.anda }, { ke: 'lawan', nilai: k.lawan }] };
+      Pk.kiraSemula(a, kk, rng(o));
+      k.menang = kk.menang; k.anda = kk.anda; k.lawan = kk.tertinggiLain; k.majoritiPct = kk.majoritiPct; k.majoriti = kk.majoriti; if (kk.kiraSemula) { k.kiraSemula = kk.kiraSemula; }
+      k.kiraan = Pk.janaKiraan({ kerusi: { nama: a.nama }, undiAwal: 0, candidateType: a.candidateType }, { anda: k.anda, tertinggiLain: k.lawan });
+      k.belanja = Number(a.belanja) || 0; k.had = V78().HAD[a.candidateType]; k.lebihHad = k.belanja > k.had;
+      pru.penyata = { tenggat: idx(p) + V78().PENYATA.bulan, belanja: k.belanja, had: k.had, kerusi: a.nama, siap: false };
+    }
     if (k.menang) {
       var bonus = clamp(c.ganjaranIp + Math.round(Math.min(60, k.majoritiPct * 3)), c.ganjaranIp, c.ganjaranIp + 60) + (a.pertahan ? 0 : 40);   // merampas kerusi lawan = bonus tambahan
       ipD = bonus; k.bonusIp = bonus;
@@ -335,6 +458,7 @@
     getPRK: getPRK, sentimenNasional: sentimenNasional, triggerByElection: triggerByElection, prosesBulan: prosesBulan,
     kelayakan: kelayakan, mohonCalon: mohonCalon, tidakBertanding: tidakBertanding, peruntukanPilihan: peruntukanPilihan,
     byElectionCampaign: byElectionCampaign, keadaanKempen: keadaanKempen, tindakanKilat: tindakanKilat,
-    hitungKeputusan: hitungKeputusan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan, ringkasan: ringkasan
+    hitungKeputusan: hitungKeputusan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan, ringkasan: ringkasan,
+    /* v14.81 */ penamaanPRK: penamaanPRK, debatPRK: debatPRK, tokohPRK: tokohPRK, arahanMengundiPRK: arahanMengundiPRK, infoMengundiPRK: infoMengundiPRK, status81: status81, turnoutPRK: turnoutPRK
   };
 });

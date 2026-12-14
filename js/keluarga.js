@@ -86,7 +86,7 @@
     SAUDARA: { min: 1, maks: 4, kerjaya: ['kontraktor', 'guru', 'penjawat', 'politik'], guruMaks: 2 },
     RUMAH: { teres: { myr: 300000, belanja: 0.85, harmoni: 0 }, banglo: { myr: 1200000, belanja: 0.8, harmoni: 1 } },
     ISYTIHAR: { integriti: 3, tahun: 5 },
-    AMANAH: [10000, 50000],
+    AMANAH: [10000, 50000], AMANAH_KELUAR: { penalti: 0.2 },   // v14.81: keluarkan amanah sekali setahun, penalti 20%
     WAWANCARA: { ap: 1, bulan: 6, tinggi: 70, rendah: 40, repT: 2, repS: 1, repR: -2, gosip: 0.5 },
     DIGITAL: { umur: 18, vs: 2, tular: 0.2, rep: -2 },
     BANJIR: { peluang: 0.1, rep: -3, akar: -3 },
@@ -750,6 +750,21 @@
     var IG = modul('MyPolitikIntegriti', 'integriti.js'); try { if (IG && IG.ubahSkor) { IG.ubahSkor(CONFIG.ISYTIHAR.integriti, 'isytihar harta keluarga'); } } catch (er) { /* abaikan */ }
     return { ok: true, mesej: 'Anda mengisytiharkan harta keluarga secara terbuka. Integriti +' + CONFIG.ISYTIHAR.integriti + '.' };
   }
+  function semakKeluarAmanah(p, k, n) {
+    if (CONFIG.AMANAH.indexOf(n) < 0) { return 'Jumlah tidak sah.'; }
+    if ((Number(k.amanah) || 0) < n) { return 'Amanah tidak mencukupi.'; }
+    if (k.amanahKeluar === (parseInt(p.tahun, 10) || 0)) { return 'Sekali setahun.'; }
+    return null;
+  }
+  /** v14.81: keluarkan amanah (penalti 20%, sekali setahun). */
+  function keluarAmanah(n) {
+    var x = mula(); if (!x) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
+    n = Number(n); var e = semakKeluarAmanah(x.p, x.k, n); if (e) { return { ok: false, ralat: e }; }
+    var terima = Math.round(n * (1 - CONFIG.AMANAH_KELUAR.penalti));
+    x.k.amanah = (Number(x.k.amanah) || 0) - n; x.k.amanahKeluar = parseInt(x.p.tahun, 10) || 0;
+    var h = simpanK(x, { myr: terima }, { tindakan: 'keluar_amanah', nama: 'Keluarkan amanah keluarga', peringkat: 'ahli' });
+    return h.ok ? { ok: true, mesej: '🔓 RM ' + n.toLocaleString('en') + ' dikeluarkan daripada amanah keluarga; anda menerima RM ' + terima.toLocaleString('en') + ' selepas penalti ' + Math.round(CONFIG.AMANAH_KELUAR.penalti * 100) + '%.' } : { ok: false, ralat: h.ralat };
+  }
   function simpanAmanah(n) {
     var x = mula(); if (!x) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
     n = Number(n); if (CONFIG.AMANAH.indexOf(n) < 0) { return { ok: false, ralat: 'Jumlah tidak sah.' }; }
@@ -812,7 +827,7 @@
     return {
       ibubapa: [['ayah', 'Ayah'], ['ibu', 'Ibu']].map(function (x) { var o = b[x[0]] || {}; return { kod: x[0], label: x[1], umur: kini - o.lahir, hidup: !!o.hidup, wafat: o.wafat || null }; }),
       saudara: (k.saudara || []).map(function (x) { return { nama: x.nama, j: x.j, kerjaya: x.kerjaya, tua: x.tua }; }),
-      rumah: k.rumah || null, amanah: Number(k.amanah) || 0, isytihar: k.isytihar || null, yayasan: k.yayasan || null, berita: k.berita || [],
+      rumah: k.rumah || null, amanah: Number(k.amanah) || 0, semakKeluar: CONFIG.AMANAH.map(function (n) { return semakKeluarAmanah(p, k, n); }), isytihar: k.isytihar || null, yayasan: k.yayasan || null, berita: k.berita || [],
       semakRumah: { teres: semakRumah(p, k, 'teres'), banglo: semakRumah(p, k, 'banglo') }, semakIsytihar: semakIsytihar(p, k), semakWawancara: semakWawancara(p, k),
       semakPasanganSayap: semakPasanganSayap(p, k), semakYayasan: semakYayasan(p, k), wakil: !!statusWakil(p)
     };
@@ -843,6 +858,6 @@
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, setGaya: setGaya, lantikPegawai: lantikPegawai,
     berhentiPegawai: berhentiPegawai, sokongAnak: sokongAnak, jawabPeristiwa: jawabPeristiwa, tambahHarmoni: tambahHarmoni, belanja: belanja, pendapatanPasangan: pendapatanPasangan, kesediaan: kesediaan, warisTerkuat: warisTerkuat, musimKempen: musimKempen,
     /* v14.77 */ LABEL_MENANTU: LABEL_MENANTU, calonMenantu: calonMenantu, jodohkan: jodohkan, serahKerusi: serahKerusi, keputusanPRUAnak: keputusanPRUAnak, pasanganSertai: pasanganSertai,
-    tubuhYayasan: tubuhYayasan, beliRumah: beliRumah, isytiharHarta: isytiharHarta, simpanAmanah: simpanAmanah, wawancara: wawancara, kempenDigital: kempenDigital, risikoCuti: risikoCuti,
+    tubuhYayasan: tubuhYayasan, beliRumah: beliRumah, isytiharHarta: isytiharHarta, simpanAmanah: simpanAmanah, keluarAmanah: keluarAmanah, wawancara: wawancara, kempenDigital: kempenDigital, risikoCuti: risikoCuti,
     bonusKempen: bonusKempen, adaBesan: adaBesan, pendapatanMenantu: pendapatanMenantu };
 });
