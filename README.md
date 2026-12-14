@@ -269,6 +269,7 @@ node tools/ujian-grs.js          # pelayar: menu GRS, daftar Gagasan (Beliawanis
 node tools/ujian-warisan.js      # pelayar: cip Warisan, daftar Sabah (Wira / Wirawati), kad Warisan, kerusi, EN
 node tools/ujian-amanah.js       # pelayar: cip Amanah (PH), daftar (WARDA / AWAN), kad Amanah, Konvensyen Negeri, Mesyuarat JPN, EN
 node tools/ujian-isu.js          # pelayar: Isu Semasa dan Sidang Media
+node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod bonus); KHAS=1.5,0.25 CADANGAN=1 untuk uji penalaan
 node tools/ujian-mesyuarat2.js   # pelayar: Mesyuarat v14.79 (draf usul, AJK bulanan, lobi, bahas interaktif, EN)
 node tools/ujian-pilihanraya.js  # pelayar: Pilihan raya v14.78 (penamaan, hari mengundi, keputusan, penyata, EN)
 node tools/ujian-keluarga2.js    # pelayar: Keluarga v14.77 (ibu bapa, adik-beradik, menantu, cucu, serah kerusi, amanah, EN)
