@@ -1631,7 +1631,7 @@ ujian('v13.12: Letak Jawatan: kerusi MP (jawatan persekutuan tamat, PRK calon pa
 ujian('v13.12: senarai semak Menteri Besar untuk ADUN', () => {
   P.daftar({}); P.tetap({ pru: { status: { jenis: 'ADUN', kerusi: 'Kuala Perlis', sejakTahun: 2026, sejakBulan: 3, kerajaan: true } } });
   let m = KB.semakMB(S.loadPlayer()); betul(m, 'ADUN ada senarai semak'); sama(m.item.length, 3); betul(m.item[0].ok && m.item[1].ok, 'ADUN di negeri ini + kerajaan');
-  sama(m.item[2].ok, false, 'belum Pengerusi Badan Perhubungan'); betul(/Badan Perhubungan/.test(m.item[2].teks)); sama(m.sedia, false);
+  sama(m.item[2].ok, true, 'v14.84: bukan Pengerusi tetap boleh dicalonkan (skor)'); betul(/Dicalonkan Presiden.*peluang/.test(m.item[2].teks), m.item[2].teks); sama(m.sedia, false, 'tiada pembentukan kerajaan');
   P.tetap({ pru: { status: { jenis: 'ADUN', kerusi: 'Kuala Perlis', kerajaan: false } } }); sama(KB.semakMB(S.loadPlayer()).item[1].ok, false, 'pembangkang');
   P.tetap({ pru: { status: { jenis: 'MP', kerusi: 'Kangar', kerajaan: true } } }); sama(KB.semakMB(S.loadPlayer()), null, 'bukan ADUN');
   S.clearPlayer();
@@ -4274,7 +4274,7 @@ ujian('v14.47 Integriti: satu meter Risiko SPRM, rantaian surat / audit / siasat
 });
 
 ujian('v14.48 Pencapaian: 41 dalam 6 kategori dan 3 tahap, 24 baharu dibuka ikut keadaan / riwayat, kemajuan', () => {
-  const L = PC.SENARAI; sama(L.length, 41); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
+  const L = PC.SENARAI; sama(L.length, 42, 'v14.84: + pm_akuan'); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
   const buka = (tambah, meta, st) => pcLangkah(pcPemain(tambah), meta || {}, st || null);
   const ada = (h, id) => h.baru.indexOf(id) >= 0;
   betul(ada(buka({ jawatanList: [{ peringkat: 'cawangan' }, { peringkat: 'bahagian' }, { peringkat: 'pusat' }] }), 'naik_tangga'));
@@ -5125,6 +5125,67 @@ ujian('v14.83 Gelaran: ditarik balik hanya gelaran sedia ada; gelaran negeri lai
   betul(/Dato'/.test(GL.awalan(S.loadPlayer())), 'simpanan lama: gelaran baharu dipaparkan');
   // simpanan lama tanpa rekod sejarah: tiada yang dilucut, gelaran dipaparkan
   P.tetap({ gelaran: { dato: x, ditarik: true, luar: [], sejarah: [] } }); betul(/Datuk/.test(GL.awalan(S.loadPlayer())), 'tarikh tidak diketahui: kekal');
+  S.clearPlayer();
+});
+
+ujian('v14.84 Laluan MB: mana-mana ADUN parti dicalonkan ikut skor; lobi Presiden; Istana boleh tidak memperkenan', () => {
+  const LL = g.MyPolitikLaluan;
+  P.daftar({}); P.tetap({ ap: 10, ip: 200, reputasi: 60, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'ADUN', kerusi: 'N.01', sejakTahun: 2026, sejakBulan: 3, kerajaan: true } }) });
+  betul(KB.bukaLobi('DUN').ok, 'lobi DUN');
+  let m = KB.maklumatMB(S.loadPlayer()); betul(m.boleh, 'bukan Pengerusi tetap layak: ' + m.sebab); betul(m.calon && !m.calon.pasti, 'calon ikut skor');
+  betul(m.calon.peluang > 0 && m.calon.peluang < 1, 'peluang ' + m.calon.peluang); betul(m.calon.calon.length >= 3, 'calon NPC'); betul(m.calon.calon.some((c) => c.pemain));
+  sama(LL.calonMB(S.loadPlayer()).calon.map((c) => c.nama).join(), m.calon.calon.map((c) => c.nama).join(), 'calon berbenih tetap');
+  const s0 = m.calon.skor, lb = LL.lobiPresidenMB(); betul(lb.ok, lb.ralat); sama(LL.calonMB(S.loadPlayer()).skor, s0 + 6, 'lobi +6'); sama(S.loadPlayer().ap, 8); betul(!LL.lobiPresidenMB().ok, 'sekali setiap pilihan raya');
+  let t = KB.tuntutMB({ rng: () => 0.999 }); betul(t.ok && t.dilantik === false, 'tidak dicalonkan'); sama(t.sebab, 'calon'); betul(/mencalonkan/.test(t.mesej)); sama(KB.getKabinet(S.loadPlayer()).roleLevel, 'EXCO_NEGERI');
+  // dicalonkan dan dilantik
+  P.tetap({ kabinet: null }); betul(KB.bukaLobi('DUN').ok); t = KB.tuntutMB({ rng: () => 0 }); betul(t.dilantik, t.mesej); sama(KB.getKabinet(S.loadPlayer()).roleLevel, 'MENTERI_BESAR');
+  // Istana: Integriti rendah
+  const IG = g.MyPolitikIntegriti, ig = IG.getIntegriti(S.loadPlayer()); P.tetap({ kabinet: null, negeri: 'Perak', integriti: Object.assign({}, ig, { skor: 40 }) }); betul(KB.bukaLobi('DUN').ok);
+  const c2 = LL.calonMB(S.loadPlayer()); sama(c2.istana.risiko, 0.5, 'negeri beraja, Integriti 40');
+  const seq = [0, 0.1]; t = KB.tuntutMB({ rng: () => (seq.length ? seq.shift() : 0) }); sama(t.sebab, 'istana', t.mesej);
+  // Presiden: pasti
+  P.tetap({ jawatan: 'Presiden' }); sama(LL.calonMB(S.loadPlayer()).pasti, true);
+  S.clearPlayer();
+});
+ujian('v14.84 Krisis majoriti: syarat, Akuan Berkanun 3 pusingan, menghadap Agong, PM tanpa PRU / gagal', () => {
+  const LL = g.MyPolitikLaluan, mp = { jenis: 'MP', kerusi: 'Bera', sejakTahun: 2026, sejakBulan: 3, kerajaan: true };
+  P.daftar({}); P.tetap({ ap: 20, myr: 200000, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: mp }) });
+  betul(/Naib Presiden/.test(LL.layakKrisis(S.loadPlayer()).sebab), 'ahli biasa tidak layak');
+  P.tetap({ jawatan: 'Naib Presiden' }); betul(LL.layakKrisis(S.loadPlayer()).boleh, LL.layakKrisis(S.loadPlayer()).sebab);
+  let ev = LL.prosesBulan({ rng: () => 0.99 }).peristiwa; sama(ev.length, 0, 'tiada krisis');
+  ev = LL.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /meletak jawatan/.test(e.mesej)), 'krisis bermula');
+  let r = LL.ringkasanKrisis(S.loadPlayer()); betul(r && r.jumlah < 112 && r.pusingan === 1); const j0 = r.jumlah;
+  let h = LL.tindakKrisis('borneo', { rng: () => 0 }); betul(h.ok && h.berjaya, h.ralat); sama(LL.ringkasanKrisis(S.loadPlayer()).jumlah, j0 + 12); sama(S.loadPlayer().ap, 18);
+  betul(!LL.tindakKrisis('borneo').ok, 'sekali sahaja'); betul(LL.tindakKrisis('kukuh').ok); betul(!LL.tindakKrisis('bebas').ok, 'had 2 tindakan sepusingan');
+  const sebelum = LL.ringkasanKrisis(S.loadPlayer()).krisis.sd.parti; h = LL.pusinganSeterusnya({ rng: () => 0.99 }); betul(h.ok && !h.selesai); sama(LL.ringkasanKrisis(S.loadPlayer()).krisis.sd.parti, sebelum, 'dikukuhkan: tiada lompat');
+  h = LL.tindakKrisis('bebas', { rng: () => 0 }); betul(h.ok && h.sd === 2, h.ralat); sama(S.loadPlayer().myr, 200000 - 30000);
+  LL.pusinganSeterusnya({ rng: () => 0 }); h = LL.pusinganSeterusnya({ rng: () => 0 }); betul(h.selesai && !h.jaya, 'tidak cukup: ' + h.mesej); betul(KB.getKabinet(S.loadPlayer()).roleLevel !== 'PERDANA_MENTERI');
+  betul(!LL.prosesBulan({ rng: () => 0 }).peristiwa.length, 'jeda 24 bulan');
+  // berjaya
+  P.tetap({ laluan: {} }); LL.mulakanKrisis({ rng: () => 0 }); const l = LL.getLaluan(S.loadPlayer()); l.krisis.sd.parti = 110; l.krisis.saingan = 50; P.tetap({ laluan: l });
+  LL.tindakKrisis('borneo', { rng: () => 0 }); LL.pusinganSeterusnya({ rng: () => 0 }); LL.pusinganSeterusnya({ rng: () => 0 }); h = LL.pusinganSeterusnya({ rng: () => 0 });
+  betul(h.selesai && h.jaya, h.mesej); sama(KB.getKabinet(S.loadPlayer()).roleLevel, 'PERDANA_MENTERI'); betul(LL.getLaluan(S.loadPlayer()).pmSD, 'pmSD');
+  sama(LL.layakKrisis(S.loadPlayer()).boleh, false, 'sudah PM');
+  // tidak diselesaikan: bulan seterusnya terus menghadap
+  P.tetap({ kabinet: null, laluan: {} }); LL.mulakanKrisis({ rng: () => 0 }); P.tetap({ bulan: (S.loadPlayer().bulan % 12) + 1, tahun: S.loadPlayer().bulan === 12 ? S.loadPlayer().tahun + 1 : S.loadPlayer().tahun });
+  ev = LL.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /Agong/.test(e.mesej)), 'auto menghadap'); sama(LL.krisisSemasa(S.loadPlayer()), null);
+  S.clearPlayer();
+});
+ujian('v14.84 Calon kompromi PM selepas PRU: Presiden NPC bukan Ahli Parlimen', () => {
+  const LL = g.MyPolitikLaluan, asal = PRU.janaNasional, mp = { jenis: 'MP', kerusi: 'Bera', sejakTahun: 2026, sejakBulan: 3, kerajaan: true };
+  PRU.janaNasional = () => ({ status: 'GABUNGAN', parti: 90, rakan: 40 });
+  try {
+    P.daftar({}); P.tetap({ jawatan: 'Naib Presiden', pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: mp }) }); betul(KB.bukaLobi('PARLIMEN').ok);
+    sama(LL.semakKompromi(S.loadPlayer(), { rng: () => 0.99 }), null, '85%: tiada'); sama(LL.semakKompromi(S.loadPlayer(), { rng: () => 0 }), null, 'sekali setiap PRU');
+    P.tetap({ laluan: {} }); const c = LL.semakKompromi(S.loadPlayer(), { rng: () => 0 }); betul(c && c.peluang > 0 && c.peluang <= 100, 'kompromi'); sama(c.gabungan, 85);
+    betul(LL.kompromiTertunggak(S.loadPlayer())); let r = LL.jawabKompromi('terima', { rng: () => 0 }); sama(r.hasil, 'PM', r.mesej); sama(KB.getKabinet(S.loadPlayer()).roleLevel, 'PERDANA_MENTERI');
+    sama(LL.kompromiTertunggak(S.loadPlayer()), null);
+    // kalah pencalonan: lobi diteruskan
+    P.tetap({ kabinet: null, laluan: {} }); KB.bukaLobi('PARLIMEN'); LL.semakKompromi(S.loadPlayer(), { rng: () => 0 }); r = LL.jawabKompromi('terima', { rng: () => 0.999 }); sama(r.hasil, 'kalah'); betul(KB.getKabinet(S.loadPlayer()).lobi, 'lobi kekal');
+    // Presiden / parti kecil: tiada
+    P.tetap({ laluan: {}, jawatan: 'Presiden' }); sama(LL.semakKompromi(S.loadPlayer(), { rng: () => 0 }), null, 'Presiden');
+    P.tetap({ laluan: {}, jawatan: 'Naib Presiden', parti: 'MCA' }); sama(LL.semakKompromi(S.loadPlayer(), { rng: () => 0 }), null, 'MCA');
+  } finally { PRU.janaNasional = asal; }
   S.clearPlayer();
 });
 

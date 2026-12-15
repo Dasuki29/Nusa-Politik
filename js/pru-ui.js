@@ -288,7 +288,7 @@
     var k = KB.ringkasan(p), h = '', smb = tanpaInfo ? '' : kadSemakMB(p);   // v14.19: kad maklumat sahaja dipindah ke tab Profil
     if (k.lobi && !k.hasGovernmentRole) {
       var mb = k.mb && k.mb.boleh ? k.mb : null;
-      var bMB = mb ? '<div class="banner banner--gold"><strong>🏛️ Kerajaan negeri dibentuk</strong>Parti anda membentuk kerajaan negeri ' + esc(mb.negeri) + '. Anda Pengerusi Badan Perhubungan Negeri dan ADUN. <button type="button" class="btn btn--sm btn--gold" data-pru="mb">' + (mb.sendiri ? 'Angkat Sumpah ' + esc(mb.label) : 'Runding ' + esc(mb.label)) + '</button></div>' : '';
+      var bMB = mb ? '<div class="banner banner--gold"><strong>🏛️ Kerajaan negeri dibentuk</strong>Parti anda membentuk kerajaan negeri ' + esc(mb.negeri) + '. ' + (mb.calon && !mb.calon.pasti ? 'Anda ADUN: Presiden parti akan mencalonkan seorang ADUN (peluang anda ± ' + Math.round(mb.calon.peluang * 100) + '%).' : 'Anda Pengerusi Badan Perhubungan Negeri dan ADUN.') + ' <button type="button" class="btn btn--sm btn--gold" data-pru="mb">' + (mb.sendiri && (!mb.calon || mb.calon.pasti) ? 'Angkat Sumpah ' + esc(mb.label) : 'Runding ' + esc(mb.label)) + '</button></div>' : '';
       return smb + bMB + '<section class="card"><h2 class="card__title" style="margin:0 0 4px">🏛️ Lobi Portfolio Kerajaan</h2><p class="note">Parti membentuk kerajaan. Anda boleh melobi satu portfolio (' + k.lobi.baki + ' percubaan tinggal).</p><button type="button" class="btn btn--primary btn--block" data-pru="lobi">Buka Lobi Portfolio</button>' + (SW(p.parti) ? '<p class="note" style="font-size:.78rem;margin-top:8px">Di Sarawak, anggota kabinet negeri dipanggil Menteri, bukan EXCO. Dalam permainan, elaun dan peraturan sama dengan EXCO Negeri.</p>' : '') + '</section>';
     }
     if (!k.hasGovernmentRole && k.mbTertunda && k.mb && k.mb.boleh) {   // v13.40: lobi Menteri Persekutuan gagal, MB masih boleh dituntut sekali
@@ -760,6 +760,7 @@
     var buka = a.keputusan.kabinetBuka;
     PRU.tutupKeputusan(); segarkan();
     if (PRU.nasionalTertunggak(S.loadPlayer())) { await nasional(); }
+    else if (buka && W.MyPolitikLaluanUI && await W.MyPolitikLaluanUI.kompromi()) { segarkan(); }   // v14.84: calon kompromi PM (Presiden bukan Ahli Parlimen)
     else if (buka) { var mbk = KB && KB.maklumatMB ? KB.maklumatMB(S.loadPlayer()) : null; if (mbk && mbk.boleh) { await menteriBesar(); } else { await lobi(); } }
   }
   async function selesai() {
@@ -845,10 +846,12 @@
       ? '<p>Parti anda menang <b>' + m.parti + '</b> daripada ' + m.jumlah + ' kerusi DUN (majoriti ' + m.ambang + '). Anda boleh mengangkat sumpah sebagai <b>' + esc(m.label) + '</b>.</p>'
       : !m.jumlah ? '<p>Rakan gabungan turut menuntut jawatan itu. Peluang menuntut ' + esc(m.label) + ': ± <b>' + m.peluang + '%</b>.</p><p style="font-size:.82rem">Gagal: hubungan gabungan -10 dan anda ditawarkan ' + (SW(p.parti) ? 'Menteri Kanan' : 'EXCO Kanan') + '.</p>'
       : '<p>Parti anda <b>' + m.parti + '</b> kerusi + rakan gabungan <b>' + m.rakan + '</b> = <b>' + m.gabungan + '</b> daripada ' + m.jumlah + ' (majoriti ' + m.ambang + '). Bahagian kerusi parti dalam gabungan: <b>' + m.kongsi + '%</b>. Peluang menuntut ' + esc(m.label) + ': ± <b>' + m.peluang + '%</b>.</p><p style="font-size:.82rem">Gagal: hubungan gabungan -10 dan anda ditawarkan EXCO Kanan.</p>';
+    var LUI = W.MyPolitikLaluanUI, cm = m.calon; if (LUI && cm) { isi += LUI.htmlCalonMB(cm); }   // v14.84: calon pilihan Presiden
     var kL = KB.ringkasan(p), laluan = !!(kL.lobi && kL.lobi.sumber === 'PARLIMEN');   // v13.40: Pilih Laluan Kerajaan (MP + ADUN + Pengerusi Badan Perhubungan)
     var id = await modal({ tajuk: laluan ? '🏛️ Pilih Laluan Kerajaan' : '👔 ' + esc(m.label) + ' ' + esc(m.negeri),
       isi: (laluan ? '<p>Anda menang kerusi Parlimen dan DUN. Pilih satu laluan: <b>' + esc(m.label) + ' ' + esc(m.negeri) + '</b> atau <b>Menteri / Timbalan Menteri Persekutuan</b>. Hanya satu jawatan kerajaan pada satu masa.</p>' : '') + isi + '<ul class="acara__pil">' +
-        opsi('TUNTUT', m.sendiri ? '👔 Angkat sumpah ' + esc(m.label) : '👔 Tuntut ' + esc(m.label), 'Tanpa AP · elaun +RM 6,000 &amp; +18 IP sebulan · Stress lebih berat', true) +
+        opsi('TUNTUT', m.sendiri && (!cm || cm.pasti) ? '👔 Angkat sumpah ' + esc(m.label) : '👔 Tuntut ' + esc(m.label), 'Tanpa AP · elaun +RM 6,000 &amp; +18 IP sebulan · Stress lebih berat', true) +
+        (cm && !cm.pasti ? opsi('LOBIP', '🙏 Lobi Presiden parti', cm.lobi.ap + ' AP · ' + cm.lobi.ip + ' IP · skor calon +' + cm.lobi.skor + (cm.lobi.sebab ? ' · ' + esc(cm.lobi.sebab) : ''), cm.lobi.boleh) : '') +
         (m.sendiri ? '' : opsi('KANAN', SW(p.parti) ? '🤝 Terima Menteri Kanan' : '🤝 Terima EXCO Kanan', SW(p.parti) ? 'Selamat, tanpa menuntut. Elaun Menteri Negeri.' : 'Selamat, tanpa menuntut. Elaun EXCO.', true)) +
         (laluan ? opsi('LAIN', '🏛️ Menteri / Timbalan Menteri Persekutuan', 'Lobi portfolio Parlimen ikut IP anda; kekal ADUN. Jika semua percubaan gagal, ' + esc(m.label) + ' masih boleh dituntut sekali.' + (kL.tpm && kL.tpm.layak ? ' Termasuk lobi Timbalan Perdana Menteri.' : ''), true)
           : kL.lobi ? opsi('LAIN', 'Lobi portfolio biasa', (SW(p.parti) ? 'Tidak menuntut jawatan tertinggi; pilih portfolio Menteri seperti biasa.' : 'Tidak menuntut jawatan tertinggi; pilih portfolio EXCO seperti biasa.'), true) : '') +
@@ -856,6 +859,7 @@
     if (!id) { return; }
     if (id === 'LAIN') { await lobi(); return; }
     if (id === 'TANGGUH') { toast('Lobi ditangguh. Anda boleh membukanya semula dari tab Pemilihan.', 'ok'); return; }
+    if (id === 'LOBIP') { var rl = W.MyPolitikLaluan.lobiPresidenMB(); toast(rl.ok ? rl.mesej : rl.ralat, rl.ok ? 'ok' : 'ralat'); segarkan(); await menteriBesar(); return; }   // v14.84
     var r = id === 'TUNTUT' ? KB.tuntutMB() : KB.terimaExcoKanan();
     if (!r.ok) { toast(r.ralat, 'ralat'); return; }
     segarkan();

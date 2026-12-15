@@ -1054,7 +1054,7 @@
     var gParti = kadMisi(p) + kadSayap(p) + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
     var gKawasan = gKaw + PB.kawasan, gKerajaan = PB.kerajaan;
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */
-    h += PB.banner + bannerDisiplin(p) + bannerUndiTP(p) + (PB.segera || '');   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
+    h += PB.banner + bannerDisiplin(p) + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (PB.segera || '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
     var cip = [];
     if (peg) {
       var c = I.getCabaranAktif();
@@ -2077,6 +2077,7 @@
     if (W.NusaIntegriti_UI && W.NusaIntegriti_UI.selepasBulan) { await W.NusaIntegriti_UI.selepasBulan(r.peristiwa); }     // v7.58: Whip & Audit SPRM
     if (W.NusaMedia_UI && W.NusaMedia_UI.selepasBulan) { await W.NusaMedia_UI.selepasBulan(r.peristiwa); }     // v7.59: sidang media rawak
     if (W.NusaDewan_UI && W.NusaDewan_UI.selepasBulan) { await W.NusaDewan_UI.selepasBulan(r.peristiwa); }     // v7.55: undi tidak percaya & soalan lisan
+    if (W.MyPolitikLaluanUI && W.MyPolitikLaluanUI.selepasBulan) { await W.MyPolitikLaluanUI.selepasBulan(r.peristiwa); }     // v14.84: krisis majoriti (Akuan Berkanun)
     if (EV && bilModal - modal0 < 2) { await tunjukAcara(EV.janaAcara({ pencetus: 'bulan' })); }       // acara rawak pergantian bulan; v14.43: dilangkau jika sudah 2+ tetingkap wajib
   }
 

@@ -61,7 +61,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   // senarai semak MB di tab Profil (v14.19)
   await pg.click('[data-tab="profil"]').catch(() => {}); await pg.waitForTimeout(500);
   const tk = await pg.evaluate(() => document.body.innerText);
-  semak(/Anda ADUN di negeri ini/.test(tk) && /Pengerusi Badan Perhubungan Negeri/.test(tk), 'senarai semak MB');
+  semak(/Anda ADUN di negeri ini/.test(tk) && /Dicalonkan Presiden parti|Pengerusi Badan Perhubungan Negeri/.test(tk), 'senarai semak MB');
   // EN
   await pg.evaluate(() => { MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { jawatan: 'Ketua Bahagian', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2026 }] } }); NusaUI.render(); });
   await pg.evaluate(() => MyPolitikI18n.setLanguage('EN')); await pg.waitForTimeout(700);

@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.84 — 👑 Laluan Perdana Menteri & Menteri Besar
+
+Maklum balas pemain (kes sebenar: PM ke-9 dilantik pada 2021 sebagai Naib Presiden parti di tengah penggal selepas akuan sokongan 114 Ahli Dewan Rakyat; MB Negeri Sembilan Ogos 2026 ialah ADUN veteran dan Ketua Penerangan parti negeri, bukan Pengerusi Perhubungan). Mockup dipersetujui. Semua watak NPC fiksyen.
+- **Calon Menteri Besar** (`js/laluan.js`, `kabinet.js`): bukan lagi hanya Pengerusi Badan Perhubungan. Presiden parti mencalonkan seorang ADUN parti ikut skor: asas 20, Pengerusi Perhubungan +40 (tetap pasti dicalonkan), jawatan Badan Perhubungan / Ketua Sayap Negeri +15, Ketua Bahagian +10, 5 setiap penggal ADUN (maks. 20), bekas EXCO +10, kedekatan Presiden / Reputasi / Integriti ±15. Peluang = skor² / Σ skor² (2–3 calon NPC berbenih; Pengerusi NPC ialah ADUN 55%). Istana (negeri beraja) tidak memperkenan 50% jika Integriti < 50. **Lobi Presiden**: 2 AP, 10 IP, skor +6, sekali setiap pilihan raya. Tidak dicalonkan / tidak diperkenan: EXCO Kanan tanpa penalti gabungan. Presiden parti, parti serantau dan Sarawak tidak berubah.
+- **Krisis Majoriti** (baharu): Ahli Parlimen kerajaan yang Naib Presiden ke atas, atau TPM dengan Pengaruh pewaris ≥ 60 (meter TPM kini berguna). Peluang 1/120 sebulan (×2 jika Hubungan Gabungan < 40), jeda 24 bulan. Kumpul Akuan Berkanun dalam 3 pusingan (2 tindakan sepusingan): runding blok Borneo (2 AP, 60%, +12), pujuk parti rakan (3 AP, 45%, +20), Ahli Parlimen bebas (RM 30,000, +2, Integriti −3), kukuhkan parti (1 AP, elak 0–3 SD beralih). Saingan +2–6 SD setiap pusingan. Menghadap Agong: 1–4 SD ditarik balik; ≥ 112 / 222 = **Perdana Menteri tanpa PRU** (Reputasi +3). Gagal: Reputasi −2, Kepercayaan PM −15 (TPM). Tidak diselesaikan dalam bulan itu: terus menghadap.
+- **Calon kompromi PM selepas PRU**: pemain Naib Presiden ke atas yang menang kerusi Parlimen dalam kerajaan; 15% Presiden NPC bukan Ahli Parlimen. Pencalonan ikut skor (Timbalan Presiden +15 / NP Kanan +12 / NP +8, bekas Menteri +10, Reputasi, Hubungan Gabungan); persetujuan gabungan 85% (majoriti sendiri 100%), gagal = TPM. Tidak bagi MCA / MIC / PPP / GERAKAN, parti Sarawak dan serantau.
+- Pencapaian baharu **Majoriti Akuan Berkanun** (42 pencapaian). `pru.js` mengeksport `janaNasional`.
+- ⚠️ Andaian: semua kebarangkalian dan pemberat ialah anggaran permainan; kos Ahli Parlimen bebas dipermudahkan kepada RM 30,000 (skala dana permainan).
+
 ## v14.83 — 🐞 Pembetulan: gelaran ditarik balik menutup gelaran baharu
 
 Pepijat dilaporkan pemain: selepas gelaran ditarik balik (dipecat), gelaran yang dikurniakan kemudian (cth. Datuk negeri lain) turut dipaparkan sebagai "ditarik balik".

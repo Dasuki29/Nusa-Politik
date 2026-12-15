@@ -350,7 +350,7 @@
     else {
       var srt = !!(NG && NG.serantau && NG.serantau(p));                         // v14.29: parti serantau (satu negeri): tiada Badan Perhubungan; Presiden parti
       var ada = false; try { var st = NG && NG.status ? NG.status(p) : null; ada = srt ? (p.jawatanList || []).some(function (j) { return j.kod === 'presiden'; }) : !!(st && st.bp && st.bp.pengerusi && st.bp.pengerusi.pemain); } catch (e) { ada = false; }
-      if (!ada) { sebab = srt ? 'Anda mesti Presiden parti.' : 'Anda mesti Pengerusi Badan Perhubungan Negeri.'; }
+      if (!ada && srt) { sebab = 'Anda mesti Presiden parti.'; }   // v14.84: parti induk: mana-mana ADUN parti boleh dicalonkan (skor calon, js/laluan.js)
     }
     return { boleh: !sebab, sebab: sebab };
   }
@@ -374,7 +374,7 @@
   function maklumatMB(p) {
     var sy = syaratMB(p), k = kerusiMB(p);
     return { boleh: sy.boleh, sebab: sy.sebab, label: labelKetua(p), negeri: p.negeri || '', sendiri: !!(k && k.sendiri), parti: k ? k.parti : 0, rakan: k ? k.rakan : 0, gabungan: k ? k.gabungan : 0, jumlah: k ? k.jumlah : 0, ambang: k ? k.ambang : 0,
-      kongsi: k ? Math.round(k.kongsi * 100) : 100, peluang: Math.round(peluangMB(p) * 100) };
+      kongsi: k ? Math.round(k.kongsi * 100) : 100, peluang: Math.round(peluangMB(p) * 100), calon: (function () { var LL = modul('MyPolitikLaluan', 'laluan.js'); return LL && sy.boleh ? LL.calonMB(p) : null; })() };   // v14.84
   }
   /** v13.12: senarai semak syarat MB / Ketua Menteri / Premier untuk ADUN (dipaparkan dalam kad Kabinet). null = bukan ADUN atau sudah MB. */
   function semakMB(p) {
@@ -392,7 +392,9 @@
       item.push({ ok: !sb, teks: sb ? sb : 'Anda Presiden PBB' });
     } else {
       var ada = bp;
-      item.push({ ok: ada, teks: srt ? (ada ? 'Anda Presiden parti' : 'Anda Presiden parti: parti serantau tiada Badan Perhubungan Negeri') : ada ? 'Anda Pengerusi Badan Perhubungan Negeri' : 'Anda Pengerusi Badan Perhubungan Negeri: lobi di kad Negeri (tab Profil) selepas pemilihan Pusat' });
+      var LLc = modul('MyPolitikLaluan', 'laluan.js'), cm = !srt && LLc ? LLc.calonMB(p) : null;   // v14.84: calon pilihan Presiden (skor)
+      item.push(srt ? { ok: ada, teks: ada ? 'Anda Presiden parti' : 'Anda Presiden parti: parti serantau tiada Badan Perhubungan Negeri' }
+        : { ok: true, teks: ada ? 'Anda Pengerusi Badan Perhubungan Negeri: pasti dicalonkan Presiden' : 'Dicalonkan Presiden parti: skor calon ' + (cm ? cm.skor : '?') + ', peluang ± ' + (cm ? Math.round(cm.peluang * 100) : '?') + '% (Pengerusi Badan Perhubungan pasti dicalonkan)' });
     }
     var semua = item.every(function (x) { return x.ok; }), mb = (k.lobi || k.mbTertunda) && !k.hasGovernmentRole ? maklumatMB(p) : null;
     return { label: label, negeri: p.negeri || '', item: item, semua: semua, sedia: !!(mb && mb.boleh), peluang: mb ? mb.peluang : null, sendiri: !!(mb && mb.sendiri) };
@@ -411,7 +413,12 @@
   function tuntutMB(o) {
     var p = S().loadPlayer(), k = getKabinet(p), sy = syaratMB(p), r = rng(o);
     if (!sy.boleh) { return { ok: false, ralat: sy.sebab }; }
-    var m = maklumatMB(p), lulus = m.sendiri || r() < peluangMB(p), PR = modul('MyPolitikPRU', 'pru.js');
+    var m = maklumatMB(p), PR = modul('MyPolitikPRU', 'pru.js'), LLm = modul('MyPolitikLaluan', 'laluan.js'), cal = LLm && LLm.pencalonanMB ? LLm.pencalonanMB(p, o) : { lulus: true };
+    if (!cal.lulus) {                                                                 // v14.84: tidak dicalonkan Presiden / tidak diperkenan Istana: EXCO Kanan (tiada penalti gabungan)
+      var knC = SW(p.parti) ? 'Menteri Kanan' : 'EXCO Kanan', rsC = lantikDi(p, k, 'EXCO_NEGERI', knC, 'lantik_exco_kanan');
+      return { ok: !!(rsC && rsC.ok), dilantik: false, sebab: cal.sebab, mesej: cal.mesej + ' Anda ditawarkan ' + knC + '.' };
+    }
+    var lulus = m.sendiri || r() < peluangMB(p);
     if (lulus) {
       var res = lantikDi(p, k, 'MENTERI_BESAR', m.label + ' ' + (p.negeri || ''), 'lantik_mb');
       return { ok: !!(res && res.ok), dilantik: true, mesej: 'Dilantik sebagai ' + m.label + (p.negeri ? ' ' + p.negeri : '') + '. Elaun bulanan bermula.' };

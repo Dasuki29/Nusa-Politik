@@ -50,6 +50,7 @@
     // v13.30 (maklum balas pemain, mockup dipersetujui)
     { id: 'ketua_negeri', ikon: '🏛️', nama: 'Ketua Kerajaan Negeri', huraian: 'Dilantik Menteri Besar / Ketua Menteri / Premier.' },
     { id: 'perdana_menteri', ikon: '⭐', nama: 'Perdana Menteri', huraian: 'Dilantik Perdana Menteri.' },
+    { id: 'pm_akuan', ikon: '📜', nama: 'Majoriti Akuan Berkanun', huraian: 'Dilantik Perdana Menteri di tengah penggal atau sebagai calon kompromi, tanpa menjadi Presiden parti.' },   // v14.84
     { id: 'hatrik_pru', ikon: '🎯', nama: 'Hatrik PRU', huraian: 'Menang kerusi dalam 3 PRU berturut-turut.' },
     { id: 'raja_prk', ikon: '🔄', nama: 'Raja PRK', huraian: 'Menang satu Pilihan Raya Kecil.' },
     { id: 'nakhoda_parti', ikon: '👔', nama: 'Nakhoda Parti', huraian: 'Menang jawatan Presiden parti.' },
@@ -93,7 +94,7 @@
   var META = {
     akar_umbi_teguh: 'parti2', ikon_sayap: 'parti2', nakhoda_parti: 'parti3', katak_politik: 'parti1', naik_tangga: 'parti2', raja_perwakilan: 'parti2', ahli_setia: 'parti1',
     wira_pru: 'pilihan2', hatrik_pru: 'pilihan2', raja_prk: 'pilihan1', suara_rakyat: 'pilihan1', pejuang_borneo: 'pilihan1', bebas_menang: 'pilihan3', penyandang_abadi: 'pilihan3', dua_kerusi: 'pilihan2',
-    negarawan_utama: 'kerajaan2', ketua_negeri: 'kerajaan2', perdana_menteri: 'kerajaan3', orang_nombor_dua: 'kerajaan2', pemangku_pm: 'kerajaan2', bajet_lulus: 'kerajaan3', tadbir_cemerlang: 'kerajaan2', barisan_exco: 'kerajaan1',
+    negarawan_utama: 'kerajaan2', ketua_negeri: 'kerajaan2', perdana_menteri: 'kerajaan3', pm_akuan: 'kerajaan3', orang_nombor_dua: 'kerajaan2', pemangku_pm: 'kerajaan2', bajet_lulus: 'kerajaan3', tadbir_cemerlang: 'kerajaan2', barisan_exco: 'kerajaan1',
     penggubal: 'parlimen2', tuan_speaker: 'parlimen3', senator: 'parlimen1', ketua_pembangkang: 'parlimen2', duta_besar: 'parlimen2', tuan_yang_terutama: 'parlimen3',
     bapa_reformasi: 'integriti3', jutawan_politik: 'integriti2', tangan_bersih: 'integriti2', bebas_mahkamah: 'integriti2', raja_bursa: 'integriti2', bebas_hutang: 'integriti1',
     tokoh_negara: 'hayat2', tun: 'hayat3', doktor_falsafah: 'hayat2', keluarga_politik: 'hayat1', pewaris_muda: 'hayat2', dinasti_3: 'hayat3'
@@ -206,7 +207,7 @@
 
     /* 5. v13.30: pencapaian kerjaya tambahan */
     if (k && k.hasGovernmentRole && k.roleLevel === 'MENTERI_BESAR') { buka('ketua_negeri'); }
-    if (k && k.hasGovernmentRole && k.roleLevel === 'PERDANA_MENTERI') { buka('perdana_menteri'); }
+    if (k && k.hasGovernmentRole && k.roleLevel === 'PERDANA_MENTERI') { buka('perdana_menteri'); if (p.laluan && (p.laluan.pmSD || p.laluan.pmKompromi)) { buka('pm_akuan'); } }   // v14.84
     if (hatrik(p)) { buka('hatrik_pru'); }
     var prk = p.prk && Array.isArray(p.prk.sejarah) ? p.prk.sejarah : [];
     if (prk.some(function (r) { return r && r.hasil === 'menang'; }) || [p.pru && p.pru.status, p.pru && p.pru.statusKedua].some(function (x) { return x && x.prk; })) { buka('raja_prk'); }
