@@ -5107,6 +5107,27 @@ ujian('v14.82 Semakan kamus terjemahan: tiada templat lemah / pemegang tempat ti
   sama(b.pemegang.join(' | '), '', 'pemegang tempat tidak sepadan');
   sama(b.konflik.join(' | '), '', 'kunci BM pendua dengan EN berbeza');
 });
+ujian('v14.83 Gelaran: ditarik balik hanya gelaran sedia ada; gelaran negeri lain selepas kembali aktif dipaparkan (pepijat pemain)', () => {
+  const GL = g.MyPolitikGelaran || require('../js/gelaran.js'), x = { tahun: 2030, bulan: 1 }, L = { negeri: 'Perak', nama: "Dato'", sebab: 'fed', tahun: 2036, bulan: 2 };
+  P.daftar({}); P.tetap({ negeri: 'Johor', tahun: 2034, bulan: 5, gelaran: { dato: x, anugerah: { pingat: x }, luar: [], bulanDato: 50 } });
+  betul(/Datuk/.test(GL.awalan(S.loadPlayer())), 'Datuk sebelum dipecat');
+  P.tetap({ etika: Object.assign({}, S.loadPlayer().etika || {}, { status: 'dipecat' }) }); GL.prosesBulan();
+  let d = GL.getGelaran(S.loadPlayer()); betul(!d.dato && !d.anugerah.pingat, 'dilucut'); sama(d.dilucut.length, 2); sama(d.bulanDato, 0, 'pembilang diset semula');
+  sama(GL.awalan(S.loadPlayer()), '', 'tiada gelaran semasa dipecat');
+  GL.prosesBulan(); sama(GL.getGelaran(S.loadPlayer()).dilucut.length, 2, 'tidak berulang');
+  // kembali aktif, dikurniakan Dato' negeri lain
+  P.tetap({ tahun: 2036, bulan: 2, etika: Object.assign({}, S.loadPlayer().etika, { status: 'baik' }), gelaran: Object.assign(GL.getGelaran(S.loadPlayer()), { luar: [L] }) });
+  betul(/Dato'/.test(GL.awalan(S.loadPlayer())), 'gelaran baharu dipaparkan: ' + GL.awalan(S.loadPlayer()));
+  const r = GL.ringkasan(S.loadPlayer()); sama(r.semuaNegeri.length, 1); betul(r.dilucut.every((z) => z.nama !== "Dato'"), 'gelaran baharu bukan dalam senarai dilucut');
+  // simpanan lama: ditarik:true + gelaran negeri lain yang dikurniakan selepas tarikh penarikan
+  P.tetap({ etika: Object.assign({}, S.loadPlayer().etika, { status: 'baik' }), gelaran: { dato: x, ditarik: true, luar: [L], negeriN: { Johor: { t1: x, b1: 0 } }, sejarah: [{ mesej: 'Dikurniakan Datuk', tahun: 2030, bulan: 1 }, { mesej: 'Gelaran ditarik balik (dipecat)', tahun: 2033, bulan: 4 }] } });
+  d = GL.getGelaran(S.loadPlayer()); betul(!d.dato && !d.negeriN.Johor.t1, 'gelaran lama dilucut'); sama(d.luar.length, 1, 'gelaran 2036 kekal'); sama(d.ditarik.tahun, 2033);
+  betul(/Dato'/.test(GL.awalan(S.loadPlayer())), 'simpanan lama: gelaran baharu dipaparkan');
+  // simpanan lama tanpa rekod sejarah: tiada yang dilucut, gelaran dipaparkan
+  P.tetap({ gelaran: { dato: x, ditarik: true, luar: [], sejarah: [] } }); betul(/Datuk/.test(GL.awalan(S.loadPlayer())), 'tarikh tidak diketahui: kekal');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

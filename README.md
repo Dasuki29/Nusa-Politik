@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `gelaran.js`, `sampingan-ui.js` (v14.83) | Pembetulan: penarikan balik gelaran (dipecat) hanya bagi gelaran sedia ada; gelaran baharu selepas kembali aktif dipaparkan; senarai gelaran dilucut |
 | `tools/semak-terjemahan.js`, `tools/jalan-ujian.js`, `tutorial.js` (v14.82) | Semakan kamus terjemahan (templat lemah / pemegang tempat / percanggahan baharu), pelari ujian dengan ulangan & laporan goyah, petua tutorial disekat dalam pelayar automatik |
 | `prk.js`, `pru-ui.js`, `pendidikan.js`, `mesyuarat2.js`, `keluarga.js` (v14.81) | Kemas: kiraan semula 4%, pindaan hanya penentang Kuat, Pengajian Am, momentum Bahagian, keluarkan amanah, PRK dengan ciri v14.78 |
 | `pru.js`, `tools/sim-imbangan.js` (v14.80) | Imbangan PRU: pulangan berkurang bagi bonus khas bertindih, angka tindakan v14.78 dikurangkan |

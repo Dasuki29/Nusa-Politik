@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.83 — 🐞 Pembetulan: gelaran ditarik balik menutup gelaran baharu
+
+Pepijat dilaporkan pemain: selepas gelaran ditarik balik (dipecat), gelaran yang dikurniakan kemudian (cth. Datuk negeri lain) turut dipaparkan sebagai "ditarik balik".
+- Penarikan balik kini **setiap gelaran**: gelaran persekutuan, negeri, negeri lain dan anugerah yang dimiliki semasa dipecat dilucutkan dan disenaraikan (`d.dilucut`); pembilang khidmat ditetapkan semula. Bendera kekal `ditarik` tidak lagi menyembunyikan semua gelaran.
+- Gelaran yang dikurniakan selepas kembali aktif dipaparkan seperti biasa (awalan nama, gelaran pasangan, kad Gelaran). Gelaran yang dilucut boleh diperoleh semula melalui khidmat baharu.
+- Kad Gelaran menyenaraikan gelaran yang ditarik balik beserta tahun.
+- Simpanan lama (`ditarik: true`) dipindah: hanya gelaran yang dikurniakan pada atau sebelum tarikh penarikan (daripada sejarah) dilucut. ⚠️ Jika rekod penarikan sudah tiada dalam sejarah (10 terakhir), gelaran dikekalkan.
+
 ## v14.82 — 🧰 Kestabilan: semakan kamus terjemahan, ujian lebih stabil, pelari ujian
 
 Tiada perubahan gameplay.
