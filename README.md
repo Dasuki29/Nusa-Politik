@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pru.js`, `pru-ui.js` (v14.85) | Presiden parti yang juga ADUN di negeri yang dimenangi boleh memilih Menteri Besar / Ketua Menteri dalam rundingan nasional (termasuk majoriti sendiri) |
 | `laluan.js`, `laluan-ui.js`, `kabinet.js`, `pru-ui.js` (v14.84) | Laluan PM & MB: calon MB ikut skor (mana-mana ADUN parti, perkenan Istana), Krisis Majoriti tengah penggal (Akuan Berkanun, menghadap Agong), calon kompromi PM selepas PRU, pencapaian Majoriti Akuan Berkanun |
 | `gelaran.js`, `sampingan-ui.js` (v14.83) | Pembetulan: penarikan balik gelaran (dipecat) hanya bagi gelaran sedia ada; gelaran baharu selepas kembali aktif dipaparkan; senarai gelaran dilucut |
 | `tools/semak-terjemahan.js`, `tools/jalan-ujian.js`, `tutorial.js` (v14.82) | Semakan kamus terjemahan (templat lemah / pemegang tempat / percanggahan baharu), pelari ujian dengan ulangan & laporan goyah, petua tutorial disekat dalam pelayar automatik |
@@ -278,7 +279,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
-node tools/ujian-laluan.js       # pelayar: Laluan PM & MB v14.84 (calon MB, krisis majoriti / Akuan Berkanun, calon kompromi, EN)
+node tools/ujian-laluan.js       # pelayar: Laluan PM & MB v14.84–85 (calon MB, krisis majoriti / Akuan Berkanun, calon kompromi, Presiden pilih MB, EN)
 node tools/ujian-mesyuarat2.js   # pelayar: Mesyuarat v14.79 (draf usul, AJK bulanan, lobi, bahas interaktif, EN)
 node tools/ujian-pilihanraya.js  # pelayar: Pilihan raya v14.78 (penamaan, hari mengundi, keputusan, penyata, EN)
 node tools/ujian-keluarga2.js    # pelayar: Keluarga v14.77 (ibu bapa, adik-beradik, menantu, cucu, serah kerusi, amanah, EN)

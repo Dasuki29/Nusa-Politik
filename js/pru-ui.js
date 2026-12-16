@@ -729,7 +729,14 @@
       if (hg && hg.ok) { await modal({ tajuk: hg.berjaya ? '🤝 Kerajaan Gabungan' : '❌ Rundingan Gagal', isi: '<p>' + (hg.ayat || [hg.mesej]).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join(' ') + '</p>', butang: [{ label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }); }
       p = S.loadPlayer(); n = PRU.nasionalTertunggak(p) || n;
     }
+    var mbP = PRU.mbPresiden ? PRU.mbPresiden(S.loadPlayer()) : null;   // v14.85: Presiden juga ADUN di negeri yang dimenangi
+    var opsiMB = function (majoriti) { return mbP ? opsi('MB', '🏛️ ' + (majoriti ? 'Kekal di negeri: ' : 'Tuntut ') + esc(mbP.label) + ' ' + esc(mbP.negeri), majoriti ? 'Timbalan Presiden (NPC) menjadi Perdana Menteri. Anda pasti dicalonkan ' + esc(mbP.label) + (mbP.sendiri ? ' (majoriti sendiri di DUN).' : mbP.peluang == null ? '; perlu persetujuan rakan gabungan jika tiada majoriti sendiri di DUN.' : '; persetujuan rakan gabungan ± ' + mbP.peluang + '%.')
+      : 'Anda ADUN ' + esc(mbP.kerusi) + ' dan Presiden: anda mencalonkan diri sendiri. ' + (mbP.sendiri ? 'Majoriti sendiri di DUN.' : mbP.peluang == null ? 'Perlu persetujuan rakan gabungan jika tiada majoriti sendiri di DUN.' : 'Peluang rakan gabungan ± ' + mbP.peluang + '%.') + ' Anda kekal Ahli Parlimen (penyokong kerajaan), tanpa jawatan kabinet.', true) : ''; };
     if (n.status === 'PEMBANGKANG') { pil = 'PEMBANGKANG'; }
+    else if (n.status === 'MAJORITI' && n.bolehPM && mbP) {
+      pil = await modal({ tajuk: '👑 Majoriti Mudah', isi: '<p style="font-size:.85rem">Parti anda menang ' + n.parti + ' kerusi Parlimen.</p><ul class="acara__pil">' + opsi('PM', '👑 Angkat sumpah Perdana Menteri', 'Pasti (majoriti sendiri).', true) + opsiMB(true) + '</ul>', butang: [] });
+      if (!pil) { pil = 'PM'; }
+    }
     else if (n.status === 'MAJORITI' && n.bolehPM) { pil = 'PM'; }
     else {
       pil = await modal({
@@ -737,7 +744,7 @@
         isi: '<p style="font-size:.85rem">Parti ' + n.parti + ' daripada ' + (n.parti + n.rakan) + ' kerusi gabungan. Hubungan gabungan ' + n.hubungan + '/100.</p><ul class="acara__pil">' +
           (n.bolehPM ? opsi('PM', '👑 Tuntut jawatan Perdana Menteri', (n.penyandang ? 'PM penyandang. ' : '') + 'Peluang berjaya ± ' + n.peluangPM + '%. Gagal: hubungan gabungan ' + PRU.CONFIG.NASIONAL.GAGAL_PM_HUBUNGAN + ' dan anda menerima Timbalan PM.', true) : '') +
           (n.bolehPM || n.rakanPM ? opsi('TPM', '🤝 Terima Timbalan Perdana Menteri', 'Selamat. Rakan gabungan memegang jawatan Perdana Menteri.', true) : '') +
-          opsi('KABINET', '🗂️ Pilih portfolio kabinet', 'Lobi Menteri seperti biasa (guna IP dan Dana).', true) +
+          opsiMB(false) + opsi('KABINET', '🗂️ Pilih portfolio kabinet', 'Lobi Menteri seperti biasa (guna IP dan Dana).', true) +
           opsi('PEMBANGKANG', '🪧 Jadi pembangkang', 'Tolak gabungan. Kerajaan dibentuk tanpa anda.', true) + '</ul>',
         butang: []
       });
@@ -746,7 +753,7 @@
     var r = PRU.rundingKerajaan(pil);
     if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
     segarkan();
-    await modal({ tajuk: r.hasil === 'PM' ? '👑 Perdana Menteri Malaysia' : r.hasil === 'TPM' ? '🤝 Timbalan Perdana Menteri' : r.hasil === 'KABINET' ? '🗂️ Kabinet' : '🪧 Pembangkang', isi: '<p>' + esc(r.mesej) + '</p>' + (r.hasil === 'PM' || r.hasil === 'TPM' ? '<p style="font-size:.85rem">Elaun bulanan, isu kementerian dan risiko rombakan berjalan seperti jawatan kabinet lain.</p>' : '') });
+    await modal({ tajuk: r.hasil === 'PM' ? '👑 Perdana Menteri Malaysia' : r.hasil === 'TPM' ? '🤝 Timbalan Perdana Menteri' : r.hasil === 'KABINET' ? '🗂️ Kabinet' : r.hasil === 'MB' ? '🏛️ ' + (mbP ? mbP.label : 'Menteri Besar') : '🪧 Pembangkang', isi: '<p>' + esc(r.mesej) + '</p>' + (r.hasil === 'PM' || r.hasil === 'TPM' ? '<p style="font-size:.85rem">Elaun bulanan, isu kementerian dan risiko rombakan berjalan seperti jawatan kabinet lain.</p>' : '') });
     if (r.bukaLobi) { var mbN = KB && KB.maklumatMB ? KB.maklumatMB(S.loadPlayer()) : null; if (mbN && mbN.boleh) { await menteriBesar(); } else { await lobi(); } }   // v13.21: MB dahulu jika layak (pilihan Lobi portfolio biasa kekal)
     segarkan();
   }

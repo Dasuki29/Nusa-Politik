@@ -1466,6 +1466,14 @@
       status: status, bolehPM: !!adaMP, peluangPM: Math.round(peluangPM * 100), penyandang: penyandang, hubungan: Number(pru.hubunganGabungan) || 50, selesai: false, hasil: null };
   }
   /** Keputusan nasional yang menunggu keputusan Presiden (null jika tiada). */
+  /** v14.85: Presiden yang juga ADUN di negeri yang dimenangi parti boleh memilih Menteri Besar dalam rundingan nasional. null = tidak layak. */
+  function mbPresiden(p) {
+    if (!p || !adalahPresiden(p) || SW(p.parti)) { return null; }
+    var pru = getPRU(p), st = [pru.status, pru.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN' && x.kerajaan !== false && !(x.lain && !x.negeriSama); })[0];
+    if (!st) { return null; }
+    var K = modul('MyPolitikKabinet', 'kabinet.js'), m = K && K.maklumatMB ? K.maklumatMB(p) : null;
+    return { negeri: p.negeri || '', kerusi: st.kerusi || '', label: m && m.label ? m.label : 'Menteri Besar', sendiri: !!(m && m.sendiri), peluang: m && m.jumlah ? m.peluang : null };   // null: kerusi DUN belum diketahui
+  }
   function nasionalTertunggak(p) {
     var n = getPRU(p).nasional;
     return n && !n.selesai ? n : null;
@@ -1510,7 +1518,12 @@
     if (!n || n.selesai) { return { ok: false, ralat: 'Tiada rundingan kerajaan.' }; }
     var mesej = '', hasil = '', buka = false, kes = {};
     if (n.status === 'PEMBANGKANG') { pilihan = 'PEMBANGKANG'; }
-    if (pilihan === 'PM') {
+    var mbP = mbPresiden(p);
+    if (pilihan === 'MB') {                                                                  // v14.85: Presiden kekal di negeri sebagai MB / KM
+      if (!mbP) { return { ok: false, ralat: 'Anda mesti ADUN di negeri yang dimenangi parti.' }; }
+      K.bukaLobi('DUN'); buka = true; hasil = 'MB';
+      mesej = 'Anda memilih untuk kekal di negeri sebagai ' + mbP.label + ' ' + mbP.negeri + '.' + (n.status === 'MAJORITI' ? ' Timbalan Presiden dilantik Perdana Menteri.' : ' Anda kekal Ahli Parlimen penyokong kerajaan tanpa jawatan kabinet.');
+    } else if (pilihan === 'PM') {
       if (!n.bolehPM) { return { ok: false, ralat: 'Hanya Ahli Parlimen yang menang boleh menjadi Perdana Menteri.' }; }
       if (n.status === 'PEMBANGKANG') { return { ok: false, ralat: 'Parti anda tidak membentuk kerajaan.' }; }
       var lulus = n.status === 'MAJORITI' || r() * 100 < n.peluangPM;
@@ -1539,7 +1552,7 @@
     if (kaN) { patchN.kerusiNasional = kaN; }
     if (hasil === 'PEMBANGKANG') {                                                          // v13.17: pembangkang di Parlimen tetapi parti membentuk kerajaan negeri: lobi DUN (MB / EXCO)
       var stA = [pru.status, pru.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN' && x.kerajaan; })[0];
-      if (stA && K && K.bukaLobi) { var rL = K.bukaLobi('DUN'); if (rL && rL.ok) { buka = true; mesej += ' Parti anda membentuk kerajaan negeri: lobi kerajaan negeri dibuka.'; } }
+      if (stA && K && K.bukaLobi) { var rL = K.bukaLobi('DUN'); if (rL && rL.ok) { buka = true; mesej += mbP ? ' Parti anda membentuk kerajaan negeri ' + mbP.negeri + ': tuntut ' + mbP.label + '.' : ' Parti anda membentuk kerajaan negeri: lobi kerajaan negeri dibuka.'; } }   // v14.85
     }
     pru.sejarahNasional = (pru.sejarahNasional || []).concat([{ tahun: n.tahun, bulan: n.bulan, parti: n.parti, rakan: n.rakan, status: n.status, hasil: hasil }]).slice(-5);
     var res = simpanPRU(pru, kes, { patch: patchN, log: { tindakan: 'pru_kerajaan', nama: 'Rundingan kerajaan: ' + hasil, peringkat: 'ahli' } });
@@ -1615,7 +1628,7 @@
     setRng: function (f) { rngLalai = f || Math.random; },
     janaNasionalUji: function (p) { return janaNasional(p, getPRU(p), null, null, true); },      // v13.11: untuk ujian
     kekuatanKerusi: kekuatanKerusi, getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
-    pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, janaNasional: janaNasional, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
+    pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, janaNasional: janaNasional, mbPresiden: mbPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
     baikiStatusSarawak: baikiStatusSarawak, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
     janjiStatus: janjiStatus, majukanJanji: majukanJanji, pecahan: pecahan, hitungKeputusan: hitungKeputusan,
     /* v14.78 */ kiraSemulaUji: kiraSemula, kiraSemula: kiraSemula, janaKiraan: janaKiraan, potongKhas: potongKhas, tambahKhas: tambahKhas, labelKekuatan: labelKekuatan, penamaan: penamaan, debat: debat, jemputTokoh: jemputTokoh, lawatKem: lawatKem, balikMengundi: balikMengundi, arahanMengundi: arahanMengundi, infoMengundi: infoMengundi, serahPenyata: serahPenyata, ucapan: ucapan, turnout: turnout, adaPACA: adaPACA

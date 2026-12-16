@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.85 — 🏛️ Presiden parti boleh memilih Menteri Besar
+
+Soalan pemain: "adakah presiden sesebuah parti boleh menjadi MB/KM?" Ya (cth. Presiden PAS ialah MB Terengganu 1999–2004). Mockup dipersetujui.
+- Tetingkap rundingan nasional (Presiden) kini ada pilihan **🏛️ Tuntut Menteri Besar / Ketua Menteri [negeri]** jika Presiden juga ADUN di negeri yang dimenangi parti (`PRU.mbPresiden`). Pilihan ini membuka lobi DUN dan terus ke tetingkap MB (Presiden pasti dicalonkan; persetujuan rakan gabungan dan perkenan Istana kekal). Anda kekal Ahli Parlimen penyokong kerajaan tanpa jawatan kabinet.
+- **Majoriti sendiri**: sebelum ini Presiden yang Ahli Parlimen terus dilantik PM. Jika juga ADUN di negeri yang dimenangi, kini dipilih: **Angkat sumpah PM** atau **Kekal di negeri** (Timbalan Presiden NPC menjadi PM). Presiden tanpa kerusi ADUN: tiada perubahan.
+- Pembangkang di Parlimen tetapi menang di negeri: mesej kini "Parti anda membentuk kerajaan negeri X: tuntut Menteri Besar".
+- Parti serantau dan PBB (Sarawak) tidak berubah.
+
 ## v14.84 — 👑 Laluan Perdana Menteri & Menteri Besar
 
 Maklum balas pemain (kes sebenar: PM ke-9 dilantik pada 2021 sebagai Naib Presiden parti di tengah penggal selepas akuan sokongan 114 Ahli Dewan Rakyat; MB Negeri Sembilan Ogos 2026 ialah ADUN veteran dan Ketua Penerangan parti negeri, bukan Pengerusi Perhubungan). Mockup dipersetujui. Semua watak NPC fiksyen.

@@ -5189,6 +5189,30 @@ ujian('v14.84 Calon kompromi PM selepas PRU: Presiden NPC bukan Ahli Parlimen', 
   S.clearPlayer();
 });
 
+ujian('v14.85 Presiden boleh memilih Menteri Besar dalam rundingan nasional (gabungan & majoriti sendiri)', () => {
+  const PPx = g.MyPolitikPaparan || g.NusaPaparan, asalA = PPx.anggarKerusi;
+  PPx.anggarKerusi = () => ({ tahun: 2031, bulan: 3, parti: 120, rakan: 10, pembangkang: 90, bebas: 2, kerajaan: true, dun: { jumlah: 15, kerajaan: 12, bebas: 0, pembangkang: 3 } });
+  try {
+    const st = () => ({ status: { jenis: 'MP', kerusi: 'Kangar', kerajaan: true }, statusKedua: { jenis: 'ADUN', kerusi: 'Kuala Perlis', kerajaan: true } });
+    P.daftar({}); P.tetap({ jawatan: 'Presiden', pru: Object.assign(st(), { nasional: { status: 'GABUNGAN', tahun: 2031, bulan: 3, parti: 74, rakan: 44, bolehPM: true, peluangPM: 64, hubungan: 62 } }) });
+    const m = PRU.mbPresiden(S.loadPlayer()); betul(m && m.kerusi === 'Kuala Perlis' && /Menteri Besar|Ketua Menteri/.test(m.label), JSON.stringify(m));
+    let r = PRU.rundingKerajaan('MB'); betul(r.ok && r.hasil === 'MB' && r.bukaLobi, r.ralat || r.mesej); betul(/penyokong kerajaan/.test(r.mesej), r.mesej);
+    sama(KB.getKabinet(S.loadPlayer()).lobi.sumber, 'DUN'); sama(PRU.getPRU(S.loadPlayer()).status.kerajaan, true, 'MP kekal kerajaan');
+    const mb = KB.maklumatMB(S.loadPlayer()); betul(mb.boleh && mb.calon && mb.calon.pasti, 'Presiden pasti dicalonkan');
+    // majoriti sendiri
+    P.tetap({ kabinet: null, pru: Object.assign(st(), { nasional: { status: 'MAJORITI', tahun: 2031, bulan: 3, parti: 120, rakan: 0, bolehPM: true } }) });
+    r = PRU.rundingKerajaan('MB'); betul(r.ok && /Timbalan Presiden dilantik Perdana Menteri/.test(r.mesej), r.mesej); betul(KB.getKabinet(S.loadPlayer()).roleLevel !== 'PERDANA_MENTERI');
+    // bukan ADUN / bukan Presiden: tiada pilihan
+    P.tetap({ kabinet: null, pru: { status: { jenis: 'MP', kerusi: 'Kangar', kerajaan: true }, nasional: { status: 'GABUNGAN', tahun: 2031, bulan: 3, parti: 74, rakan: 44, bolehPM: true } } });
+    sama(PRU.mbPresiden(S.loadPlayer()), null, 'tiada kerusi ADUN'); betul(!PRU.rundingKerajaan('MB').ok);
+    P.tetap({ jawatan: 'Naib Presiden', pru: st() }); sama(PRU.mbPresiden(S.loadPlayer()), null, 'bukan Presiden');
+    P.tetap({ jawatan: 'Presiden', pru: { status: { jenis: 'ADUN', kerusi: 'Kuala Perlis', kerajaan: false } } }); sama(PRU.mbPresiden(S.loadPlayer()), null, 'negeri kalah');
+    // pembangkang di Parlimen, menang di negeri: mesej menyebut MB
+    P.tetap({ kabinet: null, pru: { status: { jenis: 'ADUN', kerusi: 'Kuala Perlis', kerajaan: true }, nasional: { status: 'PEMBANGKANG', tahun: 2031, bulan: 3, parti: 20, rakan: 10 } } });
+    r = PRU.rundingKerajaan('PEMBANGKANG'); betul(r.bukaLobi && /tuntut (Menteri Besar|Ketua Menteri)/.test(r.mesej), r.mesej);
+  } finally { PPx.anggarKerusi = asalA; S.clearPlayer(); }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
