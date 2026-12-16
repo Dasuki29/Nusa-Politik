@@ -44,7 +44,7 @@
     LULUS: { ip: 200, rating: 15, kestabilan: 5 },
     GAGAL: { rating: -20, kestabilan: -15, tekanan: 8 },
     GAGAL_BAJET: { rating: -30, kestabilan: -25, tekanan: 15 },
-    TP: { AMBANG: 30, HARI: 3, JEDA_BULAN: 12, GOYAH_ASAS: 0.42, BAHAGIAN_GOYAH: 0.25, SELAMAT: { rating: 10, kestabilan: 25, tekanan: -10 } },
+    TP: { TUNGGAL: { asas: 0.05, min: 0.05, maks: 0.12 }, AMBANG: 30, HARI: 3, JEDA_BULAN: 12, GOYAH_ASAS: 0.42, BAHAGIAN_GOYAH: 0.25, SELAMAT: { rating: 10, kestabilan: 25, tekanan: -10 } },
     SOALAN_PELUANG: 0.6, SOALAN_DIAM: { rating: -4, tekanan: 5 },
     KESTABILAN_SUSUT: 3
   };
@@ -154,6 +154,8 @@
     var ph = Math.round(k.pembangkang * 0.6);
     return { jumlah: CONFIG.JUMLAH, ambang: CONFIG.AMBANG, BN: k.parti + k.rakan, rakan: k.rakan, PH: ph, PN: k.pembangkang - ph, LAIN: k.bebas, kerajaanBN: (k.parti + k.rakan) >= CONFIG.AMBANG, tahun: k.tahun, bulan: k.bulan };
   }
+  /** v14.88 (maklum balas baris 70): kerajaan parti tunggal = parti pemain sendiri memegang majoriti (tanpa bergantung rakan gabungan). */
+  function partiTunggal(p) { var k = kerusi(p); return !!(k && k.kerajaanBN && ((Number(k.BN) || 0) - (Number(k.rakan) || 0)) >= CONFIG.AMBANG); }
   function adaKerajaan(p) { var k = kerusi(p); return !!(k && k.kerajaanBN && (statusMP(p) || menteriParlimen(p))); }
 
   /** Kestabilan gabungan kerajaan (0-100): jurang majoriti, hubungan rakan gabungan, populariti, ditambah laras acara. */
@@ -298,19 +300,22 @@
     if (PMm && PMm.majoritiKurang && PMm.majoritiKurang(p) && idx(p) - d.tpTerakhir >= PMm.CONFIG.TP_JEDA_MAJORITI) { return true; }   // majoriti < 112
     if (idx(p) - d.tpTerakhir < CONFIG.TP.JEDA_BULAN) { return false; }
     var rt = rating(p);
+    if (partiTunggal(p)) { return rt !== null && rt < CONFIG.TP.AMBANG; }               // v14.88: tiada rakan gabungan: hanya Tadbir Urus teruk
     return kestabilan(p) < CONFIG.TP.AMBANG || (rt !== null && rt < CONFIG.TP.AMBANG);
   }
   /** v14.5 (maklum balas baris 52): sebab usul dikemukakan, supaya pemain faham walaupun kestabilan tinggi. */
   function sebabTP(p) {
     var PMm = modul('MyPolitikPM', 'pm.js'), rt = rating(p), ks = kestabilan(p);
     if (PMm && PMm.majoritiKurang && PMm.majoritiKurang(p)) { return 'Sebab: kerajaan hilang majoriti (bawah ' + CONFIG.AMBANG + ' kerusi) selepas blok menarik sokongan.'; }
+    if (partiTunggal(p) && rt !== null && rt < CONFIG.TP.AMBANG) { return 'Sebab: Tadbir Urus ' + Math.round(rt) + '% (bawah ' + CONFIG.TP.AMBANG + '%). Kerajaan parti tunggal: disiplin whip parti mengehadkan Ahli Parlimen yang goyah.'; }
     if (ks < CONFIG.TP.AMBANG) { return 'Sebab: kestabilan gabungan ' + Math.round(ks) + '% (bawah ' + CONFIG.TP.AMBANG + '%).'; }
     if (rt !== null && rt < CONFIG.TP.AMBANG) { return 'Sebab: Tadbir Urus ' + Math.round(rt) + '% (bawah ' + CONFIG.TP.AMBANG + '%), walaupun kestabilan gabungan ' + Math.round(ks) + '%.'; }
     return '';
   }
   function mulaTP(p) {
     var d = getDewan(p), k = kerusi(p), s = Math.min(kestabilan(p), (rating(p) !== null ? rating(p) : 100), 100);
-    var frac = clamp(CONFIG.TP.GOYAH_ASAS + (CONFIG.TP.AMBANG - s) / 100, kestabilan(p) >= 70 ? 0.15 : 0.35, 0.65)   , goyah = Math.round(k.BN * frac);   // v14.5 (baris 52): gabungan stabil (>= 70%) kurang MP goyah
+    var tg = partiTunggal(p), frac = tg ? clamp(CONFIG.TP.TUNGGAL.asas + (CONFIG.TP.AMBANG - (rating(p) !== null ? rating(p) : 100)) / 250, CONFIG.TP.TUNGGAL.min, CONFIG.TP.TUNGGAL.maks)   // v14.88: whip parti
+      : clamp(CONFIG.TP.GOYAH_ASAS + (CONFIG.TP.AMBANG - s) / 100, kestabilan(p) >= 70 ? 0.15 : 0.35, 0.65), goyah = Math.round(k.BN * frac);   // v14.5 (baris 52): gabungan stabil (>= 70%) kurang MP goyah
     d.tp = { hari: 1, setia: k.BN - goyah, goyah: goyah, tentang: k.jumlah - k.BN, mulaTahun: p.tahun, mulaBulan: p.bulan, log: [] };
     var PMm = modul('MyPolitikPM', 'pm.js'), mj = PMm && PMm.isPrimeMinister && PMm.isPrimeMinister(p) && p.pm ? PMm.majoriti(p) : null;   // v13.75: blok yang menarik sokongan dan MP goyah mengundi menentang
     if (mj !== null && mj < k.BN) { var hilang = k.BN - mj; d.tp.setia = Math.max(0, d.tp.setia - hilang); d.tp.tentang += hilang; }
@@ -447,7 +452,7 @@
   /* ---------- Ringkasan untuk UI ---------- */
   function ringkasan(p) {
     var d = getDewan(p), k = kerusi(p), sb = senaraiBentang(p);
-    return { aktif: aktif(p), kerusi: k, ambang: CONFIG.AMBANG, kerajaan: adaKerajaan(p), kestabilan: aktif(p) ? kestabilan(p) : null, rating: rating(p),
+    return { partiTunggal: partiTunggal(p), aktif: aktif(p), kerusi: k, ambang: CONFIG.AMBANG, kerajaan: adaKerajaan(p), kestabilan: aktif(p) ? kestabilan(p) : null, rating: rating(p),
       menteri: menteriParlimen(p), bolehBentang: bolehBentang(p), bentang: sb, undi: undiSemasa(p), tp: tpSemasa(p), soalan: soalanSemasa(p), sejarah: d.sejarah || [],
       peranan: statusMP(p) ? 'MP' : 'MENTERI', portfolio: peranKabinet(p).portfolioName || '' };
   }
@@ -455,7 +460,7 @@
   return {
     CONFIG: CONFIG, KATEGORI: KATEGORI, RUU: RUU, LOBI: LOBI, TP_TINDAK: TP_TINDAK, SOALAN: SOALAN, JAWAPAN: JAWAPAN,
     setRng: function (f) { rngLalai = f || Math.random; },
-    getDewan: getDewan, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, kategoriPemain: kategoriPemain, senaraiBentang: senaraiBentang,
+    getDewan: getDewan, partiTunggal: partiTunggal, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, kategoriPemain: kategoriPemain, senaraiBentang: senaraiBentang,
     whip: whip, bahagiUndi: bahagiUndi, defensif: defensif, mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
     tpSemasa: tpSemasa, tindakTP: tindakTP, selesaikanTP: selesaikanTP, bolehPicuTP: bolehPicuTP,
     soalanSemasa: soalanSemasa, jawabSoalan: jawabSoalan, prosesBulan: prosesBulan, ringkasan: ringkasan

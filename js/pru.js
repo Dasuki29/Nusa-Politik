@@ -653,6 +653,7 @@
   }
 
   function partiPopulariti(p, o) {
+    var PPm = modul('MyPolitikPopulariti', 'populariti.js'); if (PPm && PPm.untukPRU) { return PPm.untukPRU(p, rng(o)); }   // v14.88: meter Populariti Parti
     return clamp(bulat(45 + ((Number(p.reputasi) || 50) - 50) * 0.3 + antara(rng(o), -6, 6)), 30, 70);
   }
 

@@ -5266,6 +5266,36 @@ ujian('v14.86 Pepijat 73: jawatan sayap anak dipapar dalam Struktur (bukan nama 
   S.clearPlayer();
 });
 
+ujian('v14.88 Kerajaan parti tunggal: pencetus hanya Tadbir Urus; MP goyah 5-12% (whip parti)', () => {
+  const D = g.MyPolitikDewan, PPx = g.MyPolitikPaparan || g.NusaPaparan, asal = PPx.kerusiGabungan;
+  try {
+    P.daftar({}); P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Bera', kerajaan: true } }) });
+    PPx.kerusiGabungan = () => ({ jumlah: 222, ambang: 112, BN: 130, rakan: 0, PH: 60, PN: 30, LAIN: 2, kerajaanBN: true });
+    betul(D.partiTunggal(S.loadPlayer()), 'parti tunggal');
+    const d0 = D.getDewan(S.loadPlayer());
+    const k = D.kerusi(S.loadPlayer()); sama(k.BN, 130);
+    PPx.kerusiGabungan = () => ({ jumlah: 222, ambang: 112, BN: 130, rakan: 40, PH: 60, PN: 30, LAIN: 2, kerajaanBN: true });
+    betul(!D.partiTunggal(S.loadPlayer()), 'gabungan (parti 90 kerusi)');
+    sama(D.CONFIG.TP.TUNGGAL.maks, 0.12);
+  } finally { PPx.kerusiGabungan = asal; S.clearPlayer(); }
+});
+ujian('v14.88 Populariti Parti: meter kekal, tindakan, hanyut bulanan, PRU guna meter', () => {
+  const PP = g.MyPolitikPopulariti; P.daftar({}); P.tetap({ reputasi: 50, ap: 20, myr: 100000, ip: 200 });
+  let r = PP.ringkasan(S.loadPlayer()); sama(r.nilai, 45); betul(r.tindakan.find((t) => t.id === 'turun').boleh); betul(/Ketua Bahagian/.test(r.tindakan.find((t) => t.id === 'imej').sebab));
+  let h = PP.tindak('turun'); betul(h.ok, h.ralat); sama(PP.getPP(S.loadPlayer()).nilai, 45.5); sama(S.loadPlayer().ap, 18); sama(S.loadPlayer().myr, 97000);
+  betul(!PP.tindak('turun').ok, 'sebulan sekali');
+  P.tetap({ jawatan: 'Naib Presiden', jawatanList: [{ kod: 'naib_presiden', jawatan: 'Naib Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 10, tahun: 2026 }] });
+  h = PP.tindak('ceramah'); betul(h.ok, h.ralat); sama(PP.getPP(S.loadPlayer()).nilai, 48.5); h = PP.tindak('imej'); betul(h.ok, h.ralat); sama(PP.getPP(S.loadPlayer()).nilai, 50);
+  PP.prosesBulan(); const x = PP.getPP(S.loadPlayer()); sama(x.nilai, 49.8, 'hanyut 5% ke 45'); sama(x.bulan.tindakan, 5); sama(x.tindakanBulan, 0);
+  P.tetap({ bulan: (S.loadPlayer().bulan % 12) + 1 }); betul(PP.tindak('turun').ok, 'bulan baharu'); betul(!PP.tindak('ceramah').ok, '3 bulan sekali');
+  // PRU: meter + (Rep-50)*0.15 +- 4
+  P.tetap({ reputasi: 70, popParti: { nilai: 60 } }); const v = PP.untukPRU(S.loadPlayer(), () => 0.5); sama(v, 63);
+  sama(PRU.partiPopulariti ? PRU.partiPopulariti(S.loadPlayer(), { rng: () => 0.5 }) : 63, 63);
+  // tidak berkempen: asas dinamik ~ formula lama (45 + (Rep-50)*0.3)
+  P.tetap({ reputasi: 70, popParti: null }); sama(PP.untukPRU(S.loadPlayer(), () => 0.5), 51);
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

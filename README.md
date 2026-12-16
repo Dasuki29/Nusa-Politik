@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `populariti.js`, `populariti-ui.js`, `dewan.js` (v14.88) | Meter Populariti Parti nasional (tindakan, hanyut, Tadbir Urus, skandal; PRU guna meter); kerajaan parti tunggal (whip parti) |
 | `gelaran.js`, `sampingan-ui.js` (v14.87) | Gelaran kekal walaupun digantung / dipecat parti; Istana menarik balik selepas sabitan mahkamah; simpanan lama dipulihkan |
 | `pru.js`, `keluarga.js`, `prk.js`, `save.js`, `calendar.js`, `negeri.js`, `organisasi.js` (v14.86) | Pembetulan maklum balas: ADUN negeri lain bukan PRN Sarawak, kerusi anak, render lebih pantas, penyesuaian tunai, mod gelap Keluarga, Pengerusi Negeri AMANAH, anak dalam Struktur, Bersara dalam Menu |
 | `pru.js`, `pru-ui.js` (v14.85) | Presiden parti yang juga ADUN di negeri yang dimenangi boleh memilih Menteri Besar / Ketua Menteri dalam rundingan nasional (termasuk majoriti sendiri) |
@@ -281,6 +282,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
+node tools/ujian-populariti.js   # pelayar: kad Populariti Parti v14.88 (tindakan, EN)
 node tools/ujian-laluan.js       # pelayar: Laluan PM & MB v14.84–85 (calon MB, krisis majoriti / Akuan Berkanun, calon kompromi, Presiden pilih MB, EN)
 node tools/ujian-mesyuarat2.js   # pelayar: Mesyuarat v14.79 (draf usul, AJK bulanan, lobi, bahas interaktif, EN)
 node tools/ujian-pilihanraya.js  # pelayar: Pilihan raya v14.78 (penamaan, hari mengundi, keputusan, penyata, EN)

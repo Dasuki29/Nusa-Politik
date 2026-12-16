@@ -200,7 +200,8 @@
       h += '<p class="note">' + esc(r.peranan === 'MP' ? 'Ahli Parlimen' : r.peranan === 'ADUN' ? 'ADUN' : r.peranan === 'EXCO' ? (L.gab === 'GPS' ? 'Menteri Negeri' : 'EXCO Negeri') : 'Menteri') + (r.portfolio ? ' · ' + esc(r.portfolio) : '') + ' · ' + (r.kerajaan ? (L.gab && L.gab !== 'BN' ? '<b>Kerajaan: ' + esc(L.gab) + '</b>' : '<b>Kerajaan: BN</b>') : (L.gab && L.gab !== 'BN' ? 'Bukan kerajaan ' + esc(L.gab) : 'Bukan kerajaan BN')) + ' · majoriti ' + r.ambang + '/' + k.jumlah + '</p>';
       h += hemisikal(k, L, p, D !== D0);                                       // v13.25: ganti bar kerusi
       h += '<p class="note">' + (k.kerajaanBN === false ? esc(L.gab || 'BN') + ' (pembangkang)' : 'Kerajaan (' + esc(L.gab || 'BN') + ')') + ' <b>' + k.BN + '</b> · ' + esc(lawanPH(p)) + ' <b>' + k.PH + '</b> · ' + esc(lawanPN(p)) + ' <b>' + k.PN + '</b> · Bebas/lain <b>' + k.LAIN + '</b></p>';
-      if (r.kerajaan) { h += bar('Kestabilan gabungan', r.kestabilan, r.kestabilan < 30) + (r.rating !== null ? bar('Penarafan Tadbir Urus', r.rating, r.rating < 30) : ''); }
+      if (r.kerajaan && r.partiTunggal) { h += '<p class="note">🛡️ Kerajaan parti tunggal: disiplin whip parti. Usul undi tidak percaya hanya jika Tadbir Urus bawah 30% atau majoriti hilang.</p>' + (r.rating !== null ? bar('Penarafan Tadbir Urus', r.rating, r.rating < 30) : ''); }   // v14.88
+      else if (r.kerajaan) { h += bar('Kestabilan gabungan', r.kestabilan, r.kestabilan < 30) + (r.rating !== null ? bar('Penarafan Tadbir Urus', r.rating, r.rating < 30) : ''); }
       h += '<p class="note" style="font-size:.78rem">Simulasi: angka kerusi dianggar daripada keputusan PRU dalam permainan.</p></section></details>';
       if (D === D0 && W.MyPolitikPembangkangUI) { h += W.MyPolitikPembangkangUI.kad(p); }   // v13.50: Ketua Pembangkang / MP pembangkang
 

@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.88 — 📈 Populariti Parti & kerajaan parti tunggal
+
+Maklum balas pemain (baris 70 (2)(3), 68). Mockup dipersetujui.
+- **Kerajaan parti tunggal** (parti pemain sendiri memegang ≥ 112 kerusi): usul undi tidak percaya hanya dicetus oleh Tadbir Urus < 30% atau majoriti hilang (bukan "kestabilan gabungan"); Ahli Parlimen goyah 5–12% (whip parti), bukan 15–65%. Kad Dewan: "🛡️ Kerajaan parti tunggal".
+- **Meter Populariti Parti** (`js/populariti.js`, tab Profil › Parti): 30–70%, hanyut 5% sebulan ke arah asas 45 + (Reputasi − 50) × 0.15; Tadbir Urus kerajaan (jika parti memerintah) (Tadbir Urus − 50) × 0.02 sebulan; skandal SPRM (risiko > 60) −0.5. Tindakan: 🚶 Turun Padang (semua, 2 AP + RM 3,000, +0.5, sebulan sekali), 📣 Kempen Imej Parti (Ketua Bahagian ke atas, 3 AP + RM 20,000, +1.5), 📺 Ceramah Perdana Nasional (Naib Presiden ke atas, 4 AP + 30 IP, +3, 3 bulan sekali).
+- **PRU**: populariti parti = meter + (Reputasi − 50) × 0.15 ± 4 (dahulu 45 + (Reputasi − 50) × 0.3 ± 6). Pemain yang tidak berkempen: purata sama; `tools/sim-imbangan.js` 300 larian — perbezaan kadar menang dalam hingar sampel.
+- **Negeri kubu lawan** (baris 68): kad Populariti memaparkan 3 negeri paling lemah dan pautan ke Gerakan Parti Negeri (tab Peta).
+- ⚠️ Andaian: semua kesan dan kos ialah anggaran permainan.
+
 ## v14.87 — 🎖️ Gelaran kekal walaupun dipecat parti
 
 Maklum balas pemain (baris 70): "gelaran darjah kebesaran kalau keluar parti atau dipecat, gelaran tu still ada". Mockup dipersetujui.

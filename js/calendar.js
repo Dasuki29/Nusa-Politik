@@ -621,6 +621,8 @@
     if (FBN && FBN.prosesBulan) { peristiwa = peristiwa.concat(FBN.prosesBulan().peristiwa || []); }
     var MS2 = muat('MyPolitikMesyuarat2', 'mesyuarat2.js');                                    // v14.79: resolusi, mesyuarat AJK bulanan, usul tidak percaya
     if (MS2 && MS2.prosesBulan) { peristiwa = peristiwa.concat(MS2.prosesBulan().peristiwa || []); }
+    var PPN = muat('MyPolitikPopulariti', 'populariti.js');                                     // v14.88: Populariti Parti (hanyut, Tadbir Urus, skandal)
+    if (PPN && PPN.prosesBulan) { PPN.prosesBulan(); }
     var LLN = muat('MyPolitikLaluan', 'laluan.js');                                              // v14.84: krisis majoriti tengah penggal (Akuan Berkanun)
     if (LLN && LLN.prosesBulan) { peristiwa = peristiwa.concat(LLN.prosesBulan().peristiwa || []); }
     var PDK = muat('MyPolitikPendidikan', 'pendidikan.js');                                    // v13.13: pengajian separuh masa & Doktor Kehormat
