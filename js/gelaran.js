@@ -30,6 +30,9 @@
    v14.83 (pepijat dilaporkan pemain): penarikan balik kerana dipecat kini SETIAP ANUGERAH, bukan bendera kekal. Gelaran yang dimiliki
      semasa dipecat dipindah ke d.dilucut dan pembilang khidmat ditetapkan semula; gelaran yang dikurniakan selepas kembali aktif
      (cth. Datuk negeri lain) dipaparkan seperti biasa. Simpanan lama (ditarik: true) dipindah ikut tarikh dalam sejarah.
+   v14.87 (maklum balas pemain baris 70, mockup dipersetujui): darjah kebesaran dikurnia Istana, bukan parti. Digantung / dipecat parti:
+     gelaran KEKAL dipapar (kurniaan baharu masih ditangguh). Sabitan mahkamah (js/sprm.js, penjara): Istana menarik balik semua gelaran.
+     Simpanan lama: gelaran yang ditarik balik kerana dipecat (v14.83–86) dipulihkan sekali (d.v87).
    ANDAIAN: nama, syarat dan tempoh ialah rekaan permainan; gelaran sebenar dikurniakan oleh Sultan/Yang di-Pertua Negeri, bukan parti atau kerajaan.
    ========================================================================== */
 (function (root, factory) {
@@ -75,8 +78,26 @@
     if (!d.negeri || typeof d.negeri !== 'object') { d.negeri = {}; }
     migrasiNegeri(p, d);
     if (!Array.isArray(d.dilucut)) { d.dilucut = []; }
-    if (d.ditarik === true) { migrasiDitarik(p, d); }   // v14.83
+    if (d.ditarik === true) { d.ditarik = null; }       // v14.87: simpanan sebelum v14.83: gelaran hanya disembunyikan (tiada yang perlu dilucut)
+    if (!d.v87) { pulihDipecat(d); }                    // v14.87: pulih gelaran yang ditarik balik kerana dipecat
     return d;
+  }
+  /** v14.87: kembalikan gelaran dalam d.dilucut (semuanya akibat dipecat sebelum v14.87). Gelaran yang sudah diperoleh semula tidak digandakan. */
+  function pulihDipecat(d) {
+    d.v87 = 1; var kekal = [], n = 0;
+    (d.dilucut || []).forEach(function (x) {
+      if (x.sebab === 'sabitan') { kekal.push(x); return; }
+      var t = { tahun: x.tahun || 0, bulan: 1, pulih: true }, ok = false;
+      if (x.jenis === 'persekutuan') { var f = { 'Tun': 'tun', 'Tan Sri': 'tansri', 'Datuk': 'dato' }[x.nama]; if (f) { if (!d[f]) { d[f] = t; } ok = true; } }
+      else if (x.jenis === 'anugerah') { var a = CONFIG.ANUGERAH.filter(function (z) { return z.nama === x.nama; })[0]; if (a) { if (!d.anugerah[a.kod]) { d.anugerah[a.kod] = t; } ok = true; } }
+      else if (x.jenis === 'negeri' && x.kehormat) { var ngL = namaNegeri(x.negeri) || x.negeri; if (!(d.luar || []).some(function (z) { return (namaNegeri(z.negeri) || z.negeri) === ngL; })) { d.luar = (d.luar || []).concat([{ negeri: ngL, nama: x.nama, sebab: 'pulih', tahun: t.tahun, bulan: 1 }]); } ok = true; }
+      else if (x.jenis === 'negeri') {
+        var ng = namaNegeri(x.negeri) || x.negeri, kod = ['t1', 't2', 't3', 't4'].filter(function (k) { var tn = tahapNama(ng, k); return tn && tn.nama === x.nama; })[0];
+        if (ng && kod) { d.negeriN = d.negeriN || {}; d.negeriN[ng] = d.negeriN[ng] || {}; if (!d.negeriN[ng][kod]) { d.negeriN[ng][kod] = t; } ok = true; }
+      }
+      if (ok) { n += 1; } else { kekal.push(x); }
+    });
+    d.dilucut = kekal; if (n) { d.ditarik = null; d.pulihBaru = n; }
   }
   function idxTB(o) { return o ? (parseInt(o.tahun, 10) || 0) * 12 + (parseInt(o.bulan, 10) || 1) : 0; }
   /** v14.83: lucutkan gelaran / anugerah yang dikurniakan pada atau sebelum indeks bulan `had` (semua jika had = Infinity). */
@@ -94,12 +115,7 @@
     d.dilucut = (d.dilucut || []).concat(out).slice(-20);
     return out;
   }
-  /** v14.83: simpanan lama dengan bendera kekal ditarik:true → lucut hanya gelaran sebelum tarikh penarikan (daripada sejarah). */
-  function migrasiDitarik(p, d) {
-    var rek = (d.sejarah || []).filter(function (x) { return /ditarik balik/i.test(x.mesej || ''); }).pop();
-    if (rek) { lucut(d, idxTB(rek), { tahun: rek.tahun, bulan: rek.bulan }); d.ditarik = { tahun: rek.tahun, bulan: rek.bulan }; }
-    else { d.ditarik = { tahun: null, bulan: null }; }   // tarikh tidak diketahui (sejarah dipangkas): gelaran sedia ada dikekalkan
-  }
+
   /** v14.55: pindah gelaran negeri lama (d.negeri tanpa nama negeri + pembilang bulanN*) ke d.negeriN[negeri cawangan semasa]. */
   function migrasiNegeri(p, d) {
     if (d.negeriN && typeof d.negeriN === 'object') { return; }
@@ -200,9 +216,7 @@
   /** Awalan nama, cth. "Datuk ", "Tan Sri Dato' Seri Dr. ", "Tun Dr. ". Gelaran kosong jika ditahan atau ditarik; "Dr." kekal. */
   function awalan(p) {
     var d = getGelaran(p), P = PD(), dr = P && P.dr ? (P.dr(p) ? 'Dr.' : '') : '', fed = '', u = null, neg = '', bah;
-    if (!(statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat')) {   // v14.83: gelaran yang ditarik sudah dilucut satu per satu
-      fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = gelaranUtama(p, d); neg = u ? u.nama : '';
-    }
+    fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = gelaranUtama(p, d); neg = u ? u.nama : '';   // v14.87: kekal walaupun digantung / dipecat parti
     if (fed === 'Tun') { bah = ['Tun', dr]; }
     else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
@@ -212,7 +226,7 @@
   /** v14.55: gelaran pasangan (isteri) bagi pemain lelaki. '' jika tiada. */
   function gelaranPasangan(p) {
     var d = getGelaran(p);
-    if (!p || p.jantina === 'P' || statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat') { return ''; }
+    if (!p || p.jantina === 'P') { return ''; }   // v14.87
     if (d.tun) { return 'Toh Puan'; }
     if (d.tansri) { return 'Puan Sri'; }
     var u = gelaranUtama(p, d), n = u ? u.nama : (d.dato ? 'Datuk' : '');
@@ -242,7 +256,7 @@
       negeri: tanggaNegeri(p).map(function (x) { return { kod: x.kod, nama: x.nama, darjah: x.darjah, diperoleh: rk[x.kod] || (x.kod === 't1' && luarNg ? { tahun: luarNg.tahun, kehormat: true } : null), bulan: Number(rk['b' + x.kod.slice(1)]) || 0 }; }),
       semuaNegeri: gelaranNegeriSemua(d), utama: d.utama || '', utamaKini: u, pasangan: gelaranPasangan(p),
       bulanN1: Number(rk.b1) || 0, bulanN2: Number(rk.b3) || 0, bulanAmar: Number(rk.b2) || 0, bulanPremier: Number(rk.b3) || 0,
-      ditarik: d.ditarik ? (d.ditarik === true ? {} : d.ditarik) : null, dilucut: (d.dilucut || []).slice(), ditahan: !!(d.dato || d.tansri || d.tun || negeriTertinggi(p, d)) && (statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat'), bulanDato: d.bulanDato, bulanTan: d.bulanTan, bulanLayak: CONFIG.BULAN_LAYAK,
+      ditarik: d.ditarik ? (d.ditarik === true ? {} : d.ditarik) : null, dilucut: (d.dilucut || []).slice(), ditahan: false, statusParti: statusEtika(p), kekalDisiplin: !!(d.dato || d.tansri || d.tun || negeriTertinggi(p, d)) && (statusEtika(p) === 'digantung' || statusEtika(p) === 'dipecat'), bulanDato: d.bulanDato, bulanTan: d.bulanTan, bulanLayak: CONFIG.BULAN_LAYAK,
       anugerah: CONFIG.ANUGERAH.map(function (a) { return { kod: a.kod, ikon: a.ikon, nama: a.nama, syarat: a.syarat, diperoleh: d.anugerah[a.kod] || null }; }),
       sejarah: d.sejarah || [], tahun: tahun, skor: skor, pangkat: pangkat,
       luar: (d.luar || []).slice(), bulanLuarF: d.bulanLuarF || 0, bulanLuarP: d.bulanLuarP || 0, tahapDatuk: kiraDatuk(d), tahapDatukPerlu: CONFIG.TAHAP_DATUK };
@@ -252,9 +266,18 @@
     var ev = [], p = S() && S().loadPlayer(), rngL = (o && o.rng) || Math.random;
     if (!p || p.tamat) { return { peristiwa: ev }; }
     var d = getGelaran(p), st = statusEtika(p), kes = {}, ubah = false, skor = skorIntegriti(p);
-    if (st === 'dipecat') {
-      if (d.dato || d.tansri || d.tun || gelaranNegeriSemua(d).length || Object.keys(d.anugerah).length) {   // v14.83: lucut setiap gelaran sedia ada; kurniaan selepas kembali aktif tidak terjejas
-        var tk = { tahun: p.tahun, bulan: p.bulan }; lucut(d, Infinity, tk); d.ditarik = tk; d.bulanDato = 0; d.bulanTan = 0; d.bulanLuarF = 0; d.bulanLuarP = 0; rekod(d, p, 'Gelaran ditarik balik (dipecat)'); ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Gelaran kurniaan anda ditarik balik kerana keahlian dipecat.' }); ubah = true; }
+    if (d.pulihBaru) { ev.push({ jenis: 'gelaran_kurniaan', mesej: '🎖️ Gelaran anda dipulihkan (' + d.pulihBaru + '): darjah kebesaran tidak ditarik balik kerana disiplin parti.' }); rekod(d, p, 'Gelaran dipulihkan'); delete d.pulihBaru; ubah = true; }
+    var pj = p.sprm && p.sprm.penjara, pjI = pj ? Number(pj.mula) || 0 : 0;                  // v14.87: sabitan mahkamah -> Istana menarik balik semua gelaran
+    if (d.sabitIdx === undefined) { d.sabitIdx = pjI; ubah = true; }                     // garis dasar: sabitan sebelum v14.87 tidak dikenakan semula
+    else if (pjI && pjI > (Number(d.sabitIdx) || 0)) {
+      d.sabitIdx = pjI; ubah = true;
+      if (d.dato || d.tansri || d.tun || gelaranNegeriSemua(d).length || Object.keys(d.anugerah).length) {
+        var tS = { tahun: p.tahun, bulan: p.bulan }, hilang = lucut(d, Infinity, tS); hilang.forEach(function (x) { x.sebab = 'sabitan'; }); d.ditarik = Object.assign({ sebab: 'sabitan' }, tS); d.bulanDato = 0; d.bulanTan = 0; d.bulanLuarF = 0; d.bulanLuarP = 0;
+        rekod(d, p, 'Gelaran ditarik balik oleh Istana (sabitan mahkamah)'); ev.push({ jenis: 'gelaran_kurniaan', mesej: '⚖️ Istana menarik balik semua gelaran anda (' + hilang.length + ') susulan sabitan mahkamah.' });
+      }
+    }
+    var dlmPenjara = !!(pj && (Number(p.tahun) * 12 + Number(p.bulan)) < (Number(pj.hingga) || 0));
+    if (st === 'dipecat' || dlmPenjara) {                                                   // v14.87: gelaran kekal; kurniaan baharu ditangguh (dipecat / dipenjara)
       if (ubah) { simpan(d, kes); }
       return { peristiwa: ev };
     }

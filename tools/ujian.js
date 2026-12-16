@@ -5107,27 +5107,27 @@ ujian('v14.82 Semakan kamus terjemahan: tiada templat lemah / pemegang tempat ti
   sama(b.pemegang.join(' | '), '', 'pemegang tempat tidak sepadan');
   sama(b.konflik.join(' | '), '', 'kunci BM pendua dengan EN berbeza');
 });
-ujian('v14.83 Gelaran: ditarik balik hanya gelaran sedia ada; gelaran negeri lain selepas kembali aktif dipaparkan (pepijat pemain)', () => {
-  const GL = g.MyPolitikGelaran || require('../js/gelaran.js'), x = { tahun: 2030, bulan: 1 }, L = { negeri: 'Perak', nama: "Dato'", sebab: 'fed', tahun: 2036, bulan: 2 };
+ujian('v14.87 Gelaran kekal walaupun dipecat parti; Istana menarik balik selepas sabitan mahkamah; simpanan lama dipulihkan', () => {
+  const GL = g.MyPolitikGelaran || require('../js/gelaran.js'), x = { tahun: 2030, bulan: 1 };
   P.daftar({}); P.tetap({ negeri: 'Johor', tahun: 2034, bulan: 5, gelaran: { dato: x, anugerah: { pingat: x }, luar: [], bulanDato: 50 } });
-  betul(/Datuk/.test(GL.awalan(S.loadPlayer())), 'Datuk sebelum dipecat');
+  GL.prosesBulan();
   P.tetap({ etika: Object.assign({}, S.loadPlayer().etika || {}, { status: 'dipecat' }) }); GL.prosesBulan();
-  let d = GL.getGelaran(S.loadPlayer()); betul(!d.dato && !d.anugerah.pingat, 'dilucut'); sama(d.dilucut.length, 2); sama(d.bulanDato, 0, 'pembilang diset semula');
-  sama(GL.awalan(S.loadPlayer()), '', 'tiada gelaran semasa dipecat');
-  GL.prosesBulan(); sama(GL.getGelaran(S.loadPlayer()).dilucut.length, 2, 'tidak berulang');
-  // kembali aktif, dikurniakan Dato' negeri lain
-  P.tetap({ tahun: 2036, bulan: 2, etika: Object.assign({}, S.loadPlayer().etika, { status: 'baik' }), gelaran: Object.assign(GL.getGelaran(S.loadPlayer()), { luar: [L] }) });
-  betul(/Dato'/.test(GL.awalan(S.loadPlayer())), 'gelaran baharu dipaparkan: ' + GL.awalan(S.loadPlayer()));
-  const r = GL.ringkasan(S.loadPlayer()); sama(r.semuaNegeri.length, 1); betul(r.dilucut.every((z) => z.nama !== "Dato'"), 'gelaran baharu bukan dalam senarai dilucut');
-  // simpanan lama: ditarik:true + gelaran negeri lain yang dikurniakan selepas tarikh penarikan
-  P.tetap({ etika: Object.assign({}, S.loadPlayer().etika, { status: 'baik' }), gelaran: { dato: x, ditarik: true, luar: [L], negeriN: { Johor: { t1: x, b1: 0 } }, sejarah: [{ mesej: 'Dikurniakan Datuk', tahun: 2030, bulan: 1 }, { mesej: 'Gelaran ditarik balik (dipecat)', tahun: 2033, bulan: 4 }] } });
-  d = GL.getGelaran(S.loadPlayer()); betul(!d.dato && !d.negeriN.Johor.t1, 'gelaran lama dilucut'); sama(d.luar.length, 1, 'gelaran 2036 kekal'); sama(d.ditarik.tahun, 2033);
-  betul(/Dato'/.test(GL.awalan(S.loadPlayer())), 'simpanan lama: gelaran baharu dipaparkan');
-  // simpanan lama tanpa rekod sejarah: tiada yang dilucut, gelaran dipaparkan
-  P.tetap({ gelaran: { dato: x, ditarik: true, luar: [], sejarah: [] } }); betul(/Datuk/.test(GL.awalan(S.loadPlayer())), 'tarikh tidak diketahui: kekal');
+  let d = GL.getGelaran(S.loadPlayer()); betul(d.dato && d.anugerah.pingat, 'kekal'); sama(d.dilucut.length, 0);
+  betul(/Datuk/.test(GL.awalan(S.loadPlayer())), 'dipapar semasa dipecat: ' + GL.awalan(S.loadPlayer())); sama(GL.ringkasan(S.loadPlayer()).kekalDisiplin, true);
+  // sabitan mahkamah
+  const ii = S.loadPlayer().tahun * 12 + S.loadPlayer().bulan;
+  P.tetap({ etika: Object.assign({}, S.loadPlayer().etika, { status: 'baik' }), sprm: Object.assign({}, S.loadPlayer().sprm || {}, { penjara: { mula: ii, hingga: ii + 24, tahun: 2 } }) });
+  const ev = GL.prosesBulan().peristiwa; betul(ev.some((e) => /sabitan mahkamah/.test(e.mesej)), JSON.stringify(ev));
+  d = GL.getGelaran(S.loadPlayer()); betul(!d.dato && !d.anugerah.pingat, 'ditarik ' + JSON.stringify({ dato: d.dato, ang: d.anugerah })); sama(d.dilucut.length, 2); betul(d.dilucut.every((z) => z.sebab === 'sabitan'));
+  sama(GL.prosesBulan().peristiwa.filter((e) => /sabitan/.test(e.mesej)).length, 0, 'sekali');
+  // simpanan lama: dilucut kerana dipecat (v14.83) dipulihkan; sabitan tidak
+  P.tetap({ sprm: null, gelaran: { dato: null, luar: [], anugerah: {}, sabitIdx: 0, dilucut: [{ nama: 'Datuk', jenis: 'persekutuan', tahun: 2031 }, { nama: "Dato'", jenis: 'negeri', negeri: 'Perak', tahun: 2032, kehormat: true }, { nama: 'Tun', jenis: 'persekutuan', tahun: 2033, sebab: 'sabitan' }], ditarik: { tahun: 2034, bulan: 1 } } });
+  d = GL.getGelaran(S.loadPlayer()); betul(d.dato && d.dato.pulih, 'Datuk dipulih'); sama(d.luar.length, 1); sama(d.dilucut.length, 1, 'sabitan kekal ditarik'); betul(!d.tun);
+  betul(GL.prosesBulan().peristiwa.some((e) => /dipulihkan/.test(e.mesej)), 'notifikasi pemulihan');
+  // simpanan sebelum v14.83 (ditarik: true): gelaran hanya disembunyikan
+  P.tetap({ gelaran: { dato: x, ditarik: true, luar: [], sejarah: [] } }); betul(/Datuk/.test(GL.awalan(S.loadPlayer())));
   S.clearPlayer();
 });
-
 ujian('v14.84 Laluan MB: mana-mana ADUN parti dicalonkan ikut skor; lobi Presiden; Istana boleh tidak memperkenan', () => {
   const LL = g.MyPolitikLaluan;
   P.daftar({}); P.tetap({ ap: 10, ip: 200, reputasi: 60, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'ADUN', kerusi: 'N.01', sejakTahun: 2026, sejakBulan: 3, kerajaan: true } }) });

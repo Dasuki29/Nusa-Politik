@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v14.87 — 🎖️ Gelaran kekal walaupun dipecat parti
+
+Maklum balas pemain (baris 70): "gelaran darjah kebesaran kalau keluar parti atau dipecat, gelaran tu still ada". Mockup dipersetujui.
+- Darjah kebesaran dikurnia Istana, bukan parti: **digantung atau dipecat parti** tidak lagi menyembunyikan atau menarik balik gelaran (awalan nama, gelaran pasangan dan kad Gelaran kekal). Kurniaan baharu masih ditangguh semasa dipecat / digantung / dipenjara.
+- **Sabitan mahkamah** (keputusan bersalah, js/sprm.js): Istana menarik balik semua gelaran (sekali bagi setiap sabitan); senarai dalam kad Gelaran. ⚠️ Rayuan berjaya tidak mengembalikan gelaran. Sabitan sebelum v14.87 tidak dikenakan semula.
+- **Simpanan lama**: gelaran yang ditarik balik kerana dipecat (v14.83–v14.86) dipulihkan automatik sekali, dengan notifikasi; gelaran yang sudah diperoleh semula tidak digandakan. Simpanan sebelum v14.83 (`ditarik: true`) hanya menyembunyikan gelaran, jadi kini dipapar semula.
+
 ## v14.86 — 🐞 Pembetulan maklum balas pemain (baris 65–81)
 
 - **Baris 67** (PKR, ADUN Chennah ditanda pembangkang): pemain berpangkalan Sarawak yang menang DUN **negeri lain** diproses dengan logik PRN Sarawak (GPS kerajaan negeri). Kini anggaran PRN Sarawak / Sabah hanya bagi kerusi DUN di negeri itu; status kerajaan ikut DUN negeri kerusi. Simpanan lama dibaiki automatik (lobi DUN dibuka semula). Kad DUN: label lawan ikut parti pemain (pemain PH: "BN", bukan "PH 0").

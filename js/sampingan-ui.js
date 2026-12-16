@@ -76,12 +76,12 @@
     h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🌏 Gelaran Negeri Lain (' + r.luar.length + ' / ' + LU.had + ')</h3><ul style="list-style:none;padding:0;margin:6px 0">';
     r.luar.forEach(function (x) { h += '<li>✅ <b>' + esc(x.nama) + '</b> · ' + esc(x.negeri) + ' · ' + x.tahun + '</li>'; });
     h += '</ul>' + (r.luar.length < LU.had ? '<p class="note" style="font-size:.78rem">Menteri Penuh / Timbalan PM / PM: ' + Math.min(r.bulanLuarF, LU.fed) + ' / ' + LU.fed + ' bulan. Naib Presiden ke atas: ' + Math.min(r.bulanLuarP, LU.parti) + ' / ' + LU.parti + ' bulan. Integriti ≥ ' + LU.integriti + '. Negeri yang kerap dijelajah lebih berpeluang.</p>' : '');
-    if (r.ditahan) { h += '<div class="banner banner--warn">Gelaran ditahan sementara (keahlian digantung).</div>'; }
+    if (r.kekalDisiplin) { h += '<div class="banner banner--warn"><strong>⚠️ Status: ' + (r.statusParti === 'dipecat' ? 'Dipecat parti' : 'Digantung parti') + '</strong><span>Gelaran kekal: dikurnia Istana, bukan parti. Kurniaan baharu ditangguh sehingga kembali aktif.</span></div>'; }   // v14.87
     if (r.dilucut && r.dilucut.length) {   // v14.83: senarai gelaran yang dilucutkan (gelaran baharu tidak terjejas)
-      h += '<div class="banner banner--warn"><strong>Gelaran ditarik balik (dipecat)</strong><ul style="margin:4px 0 0;padding-left:18px">' + r.dilucut.map(function (x) {
+      h += '<div class="banner banner--warn"><strong>Gelaran ditarik balik oleh Istana (sabitan mahkamah)</strong><ul style="margin:4px 0 0;padding-left:18px">' + r.dilucut.map(function (x) {
         return '<li><span data-i18n-skip>' + esc(x.nama) + '</span>' + (x.negeri ? ' · ' + esc(x.negeri) : '') + (x.ditarik && x.ditarik.tahun ? ' · ' + x.ditarik.tahun : '') + '</li>'; }).join('') + '</ul></div>';
     }
-    return h + '<p class="note" style="font-size:.78rem">Dikurniakan secara fiksyen oleh pihak istana. Ditahan jika digantung, ditarik jika dipecat. Kesan: Reputasi +2 setiap anugerah, awalan nama pada profil dan Rumusan Kerjaya.' + (r.awalan ? ' Nama pada profil: <b>' + esc(r.awalan + p.nama) + '</b>' : '') + '</p></section>';
+    return h + '<p class="note" style="font-size:.78rem">Dikurniakan secara fiksyen oleh pihak istana. Kekal walaupun digantung atau dipecat parti; ditarik balik oleh Istana jika disabitkan mahkamah. Kesan: Reputasi +2 setiap anugerah, awalan nama pada profil dan Rumusan Kerjaya.' + (r.awalan ? ' Nama pada profil: <b>' + esc(r.awalan + p.nama) + '</b>' : '') + '</p></section>';
   }
   function kad(p) {
     try { return (SM ? kadSampingan(p) : '') + (GL ? kadGelaran(p) : ''); } catch (e) { return ''; }
