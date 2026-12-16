@@ -130,6 +130,16 @@
   /* ---------- v13.20: daftar nama NPC ---------- */
   function kunciNPC(peringkat, sayap, slot, i) { return peringkat + '|' + (sayap || 'induk') + '|' + slot + (i === undefined || i === null ? '' : '|' + i); }
   function ganti(p, kunci, asal) { var d = p && p.npc && p.npc.nama; return d && typeof d[kunci] === 'string' && d[kunci] ? d[kunci] : asal; }
+  /** v14.86: anak pemain yang memegang jawatan sayap (js/keluarga.js: a.sayap + a.aras) menggantikan nama NPC slot itu. */
+  function anakDalamSlot(p, peringkat, sayap, out) {
+    var K = root.MyPolitikKeluarga || (typeof require === 'function' ? (function () { try { return require('./keluarga.js'); } catch (e) { return null; } })() : null);
+    if (!p || !p.keluarga || !K || !K.jawatanAnak) { return; }
+    (K.jawatanAnak(p) || []).forEach(function (x) {
+      var sl = slotDariKod(x.kod); if (!sl || sl.peringkat !== peringkat || sl.sayap !== sayap) { return; }
+      var t = sl.slot === 'ajk' ? out.ajk.filter(function (a) { return !a.pemain && !a.anak; })[0] : out[sl.slot];
+      if (t && !t.pemain) { t.nama = x.nama; t.anak = true; }
+    });
+  }
   function binaSatu(p, peringkat, sayap) {
     var t = tajuk(peringkat, sayap), rng = D.createRng(benih(p) + '|' + peringkat + '|' + (sayap || 'induk'));
     var bil = (sayap ? CONFIG.AJK_SAYAP : CONFIG.AJK)[peringkat];
@@ -145,6 +155,7 @@
       ajk.push({ jawatan: t.ajk + ' ' + (i + 1), nama: sendiri ? (p.nama || 'Anda') : ganti(p, kunciNPC(peringkat, sayap, 'ajk', i), asalA), pemain: !!sendiri, kunci: kunciNPC(peringkat, sayap, 'ajk', i) });
     }
     var out = { peringkat: peringkat, label: LABEL[peringkat], ketua: ketua, timbalan: timbalan, naib: naib, ajk: ajk, bilAjk: bil, tambahan: [] };
+    if (sayap) { anakDalamSlot(p, peringkat, sayap, out); }   // v14.86 (maklum balas pemain, baris 73): jawatan sayap anak dipapar dalam Struktur
     if (!sayap && peringkat === 'pusat') {            // Naib Presiden (3) ialah jawatan tambahan Induk di Pusat
       for (var n = 1; n <= 3; n++) {
         var nm = pemegang(p, 'naib_presiden') && n === 1, asalN = nama(rng, 'L', 'tan');     // v14.33: nama Naib Presiden ikut keputusan pemilihan (maklum balas baris 63)

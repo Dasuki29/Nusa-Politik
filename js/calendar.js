@@ -443,13 +443,34 @@
    * Pulangan: { ok, bulanLama, tahunLama, bulan, tahun, tahunBaharu, fasa, regenerasi, perubahan,
    *             peristiwa:[{jenis,mesej}], mesej, profil } atau { ok:false, kod, ralat }
    */
+  /** v14.86 (maklum balas pemain, baris 71: "Tunai 132,000 + pendapatan 10,000 = 138,000?"): pendapatan dalam pratonton ialah anggaran
+      sebelum perbelanjaan / peristiwa bulanan lain. Pulang penyata sebenar: awal, pendapatan, butiran (log bulan ini), lain-lain, akhir. */
+  function penyesuaianTunai(asal, akhir, rg, logAtas) {
+    if (!asal || !akhir) { return null; }
+    var baru = [], L = akhir.log || [];
+    for (var i = 0; i < L.length; i++) { if (logAtas && L[i].masa === logAtas.masa && L[i].tindakan === logAtas.tindakan && L[i].nama === logAtas.nama) { break; } baru.push(L[i]); }
+    var pendapatan = 0, kump = {}, urut = [];
+    baru.forEach(function (e) {
+      var m = e.perubahan && Number(e.perubahan.myr) || 0; if (!m) { return; }
+      if (e.tindakan === 'regenerasi') { pendapatan += m; return; }
+      var n = String(e.nama || e.tindakan || 'Lain-lain').slice(0, 60); if (!(n in kump)) { kump[n] = 0; urut.push(n); } kump[n] += m;
+    });
+    if (!pendapatan) { pendapatan = Number(rg && rg.myr) || 0; }
+    var jum = (Number(akhir.myr) || 0) - (Number(asal.myr) || 0), butiran = urut.map(function (n) { return { nama: n, myr: Math.round(kump[n]) }; }).filter(function (x) { return x.myr; });
+    var lain = Math.round(jum - pendapatan - butiran.reduce(function (a, x) { return a + x.myr; }, 0));
+    var lainP = lain + butiran.slice(4).reduce(function (a, x) { return a + x.myr; }, 0);
+    var f = function (n) { return (n < 0 ? '−' : '+') + 'RM ' + Math.abs(Math.round(n)).toLocaleString('en'); };
+    var mesej = !butiran.length && !lain ? '' : '💵 Tunai: RM ' + Math.round(asal.myr).toLocaleString('en') + ' → RM ' + Math.round(akhir.myr).toLocaleString('en') + ' (pendapatan ' + f(pendapatan) +
+      butiran.slice(0, 4).map(function (x) { return ' · ' + x.nama + ' ' + f(x.myr); }).join('') + (lainP ? ' · lain-lain ' + f(lainP) : '') + ').';
+    return { awal: asal.myr, akhir: akhir.myr, pendapatan: pendapatan, butiran: butiran, lain: lain, mesej: mesej };
+  }
   function majuBulan() {
     var p = S && S.loadPlayer();
     if (!p) { return gagal('tiada_profil', 'Tiada profil pemain.'); }
     if (p.tamat) { return gagal('kerjaya_tamat', 'Kerjaya anda telah tamat. Mulakan permainan baharu.'); }     // v5.0
     if (p.harta && p.harta.menunggu) { return gagal('harta_menunggu', 'Jawab Pengisytiharan Harta SPRM yang wajib dahulu (tab Harta).'); }   // v8.13
     if ((p.pru && p.pru.aktif) || (p.prk && p.prk.aktif)) { return gagal('pru_aktif', 'Pilihan raya sedang berlangsung. Selesaikan pencalonan, kempen dan keputusan dahulu.'); }     // v7.3
-    var asal = snapshot(p), bulanLama = sah(p.bulan), tahunLama = p.tahun, peristiwa = [];
+    var asal = snapshot(p), bulanLama = sah(p.bulan), tahunLama = p.tahun, peristiwa = [], logAtas = (p.log || [])[0] || null;   // v14.86: penyesuaian tunai
 
     peristiwa = peristiwa.concat(tutupMusim(p));
     p = S.loadPlayer();
@@ -629,9 +650,10 @@
     var PDN = muat('MyPolitikPendapatan', 'pendapatan.js');                                 // v14.42: rekod pendapatan sebenar bulan yang tamat (hujung, selepas semua aliran)
     if (PDN && PDN.tutupBulan) { PDN.tutupBulan({ bulan: bulanLama, tahun: tahunLama }); }
     peristiwa = peristiwa.concat(mesejMasuk(bulan, tahun, tahunBaharu));
-    var akhir = S.loadPlayer();
+    var akhir = S.loadPlayer(), tunai = penyesuaianTunai(asal, akhir, rg, logAtas);
+    if (tunai && tunai.mesej) { peristiwa.push({ jenis: 'tunai', mesej: tunai.mesej }); }
     return {
-      ok: true, bulanLama: bulanLama, tahunLama: tahunLama, bulan: bulan, tahun: tahun, tahunBaharu: tahunBaharu,
+      ok: true, tunai: tunai, bulanLama: bulanLama, tahunLama: tahunLama, bulan: bulan, tahun: tahun, tahunBaharu: tahunBaharu,
       fasa: getFasa(bulan), regenerasi: rg,
       perubahan: { ip: akhir.ip - asal.ip, myr: akhir.myr - asal.myr, ap: akhir.ap - asal.ap, reputasi: akhir.reputasi - asal.reputasi },
       peristiwa: peristiwa,

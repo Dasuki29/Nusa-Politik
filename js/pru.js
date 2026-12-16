@@ -365,6 +365,9 @@
   /** v7.55: senarai kerusi yang dipegang (satu atau dua: Parlimen + DUN serentak). */
   function semuaStatus(p) { var pru = getPRU(p), h = []; if (pru.status) { h.push(pru.status); } if (pru.statusKedua) { h.push(pru.statusKedua); } return h; }
   /** v11.4: negeri kerusi DUN pemain (kerusi negeri lain, cth. bertanding di Selangor walaupun cawangan di Melaka), jika tidak negeri cawangan. */
+  /** v14.86 (maklum balas pemain, baris 67): kerusi DUN pemain di negeri lain (calon kerusi negeri lain) — logik PRN Sarawak / Sabah
+      hanya terpakai jika kerusi DUN itu sendiri di Sarawak / Sabah. */
+  function adunNegeriLain(p, ng) { var n = String(negeriADUN(p) || '').toLowerCase(); return !!n && n.indexOf(ng) < 0; }
   function negeriADUN(p) { var st = p ? semuaStatus(p).filter(function (s) { return s.jenis === 'ADUN'; })[0] : null; return (st && st.negeri) || (p && p.negeri) || ''; }
   function pegang(p, jenis) { return semuaStatus(p).some(function (s) { return s.jenis === jenis; }); }
   function sarawak() { return modul('MyPolitikSarawak', 'sarawak.js'); }
@@ -415,11 +418,11 @@
     opts = opts || {};
     if (!p || SW(p.parti)) { return null; }
     var pru = getPRU(p);
-    if (diSabah(p)) {                                                                // PRN Sabah: kerajaan negeri ikut anggaran 73 DUN Sabah (BN >= 3 kerusi)
+    if (diSabah(p) && !(jenis === 'ADUN' && adunNegeriLain(p, 'sabah'))) {         // PRN Sabah: kerajaan negeri ikut anggaran 73 DUN Sabah (BN >= 3 kerusi)
       if (jenis === 'ADUN') { return pru.sabahPRN ? !!(GRSk(p.parti) ? pru.sabahPRN.kerajaanGRS !== false : p.parti === 'WARISAN' ? pru.sabahPRN.kerajaanWarisan : pru.sabahPRN.kerajaanBN) : null; }
       if (p.parti === 'PBRS') { return null; }
     }
-    if (diSWPH(p) && jenis === 'ADUN') { return pru.sarawakPRN ? !!pru.sarawakPRN.kerajaanPH : false; }   // v14.38: GPS membentuk kerajaan negeri Sarawak
+    if (diSWPH(p) && jenis === 'ADUN' && !adunNegeriLain(p, 'sarawak')) { return pru.sarawakPRN ? !!pru.sarawakPRN.kerajaanPH : false; }   // v14.38: GPS membentuk kerajaan negeri Sarawak
     var A = modul('NusaPaparan', 'paparan.js'), g = A && A.kerusiGabungan ? A.kerusiGabungan(p) : null; if (!g) { return null; }
     var tambah = opts.rampas ? 1 : 0;                                                // kerusi PRK yang dirampas belum dikira
     if (jenis === 'MP') { return (g.BN + tambah) >= g.ambang; }
@@ -434,7 +437,7 @@
     var pru = getPRU(p), ubah = [], presiden = adalahPresiden(p);
     if (pru.aktif) { return false; }
     [pru.status, pru.statusKedua].forEach(function (st) {
-      if (!st || st.kerajaan !== false || st.lain) { return; }
+      if (!st || st.kerajaan !== false || (st.lain && st.jenis !== 'ADUN')) { return; }   // v14.86: ADUN negeri lain disemak ikut kad DUN negeri kerusi
       if (st.jenis === 'MP' && presiden) { return; }
       if (kerajaanSemasa(p, st.jenis) === true) { st.kerajaan = true; ubah.push(st.jenis); }
     });
@@ -1336,7 +1339,9 @@
         var GRn = modul('MyPolitikGerakan', 'gerakan.js'), gbK = GRn && GRn.bonusNegeriPemain ? GRn.bonusNegeriPemain(p) / 100 : 0;   // v14.10: Gerakan Parti Negeri
         g.kerajaan = r() < (SWg && SWg.peluangKerajaan ? SWg.peluangKerajaan(a.partiPopulariti) + gbK : clamp((a.partiPopulariti + 5) / 100 + gbK, 0.25, 0.85));
         var SBk = !SWg && jenis === 'DUN' ? a.sabahPRN : null;                                     // v13.9: kerajaan negeri Sabah (GRS + BN jika BN >= 3 kerusi)
-        if (a.sarawakPRN && jenis === 'DUN') { g.kerajaan = !!a.sarawakPRN.kerajaanPH; SBk = null; }   // v14.38: PRN Sarawak (GPS kerajaan negeri)
+        var luarK = jenis === 'DUN' && !!(a.calonImport && !a.calonImport.negeriSama) && !sekunder;   // v14.86: DUN negeri lain ikut kerusi negeri itu
+        if (luarK) { SBk = null; }
+        if (a.sarawakPRN && jenis === 'DUN' && !luarK) { g.kerajaan = !!a.sarawakPRN.kerajaanPH; SBk = null; }   // v14.38: PRN Sarawak (GPS kerajaan negeri)
         else if (SBk) { g.kerajaan = GRSk(p.parti) ? !!SBk.kerajaanGRS : p.parti === 'WARISAN' ? !!SBk.kerajaanWarisan : SBk.kerajaanBN; }   // v13.55: Warisan   // v13.54: GRS
         else if (!SWg) { var tk = kerajaanDariKerusi(jenis, sekunder); if (tk !== null) { g.kerajaan = tk; } }      // v11.4: status kerajaan ikut anggaran kerusi yang dipaparkan (bukan lambungan berasingan)
         else if (SWg.kerusiPremier) { var kp0 = SWg.kerusiPremier(p); if (kp0) { g.kerajaan = kp0.gabungan >= kp0.ambang; } }   // v12.6: DUN Sarawak: status ikut kerusi GPS yang dipaparkan (70-78/82), bukan lambungan 60-90%
@@ -1370,8 +1375,9 @@
       var dn = kerusiAnggar.dun; if (!dn || (sekunder && a.kerusi && a.kerusi.lain && a.candidateType !== 'DUN')) { return null; }
       return dn.kerajaan >= Math.floor(dn.jumlah / 2) + 1;
     }
-    if (diSabah(p) && musimPBB(p, pru) === 'PRN') { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); pru.sabahPRN = a.sabahPRN; }
-    if (diSWPH(p) && musimPBB(p, pru) === 'PRN') { a.sarawakPRN = swph().kerusiPRN(p, a.partiPopulariti); pru.sarawakPRN = a.sarawakPRN; }   // v14.38: anggaran 82 DUN Sarawak      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
+    var luarPRN = !!(a.calonImport && !a.calonImport.negeriSama && a.candidateType === 'DUN');   // v14.86: calon DUN negeri lain: tiada anggaran PRN Sabah / Sarawak
+    if (diSabah(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); pru.sabahPRN = a.sabahPRN; }
+    if (diSWPH(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sarawakPRN = swph().kerusiPRN(p, a.partiPopulariti); pru.sarawakPRN = a.sarawakPRN; }   // v14.38: anggaran 82 DUN Sarawak      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
     var g1 = ganjaran(k, a.candidateType, false), wins = [], rekods = [];
     ipD = g1.ip; kes.reputasi = g1.rep; siasatMsg = g1.msg;
     if (a.bebas) {                                                              // v13.87: deposit dipulangkan kecuali undi < 1/8

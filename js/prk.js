@@ -129,6 +129,10 @@
     var boleh = jenisBoleh(p);
     var jenis = o.jenis && boleh.indexOf(o.jenis) >= 0 ? o.jenis : (boleh.length === 1 ? boleh[0] : (r() < CONFIG.PELUANG_DUN ? 'DUN' : 'PARLIMEN'));
     if (boleh.indexOf(jenis) < 0) { return { ok: false, peristiwa: [], ralat: 'Jenis kerusi tidak sah.' }; }
+    var KLa = modul('MyPolitikKeluarga', 'keluarga.js'), anakDUN = KLa && KLa.kerusiAnak ? KLa.kerusiAnak(p) : [];   // v14.86 (baris 74): kerusi DUN ini dipegang anak pemain
+    if (jenis === 'DUN' && anakDUN.some(function (kr) { return String(kr || '').toLowerCase() === String(p.dun || '').toLowerCase(); })) {
+      if (boleh.indexOf('PARLIMEN') >= 0 && !o.jenis) { jenis = 'PARLIMEN'; } else { return { ok: false, peristiwa: [], ralat: 'Kerusi DUN ini dipegang anak anda.' }; }
+    }
     var sebab = o.sebab === 'kematian' || o.sebab === 'peletakan' || o.sebab === 'petisyen' ? o.sebab : (r() < CONFIG.PELUANG_KEMATIAN ? 'kematian' : 'peletakan');
     var pertahan = o.pertahan !== undefined ? !!o.pertahan : r() < CONFIG.PELUANG_PERTAHAN;
     var profil = PRU().profilKawasan(p);

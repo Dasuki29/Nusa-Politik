@@ -1740,7 +1740,11 @@
     tm.innerHTML = '📜 Mesyuarat &amp; Usul' + (sedia ? '<span class="dot" title="Mesyuarat tersedia"></span>' : '');
   }
 
-  function render() {
+  function render() {                                                   // v14.86: loadPlayer dikongsi sepanjang satu render (Profil lambat / lag)
+    if (S.snapshot) { S.snapshot(true); }
+    try { return renderAsal.apply(this, arguments); } finally { if (S.snapshot) { S.snapshot(false); } }
+  }
+  function renderAsal() {
     state.renderTerjadual = false;
     if (J && J.selaraskan) { var pj = S.loadPlayer(), tj = pj && !pj.tamat ? J.selaraskan(pj) : null; if (tj) { S.applyEffects({}, { kiraTindakan: false, patch: tj }); } }     // v5.7: satu jawatan bagi setiap peringkat (simpanan lama)
     if (ET && ET.kuatkuasaGantung) { ET.kuatkuasaGantung(); }          // v4.6: lucut jawatan jika digantung
@@ -2097,7 +2101,7 @@
     var OG = W.MyPolitikOrganisasi, p = S.loadPlayer();
     if (!OG || !p) { return; }
     var st = OG.getStruktur(p), tab = st.laluan === 'utama' ? 'induk' : st.laluan;
-    function baris(x) { return '<div class="org-baris' + (x.pemain ? ' is-anda' : '') + '"><span>' + esc(x.jawatan) + '</span><span>' + esc(x.nama) + (x.pemain ? ' (anda)' : '') + '</span></div>'; }
+    function baris(x) { return '<div class="org-baris' + (x.pemain ? ' is-anda' : '') + '"><span>' + esc(x.jawatan) + '</span><span>' + esc(x.nama) + (x.pemain ? ' (anda)' : x.anak ? ' (anak anda)' : '') + '</span></div>'; }   // v14.86
     function blok(o) {
       if (o.senarai) {                                              // v10.6: struktur Pusat PBB (Majlis Tertinggi, Wanita, Pemuda)
         var hs = '<div class="org-peringkat"><h3>' + esc(o.label) + '</h3>';
@@ -2442,6 +2446,7 @@
   })();
   if ($('btn-struktur')) { $('btn-struktur').addEventListener('click', paparStruktur); }
   if ($('btn-bersara')) { $('btn-bersara').addEventListener('click', bersaraAwal); }
+  if ($('btn-menu-bersara')) { $('btn-menu-bersara').addEventListener('click', function () { tutupMenu(); bersaraAwal(); }); }   // v14.86 (maklum balas pemain): butang header tersembunyi di telefon (header boleh tatal)
   $('btn-simpan').addEventListener('click', simpan);
 
   /* ---------- Mula ---------- */

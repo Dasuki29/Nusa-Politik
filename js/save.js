@@ -295,13 +295,18 @@
   }
 
   /** Muat profil (sentiasa lengkap). Pulang objek atau null jika tiada. Data rosak dipulihkan daripada sandaran jika ada. */
+  /* v14.86 (maklum balas pemain: Profil lambat, lag selepas lama bermain): satu render memanggil loadPlayer ~150 kali; setiap panggilan
+     JSON.parse seluruh simpanan (kos meningkat dengan saiz). Dalam tetingkap snapshot (render), hasil dikongsi selagi teks simpanan sama. */
+  var snapAras = 0, snapCache = null;
+  function snapshot(buka) { snapAras = Math.max(0, snapAras + (buka ? 1 : -1)); if (!snapAras) { snapCache = null; } }
   function loadPlayer() {
     var s = storan();
     if (!s) { return null; }
     var mentah;
     try { mentah = s.getItem(KEY); } catch (e) { return null; }
     if (mentah === null) { return null; }
-    try { var p = JSON.parse(mentah); if (sah(p)) { return normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); } } catch (e) { /* rosak: cuba sandaran */ }
+    if (snapAras && snapCache && snapCache.mentah === mentah) { return snapCache.p; }
+    try { var p = JSON.parse(mentah); if (sah(p)) { if (snapAras) { var pn = normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); snapCache = { mentah: mentah, p: pn }; return pn; } return normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); } } catch (e) { /* rosak: cuba sandaran */ }
     return pulihDariSandaran(s);
   }
 
@@ -517,7 +522,7 @@
     buildPlayerProfile: buildPlayerProfile,
     identitiKawasan: identitiKawasan,
     savePlayer: savePlayer,
-    loadPlayer: loadPlayer,
+    loadPlayer: loadPlayer, snapshot: snapshot,
     saveGame: saveGame,
     loadGame: loadGame,
     selamatSerial: selamatSerial,

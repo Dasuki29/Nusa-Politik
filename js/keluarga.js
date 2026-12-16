@@ -228,6 +228,8 @@
     return h.ok ? { ok: true, mesej: a.nama + ' kini ahli ' + nm + '.' } : { ok: false, ralat: h.ralat };
   }
   function labelSayap(s, parti) { var Y = SY(), i = Y && Y.INFO ? Y.INFO[s] : null; return s === 'utama' || !i ? (parti || 'parti') : i.nama + ' ' + (parti || ''); }
+  /** v14.86: jawatan sayap anak (untuk Struktur, js/organisasi.js): [{ kod, nama }]. */
+  function jawatanAnak(p) { var k = p && p.keluarga ? getK(p) : null; return k ? (k.anak || []).filter(function (a) { return !a.meninggal && a.sayap && a.sayap !== 'utama' && a.aras; }).map(function (a) { return { kod: ARAS[a.aras] + a.sayap, nama: a.nama }; }) : []; }
   function jawatanAras(a) { var J0 = J(), kod = a && a.aras && a.sayap && a.sayap !== 'utama' ? ARAS[a.aras] + a.sayap : null, d = kod && J0 && J0.cariDef ? J0.cariDef(kod) : null; return d; }
 
   /* ---------- Bulanan (calendar.js): proses tahunan pada Januari ---------- */
@@ -240,6 +242,7 @@
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], r = rng(o);
     if (!p || p.tamat || (!p.keluarga && !p.dinasti)) { return { peristiwa: ev }; }
     var k = getK(p), dn = getDn(p), kesan = {}, ubah = false;
+    if (p.keluarga && selarasWakilAnak(p, k, ev)) { ubah = true; }   // v14.86 (maklum balas pemain, baris 74)
     if (p.keluarga && berkeluarga(k) && k.bulanProses !== idx(p)) { k.bulanProses = idx(p); bulanan(p, k, kesan, ev, r, o || {}); ubah = true; }   // v14.64: Keharmonian, belanja, latar, peristiwa, Pegawai Khas
     if (p.keluarga && k.tahunProses !== p.tahun && parseInt(p.bulan, 10) === 1) {
       k.tahunProses = p.tahun; ubah = true;
@@ -656,6 +659,20 @@
     }
   }
   /* A: serah kerusi DUN kepada anak */
+  function samaKerusi(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
+  /** v14.86: kerusi DUN yang dipegang anak (untuk prk.js: kekosongan "penyandang meninggal / letak jawatan" bukan kerusi anak). */
+  function kerusiAnak(p) { var k = p && p.keluarga ? getK(p) : null; return k ? (k.anak || []).filter(function (a) { return a.wakil && !a.meninggal; }).map(function (a) { return a.wakil.kerusi; }) : []; }
+  /** v14.86 (pepijat pemain): pemain kini memegang kerusi DUN yang sama dengan anak (cth. menang PRK) — penggal anak tamat. */
+  function selarasWakilAnak(p, k, ev) {
+    var PRm = modul('MyPolitikPRU', 'pru.js'), pr = PRm && PRm.getPRU ? PRm.getPRU(p) : null, ubah = false; if (!pr) { return false; }
+    var kerusiP = [pr.status, pr.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN'; }).map(function (x) { return x.kerusi; });
+    (k.anak || []).forEach(function (a) {
+      if (!a.wakil || !kerusiP.some(function (kr) { return samaKerusi(kr, a.wakil.kerusi); })) { return; }
+      var m = '🔁 Penggal ' + namaDiri(a.nama) + ' sebagai ADUN ' + a.wakil.kerusi + ' tamat: anda kini wakil rakyat kerusi itu.';
+      a.wakil = null; ubah = true; k.berita = [m].concat(k.berita || []).slice(0, 3); ev.push({ jenis: 'keluarga', mesej: m });
+    });
+    return ubah;
+  }
   function statusWakil(p) { return p && p.pru && p.pru.status ? p.pru.status : null; }
   function semakSerah(p, k, a) {
     var C = CONFIG.SERAH; if (!a) { return 'Anak tidak dijumpai.'; }
@@ -852,7 +869,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, setGaya: setGaya, lantikPegawai: lantikPegawai,

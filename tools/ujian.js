@@ -5213,6 +5213,59 @@ ujian('v14.85 Presiden boleh memilih Menteri Besar dalam rundingan nasional (gab
   } finally { PPx.anggarKerusi = asalA; S.clearPlayer(); }
 });
 
+ujian('v14.86 Pepijat 67: PH berpangkalan Sarawak menang DUN negeri lain (Chennah, N. Sembilan): status kerajaan ikut DUN negeri kerusi, bukan PRN Sarawak', () => {
+  P.daftar({ parti: 'PKR' }); const p0 = S.loadPlayer();
+  P.tetap({ parti: 'PKR', negeri: 'Sarawak', pru: Object.assign({}, PRU.getPRU(p0), { sarawakPRN: { GPS: 72, PH: 6, PSB: 1, lain: 3, kerajaanPH: false },
+    status: { jenis: 'ADUN', kerusi: 'Chennah', sejakTahun: 2032, sejakBulan: 3, kerajaan: false, lain: true, negeriSama: false, negeri: 'Negeri Sembilan' }, aktif: null }),
+    kerusiNasional: { tahun: p0.tahun, bulan: p0.bulan, parti: 80, rakan: 40, pembangkang: 100, bebas: 2, kerajaan: true, dun: { jumlah: 36, kerajaan: 35, pembangkang: 0, bebas: 1 } } });
+  sama(PRU.negeriADUN ? PRU.negeriADUN(S.loadPlayer()) : 'Negeri Sembilan', 'Negeri Sembilan');
+  sama(PRU.kerajaanSemasa(S.loadPlayer(), 'ADUN'), true, 'ikut DUN N. Sembilan (35/36)');
+  betul(PRU.baikiStatusKerajaan(), 'simpanan dibaiki'); sama(PRU.getPRU(S.loadPlayer()).status.kerajaan, true); betul(KB.getKabinet(S.loadPlayer()).lobi, 'lobi DUN dibuka semula');
+  // ADUN di Sarawak sendiri: logik PRN Sarawak kekal
+  P.tetap({ kabinet: null, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'ADUN', kerusi: 'Batu Kawah', kerajaan: false } }) });
+  sama(PRU.kerajaanSemasa(S.loadPlayer(), 'ADUN'), false, 'GPS kerajaan negeri Sarawak');
+  S.clearPlayer();
+});
+
+ujian('v14.86 Pepijat 74: anak ADUN Air Putih — PRK bukan kerusi anak; pemain menang kerusi itu menamatkan penggal anak', () => {
+  const KL = g.MyPolitikKeluarga, PK = g.MyPolitikPRK;
+  P.daftar({}); const p0 = S.loadPlayer(); P.tetap({ dun: 'Air Putih' });
+  const k = KL.getK(S.loadPlayer()); k.anak = [{ id: 'a1', nama: 'Ali', j: 'L', lahir: 1990, wakil: { jenis: 'ADUN', kerusi: 'Air Putih', tahun: 2030 } }];
+  P.tetap({ keluarga: k, pru: Object.assign({}, PRU.getPRU(p0), { status: { jenis: 'MP', kerusi: 'Kemaman', kerajaan: true }, aktif: null }) });
+  sama(KL.kerusiAnak(S.loadPlayer()).join(), 'Air Putih');
+  let t = PK.triggerByElection({ paksa: true, rng: () => 0 }); betul(!t.ok || PK.getPRK(S.loadPlayer()).aktif.jenis === 'PARLIMEN', 'PRK bukan DUN anak: ' + JSON.stringify(t.ralat || ''));
+  t = PK.triggerByElection({ paksa: true, jenis: 'DUN', rng: () => 0 }); if (t.ok === true) { sama(PK.getPRK(S.loadPlayer()).aktif.jenis, 'PARLIMEN'); }
+  // pemain menang kerusi Air Putih (simpanan lama): penggal anak tamat
+  P.tetap({ prk: null, pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { aktif: null, statusKedua: { jenis: 'ADUN', kerusi: 'Air Putih', kerajaan: true } }) });
+  const ev = KL.prosesBulan({ rng: () => 0.5 }).peristiwa; betul(ev.some((e) => /Penggal .* tamat/.test(e.mesej)), JSON.stringify(ev.map((e) => e.mesej)));
+  sama(KL.getK(S.loadPlayer()).anak[0].wakil, null); sama(KL.kerusiAnak(S.loadPlayer()).length, 0);
+  S.clearPlayer();
+});
+
+ujian('v14.86 Pepijat 71: penyesuaian tunai bulanan (awal + pendapatan + butiran + lain = akhir)', () => {
+  P.daftar({}); P.tetap({ myr: 50000 });
+  const C = g.MyPolitikCalendar; let r = C.majuBulan(); betul(r.ok, r.ralat);
+  const t = r.tunai; betul(t, 'tunai'); sama(Math.round(t.awal + t.pendapatan + t.butiran.reduce((a, x) => a + x.myr, 0) + t.lain), Math.round(t.akhir), JSON.stringify(t));
+  S.clearPlayer();
+});
+
+ujian('v14.86 Pepijat 77: Pengerusi Negeri AMANAH (Konvensyen Negeri) dipapar dalam Struktur & dikira Pengerusi untuk MB', () => {
+  const NG = g.MyPolitikNegeri; P.daftar({ parti: 'AMANAH' }); const p0 = S.loadPlayer();
+  P.tetap({ parti: 'AMANAH', amanah: Object.assign({}, p0.amanah || {}, { negeri: { tahun: p0.tahun, sasaran: 'pengerusi', hasil: { menang: true }, jawatan: 'pengerusi', nama: p0.negeri } }) });
+  const st = NG.status(S.loadPlayer()); betul(st.sayaPengerusi, 'pemain Pengerusi'); betul(/\(anda\)/.test(NG.htmlStruktur(S.loadPlayer())), 'Struktur: (anda)');
+  P.tetap({ amanah: Object.assign({}, S.loadPlayer().amanah, { negeri: null }) }); sama(NG.status(S.loadPlayer()).sayaPengerusi, false, 'penggal tamat');
+  S.clearPlayer();
+});
+
+ujian('v14.86 Pepijat 73: jawatan sayap anak dipapar dalam Struktur (bukan nama NPC)', () => {
+  const OG = g.MyPolitikOrganisasi, KL = g.MyPolitikKeluarga; P.daftar({}); const k = KL.getK(S.loadPlayer());
+  k.anak = [{ id: 'a1', nama: 'Nurul Huda binti Ahmad', j: 'P', lahir: 1995, sayap: 'wanita', aras: 5 }]; P.tetap({ keluarga: k });
+  sama(KL.jawatanAnak(S.loadPlayer())[0].kod, 'sayap_bahagian_wanita');
+  const b = OG.blok(S.loadPlayer(), 'bahagian', 'wanita'); sama(b.ketua.nama, 'Nurul Huda binti Ahmad'); betul(b.ketua.anak);
+  const st = OG.getStruktur(S.loadPlayer()); sama(st.sayap.wanita.peringkat.bahagian.ketua.nama, 'Nurul Huda binti Ahmad');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

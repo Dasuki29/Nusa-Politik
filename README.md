@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pru.js`, `keluarga.js`, `prk.js`, `save.js`, `calendar.js`, `negeri.js`, `organisasi.js` (v14.86) | Pembetulan maklum balas: ADUN negeri lain bukan PRN Sarawak, kerusi anak, render lebih pantas, penyesuaian tunai, mod gelap Keluarga, Pengerusi Negeri AMANAH, anak dalam Struktur, Bersara dalam Menu |
 | `pru.js`, `pru-ui.js` (v14.85) | Presiden parti yang juga ADUN di negeri yang dimenangi boleh memilih Menteri Besar / Ketua Menteri dalam rundingan nasional (termasuk majoriti sendiri) |
 | `laluan.js`, `laluan-ui.js`, `kabinet.js`, `pru-ui.js` (v14.84) | Laluan PM & MB: calon MB ikut skor (mana-mana ADUN parti, perkenan Istana), Krisis Majoriti tengah penggal (Akuan Berkanun, menghadap Agong), calon kompromi PM selepas PRU, pencapaian Majoriti Akuan Berkanun |
 | `gelaran.js`, `sampingan-ui.js` (v14.83) | Pembetulan: penarikan balik gelaran (dipecat) hanya bagi gelaran sedia ada; gelaran baharu selepas kembali aktif dipaparkan; senarai gelaran dilucut |

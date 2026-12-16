@@ -142,7 +142,7 @@
   function namaPresiden(p) {
     if (sayaPresiden(p)) { return p.nama || 'Anda'; }
     var OG = root.MyPolitikOrganisasi;
-    try { if (OG && OG.getStruktur) { var st = OG.getStruktur(p); return (ctx.sayap ? st.sayap[p.sayap].peringkat.pusat : st.induk.pusat).ketua.nama; } } catch (e) { /* jatuh ke lalai */ }
+    try { if (OG && OG.blok) { return OG.blok(p, 'pusat', ctx.sayap ? p.sayap : null).ketua.nama; } if (OG && OG.getStruktur) { var st = OG.getStruktur(p); return (ctx.sayap ? st.sayap[p.sayap].peringkat.pusat : st.induk.pusat).ketua.nama; } } catch (e) { /* jatuh ke lalai */ }   // v14.86: satu blok sahaja (Profil lambat)
     return ctx.sayap ? 'Ketua Sayap' : 'Presiden Parti';
   }
 
@@ -205,6 +205,13 @@
       var c = senaraiCalon(p, bp, 'mula').filter(function (x) { return !x.pemain; })[0];
       bp.pengerusi = { id: c.id, nama: c.nama, bahagian: c.bahagian, pemain: false }; bp.tahunLantik = p.tahun; bp.musimLantik = 0;
       bp.ajk = ajkNpc(p, bp, c.id); bp.wajib = negeriKecil(p) ? wajibKB(p, bp, c.id) : [];
+    }
+    var AMn = !ctx.sayap && p && p.parti === 'AMANAH' ? root.MyPolitikAmanah : null, jnA = AMn && AMn.jawatanNegeri ? AMn.jawatanNegeri(p) : null;   // v14.86 (maklum balas pemain, baris 77)
+    if (jnA && jnA.jawatan === 'pengerusi' && !(bp.pengerusi && bp.pengerusi.pemain)) {        // Pengerusi Negeri dipilih Konvensyen Negeri AMANAH = Pengerusi dalam Struktur / syarat MB
+      bp.pengerusi = { id: 'pemain', nama: p.nama || 'Anda', bahagian: p.bahagian || '', pemain: true }; bp.ajk = (bp.ajk || []).filter(function (x) { return x.id !== 'pemain'; });
+    }
+    else if (AMn && !(jnA && jnA.jawatan === 'pengerusi') && bp.pengerusi && bp.pengerusi.id === 'pemain') {   // penggal Konvensyen tamat: kembali kepada Pengerusi NPC
+      var cA = senaraiCalon(p, bp, 'amanah' + p.tahun).filter(function (x) { return !x.pemain; })[0]; if (cA) { bp.pengerusi = { id: cA.id, nama: cA.nama, bahagian: cA.bahagian, pemain: false }; }
     }
     if (wanitaCtx() && !bp.namaP) {                                // v7.41: simpanan lama sayap perempuan menyimpan nama lelaki (Dato' ...): jana semula nama NPC secara tetap
       var baiki = function (e) { if (e && !e.pemain && /^Dato' /.test(e.nama || '')) { e.nama = janaNama(S().rngBerbenih(String(p.id) + ctx.kunci + '|nmP|' + e.id), true, 'bahagian'); } };

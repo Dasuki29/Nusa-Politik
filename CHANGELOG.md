@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.86 — 🐞 Pembetulan maklum balas pemain (baris 65–81)
+
+- **Baris 67** (PKR, ADUN Chennah ditanda pembangkang): pemain berpangkalan Sarawak yang menang DUN **negeri lain** diproses dengan logik PRN Sarawak (GPS kerajaan negeri). Kini anggaran PRN Sarawak / Sabah hanya bagi kerusi DUN di negeri itu; status kerajaan ikut DUN negeri kerusi. Simpanan lama dibaiki automatik (lobi DUN dibuka semula). Kad DUN: label lawan ikut parti pemain (pemain PH: "BN", bukan "PH 0").
+- **Baris 74** (anak ADUN Air Putih): PRK "penyandang meninggal / letak jawatan" tidak lagi berlaku di kerusi DUN anak (bertukar kepada kerusi Parlimen jika ada). Jika pemain memegang kerusi yang sama dengan anak, penggal anak tamat (simpanan lama dibaiki bulan berikutnya).
+- **Baris 81 & 76** (Profil lambat, lag selepas lama bermain): satu render memanggil `loadPlayer()` ~150 kali, setiap kali JSON.parse seluruh simpanan (kos meningkat dengan saiz simpanan). Kini hasil dikongsi sepanjang satu render (`S.snapshot`), dan nama Presiden negeri tidak lagi membina seluruh Struktur.
+- **Baris 71** (tunai tidak sepadan): pendapatan dalam pratonton ialah anggaran sebelum perbelanjaan / peristiwa bulanan. Notifikasi bulanan baharu "💵 Tunai: awal → akhir (pendapatan · perbelanjaan berlog · lain-lain)".
+- **Baris 65** (mod gelap): teks kotak ringkasan Keluarga, tag dan peristiwa kini kelihatan.
+- **Baris 77** (Pengerusi Negeri AMANAH tiada dalam Struktur): Pengerusi Negeri yang dipilih Konvensyen Negeri kini Pengerusi dalam Struktur dan dikira untuk syarat MB; kembali kepada NPC apabila penggal tamat.
+- **Baris 73** (anak Ketua Muslimat tiada dalam Struktur): jawatan sayap anak menggantikan nama NPC dalam Struktur ("(anak anda)").
+- **Baris 79** (butang Bersara hilang): butang 🏁 di header tersorok kerana header boleh ditatal di telefon; kini juga dalam Menu 🏠.
+
 ## v14.85 — 🏛️ Presiden parti boleh memilih Menteri Besar
 
 Soalan pemain: "adakah presiden sesebuah parti boleh menjadi MB/KM?" Ya (cth. Presiden PAS ialah MB Terengganu 1999–2004). Mockup dipersetujui.

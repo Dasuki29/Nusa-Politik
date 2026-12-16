@@ -6547,6 +6547,10 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.86 Pembetulan maklum balas */
+  ["(anak anda)", "(your child)"], ["🏁 Bersara", "🏁 Retire"], ["Kerusi DUN ini dipegang anak anda.", "This State Assembly seat is held by your child."],
+  ["🔁 Penggal {x} sebagai ADUN {y} tamat: anda kini wakil rakyat kerusi itu.", "🔁 {x}'s term as assemblyman for {y} ends: you now represent that seat."],
+  ["💵 Tunai: RM {n} → RM {m}", "💵 Cash: RM {n} → RM {m}"], ["pendapatan {x}", "income {x}"], ["lain-lain {x}).", "others {x})."], ["lain-lain {x}", "others {x}"],
   /* v14.85 Presiden memilih MB */
   ["Anda mesti ADUN di negeri yang dimenangi parti.", "You must be an assemblyman in a state your party won."],
   ["Anda memilih untuk kekal di negeri sebagai {x} {y}.", "You choose to stay in the state as {x} of {y}."],
