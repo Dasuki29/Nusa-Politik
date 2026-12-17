@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `psm.js`, `psm-ui.js`, `psm-data.js`, `parti.js` (v14.96) | PSM (Parti Sosialis Malaysia) dalam Lain-lain: mod ringan, Parti Kecil (kempen isu, khidmat rakyat, pakatan / Kuasa Ketiga, penentu kerajaan) |
 | `sosial.js`, `sosial-ui.js`, `gelaran.js` (v14.95) | Media Sosial (pengikut, hantaran, tular / kontroversi, pengurus); gelaran Datuk ikut istiadat tahunan berpeluang (48 bulan, Reputasi ≥ 55) |
 | `putaran.js`, `organisasi.js` (v14.94) | Putaran pemimpin sayap NPC setiap tahun pemilihan (had penggal Pemuda / Puteri), tag 🆕 / sejak dalam Struktur |
 | `kerabat.js`, `kerabat-ui.js`, `gelaran.js`, `keluarga.js`, `index.html` (v14.93) | Kerabat Diraja: keturunan semasa cipta watak, gelaran Tengku / Tunku / Raja / Syed, Hubungan Istana, pasangan & anak kerabat (Megat / Puteri Perak & Kedah) |
@@ -289,6 +290,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
+node tools/ujian-psm.js          # pelayar: daftar PSM (Sungai Siput), kad Parti Kecil, istilah, EN v14.96
 node tools/ujian-sosial.js       # pelayar: kad Media Sosial v14.95 (hantaran, kontroversi, EN)
 node tools/ujian-putaran.js      # pelayar: putaran pemimpin sayap v14.94 (tag 🆕, notifikasi EN)
 node tools/ujian-kerabat.js      # pelayar: cipta watak Kerabat Diraja, kad 👑, Majlis Istana v14.93 (EN)

@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.96 — ✊ PSM (Parti Sosialis Malaysia)
+
+Maklum balas pemain (baris 82): "tambah PSM". Mockup dipersetujui.
+- PSM boleh dimain dalam kumpulan **Lain-lain** (mod ringan, Semenanjung): cip menu, pilihan pendaftaran, Lompat Parti, logo lencana teks (`assets/images/logo-psm.svg`).
+- Struktur (⚠️ andaian): Cawangan (kawasan DUN) → Kawasan (Parlimen, 165) → Pusat; Pengerusi Cawangan / Kawasan; Jawatankuasa Pusat; Kongres Nasional bulan 7; pemilihan setiap 2 tahun dari 2027; sayap Pemuda Sosialis dan Wanita Sosialis (tiada Puteri). Keahlian ~3,000 dibahagi ikut pemilih dan peratus pengundi India.
+- Kad ✊ PSM: Parti Kecil (enjin seperti BERJASA): Kekuatan Parti (mula 6, undi 1–12%), ✊ Kempen isu rakyat (gaji minimum / perumahan & peneroka bandar / pekerja ladang / alam sekitar), 🩺 Khidmat rakyat percuma (kerusi India ≥ 15%: Kekuatan +1), 🤝 Pakatan PH / PN (Kongres Nasional meluluskan 80% — Demokratik Sentralisme) atau ✊ Kuasa Ketiga (ofset +2), PRU solo (kerusi India ≥ 15%: ofset +3), ⚖️ Penentu kerajaan (Timbalan Menteri Sumber Manusia).
+- Agenda mesyuarat dan slogan PSM, kubu peta, avatar.
+- Fail baharu: `js/psm.js`, `js/psm-ui.js`, `js/psm-data.js`, `data/psm-semenanjung.csv`, `tools/build-psm.js`, `tools/ujian-psm.js`, `assets/images/logo-psm.svg`.
+- ⚠️ Struktur, takwim, keahlian dan semua angka mekanik ialah andaian permainan; watak NPC fiksyen.
+
 ## v14.95 — 📱 Media Sosial & 🎖️ gelaran Datuk lebih susah
 
 Maklum balas pemain (baris 78): "Tambah kemudahan seperti media sosial" dan "Susahkan untuk mendapat gelaran exp. dato". Mockup dipersetujui.

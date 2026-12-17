@@ -208,6 +208,10 @@
       sumber: 'Wikipedia (ANDAIAN)',
       jawatan: { ajk_cawangan: { kerusi: 9 }, ajk_bahagian: { kerusi: 15 }, naib_ketua_bahagian: { tutup: 'Bahagian parti ini memilih Ketua, Timbalan Ketua dan AJK sahaja (andaian permainan).' }, ahli_mkt: { kerusi: 15 } }
     },
+    PSM: {   // v14.96 (ANDAIAN): parti kader kecil
+      sumber: 'Maklumat awam (ANDAIAN)', kitaran: { mula: 2027, tahun: 2 },
+      jawatan: { ajk_cawangan: { kerusi: 5 }, ajk_bahagian: { kerusi: 9 }, naib_ketua_bahagian: { tutup: 'Kawasan PSM memilih Pengerusi, Timbalan Pengerusi dan AJK sahaja (andaian permainan).' }, ahli_mkt: { kerusi: 15 } }
+    },
     WARISAN: { sumber: 'Wikipedia (ANDAIAN)', jawatan: { ahli_mkt: { kerusi: 20 } } },
     GAGASAN: { sumber: 'Wikipedia (ANDAIAN)', jawatan: { ahli_mkt: { kerusi: 18 } } },
     PBS: {
@@ -254,7 +258,7 @@
 
   /* v14.3: audit menyeluruh Fasa 2: tiada G10 / G2 UMNO bagi parti lain. Sayap Bahagian memilih 5 Perwakilan ke perhimpunan sayap sendiri (ANDAIAN 5).
      PKR: semua anggota Cabang hadir Mesyuarat Agung Tahunan Cabang (Fasal 33.2), jadi tiada wakil sayap; wakil Kongres AMK / Wanita kekal (wakilDewanPA). */
-  ['BERJASA', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
+  ['BERJASA', 'PSM', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
   if (STRUKTUR.PKR) { STRUKTUR.PKR.tanpaG10 = true; }
   function untuk(p) { var k = p && p.parti; return k && STRUKTUR[k] ? STRUKTUR[k] : null; }
   /** Entri jadual bagi jawatan d (atau kod) untuk parti pemain; padanan tepat, kemudian corak 'awalan_*'. */

@@ -25,7 +25,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.click('[data-gab="LAIN"]'); await pg.waitForTimeout(300);
   if (process.env.SKRIN_MENU) { const m = await pg.$('.poster'); if (m) { await m.screenshot({ path: process.env.SKRIN_MENU }); } }
   const cip = await pg.$$eval('#gab-lain .poster__chip', (l) => l.map((x) => x.getAttribute('data-parti')).join(','));
-  semak(cip === 'BERJASA,WARISAN', 'cip Lain-lain: ' + cip);
+  semak(cip === 'BERJASA,WARISAN,PSM', 'cip Lain-lain: ' + cip);   // v14.96: PSM
   semak(await pg.$$eval('#gab-lain img', (l) => l.every((i) => i.complete && i.naturalWidth > 0)), 'logo Lain-lain dimuat');
   await pg.click('#gab-lain .poster__chip[data-parti="WARISAN"]'); await pg.waitForTimeout(2500);
   semak(await pg.$eval('#s-parti', (x) => x.value) === 'WARISAN', 'cip Warisan terus ke pendaftaran');

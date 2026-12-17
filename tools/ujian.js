@@ -5518,6 +5518,29 @@ ujian('v14.95 Gelaran Datuk lebih susah: 48 bulan, Reputasi >= 55, hanya bulan i
   P.tetap({ reputasi: 80, integriti: { skor: 90 }, kerabat: { jenis: 'keturunan', negeri: 'Pahang', istana: 70, mula: true } }); sama(GL.peluangIstiadat(S.loadPlayer()), 0.75);
   S.clearPlayer();
 });
+ujian('v14.96 PSM: data Semenanjung, takwim 3/5/7, Kekuatan Parti, kempen isu, khidmat, pakatan (Kongres / Kuasa Ketiga), ofset India (baris 82)', () => {
+  const M = g.MyPolitikPSM, D = g.MyPolitikData, PT = g.MyPolitikParti, DT = g.MyPolitikPSMData, fs = require('fs'), path = require('path');
+  const h = D.rowsToHierarchy(D.teksKeBaris(fs.readFileSync(path.join(__dirname, '..', 'data', 'psm-semenanjung.csv'), 'utf8')));
+  let ahli = 0; h.negeri.forEach((n) => n.bahagian.forEach((b) => b.dun.forEach((d) => d.cawangan.forEach((c) => { ahli += c.ahli || c.jumlahAhli || 0; }))));
+  betul(!h.negeri.some((n) => /Sabah|Sarawak/.test(n.nama)), 'Semenanjung sahaja'); sama(Object.keys(DT.parlimen).length, 165);
+  betul(DT.parlimen['P.062'] && DT.parlimen['P.062'].i >= 15, 'Sungai Siput: India >= 15%');
+  sama(PT.info('PSM').penuh, 'Parti Sosialis Malaysia'); sama(PT.info('PSM').sayap.join(), 'pemuda,wanita');
+  betul(M.adalahTahunPemilihan(null, 2027) && M.adalahTahunPemilihan(null, 2029) && !M.adalahTahunPemilihan(null, 2028), 'pemilihan setiap 2 tahun dari 2027');
+  S.savePlayer(S.buildPlayerProfile({ parti: 'PSM', nama: 'Kumar a/l Rajan', demografik: D.tentukanDemografi('Lelaki', 40, 'PSM'), cawangan: { negeri: 'Perak', bahagian: 'Sungai Siput', dun: 'Lintang', nama: 'Cawangan PSM Lintang', kod: { parlimen: '062', dun: '1' } } }));
+  P.tetap({ ap: 10, myr: 50000, kod: { parlimen: '062', dun: '1' } });
+  let p = S.loadPlayer(); sama(p.parti, 'PSM'); sama(M.kekuatan(p), 6); betul(M.undiParti(p) > 1 && M.undiParti(p) < 2);
+  const of0 = M.ofset(p); let r = M.dakwah('ladang'); betul(r.ok, r.ralat); sama(M.kekuatan(S.loadPlayer()), 7); betul(!M.dakwah('gaji').ok, 'sebulan sekali');
+  r = M.khidmat(); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(M.kekuatan(p), 8, 'khidmat: India >= 15%'); betul(!M.khidmat().ok, 'sebulan sekali');
+  betul(M.ofset(p) > -14 + 0.12 * 8, 'ofset India +3: ' + M.ofset(p));
+  // pakatan: 6 bulan sebelum PRU
+  const pr = M.keadaan(p).jadualPRU, tB = Math.floor((pr - 3) / 12), bB = ((pr - 3) % 12) || 12; P.tetap({ tahun: bB === 12 ? tB - 1 : tB, bulan: bB });
+  r = M.runding('PH', { rng: (() => { const q = [0, 0.9]; return () => q.shift(); })() }); betul(r.ok && !r.jaya && /Kongres Nasional PSM menolak/.test(r.mesej), 'Kongres menolak: ' + r.mesej);
+  P.tetap({ psm: Object.assign({}, S.loadPlayer().psm, { pakatan: null }) });
+  r = M.runding('KETIGA'); betul(r.ok && r.jaya, r.ralat); p = S.loadPlayer(); const o1 = M.ofset(p);
+  betul(Math.abs(o1 - (-14 + 0.12 * 8 + 2 + 3)) < 0.11, 'Kuasa Ketiga +2 & India +3: ' + o1); sama(M.lawan(p).join(), 'PH,PN');
+  sama(PT.ke('Perhimpunan Agung UMNO (PAU) bulan 9 · Ketua Bahagian · Pemuda'), 'Kongres Nasional PSM bulan 7 · Pengerusi Kawasan · Pemuda Sosialis');
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -49,7 +49,7 @@
     var m = MP(), semua = m && m.NEGERI14 ? m.NEGERI14 : [];
     if (SARAWAK.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sarawak'; }); }
     if (SABAH.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sabah'; }); }
-    if (p.parti === 'BERJASA') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
+    if (p.parti === 'BERJASA' || p.parti === 'PSM') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
     return semua;
   }
   function asas(p, kod) { var m = MP(); return m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50; }
