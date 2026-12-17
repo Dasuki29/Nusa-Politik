@@ -943,6 +943,7 @@ option { background: var(--bg-elev-2); color: var(--text); }
   border: 2px solid var(--border); background: var(--bg-elev-2); color: var(--text-muted); transition: all var(--transition); }
 .stepper__t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stepper li.is-done { color: var(--gold); }
+.stepper li[aria-current="step"] { color: var(--text); }   /* v14.99: langkah semasa */
 .stepper li.is-done .stepper__n { background: var(--gold); border-color: var(--gold); color: #2B2100; }
 .stepper li.is-done + li::before { background: var(--gold); }
 @media (max-width: 479.98px) { .stepper__t { display: none; } }
@@ -1499,6 +1500,47 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .field--penuh { grid-column: 1 / -1; }
 .nota-cawangan { margin: 12px 0 0; font-size: .78rem; color: var(--text-muted); }
 
+/* ---------- v15.00: susun atur skrin daftar (mockup v15.00 C, D, E) ---------- */
+.form-grid--nama { align-items: start; }                                        /* E: Jantina sebaris dengan Keturunan */
+.howto-lipat > summary { list-style: none; }
+.howto-lipat > summary::-webkit-details-marker { display: none; }
+.howto-lipat__tajuk { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elev-1); font-weight: 700; color: var(--white); }
+.howto-lipat__tajuk::before { content: "\25B8"; transition: transform .2s; }
+.howto-lipat[open] > .howto-lipat__tajuk { margin-bottom: var(--space-3); }
+.howto-lipat[open] > .howto-lipat__tajuk::before { transform: rotate(90deg); }
+.avatar-ket { display: none; margin: var(--space-2) 0 0; font-size: .8rem; color: var(--text-muted); }
+.pratonton-bar { display: none; }
+@media (min-width: 601px) { .howto-lipat > summary { display: none; } }
+@media (max-width: 600px) {
+  .hero--reg .hero__art { display: none; }                                      /* C: ilustrasi disorok pada telefon */
+  .hero--reg { padding-bottom: calc(var(--space-5) + 30px); }
+  .avatar-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .av__box { padding: 8px 4px; }
+  .av__box svg { width: 56px; height: 56px; }
+  .av__desc { display: none; }
+  .avatar-ket { display: block; }
+  /* sayap terkunci jadi cip kecil satu baris */
+  .sayap-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .sy { flex: 1 1 calc(50% - 8px); }
+  .sy:has(input:disabled) { flex: 0 0 auto; }
+  .sy:has(input:disabled) .sy__box { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border-style: dashed; transform: none; }
+  .sy:has(input:disabled) .sy__box > :not(.sy__nama) { display: none; }
+  .sy:has(input:disabled) .sy__nama { font-size: .78rem; }
+  .sy:has(input:disabled) .sy__nama::before { content: "\1F512\00A0"; }
+}
+@media (max-width: 899.98px) {
+  .kad-permulaan { display: none; }                                             /* D: diganti bar pratonton */
+  body:not(.menu-aktif) .pratonton-bar { display: flex; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); align-items: center; gap: 10px;
+    padding: 6px 12px 6px 6px; border: 2px solid var(--border); border-radius: 14px; background: var(--bg-elev-1); box-shadow: 0 6px 18px rgba(0,0,0,.35); font-size: .8rem; line-height: 1.3; }
+  body:not(.menu-aktif):has(.pratonton-bar) .app-footer { padding-bottom: 84px; }
+  .pratonton-bar__av svg { display: block; width: 36px; height: 36px; }
+  .pratonton-bar__teks { min-width: 0; display: flex; flex-direction: column; }
+  .pratonton-bar__baris { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pratonton-bar b { color: var(--white); }
+  .pratonton-bar small { color: var(--text-muted); }
+}
+
+
 /* ==========================================================================
    Nusa Politik — responsive.css
    Mobile-first: style.css sudah direka untuk telefon. Fail ini
@@ -1835,6 +1877,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
         <div class="hero__band" aria-hidden="true"></div>
       </section>
 
+      <details class="howto-lipat" id="howto-lipat"><summary class="howto-lipat__tajuk">Cara bermain (3 langkah)</summary>
       <ol class="howto" aria-label="Cara bermain">
         <li style="--c:#2ECC71">
           <span class="howto__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
@@ -1849,6 +1892,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
           <div><h2 class="howto__h">3. Menuju PAU</h2><p>Tahun pemilihan: rebut kerusi Pusat hingga Presiden, kemudian Perhimpunan Agung (PAU) <span data-jenama-skip data-takwim="pau">bulan 9</span>.</p></div>
         </li>
       </ol>
+      </details>
+      <script>try { if (window.matchMedia('(min-width: 601px)').matches) { document.getElementById('howto-lipat').open = true; } } catch (e) { document.getElementById('howto-lipat').open = true; }</script>   <!-- v15.00: dilipat pada telefon sahaja -->
 
       <section id="resume" class="card card--gold" hidden aria-live="polite">
         <div class="card__header">
@@ -1998,6 +2043,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
           <fieldset class="form-section">
             <legend><svg class="legend-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l3 6 6 .9-4.5 4.4 1 6.2L12 16.5 6.5 19.5l1-6.2L3 8.9 9 8Z"/></svg>Watak anda</legend>
             <div class="avatar-grid" id="avatar-grid" role="radiogroup" aria-label="Pilih avatar watak"></div>
+            <p class="avatar-ket" id="avatar-ket"></p>   <!-- v15.00: keterangan avatar dipilih (telefon) -->
             <p class="avatar-hint" id="avatar-hint">Avatar dicadangkan mengikut jantina dan umur anda. Anda boleh menukarnya.</p>
             <p class="field__error" id="e-avatar" role="alert"></p>
           </fieldset>
@@ -2082,7 +2128,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
         </form>
 
         <aside class="dashboard-layout__side stack" aria-label="Keadaan permulaan">
-          <section class="stats-panel">
+          <section class="stats-panel kad-permulaan">
             <h2 class="stats-panel__title">Permulaan anda</h2>
             <div class="preview-avatar" id="preview-avatar" aria-live="polite"></div>
             <p><span class="badge-office badge-office--ahli" id="m-jawatan">Ahli Biasa</span></p>
@@ -2116,6 +2162,11 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
             </ul>
           </section>
         </aside>
+        <!-- v15.00: pratonton watak melekat di bawah skrin (telefon & tablet; ganti kad Permulaan anda) -->
+        <div class="pratonton-bar" id="pratonton-bar" aria-hidden="true">
+          <span class="pratonton-bar__av" id="pb-av"></span>
+          <span class="pratonton-bar__teks"><span class="pratonton-bar__baris"><b id="pb-nama">Nama anda</b> · <span id="pb-parti" data-jenama-skip data-i18n-skip>UMNO</span> · <span id="pb-jawatan">Ahli Biasa</span></span><small>IP <span id="pb-ip">10</span> · <span id="pb-myr">RM 1,000</span> · AP <span id="pb-ap">5</span></small></span>
+        </div>
       </div>
     </div>
   </main>

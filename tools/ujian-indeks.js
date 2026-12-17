@@ -84,6 +84,19 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   await p3.selectOption('#s-parti', 'DAP'); await p3.waitForTimeout(2500);
   betul(await p3.evaluate(() => document.querySelector('[data-takwim="pau"]').textContent === 'bulan 3' && /Kongres Kebangsaan DAP bulan 3/.test(document.querySelectorAll('.howto p')[2].textContent)), 'v14.99: DAP Kongres Kebangsaan bulan 3');
   await p3.close();
+  /* v15.00: susun atur (mockup A–E) */
+  const p4 = await b.newPage({ viewport: { width: 360, height: 740 } }); await p4.goto(base + '/index.html'); await p4.waitForTimeout(1200);
+  const ma = await p4.evaluate(() => { const g = [].map.call(document.querySelectorAll('.gab__btn'), (x) => Math.round(x.getBoundingClientRect().left)); return { baharu: Math.round(document.querySelector('[data-menu="baharu"]').getBoundingClientRect().bottom), kiri: [...new Set(g)].length, bar: getComputedStyle(document.getElementById('pratonton-bar')).display }; });
+  betul(ma.baharu <= 740 && ma.kiri === 2 && ma.bar === 'none', 'v15.00 A: Permainan baharu dalam skrin pertama 360×740, gabungan 2 lajur, bar pratonton tersorok di menu (' + JSON.stringify(ma) + ')');
+  await p4.click('[data-menu="baharu"]'); await p4.waitForTimeout(1500); await p4.fill('#f-nama', 'Ali Uji'); await p4.waitForTimeout(300);
+  const mc = await p4.evaluate(() => ({ seni: getComputedStyle(document.querySelector('.hero--reg .hero__art')).display, buka: document.getElementById('howto-lipat').open, av: getComputedStyle(document.getElementById('avatar-grid')).gridTemplateColumns.split(' ').length,
+    ket: document.getElementById('avatar-ket').textContent, bar: getComputedStyle(document.getElementById('pratonton-bar')).display, nama: document.getElementById('pb-nama').textContent, kad: getComputedStyle(document.querySelector('.kad-permulaan')).display, tinggi: document.documentElement.scrollHeight }));
+  betul(mc.seni === 'none' && !mc.buka && mc.av === 3 && /^Pemuda: /.test(mc.ket), 'v15.00 C: ilustrasi disorok, Cara bermain dilipat, avatar 3 lajur + keterangan (' + JSON.stringify(mc) + ')');
+  betul(mc.bar === 'flex' && mc.nama === 'Ali Uji' && mc.kad === 'none' && mc.tinggi < 5300, 'v15.00 D: bar pratonton melekat mengikut nama, kad Permulaan disorok');
+  await p4.setViewportSize({ width: 1280, height: 800 }); await p4.waitForTimeout(300);
+  const me = await p4.evaluate(() => ({ j: Math.round(document.getElementById('l-jantina').getBoundingClientRect().top), k: Math.round(document.querySelector('label[for="s-keturunan"]').getBoundingClientRect().top), bar: getComputedStyle(document.getElementById('pratonton-bar')).display }));
+  betul(me.j === me.k && me.bar === 'none', 'v15.00 E: label Jantina sebaris dengan Keturunan di desktop; bar tersorok (' + JSON.stringify(me) + ')');
+  await p4.close();
   await pg.screenshot({ path: process.env.SS || '/tmp/indeks.png', fullPage: false });
   await b.close(); srv.close(); console.log(gagal ? gagal + ' gagal' : 'semua lulus'); process.exit(gagal ? 1 : 0);
 })();

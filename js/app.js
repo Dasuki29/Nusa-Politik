@@ -211,6 +211,17 @@
     box.innerHTML = AV.svg(kod, { saiz: 64, parti: state.parti }) + '<div><b></b><span></span></div>';
     box.querySelector('b').textContent = el.nama.value.trim() || 'Nama anda';
     box.querySelector('span').textContent = 'Watak ' + (info ? info.label : '');
+    segarBarPratonton(kod);
+  }
+  /* v15.00: bar pratonton watak melekat (telefon & tablet) dan keterangan avatar dipilih di bawah grid avatar (telefon) */
+  function segarBarPratonton(kod) {
+    var av = $('pb-av'); if (!av) { return; }
+    if (AV) { av.innerHTML = AV.svg(kod || avatarTerpilih(), { saiz: 36, parti: state.parti }); }
+    $('pb-nama').textContent = el.nama.value.trim() || 'Nama anda';
+    $('pb-parti').textContent = state.parti || 'UMNO';
+    [['pb-jawatan', 'm-jawatan'], ['pb-ip', 'm-ip'], ['pb-myr', 'm-myr'], ['pb-ap', 'm-ap']].forEach(function (x) { var d = $(x[1]); if (d && $(x[0]).textContent !== d.textContent) { $(x[0]).textContent = d.textContent; } });
+    var kt = $('avatar-ket'), lb = document.querySelector('#avatar-grid input[name="avatar"]:checked'), ds = lb ? lb.closest('.av').querySelector('.av__desc') : null;
+    if (kt) { var tx = ds ? (lb.closest('.av').querySelector('.av__nama') || {}).textContent + ': ' + ds.textContent : ''; if (kt.textContent !== tx) { kt.textContent = tx; } }
   }
 
   function pilihAvatar(kod, manual) {
@@ -653,6 +664,7 @@
     $('m-myr').textContent = 'RM ' + fmt(d.myr);
     $('m-ap').textContent = fmt(d.ap);
     $('m-tahun').textContent = d.tahun;
+    segarBarPratonton();
   }
 
   segerakNilaiMula();

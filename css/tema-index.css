@@ -94,3 +94,20 @@ html[data-tema="poster"][data-skema="cerah"] .stepper li.is-done { color: #6B4E0
 /* v14.99: butang "← Menu" tidak terpotong pada telefon (nama jenama disorok apabila ruang sempit) */
 @media (max-width: 430px) { .app-header:has(#btn-menu:not([hidden])) .brand span { display: none; } .header-actions { gap: 6px; } }
 html[data-tema="poster"][data-skema="cerah"] .sy__buff { color: #6B4E00; }   /* v14.99: kontras kelebihan sayap di latar terang */
+
+/* v15.00 (mockup A, B): hero — kertas pilihan terus selepas tajuk pada telefon; butang gabungan dalam grid 2 lajur */
+.gab__btn .gab__panah { margin-left: auto; }
+@media (min-width: 601px) { .gab { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .gab__btn { width: 100%; min-width: 0; } }
+@media (max-width: 600px) {
+  html[data-tema="poster"] .menu__dalam { gap: 0; }
+  html[data-tema="poster"] .menu__dalam .poster { display: contents; }
+  html[data-tema="poster"] .poster__tajuk { order: 1; }
+  html[data-tema="poster"] .poster__lead { order: 2; }
+  html[data-tema="poster"] .menu__dalam .kertas { order: 3; margin-bottom: 24px; }
+  html[data-tema="poster"] .gab { order: 4; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html[data-tema="poster"] .gab__panel { order: 5; }
+  html[data-tema="poster"] .poster__nota { order: 6; }
+  .gab__btn { width: 100%; min-width: 0; padding-right: 12px; }
+  .gab__teks small { display: none; }
+}
+

@@ -31,7 +31,7 @@ const gagal = []; const semak = (ok, msg) => { if (!ok) { gagal.push(msg); } };
   await pg.fill('#f-nama', 'Awang Uji'); await pg.fill('#f-umur', '25'); await pg.check('input[name=jantina][value=P]').catch(() => pg.check('input[name=jantina] >> nth=1'));
   const sy = await pg.$$eval('#sayap-grid .sy', (l) => l.map((x) => x.dataset.kod + ':' + (getComputedStyle(x).display === 'none' ? 'x' : 'o') + (x.querySelector('input').disabled ? '-' : '+')).join());
   semak(/puteri:x/.test(sy) && /wanita:o\+/.test(sy), 'sayap PBB: tiada Puteri, Wanita dibuka (' + sy + ')');
-  semak(await pg.$eval('#sayap-grid', (g) => getComputedStyle(g).display === 'grid' && getComputedStyle(g.querySelector('.sy input')).opacity === '0'), 'v13.14: grid sayap bergaya (kad, bukan senarai radio)');
+  semak(await pg.$eval('#sayap-grid', (g) => /^(grid|flex)$/.test(getComputedStyle(g).display) && getComputedStyle(g.querySelector('.sy input')).opacity === '0'), 'v13.14: grid sayap bergaya (kad, bukan senarai radio; v15.00: flex pada telefon)');
   await pg.click('#btn-submit'); await pg.waitForTimeout(3500);
   semak(/dashboard\.html/.test(pg.url()), 'beralih ke dashboard');
   await pg.evaluate(() => { try { MyPolitikTutorial.skip(); } catch (e) { /* abaikan */ } }); await pg.waitForTimeout(400);

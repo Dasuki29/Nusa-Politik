@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.00 — 📐 Susun atur hero & skrin daftar (mockup v15.00)
+
+- A · Hero telefon (≤600px): kertas pilihan (Permainan baharu / Sambung) terus selepas tajuk, dalam skrin pertama 360×740; butang gabungan grid 2 lajur tanpa subtajuk.
+- B · Hero desktop: butang gabungan grid 2 lajur sama lebar (3 baris).
+- C · Skrin daftar telefon: ilustrasi hero disorok, "Cara bermain" dilipat (`<details>`), avatar 3 lajur dengan keterangan avatar dipilih di bawah grid, sayap terkunci jadi cip 🔒. Halaman 360px: 6,312 → ~4,800px.
+- D · Bar pratonton watak melekat di bawah skrin (≤899px): avatar, nama, parti, jawatan, IP / RM / AP; kad "Permulaan anda" disorok.
+- E · Medan borang dijajar ke atas: Jantina sebaris dengan Keturunan.
+
 ## v14.99 — 🛠️ Pembaikan audit hero & skrin daftar watak
 
 - Hero: subtajuk PN kini "PAS · BERSATU", Lain-lain kini termasuk PSM.

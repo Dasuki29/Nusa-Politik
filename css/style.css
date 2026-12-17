@@ -1470,3 +1470,44 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .jarak-kanan { margin-right: 16px; }
 .field--penuh { grid-column: 1 / -1; }
 .nota-cawangan { margin: 12px 0 0; font-size: .78rem; color: var(--text-muted); }
+
+/* ---------- v15.00: susun atur skrin daftar (mockup v15.00 C, D, E) ---------- */
+.form-grid--nama { align-items: start; }                                        /* E: Jantina sebaris dengan Keturunan */
+.howto-lipat > summary { list-style: none; }
+.howto-lipat > summary::-webkit-details-marker { display: none; }
+.howto-lipat__tajuk { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elev-1); font-weight: 700; color: var(--white); }
+.howto-lipat__tajuk::before { content: "\25B8"; transition: transform .2s; }
+.howto-lipat[open] > .howto-lipat__tajuk { margin-bottom: var(--space-3); }
+.howto-lipat[open] > .howto-lipat__tajuk::before { transform: rotate(90deg); }
+.avatar-ket { display: none; margin: var(--space-2) 0 0; font-size: .8rem; color: var(--text-muted); }
+.pratonton-bar { display: none; }
+@media (min-width: 601px) { .howto-lipat > summary { display: none; } }
+@media (max-width: 600px) {
+  .hero--reg .hero__art { display: none; }                                      /* C: ilustrasi disorok pada telefon */
+  .hero--reg { padding-bottom: calc(var(--space-5) + 30px); }
+  .avatar-grid { grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+  .av__box { padding: 8px 4px; }
+  .av__box svg { width: 56px; height: 56px; }
+  .av__desc { display: none; }
+  .avatar-ket { display: block; }
+  /* sayap terkunci jadi cip kecil satu baris */
+  .sayap-grid { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+  .sy { flex: 1 1 calc(50% - 8px); }
+  .sy:has(input:disabled) { flex: 0 0 auto; }
+  .sy:has(input:disabled) .sy__box { display: flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border-style: dashed; transform: none; }
+  .sy:has(input:disabled) .sy__box > :not(.sy__nama) { display: none; }
+  .sy:has(input:disabled) .sy__nama { font-size: .78rem; }
+  .sy:has(input:disabled) .sy__nama::before { content: "\1F512\00A0"; }
+}
+@media (max-width: 899.98px) {
+  .kad-permulaan { display: none; }                                             /* D: diganti bar pratonton */
+  body:not(.menu-aktif) .pratonton-bar { display: flex; position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); align-items: center; gap: 10px;
+    padding: 6px 12px 6px 6px; border: 2px solid var(--border); border-radius: 14px; background: var(--bg-elev-1); box-shadow: 0 6px 18px rgba(0,0,0,.35); font-size: .8rem; line-height: 1.3; }
+  body:not(.menu-aktif):has(.pratonton-bar) .app-footer { padding-bottom: 84px; }
+  .pratonton-bar__av svg { display: block; width: 36px; height: 36px; }
+  .pratonton-bar__teks { min-width: 0; display: flex; flex-direction: column; }
+  .pratonton-bar__baris { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pratonton-bar b { color: var(--white); }
+  .pratonton-bar small { color: var(--text-muted); }
+}
+
