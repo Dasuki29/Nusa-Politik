@@ -6547,6 +6547,19 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.02 penyata dana (baris 83) */
+  ["Dana anda bertambah", "Your funds increase"],
+  ["Dana anda berkurang", "Your funds decrease"],
+  ["bersih selepas kos & potongan", "net after costs & deductions"],
+  ["Dana:", "Funds:"],
+  ["selepas bulan ini", "after this month"],
+  ["masuk", "in"],
+  ["keluar", "out"],
+  ["Jumlah masuk (kasar)", "Total in (gross)"],
+  ["Jumlah keluar (kos & potongan)", "Total out (costs & deductions)"],
+  ["Dana {x} (RM {y} → RM {z}).", "Funds {x} (RM {y} → RM {z})."],
+  ["Bulan {n} ({b}) {t}: AP +{a} (had {m} dicapai), elaun +MYR {r}. Sokongan susut jika tidak dijaga. Dana {x} (RM {y} → RM {z}).", "Month {n} ({b}) {t}: AP +{a} (cap {m} reached), allowance +MYR {r}. Support decays if neglected. Funds {x} (RM {y} → RM {z})."],
+  ["Bulan {n} ({b}) {t}: AP +{a} (had {m}), elaun +MYR {r}. Sokongan susut jika tidak dijaga. Dana {x} (RM {y} → RM {z}).", "Month {n} ({b}) {t}: AP +{a} (cap {m}), allowance +MYR {r}. Support decays if neglected. Funds {x} (RM {y} → RM {z})."],
   /* v15.00 index.html (susun atur) */
   ["Cara bermain (3 langkah)", "How to play (3 steps)"],
   /* v14.99 index.html (takwim ikut parti, menu) */

@@ -87,7 +87,7 @@
       if (pd.buku && pd.buku.baki > 0) { tambah('kerjaya', 'Royalti buku', P.buku.royalti, 'baki ' + pd.buku.baki + ' bulan'); }
       /* 4. pelaburan & bank */
       var B = KW.CONFIG.BANK;
-      if (kw.bank.simpanan > 0) { tambah('labur', 'Faedah akaun simpanan', kw.bank.simpanan * B.simpanan / 12, 'ke akaun simpanan'); }
+      if (kw.bank.simpanan > 0) { tambah('labur', 'Faedah akaun simpanan', kw.bank.simpanan * B.simpanan / 12, 'ke akaun simpanan', { info: true }); }   // v15.02 (baris 83): masuk ke akaun simpanan, bukan dana; tidak dikira dalam bersih
       var dv = 0, ada = false;
       KW.CONFIG.KAUNTER.forEach(function (k) { var u = kw.saham.pegang[k.id] || 0; if (u) { ada = true; dv += u * kw.saham.harga[k.id] * k.dividen; } });
       if (ada) { tambah('labur', 'Dividen saham', dv, 'Disember', { tunjuk: true, info: parseInt(p.bulan, 10) !== 11 }); }   // dibayar hanya apabila masuk Disember; bulan lain = maklumat

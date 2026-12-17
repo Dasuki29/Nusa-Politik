@@ -1510,4 +1510,14 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
   .pratonton-bar b { color: var(--white); }
   .pratonton-bar small { color: var(--text-muted); }
 }
+/* v15.02 (baris 83): kotak dana bersih dalam penyata pendapatan */
+.pn-kotak { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 8px 0; padding: 10px 12px; border: 2px solid #1E7F4F; border-radius: 12px; background: rgba(46,204,113,.12); }
+.pn-kotak b { display: block; color: var(--white); font-size: .9rem; }
+.pn-kotak small { display: block; color: var(--text-muted); font-size: .74rem; }
+.pn-kotak strong { font-size: 1.25rem; color: #1E7F4F; white-space: nowrap; }
+.pn-kotak.is-rugi { border-color: #C8102E; background: rgba(232,52,79,.12); }
+.pn-kotak.is-rugi strong { color: #C8102E; }
+html[data-skema="gelap"] .pn-kotak strong { color: #4ADE80; } html[data-skema="gelap"] .pn-kotak.is-rugi strong { color: #FF6B81; }
+.pn-dana { margin: 0 0 8px; padding: 6px 10px; border: 2px dashed var(--border); border-radius: 10px; font-size: .82rem; }
+.pn-dana b { color: var(--white); }
 

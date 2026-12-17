@@ -52,16 +52,25 @@
   }
   /** v14.42: Penyata Pendapatan (js/pendapatan.js) — dipakai juga oleh tetingkap Teruskan bulan (app.js). */
   function rmT(n) { return (n < 0 ? '−' : n > 0 ? '+' : '') + rm(Math.abs(n)); }
+  /** v15.02: kotak dana bersih (hijau / merah) + baki dana sekarang → selepas bulan ini. o.modal: versi tetingkap Teruskan (baki di tajuk, pecahan masuk − keluar). */
+  function kotakDana(p, pn, o) {
+    o = o || {}; var b = pn.bersih, kini = Math.round(Number(p && p.myr) || 0), lepas = kini + b, rugi = b < 0;
+    var tajuk = o.modal ? '<span>Dana: </span>' + rm(kini) + ' → ' + rm(lepas) : (rugi ? 'Dana anda berkurang' : 'Dana anda bertambah'),
+      kecil = o.modal ? '<span>masuk</span> ' + rm(pn.masuk) + ' − <span>keluar</span> ' + rm(pn.keluar) : 'bersih selepas kos &amp; potongan';
+    return '<div class="pn-kotak' + (rugi ? ' is-rugi' : '') + '"><span><b>' + tajuk + '</b><small>' + kecil + '</small></span><strong>' + rmT(b) + '</strong></div>' +
+      (o.modal ? '' : '<p class="pn-dana">💰 <span>Dana:</span> <b>' + rm(kini) + ' → ' + rm(lepas) + '</b> <span>selepas bulan ini</span></p>');
+  }
   function penyata(p, o) {
     var PD = W.MyPolitikPendapatan; if (!PD) { return ''; }
     o = o || {}; var pn = PD.penyata(p), h = '';
+    if (!o.tanpaKotak) { h += kotakDana(p, pn); }   // v15.02 (baris 83): bersih & baki dana didahulukan supaya "Jumlah masuk" (kasar) tidak disangka kenaikan dana
     pn.kumpulan.forEach(function (k) {
       if (!k.item.length) { return; }
       h += '<p class="pn-grp">' + k.ikon + ' <span>' + esc(k.nama) + '</span></p>' + k.item.map(function (i) {
         return '<div class="pn-ln' + (i.info ? ' is-info' : '') + '"><span><span>' + esc(i.nama) + '</span>' + (i.nota ? ' <small>' + bh(esc(i.nota)) + '</small>' : '') + '</span><b class="' + (i.info ? '' : i.jumlah > 0 ? 'kw-up' : i.jumlah < 0 ? 'kw-dn' : '') + '">' + (i.info ? rm(Math.abs(i.jumlah)) : i.jumlah ? rmT(i.jumlah) : 'RM 0') + '</b></div>';
       }).join('');
     });
-    h += '<div class="kv pn-jum"><span>Jumlah masuk</span><b class="kw-up">' + rmT(pn.masuk) + '</b></div><div class="kv pn-jum"><span>Jumlah keluar</span><b class="kw-dn">' + rmT(-pn.keluar) + '</b></div>' +
+    h += '<div class="kv pn-jum"><span>Jumlah masuk (kasar)</span><b class="kw-up">' + rmT(pn.masuk) + '</b></div><div class="kv pn-jum"><span>Jumlah keluar (kos &amp; potongan)</span><b class="kw-dn">' + rmT(-pn.keluar) + '</b></div>' +
       '<div class="kv pn-jum pn-bersih"><span>Bersih sebulan</span><b class="' + (pn.bersih >= 0 ? 'kw-up' : 'kw-dn') + '">' + rmT(pn.bersih) + '</b></div>';
     if (o.sejarah) {
       var sj = PD.sejarah(p), maks = sj.reduce(function (m, x) { return Math.max(m, Math.abs(x.bersih)); }, 1);
@@ -148,5 +157,5 @@
     if (r && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (UI().render) { UI().render(); }
   });
-  W.NusaKewangan_UI = { bungkus: bungkus, penyata: penyata, tab: function (t) { if (t) { tab = t; } return tab; } };
+  W.NusaKewangan_UI = { bungkus: bungkus, penyata: penyata, kotakDana: function (p, o) { return W.MyPolitikPendapatan ? kotakDana(p, W.MyPolitikPendapatan.penyata(p), o) : ''; }, tab: function (t) { if (t) { tab = t; } return tab; } };
 })(typeof window !== 'undefined' ? window : globalThis);

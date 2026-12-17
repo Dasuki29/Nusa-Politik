@@ -2104,7 +2104,7 @@
     var GL8 = W.MyPolitikGLC, gl8 = GL8 && GL8.jangkaanBulanan ? GL8.jangkaanBulanan(p0) : 0;
     if (gl8) { butir8.push({ nama: 'Gaji jawatan GLC', jumlah: gl8 }); jum8 += gl8; }
     var henti8 = KJ8 && KJ8.faktorKerjaya && KJ8.faktorKerjaya(p0) === 0;
-    var pn8 = W.MyPolitikPendapatan && W.NusaKewangan_UI && W.NusaKewangan_UI.penyata ? W.NusaKewangan_UI.penyata(p0) : '';   // v14.42: penyata penuh (semua sumber: bank, saham, royalti, caruman, elaun lain)
+    var pn8 = W.MyPolitikPendapatan && W.NusaKewangan_UI && W.NusaKewangan_UI.penyata ? W.NusaKewangan_UI.penyata(p0, { tanpaKotak: true }) : '';   // v14.42: penyata penuh (semua sumber: bank, saham, royalti, caruman, elaun lain)
     if (pn8) { jum8 = W.MyPolitikPendapatan.penyata(p0).bersih; }
     var kepala = pv.tahunBaharu ? 'Teruskan ke Bulan 1, ' + pv.ke.tahun + '?' : 'Teruskan ke Bulan ' + pv.ke.bulan + ' (' + K.namaBulan(pv.ke.bulan) + ')?';
     var ya = await modal({
@@ -2113,7 +2113,7 @@
         '<div class="kv"><span>Fasa takwim</span><b>' + esc(pv.fasaBaharu.ringkas) + '</b></div>' +
         '<div class="kv"><span>AP (terkumpul, had ' + rg.apTetapan.maks + ')</span><b>' + p0.ap + ' &rarr; ' + rg.apBaharu + '</b></div>' +
         (rg.apTetapan.bonus ? '<div class="kv"><span>AP sebulan</span><b>' + rg.apTetapan.asas + ' + ' + rg.apTetapan.bonus + ' (bonus jawatan)</b></div>' : '') +
-        (pn8 ? '<div class="kv"><span>Pendapatan bersih (anggaran)</span><b>' + (jum8 < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(jum8)) + '</b></div><details class="pn-modal" open><summary>🧾 <span>Penyata pendapatan</span></summary>' + pn8 + '</details>' :
+        (pn8 ? (W.NusaKewangan_UI.kotakDana ? W.NusaKewangan_UI.kotakDana(p0, { modal: true }) : '') + '<details class="pn-modal" open><summary>🧾 <span>Penyata pendapatan</span></summary>' + pn8 + '</details>' :
         '<div class="kv"><span>Pendapatan bulanan</span><b>' + (jum8 < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(jum8)) + '</b></div>' +
         (butir8.length > 1 ? '<ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem">' + butir8.map(function (b) { return '<li>' + esc(b.nama) + ' ' + (b.jumlah < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(b.jumlah)) + '</li>'; }).join('') + '</ul>' : '')) +
         (pv.tahunBaharu ? '<p style="margin-top:12px">Tahun bertukar dan kitaran pemilihan 3 tahun dikemas kini.</p>' : '') +
@@ -2130,7 +2130,8 @@
     if (r.tahunBaharu) { state.kodSimulasi = ''; }
     render();
     if (r.profil && r.profil.tamat) { return; }                       // v5.0: kerjaya tamat, Legacy Summary dipaparkan
-    toast(r.mesej, 'ok');
+    var pD = S.loadPlayer(), dD = Math.round((Number(pD.myr) || 0) - (Number(p0.myr) || 0));   // v15.02 (baris 83): perubahan dana sebenar semasa bulan dimajukan
+    toast(r.mesej + ' Dana ' + (dD < 0 ? '−' : '+') + 'RM ' + fmt(Math.abs(dD)) + ' (RM ' + fmt(p0.myr) + ' → RM ' + fmt(pD.myr) + ').', 'ok');
     if (ET) { var dis = ET.prosesBulan(); r.peristiwa = (r.peristiwa || []).concat(dis.peristiwa || []); if (dis.berubah) { render(); } }
     var pBaru = S.loadPlayer();
     if (I && pemegang(pBaru)) {                                    // semakan sokongan bulanan

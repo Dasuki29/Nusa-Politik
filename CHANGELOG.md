@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.02 — 💰 Penyata dana lebih jelas (maklum balas baris 83)
+
+- Penyata pendapatan (Harta › Pendapatan): kotak "Dana anda bertambah / berkurang" dengan jumlah bersih di atas, dan baris "Dana: RM sekarang → RM selepas bulan ini".
+- Label "Jumlah masuk (kasar)" dan "Jumlah keluar (kos & potongan)".
+- Tetingkap "Teruskan ke bulan": "Dana: RM sekarang → RM selepas" dengan pecahan masuk − keluar (ganti baris "Pendapatan bersih (anggaran)").
+- Toast selepas bulan dimajukan menyebut perubahan dana sebenar, cth. "Dana +RM 1,000 (RM 48,200 → RM 49,200)".
+- Pembetulan: faedah akaun simpanan (masuk ke akaun simpanan, bukan dana) tidak lagi dikira dalam jumlah bersih; jangkaan bersih kini sama dengan perubahan dana sebenar.
+
 ## v15.01 — 🧹 Baki audit index
 
 - EN: kad "Cara bermain" dibina semula setiap kali parti ditukar, jadi penjenamaan EN betul (PSM: "PSM National Congress", "Area"; DAP: "DAP National Congress"). Status data DAP: "222 JPKP", bukan "divisions".
