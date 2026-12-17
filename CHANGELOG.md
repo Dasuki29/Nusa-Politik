@@ -1,5 +1,19 @@
 # Catatan Perubahan
 
+## v14.91 — 🤝 DHPP diperluas
+
+Maklum balas pemain (baris 75, "DHPP diperluas"). Dua mockup dipersetujui (kad DHPP + Pemilihan DHPP di tab Pemilihan).
+- Modul baharu `js/dhpp.js` + `js/dhpp-ui.js`.
+- Keahlian DHPP nasional (mula ~63,000, sasaran 150,000; lebihan atas 60,000 susut 1% sebulan). Bonus undi calon PAS di kerusi bukan Bumiputera ≥ 30%: +0.5% setiap 10,000 ahli melebihi 60,000 (maks +3%).
+- Program (Ahli Bersekutu): 🏮 Rumah Terbuka Perayaan (bulan 1, 2, 10–12), 🗣️ Dialog Antara Agama (Ketua Kawasan+, Populariti PAS +0.5), 📣 Jelajah DHPP Negeri (Ketua Negeri+, 3 bulan sekali, Restu +1).
+- Pemilihan DHPP dipindah ke tab Pemilihan: garis masa, 2 calon NPC, kempen (Lawatan perwakilan ×3, Manifesto), keputusan ikut bahagian sokongan. Jawatan baharu Timbalan Ketua DHPP Pusat (IP 500, bonus +6 IP sebulan). Kad PAS kini memaut "🗳️ Ke tab Pemilihan".
+- Ahli PAS (Islam): kad Pemilihan DHPP dilipat; perwakilan Muktamar boleh menyokong calon Ketua DHPP Pusat (+3%).
+- Struktur DHPP (NPC fiksyen) dalam tab Struktur.
+- Muktamar (bulan 9): Ketua DHPP Negeri ke atas berucap — Jambatan perpaduan / Sokong dasar Presiden / Tuntut kerusi DHPP.
+- Kuota calon PRU DHPP 3 Parlimen / 12 DUN (maks 6 / 24); Ahli Bersekutu perlu Ketua DHPP Kawasan ke atas untuk dicalonkan.
+- Peristiwa: pemimpin PAS (NPC) guna istilah "kafir" — Tegur / Majlis Syura / Diam.
+- ⚠️ Semua angka ialah anggaran permainan.
+
 ## v14.90 — 🤝 DHPP lebih mudah ditemui
 
 Maklum balas pemain (baris 75, EN): "May add in DHPP for PAS". DHPP sudah wujud sejak v13.32 (Ahli Bersekutu bukan Islam, Dewan Himpunan Pendukung, jawatan Ketua Kawasan / Negeri / Pusat), tetapi dinamakan "Supporters' Wing" dalam EN tanpa singkatan, dan tidak kelihatan kepada Ahli PAS biasa.

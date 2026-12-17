@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `dhpp.js`, `dhpp-ui.js`, `pas.js`, `pru.js` (v14.91) | DHPP diperluas: keahlian & bonus undi, program, Pemilihan DHPP di tab Pemilihan, Timbalan Ketua Pusat, ucapan Muktamar, kuota calon, peristiwa istilah |
 | `pas.js`, `pas-ui.js`, `index.html` (v14.90) | DHPP (Dewan Himpunan Pendukung PAS) dinamakan jelas & kelihatan kepada semua pemain PAS |
 | `keluarga.js`, `keluarga-ui.js`, `kerusi-parti.js`, `kerusi-parti-ui.js` (v14.89) | Nama pasangan & anak ditetapkan pemain; kad Kerusi Parti (pembahagian gabungan BN / PH / PN daripada data demografi) & Rundingan Kerusi Gabungan |
 | `populariti.js`, `populariti-ui.js`, `dewan.js` (v14.88) | Meter Populariti Parti nasional (tindakan, hanyut, Tadbir Urus, skandal; PRU guna meter); kerajaan parti tunggal (whip parti) |
@@ -284,6 +285,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
+node tools/ujian-dhpp.js         # pelayar: kad DHPP & Pemilihan DHPP v14.91 (EN)
 node tools/ujian-nama-kerusi.js  # pelayar: nama anak (input), kad Kerusi Parti & Rundingan v14.89 (EN)
 node tools/ujian-populariti.js   # pelayar: kad Populariti Parti v14.88 (tindakan, EN)
 node tools/ujian-laluan.js       # pelayar: Laluan PM & MB v14.84–85 (calon MB, krisis majoriti / Akuan Berkanun, calon kompromi, Presiden pilih MB, EN)

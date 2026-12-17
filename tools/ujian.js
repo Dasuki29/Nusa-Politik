@@ -5332,6 +5332,59 @@ ujian('v14.89 Kerusi Parti (pembahagian gabungan) & Rundingan Kerusi (Presiden, 
   S.clearPlayer();
 });
 
+ujian('v14.91 DHPP: keahlian, program, bonus undi, kuota calon', () => {
+  const DH = g.MyPolitikDHPP, M = g.MyPolitikPAS; P.daftar({}); P.tetap({ parti: 'PAS', keahlianJenis: 'bersekutu', ip: 500, ap: 20, myr: 200000, bulan: 3, reputasi: 50 });
+  let p = S.loadPlayer(), x = DH.getD(p); betul(x.ahli >= 60000 && x.ahli <= 66000, 'ahli mula ' + x.ahli); sama(x.kuotaPL, 3); sama(x.kuotaDUN, 12);
+  betul(/Sertai DHPP/.test(DH.semakProgram(p, 'rumah')), 'perlu sertai'); betul(/Ketua DHPP Kawasan untuk dicalonkan/.test(DH.sekatanCalon(p)), 'kuota calon: Ketua Kawasan');
+  betul(M.sertaiDewan('pendukung').ok); p = S.loadPlayer();
+  betul(/bulan perayaan/.test(DH.semakProgram(p, 'rumah')), 'Rumah Terbuka bulan 1,2,10-12 sahaja'); betul(/Ketua DHPP Kawasan/.test(DH.semakProgram(p, 'dialog')));
+  P.tetap({ bulan: 10 }); const a0 = DH.getD(S.loadPlayer()).ahli; let r = DH.program('rumah'); betul(r.ok, r.ralat);
+  p = S.loadPlayer(); sama(DH.getD(p).ahli, a0 + 800); sama(p.ap, 19); sama(p.myr, 199000); betul(!DH.program('rumah').ok, 'sebulan sekali');
+  // bonus: +0.5 setiap 10k melebihi 60k, maks 3
+  P.tetap({ dhpp: Object.assign(DH.getD(S.loadPlayer()), { ahli: 80000 }) }); sama(DH.bonusAsas(S.loadPlayer()), 1);
+  P.tetap({ dhpp: Object.assign(DH.getD(S.loadPlayer()), { ahli: 200000 }) }); sama(DH.bonusAsas(S.loadPlayer()), 3);
+  const k = M.kawasan(S.loadPlayer()); if (k.parlimen) { sama(DH.bonusUndi(S.loadPlayer()), 100 - k.parlimen.m >= 30 ? 3 : 0, 'bonus ikut kerusi'); }
+  sama(DH.bonusUndi(Object.assign({}, S.loadPlayer(), { parti: 'UMNO' })), 0, 'parti lain tiada bonus');
+  // Ketua Kawasan: Dialog (pop PAS), sekatan calon hilang, adjCalon naik
+  const pp = M.dewanPemain(S.loadPlayer(), 'pendukung'); P.tetap({ pas: Object.assign({}, S.loadPlayer().pas, { dewan: { pendukung: Object.assign({}, pp, { jawatan: 'kawasan' }) } }) });
+  sama(DH.sekatanCalon(S.loadPlayer()), null); betul(DH.adjCalon(S.loadPlayer()) > 0);
+  r = DH.program('dialog'); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(p.reputasi, 51); betul(p.popParti && p.popParti.nilai > 45, 'Populariti PAS +0.5');
+  betul(/Ketua DHPP Negeri/.test(DH.semakProgram(p, 'jelajah')));
+  // hanyut 1% sebulan bagi ahli melebihi 60k
+  P.tetap({ dhpp: Object.assign(DH.getD(S.loadPlayer()), { ahli: 70000 }), bulan: 4 }); DH.prosesBulan({ rng: () => 0.99 }); sama(DH.getD(S.loadPlayer()).ahli, 69900);
+  // Ahli PAS biasa: tiada program
+  P.tetap({ keahlianJenis: undefined }); betul(/Ahli Bersekutu/.test(DH.semakProgram(S.loadPlayer(), 'rumah')));
+  S.clearPlayer();
+});
+ujian('v14.91 DHPP: Pemilihan (tab Pemilihan), Timbalan Pusat, Muktamar, peristiwa istilah', () => {
+  const DH = g.MyPolitikDHPP, M = g.MyPolitikPAS; P.daftar({}); P.tetap({ parti: 'PAS', keahlianJenis: 'bersekutu', ip: 800, ap: 30, myr: 200000, bulan: 2 });
+  M.sertaiDewan('pendukung'); let p = S.loadPlayer(); let th = p.tahun; while (!M.adalahTahunPemilihan(p, th)) { th++; } P.tetap({ tahun: th }); p = S.loadPlayer();
+  betul(/tab Pemilihan/.test(M.statusBertandingDewan(p, 'pendukung').sebab), 'pas.js serah ke DHPP');
+  sama(DH.pilihanBertanding(p).join(), 'kawasan'); let r = DH.daftar('kawasan'); betul(r.ok, r.ralat);
+  let c = DH.getD(S.loadPlayer()).calon; sama(c.npc.length, 2); betul(!DH.daftar('kawasan').ok, 'sudah calon');
+  const s0 = c.skor; r = DH.kempen('lawatan'); betul(r.ok, r.ralat); sama(DH.getD(S.loadPlayer()).calon.skor, s0 + 5);
+  DH.kempen('lawatan'); DH.kempen('lawatan'); betul(/Maksimum/.test(DH.semakKempen(S.loadPlayer(), 'lawatan')));
+  r = DH.kempen('manifesto'); betul(r.ok, r.ralat); betul(!DH.kempen('manifesto').ok, 'manifesto sekali');
+  P.tetap({ bulan: 5 }); DH.prosesBulan({ rng: () => 0 }); p = S.loadPlayer(); sama(M.dewanPemain(p, 'pendukung').jawatan, 'kawasan', 'menang Ketua DHPP Kawasan'); betul(DH.getD(p).keputusan.menang);
+  // Negeri -> pilihan Timbalan / Pusat
+  P.tetap({ pas: Object.assign({}, p.pas, { dewan: { pendukung: { ahli: true, jawatan: 'negeri', calon: null } } }), bulan: 8 }); p = S.loadPlayer();
+  sama(DH.pilihanBertanding(p).join(), 'timbalan,pusat'); r = DH.daftar('timbalan'); betul(r.ok, r.ralat);
+  P.tetap({ bulan: 9 }); DH.prosesBulan({ rng: () => 0 }); p = S.loadPlayer(); sama(M.dewanPemain(p, 'pendukung').jawatan, 'timbalan'); sama(M.CONFIG.DEWAN.pendukung.bonus.timbalan, 6);
+  sama(M.label('timbalan'), 'Pusat (Timbalan)');
+  // Muktamar: ucapan (bulan 9, Negeri ke atas)
+  const x = DH.getD(p); betul(x.ucapan && !x.ucapan.selesai, 'jemputan ucapan'); const k0 = x.kuotaPL;
+  r = DH.jawabUcapan('kerusi'); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(DH.getD(p).kuotaPL, k0 + 1); sama(DH.getD(p).kuotaDUN, 14); betul(!DH.jawabUcapan('sokong').ok, 'sekali');
+  // Struktur NPC
+  const st = DH.struktur(p); sama(st.pusat.length, 4); sama(st.negeri.length, 13); sama(st.pusat[1].pemain, true, 'pemain Timbalan');
+  // Peristiwa istilah
+  P.tetap({ dhpp: Object.assign(DH.getD(p), { peristiwa: { idx: p.tahun * 12 + p.bulan, selesai: false }, ahli: 70000 }) });
+  const rs0 = M.restu(S.loadPlayer()); r = DH.jawabPeristiwa('tegur'); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(DH.getD(p).ahli, 72000); sama(M.restu(p), rs0 - 3);
+  // Ahli PAS Islam: sokong calon Ketua Pusat
+  P.daftar({}); P.tetap({ parti: 'PAS', tahun: th, bulan: 3, jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Yang Dipertua Kawasan', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: th }] });
+  sama(DH.bolehSokongPusat(S.loadPlayer()), ''); r = DH.sokongPusat(1); betul(r.ok, r.ralat); betul(!DH.sokongPusat(0).ok, 'sekali');
+  sama(DH.calonPusatNPC(S.loadPlayer()).length, 3);
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

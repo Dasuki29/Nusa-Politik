@@ -50,7 +50,7 @@
     DEWAN: {
       ulamak: { nama: 'Dewan Ulamak', ketua: 'Ketua Dewan Ulamak', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 } },
       sabiqun: { nama: 'Dewan As-Sabiqun', ketua: 'Ketua As-Sabiqun', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 }, umur: 60, ahliIP: 3, ahliStress: -1 },
-      pendukung: { nama: 'Dewan Himpunan Pendukung PAS (DHPP)', ketua: 'Ketua Dewan Himpunan Pendukung', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 } }
+      pendukung: { nama: 'Dewan Himpunan Pendukung PAS (DHPP)', ketua: 'Ketua Dewan Himpunan Pendukung', ip: { kawasan: 120, negeri: 300, timbalan: 500, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, timbalan: 6, pusat: 8 } }
     },
     PERINGKAT: ['kawasan', 'negeri', 'pusat'], BULAN_DEWAN: { kawasan: 5, negeri: 7, pusat: 9 },
     BUMI_BERSEKUTU: 60,                                      // Fasal 18(4)(b)-(h): 20 wakil Dewan Pemuda + 20 Dewan Muslimat (Fasa 1); JK Pusat, Majlis Syura dan Pesuruhjaya (anggaran)
@@ -161,7 +161,7 @@
   function restu(p) { var m = st(p); return typeof m.restu === 'number' ? m.restu : CONFIG.RESTU.awal; }
   function larasRestu(m, n) { m.restu = Math.round(clamp((typeof m.restu === 'number' ? m.restu : CONFIG.RESTU.awal) + n, 0, 100) * 10) / 10; return m.restu; }
   /** Pelarasan peluang dicalonkan PRU (js/pru.js): ±0.4% bagi setiap mata dari 50. */
-  function adjCalon(p) { return adalah(p) ? (restu(p) - 50) * CONFIG.RESTU.calonSkala : 0; }
+  function adjCalon(p) { var DH = modul('MyPolitikDHPP', 'dhpp.js'); return adalah(p) ? (restu(p) - 50) * CONFIG.RESTU.calonSkala + (DH && DH.adjCalon ? DH.adjCalon(p) : 0) : 0; }   // v14.91: + jawatan/kuota DHPP
   /** Sekatan jawatan (js/jawatan.js): Presiden / Timbalan Presiden perlu Restu >= 60; Ahli Bersekutu hanya Dewan Himpunan Pendukung. */
   function sekatanJawatan(p, d) {
     if (!adalah(p) || !d) { return null; }
@@ -173,7 +173,8 @@
   function sekatanCalon(p, jenis) {
     if (!bersekutu(p)) { return null; }
     var k = kawasan(p), x = jenis === 'DUN' ? k.dun : k.parlimen;
-    return x && x.m >= CONFIG.BUMI_BERSEKUTU ? 'Ahli Bersekutu hanya dicalonkan di kerusi dengan pengundi Bumiputera bawah ' + CONFIG.BUMI_BERSEKUTU + '% (kerusi ini ' + x.m + '%)' : null;
+    if (x && x.m >= CONFIG.BUMI_BERSEKUTU) { return 'Ahli Bersekutu hanya dicalonkan di kerusi dengan pengundi Bumiputera bawah ' + CONFIG.BUMI_BERSEKUTU + '% (kerusi ini ' + x.m + '%)'; }
+    var DH = modul('MyPolitikDHPP', 'dhpp.js'); return DH && DH.sekatanCalon ? DH.sekatanCalon(p) : null;   // v14.91: kuota calon DHPP (Ketua DHPP Kawasan ke atas)
   }
 
   /* ---------- v13.32: Ceramah ---------- */
@@ -222,6 +223,7 @@
   function peringkatSeterusnya(d) { var i = d.jawatan ? CONFIG.PERINGKAT.indexOf(d.jawatan) : -1; return i < CONFIG.PERINGKAT.length - 1 ? CONFIG.PERINGKAT[i + 1] : null; }
   function statusBertandingDewan(p, kod) {
     var d = dewanPemain(p, kod), D0 = CONFIG.DEWAN[kod]; if (!D0 || !d.ahli) { return { boleh: false, sebab: 'Sertai ' + (D0 ? D0.nama : 'Dewan') + ' dahulu.' }; }
+    if (kod === 'pendukung') { return { boleh: false, sebab: 'Pemilihan DHPP kini di tab Pemilihan.', tabPemilihan: true }; }   // v14.91: js/dhpp.js
     var ke = peringkatSeterusnya(d); if (!ke) { return { boleh: false, sebab: 'Anda sudah ' + D0.ketua + ' Pusat.' }; }
     if (kod === 'sabiqun' && adaJawatanLain(p)) { return { boleh: false, sebab: 'Pemegang jawatan parti lain tidak layak memegang jawatan As-Sabiqun (Fasal 59(5)).' }; }
     if (!adalahTahunPemilihan(p, p.tahun) || p.bulan > CONFIG.BULAN_DEWAN[ke]) { return { boleh: false, sebab: 'Pemilihan Dewan dalam tahun pemilihan, sebelum bulan ' + CONFIG.BULAN_DEWAN[ke] + ' (seterusnya ' + tahunSeterusnya(p, p.tahun + (adalahTahunPemilihan(p, p.tahun) ? 1 : 0)) + ').' }; }
@@ -229,7 +231,7 @@
     if ((Number(p.ip) || 0) < D0.ip[ke]) { return { boleh: false, sebab: 'Perlukan ' + D0.ip[ke] + ' IP (anda ada ' + Math.round(Number(p.ip) || 0) + ').' }; }
     return { boleh: true, sebab: '', ke: ke };
   }
-  function label(pr) { return pr === 'kawasan' ? 'Kawasan' : pr === 'negeri' ? 'Negeri' : 'Pusat'; }
+  function label(pr) { return pr === 'kawasan' ? 'Kawasan' : pr === 'negeri' ? 'Negeri' : pr === 'timbalan' ? 'Pusat (Timbalan)' : 'Pusat'; }
   function bertandingDewan(kod) {
     var p = S().loadPlayer(), s0 = statusBertandingDewan(p, kod); if (!s0.boleh) { return { ok: false, ralat: s0.sebab }; }
     var m = st(p); m.dewan[kod].calon = s0.ke;

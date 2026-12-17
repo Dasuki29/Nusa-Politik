@@ -48,7 +48,8 @@
         else {
           var sb = M.statusBertandingDewan(p, kod), ke = sb.ke;
           h += '<small class="note">' + (d.jawatan ? '✅ ' + esc(D0.ketua) + ' ' + esc(M.label(d.jawatan)) + ' · IP +' + D0.bonus[d.jawatan] + ' sebulan' : 'Ahli') + (d.calon ? ' · calon ' + esc(M.label(d.calon)) : '') + '</small>';
-          if (sb.boleh) { h += ' <button type="button" class="btn btn--sm btn--ghost" data-pas="bertanding" data-dewan-pas="' + kod + '">🗳️ Bertanding ' + esc(D0.ketua) + ' ' + esc(M.label(ke)) + ' (peluang ' + Math.round(M.peluangDewan(p, kod, ke) * 100) + '%)</button>'; }
+          if (sb.tabPemilihan) { h += ' <button type="button" class="btn btn--sm btn--ghost" data-dhpp-tab="pemilihan">🗳️ Ke tab Pemilihan</button>'; }   // v14.91: Pemilihan DHPP di js/dhpp-ui.js
+          else if (sb.boleh) { h += ' <button type="button" class="btn btn--sm btn--ghost" data-pas="bertanding" data-dewan-pas="' + kod + '">🗳️ Bertanding ' + esc(D0.ketua) + ' ' + esc(M.label(ke)) + ' (peluang ' + Math.round(M.peluangDewan(p, kod, ke) * 100) + '%)</button>'; }
           else if (!d.calon) { h += ' <small class="note">' + esc(sb.sebab) + '</small>'; }
         }
         h += '</div>';

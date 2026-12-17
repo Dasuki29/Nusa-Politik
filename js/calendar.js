@@ -519,6 +519,8 @@
     if (UMm && UMm.prosesBulan) { peristiwa = peristiwa.concat(UMm.prosesBulan().peristiwa || []); }
     var PASm = muat('MyPolitikPAS', 'pas.js');                                                 // v13.31: PAS (sokongan perwakilan Kawasan)
     if (PASm && PASm.prosesBulan) { peristiwa = peristiwa.concat(PASm.prosesBulan().peristiwa || []); }
+    var DHm = muat('MyPolitikDHPP', 'dhpp.js');                                                // v14.91: DHPP (keahlian, pemilihan, Muktamar, peristiwa)
+    if (DHm && DHm.prosesBulan) { peristiwa = peristiwa.concat(DHm.prosesBulan().peristiwa || []); }
     var PKRm = muat('MyPolitikPKR', 'pkr.js');                                                 // v13.34: PKR (sokongan perwakilan Cabang)
     if (PKRm && PKRm.prosesBulan) { peristiwa = peristiwa.concat(PKRm.prosesBulan().peristiwa || []); }
     var BSm = muat('MyPolitikBersatu', 'bersatu.js');                                         // v13.89: BERSATU (Kesepaduan PN, penggal Presiden)
