@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `pas.js`, `pas-ui.js`, `index.html` (v14.90) | DHPP (Dewan Himpunan Pendukung PAS) dinamakan jelas & kelihatan kepada semua pemain PAS |
 | `keluarga.js`, `keluarga-ui.js`, `kerusi-parti.js`, `kerusi-parti-ui.js` (v14.89) | Nama pasangan & anak ditetapkan pemain; kad Kerusi Parti (pembahagian gabungan BN / PH / PN daripada data demografi) & Rundingan Kerusi Gabungan |
 | `populariti.js`, `populariti-ui.js`, `dewan.js` (v14.88) | Meter Populariti Parti nasional (tindakan, hanyut, Tadbir Urus, skandal; PRU guna meter); kerajaan parti tunggal (whip parti) |
 | `gelaran.js`, `sampingan-ui.js` (v14.87) | Gelaran kekal walaupun digantung / dipecat parti; Istana menarik balik selepas sabitan mahkamah; simpanan lama dipulihkan |

@@ -50,7 +50,7 @@
     DEWAN: {
       ulamak: { nama: 'Dewan Ulamak', ketua: 'Ketua Dewan Ulamak', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 } },
       sabiqun: { nama: 'Dewan As-Sabiqun', ketua: 'Ketua As-Sabiqun', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 }, umur: 60, ahliIP: 3, ahliStress: -1 },
-      pendukung: { nama: 'Dewan Himpunan Pendukung', ketua: 'Ketua Dewan Himpunan Pendukung', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 } }
+      pendukung: { nama: 'Dewan Himpunan Pendukung PAS (DHPP)', ketua: 'Ketua Dewan Himpunan Pendukung', ip: { kawasan: 120, negeri: 300, pusat: 700 }, bonus: { kawasan: 2, negeri: 4, pusat: 8 } }
     },
     PERINGKAT: ['kawasan', 'negeri', 'pusat'], BULAN_DEWAN: { kawasan: 5, negeri: 7, pusat: 9 },
     BUMI_BERSEKUTU: 60,                                      // Fasal 18(4)(b)-(h): 20 wakil Dewan Pemuda + 20 Dewan Muslimat (Fasa 1); JK Pusat, Majlis Syura dan Pesuruhjaya (anggaran)

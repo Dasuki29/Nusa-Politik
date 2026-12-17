@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v14.90 — 🤝 DHPP lebih mudah ditemui
+
+Maklum balas pemain (baris 75, EN): "May add in DHPP for PAS". DHPP sudah wujud sejak v13.32 (Ahli Bersekutu bukan Islam, Dewan Himpunan Pendukung, jawatan Ketua Kawasan / Negeri / Pusat), tetapi dinamakan "Supporters' Wing" dalam EN tanpa singkatan, dan tidak kelihatan kepada Ahli PAS biasa.
+- Nama kini "Dewan Himpunan Pendukung PAS (DHPP)" / "PAS Supporters' Wing (DHPP)".
+- Kad PAS (Ahli PAS biasa): nota DHPP — untuk Ahli Bersekutu (bukan Islam), dipilih semasa mencipta watak (Fasal 10, 60).
+- Cipta watak: pilihan "Ahli Bersekutu (bukan Islam) · DHPP" dan nota menyebut DHPP.
+
 ## v14.89 — ✏️ Nama keluarga sendiri & 🗳️ Kerusi Parti / Rundingan Kerusi
 
 Maklum balas pemain (baris 80, 72). Mockup dipersetujui.

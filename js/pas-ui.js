@@ -40,6 +40,7 @@
       h += '<h3 class="pas-h">Dewan PAS</h3>';
       ['ulamak', 'sabiqun', 'pendukung'].forEach(function (kod) {
         var D0 = C.DEWAN[kod], d = M.dewanPemain(p, kod), l = M.layakDewan(p, kod);
+        if (kod === 'pendukung' && !M.bersekutu(p)) { h += '<p class="note">🤝 <b>' + esc(D0.nama) + '</b>: <span>untuk Ahli Bersekutu (bukan Islam); pilih "Ahli Bersekutu" semasa mencipta watak PAS (Fasal 10, 60).</span></p>'; return; }   // v14.90 (baris 75): DHPP kelihatan kepada semua pemain PAS
         if (kod === 'pendukung' ? !M.bersekutu(p) : M.bersekutu(p)) { return; }                          // Ahli Bersekutu: Dewan Himpunan Pendukung sahaja
         var ikon = kod === 'ulamak' ? '📖' : kod === 'sabiqun' ? '🧓' : '🤝';
         h += '<div class="pas-dewan"><b>' + ikon + ' ' + esc(D0.nama) + '</b> ';

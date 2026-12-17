@@ -6547,6 +6547,11 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.90 DHPP */
+  ["Dewan Himpunan Pendukung PAS (DHPP)", "PAS Supporters' Wing (DHPP)"], ["🤝 Dewan Himpunan Pendukung PAS (DHPP)", "🤝 PAS Supporters' Wing (DHPP)"],
+  ["untuk Ahli Bersekutu (bukan Islam); pilih \"Ahli Bersekutu\" semasa mencipta watak PAS (Fasal 10, 60).", "for Associate Members (non-Muslim); choose \"Associate Member\" when creating a PAS character (Clauses 10, 60)."],
+  ["Ahli Bersekutu (bukan Islam) · DHPP", "Associate Member (non-Muslim) · DHPP"],
+  ["Ahli Bersekutu menyertai Dewan Himpunan Pendukung PAS (DHPP) dan hanya boleh memegang jawatan dalam DHPP (Fasal 10, 11(2), 16(2), 60).", "Associate Members join the PAS Supporters' Wing (DHPP) and may only hold posts in the DHPP (Clauses 10, 11(2), 16(2), 60)."],
   /* v14.89 Nama keluarga & Kerusi Parti */
   ["✏️ Nama", "✏️ Name"], ["✏️ Nama pasangan", "✏️ Spouse's name"], ["Nama penuh pasangan (sekali sahaja)", "Spouse's full name (once only)"], ["✏️ Nama calon pasangan", "✏️ Partner candidate's name"],
   ["Nama penuh pasangan", "Spouse's full name"], ["✏️ Nama anak", "✏️ Child's name"], ["Nama pertama (bin/binti atau nama keluarga ditambah automatik)", "First name (bin/binti or family name added automatically)"],
