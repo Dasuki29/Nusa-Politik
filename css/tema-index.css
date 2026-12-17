@@ -110,4 +110,8 @@ html[data-tema="poster"][data-skema="cerah"] .sy__buff { color: #6B4E00; }   /* 
   .gab__btn { width: 100%; min-width: 0; padding-right: 12px; }
   .gab__teks small { display: none; }
 }
+/* v15.01: gaya sebaris logo hero ke kelas */
+.gab__btn img.logo-latar-ph { object-fit: contain; background: #E10600; }
+.gab__btn img.logo-latar-pn { object-fit: contain; background: #003152; }
+img.logo-isi { object-fit: cover; }
 

@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `index.html`, `js/app.js`, `js/parti.js`, logo PNG (v15.01) | Baki audit: EN PSM/DAP Cara bermain, gaya sebaris logo hero, logo PNG −143 KB |
 | `index.html`, `js/app.js`, `css/style.css`, `css/tema-index.css` (v15.00) | Susun atur: menu utama dalam skrin pertama telefon, grid gabungan, borang daftar lebih pendek, bar pratonton watak |
 | `index.html`, `js/app.js`, `js/menu.js`, `js/calendar.js` (v14.99) | Pembaikan audit hero & skrin daftar: takwim ikut parti, Escape, fon woff2, logo malas, butang Menu telefon |
 | `index.html`, `js/app.js` (v14.98) | Data kawasan parti dimuat secara malas (−420 KB), gaya sebaris → kelas, theme-color / Open Graph / noscript |

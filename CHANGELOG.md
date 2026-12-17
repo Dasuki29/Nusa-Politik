@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v15.01 — 🧹 Baki audit index
+
+- EN: kad "Cara bermain" dibina semula setiap kali parti ditukar, jadi penjenamaan EN betul (PSM: "PSM National Congress", "Area"; DAP: "DAP National Congress"). Status data DAP: "222 JPKP", bukan "divisions".
+- 4 gaya sebaris logo hero (PH, PN, PAS, PKR) ke kelas `.logo-latar-ph`, `.logo-latar-pn`, `.logo-isi`.
+- 5 logo PNG dimampat (palet 256 warna, rupa sama): `logo.png` 52 → 11 KB, `logo-pbs` 48 → 7, `logo-upko` 29 → 5, `logo-mic` 25 → 6, `logo-gerakan` 24 → 6 (−143 KB).
+- CLS diukur semula selepas fon woff2 dipramuat (v14.99): 0.000 pada 320 / 360px (dahulu 0.142 / 0.078), 0.014 pada 1280px.
+
 ## v15.00 — 📐 Susun atur hero & skrin daftar (mockup v15.00)
 
 - A · Hero telefon (≤600px): kertas pilihan (Permainan baharu / Sambung) terus selepas tajuk, dalam skrin pertama 360×740; butang gabungan grid 2 lajur tanpa subtajuk.

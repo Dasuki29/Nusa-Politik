@@ -269,7 +269,7 @@
     [/Mesyuarat Perwakilan (Angkatan Muda|Wanita|Sayap) Cabang/g, 'Mesyuarat Agung $1 Cabang'], [/Mesyuarat Perwakilan Cabang/g, 'Mesyuarat Agung Tahunan Cabang'], [/Perhimpunan (Angkatan Muda|Wanita|Sayap) \(Pra-Kongres\)/g, 'Kongres $1']]);
   SENARAI.PKR.istilahSongsang = [[/Mesyuarat Agung Tahunan Cabang/g, 'Mesyuarat Perwakilan Cabang'], [/Mesyuarat Agung (Angkatan Muda|Wanita|Sayap) Cabang/g, 'Mesyuarat Perwakilan $1 Cabang'],
     [/Mesyuarat (Angkatan Muda|Wanita|Sayap) Ranting/g, 'Persidangan Tahunan $1 Ranting'], [/Mesyuarat Ranting/g, 'Persidangan Tahunan Ranting'], [/Kongres (Angkatan Muda|Wanita|Sayap)\b/g, 'Perhimpunan $1 (Pra-Kongres)']].concat(SENARAI.PKR.istilahSongsang);
-  SENARAI.DAP.istilah = SENARAI.DAP.istilah.concat([[/Persidangan Tahunan (DAPSY|Wanita|Sayap) Cawangan/g, 'Mesyuarat Agung Tahunan $1 Cawangan'], [/Persidangan Tahunan Cawangan/g, 'Mesyuarat Agung Tahunan Cawangan']]);
+  SENARAI.DAP.istilah = SENARAI.DAP.istilah.concat([[/(\d) divisions\b/g, '$1 JPKP'], [/Persidangan Tahunan (DAPSY|Wanita|Sayap) Cawangan/g, 'Mesyuarat Agung Tahunan $1 Cawangan'], [/Persidangan Tahunan Cawangan/g, 'Mesyuarat Agung Tahunan Cawangan']]);
   SENARAI.DAP.istilahSongsang = [[/Mesyuarat Agung Tahunan (DAPSY|Wanita|Sayap) Cawangan/g, 'Persidangan Tahunan $1 Cawangan'], [/Mesyuarat Agung Tahunan Cawangan/g, 'Persidangan Tahunan Cawangan']].concat(SENARAI.DAP.istilahSongsang);
   /* v14.2: audit: BERSATU EN: "Perhimpunan Agung" (daripada PAU) dalam ayat Inggeris → "General Assembly". */
   SENARAI.BERSATU.istilah = SENARAI.BERSATU.istilah.concat([[/Perhimpunan Agung: (BERSATU General Assembly)/g, '$1'], [/Perhimpunan Agung (Delegates?|Delegate Support)/g, 'General Assembly $1'],

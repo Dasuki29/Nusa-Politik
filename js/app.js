@@ -441,11 +441,15 @@
     if (lg) { var dilihat = {}; lg.innerHTML = ft.filter(function (f) { if (f.kod === 'antara') { if (dilihat.antara) { return false; } dilihat.antara = true; } return true; }).map(function (f) {
       var jl = f.kod === 'antara' ? ft.filter(function (x) { return x.kod === 'antara'; }).map(function (x) { return 'B' + julatBulan(x); }).join(', ') : 'B' + julatBulan(f);
       return '<li style="--c:' + TAKWIM_GAYA[f.kod][0] + '"><b></b><span data-jenama-skip data-i18n-skip>' + jl + '</span>' + escS(TAKWIM_GAYA[f.kod][1]) + '</li>'; }).join(''); }
-    var ak = cari('akar_umbi') || cari('pasca_pau'), c = cari('cawangan'), bh = cari('bahagian'), pa = cari('pau');
-    var s1 = document.querySelector('[data-takwim="akar"]'), s2 = document.querySelector('[data-takwim="musim"]'), s3 = document.querySelector('[data-takwim="pau"]');
-    if (s1 && ak) { s1.textContent = 'Bulan ' + julatBulan(ak) + ':'; }
-    if (s2 && c && bh) { s2.textContent = 'Bulan ' + julatBulan({ mula: c.mula, tamat: Math.max(c.tamat, bh.tamat) }) + ':'; }
-    if (s3 && pa) { s3.textContent = 'bulan ' + pa.mula; }
+    var ak = cari('akar_umbi') || cari('pasca_pau'), c = cari('cawangan'), bh = cari('bahagian'), pa = cari('pau'), hp = document.querySelectorAll('.howto p');
+    /* v15.01: perenggan dibina semula (nod baharu) supaya penjenamaan parti dan terjemahan EN berjalan seperti legenda (nod lama EN tidak dijenamakan semula) */
+    var sp = function (k, t) { return '<span class="howto__bln" data-jenama-skip data-takwim="' + k + '">' + t + '</span>'; };
+    if (hp.length === 3 && ak && c && bh && pa) {
+      var h1 = sp('akar', 'Bulan ' + julatBulan(ak) + ':') + ' turun ke akar umbi, kumpul IP dan sokongan ahli.',
+        h2 = sp('musim', 'Bulan ' + julatBulan({ mula: c.mula, tamat: Math.max(c.tamat, bh.tamat) }) + ':') + ' pemilihan Cawangan dan Bahagian, termasuk Sayap.',
+        h3 = 'Tahun pemilihan: rebut kerusi Pusat hingga Presiden, kemudian Perhimpunan Agung (PAU) <span data-jenama-skip data-takwim="pau">bulan ' + pa.mula + '</span>.';
+      [h1, h2, h3].forEach(function (h, i) { hp[i].innerHTML = h; });
+    }
   }
   function kemasTakwimIndex(kod) {
     if (!$('mini-legend')) { return; }

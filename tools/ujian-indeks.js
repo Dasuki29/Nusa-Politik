@@ -97,6 +97,17 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   const me = await p4.evaluate(() => ({ j: Math.round(document.getElementById('l-jantina').getBoundingClientRect().top), k: Math.round(document.querySelector('label[for="s-keturunan"]').getBoundingClientRect().top), bar: getComputedStyle(document.getElementById('pratonton-bar')).display }));
   betul(me.j === me.k && me.bar === 'none', 'v15.00 E: label Jantina sebaris dengan Keturunan di desktop; bar tersorok (' + JSON.stringify(me) + ')');
   await p4.close();
+  /* v15.01: EN PSM / DAP pada kad Cara bermain & status data; tiada gaya sebaris pada logo hero */
+  const p5 = await b.newPage({ viewport: { width: 1280, height: 900 } }); await p5.goto(base + '/index.html'); await p5.waitForTimeout(1200);
+  betul(await p5.evaluate(() => document.querySelectorAll('#menu img[style]').length === 0), 'v15.01: tiada gaya sebaris pada logo hero');
+  await p5.evaluate(() => MyPolitikI18n.setLanguage('EN')); await p5.waitForTimeout(1200); await p5.click('[data-menu="baharu"]'); await p5.waitForTimeout(1500);
+  await p5.selectOption('#s-parti', 'PSM'); await p5.waitForTimeout(2500);
+  const en1 = await p5.evaluate(() => [].map.call(document.querySelectorAll('.howto p'), (x) => x.textContent).join(' | '));
+  betul(/PSM National Congress in month 7/.test(en1) && /Branch and Area elections/.test(en1), 'v15.01: EN PSM Cara bermain dijenamakan (' + en1 + ')');
+  await p5.selectOption('#s-parti', 'DAP'); await p5.waitForTimeout(2500);
+  const en2 = await p5.evaluate(() => document.getElementById('status-text').textContent + ' | ' + [].map.call(document.querySelectorAll('.howto p'), (x) => x.textContent).join(' | '));
+  betul(/\d JPKP/.test(en2) && !/divisions/.test(en2) && /DAP National Congress in month 3/.test(en2), 'v15.01: EN DAP JPKP & Kongres (' + en2 + ')');
+  await p5.close();
   await pg.screenshot({ path: process.env.SS || '/tmp/indeks.png', fullPage: false });
   await b.close(); srv.close(); console.log(gagal ? gagal + ' gagal' : 'semua lulus'); process.exit(gagal ? 1 : 0);
 })();
