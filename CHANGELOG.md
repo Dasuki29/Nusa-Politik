@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.98 — ⚡ index.html lebih ringan & kemas (audit bahagian 2)
+
+- Prestasi: 14 fail data kawasan parti (`js/*-data.js`, `js/ph-sarawak.js`, ~420 KB) tidak lagi dimuat semasa halaman dibuka; ia dimuat apabila parti dipilih (`muatSkripParti` dalam `js/app.js`). Muatan awal turun daripada ~1.97 MB / 84 permintaan kepada ~1.54 MB / 70 permintaan. Fail kekal dalam cache service worker (main luar talian).
+- 34 gaya sebaris ditukar kepada kelas CSS (`.logo-putih`, `.logo-muat`, `.nota-kecil`, `.nota-redup`, `.teks-kecil`, `.blok-2`).
+- `<meta name="theme-color">`, tag Open Graph / Twitter untuk pratonton pautan, mesej `<noscript>` (BM / EN).
+- GoatCounter dimuat melalui `https://` (bukan `//`).
+- Komen CSS sebaris dibetulkan (tema masih fail luar; sunting `css/style.css`, bukan blok sebaris).
+- ⚠️ `og:image` guna laluan relatif (`assets/images/icon-512.png`); sesetengah aplikasi memerlukan URL penuh laman.
+
 ## v14.97 — 🔍 Audit index.html (pembetulan)
 
 Hasil audit halaman pendaftaran `index.html` (pepijat, aksesibiliti).

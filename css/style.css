@@ -1456,3 +1456,11 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .poster__chip--rakan { cursor: default; opacity: .8; border-style: dashed !important; pointer-events: none; }   /* v13.15: Friends of BN (NPC) */
 .gab__rakan-t { margin-top: 10px !important; }
 .lompat-banner { border: 2px solid #B3122B; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; background: rgba(179, 18, 43, .08); }   /* v13.51 */
+/* v14.98: kelas ganti gaya sebaris index.html */
+.logo-muat { object-fit: contain; }
+.logo-putih { object-fit: contain; background: #fff; }
+.nota-kecil { margin: 4px 0 0; font-size: .78rem; }
+.nota-redup { margin-top: 6px; color: var(--text-muted); }
+.teks-kecil { font-size: .78rem; }
+.blok-2 { display: block; margin: 2px 0; }
+.noscript { margin: 0; padding: 16px; background: #C8102E; color: #fff; font: 600 1rem/1.4 system-ui, sans-serif; text-align: center; }

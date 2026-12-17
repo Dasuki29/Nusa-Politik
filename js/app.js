@@ -460,12 +460,27 @@
     el.submit.disabled = false;
   }
   /* ---------- v13.1: MCA (Semenanjung). Bahagian = kawasan Parlimen, DUN, Cawangan = Daerah Mengundi; data tempatan data/mca-semenanjung.csv ---------- */
+  /* v14.98: data kawasan parti (js/*-data.js, ~420 KB) dimuat hanya apabila parti dipilih, bukan semasa halaman dibuka. */
+  var SKRIP_PARTI = { MCA: ['js/mca-data.js'], MIC: ['js/mic-data.js'], PPP: ['js/ppp-data.js'], BERJASA: ['js/berjasa-data.js'], PSM: ['js/psm-data.js'], WARISAN: ['js/warisan-data.js'],
+    AMANAH: ['js/amanah-data.js', 'js/ph-sarawak.js'], BERSATU: ['js/bersatu-data.js'], PBRS: ['js/pbrs-data.js'], PAS: ['js/pas-data.js'], PKR: ['js/pkr-data.js', 'js/ph-sarawak.js'], DAP: ['js/dap-data.js', 'js/ph-sarawak.js'],
+    GAGASAN: ['js/grs-data.js'], PBS: ['js/grs-data.js'], UPKO: ['js/grs-data.js'], LDP: ['js/grs-data.js'], PHRS: ['js/grs-data.js'], PCS: ['js/grs-data.js'] };
+  var skripDimuat = {};
+  function muatSkrip(src) {
+    if (!skripDimuat[src]) {
+      if (document.querySelector('script[src="' + src + '"]')) { skripDimuat[src] = Promise.resolve(); }
+      else { skripDimuat[src] = new Promise(function (ok) { var s = document.createElement('script'); s.src = src; s.onload = function () { ok(); }; s.onerror = function () { delete skripDimuat[src]; ok(); }; document.body.appendChild(s); }); }
+    }
+    return skripDimuat[src];
+  }
+  function muatSkripParti(kodP) { return Promise.all((SKRIP_PARTI[kodP] || []).map(muatSkrip)); }
+  window.NusaMuatSkripParti = muatSkripParti;
   async function muatDataMCA(kodP) {
     kodP = kodP === 'MIC' || kodP === 'PPP' || kodP === 'PBRS' || kodP === 'PAS' || kodP === 'PKR' || kodP === 'DAP' || kodP === 'AMANAH' || kodP === 'BERSATU' || kodP === 'BERJASA' || kodP === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN)$/.test(kodP) ? kodP : 'MCA';
     kosongkanSemua('Memuatkan data...');
     el.submit.disabled = true; el.retry.hidden = true; state.tab = null;
     setStatus('loading', 'Memuatkan data ' + kodP + '...');
     try {
+      await muatSkripParti(kodP);                                                            // v14.98: data kawasan parti dimuat secara malas
       var res = await fetch(PT.info(kodP).data, { cache: 'no-cache' }); if (!res.ok) { throw new Error('HTTP ' + res.status); }
       var h = D.rowsToHierarchy(D.teksKeBaris(await res.text()));
       h.bahagian.forEach(function (b) { b.cawangan.forEach(function (c) { if (c.kumpulan) { kumpulanParti(c.kumpulan, kodP); } }); });   // MCA tiada Puteri; MIC ada Puteri dan Putera

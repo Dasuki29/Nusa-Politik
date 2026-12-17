@@ -40,6 +40,11 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   betul(await pg.evaluate(() => !!document.querySelector('#avatar-grid [data-kod=puteri]') && document.getElementById('l-ahli').innerText === 'Menjadi ahli UMNO sejak'), 'tukar semula UMNO: Puteri & label pulih');
   /* v14.97 (audit index.html): telefon 360px, butang tersorok, EN tanpa BM bocor */
   const p2 = await b.newPage({ viewport: { width: 360, height: 740 } }); await p2.goto(base + '/index.html'); await p2.waitForTimeout(1200);
+  /* v14.98: data kawasan parti dimuat secara malas; meta & noscript */
+  const awal = await p2.evaluate(() => ({ psm: !!window.MyPolitikPSMData, dap: !!window.MyPolitikDAPData, n: document.querySelectorAll('script[src*="-data.js"]').length,
+    tema: !!document.querySelector('meta[name="theme-color"]'), og: !!document.querySelector('meta[property="og:title"]'), ns: !!document.querySelector('noscript'), pr: document.querySelectorAll('script[src^="//"]').length }));
+  betul(!awal.psm && !awal.dap && awal.n === 0, 'v14.98: data kawasan parti tidak dimuat semasa halaman dibuka (' + awal.n + ')');
+  betul(awal.tema && awal.og && awal.ns && awal.pr === 0, 'v14.98: theme-color, Open Graph, noscript, tiada URL //');
   const tata = await p2.evaluate(() => { const l = document.querySelector('.menu__bahasa'), m = document.getElementById('btn-menu');
     return { kiri: l ? Math.round(l.getBoundingClientRect().left) : -1, menu: m ? getComputedStyle(m).display : 'none', lebar: document.documentElement.scrollWidth }; });
   betul(tata.kiri >= 0, 'v14.97: butang BM | EN dalam skrin pada 360px (kiri ' + tata.kiri + ')');
@@ -55,6 +60,7 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   await p2.click('[data-gab="LAIN"]'); await p2.waitForTimeout(300); await p2.click('.poster__chip[data-parti="PSM"]'); await p2.waitForTimeout(2500);
   await p2.fill('#f-nama', 'Ali bin Abu'); await p2.fill('#f-umur', '30'); await p2.check('input[name=jantina] >> nth=0'); await p2.waitForTimeout(500);
   bc = bc.concat(await bocor());
+  betul(await p2.evaluate(() => !!window.MyPolitikPSMData && !window.MyPolitikDAPData), 'v14.98: memilih PSM memuat js/psm-data.js sahaja');
   await p2.selectOption('#s-parti', 'UMNO'); await p2.waitForTimeout(2500); bc = bc.concat(await bocor());
   betul(bc.length === 0, 'v14.97: EN tanpa BM bocor di index (menu, borang PSM & UMNO, Keturunan): ' + bc.slice(0, 8).join(' | '));
   await p2.close();
