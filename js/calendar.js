@@ -644,6 +644,8 @@
     if (SLm && SLm.prosesBulan) { peristiwa = peristiwa.concat(SLm.prosesBulan().peristiwa || []); }
     var SNm = muat('MyPolitikSenat', 'senat.js');                                              // v14.21: Senator Dewan Negara
     if (SNm && SNm.prosesBulan) { peristiwa = peristiwa.concat(SNm.prosesBulan().peristiwa || []); }
+    var PTRm = muat('MyPolitikPutaran', 'putaran.js');                                         // v14.94: putaran pemimpin sayap (NPC)
+    if (PTRm && PTRm.prosesBulan) { peristiwa = peristiwa.concat(PTRm.prosesBulan().peristiwa || []); }
     var KRBm = muat('MyPolitikKerabat', 'kerabat.js');                                         // v14.93: Kerabat Diraja (skandal → Hubungan Istana)
     if (KRBm && KRBm.prosesBulan) { peristiwa = peristiwa.concat(KRBm.prosesBulan().peristiwa || []); }
     var KLm = muat('MyPolitikKeluarga', 'keluarga.js');                                        // v14.18: Keluarga dan Dinasti Politik

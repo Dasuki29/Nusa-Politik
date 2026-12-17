@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v14.94 — 🔄 Putaran pemimpin sayap
+
+Maklum balas pemain (baris 73): "ketua pemuda dan muslimat tu orang sama je dari mula main". Mockup dipersetujui. (Bahagian pertama laporan, nama anak dalam Struktur, sudah dibaiki dalam v14.86.)
+- Modul baharu `js/putaran.js`: setiap tahun pemilihan parti, selepas tetingkap pemilihan sayap peringkat itu tamat, slot NPC sayap (Cawangan, Kawasan / Bahagian, Pusat) berputar.
+- Ketua kekal: penggal 1 65% · penggal 2 50% · penggal 3+ 35%; Pemuda / Puteri / Putera wajib berundur selepas 3 penggal (had umur). Pengganti: Naib 60% · AJK 25% · muka baharu 15%; kekosongan berantai diisi. Naib kekal 70%.
+- Dikecualikan: slot pemain, slot anak, slot yang pemain tandingi tahun itu.
+- Struktur: tag "🆕 tahun" bagi penyandang baharu, "· sejak tahun" bagi yang lain. Notifikasi 🔄 bagi pertukaran Ketua.
+- ⚠️ Peluang dan had penggal ialah anggaran permainan. Ketua Induk tidak berputar.
+
 ## v14.93 — 👑 Kerabat Diraja
 
 Maklum balas pemain (baris 69): gelaran kerabat diraja. Mockup dipersetujui (Megat / Puteri bagi Perak & Kedah sahaja).

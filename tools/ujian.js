@@ -5456,6 +5456,31 @@ ujian('v14.93 Kerabat Diraja: keluarga (calon kerabat, kahwin, gelaran anak Mega
   P.tetap({ kerabat: xk.patch.kerabat }); sama(KR.bulanGelaran(S.loadPlayer(), 'Perak'), 30); sama(KR.bonusMB(S.loadPlayer()), 0); sama(KR.gelaranPemain(S.loadPlayer()), '');
   S.clearPlayer();
 });
+ujian('v14.94 Putaran pemimpin sayap: Ketua berubah / kekal, had penggal Pemuda, slot pemain & anak dikecualikan, tag sejak/baru', () => {
+  const PT = g.MyPolitikPutaran, O = g.MyPolitikOrganisasi; P.daftar({}); P.tetap({ bulan: 9 });
+  let p = S.loadPlayer(); const kW = O.blok(p, 'bahagian', 'wanita').ketua, lama = kW.nama;
+  // paksa tukar: rng 0.99 → tidak kekal (65%); pengganti 0.99 → muka baharu
+  const npc = { nama: {}, sejak: {}, baru: {}, penggal: {}, putaran: {} };
+  let h = PT.putarBlok(p, npc, 'bahagian', 'wanita', () => 0.99); betul(h && !h.kekal, 'Ketua bertukar'); betul(npc.nama[kW.kunci] && npc.nama[kW.kunci] !== lama, 'nama baharu');
+  sama(npc.sejak[kW.kunci], p.tahun); sama(npc.baru[kW.kunci], p.tahun); sama(npc.penggal[kW.kunci], 1);
+  P.tetap({ npc: npc }); p = S.loadPlayer(); const b2 = O.blok(p, 'bahagian', 'wanita'); sama(b2.ketua.nama, npc.nama[kW.kunci]); sama(b2.ketua.tag.baru, p.tahun);
+  // pengganti dari Timbalan (rng 0.5: tidak kekal; 0.5 < 0.6 → timbalan/naib)
+  const n2 = { nama: {}, sejak: {}, baru: {}, penggal: {}, putaran: {} }, bP = O.blok(S.loadPlayer(), 'bahagian', 'pemuda');
+  P.tetap({ npc: null }); p = S.loadPlayer(); const bQ = O.blok(p, 'bahagian', 'pemuda');
+  const sq = [0.7, 0.1]; h = PT.putarBlok(p, n2, 'bahagian', 'pemuda', () => (sq.length ? sq.shift() : 0.99)); sama(h.dari, 'naib'); sama(n2.nama[bQ.ketua.kunci], bQ.naib.nama, 'Naib naik'); betul(n2.nama[bQ.naib.kunci] && n2.nama[bQ.naib.kunci] !== bQ.naib.nama, 'Naib diisi');
+  // kekal: rng 0 → penggal +1
+  const n3 = { nama: {}, sejak: {}, baru: {}, penggal: {}, putaran: {} }; h = PT.putarBlok(p, n3, 'cawangan', 'wanita', () => 0); betul(h.kekal); sama(n3.penggal[O.blok(p, 'cawangan', 'wanita').ketua.kunci], 2);
+  // had penggal Pemuda: penggal 3 → wajib berundur walaupun rng 0
+  const kP = O.blok(p, 'cawangan', 'pemuda').ketua.kunci, n4 = { nama: {}, sejak: {}, baru: {}, penggal: { [kP]: 3 }, putaran: {} };
+  h = PT.putarBlok(p, n4, 'cawangan', 'pemuda', () => 0); betul(!h.kekal && h.wajib, 'had umur Pemuda');
+  // slot ditanding pemain tahun ini: tidak disentuh
+  const n5 = { nama: {}, sejak: {}, baru: {}, penggal: {}, putaran: {}, ditanding: { ['bahagian|puteri|ketua']: p.tahun } };
+  sama(PT.putarBlok(p, n5, 'bahagian', 'puteri', () => 0.99), null, 'slot ditanding dikecualikan');
+  // putar(): sekali setahun setiap peringkat
+  const r1 = PT.putar(S.loadPlayer(), 'cawangan'); betul(Array.isArray(r1.peristiwa)); betul(S.loadPlayer().npc.putaran[p.tahun + '|cawangan']);
+  sama(PT.putar(S.loadPlayer(), 'cawangan').peristiwa.length, 0, 'tiada putaran kedua');
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

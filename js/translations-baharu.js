@@ -6547,6 +6547,17 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v14.94 Putaran sayap */
+  ["· sejak {n}", "· since {n}"],
+  ["🔄 Pemilihan {x}: Ketua kekal: {y} (penggal {n}).", "🔄 {x} election: Chief retained: {y} (term {n})."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (sebelum ini Timbalan). {z} berundur selepas {n} penggal.", "🔄 {x} election: new Chief: {y} (previously Deputy). {z} steps down after {n} terms."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (sebelum ini Naib). {z} berundur selepas {n} penggal.", "🔄 {x} election: new Chief: {y} (previously Vice-Chief). {z} steps down after {n} terms."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (sebelum ini AJK). {z} berundur selepas {n} penggal.", "🔄 {x} election: new Chief: {y} (previously a committee member). {z} steps down after {n} terms."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (muka baharu). {z} berundur selepas {n} penggal.", "🔄 {x} election: new Chief: {y} (new face). {z} steps down after {n} terms."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (sebelum ini Timbalan). {z} berundur kerana had umur.", "🔄 {x} election: new Chief: {y} (previously Deputy). {z} steps down due to the age limit."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (sebelum ini Naib). {z} berundur kerana had umur.", "🔄 {x} election: new Chief: {y} (previously Vice-Chief). {z} steps down due to the age limit."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (sebelum ini AJK). {z} berundur kerana had umur.", "🔄 {x} election: new Chief: {y} (previously a committee member). {z} steps down due to the age limit."],
+  ["🔄 Pemilihan {x}: Ketua baharu: {y} (muka baharu). {z} berundur kerana had umur.", "🔄 {x} election: new Chief: {y} (new face). {z} steps down due to the age limit."],
   /* v14.93 Kerabat Diraja */
   ["Keturunan", "Lineage"], ["Rakyat biasa", "Commoner"], ["👑 Kerabat Diraja (jauh) · negeri cawangan anda", "👑 Distant royal family · your branch's state"],
   ["Kerabat Diraja: watak Melayu di 9 negeri beraja sahaja. Gelaran ikut negeri: Tengku (Kelantan, Terengganu, Pahang, Selangor), Tunku (Kedah, Johor, Negeri Sembilan), Raja (Perak), Syed / Sharifah (Perlis).", "Royal family: Malay characters in the 9 states with rulers only. Titles by state: Tengku (Kelantan, Terengganu, Pahang, Selangor), Tunku (Kedah, Johor, Negeri Sembilan), Raja (Perak), Syed / Sharifah (Perlis)."],

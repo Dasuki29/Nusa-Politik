@@ -130,6 +130,10 @@
   /* ---------- v13.20: daftar nama NPC ---------- */
   function kunciNPC(peringkat, sayap, slot, i) { return peringkat + '|' + (sayap || 'induk') + '|' + slot + (i === undefined || i === null ? '' : '|' + i); }
   function ganti(p, kunci, asal) { var d = p && p.npc && p.npc.nama; return d && typeof d[kunci] === 'string' && d[kunci] ? d[kunci] : asal; }
+  /** v14.94: tag putaran sayap (js/putaran.js): { baru: tahun } jika berubah dalam putaran terakhir, atau { sejak: tahun }. */
+  function tagSlot(p, kunci) { var n = p && p.npc; if (!n || !n.sejak || !n.sejak[kunci]) { return null; } var t = n.sejak[kunci]; return n.baru && n.baru[kunci] === t ? { baru: t } : { sejak: t }; }
+  /** v14.94: nama NPC baharu bagi slot (muka baharu dalam putaran sayap). */
+  function namaSlot(p, peringkat, sayap, slot, r) { return nama(r, jantinaSlot(sayap, r), tahapGelaran(peringkat, sayap, slot)); }
   /** v14.86: anak pemain yang memegang jawatan sayap (js/keluarga.js: a.sayap + a.aras) menggantikan nama NPC slot itu. */
   function anakDalamSlot(p, peringkat, sayap, out) {
     var K = root.MyPolitikKeluarga || (typeof require === 'function' ? (function () { try { return require('./keluarga.js'); } catch (e) { return null; } })() : null);
@@ -145,14 +149,14 @@
     var bil = (sayap ? CONFIG.AJK_SAYAP : CONFIG.AJK)[peringkat];
     function slot(kunci) {
       var kod = kodSlot(peringkat, sayap, kunci), ada = kod && pemegang(p, kod), asal = nama(rng, jantinaSlot(sayap, rng), tahapGelaran(peringkat, sayap, kunci));   // nama berbenih sentiasa dijana (urutan rawak stabil)
-      return { jawatan: t[kunci], nama: ada ? (p.nama || 'Anda') : ganti(p, kunciNPC(peringkat, sayap, kunci), asal), pemain: !!ada, kunci: kunciNPC(peringkat, sayap, kunci), kod: kod };
+      return { jawatan: t[kunci], nama: ada ? (p.nama || 'Anda') : ganti(p, kunciNPC(peringkat, sayap, kunci), asal), pemain: !!ada, kunci: kunciNPC(peringkat, sayap, kunci), kod: kod, tag: ada ? null : tagSlot(p, kunciNPC(peringkat, sayap, kunci)) };
     }
     var ketua = slot('ketua'), naib = slot('naib'), timbalan = t.timbalan ? slot('timbalan') : null;
     var kodAjk = kodSlot(peringkat, sayap, 'ajk'), pAjk = kodAjk && pemegang(p, kodAjk);
     var ajk = [];
     for (var i = 0; i < bil; i++) {
       var sendiri = pAjk && i === 0, asalA = nama(rng, jantinaSlot(sayap, rng));
-      ajk.push({ jawatan: t.ajk + ' ' + (i + 1), nama: sendiri ? (p.nama || 'Anda') : ganti(p, kunciNPC(peringkat, sayap, 'ajk', i), asalA), pemain: !!sendiri, kunci: kunciNPC(peringkat, sayap, 'ajk', i) });
+      ajk.push({ jawatan: t.ajk + ' ' + (i + 1), nama: sendiri ? (p.nama || 'Anda') : ganti(p, kunciNPC(peringkat, sayap, 'ajk', i), asalA), pemain: !!sendiri, kunci: kunciNPC(peringkat, sayap, 'ajk', i), tag: sendiri ? null : tagSlot(p, kunciNPC(peringkat, sayap, 'ajk', i)) });
     }
     var out = { peringkat: peringkat, label: LABEL[peringkat], ketua: ketua, timbalan: timbalan, naib: naib, ajk: ajk, bilAjk: bil, tambahan: [] };
     if (sayap) { anakDalamSlot(p, peringkat, sayap, out); }   // v14.86 (maklum balas pemain, baris 73): jawatan sayap anak dipapar dalam Struktur
@@ -229,6 +233,7 @@
     var s = slotDariKod(kod); if (!s || !Array.isArray(jadual)) { return null; }
     var npc = p.npc && typeof p.npc === 'object' ? JSON.parse(JSON.stringify(p.npc)) : {}; npc.nama = npc.nama || {};
     var menang = jadual.filter(function (j) { return j.menang; });
+    if (s.sayap) { npc.ditanding = npc.ditanding || {}; npc.ditanding[s.peringkat + '|' + s.sayap + '|' + s.slot] = p.tahun; }   // v14.94: putaran sayap tidak menyentuh slot yang pemain tandingi tahun ini
     if (s.slot === 'ajk' || s.slot === 'naibpresiden') {
       var pemainMenang = menang.some(function (j) { return j.pemain; }), i = pemainMenang ? 1 : 0;
       menang.filter(function (j) { return !j.pemain; }).forEach(function (j) { npc.nama[kunciNPC(s.peringkat, s.sayap, s.slot, i)] = j.nama; i++; });
@@ -239,5 +244,5 @@
     return npc;
   }
   return { STRUKTUR_PBB: STRUKTUR_PBB, CONFIG: CONFIG, PERINGKAT: PERINGKAT, LABEL: LABEL, tajuk: tajuk, getStruktur: getStruktur,
-    kunciNPC: kunciNPC, slotDariKod: slotDariKod, blok: blok, pemegangSlot: pemegangSlot, calonStruktur: calonStruktur, kemasKeputusan: kemasKeputusan };
+    kunciNPC: kunciNPC, slotDariKod: slotDariKod, namaSlot: namaSlot, tagSlot: tagSlot, blok: blok, pemegangSlot: pemegangSlot, calonStruktur: calonStruktur, kemasKeputusan: kemasKeputusan };
 });
