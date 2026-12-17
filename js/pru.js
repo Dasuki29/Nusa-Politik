@@ -1461,6 +1461,8 @@
     if (bkN) { parti = clamp(parti + bkN, parti < 30 ? 0 : 30, 150); rakan = Math.min(N.JUMLAH - parti, rakan); }
     var GRs = modul('MyPolitikGerakan', 'gerakan.js'), gkN = GRs && GRs.bonusKerusi ? GRs.bonusKerusi(p) : 0;   // v14.10: Gerakan Parti Negeri (+1 kerusi setiap 5 mata di negeri Lemah/Swing, maks +10)
     if (gkN) { parti = clamp(parti + gkN, 0, 150); rakan = Math.min(N.JUMLAH - parti, rakan); }
+    var KPn = modul('MyPolitikKerusiParti', 'kerusi-parti.js'), fkN = KPn && KPn.faktorNasional ? KPn.faktorNasional(p) : 1;   // v14.89: Rundingan Kerusi Gabungan (+-8% kerusi parti, bertukar dengan rakan)
+    if (fkN !== 1 && rakan > 0) { var pB = clamp(bulat(parti * fkN), 0, parti + rakan); rakan = Math.max(0, rakan - (pB - parti)); parti = pB; }
     var status = parti >= N.MAJORITI ? 'MAJORITI' : (parti + rakan >= N.MAJORITI ? 'GABUNGAN' : 'PEMBANGKANG');
     var kongsi = rakan > 0 ? parti / (parti + rakan) : 1;
     var adjPM = ((Number(pru.hubunganGabungan) || 50) - 50) * 0.004 + ((Number(p.reputasi) || 50) - 50) * 0.002;

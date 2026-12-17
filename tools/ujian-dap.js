@@ -102,7 +102,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   const bocorSemua = [];
   for (const tab of ['profil', 'tindakan', 'pemilihan', 'mesyuarat', 'dewan']) {
     await pg.click('[data-tab="' + tab + '"]').catch(() => {}); await pg.waitForTimeout(500);
-    const b = await pg.evaluate(([src, tb]) => { const re = new RegExp(src, 'i'), out = []; const k = document.querySelector('#panel-' + tb); if (!k) { return ['(tiada panel ' + tb + ')']; } const w = document.createTreeWalker(k, 4); let n; while ((n = w.nextNode())) { const t = n.textContent.trim(); const pe = n.parentElement; if (t && re.test(t) && pe && pe.offsetParent !== null && !pe.closest('select')) { out.push(t.slice(0, 120)); } } return out; }, [BM.source, tab]);
+    const b = await pg.evaluate(([src, tb]) => { const re = new RegExp(src, 'i'), out = []; const k = document.querySelector('#panel-' + tb); if (!k) { return ['(tiada panel ' + tb + ')']; } const w = document.createTreeWalker(k, 4); let n; while ((n = w.nextNode())) { const t = n.textContent.trim(); const pe = n.parentElement; if (t && re.test(t) && pe && pe.offsetParent !== null && !pe.closest('select') && !pe.closest('[data-i18n-skip]')) { out.push(t.slice(0, 120)); } } return out; }, [BM.source, tab]);   // v14.89: nama tempat (data-i18n-skip) bukan BM bocor
     b.forEach((x) => bocorSemua.push(tab + ': ' + x));
   }
   if (process.env.SENARAI) { console.log(bocorSemua.join('\n')); }

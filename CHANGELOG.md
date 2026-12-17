@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v14.89 — ✏️ Nama keluarga sendiri & 🗳️ Kerusi Parti / Rundingan Kerusi
+
+Maklum balas pemain (baris 80, 72). Mockup dipersetujui.
+- **Nama pasangan & anak** (tab Profil › Keluarga, butang ✏️ Nama): tukar nama calon pasangan sebelum berkahwin; nama pasangan sekali selepas berkahwin; nama pertama anak sehingga umur 12 tahun — "bin/binti", "a/l a/p" atau nama keluarga Cina ditambah automatik ikut kaum keluarga. 🎲 Rawak tersedia; 2–40 aksara, huruf sahaja. Notifikasi kelahiran menyebut ✏️ Nama.
+- **Kad Kerusi Parti** (tab Pemilihan): pembahagian kerusi Parlimen gabungan BN / PH / PN dijana secara tetap daripada `data/demografi.json` (komposisi kaum): BN — MIC 10, MCA 44, PPP 1, UMNO selebihnya; PH — DAP 47, AMANAH 40, PKR selebihnya; PN — Gerakan 24, PAS 70, BERSATU selebihnya (Sarawak tidak termasuk). Senarai ikut negeri dengan DUN di bawah setiap Parlimen; kerusi anda ⭐.
+- **Rundingan Kerusi Gabungan**: Presiden / Timbalan Presiden, 12 hingga 1 bulan sebelum PRU, sekali setiap PRU, 3 AP. 💪 Tegas (+8% kerusi parti, hubungan gabungan −10), ⚖️ Seimbang, 🤲 Beralah (−8%, +10). Kesan dalam `janaNasional`: kerusi parti × (1 ± 0.08), beza bertukar dengan rakan (jumlah gabungan sama) — mempengaruhi status majoriti dan peluang PM.
+- ⚠️ Andaian: kuota dan peraturan pembahagian ialah anggaran permainan, bukan pembahagian sebenar; DUN ikut Parlimen induk; pencalonan pemain tidak terjejas oleh pembahagian.
+
 ## v14.88 — 📈 Populariti Parti & kerajaan parti tunggal
 
 Maklum balas pemain (baris 70 (2)(3), 68). Mockup dipersetujui.

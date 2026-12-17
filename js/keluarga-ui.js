@@ -77,7 +77,7 @@
       h += '<h3 class="kl-h">💍 Pasangan</h3>';
       if (k.pasangan) {
         var gp = k.pasangan.j === 'P' && W.MyPolitikGelaran && W.MyPolitikGelaran.gelaranPasangan ? (W.MyPolitikGelaran.gelaranPasangan(p) + ' ').replace(/^ $/, '') : '';
-        h += baris('<b>' + nm(gp + k.pasangan.nama) + '</b> ' + (k.latar ? tag(k.latar.ikon + ' ' + k.latar.nama) : '') + '<small>' + esc(k.umurPasangan + ' tahun · berkahwin ' + k.pasangan.tahun) + '</small><small>' + latarTeks(k.latarKod) + '</small>', '');
+        h += baris('<b>' + nm(gp + k.pasangan.nama) + '</b> ' + (k.latar ? tag(k.latar.ikon + ' ' + k.latar.nama) : '') + '<small>' + esc(k.umurPasangan + ' tahun · berkahwin ' + k.pasangan.tahun) + '</small><small>' + latarTeks(k.latarKod) + '</small>', K.getK(p).pasangan && !K.getK(p).pasangan.namaDitukar ? btnS('namaPasangan', '✏️ Nama') : '');   // v14.89
         h += baris('<b>🍽️ Makan malam berdua</b><small>' + kesanTeks({ ap: -C.MAKAN.ap, myr: -C.MAKAN.myr, harmoni: C.MAKAN.harmoni }) + ' · <span>sekali sebulan</span></small>', btnS('makan', 'Laksana', k.makan));
         var psg = K.getK(p).pasangan || {};
         h += baris('<b>🎽 Pasangan dalam parti</b><small>' + (psg.sayap ? '<span>' + esc(K.labelSayap(psg.sayap, p.parti)) + '</span> · <span>' + esc(psg.aras ? (W.MyPolitikJawatan && W.MyPolitikJawatan.cariDef ? (W.MyPolitikJawatan.cariDef(['', 'sayap_ajk_cawangan_', 'sayap_naib_cawangan_', 'sayap_cawangan_', 'sayap_ajk_bahagian_', 'sayap_bahagian_'][psg.aras] + psg.sayap) || {}).jawatan || 'Ahli' : 'Ahli') : 'Ahli') + '</span>' : '<span>Pasangan boleh menyertai sayap parti (1 AP) dan naik jawatan sendiri pada tahun pemilihan.</span>') + '</small>', psg.sayap ? '' : btnS('psayap', 'Sertai sayap', v.semakPasanganSayap));
@@ -87,7 +87,7 @@
       } else {
         var s0 = k.kahwin;
         h += '<p class="note">Berkahwin: umur ' + C.KAHWIN.umurMin + ' hingga ' + C.KAHWIN.umurMaks + ', ' + C.KAHWIN.ap + ' AP, ' + rm(C.KAHWIN.myr) + ', Reputasi +' + C.KAHWIN.reputasi + '. Pilih seorang daripada dua calon.</p><div class="kl-calon">';
-        k.calon.forEach(function (c, i) { var L = C.LATAR[c.latar]; h += '<div><b>' + nm(c.nama) + '</b><br>' + tag(L.ikon + ' ' + L.nama) + '<small>' + esc(c.umur + ' tahun') + '</small><small>' + latarTeks(c.latar) + '</small>' + btnS('kahwin:' + i, '💍 Kahwin', s0.boleh ? null : s0.sebab, 'btn--gold') + '</div>'; });
+        k.calon.forEach(function (c, i) { var L = C.LATAR[c.latar]; h += '<div><b>' + nm(c.nama) + '</b><br>' + tag(L.ikon + ' ' + L.nama) + '<small>' + esc(c.umur + ' tahun') + '</small><small>' + latarTeks(c.latar) + '</small>' + btnS('kahwin:' + i, '💍 Kahwin', s0.boleh ? null : s0.sebab, 'btn--gold') + ' ' + btnS('namaCalon:' + i, '✏️ Nama') + '</div>'; });   // v14.89
         h += '</div>';
         if (k.bekas.length) { h += '<p class="note"><span>Bekas pasangan:</span> ' + nm(k.bekas.map(function (b) { return b.nama; }).join(', ')) + '</p>'; }
       }
@@ -101,7 +101,8 @@
             (a.sayap && a.sayap !== 'utama' && a.aras < 5 ? ' ' + (a.sokong ? tag('✓ Disokong') : btnS('sokong:' + a.id, 'Sokong kempen', a.semakSokong)) : '') +
             (a.sayap && a.aras >= C.SERAH.arasMin && !a.wakil && !a.calonPRU && v.wakil ? ' ' + btnS('serah:' + a.id, '🔁 Serah kerusi', a.semakSerah) : '') +
             (!a.kahwin && a.umur >= C.MENANTU.umur ? ' ' + btnS('jodoh:' + a.id, '💒 Jodohkan', a.semakJodoh) : '') +
-            (a.sifat === 'influencer' && a.umur >= C.DIGITAL.umur && !a.semakDigital ? ' ' + btnS('digital:' + a.id, '📱 Kempen digital', null) : '');
+            (a.sifat === 'influencer' && a.umur >= C.DIGITAL.umur && !a.semakDigital ? ' ' + btnS('digital:' + a.id, '📱 Kempen digital', null) : '') +
+            (a.umur < K.NAMA.umurAnak ? ' ' + btnS('namaAnak:' + a.id, '✏️ Nama') : '');   // v14.89
           var mn = a.menantu ? '<small>💍 <span>Menantu:</span> ' + nm(a.menantu.nama) + ' · <span>' + esc(K.LABEL_MENANTU[a.menantu.jenis] || '') + '</span>' + (a.menantu.besan ? ' · <span>Besan:</span> ' + nm(a.menantu.besan) + ' (' + esc(a.menantu.jawatanBesan) + ')' + (a.menantu.jatuh ? ' · <span class="kl-r">terpalit skandal</span>' : '') : '') + '</small>' : '';
           var cc = a.cucu && a.cucu.length ? '<small>👶 <span>Cucu:</span> ' + a.cucu.map(function (c) { return nm(c.nama.split(/\s+(bin|binti|a\/l|a\/p)\s+/)[0]) + ' (' + c.umur + ')'; }).join(', ') + '</small>' : '';
           h += baris('<b>' + (a.j === 'L' ? '👦 ' : '👧 ') + nm(a.nama) + '</b> ' + tg + '<small>' + info + '</small>' + mn + cc + bar(a.minat), b);
@@ -175,6 +176,29 @@
     var b = l.querySelector('.legasi__butang'); if (b) { b.insertAdjacentHTML('beforebegin', html); } else { l.insertAdjacentHTML('beforeend', html); }
   }
 
+  /** v14.89 (baris 80): modal input nama (Simpan / 🎲 Rawak). Pulang nama atau null. */
+  async function mintaNama(tajuk, label, awal, rawak) {
+    var md = UI().modal; if (!md) { return null; }
+    var nilai = awal || '';
+    for (var i = 0; i < 12; i++) {
+      var isi = '<label class="kl-nama"><span>' + esc(label) + '</span><input type="text" id="kl-nama-input" maxlength="40" autocomplete="off" data-i18n-skip value="' + esc(nilai) + '"></label>' +
+        '<ul class="acara__pil"><li><button type="button" class="acara__opsi" data-pilih="simpan"><b>💾 Simpan</b></button></li><li><button type="button" class="acara__opsi" data-pilih="rawak"><b>🎲 Rawak</b></button></li></ul>';
+      var pend = function (ev) { if (ev.target && ev.target.id === 'kl-nama-input') { nilai = ev.target.value; } };
+      W.document.addEventListener('input', pend);
+      var v = await md({ tajuk: tajuk, isi: isi, butang: [] });
+      W.document.removeEventListener('input', pend);
+      if (v === 'rawak') { nilai = rawak(); continue; }
+      return v === 'simpan' ? nilai : null;
+    }
+    return null;
+  }
+  async function namaUI(a) {
+    var p = S.loadPlayer(), k = K.getK(p), n, r;
+    if (a === 'namaPasangan') { n = await mintaNama('✏️ Nama pasangan', 'Nama penuh pasangan (sekali sahaja)', k.pasangan.nama, function () { return K.namaRawak(k.pasangan.j, false); }); if (n !== null) { lapor(K.tukarNamaPasangan(n)); } return; }
+    if (a.indexOf('namaCalon:') === 0) { var i = Number(a.slice(10)), c = K.calonPasangan(p)[i]; n = await mintaNama('✏️ Nama calon pasangan', 'Nama penuh pasangan', c.nama, function () { return K.namaRawak(c.j, false); }); if (n !== null) { lapor(K.namaCalon(i, n)); } return; }
+    if (a.indexOf('namaAnak:') === 0) { var id = a.slice(9), an = k.anak.filter(function (z) { return z.id === id; })[0]; if (!an) { return; }
+      n = await mintaNama('✏️ Nama anak', 'Nama pertama (bin/binti atau nama keluarga ditambah automatik)', K.namaPertamaAnak(p, k, an), function () { return K.namaRawak(an.j, true); }); if (n !== null) { lapor(K.namakanAnak(id, n)); } }
+  }
   /** v14.77: modal pilih calon menantu. */
   function jodoh(id) {
     var p = S.loadPlayer(), k = K.getK(p), an = k.anak.filter(function (z) { return z.id === id; })[0]; if (!an) { return; }
@@ -188,6 +212,7 @@
   W.document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-kl]') : null; if (!b || b.disabled) { return; }
     var a = b.getAttribute('data-kl');
+    if (a === 'namaPasangan' || a.indexOf('namaCalon:') === 0 || a.indexOf('namaAnak:') === 0) { namaUI(a); return; }   // v14.89
     if (a.indexOf('kahwin') === 0) { lapor(K.kahwin({ pilih: a === 'kahwin:1' ? 1 : 0 })); return; }
     if (a === 'makan') { lapor(K.makanMalam()); return; }
     if (a === 'kempen') { lapor(K.kempenPasangan()); return; }

@@ -4,13 +4,13 @@
           permainan boleh dibuka luar talian sejak lawatan pertama. Satu fail yang gagal dimuat tidak lagi
           menggagalkan pemasangan. Fail data besar lain (data/dun.json, data/dm-*.json) dicache selepas dimuat.
    Tukar VERSI apabila senarai ASAS berubah supaya cache lama dibuang. */
-var VERSI = 'nusa-v14.88';
+var VERSI = 'nusa-v14.89';
 var ASAS = [
   'index.html', 'dashboard.html', '404.html', 'manifest.webmanifest',
   'css/style.css', 'css/responsive.css', 'css/tema.css', 'css/tema-index.css', 'css/rival.css', 'css/map.css', 'css/paparan.css',
   'js/tema.js', 'js/pwa.js', 'js/data.js', 'js/sayap.js', 'js/blok.js', 'js/misi.js', 'js/save.js', 'js/infra.js', 'js/calendar.js',
   'js/avatar.js', 'js/audio.js', 'js/sfx.js', 'js/krisis-peta.js', 'js/kerjaya.js', 'js/undo.js', 'js/harta.js', 'js/harta-ui.js', 'js/kewangan.js', 'js/kewangan-ui.js', 'js/pendapatan.js', 'js/sprm.js', 'js/riwayat.js', 'js/ordinaryMember.js', 'js/incumbent.js', 'js/struktur.js', 'js/jawatan.js', 'js/etika.js', 'js/election.js',
-  'js/rival.js', 'js/negeri.js', 'js/meeting.js', 'js/mesyuarat2.js', 'js/mesyuarat2-ui.js', 'js/laluan.js', 'js/laluan-ui.js', 'js/populariti.js', 'js/populariti-ui.js', 'js/EventDatabase.js', 'js/events.js', 'js/geo.js', 'js/map.js', 'js/slot.js',
+  'js/rival.js', 'js/negeri.js', 'js/meeting.js', 'js/mesyuarat2.js', 'js/mesyuarat2-ui.js', 'js/laluan.js', 'js/laluan-ui.js', 'js/populariti.js', 'js/populariti-ui.js', 'js/kerusi-parti.js', 'js/kerusi-parti-ui.js', 'js/EventDatabase.js', 'js/events.js', 'js/geo.js', 'js/map.js', 'js/slot.js',
   'js/slotpanel.js', 'js/menu.js', 'js/latihan.js', 'js/tutorial.js', 'js/lagu.js', 'js/watak.js', 'js/perlembagaan.js',
   'js/organisasi.js', 'js/stress.js', 'js/hayat.js', 'js/polling.js', 'js/warroom.js', 'js/pru.js', 'js/kabinet-data.js', 'js/kabinet.js', 'js/mof.js', 'js/kdn.js', 'js/mindef.js', 'js/kkdw.js', 'js/pm.js', 'js/kln.js', 'js/kementerian.js', 'js/kpm.js', 'js/kkm.js', 'js/ke.js', 'js/kpkt.js', 'js/sabah-km.js', 'js/sarawak-premier.js', 'js/mb-km.js', 'js/prk.js',
   'js/ElectionEngine.js', 'js/CabinetEngine.js', 'js/WingEngine.js', 'js/pru-ui.js', 'js/mof-ui.js', 'js/kdn-ui.js', 'js/mindef-ui.js', 'js/kkdw-ui.js', 'js/pm-ui.js', 'js/kln-ui.js', 'js/kementerian-ui.js', 'js/jemaah.js', 'js/jemaah-ui.js', 'js/isu.js', 'js/isu-ui.js', 'js/dewan.js', 'js/dun.js', 'js/dewan-ui.js', 'js/dewan-rakyat.js', 'js/dewan-rakyat-ui.js', 'js/pejabat-pm.js', 'js/pejabat-pm-ui.js', 'js/tpm.js', 'js/tpm-ui.js', 'js/ph-sarawak.js', 'js/pembangkang.js', 'js/pembangkang-ui.js', 'js/pencapaian.js', 'js/pencapaian-ui.js',
@@ -22,7 +22,7 @@ var ASAS = [
   'assets/images/favicon.svg', 'assets/images/favicon-32.png', 'assets/images/favicon-192.png', 'assets/images/apple-touch-icon.png',
   'assets/images/icon-512.png', 'assets/images/icon-maskable-512.png', 'assets/images/logo.png', 'assets/images/logo-nusa.svg', 'assets/images/logo-pbb.png', 'assets/images/logo-bn.png', 'assets/images/logo-ppp.jpg', 'assets/images/logo-berjasa.png', 'assets/images/logo-grs.png', 'assets/images/logo-gagasan.png', 'assets/images/logo-pbs.png', 'assets/images/logo-upko.png', 'assets/images/logo-ldp.png', 'assets/images/logo-phrs.png', 'assets/images/logo-pcs.png', 'assets/images/logo-warisan.png', 'assets/images/logo-pbrs.jpg', 'assets/images/logo-kimma.png', 'assets/images/logo-mmsp.png', 'assets/images/logo-ipf.png', 'assets/images/logo-miup.png', 'assets/images/logo-gps.png', 'assets/images/logo-prs.jpg', 'assets/images/logo-supp.svg', 'assets/images/logo-pdp.jpg', 'assets/images/logo-psb.png', 'assets/images/logo-mca.jpg', 'assets/images/logo-mic.png', 'assets/images/logo-placeholder.svg',
   'assets/images/menara-dato-onn.jpg', 'assets/images/menara-dato-onn.svg', 'assets/fonts/anton.woff', 'assets/fonts/plus-jakarta-sans.woff',
-  'data/meta.json', 'data/negeri.json', 'data/parlimen.json', 'js/data-sarawak.js', 'js/fetch-lokal.js', 'data/pbb-sarawak.csv', 'data/prs-sarawak.csv', 'data/supp-sarawak.csv', 'data/pdp-sarawak.csv', 'data/psb-sarawak.csv', 'data/mca-semenanjung.csv', 'data/mic-semenanjung.csv', 'data/pbb-dun.json'
+  'data/meta.json', 'data/negeri.json', 'data/parlimen.json', 'data/demografi.json', 'js/data-sarawak.js', 'js/fetch-lokal.js', 'data/pbb-sarawak.csv', 'data/prs-sarawak.csv', 'data/supp-sarawak.csv', 'data/pdp-sarawak.csv', 'data/psb-sarawak.csv', 'data/mca-semenanjung.csv', 'data/mic-semenanjung.csv', 'data/pbb-dun.json'
 ];
 
 self.addEventListener('install', function (e) {

@@ -191,7 +191,57 @@
   function calonPasangan(p) {
     var r = benih('calon|' + p.id + '|' + p.nama + '|' + p.tahun + '|' + p.bulan), jp = jantinaPemain(p), js = jp === 'L' ? 'P' : 'L', u = umurPemain(p), kaum = (getK(p).kaum) || kaumKeluarga(p);
     var L = Object.keys(CONFIG.LATAR), i1 = Math.floor(r() * L.length), i2 = (i1 + 1 + Math.floor(r() * (L.length - 1))) % L.length;
-    return [i1, i2].map(function (i) { var beza = Math.floor(r() * 5); return { nama: janaNama(r, js, kaum), j: js, umur: jp === 'L' ? u - beza : u + beza, latar: L[i] }; });
+    var kc = getK(p).calonNama, kunciC = p.tahun + '-' + p.bulan, ov = kc && kc.kunci === kunciC ? kc.n || {} : {};   // v14.89: nama calon ditetapkan pemain
+    return [i1, i2].map(function (i, n) { var beza = Math.floor(r() * 5), nm0 = janaNama(r, js, kaum); return { nama: ov[n] || nm0, j: js, umur: jp === 'L' ? u - beza : u + beza, latar: L[i], ditukar: !!ov[n] }; });
+  }
+  /* ---------- v14.89 (maklum balas pemain, baris 80): pemain menetapkan nama pasangan & anak ---------- */
+  var NAMA = { min: 2, maks: 40, maksPertama: 25, umurAnak: 12 };
+  function sahNama(n, maks) {
+    var x = String(n || '').replace(/\s+/g, ' ').trim();
+    if (x.length < NAMA.min || x.length > (maks || NAMA.maks)) { return { ok: false, ralat: 'Nama mesti ' + NAMA.min + '–' + (maks || NAMA.maks) + ' aksara.' }; }
+    if (!/^[A-Za-zÀ-ÖØ-öø-ÿ'@.\/\- ]+$/.test(x)) { return { ok: false, ralat: 'Nama hanya boleh mengandungi huruf.' }; }
+    return { ok: true, nama: x };
+  }
+  /** Nama penuh anak daripada nama pertama pilihan pemain, ikut adat penamaan keluarga (bin/binti, a/l a/p, nama keluarga Cina). */
+  function namaAnakDari(pertama, j, p, k, lama) {
+    var kaum = k.kaum || kaumKeluarga(p), bapa = namaBapa(p, k);
+    if (kaum === 'melayu') { return pertama + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
+    if (kaum === 'india') { return pertama + (j === 'L' ? ' a/l ' : ' a/p ') + bapa.split(/\s+/)[0]; }
+    if (kaum === 'cina') { var kel = bapa.split(/\s+/); return kel[kel.length > 3 ? 1 : 0] + ' ' + pertama; }
+    var m = /\s+(bin|binti|a\/l|a\/p|anak)\s+.*/i.exec(String(lama || '')); return pertama + (m ? m[0] : '');
+  }
+  function namaPertamaAnak(p, k, a) { var kaum = k.kaum || kaumKeluarga(p), n = namaDiri(a.nama); if (kaum === 'cina') { var b = n.split(/\s+/); return b.slice(1).join(' ') || n; } return n; }
+  function namaRawak(j, anak) {
+    var p = S().loadPlayer(), k = getK(p), r = Math.random, kaum = k.kaum || kaumKeluarga(p);
+    if (!anak) { return janaNama(r, j, kaum); }
+    var n = namaDiri(janaNama(r, j, kaum)); if (kaum === 'cina') { var b = n.split(/\s+/); return b.slice(1).join(' ') || n; } return n;
+  }
+  function namaCalon(i, nama) {
+    var Sv = S(), p = Sv.loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
+    var k = getK(p); if (k.pasangan) { return { ok: false, ralat: 'Anda sudah berkahwin.' }; }
+    var v = sahNama(nama); if (!v.ok) { return v; }
+    var kunci = p.tahun + '-' + p.bulan; if (!k.calonNama || k.calonNama.kunci !== kunci) { k.calonNama = { kunci: kunci, n: {} }; }
+    k.calonNama.n[i === 1 ? 1 : 0] = v.nama;
+    var h = Sv.applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } });
+    return h.ok ? { ok: true, mesej: '✏️ Nama calon: ' + v.nama + '.' } : h;
+  }
+  function tukarNamaPasangan(nama) {
+    var Sv = S(), p = Sv.loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
+    var k = getK(p); if (!k.pasangan) { return { ok: false, ralat: 'Anda belum berkahwin.' }; }
+    if (k.pasangan.namaDitukar) { return { ok: false, ralat: 'Nama pasangan sudah ditukar sekali.' }; }
+    var v = sahNama(nama); if (!v.ok) { return v; }
+    var lama = k.pasangan.nama; k.pasangan.nama = v.nama; k.pasangan.namaDitukar = true;
+    var h = Sv.applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } });
+    return h.ok ? { ok: true, mesej: '✏️ Nama pasangan: ' + v.nama + '.', lama: lama } : h;
+  }
+  function semakNamaAnak(p, k, a) { if (!a || a.meninggal) { return 'Anak tidak ditemui.'; } var u = (Number(p.tahun) || 0) - (Number(a.lahir) || 0); return u >= NAMA.umurAnak ? 'Nama hanya boleh ditukar sebelum umur ' + NAMA.umurAnak + ' tahun.' : ''; }
+  function namakanAnak(id, pertama) {
+    var Sv = S(), p = Sv.loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
+    var k = getK(p), a = (k.anak || []).filter(function (z) { return z.id === id; })[0], e = semakNamaAnak(p, k, a); if (e) { return { ok: false, ralat: e }; }
+    var v = sahNama(pertama, NAMA.maksPertama); if (!v.ok) { return v; }
+    a.nama = namaAnakDari(v.nama, a.j, p, k, a.nama);
+    var h = Sv.applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } });
+    return h.ok ? { ok: true, mesej: '✏️ Nama anak: ' + a.nama + '.', nama: a.nama } : h;
   }
   function kahwin(o) {
     var Sv = S(), p = Sv.loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
@@ -249,7 +299,7 @@
       var ibu = k.pasangan ? (jantinaPemain(p) === 'P' ? umurPemain(p) : p.tahun - k.pasangan.lahir) : 99;
       if (k.pasangan && k.anak.length < CONFIG.ANAK.maks && ibu <= CONFIG.ANAK.ibuMaks && r() < CONFIG.ANAK.peluang) {
         var j = r() < 0.5 ? 'L' : 'P', a = { id: 'a' + p.tahun + k.anak.length, nama: namaAnak(r, j, p, k), j: j, lahir: p.tahun, minat: 10 + Math.floor(r() * 21), sayap: null, aras: 0, bimbing: 0, sifat: CONFIG.SIFAT[Math.floor(r() * CONFIG.SIFAT.length)], didik: 10, laluan: { perniagaan: 0, masyarakat: 0 } };
-        k.anak.push(a); ev.push({ jenis: 'keluarga', mesej: '👶 Tahniah! Anak ' + (j === 'L' ? 'lelaki' : 'perempuan') + ' anda, ' + a.nama + ', dilahirkan.' });
+        k.anak.push(a); ev.push({ jenis: 'keluarga', mesej: '👶 Tahniah! Anak ' + (j === 'L' ? 'lelaki' : 'perempuan') + ' anda, ' + a.nama + ', dilahirkan. Tukar nama di Profil › Keluarga (✏️ Nama).' });   // v14.89
       }
       var tinggi = pangkatPemain(p) >= CONFIG.NAIK.pangkatTinggi, pemilihan = tahunPemilihan(p);
       k.anak.concat(k.pasangan && k.pasangan.sayap ? [k.pasangan] : []).forEach(function (a) {   // v14.77: pasangan bersayap turut naik jawatan
@@ -869,7 +919,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, setGaya: setGaya, lantikPegawai: lantikPegawai,
