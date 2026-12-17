@@ -7,7 +7,7 @@
 - `<meta name="theme-color">`, tag Open Graph / Twitter untuk pratonton pautan, mesej `<noscript>` (BM / EN).
 - GoatCounter dimuat melalui `https://` (bukan `//`).
 - Komen CSS sebaris dibetulkan (tema masih fail luar; sunting `css/style.css`, bukan blok sebaris).
-- ⚠️ `og:image` guna laluan relatif (`assets/images/icon-512.png`); sesetengah aplikasi memerlukan URL penuh laman.
+- `og:image`, `og:url` dan `<link rel="canonical">` guna URL penuh laman: https://dasuki29.github.io/Nusa-Politik/ .
 
 ## v14.97 — 🔍 Audit index.html (pembetulan)
 
