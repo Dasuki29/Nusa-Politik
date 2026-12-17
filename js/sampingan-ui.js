@@ -44,12 +44,18 @@
       h += '<li' + (a.diperoleh ? '' : ' style="opacity:.55"') + '>' + esc(a.ikon) + ' <b>' + esc(a.nama) + '</b> · ' + (a.diperoleh ? 'diperoleh' : 'perlu: ' + esc(a.syarat)) + '</li>';
     });
     h += '</ul><h3 style="margin:10px 0 4px;font-size:.9rem">🎖️ Gelaran Kurniaan</h3>';
+    var IS = r.istiadat;                                                                                   // v14.95: istiadat tahunan (maklum balas baris 78)
+    if (IS) {
+      var calonL = function (lbl, x) { return x.calon ? '<p class="note gl-calon" style="margin:2px 0">📋 <span>Dalam senarai calon ' + lbl + '</span> · <span>istiadat seterusnya: bulan ' + x.bulan + '</span> · <span>peluang ' + IS.peluang + '%</span>' + (x.cuba ? ' · <span>tidak terpilih tahun ini</span>' : '') + '</p>' : ''; };
+      h += '<p class="note gl-ist" style="font-size:.78rem;margin:2px 0 4px">🗓️ <span>Kurniaan hanya pada bulan istiadat tahunan, tidak automatik.</span> <span>Peluang anda: ' + IS.peluang + '% (Reputasi ≥ ' + IS.reputasi + ' diperlukan).</span></p>' +
+        calonL('Datuk (Persekutuan)', IS.fed) + calonL('gelaran negeri tahap 1', IS.negeri);
+    }
     var TD = r.tahapDatuk, TP = r.tahapDatukPerlu, cukup = TD >= TP;                                       // v13.88: kiraan gelaran tahap Datuk
     h += '<p class="note" style="margin:2px 0"><b>Gelaran tahap Datuk: ' + Math.min(TD, 5) + ' / ' + TP + '</b> · <span>' + (cukup ? '✓ syarat Tan Sri dan gelaran negeri tahap 2 dipenuhi' : 'perlu ' + TP + ' untuk Tan Sri dan gelaran negeri tahap 2') + '</span></p>' +
       '<div style="height:8px;background:var(--bg-elev-1);border-radius:9px;overflow:hidden;margin:2px 0 6px"><i style="display:block;height:100%;width:' + Math.round(Math.min(1, TD / TP) * 100) + '%;background:var(--ok, #1f7a4d)"></i></div>' +
       '<p class="note" style="font-size:.76rem;margin:0 0 4px">Datuk (persekutuan), gelaran tahap 1 negeri sendiri dan gelaran negeri lain (maks. 5).</p><ul style="list-style:none;padding:0;margin:6px 0">';
     function kurangD() { return cukup ? '' : ' · gelaran tahap Datuk ' + TD + ' / ' + TP; }
-    h += '<li' + (r.dato ? '' : ' style="opacity:.55"') + '>' + (r.dato ? '✅' : '🔒') + ' <b>Datuk</b> · Ketua Sayap Pusat / Menteri, selepas 3 tahun berkhidmat' + (r.dato ? ' · <i>dikurniakan</i>' : (r.bulanDato ? ' · ' + Math.min(r.bulanDato, r.bulanLayak) + '/' + r.bulanLayak + ' bulan' : '')) + '</li>';
+    h += '<li' + (r.dato ? '' : ' style="opacity:.55"') + '>' + (r.dato ? '✅' : '🔒') + ' <b>Datuk</b> · Ketua Sayap Pusat / Menteri, selepas ' + Math.round(r.bulanLayak / 12) + ' tahun berkhidmat' + (r.dato ? ' · <i>dikurniakan</i>' : (r.bulanDato ? ' · ' + Math.min(r.bulanDato, r.bulanLayak) + '/' + r.bulanLayak + ' bulan' : '')) + '</li>';
     h += '<li' + (r.tansri ? '' : ' style="opacity:.55"') + '>' + (r.tansri ? '✅' : '🔒') + ' <b>Tan Sri</b> · Naib Presiden / Presiden / Timbalan PM / PM, Integriti ≥ 70, ' + TP + ' gelaran tahap Datuk' + (r.tansri ? ' · <i>dikurniakan</i>' : (r.bulanTan ? ' · ' + Math.min(r.bulanTan, r.bulanLayak) + '/' + r.bulanLayak + ' bulan' : '') + kurangD()) + '</li>';
     var T = GL.CONFIG.TUN, N = GL.CONFIG.NEGERI;                                                         // v13.13: Tun dan gelaran negeri
     h += '<li' + (r.tun ? '' : ' style="opacity:.55"') + '>' + (r.tun ? '✅' : '🔒') + ' <b>Tun</b> · bekas / penyandang Perdana Menteri ' + T.bulanPM + ' bulan, Integriti ≥ ' + T.integriti + ', tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri' + (r.tun ? ' · <i>dikurniakan</i>' : (r.bulanPM ? ' · PM ' + Math.min(r.bulanPM, T.bulanPM) + '/' + T.bulanPM + ' bulan' : '')) + '</li></ul>';

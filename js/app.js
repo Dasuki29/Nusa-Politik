@@ -1051,7 +1051,7 @@
     var PB = W.NusaPRU_UI && W.NusaPRU_UI.bahagianTindakan ? W.NusaPRU_UI.bahagianTindakan(p) : { banner: '', media: '', parti: '', kawasan: '', kerajaan: '' };
     var gKaw = ui('NusaKawasan_UI'), nKel = (gKaw.match(/data-act="kawasan-selesai"/g) || []).length;
     var gAset = ui('NusaKomuniti_UI') + ui('NusaGLC_UI') + ui('NusaSampingan_UI');
-    var gMedia = PB.media + ui('NusaMedia_UI') + ui('NusaIntegriti_UI');
+    var gMedia = (W.MyPolitikSosialUI ? W.MyPolitikSosialUI.kad(p) : '') + PB.media + ui('NusaMedia_UI') + ui('NusaIntegriti_UI');   // v14.95: Media Sosial
     var gGerak = ui('NusaGerakan_UI');
     var gParti = kadMisi(p) + kadSayap(p) + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
     var gKawasan = gKaw + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');   // v14.92: Dana Rizab

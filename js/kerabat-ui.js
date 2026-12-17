@@ -22,7 +22,7 @@
       (r.aktif ? '' : '<p class="note kr-neg">Hubungan Istana bawah ' + C.ISTANA.min + ': kelebihan tidak aktif.</p>') +
       '<p class="kr-h">Kesan</p><ul class="kr-sen">' +
       (ket ? '<li class="kr-pos">Mula: Reputasi +' + C.MULA.reputasi + ', harta warisan +RM ' + C.MULA.myr.toLocaleString('en') + '</li>' : '') +
-      '<li class="kr-pos">Gelaran negeri asal lebih cepat: khidmat ' + r.bulan + ' bulan (biasa 36)</li>' +
+      '<li class="kr-pos">Gelaran negeri asal lebih cepat: khidmat ' + r.bulan + ' bulan (biasa 48)</li>' +
       (ket ? '<li class="kr-pos">Calon MB / KM di negeri asal: skor +' + r.mb + ' (perkenan Istana)</li>' : '') +
       (ket ? '<li class="kr-neg">Akar Umbi −' + Math.abs(C.MULA.akar) + ' pada mula (dilihat elitis)</li>' : '') +
       '<li class="kr-neg">Skandal (didakwa SPRM, dipecat parti): Hubungan Istana ' + C.ISTANA.skandal + '. Bawah ' + C.ISTANA.min + ': kelebihan hilang.</li>' +

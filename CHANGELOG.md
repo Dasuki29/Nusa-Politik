@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v14.95 — 📱 Media Sosial & 🎖️ gelaran Datuk lebih susah
+
+Maklum balas pemain (baris 78): "Tambah kemudahan seperti media sosial" dan "Susahkan untuk mendapat gelaran exp. dato". Mockup dipersetujui.
+- Modul baharu `js/sosial.js` + `js/sosial-ui.js`: kad 📱 Media Sosial (tab Tindakan › Media). Pengikut (mula 500–2,000 ikut reputasi), 2 hantaran sebulan (1 AP): Kerja kawasan / Video santai (tular 15%) / Ulasan isu (kontroversi 10%) / Serang lawan (kontroversi 30%). Pengurus media sosial RM 3,000 sebulan. Tahap Mikro / Pengaruh / Bintang: Sokongan Belia, bonus kempen PRU, IP bulanan. Kontroversi: Padam & mohon maaf / Pertahankan (40% laporan polis, Seksyen 233 AKM 1998). Tiada hantaran: −2% sebulan.
+- Gelaran: syarat Datuk 48 bulan (dulu 36), Integriti negeri ≥ 65 (dulu 60), Reputasi ≥ 55. Datuk ke atas tidak lagi automatik: hanya pada bulan istiadat tahunan (Persekutuan bulan 6; negeri ikut jadual), peluang 35% + 10% setiap satu (Reputasi ≥ 70, Integriti ≥ 75, EXCO / Menteri, Hubungan Istana ≥ 60), maks 85%. Kad Gelaran menunjukkan "Dalam senarai calon". Gelaran sedia ada kekal; Tun dan pingat tidak berubah.
+- ⚠️ Bulan istiadat setiap negeri anggaran permainan; gelaran negeri lain (kehormat) ikut bulan istiadat Persekutuan.
+
 ## v14.94 — 🔄 Putaran pemimpin sayap
 
 Maklum balas pemain (baris 73): "ketua pemuda dan muslimat tu orang sama je dari mula main". Mockup dipersetujui. (Bahagian pertama laporan, nama anak dalam Struktur, sudah dibaiki dalam v14.86.)
