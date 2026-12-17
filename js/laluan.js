@@ -83,6 +83,7 @@
     var dekat = b ? Number(b.dekat) || 15 : 15, lr = clamp(Math.round((dekat - 30) * 0.15 + ((Number(p.reputasi) || 50) - 50) * 0.15 + (skorIntegriti(p) - 60) * 0.1), -C.laras, C.laras);
     tambah('Kedekatan Presiden · Reputasi · Integriti', lr);
     if (l.lobiMB === kunciPRU(p)) { tambah('Lobi Presiden', C.lobi.skor); }
+    var KR = modul('MyPolitikKerabat', 'kerabat.js'); if (KR && KR.bonusMB) { tambah('Kerabat Diraja (perkenan Istana)', KR.bonusMB(p)); }   // v14.93
     return { skor: Math.max(5, Math.round(s)), butir: butir, jawatan: jn.concat(pegang(p, 'ketua_bahagian') ? ['Ketua Bahagian'] : []), penggal: pg };
   }
   /** Senarai calon MB (pemain + NPC berbenih). Pulang { calon, peluang (0-1), pasti, istana:{risiko}, lobi:{boleh,sebab} }. */

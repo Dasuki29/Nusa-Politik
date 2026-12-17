@@ -165,9 +165,13 @@
   function namaBapa(p, k) { return jantinaPemain(p) === 'L' ? namaDiri(p.nama) : (k.pasangan ? namaDiri(k.pasangan.nama) : namaDiri(p.nama)); }
   function janaNama(r, j, kaum) { var D = Dt(); try { return D && D.janaNama ? D.janaNama(r, j, null, { etnik: kaum }) : (j === 'L' ? 'Ahmad' : 'Aminah'); } catch (e) { return j === 'L' ? 'Ahmad' : 'Aminah'; } }
   /** Nama anak mengikut adat penamaan keluarga (bin/binti, a/l, nama keluarga Cina). */
+  /* v14.93: gelaran keturunan (js/kerabat.js): anak (Tengku / Megat / Puteri ...) dan bapa ("bin Tengku Hamzah") */
+  function KRm() { return modul('MyPolitikKerabat', 'kerabat.js'); }
+  function bapaPenuh(p, k) { var b = namaBapa(p, k), KR = KRm(), g = KR ? KR.gelaranBapa(p, k) : ''; return g && b.indexOf(g + ' ') !== 0 ? g + ' ' + b : b; }
+  function awalAnak(p, k, j, n) { var KR = KRm(); if (!KR) { return n; } var g = KR.gelaranAnak(p, k, j), b = KR.buangGelaran(n); return g ? g + ' ' + b : b; }
   function namaAnak(r, j, p, k) {
-    var kaum = k.kaum || kaumKeluarga(p), n = janaNama(r, j, kaum), bapa = namaBapa(p, k);
-    if (kaum === 'melayu') { return n.split(/\s+(bin|binti)\s+/)[0] + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
+    var kaum = k.kaum || kaumKeluarga(p), n = janaNama(r, j, kaum), bapa = bapaPenuh(p, k);
+    if (kaum === 'melayu') { return awalAnak(p, k, j, n.split(/\s+(bin|binti)\s+/)[0]) + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
     if (kaum === 'india') { return n.split(/\s+a\/[lp]\s+/)[0] + (j === 'L' ? ' a/l ' : ' a/p ') + bapa.split(/\s+/)[0]; }
     if (kaum === 'cina') { var b = n.split(/\s+/), kel = bapa.split(/\s+/); var ix = b.length > 3 ? 1 : 0; b[ix] = kel[kel.length > 3 ? 1 : 0]; return b.join(' '); }
     return n;
@@ -192,7 +196,9 @@
     var r = benih('calon|' + p.id + '|' + p.nama + '|' + p.tahun + '|' + p.bulan), jp = jantinaPemain(p), js = jp === 'L' ? 'P' : 'L', u = umurPemain(p), kaum = (getK(p).kaum) || kaumKeluarga(p);
     var L = Object.keys(CONFIG.LATAR), i1 = Math.floor(r() * L.length), i2 = (i1 + 1 + Math.floor(r() * (L.length - 1))) % L.length;
     var kc = getK(p).calonNama, kunciC = p.tahun + '-' + p.bulan, ov = kc && kc.kunci === kunciC ? kc.n || {} : {};   // v14.89: nama calon ditetapkan pemain
-    return [i1, i2].map(function (i, n) { var beza = Math.floor(r() * 5), nm0 = janaNama(r, js, kaum); return { nama: ov[n] || nm0, j: js, umur: jp === 'L' ? u - beza : u + beza, latar: L[i], ditukar: !!ov[n] }; });
+    var cl = [i1, i2].map(function (i, n) { var beza = Math.floor(r() * 5), nm0 = janaNama(r, js, kaum); return { nama: ov[n] || nm0, j: js, umur: jp === 'L' ? u - beza : u + beza, latar: L[i], ditukar: !!ov[n] }; });
+    var KR = KRm(); if (KR && KR.calonKerabat) { var r2 = benih('kerabat|' + p.id + '|' + p.tahun + '|' + p.bulan); cl = KR.calonKerabat(p, cl, r2); cl.forEach(function (c, n) { if (c.kerabat && ov[n]) { c.nama = KR.gelaranNegeri(c.kerabat, c.j) + ' ' + KR.buangGelaran(ov[n]); } }); }   // v14.93: calon kerabat diraja
+    return cl;
   }
   /* ---------- v14.89 (maklum balas pemain, baris 80): pemain menetapkan nama pasangan & anak ---------- */
   var NAMA = { min: 2, maks: 40, maksPertama: 25, umurAnak: 12 };
@@ -204,8 +210,8 @@
   }
   /** Nama penuh anak daripada nama pertama pilihan pemain, ikut adat penamaan keluarga (bin/binti, a/l a/p, nama keluarga Cina). */
   function namaAnakDari(pertama, j, p, k, lama) {
-    var kaum = k.kaum || kaumKeluarga(p), bapa = namaBapa(p, k);
-    if (kaum === 'melayu') { return pertama + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
+    var kaum = k.kaum || kaumKeluarga(p), bapa = kaum === 'melayu' ? bapaPenuh(p, k) : namaBapa(p, k);
+    if (kaum === 'melayu') { return awalAnak(p, k, j, pertama) + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
     if (kaum === 'india') { return pertama + (j === 'L' ? ' a/l ' : ' a/p ') + bapa.split(/\s+/)[0]; }
     if (kaum === 'cina') { var kel = bapa.split(/\s+/); return kel[kel.length > 3 ? 1 : 0] + ' ' + pertama; }
     var m = /\s+(bin|binti|a\/l|a\/p|anak)\s+.*/i.exec(String(lama || '')); return pertama + (m ? m[0] : '');
@@ -230,7 +236,8 @@
     var k = getK(p); if (!k.pasangan) { return { ok: false, ralat: 'Anda belum berkahwin.' }; }
     if (k.pasangan.namaDitukar) { return { ok: false, ralat: 'Nama pasangan sudah ditukar sekali.' }; }
     var v = sahNama(nama); if (!v.ok) { return v; }
-    var lama = k.pasangan.nama; k.pasangan.nama = v.nama; k.pasangan.namaDitukar = true;
+    var lama = k.pasangan.nama, KRn = KRm(); if (k.pasangan.kerabat && KRn) { v.nama = KRn.gelaranNegeri(k.pasangan.kerabat, k.pasangan.j) + ' ' + KRn.buangGelaran(v.nama); }   // v14.93: gelaran keturunan pasangan kekal
+    k.pasangan.nama = v.nama; k.pasangan.namaDitukar = true;
     var h = Sv.applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } });
     return h.ok ? { ok: true, mesej: '✏️ Nama pasangan: ' + v.nama + '.', lama: lama } : h;
   }
@@ -249,8 +256,10 @@
     var k = getK(p), c = calonPasangan(p)[o && o.pilih === 1 ? 1 : 0];
     k.kaum = k.kaum || kaumKeluarga(p);
     k.pasangan = { nama: c.nama, j: c.j, lahir: p.tahun - c.umur, tahun: p.tahun, latar: c.latar }; k.harmoni = CONFIG.HARMONI.awal;
+    if (c.kerabat) { k.pasangan.kerabat = c.kerabat; }   // v14.93
     k.tahunProses = p.tahun;
-    var h = Sv.applyEffects({ ap: -CONFIG.KAHWIN.ap, myr: -s.kos, reputasi: CONFIG.KAHWIN.reputasi }, { kiraTindakan: true, patch: { keluarga: k }, log: { tindakan: 'kahwin', nama: 'Berkahwin dengan ' + k.pasangan.nama, peringkat: 'ahli' } });
+    var KR = KRm(), xk = KR && KR.selepasKahwin ? KR.selepasKahwin(p, c) : null, pk = Object.assign({ keluarga: k }, xk ? xk.patch : {});
+    var h = Sv.applyEffects({ ap: -CONFIG.KAHWIN.ap, myr: -s.kos, reputasi: CONFIG.KAHWIN.reputasi + (xk ? xk.kesan.reputasi : 0) }, { kiraTindakan: true, patch: pk, log: { tindakan: 'kahwin', nama: 'Berkahwin dengan ' + k.pasangan.nama, peringkat: 'ahli' } });
     return h.ok ? { ok: true, mesej: 'Tahniah! Anda berkahwin dengan ' + k.pasangan.nama + '. Reputasi +' + CONFIG.KAHWIN.reputasi + '.' } : { ok: false, ralat: h.ralat };
   }
   function cariAnak(k, id) { return k.anak.filter(function (a) { return a.id === id; })[0] || null; }

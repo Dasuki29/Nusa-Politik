@@ -533,6 +533,8 @@
     var pdEl = document.getElementById('s-pendidikan');                                          // v13.13
     var bdEl = $('s-bidang'), jaEl = $('s-jenis-ahli'), jbEl = $('s-jenis-ahli-bersatu');
     var profil = S.buildPlayerProfile({ pendidikan: pdEl ? pdEl.value : null, bidang: state.parti === 'PAS' && bdEl ? bdEl.value : null, keahlianJenis: state.parti === 'PAS' && jaEl ? jaEl.value : state.parti === 'BERSATU' && jbEl ? jbEl.value : null, parti: state.parti, blokPBB: state.parti === 'PBB' ? (state.blok || 'bumiputera') : null, komunitiPBS: state.parti === 'PBS' ? (state.komuniti || 'bbi') : null, dunInfo: esSW(state.parti) && state.dunData && state.bahagian ? state.dunData[parseInt(state.bahagian.kod, 10)] : null, nama: v.nama, demografik: demografik, cawangan: state.cawangan, avatar: avatarTerpilih(), sayap: sayapTerpilih(), difficultyLevel: (el.form.querySelector('input[name="kesukaran"]:checked') || {}).value, careerBackground: (el.form.querySelector('input[name="kerjaya"]:checked') || {}).value, tahunAhli: ahliEl ? ahliEl.value : 0 });
+    var ktEl = $('s-keturunan');   // v14.93: Keturunan (js/kerabat.js)
+    if (ktEl && ktEl.value === 'kerabat' && window.MyPolitikKerabat) { var kbB = window.MyPolitikKerabat.dariBorang(profil); if (!kbB) { el.formError.textContent = 'Kerabat Diraja hanya untuk watak Melayu di negeri beraja (Perlis, Kedah, Kelantan, Terengganu, Perak, Pahang, Selangor, Negeri Sembilan, Johor).'; return; } profil.kerabat = kbB; }
     if (LOMPAT && window.MyPolitikLompat) { var lamaLp = S.loadPlayer(); if (lamaLp && lamaLp.lompatTertunda) { profil = window.MyPolitikLompat.gabung(lamaLp, profil); } }   // v13.51: lompat parti
     var hasil = S.savePlayer(profil);
     if (!hasil.ok) { el.formError.textContent = hasil.ralat; return; }
@@ -1420,7 +1422,7 @@
     var saP = statusAhli(p);                                                            // v14.32: bukan ahli / digantung
     if (saP.pecat) { sParti = '<div class="banner banner--pecat pf-bukan-ahli" role="status">' + bannerPecat(p, saP) + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
     else if (saP.gantung) { sParti = '<div class="banner banner--gantung"><strong>⏸️ <span>Keahlian digantung hingga</span> ' + esc(saP.hingga) + '</strong><span>Tindakan parti dikunci sehingga tempoh gantung tamat.</span></div><div class="pf-kunci" inert>' + sParti.replace(lipatKad('pf-etika', kadEtika(p), { buka: true }), '') + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
-    var sPeribadi = (W.MyPolitikPendidikanUI ? lipatKad('pf-pendidikan', W.MyPolitikPendidikanUI.kad(p), { buka: true }) : '') + 
+    var sPeribadi = (W.MyPolitikKerabatUI ? W.MyPolitikKerabatUI.kad(p) : '') + (W.MyPolitikPendidikanUI ? lipatKad('pf-pendidikan', W.MyPolitikPendidikanUI.kad(p), { buka: true }) : '') + 
       (W.NusaHarta_UI ? lipat('pf-harta', '<span>💰 Harta</span>', W.NusaHarta_UI.panel(p), { buka: true, lencana: hm ? '!' : '' }) : '') + lipatKad('pf-gaya', kadWatak(p));
     var sPencapaian = W.NusaPencapaian_UI ? lipat('pf-pencapaian', '<span>🏆 Pencapaian</span>', W.NusaPencapaian_UI.panel(p), { buka: true, lencana: nb ? String(nb) : '' }) : '';
     var kTYT = W.MyPolitikTYTUI ? W.MyPolitikTYTUI.kad(p) : '', kSel = W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.kad(p) : '';

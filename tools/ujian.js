@@ -5416,6 +5416,46 @@ ujian('v14.92 Dana Rizab: hukuman Seksyen 409 (2-20 tahun, wang rizab dilucut ha
   sama(p.myr, 0, 'denda + rampas melebihi tunai');
   S.clearPlayer();
 });
+ujian('v14.93 Kerabat Diraja: keturunan, awalan nama, kesan mula, Hubungan Istana, gelaran negeri 24 bulan, MB', () => {
+  const KR = g.MyPolitikKerabat, G = g.MyPolitikGelaran || require('../js/gelaran.js'); P.daftar({}); let p = S.loadPlayer();
+  sama(KR.gelaranNegeri('Perlis', 'P'), 'Sharifah'); sama(KR.gelaranNegeri('Perak', 'L'), 'Raja'); sama(KR.gelaranNegeri('Johor', 'L'), 'Tunku'); sama(KR.gelaranNegeri('Melaka', 'L'), '');
+  sama(KR.dariBorang({ negeri: 'Melaka', nama: 'Ahmad bin Ali', parti: 'UMNO' }), null, 'Melaka tiada raja'); sama(KR.dariBorang({ negeri: 'Johor', nama: 'Tan Ah Kow', parti: 'MCA' }), null, 'bukan Melayu');
+  sama(KR.dariBorang({ negeri: 'Pahang', nama: 'Ahmad bin Ali', parti: 'UMNO' }).negeri, 'Pahang');
+  sama(KR.buangGelaran('Tengku Raja Ahmad'), 'Ahmad');
+  P.tetap({ negeri: 'Pahang', nama: 'Tengku Ahmad Faris bin Hamzah', reputasi: 50, myr: 1000, kerabat: { jenis: 'keturunan', negeri: 'Pahang', istana: 60, mula: false } });
+  KR.selaras(); p = S.loadPlayer(); sama(p.nama, 'Ahmad Faris bin Hamzah', 'tiada gelaran berganda'); sama(p.reputasi, 55); sama(p.myr, 51000); betul(p.kerabat.mula);
+  KR.selaras(); sama(S.loadPlayer().myr, 51000, 'kesan mula sekali sahaja');
+  sama(G.awalan(p), 'Tengku '); P.tetap({ gelaran: Object.assign({}, p.gelaran, { dato: { tahun: 2026, bulan: 1 } }) }); sama(G.awalan(S.loadPlayer()), 'Datuk Tengku ');
+  sama(KR.bulanGelaran(S.loadPlayer(), 'Pahang'), 24); sama(KR.bulanGelaran(S.loadPlayer(), 'Johor'), null); sama(KR.bonusMB(S.loadPlayer()), 5);
+  // Majlis Istana
+  P.tetap({ ap: 5, myr: 10000 }); let r = KR.majlis(); betul(r.ok, r.ralat); sama(S.loadPlayer().kerabat.istana, 65); betul(!KR.majlis().ok, 'jeda 3 bulan');
+  // Skandal: dipecat → -20, bawah 30 → kelebihan hilang
+  P.tetap({ kerabat: Object.assign({}, S.loadPlayer().kerabat, { istana: 45 }), etika: Object.assign({}, S.loadPlayer().etika, { status: 'dipecat' }) });
+  const ev = KR.selaras().peristiwa; betul(ev.some((e) => /dipecat/.test(e.mesej))); p = S.loadPlayer(); sama(p.kerabat.istana, 25); sama(KR.bulanGelaran(p, 'Pahang'), null); sama(KR.bonusMB(p), 0);
+  sama(G.awalan(p).indexOf('Tengku') >= 0, true, 'gelaran keturunan kekal');
+  S.clearPlayer();
+});
+ujian('v14.93 Kerabat Diraja: keluarga (calon kerabat, kahwin, gelaran anak Megat/Puteri Perak & Kedah sahaja)', () => {
+  const KR = g.MyPolitikKerabat; P.daftar({}); P.tetap({ negeri: 'Perak', jantina: 'L', demografik: Object.assign({}, S.loadPlayer().demografik, { jantina: 'L' }) });
+  let p = S.loadPlayer();
+  // bapa kerabat (pemain lelaki keturunan Perak)
+  P.tetap({ kerabat: { jenis: 'keturunan', negeri: 'Perak', istana: 60, mula: true } }); p = S.loadPlayer();
+  sama(KR.gelaranAnak(p, { pasangan: { nama: 'Aminah' } }, 'L'), 'Raja'); sama(KR.gelaranBapa(p, {}), 'Raja');
+  // ibu sahaja kerabat: Perak → Megat/Puteri; Selangor → tiada
+  P.tetap({ kerabat: null }); p = S.loadPlayer();
+  sama(KR.gelaranAnak(p, { pasangan: { kerabat: 'Perak' } }, 'L'), 'Megat'); sama(KR.gelaranAnak(p, { pasangan: { kerabat: 'Kedah' } }, 'P'), 'Puteri');
+  sama(KR.gelaranAnak(p, { pasangan: { kerabat: 'Selangor' } }, 'L'), '', 'negeri lain tiada');
+  // pemain perempuan, suami kerabat Johor → anak Tunku
+  P.tetap({ jantina: 'P', demografik: Object.assign({}, p.demografik, { jantina: 'P' }) }); p = S.loadPlayer();
+  sama(KR.gelaranAnak(p, { pasangan: { kerabat: 'Johor' } }, 'P'), 'Tunku'); sama(KR.gelaranBapa(p, { pasangan: { kerabat: 'Johor' } }), 'Tunku');
+  // calon kerabat: reputasi >= 60
+  P.tetap({ reputasi: 80, nama: 'Siti binti Ali', parti: 'UMNO' }); p = S.loadPlayer();
+  const cl = KR.calonKerabat(p, [{ nama: 'Ahmad bin Hamzah', j: 'L' }, { nama: 'Ali bin Abu', j: 'L' }], () => 0);
+  sama(cl[0].kerabat, 'Perak'); sama(cl[0].nama, 'Raja Ahmad bin Raja Hamzah');
+  const xk = KR.selepasKahwin(p, cl[0]); sama(xk.patch.kerabat.jenis, 'kahwin'); sama(xk.patch.kerabat.istana, 40); sama(xk.kesan.reputasi, 2);
+  P.tetap({ kerabat: xk.patch.kerabat }); sama(KR.bulanGelaran(S.loadPlayer(), 'Perak'), 30); sama(KR.bonusMB(S.loadPlayer()), 0); sama(KR.gelaranPemain(S.loadPlayer()), '');
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

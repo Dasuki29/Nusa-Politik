@@ -220,6 +220,7 @@
     if (fed === 'Tun') { bah = ['Tun', dr]; }
     else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
+    var KR = modul('MyPolitikKerabat', 'kerabat.js'), kt = KR && KR.gelaranPemain ? KR.gelaranPemain(p) : ''; if (kt) { bah.push(kt); }   // v14.93: keturunan selepas gelaran kurniaan
     bah = bah.filter(Boolean);
     return bah.length ? bah.join(' ') + ' ' : '';
   }
@@ -322,8 +323,8 @@
           var nm = ada[kod].nama + ' (' + ada[kod].darjah + ')'; rekod(d, p, 'Gelaran negeri: ' + nm);
           ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran negeri ' + nm + ' oleh ' + ngK + ' (fiksyen permainan). Reputasi +' + rep + '.' });
         };
-        var t1 = rk.t1 || luarNg;
-        if (!t1 && rk.b1 >= N.bulan && skor >= N.int1) { kurnia('t1'); t1 = true; }
+        var t1 = rk.t1 || luarNg, KRb = modul('MyPolitikKerabat', 'kerabat.js'), bN = (KRb && KRb.bulanGelaran ? KRb.bulanGelaran(p, ngK) : null) || N.bulan;   // v14.93: kerabat diraja: khidmat 24 / 30 bulan
+        if (!t1 && rk.b1 >= bN && skor >= N.int1) { kurnia('t1'); t1 = true; }
         if (sw) {
           if (t1 && !rk.t2 && rk.b2 >= N.amar && cukupDatuk(d)) { kurnia('t2'); }
           if (rk.t2 && !rk.t3 && rk.b3 >= N.patinggi) { kurnia('t3'); }
@@ -332,9 +333,9 @@
           if (t1 && !rk.t3 && rk.b3 >= N.bulan && skor >= N.int2) { kurnia('t3'); }
           if (rk.t3 && !rk.t4 && rk.b4 >= N.bulan && skor >= N.int4) { kurnia('t4', N.repT4); }
         } else {
-          if (t1 && ada.t2 && !rk.t2 && rk.b2 >= N.bulan && skor >= N.int3) { kurnia('t2'); }
+          if (t1 && ada.t2 && !rk.t2 && rk.b2 >= bN && skor >= N.int3) { kurnia('t2'); }
           var sedia3 = t1 && (!ada.t2 || rk.t2 || rk.t3);
-          if (sedia3 && ada.t3 && !rk.t3 && rk.b3 >= N.bulan && skor >= N.int2 && cukupDatuk(d)) { kurnia('t3'); }
+          if (sedia3 && ada.t3 && !rk.t3 && rk.b3 >= bN && skor >= N.int2 && cukupDatuk(d)) { kurnia('t3'); }
           if (rk.t3 && ada.t4 && !rk.t4 && rk.b4 >= N.mb4 && skor >= N.int4 && bersih) { kurnia('t4', N.repT4); }
         }
       }

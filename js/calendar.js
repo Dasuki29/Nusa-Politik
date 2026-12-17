@@ -644,6 +644,8 @@
     if (SLm && SLm.prosesBulan) { peristiwa = peristiwa.concat(SLm.prosesBulan().peristiwa || []); }
     var SNm = muat('MyPolitikSenat', 'senat.js');                                              // v14.21: Senator Dewan Negara
     if (SNm && SNm.prosesBulan) { peristiwa = peristiwa.concat(SNm.prosesBulan().peristiwa || []); }
+    var KRBm = muat('MyPolitikKerabat', 'kerabat.js');                                         // v14.93: Kerabat Diraja (skandal → Hubungan Istana)
+    if (KRBm && KRBm.prosesBulan) { peristiwa = peristiwa.concat(KRBm.prosesBulan().peristiwa || []); }
     var KLm = muat('MyPolitikKeluarga', 'keluarga.js');                                        // v14.18: Keluarga dan Dinasti Politik
     if (KLm && KLm.prosesBulan) { peristiwa = peristiwa.concat(KLm.prosesBulan({ apAkhir: asal.ap }).peristiwa || []); }   // v14.64: AP habis pada akhir bulan menjejaskan Keharmonian
     var GKm = muat('MyPolitikGerakan', 'gerakan.js');                                          // v14.10: Gerakan Parti Negeri (susut bonus)

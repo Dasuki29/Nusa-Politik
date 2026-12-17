@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.93 — 👑 Kerabat Diraja
+
+Maklum balas pemain (baris 69): gelaran kerabat diraja. Mockup dipersetujui (Megat / Puteri bagi Perak & Kedah sahaja).
+- Modul baharu `js/kerabat.js` + `js/kerabat-ui.js`.
+- Cipta watak: medan "Keturunan" (Rakyat biasa / 👑 Kerabat Diraja jauh) — watak Melayu di 9 negeri beraja. Gelaran: Tengku (Kelantan, Terengganu, Pahang, Selangor), Tunku (Kedah, Johor, Negeri Sembilan), Raja (Perak), Syed / Sharifah (Perlis).
+- Awalan nama: gelaran kurniaan → Dr. → keturunan (cth. "Datuk Tengku Ahmad Faris").
+- Mula: Reputasi +5, harta warisan RM 50,000, Akar Umbi −5. Hubungan Istana 60 (≥ 30: gelaran negeri asal selepas 24 bulan khidmat, skor calon MB/KM +5). Skandal (didakwa SPRM / dipecat) −20. 🕌 Majlis Istana (1 AP, RM 2,000, +5, 3 bulan sekali). Sabitan: gelaran kurniaan ditarik, keturunan kekal.
+- Keluarga: calon pasangan kerabat (Reputasi ≥ 60, 15%); berkahwin → Reputasi +2, Hubungan Istana 40, gelaran negeri pasangan 30 bulan. Gelaran anak: bapa kerabat → gelaran negeri bapa ("bin Tengku ..."); ibu sahaja kerabat Perak / Kedah → Megat / Puteri.
+- Keturunan kekal ketika lompat parti.
+- ⚠️ Angka anggaran permainan; kerabat dekat (anak Sultan) tidak dimodelkan.
+
 ## v14.92 — 🏦 Dana Rizab Kerajaan
 
 Maklum balas pemain (baris 66): "Watak kalau ada jawatan kerajaan boleh ambil duit rizab negeri atau negara.. kalau bersalah boleh dipenjarakan". Mockup dipersetujui.
