@@ -66,7 +66,7 @@ html[data-tema="poster"] .baris__kotak { width: 40px; height: 40px; }
 html[data-tema="poster"] .baris__kotak::before, html[data-tema="poster"] .baris__kotak::after { background: var(--ungu); width: 5px; height: 34px; margin: -17px 0 0 -2.5px; border-radius: 3px; }
 html[data-tema="poster"] .baris:focus-visible { outline: 3px solid var(--ungu); outline-offset: -3px; }
 @media (prefers-reduced-motion: reduce) { .poster__chip:active { transform: none; } }
-html[data-tema="poster"] #menu .menu__bahasa { position: relative; margin: 8px 0 0 8px; }
+html[data-tema="poster"] #menu .menu__bahasa { position: relative; top: auto; right: auto; margin: 8px 0 0 8px; }   /* v14.97: top/right asal (fixed) menolak butang 64px ke luar skrin kiri */
 
 /* v13.6: pilihan parti ikut gabungan (BN, GPS) */
 .gab { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -89,3 +89,4 @@ html[data-tema="poster"] #menu .menu__bahasa { position: relative; margin: 8px 0
 
 /* v13.7: butang maklum balas disembunyikan sehingga pautan borang ditetapkan (js/maklumbalas.js) */
 [data-maklumbalas][hidden] { display: none !important; }
+html[data-tema="poster"] .stepper li.is-done { color: #6B4E00; }   /* v14.97: kontras teks langkah siap di latar terang (emas #F2B705 di atas putih = 1.8:1) */

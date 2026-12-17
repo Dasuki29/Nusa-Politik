@@ -901,7 +901,7 @@ option { background: var(--bg-elev-2); color: var(--text); }
 .howto__ico { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px;
   background: color-mix(in srgb, var(--c, var(--gold)) 18%, transparent); color: var(--c, var(--gold)); }
 .howto__ico svg { width: 24px; height: 24px; }
-.howto h3 { margin: 0 0 2px; font-size: .95rem; color: var(--white); }
+.howto h3, .howto .howto__h { margin: 0 0 2px; font-size: .95rem; color: var(--white); }   /* v14.97: h2 (urutan tajuk) */
 .howto p { margin: 0; font-size: .82rem; color: var(--text-muted); line-height: 1.4; }
 @media (min-width: 760px) { .howto { grid-template-columns: repeat(3, 1fr); } }
 
@@ -927,8 +927,8 @@ option { background: var(--bg-elev-2); color: var(--text); }
 
 /* ---- Panel sisi: takwim ringkas ---- */
 .mini-takwim { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin: 0 0 var(--space-3); }
-.mini-takwim i { display: block; height: 26px; border-radius: 5px; background: var(--c); opacity: .9;
-  font: 700 .62rem/26px var(--font-body); font-style: normal; text-align: center; color: rgba(0,0,0,.65); }
+.mini-takwim i { display: block; height: 26px; border-radius: 5px; background: var(--c);
+  font: 700 .62rem/26px var(--font-body); font-style: normal; text-align: center; color: #111; }   /* v14.97: kontras (dulu rgba(0,0,0,.65), opacity .9) */
 .mini-legend { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: .78rem; color: var(--text-muted); }
 .mini-legend li { display: flex; align-items: center; gap: 8px; }
 .mini-legend b { flex: none; width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
@@ -990,6 +990,7 @@ body.menu-aktif { overflow: hidden; }
 }
 @media (min-aspect-ratio: 1/1) { .menu { background-position: center, center 30%, center 78%; } }
 .menu[hidden] { display: none; }
+.btn[hidden] { display: none !important; }   /* v14.97: .btn (inline-flex) tidak lagi mengatasi atribut hidden (cth. #btn-menu) */
 .menu__dalam { max-width: 480px; margin: 0 auto; padding: 28px 16px 96px; min-height: 100%; display: flex; flex-direction: column; justify-content: center; }
 
 /* kertas undi */
@@ -1047,7 +1048,7 @@ body.menu-aktif { overflow: hidden; }
 
 /* v7.61: butang bahasa BM | EN */
 .lang-switch { white-space: nowrap; letter-spacing: .02em; }
-.lang-switch [data-lang] { opacity: .55; }
+.lang-switch [data-lang] { opacity: .78; }   /* v14.97: kontras WCAG AA (dulu .55) */
 .lang-switch [data-lang].is-on { opacity: 1; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
 .lang-switch__sep { opacity: .4; }
 .menu__bahasa { position: fixed; top: 12px; right: 64px; z-index: 60; }
@@ -1429,3 +1430,29 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 
 /* v14.89 input nama keluarga */
 .kl-nama { display: block; margin: 6px 0 10px; font-size: .85rem; } .kl-nama input { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 2px solid var(--border); border-radius: var(--radius); font: inherit; background: #fff; color: #111; }
+
+/* ---------- v14.97: gaya index.html yang dahulu hanya wujud dalam CSS sebaris (dipulihkan ke sumber supaya tools/inline-css.js tidak memadamnya) ---------- */
+.field[hidden], #f-blok[hidden], #h-parti[hidden], #h-ahli[hidden] { display: none !important; }   /* v13.14: dipulihkan */
+/* ---- Pilihan sayap (v5.9; v13.14: dipulihkan selepas terpadam dalam v13.0) ---- */
+.sayap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+@media (min-width: 640px) { .sayap-grid { grid-template-columns: repeat(4, 1fr); } }
+.sy { position: relative; display: block; margin: 0; }
+.sy input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; z-index: 1; }
+.sy input:disabled { cursor: not-allowed; }
+.sy__box { display: grid; align-content: start; gap: 4px; height: 100%; padding: 12px 10px; border: 1px solid var(--border); border-radius: 14px; background: var(--bg-elev-2);
+  transition: border-color var(--transition), background var(--transition), transform var(--transition), opacity var(--transition); }
+.sy__ikon { font-size: 1.6rem; line-height: 1; }
+.sy__nama { font-weight: 700; color: var(--white); }
+.sy__desc { font-size: .72rem; color: var(--text-muted); line-height: 1.25; }
+.sy__buff { margin: 4px 0 0; padding: 0; list-style: none; display: grid; gap: 2px; font-size: .72rem; color: var(--gold); font-weight: 600; }
+.sy__buff li::before { content: "\2022  "; }
+.sy__syarat { margin-top: 4px; font-size: .68rem; color: var(--text-dim); }
+.sy__syarat:empty { display: none; }
+.sy input:checked + .sy__box { border-color: var(--gold); background: rgba(242,183,5,.12); transform: translateY(-2px); }
+.sy input:focus-visible + .sy__box { outline: 3px solid var(--gold); outline-offset: 2px; }
+.sy input:disabled + .sy__box { opacity: .45; }
+.sy__saran { display: none; margin-top: 4px; font-size: .68rem; font-weight: 700; color: var(--gold); }
+.sy.is-saran .sy__saran { display: block; }
+.poster__chip--rakan { cursor: default; opacity: .8; border-style: dashed !important; pointer-events: none; }   /* v13.15: Friends of BN (NPC) */
+.gab__rakan-t { margin-top: 10px !important; }
+.lompat-banner { border: 2px solid #B3122B; border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; background: rgba(179, 18, 43, .08); }   /* v13.51 */

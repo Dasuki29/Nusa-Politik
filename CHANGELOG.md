@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v14.97 — 🔍 Audit index.html (pembetulan)
+
+Hasil audit halaman pendaftaran `index.html` (pepijat, aksesibiliti).
+- Telefon: butang BM | EN di menu tidak lagi terpotong di kiri (tema poster: `top` / `right` asal `position: fixed` diset semula).
+- `.btn[hidden]` kini benar-benar tersorok (butang "← Menu" sebelum ini dipapar dan melimpah ke kanan pada 320–360px).
+- CSS sebaris `index.html` dijana semula daripada `css/style.css` (ketinggalan ~350 baris sejak v14.89, termasuk `overflow-x: clip`). 24 baris gaya yang dahulu hanya wujud dalam CSS sebaris (grid sayap, nota parti, sepanduk Lompat) dipindah ke `css/style.css` supaya tidak hilang semasa jana semula.
+- EN: `index.html` kini memuat `translations-baharu.js` dan `translations-ui.js` apabila EN digunakan (Keturunan, Kerabat Diraja, PSM, kerjaya); terjemahan baharu untuk nota avatar / sayap, pilihan bahagian & cawangan, notis Google Sheets dan nota data DM.
+- Aksesibiliti (axe-core: 0 pelanggaran): kontras butang bahasa, takwim mini dan langkah borang siap; nama aksesibel butang bahasa sepadan dengan teks; tajuk "Cara bermain" h3 → h2.
+- Penunjuk langkah borang: `setInterval` 800 ms dibuang (dikemas kini melalui acara input / change / klik).
+- `tools/ujian-indeks.js`: semakan baharu (360px, butang tersorok, CSS sebaris, EN tanpa BM bocor).
+
 ## v14.96 — ✊ PSM (Parti Sosialis Malaysia)
 
 Maklum balas pemain (baris 82): "tambah PSM". Mockup dipersetujui.

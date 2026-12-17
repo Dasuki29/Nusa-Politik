@@ -4481,7 +4481,7 @@ ujian('v14.56 Prestasi: semua skrip halaman + kamus EN ada dalam cache service w
     const h = fs.readFileSync(path.join(R, pg), 'utf8');
     for (const m of h.matchAll(/<script[^>]*src="([^"]+)"/g)) { if (!/^(https?:)?\/\//.test(m[1])) { perlu.add(m[1].split('?')[0]); } }
     for (const m of h.matchAll(/<link[^>]*href="([^"]+\.css)"/g)) { if (!/^(https?:)?\/\//.test(m[1])) { perlu.add(m[1]); } }
-    const d = h.match(/data-en="([^"]+)"/); if (d) { en = d[1].split(','); en.forEach((x) => perlu.add(x)); }
+    const d = h.match(/data-en="([^"]+)"/); if (d) { const l = d[1].split(','); l.forEach((x) => perlu.add(x)); if (pg === 'dashboard.html') { en = l; } }   // v14.97: index.html juga ada data-en (2 kamus)
   });
   const tiada = [...perlu].filter((x) => ASAS.indexOf(x) < 0); sama(tiada.join(' '), '', 'fail tiada dalam ASAS');
   betul(en.length >= 8 && en.every((x) => fs.existsSync(path.join(R, x))), 'senarai kamus EN wujud');

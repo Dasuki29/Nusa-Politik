@@ -38,6 +38,26 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   }
   await pg.selectOption('#s-parti', 'UMNO'); await pg.waitForTimeout(2500);
   betul(await pg.evaluate(() => !!document.querySelector('#avatar-grid [data-kod=puteri]') && document.getElementById('l-ahli').innerText === 'Menjadi ahli UMNO sejak'), 'tukar semula UMNO: Puteri & label pulih');
+  /* v14.97 (audit index.html): telefon 360px, butang tersorok, EN tanpa BM bocor */
+  const p2 = await b.newPage({ viewport: { width: 360, height: 740 } }); await p2.goto(base + '/index.html'); await p2.waitForTimeout(1200);
+  const tata = await p2.evaluate(() => { const l = document.querySelector('.menu__bahasa'), m = document.getElementById('btn-menu');
+    return { kiri: l ? Math.round(l.getBoundingClientRect().left) : -1, menu: m ? getComputedStyle(m).display : 'none', lebar: document.documentElement.scrollWidth }; });
+  betul(tata.kiri >= 0, 'v14.97: butang BM | EN dalam skrin pada 360px (kiri ' + tata.kiri + ')');
+  betul(tata.menu === 'none', 'v14.97: #btn-menu ber-atribut hidden tidak dipapar (' + tata.menu + ')');
+  betul(tata.lebar <= 360, 'v14.97: tiada limpahan mendatar pada 360px (' + tata.lebar + ')');
+  betul(await p2.evaluate(() => /html, body \{ overflow-x: clip; \}/.test(document.getElementById('inline-css').textContent)), 'v14.97: CSS sebaris selari dengan css/style.css');
+  await p2.evaluate(() => MyPolitikI18n.setLanguage('EN')); await p2.waitForTimeout(1500);
+  const BMx = /\b(yang|dan|untuk|dengan|anda|tidak|ialah|dalam|pada|atau|boleh|setiap|sebagai|daripada|sokongan|tiada|perlu|pilih|dicadangkan|keturunan|kerabat|sebulan|pendapatan)\b/i;
+  const bocor = async () => p2.evaluate((src) => { const re = new RegExp(src, 'i'), o = new Set(), w = document.createTreeWalker(document.body, 4); let n;
+    while ((n = w.nextNode())) { const t = n.textContent.trim(), pe = n.parentElement; if (!t || !pe || pe.closest('script,style,[data-i18n-skip]') || pe.offsetParent === null) { continue; } if (re.test(t)) { o.add(t.slice(0, 100)); } }
+    return [...o]; }, BMx.source);
+  let bc = await bocor();
+  await p2.click('[data-gab="LAIN"]'); await p2.waitForTimeout(300); await p2.click('.poster__chip[data-parti="PSM"]'); await p2.waitForTimeout(2500);
+  await p2.fill('#f-nama', 'Ali bin Abu'); await p2.fill('#f-umur', '30'); await p2.check('input[name=jantina] >> nth=0'); await p2.waitForTimeout(500);
+  bc = bc.concat(await bocor());
+  await p2.selectOption('#s-parti', 'UMNO'); await p2.waitForTimeout(2500); bc = bc.concat(await bocor());
+  betul(bc.length === 0, 'v14.97: EN tanpa BM bocor di index (menu, borang PSM & UMNO, Keturunan): ' + bc.slice(0, 8).join(' | '));
+  await p2.close();
   await pg.screenshot({ path: process.env.SS || '/tmp/indeks.png', fullPage: false });
   await b.close(); srv.close(); console.log(gagal ? gagal + ' gagal' : 'semua lulus'); process.exit(gagal ? 1 : 0);
 })();

@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `index.html`, `css/style.css`, `css/tema-index.css` (v14.97) | Audit index.html: butang bahasa di telefon, `.btn[hidden]`, CSS sebaris dijana semula, kamus EN tambahan, axe-core 0 pelanggaran |
 | `psm.js`, `psm-ui.js`, `psm-data.js`, `parti.js` (v14.96) | PSM (Parti Sosialis Malaysia) dalam Lain-lain: mod ringan, Parti Kecil (kempen isu, khidmat rakyat, pakatan / Kuasa Ketiga, penentu kerajaan) |
 | `sosial.js`, `sosial-ui.js`, `gelaran.js` (v14.95) | Media Sosial (pengikut, hantaran, tular / kontroversi, pengurus); gelaran Datuk ikut istiadat tahunan berpeluang (48 bulan, Reputasi ≥ 55) |
 | `putaran.js`, `organisasi.js` (v14.94) | Putaran pemimpin sayap NPC setiap tahun pemilihan (had penggal Pemuda / Puteri), tag 🆕 / sejak dalam Struktur |
