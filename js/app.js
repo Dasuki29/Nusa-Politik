@@ -344,7 +344,8 @@
     } else if (h.source === 'cache') {
       setStatus('cache', 'Tiada sambungan ke Google Sheets. Menggunakan salinan tersimpan (' + ringkasan(h) + ').');
     } else {
-      setStatus('fallback', 'Tidak dapat menyambung ke Google Sheets, jadi data contoh digunakan (' + ringkasan(h) + '). Sebab: ' + (h.amaran.join(' ') || 'tidak diketahui') + ' Tekan "Cuba lagi" selepas membetulkan.');
+      setStatus('fallback', 'Tidak dapat menyambung ke Google Sheets, jadi data contoh digunakan (' + ringkasan(h) + ').');   // v14.99: sebab teknikal ke konsol sahaja; butang "Cuba lagi" kelihatan di sebelah
+      try { console.warn('Google Sheets:', h.amaran.join(' ') || 'tidak diketahui'); } catch (eW) { /* abaikan */ }
     }
     isiNegeri();
     el.submit.disabled = false;
@@ -413,6 +414,36 @@
     if (hp && pbb) { hp.textContent = state.parti === 'PRS' ? HINT_PRS : state.parti === 'SUPP' ? HINT_SUPP : state.parti === 'PDP' ? HINT_PDP : state.parti === 'PSB' ? HINT_PSB : HINT_PBB; }
     if (typeof kemaskiniSayap === 'function') { kemaskiniSayap(true); }
     if (typeof segarAvatar === 'function') { segarAvatar(); }
+    kemasTakwimIndex(state.parti);
+  }
+  /* v14.99: kad "Cara bermain" dan panel "Takwim setahun" mengikut takwim parti dipilih (js/calendar.js dimuat malas bagi parti bukan UMNO).
+     Bulan diletak dalam elemen data-jenama-skip supaya peta bulan js/parti.js tidak menukarnya kali kedua. */
+  var TAKWIM_UMNO = [{ kod: 'akar_umbi', mula: 1, tamat: 3 }, { kod: 'cawangan', mula: 4, tamat: 5 }, { kod: 'bahagian', mula: 6, tamat: 6 }, { kod: 'antara', mula: 7, tamat: 8 }, { kod: 'pau', mula: 9, tamat: 9 }, { kod: 'pasca_pau', mula: 10, tamat: 12 }];
+  var TAKWIM_GAYA = { akar_umbi: ['#2ECC71', 'Akar umbi & bina pengaruh'], cawangan: ['#4DA3FF', 'Mesyuarat & pemilihan Cawangan'], bahagian: ['#F2B705', 'Mesyuarat & pemilihan Bahagian'],
+    antara: ['#9AA0AE', 'Antara musim'], pau: ['#E8344F', 'Perhimpunan Agung (PAU) & Pusat'], pasca_pau: ['#A78BFA', 'Pasca-PAU & khidmat masyarakat'] };
+  function julatBulan(f) { return f.mula === f.tamat ? String(f.mula) : f.mula + '\u2013' + f.tamat; }
+  function lukisTakwimIndex(fasa) {
+    var ft = fasa.filter(function (f) { return f.mula > 0 && TAKWIM_GAYA[f.kod]; });
+    var cari = function (k) { return ft.filter(function (f) { return f.kod === k; })[0] || null; };
+    var mt = $('mini-takwim'), lg = $('mini-legend');
+    if (mt) { var sel = ''; for (var b = 1; b <= 12; b++) { var fb = ft.filter(function (f) { return b >= f.mula && b <= f.tamat; })[0]; sel += '<i style="--c:' + (fb ? TAKWIM_GAYA[fb.kod][0] : '#9AA0AE') + '">' + b + '</i>'; } mt.innerHTML = sel; }
+    if (lg) { var dilihat = {}; lg.innerHTML = ft.filter(function (f) { if (f.kod === 'antara') { if (dilihat.antara) { return false; } dilihat.antara = true; } return true; }).map(function (f) {
+      var jl = f.kod === 'antara' ? ft.filter(function (x) { return x.kod === 'antara'; }).map(function (x) { return 'B' + julatBulan(x); }).join(', ') : 'B' + julatBulan(f);
+      return '<li style="--c:' + TAKWIM_GAYA[f.kod][0] + '"><b></b><span data-jenama-skip data-i18n-skip>' + jl + '</span>' + escS(TAKWIM_GAYA[f.kod][1]) + '</li>'; }).join(''); }
+    var ak = cari('akar_umbi') || cari('pasca_pau'), c = cari('cawangan'), bh = cari('bahagian'), pa = cari('pau');
+    var s1 = document.querySelector('[data-takwim="akar"]'), s2 = document.querySelector('[data-takwim="musim"]'), s3 = document.querySelector('[data-takwim="pau"]');
+    if (s1 && ak) { s1.textContent = 'Bulan ' + julatBulan(ak) + ':'; }
+    if (s2 && c && bh) { s2.textContent = 'Bulan ' + julatBulan({ mula: c.mula, tamat: Math.max(c.tamat, bh.tamat) }) + ':'; }
+    if (s3 && pa) { s3.textContent = 'bulan ' + pa.mula; }
+  }
+  function kemasTakwimIndex(kod) {
+    if (!$('mini-legend')) { return; }
+    if (!kod || kod === 'UMNO') { lukisTakwimIndex(TAKWIM_UMNO); return; }
+    muatSkrip('js/calendar.js').then(function () {
+      if (state.parti !== kod) { return; }
+      var K = window.MyPolitikCalendar, cf = K && K.takwimParti ? K.takwimParti(kod) : null;
+      lukisTakwimIndex(cf ? cf.FASA : TAKWIM_UMNO);
+    });
   }
   /** v9.0: cadangkan blok (Bumiputera/Pesaka) mengikut majoriti etnik DUN; pilihan manual dihormati. */
   function cadangBlok() {

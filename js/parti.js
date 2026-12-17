@@ -427,7 +427,7 @@
   SENARAI.PSM = { kod: 'PSM', nama: 'PSM', penuh: 'Parti Sosialis Malaysia', logo: 'assets/images/logo-psm.svg', sayap: ['pemuda', 'wanita'], negeriTetap: null, data: 'data/psm-semenanjung.csv', bahagianJenis: 'Parlimen', psm: true, berjasa: true, gabungan: null,
     istilah: [[/Majlis Kerja Tertinggi \(MKT\)/g, 'Jawatankuasa Pusat (JK Pusat)'], [/Majlis Kerja Tertinggi/g, 'Jawatankuasa Pusat'], [/\bMKT\b/g, 'JK Pusat'], [/Supreme Council \(MKT\)/g, 'Central Committee (JK Pusat)'], [/Supreme Council/g, 'Central Committee'],
       [/Perhimpunan Agung PSM \(PAU\)/g, 'Kongres Nasional PSM'], [/Perhimpunan Agung UMNO \(PAU\)/g, 'Kongres Nasional PSM'], [/Perhimpunan Agung \(PAU\)/g, 'Kongres Nasional PSM'], [/Perhimpunan Agung PSM/g, 'Kongres Nasional PSM'],
-      [/PSM General Assembly \(PAU\)/g, 'PSM National Congress'], [/General Assembly \(PAU\)/g, 'PSM National Congress'], [/PSM General Assembly/g, 'PSM National Congress'], [/\bPAU\b/g, 'Kongres Nasional'],
+      [/PSM General Assembly \(PAU\)/g, 'PSM National Congress'], [/General Assembly \(PAU\)/g, 'PSM National Congress'], [/PSM General Assembly/g, 'PSM National Congress'], [/Post-PAU/g, 'Post-Congress'], [/\bPAU\b/g, 'Kongres Nasional'],
       [/ di WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' di Kuala Lumpur'], [/ at WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' in Kuala Lumpur'],
       [/\bTimbalan Ketua Bahagian\b/g, 'Timbalan Pengerusi Kawasan'], [/\bNaib Ketua Bahagian\b/g, 'Naib Pengerusi Kawasan'], [/\bKetua Bahagian\b/g, 'Pengerusi Kawasan'], [/\bketua bahagian\b/g, 'pengerusi kawasan'],
       [/\bTimbalan Ketua Cawangan\b/g, 'Timbalan Pengerusi Cawangan'], [/\bKetua Cawangan\b/g, 'Pengerusi Cawangan'], [/\bketua cawangan\b/g, 'pengerusi cawangan'],

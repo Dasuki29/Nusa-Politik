@@ -18,6 +18,8 @@
   <meta property="og:image:width" content="512">
   <meta property="og:image:height" content="512">
   <link rel="canonical" href="https://dasuki29.github.io/Nusa-Politik/">
+  <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <meta property="og:locale" content="ms_MY">
   <meta name="twitter:card" content="summary">
   <script src="js/fetch-lokal.js"></script>
@@ -1006,7 +1008,7 @@ option { background: var(--bg-elev-2); color: var(--text); }
 
 /* ==========================================================================
    v4.4 — Menu utama bergaya kertas undi (index.html #menu)
-   Latar (inline pada #menu): foto menara-dato-onn.jpg jika ada, di atas ilustrasi menara-dato-onn.svg.
+   Latar #menu ditetapkan oleh tema (css/tema-index.css); v14.99: gaya sebaris menara-dato-onn dibuang.
    ========================================================================== */
 body.menu-aktif { overflow: hidden; }
 .menu {
@@ -1491,6 +1493,11 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .teks-kecil { font-size: .78rem; }
 .blok-2 { display: block; margin: 2px 0; }
 .noscript { margin: 0; padding: 16px; background: #C8102E; color: #fff; font: 600 1rem/1.4 system-ui, sans-serif; text-align: center; }
+/* v14.99: gaya sebaris borang pendaftaran dipindah ke kelas */
+.label-blok { display: block; font-weight: 600; margin-bottom: 6px; }
+.jarak-kanan { margin-right: 16px; }
+.field--penuh { grid-column: 1 / -1; }
+.nota-cawangan { margin: 12px 0 0; font-size: .78rem; color: var(--text-muted); }
 
 /* ==========================================================================
    Nusa Politik — responsive.css
@@ -1657,8 +1664,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 </head>
 <body>
   <noscript><p class="noscript">Nusa Politik memerlukan JavaScript. Sila hidupkan JavaScript dalam pelayar anda untuk bermain. / Nusa Politik needs JavaScript. Please enable it in your browser to play.</p></noscript>
-  <!-- v4.4: Menu utama bergaya kertas undi. Latar: assets/images/menara-dato-onn.jpg (jika ada), kemudian ilustrasi .svg -->
-  <section id="menu" class="menu" aria-labelledby="menu-tajuk" style="background-image:linear-gradient(180deg,rgba(8,9,18,.42) 0%,rgba(8,9,18,.62) 55%,rgba(8,9,18,.9) 100%),url(assets/images/menara-dato-onn.jpg),url(assets/images/menara-dato-onn.svg)">
+  <!-- v4.4: Menu utama bergaya kertas undi. v14.99: latar ditetapkan oleh css/tema-index.css (corak titik) -->
+  <section id="menu" class="menu" aria-labelledby="menu-tajuk">
     <button type="button" class="btn btn--ghost btn--sm menu__tema" data-tema-btn title="Tukar rupa paparan">🎨</button>
     <button type="button" class="btn btn--ghost btn--sm menu__bahasa lang-switch" data-lang-switch aria-pressed="false" title="Bahasa / Language"><span data-lang="BM" class="is-on">BM</span><span class="lang-switch__sep" aria-hidden="true"> | </span><span data-lang="EN">EN</span><span class="sr-only" data-i18n-skip> Tukar bahasa / Switch language</span></button>
     <div class="menu__bunting" aria-hidden="true" data-bunting></div>
@@ -1670,43 +1677,43 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
         <div class="gab" role="group" aria-label="Pilih gabungan untuk permainan baharu">
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="BN" aria-expanded="false" aria-controls="gab-bn"><img src="assets/images/logo-bn.png" alt="" width="36" height="36"><span class="gab__teks"><b>BN</b><small>Barisan Nasional · 5 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PH" aria-expanded="false" aria-controls="gab-ph"><img src="assets/images/logo-ph.jpg" alt="" width="36" height="36" style="object-fit:contain;background:#E10600"><span class="gab__teks"><b>PH</b><small>Pakatan Harapan · PKR · DAP · Amanah</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
-          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PN" aria-expanded="false" aria-controls="gab-pn"><img src="assets/images/logo-pn.svg" alt="" width="36" height="36" style="object-fit:contain;background:#003152"><span class="gab__teks"><b>PN</b><small>Perikatan Nasional · PAS</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
+          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PN" aria-expanded="false" aria-controls="gab-pn"><img src="assets/images/logo-pn.svg" alt="" width="36" height="36" style="object-fit:contain;background:#003152"><span class="gab__teks"><b>PN</b><small>Perikatan Nasional · PAS · BERSATU</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="GPS" aria-expanded="false" aria-controls="gab-gps"><img src="assets/images/logo-gps.png" alt="" width="36" height="36"><span class="gab__teks"><b>GPS</b><small>Gabungan Parti Sarawak · 4 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="GRS" aria-expanded="false" aria-controls="gab-grs"><img class="logo-putih" src="assets/images/logo-grs.png" alt="" width="36" height="36"><span class="gab__teks"><b>GRS</b><small>Gabungan Rakyat Sabah · 6 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
-          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="LAIN" aria-expanded="false" aria-controls="gab-lain"><img class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="36" height="36"><span class="gab__teks"><b>Lain-lain</b><small>Parti tanpa gabungan · BERJASA · Warisan</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
+          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="LAIN" aria-expanded="false" aria-controls="gab-lain"><img class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="36" height="36"><span class="gab__teks"><b>Lain-lain</b><small>Parti tanpa gabungan · BERJASA · Warisan · PSM</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
         </div>
         <div class="gab__panel" id="gab-bn" data-gab-panel="BN" hidden>
           <h4>Parti dalam Barisan Nasional · Semenanjung &amp; Sabah</h4>
-          <div class="poster__parti" role="group" aria-label="Parti Barisan Nasional"><button type="button" class="poster__chip" data-menu="parti" data-parti="UMNO"><img src="assets/images/logo.png" alt="" width="22" height="22">UMNO</button><button type="button" class="poster__chip" data-menu="parti" data-parti="MCA"><img src="assets/images/logo-mca.jpg" alt="" width="22" height="22">MCA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="MIC"><img src="assets/images/logo-mic.png" alt="" width="22" height="22">MIC</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PPP"><img src="assets/images/logo-ppp.jpg" alt="" width="22" height="22">PPP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PBRS"><img src="assets/images/logo-pbrs.jpg" alt="" width="22" height="22">PBRS</button></div>
+          <div class="poster__parti" role="group" aria-label="Parti Barisan Nasional"><button type="button" class="poster__chip" data-menu="parti" data-parti="UMNO"><img loading="lazy" src="assets/images/logo.png" alt="" width="22" height="22">UMNO</button><button type="button" class="poster__chip" data-menu="parti" data-parti="MCA"><img loading="lazy" src="assets/images/logo-mca.jpg" alt="" width="22" height="22">MCA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="MIC"><img loading="lazy" src="assets/images/logo-mic.png" alt="" width="22" height="22">MIC</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PPP"><img loading="lazy" src="assets/images/logo-ppp.jpg" alt="" width="22" height="22">PPP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PBRS"><img loading="lazy" src="assets/images/logo-pbrs.jpg" alt="" width="22" height="22">PBRS</button></div>
           <p class="gab__kaki">UMNO, MCA dan MIC mod penuh; PPP dan PBRS mod ringan.</p>
           <p class="gab__kaki gab__rakan-t"><b>Friends of BN</b> (rakan, bukan komponen):</p>
-          <div class="poster__parti gab__rakan" role="list" aria-label="Friends of BN"><span class="poster__chip poster__chip--rakan" role="listitem"><img src="assets/images/logo-kimma.png" alt="" width="22" height="22">KIMMA</span><span class="poster__chip poster__chip--rakan" role="listitem"><img src="assets/images/logo-mmsp.png" alt="" width="22" height="22">Makkal Sakti</span><span class="poster__chip poster__chip--rakan" role="listitem"><img src="assets/images/logo-ipf.png" alt="" width="22" height="22">IPF</span><span class="poster__chip poster__chip--rakan" role="listitem"><img src="assets/images/logo-miup.png" alt="" width="22" height="22">MIUP</span></div>
+          <div class="poster__parti gab__rakan" role="list" aria-label="Friends of BN"><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" src="assets/images/logo-kimma.png" alt="" width="22" height="22">KIMMA</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" src="assets/images/logo-mmsp.png" alt="" width="22" height="22">Makkal Sakti</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" src="assets/images/logo-ipf.png" alt="" width="22" height="22">IPF</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" src="assets/images/logo-miup.png" alt="" width="22" height="22">MIUP</span></div>
         </div>
         <div class="gab__panel" id="gab-gps" data-gab-panel="GPS" hidden>
           <h4>Parti dalam GPS · Sarawak</h4>
-          <div class="poster__parti" role="group" aria-label="Parti GPS"><button type="button" class="poster__chip" data-menu="parti" data-parti="PBB"><img src="assets/images/logo-pbb.png" alt="" width="22" height="22">PBB</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PRS"><img src="assets/images/logo-prs.jpg" alt="" width="22" height="22">PRS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="SUPP"><img src="assets/images/logo-supp.svg" alt="" width="22" height="22">SUPP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PDP"><img src="assets/images/logo-pdp.jpg" alt="" width="22" height="22">PDP</button></div>
+          <div class="poster__parti" role="group" aria-label="Parti GPS"><button type="button" class="poster__chip" data-menu="parti" data-parti="PBB"><img loading="lazy" src="assets/images/logo-pbb.png" alt="" width="22" height="22">PBB</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PRS"><img loading="lazy" src="assets/images/logo-prs.jpg" alt="" width="22" height="22">PRS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="SUPP"><img loading="lazy" src="assets/images/logo-supp.svg" alt="" width="22" height="22">SUPP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PDP"><img loading="lazy" src="assets/images/logo-pdp.jpg" alt="" width="22" height="22">PDP</button></div>
           <p class="gab__kaki">PBB mod penuh; PRS, SUPP dan PDP mod ringan.</p>
         </div>
         <div class="gab__panel" id="gab-pn" data-gab-panel="PN" hidden>
           <h4>Parti dalam Perikatan Nasional · Semenanjung &amp; Sabah</h4>
-          <div class="poster__parti" role="group" aria-label="Parti PN"><button type="button" class="poster__chip" data-menu="parti" data-parti="PAS"><img src="assets/images/logo-pas.svg" alt="" width="22" height="22" style="object-fit:cover">PAS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="BERSATU"><img class="logo-muat" src="assets/images/logo-bersatu.png" alt="" width="22" height="22">BERSATU</button></div>
+          <div class="poster__parti" role="group" aria-label="Parti PN"><button type="button" class="poster__chip" data-menu="parti" data-parti="PAS"><img loading="lazy" src="assets/images/logo-pas.svg" alt="" width="22" height="22" style="object-fit:cover">PAS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="BERSATU"><img loading="lazy" class="logo-muat" src="assets/images/logo-bersatu.png" alt="" width="22" height="22">BERSATU</button></div>
           <p class="gab__kaki">PAS dan BERSATU mod penuh (Perlembagaan PAS Pindaan 2025; Perlembagaan BERSATU).</p>
           <p class="gab__kaki gab__rakan-t"><b>Rakan PN</b> (NPC):</p>
-          <div class="poster__parti gab__rakan" role="list" aria-label="Rakan PN"><span class="poster__chip poster__chip--rakan" role="listitem"><img class="logo-muat" src="assets/images/logo-gerakan.png" alt="" width="22" height="22">Gerakan</span><span class="poster__chip poster__chip--rakan" role="listitem"><img class="logo-muat" src="assets/images/logo-mipp.jpg" alt="" width="22" height="22">MIPP</span><span class="poster__chip poster__chip--rakan" role="listitem"><img class="logo-muat" src="assets/images/logo-wawasan.jpg" alt="" width="22" height="22">Wawasan</span></div>
+          <div class="poster__parti gab__rakan" role="list" aria-label="Rakan PN"><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" class="logo-muat" src="assets/images/logo-gerakan.png" alt="" width="22" height="22">Gerakan</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" class="logo-muat" src="assets/images/logo-mipp.jpg" alt="" width="22" height="22">MIPP</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" class="logo-muat" src="assets/images/logo-wawasan.jpg" alt="" width="22" height="22">Wawasan</span></div>
         </div>
         <div class="gab__panel" id="gab-ph" data-gab-panel="PH" hidden>
           <h4>Parti dalam Pakatan Harapan · seluruh Malaysia</h4>
-          <div class="poster__parti" role="group" aria-label="Parti PH"><button type="button" class="poster__chip" data-menu="parti" data-parti="PKR"><img src="assets/images/logo-pkr.png" alt="" width="22" height="22" style="object-fit:cover">PKR</button><button type="button" class="poster__chip" data-menu="parti" data-parti="DAP"><img class="logo-putih" src="assets/images/logo-dap.svg" alt="" width="22" height="22">DAP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="AMANAH"><img class="logo-muat" src="assets/images/logo-amanah.png" alt="" width="22" height="22">Amanah</button></div>
+          <div class="poster__parti" role="group" aria-label="Parti PH"><button type="button" class="poster__chip" data-menu="parti" data-parti="PKR"><img loading="lazy" src="assets/images/logo-pkr.png" alt="" width="22" height="22" style="object-fit:cover">PKR</button><button type="button" class="poster__chip" data-menu="parti" data-parti="DAP"><img loading="lazy" class="logo-putih" src="assets/images/logo-dap.svg" alt="" width="22" height="22">DAP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="AMANAH"><img loading="lazy" class="logo-muat" src="assets/images/logo-amanah.png" alt="" width="22" height="22">Amanah</button></div>
           <p class="gab__kaki">PKR, DAP dan Amanah mod penuh (Perlembagaan PKR, pindaan hingga 11 Mac 2025; Perlembagaan DAP, seperti pada 22.10.2019; Perlembagaan Amanah 2022).</p>
         </div>
         <div class="gab__panel" id="gab-grs" data-gab-panel="GRS" hidden>
           <h4>Parti dalam GRS · Sabah &amp; Labuan</h4>
-          <div class="poster__parti" role="group" aria-label="Parti GRS"><button type="button" class="poster__chip" data-menu="parti" data-parti="GAGASAN"><img class="logo-putih" src="assets/images/logo-gagasan.png" alt="" width="22" height="22">Gagasan Rakyat</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PBS"><img class="logo-putih" src="assets/images/logo-pbs.png" alt="" width="22" height="22">PBS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="UPKO"><img class="logo-putih" src="assets/images/logo-upko.png" alt="" width="22" height="22">UPKO</button><button type="button" class="poster__chip" data-menu="parti" data-parti="LDP"><img class="logo-putih" src="assets/images/logo-ldp.png" alt="" width="22" height="22">LDP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PHRS"><img class="logo-putih" src="assets/images/logo-phrs.png" alt="" width="22" height="22">PHRS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PCS"><img class="logo-putih" src="assets/images/logo-pcs.png" alt="" width="22" height="22">PCS</button></div>
+          <div class="poster__parti" role="group" aria-label="Parti GRS"><button type="button" class="poster__chip" data-menu="parti" data-parti="GAGASAN"><img loading="lazy" class="logo-putih" src="assets/images/logo-gagasan.png" alt="" width="22" height="22">Gagasan Rakyat</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PBS"><img loading="lazy" class="logo-putih" src="assets/images/logo-pbs.png" alt="" width="22" height="22">PBS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="UPKO"><img loading="lazy" class="logo-putih" src="assets/images/logo-upko.png" alt="" width="22" height="22">UPKO</button><button type="button" class="poster__chip" data-menu="parti" data-parti="LDP"><img loading="lazy" class="logo-putih" src="assets/images/logo-ldp.png" alt="" width="22" height="22">LDP</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PHRS"><img loading="lazy" class="logo-putih" src="assets/images/logo-phrs.png" alt="" width="22" height="22">PHRS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PCS"><img loading="lazy" class="logo-putih" src="assets/images/logo-pcs.png" alt="" width="22" height="22">PCS</button></div>
           <p class="gab__kaki">Semua parti GRS mod ringan; LDP, PHRS dan PCS parti kecil (kerusi melalui rundingan kuota GRS).</p>
         </div>
         <div class="gab__panel" id="gab-lain" data-gab-panel="LAIN" hidden>
           <h4>Parti tanpa gabungan</h4>
-          <div class="poster__parti" role="group" aria-label="Parti tanpa gabungan"><button type="button" class="poster__chip" data-menu="parti" data-parti="BERJASA"><img class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="22" height="22">BERJASA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="WARISAN"><img class="logo-putih" src="assets/images/logo-warisan.png" alt="" width="22" height="22">Warisan</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PSM"><img class="logo-muat" src="assets/images/logo-psm.svg" alt="" width="22" height="22">PSM</button></div>
+          <div class="poster__parti" role="group" aria-label="Parti tanpa gabungan"><button type="button" class="poster__chip" data-menu="parti" data-parti="BERJASA"><img loading="lazy" class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="22" height="22">BERJASA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="WARISAN"><img loading="lazy" class="logo-putih" src="assets/images/logo-warisan.png" alt="" width="22" height="22">Warisan</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PSM"><img loading="lazy" class="logo-muat" src="assets/images/logo-psm.svg" alt="" width="22" height="22">PSM</button></div>
           <p class="gab__kaki">BERJASA dan PSM (Semenanjung) serta Warisan (Sabah, Labuan dan Semenanjung) mod ringan.</p>
         </div>
         <p class="poster__nota" data-gab-nota>Pilih gabungan untuk melihat partinya.</p>
@@ -1831,15 +1838,15 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
       <ol class="howto" aria-label="Cara bermain">
         <li style="--c:#2ECC71">
           <span class="howto__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2"/><circle cx="10" cy="7" r="4"/><path d="M21 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
-          <div><h2 class="howto__h">1. Bina pengaruh</h2><p>Bulan 1&ndash;3: turun ke akar umbi, kumpul IP dan sokongan ahli.</p></div>
+          <div><h2 class="howto__h">1. Bina pengaruh</h2><p><span class="howto__bln" data-jenama-skip data-takwim="akar">Bulan 1&ndash;3:</span> turun ke akar umbi, kumpul IP dan sokongan ahli.</p></div>
         </li>
         <li style="--c:#4DA3FF">
           <span class="howto__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="m8 12 3 3 5-6"/></svg></span>
-          <div><h2 class="howto__h">2. Bertanding</h2><p>Bulan 4&ndash;6: pemilihan Cawangan dan Bahagian, termasuk Sayap.</p></div>
+          <div><h2 class="howto__h">2. Bertanding</h2><p><span class="howto__bln" data-jenama-skip data-takwim="musim">Bulan 4&ndash;6:</span> pemilihan Cawangan dan Bahagian, termasuk Sayap.</p></div>
         </li>
         <li style="--c:#F2B705">
           <span class="howto__ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg></span>
-          <div><h2 class="howto__h">3. Menuju PAU</h2><p>Tahun pemilihan: rebut kerusi Pusat hingga Presiden, kemudian Perhimpunan Agung bulan 9.</p></div>
+          <div><h2 class="howto__h">3. Menuju PAU</h2><p>Tahun pemilihan: rebut kerusi Pusat hingga Presiden, kemudian Perhimpunan Agung (PAU) <span data-jenama-skip data-takwim="pau">bulan 9</span>.</p></div>
         </li>
       </ol>
 
@@ -1899,13 +1906,13 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
                 <p class="field__hint nota-kecil nota-redup" id="h-parti" hidden>Parti Sarawak: Bahagian = DUN, Cawangan = Daerah Mengundi. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.</p>
               </div>
               <div class="field field--wide" id="f-blok" role="radiogroup" aria-labelledby="l-blok" hidden>
-                <span id="l-blok" style="display:block;font-weight:600;margin-bottom:6px">Sayap dalaman PBB</span>
-                <label style="margin-right:16px"><input type="radio" name="blokPBB" value="bumiputera"> <span>Bumiputera</span> <span class="note teks-kecil">(Melayu/Melanau)</span></label>
+                <span id="l-blok" class="label-blok">Sayap dalaman PBB</span>
+                <label class="jarak-kanan"><input type="radio" name="blokPBB" value="bumiputera"> <span>Bumiputera</span> <span class="note teks-kecil">(Melayu/Melanau)</span></label>
                 <label><input type="radio" name="blokPBB" value="pesaka"> <span>Pesaka</span> <span class="note teks-kecil">(Dayak)</span></label>
                 <p class="field__hint nota-kecil nota-redup">Jawatan Pusat dibahagi antara dua blok. Dicadangkan mengikut kawasan yang anda pilih; anda boleh menukarnya.</p>
               </div>
               <div class="field field--wide" id="f-komPBS" role="radiogroup" aria-labelledby="l-komPBS" hidden>
-                <span id="l-komPBS" style="display:block;font-weight:600;margin-bottom:6px">Komuniti dalam PBS</span>
+                <span id="l-komPBS" class="label-blok">Komuniti dalam PBS</span>
                 <label class="blok-2"><input type="radio" name="komunitiPBS" value="bbi"> <span>Bumiputera Bukan Islam</span> <span class="note teks-kecil">(Kadazandusun, Murut, Rungus)</span></label>
                 <label class="blok-2"><input type="radio" name="komunitiPBS" value="bi"> <span>Bumiputera Islam</span> <span class="note teks-kecil">(Bajau, Brunei, Suluk, dll.)</span></label>
                 <label class="blok-2"><input type="radio" name="komunitiPBS" value="cina"> <span>Cina</span></label>
@@ -1973,7 +1980,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
                 </select>
                 <p class="note nota-kecil">Hanya Ahli Biasa boleh mengundi dan bertanding jawatan parti (Perlembagaan BERSATU, Fasal 7.5).</p>
               </div>
-              <div class="field" style="grid-column:1/-1">
+              <div class="field field--penuh">
                 <label for="s-ahli" id="l-ahli">Menjadi ahli UMNO sejak</label>
                 <select class="select" id="s-ahli" name="tahunAhli" aria-describedby="h-ahli">
                   <option value="0" selected>Ahli baharu (2026)</option>
@@ -2051,7 +2058,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
                 <p class="field__error" id="e-cawangan" role="alert"></p>
               </div>
             </div>
-              <p class="field__hint" id="h-cawangan" style="margin:12px 0 0;font-size:.78rem;color:var(--text-muted)"><b>Nota:</b> senarai &ldquo;cawangan&rdquo; ini diambil daripada data <b>Daerah Mengundi (DM) SPR</b>, bukan data cawangan rasmi mana-mana parti politik. Ia digunakan untuk simulasi sahaja.</p>
+              <p class="field__hint nota-cawangan" id="h-cawangan"><b>Nota:</b> senarai &ldquo;cawangan&rdquo; ini diambil daripada data <b>Daerah Mengundi (DM) SPR</b>, bukan data cawangan rasmi mana-mana parti politik. Ia digunakan untuk simulasi sahaja.</p>
 
             <div class="stats-panel info" id="info" hidden aria-live="polite">
               <h3 class="stats-panel__title">Cawangan dipilih</h3>
@@ -2088,18 +2095,14 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
           </section>
           <section class="stats-panel">
             <h2 class="stats-panel__title">Takwim setahun</h2>
-            <div class="mini-takwim" aria-hidden="true">
-              <i style="--c:#2ECC71">1</i><i style="--c:#2ECC71">2</i><i style="--c:#2ECC71">3</i>
-              <i style="--c:#4DA3FF">4</i><i style="--c:#4DA3FF">5</i><i style="--c:#4DA3FF">6</i>
-              <i style="--c:#F2B705">7</i><i style="--c:#E8344F">8</i>
-              <i style="--c:#A78BFA">9</i><i style="--c:#A78BFA">10</i><i style="--c:#A78BFA">11</i><i style="--c:#A78BFA">12</i>
-            </div>
-            <ul class="mini-legend">
-              <li style="--c:#2ECC71"><b></b><span>B1&ndash;3</span>Akar umbi &amp; bina pengaruh</li>
-              <li style="--c:#4DA3FF"><b></b><span>B4&ndash;6</span>Mesyuarat &amp; pemilihan Cawangan</li>
-              <li style="--c:#F2B705"><b></b><span>B7</span>Mesyuarat &amp; pemilihan Bahagian</li>
-              <li style="--c:#E8344F"><b></b><span>B8</span>Perhimpunan Agung (PAU) &amp; Pusat</li>
-              <li style="--c:#A78BFA"><b></b><span>B9&ndash;12</span>Pasca-PAU &amp; khidmat masyarakat</li>
+            <div class="mini-takwim" id="mini-takwim" aria-hidden="true"><i style="--c:#2ECC71">1</i><i style="--c:#2ECC71">2</i><i style="--c:#2ECC71">3</i><i style="--c:#4DA3FF">4</i><i style="--c:#4DA3FF">5</i><i style="--c:#F2B705">6</i><i style="--c:#9AA0AE">7</i><i style="--c:#9AA0AE">8</i><i style="--c:#E8344F">9</i><i style="--c:#A78BFA">10</i><i style="--c:#A78BFA">11</i><i style="--c:#A78BFA">12</i></div>
+            <ul class="mini-legend" id="mini-legend">
+              <li style="--c:#2ECC71"><b></b><span data-jenama-skip data-i18n-skip>B1&ndash;3</span>Akar umbi &amp; bina pengaruh</li>
+              <li style="--c:#4DA3FF"><b></b><span data-jenama-skip data-i18n-skip>B4&ndash;5</span>Mesyuarat &amp; pemilihan Cawangan</li>
+              <li style="--c:#F2B705"><b></b><span data-jenama-skip data-i18n-skip>B6</span>Mesyuarat &amp; pemilihan Bahagian</li>
+              <li style="--c:#9AA0AE"><b></b><span data-jenama-skip data-i18n-skip>B7&ndash;8</span>Antara musim</li>
+              <li style="--c:#E8344F"><b></b><span data-jenama-skip data-i18n-skip>B9</span>Perhimpunan Agung (PAU) &amp; Pusat</li>
+              <li style="--c:#A78BFA"><b></b><span data-jenama-skip data-i18n-skip>B10&ndash;12</span>Pasca-PAU &amp; khidmat masyarakat</li>
             </ul>
           </section>
           <section class="stats-panel">
@@ -2162,9 +2165,14 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
       function mark() {
         var u = parseInt(v('f-umur'), 10);
         var ok1 = v('f-nama').trim().length > 1 && !!f.querySelector('input[name=jantina]:checked') && u >= 18 && u <= 60;
-        var ok2 = !!f.querySelector('#avatar-grid input:checked');
-        var ok3 = !!v('s-cawangan');
-        [ok1, ok2, ok3].forEach(function (ok, i) { st.children[i].classList.toggle('is-done', ok); });
+        var ok2 = !!f.querySelector('input[name=jantina]:checked') && !!f.querySelector('#avatar-grid input:checked');   // v14.99: avatar dicadangkan automatik; langkah Watak siap selepas jantina dipilih
+        var ok3 = !!v('s-cawangan'), semasa = [ok1, ok2, ok3].indexOf(false);
+        [ok1, ok2, ok3].forEach(function (ok, i) {
+          var li = st.children[i]; li.classList.toggle('is-done', ok);
+          if (i === semasa) { li.setAttribute('aria-current', 'step'); } else { li.removeAttribute('aria-current'); }
+          var sr = li.querySelector('.sr-only'); if (!sr) { sr = document.createElement('span'); sr.className = 'sr-only'; li.appendChild(sr); }
+          var tk = ok ? 'Selesai' : ''; if (sr.textContent !== tk) { sr.textContent = tk; }   // v14.99: status langkah untuk pembaca skrin
+        });
       }
       f.addEventListener('input', mark); f.addEventListener('change', mark);
       document.addEventListener('click', function () { setTimeout(mark, 0); });   // v14.97: pilihan avatar / cawangan melalui butang; ganti setInterval 800 ms

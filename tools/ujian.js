@@ -5541,6 +5541,15 @@ ujian('v14.96 PSM: data Semenanjung, takwim 3/5/7, Kekuatan Parti, kempen isu, k
   sama(PT.ke('Perhimpunan Agung UMNO (PAU) bulan 9 · Ketua Bahagian · Pemuda'), 'Kongres Nasional PSM bulan 7 · Pengerusi Kawasan · Pemuda Sosialis');
   S.clearPlayer();
 });
+ujian('v14.99 takwimParti: takwim tetap ikut kod parti (index: kad Cara bermain & Takwim setahun)', () => {
+  const C = g.MyPolitikCalendar, j = (k) => { const c = C.takwimParti(k) || C.CONFIG; return c.FASA.filter((f) => f.mula > 0).map((f) => f.kod + ':' + f.mula + '-' + f.tamat).join(' '); };
+  sama(C.takwimParti('UMNO'), null, 'UMNO guna takwim lalai'); sama(C.takwimParti(''), null);
+  sama(j('UMNO'), 'akar_umbi:1-3 cawangan:4-5 bahagian:6-6 antara:7-8 pau:9-9 pasca_pau:10-12');
+  sama(j('PSM'), 'akar_umbi:1-2 cawangan:3-3 antara:4-4 bahagian:5-5 antara:6-6 pau:7-7 pasca_pau:8-12');
+  sama(j('DAP'), 'cawangan:1-1 bahagian:2-2 pau:3-3 pasca_pau:4-12');
+  sama(C.takwimParti('AMANAH').TETINGKAP.pau.mula, 11, 'Amanah Konvensyen bulan 11'); sama(C.takwimParti('GAGASAN'), C.CONFIG.PPP, 'GRS ikut PPP');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

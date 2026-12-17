@@ -1,5 +1,19 @@
 # Catatan Perubahan
 
+## v14.99 — 🛠️ Pembaikan audit hero & skrin daftar watak
+
+- Hero: subtajuk PN kini "PAS · BERSATU", Lain-lain kini termasuk PSM.
+- Hero: logo dalam panel gabungan yang tersorok dimuat malas (`loading="lazy"`); logo GPS dikecilkan (1280px → 256px, 48 → 13 KB), PDP & PBRS dimampat semula.
+- Fon Anton & Plus Jakarta Sans dalam format `.woff2` (−13 KB) dan dipramuat (`<link rel="preload">`) untuk mengurangkan anjakan susun atur (CLS).
+- Gaya sebaris latar `menara-dato-onn` yang sentiasa diatasi tema dibuang daripada `#menu`.
+- Kekunci Escape menutup panel parti gabungan dan memulangkan fokus kepada butangnya.
+- Skrin daftar: butang "← Menu" tidak lagi terpotong pada telefon ≤ 430px (nama jenama disorok).
+- Skrin daftar: kontras langkah stepper dalam mod Gelap dibetulkan (v14.97 hanya untuk mod Cerah); kelebihan sayap mod Cerah lebih gelap.
+- Kad "Cara bermain" dan panel "Takwim setahun" kini ikut takwim parti dipilih (`MyPolitikCalendar.takwimParti`, dimuat malas). Takwim UMNO: Cawangan B4–5, Bahagian B6, PAU B9.
+- Stepper: langkah Watak siap selepas jantina dipilih; langkah semasa `aria-current="step"` dan status "Selesai" untuk pembaca skrin.
+- Mesej "data contoh" lebih ringkas; sebab teknikal ke konsol.
+- 5 lagi gaya sebaris borang ke kelas (`.label-blok`, `.jarak-kanan`, `.field--penuh`, `.nota-cawangan`).
+
 ## v14.98 — ⚡ index.html lebih ringan & kemas (audit bahagian 2)
 
 - Prestasi: 14 fail data kawasan parti (`js/*-data.js`, `js/ph-sarawak.js`, ~420 KB) tidak lagi dimuat semasa halaman dibuka; ia dimuat apabila parti dipilih (`muatSkripParti` dalam `js/app.js`). Muatan awal turun daripada ~1.97 MB / 84 permintaan kepada ~1.54 MB / 70 permintaan. Fail kekal dalam cache service worker (main luar talian).

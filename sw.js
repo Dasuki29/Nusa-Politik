@@ -4,7 +4,7 @@
           permainan boleh dibuka luar talian sejak lawatan pertama. Satu fail yang gagal dimuat tidak lagi
           menggagalkan pemasangan. Fail data besar lain (data/dun.json, data/dm-*.json) dicache selepas dimuat.
    Tukar VERSI apabila senarai ASAS berubah supaya cache lama dibuang. */
-var VERSI = 'nusa-v14.98';
+var VERSI = 'nusa-v14.99';
 var ASAS = [
   'index.html', 'dashboard.html', '404.html', 'manifest.webmanifest',
   'css/style.css', 'css/responsive.css', 'css/tema.css', 'css/tema-index.css', 'css/rival.css', 'css/map.css', 'css/paparan.css',
@@ -21,7 +21,7 @@ var ASAS = [
   'js/pindah-ui.js', 'js/lompat.js', 'js/lompat-ui.js', 'js/tyt.js', 'js/tyt-ui.js', 'js/duta.js', 'js/selepas.js', 'js/selepas-ui.js', 'js/senat.js', 'js/senat-ui.js', 'js/exco.js', 'js/exco-ui.js', 'js/keluarga.js', 'js/keluarga-ui.js', 'js/sokong.js', 'js/sokong-ui.js', 'js/gerakan.js', 'js/gerakan-ui.js',
   'assets/images/favicon.svg', 'assets/images/favicon-32.png', 'assets/images/favicon-192.png', 'assets/images/apple-touch-icon.png',
   'assets/images/icon-512.png', 'assets/images/icon-maskable-512.png', 'assets/images/logo.png', 'assets/images/logo-nusa.svg', 'assets/images/logo-pbb.png', 'assets/images/logo-bn.png', 'assets/images/logo-ppp.jpg', 'assets/images/logo-berjasa.png', 'assets/images/logo-psm.svg', 'assets/images/logo-grs.png', 'assets/images/logo-gagasan.png', 'assets/images/logo-pbs.png', 'assets/images/logo-upko.png', 'assets/images/logo-ldp.png', 'assets/images/logo-phrs.png', 'assets/images/logo-pcs.png', 'assets/images/logo-warisan.png', 'assets/images/logo-pbrs.jpg', 'assets/images/logo-kimma.png', 'assets/images/logo-mmsp.png', 'assets/images/logo-ipf.png', 'assets/images/logo-miup.png', 'assets/images/logo-gps.png', 'assets/images/logo-prs.jpg', 'assets/images/logo-supp.svg', 'assets/images/logo-pdp.jpg', 'assets/images/logo-psb.png', 'assets/images/logo-mca.jpg', 'assets/images/logo-mic.png', 'assets/images/logo-placeholder.svg',
-  'assets/images/menara-dato-onn.jpg', 'assets/images/menara-dato-onn.svg', 'assets/fonts/anton.woff', 'assets/fonts/plus-jakarta-sans.woff',
+  'assets/fonts/anton.woff2', 'assets/fonts/plus-jakarta-sans.woff2',
   'data/meta.json', 'data/negeri.json', 'data/parlimen.json', 'data/demografi.json', 'js/data-sarawak.js', 'js/fetch-lokal.js', 'data/pbb-sarawak.csv', 'data/prs-sarawak.csv', 'data/supp-sarawak.csv', 'data/pdp-sarawak.csv', 'data/psb-sarawak.csv', 'data/mca-semenanjung.csv', 'data/mic-semenanjung.csv', 'data/pbb-dun.json'
 ];
 

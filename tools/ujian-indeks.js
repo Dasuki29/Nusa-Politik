@@ -64,6 +64,26 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   await p2.selectOption('#s-parti', 'UMNO'); await p2.waitForTimeout(2500); bc = bc.concat(await bocor());
   betul(bc.length === 0, 'v14.97: EN tanpa BM bocor di index (menu, borang PSM & UMNO, Keturunan): ' + bc.slice(0, 8).join(' | '));
   await p2.close();
+  /* v14.99: audit hero & skrin daftar */
+  const p3 = await b.newPage({ viewport: { width: 360, height: 740 } }); await p3.goto(base + '/index.html'); await p3.waitForTimeout(1200);
+  const hero = await p3.evaluate(() => ({ gaya: document.getElementById('menu').getAttribute('style'), lazy: document.querySelectorAll('.poster__parti img[loading="lazy"]').length, semua: document.querySelectorAll('.poster__parti img').length,
+    sub: [].map.call(document.querySelectorAll('.gab__teks small'), (x) => x.textContent).join('|'), fon: document.querySelectorAll('link[rel="preload"][as="font"][href$=".woff2"]').length }));
+  betul(!hero.gaya && hero.lazy === hero.semua && hero.semua > 20 && hero.fon === 2, 'v14.99: #menu tanpa gaya sebaris, logo panel loading=lazy, preload 2 fon woff2 (' + JSON.stringify(hero) + ')');
+  betul(/PAS · BERSATU/.test(hero.sub) && /Warisan · PSM/.test(hero.sub), 'v14.99: subtajuk PN & Lain-lain lengkap');
+  await p3.click('[data-gab="PN"]'); await p3.waitForTimeout(200); await p3.keyboard.press('Escape'); await p3.waitForTimeout(200);
+  betul(await p3.evaluate(() => document.getElementById('gab-pn').hidden && document.activeElement.getAttribute('data-gab') === 'PN'), 'v14.99: Escape menutup panel gabungan, fokus pulang ke butang');
+  await p3.click('[data-menu="baharu"]'); await p3.waitForTimeout(1500);
+  const df = await p3.evaluate(() => ({ kanan: Math.round(document.getElementById('btn-menu').getBoundingClientRect().right), siap: document.querySelectorAll('#stepper li.is-done').length, semasa: document.querySelector('#stepper li[aria-current="step"]').getAttribute('data-s'),
+    leg: document.getElementById('mini-legend').innerText.replace(/\s+/g, ' ') }));
+  betul(df.kanan <= 360, 'v14.99: butang Menu dalam skrin pada 360px (kanan ' + df.kanan + ')');
+  betul(df.siap === 0 && df.semasa === '1', 'v14.99: stepper bermula tanpa langkah siap, langkah 1 aria-current (' + df.siap + '/' + df.semasa + ')');
+  betul(/B4–5/.test(df.leg) && /B6/.test(df.leg) && /B9/.test(df.leg), 'v14.99: takwim UMNO B4–5 / B6 / B9 (' + df.leg + ')');
+  await p3.selectOption('#s-parti', 'PSM'); await p3.waitForTimeout(2500);
+  const ps = await p3.evaluate(() => ({ pau: document.querySelector('[data-takwim="pau"]').textContent, musim: document.querySelector('[data-takwim="musim"]').textContent, leg: document.getElementById('mini-legend').innerText.replace(/\s+/g, ' ') }));
+  betul(ps.pau === 'bulan 7' && ps.musim === 'Bulan 3–5:' && /B7 ?Kongres Nasional PSM/.test(ps.leg), 'v14.99: takwim & cara bermain ikut takwim PSM (' + JSON.stringify(ps) + ')');
+  await p3.selectOption('#s-parti', 'DAP'); await p3.waitForTimeout(2500);
+  betul(await p3.evaluate(() => document.querySelector('[data-takwim="pau"]').textContent === 'bulan 3' && /Kongres Kebangsaan DAP bulan 3/.test(document.querySelectorAll('.howto p')[2].textContent)), 'v14.99: DAP Kongres Kebangsaan bulan 3');
+  await p3.close();
   await pg.screenshot({ path: process.env.SS || '/tmp/indeks.png', fullPage: false });
   await b.close(); srv.close(); console.log(gagal ? gagal + ' gagal' : 'semua lulus'); process.exit(gagal ? 1 : 0);
 })();

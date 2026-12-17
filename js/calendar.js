@@ -161,12 +161,17 @@
   CONFIG.BERSATU = { FASA: fasaUMNO(6, 6, 8, 11), TETINGKAP: tetingkapUMNO(6, 6, 8, 11), amanah: true, bersatu: true };
   /** v13.5: musim pemilihan khas UMNO selepas PRU (Fasal 10.16). k = { c, b, a } (bulan Cawangan, Bahagian, PAU). */
   function takwimKhas(k) { var c2 = Math.max(k.c, Math.min(k.b - 1, k.c + 1)); return { FASA: fasaUMNO(k.c, c2, k.b, k.a), TETINGKAP: tetingkapUMNO(k.c, c2, k.b, k.a), khas: true }; }
+  /** v14.99: takwim tetap bagi kod parti (tanpa musim khas UMNO); null = takwim UMNO lalai. */
+  function takwimParti(k) {
+    if (k === 'PBB') { return CONFIG.PBB; } if (k === 'MCA') { return CONFIG.MCA; } if (k === 'MIC') { return CONFIG.MIC; } if (k === 'PPP') { return CONFIG.PPP; } if (k === 'PBRS') { return CONFIG.PBRS; } if (k === 'PAS') { return CONFIG.PAS; } if (k === 'BERSATU') { return CONFIG.BERSATU; } if (k === 'PKR') { return CONFIG.PKR; } if (k === 'DAP') { return CONFIG.DAP; } if (k === 'BERJASA') { return CONFIG.BERJASA; } if (k === 'PSM') { return CONFIG.PSM; } if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN)$/.test(k)) { return CONFIG.PPP; }   /* v13.54: GRS (ANDAIAN takwim 3/5/9) */ if (k === 'AMANAH') { return CONFIG.AMANAH; }
+    return null;
+  }
   /** Set takwim aktif mengikut parti pemain (PBB atau lalai UMNO). */
   function takwimSet() {
     var k = null;
     try { k = root.MyPolitikParti && root.MyPolitikParti.kini ? root.MyPolitikParti.kini() : null; } catch (e) { k = null; }
     if (!k) { try { var pp = S && S.loadPlayer ? S.loadPlayer() : null; k = pp && pp.parti; } catch (e2) { k = null; } }
-    if (k === 'PBB') { return CONFIG.PBB; } if (k === 'MCA') { return CONFIG.MCA; } if (k === 'MIC') { return CONFIG.MIC; } if (k === 'PPP') { return CONFIG.PPP; } if (k === 'PBRS') { return CONFIG.PBRS; } if (k === 'PAS') { return CONFIG.PAS; } if (k === 'BERSATU') { return CONFIG.BERSATU; } if (k === 'PKR') { return CONFIG.PKR; } if (k === 'DAP') { return CONFIG.DAP; } if (k === 'BERJASA') { return CONFIG.BERJASA; } if (k === 'PSM') { return CONFIG.PSM; } if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN)$/.test(k)) { return CONFIG.PPP; }   /* v13.54: GRS (ANDAIAN takwim 3/5/9) */ if (k === 'AMANAH') { return CONFIG.AMANAH; }
+    var tp = takwimParti(k); if (tp) { return tp; }
     if (!k || k === 'UMNO') { var U = root.MyPolitikUMNO, kh = U && U.takwimKini ? U.takwimKini() : null; if (kh === 'lama') { return CONFIG.LAMA; } if (kh) { return takwimKhas(kh); } }      // v13.5: simpanan lama di tengah musim / musim pemilihan khas (dicache)
     return CONFIG;
   }
@@ -702,6 +707,7 @@
     getTakwim: getTakwim,
     takwimSet: takwimSet,
     takwimKhas: takwimKhas,
+    takwimParti: takwimParti,
     pratonton: pratonton,
     majuBulan: majuBulan
   };

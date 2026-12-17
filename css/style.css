@@ -914,6 +914,7 @@ option { background: var(--bg-elev-2); color: var(--text); }
   border: 2px solid var(--border); background: var(--bg-elev-2); color: var(--text-muted); transition: all var(--transition); }
 .stepper__t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stepper li.is-done { color: var(--gold); }
+.stepper li[aria-current="step"] { color: var(--text); }   /* v14.99: langkah semasa */
 .stepper li.is-done .stepper__n { background: var(--gold); border-color: var(--gold); color: #2B2100; }
 .stepper li.is-done + li::before { background: var(--gold); }
 @media (max-width: 479.98px) { .stepper__t { display: none; } }
@@ -979,7 +980,7 @@ option { background: var(--bg-elev-2); color: var(--text); }
 
 /* ==========================================================================
    v4.4 — Menu utama bergaya kertas undi (index.html #menu)
-   Latar (inline pada #menu): foto menara-dato-onn.jpg jika ada, di atas ilustrasi menara-dato-onn.svg.
+   Latar #menu ditetapkan oleh tema (css/tema-index.css); v14.99: gaya sebaris menara-dato-onn dibuang.
    ========================================================================== */
 body.menu-aktif { overflow: hidden; }
 .menu {
@@ -1464,3 +1465,8 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .teks-kecil { font-size: .78rem; }
 .blok-2 { display: block; margin: 2px 0; }
 .noscript { margin: 0; padding: 16px; background: #C8102E; color: #fff; font: 600 1rem/1.4 system-ui, sans-serif; text-align: center; }
+/* v14.99: gaya sebaris borang pendaftaran dipindah ke kelas */
+.label-blok { display: block; font-weight: 600; margin-bottom: 6px; }
+.jarak-kanan { margin-right: 16px; }
+.field--penuh { grid-column: 1 / -1; }
+.nota-cawangan { margin: 12px 0 0; font-size: .78rem; color: var(--text-muted); }
