@@ -60,7 +60,7 @@
 
   function kab(p) { var K = KB(); return K && K.getKabinet ? K.getKabinet(p) : (p.kabinet || {}); }
   var SUMBER = [{ id: 'rasuah', ikon: '💰', nama: 'Rasuah diterima' }, { id: 'aset', ikon: '🏝️', nama: 'Aset disembunyikan' }, { id: 'kabinet', ikon: '📑', nama: 'Jalan pintas kerajaan' },
-    { id: 'konflik', ikon: '🏢', nama: 'Konflik GLC / sampingan' }, { id: 'lain', ikon: '📌', nama: 'Lain-lain' }];
+    { id: 'konflik', ikon: '🏢', nama: 'Konflik GLC / sampingan' }, { id: 'rizab', ikon: '🏦', nama: 'Dana rizab' }, { id: 'lain', ikon: '📌', nama: 'Lain-lain' }];   // v14.92: dana rizab
   function getSPRM(p) {
     var x = p && p.sprm && typeof p.sprm === 'object' ? salin(p.sprm) : {};
     x.risiko = clamp(Number(x.risiko) || 0, 0, 100); x.bukti = Array.isArray(x.bukti) ? x.bukti : []; x.sejarah = Array.isArray(x.sejarah) ? x.sejarah.slice(-12) : [];
@@ -142,8 +142,11 @@
   }
   function hukuman(x, tawar) {
     var H_ = CONFIG.HUKUM, nilai = nilaiRasuah(x), thn = clamp(Math.round(nilai / H_.tahunPer) + 1, H_.tahunMin, H_.tahunMaks);
-    if (tawar) { thn = Math.max(H_.tahunMin, Math.floor(thn / 2)); }
-    return { denda: Math.max(H_.dendaMin, nilai * H_.denda), tahun: thn };
+    // v14.92: Pecah Amanah Jenayah oleh penjawat awam (Seksyen 409 Kanun Keseksaan): penjara 2-20 tahun; wang rizab dilucut hak
+    var RZ = modul('MyPolitikRizab', 'rizab.js'), P9 = RZ ? RZ.CONFIG.S409 : { min: 2, maks: 20, perJuta: 1000000 }, rz = x.bukti.filter(function (b) { return b.jenis === 'rizab'; }).reduce(function (t, b) { return t + (Number(b.nilai) || 0); }, 0);
+    if (rz) { var lain = nilai - rz, thL = lain > 0 ? clamp(Math.round(lain / H_.tahunPer) + 1, H_.tahunMin, H_.tahunMaks) : 0; thn = clamp(Math.max(thL, P9.min + Math.floor(rz / P9.perJuta)), P9.min, P9.maks); }
+    if (tawar) { thn = Math.max(rz ? P9.min : H_.tahunMin, Math.floor(thn / 2)); }
+    return { denda: Math.max(H_.dendaMin, nilai * H_.denda), tahun: thn, rampas: rz, s409: !!rz };
   }
   /** Lucut kerusi (penjara >= 1 tahun, Perkara 48) dan jawatan kerajaan. */
   function lucutKerusi(p, patch) {
@@ -227,10 +230,11 @@
       var tawar = x.kes.bela === 'tawar', bebas = !tawar && r() < peluangBebas(x);
       if (bebas) { kesan.reputasi = (kesan.reputasi || 0) + 3; ubahRisiko(x, -30); x.bukti = []; if (x.kes.gantungParti) { parti = 'pulih'; } x.kes = null; ev.push({ jenis: 'sprm', mesej: '🎉 Mahkamah membebaskan anda daripada semua pertuduhan. Reputasi +3.' }); rekod(x, p, 'Dibebaskan oleh mahkamah'); }
       else {
-        var hk = hukuman(x, tawar), bayar = Math.min(Math.max(0, Number(p.myr) || 0), hk.denda), hilang = lucutKerusi(p, patch);
+        var hk = hukuman(x, tawar), bayar = Math.min(Math.max(0, Number(p.myr) || 0), hk.denda + hk.rampas), hilang = lucutKerusi(p, patch);
+        if (hk.s409 && p.rizab) { patch.rizab = Object.assign({}, p.rizab, { yayasan: 0 }); }
         kesan.myr = -bayar; x.penjara = { mula: ini, hingga: ini + hk.tahun * 12, tahun: hk.tahun, rayuan: false, ampun: 0, memoir: false };
         x.hilangLayak = { hingga: ini + hk.tahun * 12 + C.HUKUM.layak * 12 }; x.kes = null; x.bukti = []; x.risiko = 0;
-        ev.push({ jenis: 'sprm', mesej: '🔒 Mahkamah mendapati anda BERSALAH: denda ' + rm(hk.denda) + ' dan penjara ' + hk.tahun + ' tahun (bebas ' + tb(x.penjara.hingga) + ').' + (hilang.length ? ' Kerusi dilucutkan: ' + hilang.join(', ') + '.' : '') + ' Hilang kelayakan bertanding hingga ' + tb(x.hilangLayak.hingga) + '.' });
+        ev.push({ jenis: 'sprm', mesej: '🔒 Mahkamah mendapati anda BERSALAH' + (hk.s409 ? ' (Pecah Amanah Jenayah, Seksyen 409; ' + rm(hk.rampas) + ' wang rizab dilucut hak)' : '') + ': denda ' + rm(hk.denda) + ' dan penjara ' + hk.tahun + ' tahun (bebas ' + tb(x.penjara.hingga) + ').' + (hilang.length ? ' Kerusi dilucutkan: ' + hilang.join(', ') + '.' : '') + ' Hilang kelayakan bertanding hingga ' + tb(x.hilangLayak.hingga) + '.' });
         rekod(x, p, 'Bersalah: penjara ' + hk.tahun + ' tahun'); lucut = 'Disabitkan kesalahan rasuah'; parti = 'pecat'; x.sumber = {};
       }
     }

@@ -5385,6 +5385,37 @@ ujian('v14.91 DHPP: Pemilihan (tab Pemilihan), Timbalan Pusat, Muktamar, peristi
   sama(DH.calonPusatNPC(S.loadPlayer()).length, 3);
   S.clearPlayer();
 });
+ujian('v14.92 Dana Rizab: ambil (terus/kroni/yayasan), jeda, bukti SPRM, pulangkan, pendedahan', () => {
+  const RZ = g.MyPolitikRizab, SPx = g.MyPolitikSPRM; P.daftar({}); P.tetap({ ap: 20, myr: 10000, bulan: 3 });
+  sama(RZ.ringkasan(S.loadPlayer()), null, 'tiada jawatan kerajaan'); betul(/jawatan kerajaan/.test(RZ.semak(S.loadPlayer(), 'terus')));
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'EXCO_NEGERI', portfolioName: 'EXCO Pertanian', governanceRating: 60 } });
+  let p = S.loadPlayer(), r0 = SPx.risiko(p); sama(RZ.had(p), 300000); sama(RZ.sumber(p), 'Rizab Negeri');
+  let r = RZ.ambil('terus'); betul(r.ok, r.ralat); p = S.loadPlayer();
+  sama(p.myr, 310000); sama(SPx.risiko(p), Math.min(100, r0 + 30)); sama(RZ.buktiRizab(p), 300000); sama(p.kabinet.governanceRating, 58);
+  betul(SPx.getSPRM(p).bukti.some((b) => b.jenis === 'rizab')); betul(/6 bulan/.test(RZ.semak(p, 'kroni')), 'jeda 6 bulan');
+  P.tetap({ bulan: 9 }); r = RZ.ambil('kroni'); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(p.myr, 490000, 'kroni 60%'); sama(RZ.buktiRizab(p), 600000);
+  // yayasan: dana kempen, bukan tunai
+  P.tetap({ tahun: p.tahun + 1, bulan: 4 }); r = RZ.ambil('yayasan'); betul(r.ok, r.ralat); p = S.loadPlayer(); sama(p.myr, 490000); sama(RZ.getR(p).yayasan, 300000); sama(RZ.bonusYayasan(p), 3);
+  // pulangkan: bukti x 1.1 - yayasan
+  sama(RZ.kosPulang(p), 690000); P.tetap({ myr: 700000 }); r = RZ.pulang(); betul(r.ok, r.ralat); p = S.loadPlayer();
+  sama(p.myr, 10000); sama(RZ.buktiRizab(p), 0); sama(RZ.getR(p).yayasan, 0); betul(!RZ.pulang().ok, 'tiada lagi');
+  // Persekutuan: Rizab MOF berkurang
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }, mof: { nationalTreasury: 100 }, rizab: null });
+  p = S.loadPlayer(); sama(RZ.sumber(p), 'Rizab MOF'); r = RZ.ambil('terus'); betul(r.ok, r.ralat); sama(S.loadPlayer().mof.nationalTreasury, 99.98);
+  // Laporan Ketua Audit Negara: Oktober
+  p = S.loadPlayer(); sama(RZ.peluangAudit(p), 0.8, '20 juta: maks 80%'); const rs = SPx.risiko(p);
+  P.tetap({ bulan: 10 }); const ev = RZ.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /Ketua Audit Negara/.test(e.mesej))); sama(SPx.risiko(S.loadPlayer()), Math.min(100, rs + 20));
+  S.clearPlayer();
+});
+ujian('v14.92 Dana Rizab: hukuman Seksyen 409 (2-20 tahun, wang rizab dilucut hak)', () => {
+  const SPx = g.MyPolitikSPRM; P.daftar({}); P.tetap({ myr: 5000000 });
+  const ini = S.loadPlayer().tahun * 12 + S.loadPlayer().bulan;
+  P.tetap({ sprm: { v2: true, risiko: 90, sumber: { rizab: 90 }, bukti: [{ nilai: 3000000, jenis: 'rizab', tahun: 2026, bulan: 1, sumber: 'x' }], kes: { tahap: 'bicara', bela: 'bicara', peguam: 'tiada', tamat: ini, dakwa: ini - 2 } } });
+  const ev = SPx.prosesBulan({ rng: () => 0.99 }).peristiwa, p = S.loadPlayer();
+  betul(ev.some((e) => /Seksyen 409/.test(e.mesej)), 'mesej s.409'); sama(p.sprm.penjara.tahun, 5, '2 + 3 juta');
+  sama(p.myr, 0, 'denda + rampas melebihi tunai');
+  S.clearPlayer();
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

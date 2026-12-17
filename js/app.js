@@ -1052,7 +1052,7 @@
     var gMedia = PB.media + ui('NusaMedia_UI') + ui('NusaIntegriti_UI');
     var gGerak = ui('NusaGerakan_UI');
     var gParti = kadMisi(p) + kadSayap(p) + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
-    var gKawasan = gKaw + PB.kawasan, gKerajaan = PB.kerajaan;
+    var gKawasan = gKaw + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');   // v14.92: Dana Rizab
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */
     h += PB.banner + bannerDisiplin(p) + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (PB.segera || '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
     var cip = [];

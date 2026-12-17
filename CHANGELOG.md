@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v14.92 — 🏦 Dana Rizab Kerajaan
+
+Maklum balas pemain (baris 66): "Watak kalau ada jawatan kerajaan boleh ambil duit rizab negeri atau negara.. kalau bersalah boleh dipenjarakan". Mockup dipersetujui.
+- Modul baharu `js/rizab.js` + `js/rizab-ui.js`: kad "🏦 Dana Rizab Kerajaan" di tab Tindakan › 💼 Kerajaan (pemegang jawatan kerajaan sahaja).
+- Had ikut jawatan: EXCO RM 300,000 · Timbalan Menteri RM 500,000 · MB/KM RM 2 juta · Menteri RM 3 juta · TPM RM 5 juta · PM RM 20 juta. Persekutuan: Rizab MOF berkurang.
+- Cara (sekali setiap 6 bulan): 💼 Pindah terus (Risiko SPRM +30) · 🏗️ Kontrak kroni (60%, Risiko +15, Tadbir Urus −3) · 🎗️ "Yayasan" (dana kempen PRU: sokongan +1 setiap RM 100,000, maks +5; Risiko +20, Akar Umbi +3). 🔙 Pulangkan (bukti + 10%, Risiko −20) sebelum didakwa.
+- Setiap pengambilan menjadi bukti (sumber "Dana rizab") dalam kes SPRM sedia ada. Pendedahan: Laporan Ketua Audit Negara (Oktober, 10% + 5% setiap RM 1 juta), pemberi maklumat (3% sebulan).
+- Sabit: Pecah Amanah Jenayah oleh penjawat awam (Seksyen 409 Kanun Keseksaan) — penjara 2 + 1 tahun setiap RM 1 juta (maks 20), denda, wang rizab dilucut hak.
+- ⚠️ Had, risiko dan peluang ialah anggaran permainan. Sebatan tidak dimodelkan.
+
 ## v14.91 — 🤝 DHPP diperluas
 
 Maklum balas pemain (baris 75, "DHPP diperluas"). Dua mockup dipersetujui (kad DHPP + Pemilihan DHPP di tab Pemilihan).

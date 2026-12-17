@@ -860,7 +860,8 @@
     var GRk = modul('MyPolitikGerakan', 'gerakan.js'), gbN = GRk && GRk.bonusNegeriPemain ? GRk.bonusNegeriPemain(p) : 0;   // v14.10: Gerakan Parti Negeri (+1 setiap 5 mata)
     var MDp = modul('MyPolitikMedia', 'media.js'), bkM = MDp && MDp.bonusKempen ? MDp.bonusKempen(p, profil) : null;   // v14.51: Imej Awam & Sokongan Belia
     var DHk = modul('MyPolitikDHPP', 'dhpp.js'), dhN = DHk && DHk.bonusUndi ? DHk.bonusUndi(p) : 0; if (dhN) { a.bonusDHPP = dhN; }   // v14.91: keahlian DHPP (kerusi bukan Bumiputera >= 30%)
-    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + dhN + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
+    var RZk = modul('MyPolitikRizab', 'rizab.js'), yyN = RZk && RZk.bonusYayasan ? RZk.bonusYayasan(p) : 0; if (yyN) { a.bonusYayasan = yyN; }   // v14.92: dana "yayasan" (rizab) untuk kempen
+    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + dhN + yyN + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
     a.campaignFunds = dana; a.jentera = clamp(55 + bulat((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) * 0.35), 40, 85);
     if (pil.bawahMin) { a.voterSupport = clamp(a.voterSupport - pil.penalti.sokongan, 10, 70); a.jentera = clamp(a.jentera - pil.penalti.jentera, 25, 85); a.bajetRendah = true; }
     if (a.calonImport) {                                                       // v8.17: calon import: penalti awal (hilang jika pernah menang kerusi itu) dan tahap kerusi
@@ -887,6 +888,7 @@
     var PLm = polling(); if (PLm) { PLm.mula(a); }                              // v12.7: atas pagar awal ikut profil, manifesto & jentera
     a.log = [{ hari: 0, teks: 'Kempen bermula. Peruntukan RM ' + dana.toLocaleString('ms-MY') + '; manifesto: ' + ids.map(function (x) { return janjiId(x).nama; }).join(', ') + '.' }];
     var res = simpanPRU(pru, { myr: -dana }, { pindahan: true, patch: p.fbn ? { fbn: p.fbn } : undefined, log: { tindakan: 'pru_kempen', nama: 'Kempen bermula (peruntukan RM ' + dana + ')', peringkat: 'ahli' } });   // v8.0: peruntukan = pindahan dana (tidak didarab pengali kesukaran)
+    if (res && res.ok && yyN && RZk.habiskanYayasan) { RZk.habiskanYayasan(); }
     if (!res.ok) { return { ok: false, ralat: res.ralat }; }
     return { ok: true, mesej: 'Kempen 14 hari bermula.' };
   }
