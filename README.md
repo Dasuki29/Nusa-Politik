@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/veteran.js`, `js/veteran-ui.js` (v15.03) | 🎖️ Veteran UMNO: kelab veteran, pemilihan dengan enjin yang sama, aktiviti, lencana & pencapaian |
 | `js/kewangan-ui.js`, `js/pendapatan.js`, `js/app.js` (v15.02) | Penyata dana: bersih & baki dana sekarang → selepas, label kasar, toast perubahan dana (baris 83) |
 | `index.html`, `js/app.js`, `js/parti.js`, logo PNG (v15.01) | Baki audit: EN PSM/DAP Cara bermain, gaya sebaris logo hero, logo PNG −143 KB |
 | `index.html`, `js/app.js`, `css/style.css`, `css/tema-index.css` (v15.00) | Susun atur: menu utama dalam skrin pertama telefon, grid gabungan, borang daftar lebih pendek, bar pratonton watak |
@@ -296,6 +297,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
+node tools/ujian-veteran.js          # pelayar: Veteran UMNO (sertai, aktiviti, pemilihan, lencana, Struktur, pencapaian), EN v15.03
 node tools/ujian-psm.js          # pelayar: daftar PSM (Sungai Siput), kad Parti Kecil, istilah, EN v14.96
 node tools/ujian-sosial.js       # pelayar: kad Media Sosial v14.95 (hantaran, kontroversi, EN)
 node tools/ujian-putaran.js      # pelayar: putaran pemimpin sayap v14.94 (tag 🆕, notifikasi EN)

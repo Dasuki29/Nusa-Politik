@@ -664,6 +664,8 @@
     if (SNm && SNm.prosesBulan) { peristiwa = peristiwa.concat(SNm.prosesBulan().peristiwa || []); }
     var SOSm = muat('MyPolitikSosial', 'sosial.js');                                            // v14.95: media sosial (pengikut, pengurus)
     if (SOSm && SOSm.prosesBulan) { peristiwa = peristiwa.concat(SOSm.prosesBulan().peristiwa || []); }
+    var VTm = muat('MyPolitikVeteran', 'veteran.js');                                          // v15.03: Veteran UMNO (pemilihan Bahagian / Konvensyen, kesan bulanan)
+    if (VTm && VTm.prosesBulan) { peristiwa = peristiwa.concat(VTm.prosesBulan().peristiwa || []); }
     var PTRm = muat('MyPolitikPutaran', 'putaran.js');                                         // v14.94: putaran pemimpin sayap (NPC)
     if (PTRm && PTRm.prosesBulan) { peristiwa = peristiwa.concat(PTRm.prosesBulan().peristiwa || []); }
     var KRBm = muat('MyPolitikKerabat', 'kerabat.js');                                         // v14.93: Kerabat Diraja (skandal → Hubungan Istana)

@@ -4274,7 +4274,7 @@ ujian('v14.47 Integriti: satu meter Risiko SPRM, rantaian surat / audit / siasat
 });
 
 ujian('v14.48 Pencapaian: 41 dalam 6 kategori dan 3 tahap, 24 baharu dibuka ikut keadaan / riwayat, kemajuan', () => {
-  const L = PC.SENARAI; sama(L.length, 42, 'v14.84: + pm_akuan'); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
+  const L = PC.SENARAI; sama(L.length, 46, 'v14.84: + pm_akuan; v15.03: + 4 Veteran UMNO'); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
   const buka = (tambah, meta, st) => pcLangkah(pcPemain(tambah), meta || {}, st || null);
   const ada = (h, id) => h.baru.indexOf(id) >= 0;
   betul(ada(buka({ jawatanList: [{ peringkat: 'cawangan' }, { peringkat: 'bahagian' }, { peringkat: 'pusat' }] }), 'naik_tangga'));
@@ -5548,6 +5548,34 @@ ujian('v14.99 takwimParti: takwim tetap ikut kod parti (index: kad Cara bermain 
   sama(j('PSM'), 'akar_umbi:1-2 cawangan:3-3 antara:4-4 bahagian:5-5 antara:6-6 pau:7-7 pasca_pau:8-12');
   sama(j('DAP'), 'cawangan:1-1 bahagian:2-2 pau:3-3 pasca_pau:4-12');
   sama(C.takwimParti('AMANAH').TETINGKAP.pau.mula, 11, 'Amanah Konvensyen bulan 11'); sama(C.takwimParti('GAGASAN'), C.CONFIG.PPP, 'GRS ikut PPP');
+});
+
+ujian('v15.03 Veteran UMNO: syarat, sertai, aktiviti (had sebulan), pemilihan Bahagian dengan enjin undi, Konvensyen, had Ketua Bahagian', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(5); P.daftar({ nama: 'Uji Veteran', umur: 58, tahunAhli: 30 });
+  const S2 = g2.MyPolitikSave, V = g2.MyPolitikVeteran, K2 = g2.MyPolitikCalendar;
+  P.tetap({ tahun: 2028, bulan: 1, ap: 20, ip: 300, myr: 50000 });
+  sama(V.syarat(S2.loadPlayer()).layak, true, 'umur 60 + ahli 32 tahun layak');
+  P.tetap({ demografik: Object.assign({}, S2.loadPlayer().demografik, { umur: 40 }) }); sama(V.sertai().ok, false, 'umur 42 belum layak');
+  P.tetap({ demografik: Object.assign({}, S2.loadPlayer().demografik, { umur: 58 }) });
+  betul(V.sertai().ok, 'sertai'); sama(S2.loadPlayer().veteran.ahli, true);
+  betul(V.aktiviti('kebajikan').ok && V.aktiviti('kebajikan').ok, 'kebajikan 2 kali'); sama(V.aktiviti('kebajikan').ok, false, 'had 2 sebulan');
+  betul(V.aktiviti('media', { arah: 'sokong' }).ok, 'media'); sama(V.aktiviti('media').ok, false, 'media sekali sebulan');
+  sama(V.aktiviti('jentera').ok, false, 'jentera hanya musim PRU');
+  sama(V.daftar('pengerusi').ok, false, '2028 bukan tahun pemilihan');
+  P.tetap({ tahun: 2029, bulan: 2, ap: 20 });
+  sama(V.daftar('malaysia').ok, false, 'Konvensyen perlu Pengerusi Bahagian');
+  betul(V.daftar('pengerusi').ok, 'daftar Pengerusi Veteran Bahagian');
+  const pl = V.peluang(S2.loadPlayer()); betul(pl && pl.peratus >= 0 && pl.peratus <= 100 && pl.pemilih === 50, 'peluang guna enjin undi');
+  betul(V.runding({ rng: () => 0 }).berjaya, 'rundingan: pencabar terkuat menarik diri');
+  for (let i = 0; i < 4; i++) { P.tetap({ ap: 20 }); K2.majuBulan(); }
+  let x = S2.loadPlayer().veteran; sama(S2.loadPlayer().bulan, 6); sama(x.keputusan.kod, 'pengerusi'); sama(x.jawatan, 'pengerusi', 'menang tanpa bertanding');
+  sama(V.tahapPin(S2.loadPlayer()), 2, 'pin Pengerusi'); betul(/badge-office--veteran/.test(V.lencanaHTML(S2.loadPlayer())), 'lencana jawatan');
+  P.tetap({ bulan: 7, ap: 20 }); betul(V.daftar('malaysia').ok, 'daftar Konvensyen');
+  P.tetap({ ap: 20 }); K2.majuBulan(); P.tetap({ ap: 20 }); K2.majuBulan();
+  x = S2.loadPlayer().veteran; sama(x.keputusan.kod, 'malaysia'); betul(/Ahli MKT Dilantik/.test(V.htmlStruktur(S2.loadPlayer())), 'Struktur');
+  P.tetap({ jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2029 }], veteran: Object.assign({}, x, { jawatan: 'pengerusi' }) });
+  K2.majuBulan(); x = S2.loadPlayer().veteran; sama(x.jawatan, 'ahli', 'had: Ketua Bahagian melepaskan Pengerusi Veteran'); sama(x.malaysia, false);
+  sama(V.bonusKempen(S2.loadPlayer()), 1, 'bonus kempen PRU ahli');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

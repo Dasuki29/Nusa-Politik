@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v15.03 — 🎖️ Veteran UMNO (mockup v15.03)
+
+- Kelab, bukan sayap (keputusan MT Disember 2004; Perlembagaan UMNO 2023 tidak menyebut veteran): tiada undi PAU / jawatan Pusat parti.
+- Kad "🎖️ Veteran UMNO" (Tindakan › Parti): syarat (umur ≥ 55; pernah Ketua Cawangan+ atau ahli ≥ 25 tahun; tidak digantung / dipecat), Sertai (1 AP), tangga 7 jawatan, Pengaruh veteran, Restu Presiden.
+- Aktiviti: 🕌 Khidmat kebajikan (2 AP, maks 2 sebulan), 🧓 Nasihat ahli muda (1 AP, maks 2 sebulan), 🗳️ Turun jentera kempen (musim PRU / PRN, 2 AP + RM 500, maks 3 semusim), 📰 Kenyataan media (sokong / tekan Presiden, sekali sebulan; tekan = risiko disiplin).
+- Pemilihan dengan enjin yang sama (`MyPolitikElection.undi`, `labelPeluang`, kitaran tahun pemilihan UMNO): Bahagian bulan 6 (Pengerusi, Timbalan, Setiausaha, 8 AJK), Konvensyen Veteran bulan 9 (Pengerusi Veteran UMNO Malaysia). Daftar calon, kempen, rundingan, tarik balik, anggaran peluang. Pengerusi Veteran Negeri dilantik selepas Konvensyen.
+- Ex-officio: Pengerusi Bahagian → AJK UMNO Bahagian; Negeri → Badan Perhubungan; Malaysia → Ahli MKT Dilantik. Pengerusi: AP +1 sebulan (Malaysia: IP +3 sebulan). Had: tidak boleh serentak Ketua Bahagian ke atas.
+- Lencana: pin pingat pada avatar (Pengerusi bertepi tebal), lencana "Veteran UMNO" dan lencana jawatan veteran (marun) pada header, 4 pencapaian (Veteran Berjasa, Tangan Kanan Veteran, Pengerusi Veteran, Suara Veteran di MKT).
+- Struktur › Induk: Veteran UMNO (NPC rekaan). Bonus kempen PRU: ahli +1, Pengerusi +2.
+- ⚠️ Syarat keahlian, bulan pemilihan dan angka kesan ialah andaian permainan (maklumat rasmi tidak dijumpai).
+
 ## v15.02 — 💰 Penyata dana lebih jelas (maklum balas baris 83)
 
 - Penyata pendapatan (Harta › Pendapatan): kotak "Dana anda bertambah / berkurang" dengan jumlah bersih di atas, dan baris "Dana: RM sekarang → RM selepas bulan ini".
