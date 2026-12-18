@@ -875,7 +875,7 @@
       jl.innerHTML = semua.length > 1 ? semua.slice(1).map(function (j) {
         return '<span class="badge-office badge-office--' + kelasLencana(j.jawatan) + '" title="' + esc(j.label) + '">' + esc(j.jawatan) + '</span>'; }).join(' ') : '';
       var lcn = W.NusaPRU_UI && W.NusaPRU_UI.lencana ? W.NusaPRU_UI.lencana(p) : '';                          // v7.3: lencana ADUN / MP / EXCO / Menteri
-      var lvt = W.MyPolitikVeteran ? W.MyPolitikVeteran.lencanaHTML(p) : '';                                // v15.03: lencana Veteran UMNO
+      var lvt = (W.MyPolitikVeteran ? W.MyPolitikVeteran.lencanaHTML(p) : '') + (W.MyPolitikBadan ? W.MyPolitikBadan.lencanaHTML(p) : '');   // v15.03: Veteran UMNO; v15.04: Badan UMNO
       jl.innerHTML += lcn + lvt;
       jl.hidden = semua.length <= 1 && !lcn && !lvt;
     }
@@ -1119,7 +1119,7 @@
     var gAset = ui('NusaKomuniti_UI') + ui('NusaGLC_UI') + ui('NusaSampingan_UI');
     var gMedia = (W.MyPolitikSosialUI ? W.MyPolitikSosialUI.kad(p) : '') + PB.media + ui('NusaMedia_UI') + ui('NusaIntegriti_UI');   // v14.95: Media Sosial
     var gGerak = ui('NusaGerakan_UI');
-    var gParti = kadMisi(p) + kadSayap(p) + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kad(p) : '') + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
+    var gParti = kadMisi(p) + kadSayap(p) + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kad(p) : '') + (W.MyPolitikBadanUI ? W.MyPolitikBadanUI.kad(p) : '') + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
     var gKawasan = gKaw + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');   // v14.92: Dana Rizab
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */
     h += PB.banner + bannerDisiplin(p) + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (PB.segera || '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
@@ -2199,6 +2199,7 @@
       if (NGs) { h += tab === 'induk' ? NGs.htmlStruktur(p) : (NGs.sayap.aktif(p) && p.sayap === tab ? NGs.sayap.htmlStruktur(p) : ''); }
       if (tab === 'induk' && W.MyPolitikDHPP) { h += W.MyPolitikDHPP.htmlStruktur(p); }   // v14.91: struktur DHPP (PAS)
       if (tab === 'induk' && W.MyPolitikVeteran) { h += W.MyPolitikVeteran.htmlStruktur(p); }   // v15.03: Veteran UMNO
+      if (tab === 'induk' && W.MyPolitikBadan) { h += W.MyPolitikBadan.htmlStruktur(p); }   // v15.04: Jemaah Penasihat, Majlis & Sekretariat
       if (st.ahli) {
         h += '<p class="note"><b>Ahli Cawangan anda mengikut kumpulan:</b> Induk (lelaki atas 40) ' + fmt(st.ahli.induk) + ' · Pemuda (lelaki bawah 40) ' + fmt(st.ahli.pemuda) + ' ' + (tanpaPuteri(p.parti) ? '· Wanita (semua perempuan) ' + fmt(st.ahli.wanita + st.ahli.puteri) : '· Puteri (perempuan bawah 40) ' + fmt(st.ahli.puteri) + ' · Wanita (perempuan atas 40) ' + fmt(st.ahli.wanita)) +
           (st.ahli.langsung ? '' : '. Angka ini anggaran daripada data jantina dan umur (andaian kedua-duanya tidak bersandar)') + '.</p>';

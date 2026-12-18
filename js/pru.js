@@ -863,7 +863,8 @@
     var RZk = modul('MyPolitikRizab', 'rizab.js'), yyN = RZk && RZk.bonusYayasan ? RZk.bonusYayasan(p) : 0; if (yyN) { a.bonusYayasan = yyN; }   // v14.92: dana "yayasan" (rizab) untuk kempen
     var SOk = modul('MyPolitikSosial', 'sosial.js'), soN = SOk && SOk.bonusKempen ? SOk.bonusKempen(p) : 0; if (soN) { a.bonusSosial = soN; }   // v14.95: media sosial
     var VTk = modul('MyPolitikVeteran', 'veteran.js'), vtN = VTk && VTk.bonusKempen ? VTk.bonusKempen(p) : 0; if (vtN) { a.bonusVeteran = vtN; }   // v15.03: Veteran UMNO
-    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + dhN + yyN + soN + vtN + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
+    var BDk = modul('MyPolitikBadan', 'badan.js'), bdN = BDk && BDk.bonusKempen ? BDk.bonusKempen(p, a) : 0; if (bdN) { a.bonusBadan = bdN; }   // v15.04: Badan UMNO
+    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + dhN + yyN + soN + vtN + bdN + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
     a.campaignFunds = dana; a.jentera = clamp(55 + bulat((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) * 0.35), 40, 85);
     if (pil.bawahMin) { a.voterSupport = clamp(a.voterSupport - pil.penalti.sokongan, 10, 70); a.jentera = clamp(a.jentera - pil.penalti.jentera, 25, 85); a.bajetRendah = true; }
     if (a.calonImport) {                                                       // v8.17: calon import: penalti awal (hilang jika pernah menang kerusi itu) dan tahap kerusi

@@ -159,6 +159,7 @@
     if (skorIntegriti(p) >= I.intTinggi) { n += I.tambah; }
     if (kb && kb.hasGovernmentRole && ['EXCO_NEGERI', 'MENTERI_BESAR', 'MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(kb.roleLevel) >= 0) { n += I.tambah; }
     if (x && x.istana >= I.istana) { n += I.tambah; }
+    var BDi = modul('MyPolitikBadan', 'badan.js'); if (BDi && BDi.bonusIstiadat) { n += BDi.bonusIstiadat(p); }   // v15.04: Majlis Hal Ehwal Kedaulatan Raja-Raja
     return Math.min(I.maks, Math.round(n * 100) / 100);
   }
   /** Layak & bulan istiadat: undi sekali (rng). Pulang true jika dikurnia. Tidak terpilih: d.istiadat[kunci] = tahun (cuba tahun depan). */

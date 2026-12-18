@@ -1,5 +1,17 @@
 # Catatan Perubahan
 
+## v15.04 — 🏛️ Badan UMNO (mockup v15.04)
+
+- `js/badan.js` + `js/badan-ui.js`: kad **🏛️ Badan UMNO** (Tindakan › Parti, UMNO sahaja). Semua jawatan dilantik, tiada pemilihan.
+- 🎓 **UMNOSiswa**: sedang belajar di IPT dalam negara, umur ≤ 30. Program kampus / kenyataan isu; Pengerusi Kampus (dilantik Pemuda Negeri, bonus pemilihan Pemuda Cawangan +3) → Presiden UMNOSiswa Malaysia (bulan 8, pemerhati PAU).
+- ✈️ **Kelab UMNO Luar Negara**: sedang belajar di luar negara. Himpun pelajar, Executive Apprentice (bulan 6–8, peluang lantikan kerajaan), Pengerusi Kelab (bahas PAU). Alumni layak Ketua Sekretariat KULN.
+- 🕌 **Majlis Ulama UMNO**: bidang Pengajian Islam / al-Azhar. Halaqah → Panel Muzakarah → Anggota Tertinggi; nasihat (Restu Presiden). Panel ke atas: kempen PRU +1.
+- 📜 **Lantikan Presiden** (Ketua Bahagian ke atas): 1–3 tawaran selepas PAU (bulan 10; rombakan pada tahun pemilihan), Terima / Tolak (Restu −3), AP +1 sebulan + kesan jawatan; dilucutkan jika Restu < 20. Restu Presiden dikongsi dengan Veteran UMNO.
+- Jika pemain Presiden: lantik barisan NPC rekaan (cekap: kesan jabatan; setia: kekuatan pertandingan Presiden +1 setiap satu, maks 3).
+- Integrasi: pru.js (bonus kempen), election.js (bonusUndi), kabinet.js (Executive Apprentice), gelaran.js (Majlis Raja-Raja), Struktur induk, lencana header.
+- ⚠️ Penyimpangan daripada mockup: kesan hubungan PAS pada nasihat Majlis Ulama dan tinjauan ramalan kerusi (Jabatan Pilihanraya) tidak dilaksana; Jawatankuasa Perlembagaan = Reputasi +2 di PAU; Lembaga Disiplin = Integriti +5 sekali + Modal Sosial bulanan.
+- Ujian: unit v15.04 + `tools/ujian-badan.js` (BM & EN).
+
 ## v15.03 — 🎖️ Veteran UMNO (mockup v15.03)
 
 - Kelab, bukan sayap (keputusan MT Disember 2004; Perlembagaan UMNO 2023 tidak menyebut veteran): tiada undi PAU / jawatan Pusat parti.

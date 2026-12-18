@@ -455,6 +455,7 @@
     var v = Math.min(100, 100 * p.ip / skala) * b.ip + k.akarUmbi * b.akarUmbi + k.ketuaCawangan * b.ketuaCawangan +
             k.ajk * b.ajk + k.perwakilan * b.perwakilan + st.kempen.mata * b.kempen;
     if (d && d.sayap && J.sayapPemain(p) === d.sayap) { v += CONFIG.BONUS_SAYAP; }
+    var BDu = modKhas('MyPolitikBadan', 'badan.js'); if (BDu && BDu.bonusUndi) { v += BDu.bonusUndi(p, d); }   // v15.04: UMNOSiswa (Pemuda Cawangan), barisan setia (Presiden)
     var sm = syMod(); if (sm && sm.bonusWarisan) { v += sm.bonusWarisan(p, d); }              // v6.5: Legacy Loyalty (pertandingan Induk sahaja)
     var Et = etika();
     if (Et) { v += Et.bonusUndi(p); }                                // Modal Sosial (kempen bersih)

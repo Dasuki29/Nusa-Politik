@@ -5578,6 +5578,31 @@ ujian('v15.03 Veteran UMNO: syarat, sertai, aktiviti (had sebulan), pemilihan Ba
   sama(V.bonusKempen(S2.loadPlayer()), 1, 'bonus kempen PRU ahli');
 });
 
+ujian('v15.04 Badan UMNO: UMNOSiswa / KULN / Majlis Ulama (kelayakan, sertai, aktiviti, kenaikan), tawaran lantikan Presiden, barisan Presiden, bonus', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(3); P.daftar({ nama: 'Uji Badan', umur: 21, tahunAhli: 1 });
+  const S2 = g2.MyPolitikSave, B = g2.MyPolitikBadan;
+  P.tetap({ tahun: 2028, bulan: 1, ap: 20, ip: 120, myr: 20000, pendidikan: { tahap: 'spm', belajar: { ke: 'ijazah', bulan: 2, jumlah: 36, bidang: 'islam', inst: 'uitm' } } });
+  let r = B.ringkasan(S2.loadPlayer()); sama(r.layak.siswa, '', 'UiTM layak UMNOSiswa'); betul(!!r.layak.kuln, 'KULN perlu luar negara'); sama(r.layak.ulama, '', 'Pengajian Islam layak Majlis Ulama');
+  betul(B.sertai('siswa').ok && B.sertai('ulama').ok, 'sertai'); sama(B.sertai('siswa').ok, false, 'sudah ahli');
+  betul(B.aktiviti('siswa', 'program').ok && B.aktiviti('siswa', 'program').ok, 'program 2 kali'); sama(B.aktiviti('siswa', 'program').ok, false, 'had 2 sebulan');
+  sama(S2.loadPlayer().badan.siswa.nilai, 6); sama(B.aktiviti('ulama', 'muzakarah').ok, false, 'muzakarah perlu Panel');
+  P.tetap({ badan: Object.assign({}, S2.loadPlayer().badan, { ulama: { ahli: true, tahap: 0, halaqah: 6, muzakarah: 0 }, siswa: { ahli: true, nilai: 100 } }) });
+  B.prosesBulan({ rng: () => 0 }); let x = S2.loadPlayer().badan; sama(x.ulama.tahap, 1, 'naik Panel Muzakarah'); sama(x.siswa.jawatan, 'kampus', 'Pengerusi Kampus');
+  sama(B.bonusUndi(S2.loadPlayer(), { sayap: 'pemuda', peringkat: 'cawangan' }), 3, 'bonus Ketua Pemuda Cawangan'); sama(B.bonusKempen(S2.loadPlayer(), {}), 1, 'Panel: kempen +1');
+  betul(/badge-badan/.test(B.lencanaHTML(S2.loadPlayer())), 'lencana');
+  P.tetap({ tahun: 2029, bulan: 10, ap: 20, ip: 450, jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2029 }] });
+  B.prosesBulan({ rng: () => 0.1 }); x = S2.loadPlayer().badan; betul(x.tawaran && x.tawaran.senarai.length >= 1, 'tawaran selepas PAU tahun pemilihan');
+  betul(x.tawaran.senarai.indexOf('kuln') < 0, 'KULN perlu alumni');
+  sama(B.terima('pilihanraya').ok, x.tawaran.senarai.indexOf('pilihanraya') >= 0); if (!S2.loadPlayer().badan.lantikan) { betul(B.terima(x.tawaran.senarai[0]).ok, 'terima'); }
+  betul(!!S2.loadPlayer().badan.lantikan && !S2.loadPlayer().badan.tawaran, 'lantikan aktif');
+  const ap0 = S2.loadPlayer().ap; P.tetap({ bulan: 11 }); B.prosesBulan({ rng: () => 0.9 }); sama(S2.loadPlayer().ap, ap0 + 1, 'AP +1 sebulan');
+  P.tetap({ badan: Object.assign({}, S2.loadPlayer().badan, { restu: 10 }) }); B.prosesBulan({ rng: () => 0.9 }); sama(S2.loadPlayer().badan.lantikan, null, 'restu rendah: dilucutkan');
+  sama(B.lantikNPC('pilihanraya', 'setia').ok, false, 'bukan Presiden');
+  P.tetap({ jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2029 }] });
+  betul(B.lantikNPC('pilihanraya', 'setia').ok && B.lantikNPC('raja', 'setia').ok, 'lantik NPC');
+  sama(B.bonusUndi(S2.loadPlayer(), { kod: 'presiden' }), 2, 'barisan setia +1 setiap satu'); betul(B.calonPresiden(S2.loadPlayer(), 'raja')[0].nama.length > 2, 'calon NPC rekaan');
+  P.tetap({ parti: 'DAP' }); sama(B.sertai('siswa').ok, false, 'UMNO sahaja');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
