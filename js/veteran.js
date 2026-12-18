@@ -194,7 +194,7 @@
   function pemilih(p, kod) { if (kod === 'malaysia') { return CONFIG.PEMILIH.malaysia; } var bc = p && p.bahagianInfo && p.bahagianInfo.bilCawangan; return CONFIG.PEMILIH.perCawangan * (Number(bc) || CONFIG.PEMILIH.cawangan); }
   function npcCalon(p, kod, n) {
     var r = benih(p, 'calon|' + p.tahun + '|' + kod), D = DT(), d = CONFIG.JAWATAN[kod], out = [];
-    for (var i = 0; i < n; i++) { var nm; try { nm = D && D.janaNama ? D.janaNama(r, r() < 0.15 ? 'P' : 'L', kod === 'malaysia' ? 'pusat' : 'bahagian') : 'Veteran NPC ' + (i + 1); } catch (e) { nm = 'Veteran NPC ' + (i + 1); } out.push({ nama: nm, kekuatan: clamp(Math.round(normal(r, 44 + d.aras, 12)), 5, 95) }); }
+    for (var i = 0; i < n; i++) { var nm; try { nm = D && D.janaNama ? D.janaNama(r, r() < 0.15 ? 'P' : 'L', kod === 'malaysia' ? 'pusat' : 'bahagian', { senior: true }) : 'Veteran NPC ' + (i + 1); } catch (e) { nm = 'Veteran NPC ' + (i + 1); } out.push({ nama: nm, kekuatan: clamp(Math.round(normal(r, 44 + d.aras, 12)), 5, 95) }); }
     return out;
   }
   function daftar(kod) {
@@ -259,7 +259,7 @@
   }
 
   /* ---------- NPC pemegang jawatan (Struktur) ---------- */
-  function namaNPC(p, k, tahun) { var r = benih(p, 'npc|' + k + '|' + tahun), D = DT(); try { return D && D.janaNama ? D.janaNama(r, 'L', k === 'malaysia' ? 'pusat' : 'bahagian') : 'Veteran NPC'; } catch (e) { return 'Veteran NPC'; } }
+  function namaNPC(p, k, tahun) { var r = benih(p, 'npc|' + k + '|' + tahun), D = DT(); try { return D && D.janaNama ? D.janaNama(r, 'L', k === 'malaysia' ? 'pusat' : 'bahagian', { senior: true }) : 'Veteran NPC'; } catch (e) { return 'Veteran NPC'; } }
   /** Nama NPC yang menang pertandingan yang ditandingi pemain (supaya Struktur sepadan dengan keputusan). */
   function pemenangNPC(x, t, kod) { var k = x.keputusan; if (!k || k.tahun !== t || k.kod !== kod || k.menang) { return ''; } var w = (k.jadual || []).filter(function (j) { return j.menang && !j.pemain; })[0]; return w ? w.nama : ''; }
   function kitar(p) { var e = E(), t = parseInt(p.tahun, 10); return e && e.tahunPemilihanLepas ? (e.tahunPemilihanLepas(t) || t) : t; }

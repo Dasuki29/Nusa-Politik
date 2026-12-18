@@ -53,7 +53,8 @@
   function umno(p) { return !p || !p.parti || p.parti === 'UMNO'; }
   function benih(p) { return String((p && (p.benih || p.seed || p.cawanganId || p.cawangan)) || 'nusa') + '|org'; }
 
-  function nama(rng, jantina, tahap, opts) { return D && D.janaNama ? D.janaNama(rng, jantina, tahap, opts) : 'Pemimpin NPC'; }
+  var konteksNama = { sayap: null, elak: null };   // v15.05: sayap (generasi nama) dan elak pendua bagi satu blok Struktur
+  function nama(rng, jantina, tahap, opts) { var o = Object.assign({ sayap: konteksNama.sayap, elak: konteksNama.elak }, opts || {}); return D && D.janaNama ? D.janaNama(rng, jantina, tahap, o) : 'Pemimpin NPC'; }
   /** v11.3: gelaran Sarawak bagi jawatan Pusat PBB (Pehin Sri > Datuk Patinggi > Datuk Amar > Datuk) dan etnik ikut blok. */
   function gelaranPBB(j, sayap, ahli) {
     if (ahli) { return null; }
@@ -117,6 +118,7 @@
 
   /** Senarai jawatan Pusat PBB: [{ jawatan, bil, nama:[{nama, pemain}] }]. */
   function senaraiPBB(p, sayap, rng) {
+    konteksNama = { sayap: sayap || null, elak: {} };
     return STRUKTUR_PBB[sayap || 'induk'].map(function (x) {
       var ada = x.kod && pemegang(p, x.kod), orang = [];
       for (var i = 0; i < x.n; i++) {
@@ -145,7 +147,7 @@
     });
   }
   function binaSatu(p, peringkat, sayap) {
-    var t = tajuk(peringkat, sayap), rng = D.createRng(benih(p) + '|' + peringkat + '|' + (sayap || 'induk'));
+    var t = tajuk(peringkat, sayap), rng = D.createRng(benih(p) + '|' + peringkat + '|' + (sayap || 'induk')); konteksNama = { sayap: sayap || null, elak: {} };
     var bil = (sayap ? CONFIG.AJK_SAYAP : CONFIG.AJK)[peringkat];
     function slot(kunci) {
       var kod = kodSlot(peringkat, sayap, kunci), ada = kod && pemegang(p, kod), asal = nama(rng, jantinaSlot(sayap, rng), tahapGelaran(peringkat, sayap, kunci));   // nama berbenih sentiasa dijana (urutan rawak stabil)
@@ -170,7 +172,7 @@
     if (!sayap && umno(p) && (peringkat === 'pusat' || peringkat === 'bahagian')) {
       [['wanita', 'Wanita'], ['pemuda', 'Pemuda'], ['puteri', 'Puteri']].forEach(function (w) {
         var kodW = 'sayap_' + peringkat + '_' + w[0], ada = pemegang(p, kodW), lbl = peringkat === 'pusat' ? (w[0] === 'wanita' ? 'Ketua Wanita UMNO (bertaraf Timbalan Presiden)' : 'Ketua ' + w[1] + ' (Naib Presiden)') : 'Naib Ketua Bahagian (Ketua ' + w[1] + ' Bahagian)';
-        out.tambahan.push({ jawatan: lbl, nama: ada ? (p.nama || 'Anda') : nama(rng, jantinaSlot(w[0], rng), peringkat === 'pusat' ? 'tan' : 'bahagian'), pemain: !!ada });
+        out.tambahan.push({ jawatan: lbl, nama: ada ? (p.nama || 'Anda') : nama(rng, jantinaSlot(w[0], rng), peringkat === 'pusat' ? 'tan' : 'bahagian', { sayap: w[0] }), pemain: !!ada });
       });
     }
     if (!sayap && umno(p)) {                           // v13.4: pegawai dan AJK lantikan Ketua (NPC)

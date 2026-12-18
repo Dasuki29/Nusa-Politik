@@ -156,9 +156,9 @@
     return Math.round(clamp(s, 0, 100) * 10) / 10;
   }
   function wanitaCtx() { return !!ctx.sayap && WN() !== 'Pemuda'; }                  // v7.41: Puteri/Wanita = nama perempuan
-  function janaNama(rng, wanita, tahap) {                                           // v8.24: gelaran mengikut tahap (dato | bahagian | tiada), lelaki dan perempuan
+  function janaNama(rng, wanita, tahap, sy) {                                           // v8.24: gelaran mengikut tahap (dato | bahagian | tiada), lelaki dan perempuan
     var DTn = root.MyPolitikData, pp = null; try { pp = S().loadPlayer(); } catch (e0) { pp = null; }
-    if (DTn && DTn.janaNama && pp && pp.parti && pp.parti !== 'UMNO') { return DTn.janaNama(rng, wanita ? 'P' : 'L', tahap || null); }   // v13.20: nama ikut kaum majoriti parti
+    if (DTn && DTn.janaNama) { return DTn.janaNama(rng, wanita ? 'P' : 'L', tahap || null, { sayap: sy || (ctx.sayap && pp ? pp.sayap : null), elak: ctx.elakNama || null }); }   // v13.20: nama ikut kaum majoriti parti; v15.05: semua parti (termasuk UMNO) guna enjin nama generasi
     var a = wanita ? NAMA_P[Math.floor(rng() * NAMA_P.length)] : NAMA_L[Math.floor(rng() * NAMA_L.length)], b = NAMA_2[Math.floor(rng() * NAMA_2.length)];
     var G = root.MyPolitikGelaran || (typeof require === 'function' ? (function () { try { return require('./gelaran.js'); } catch (e) { return null; } })() : null);
     return (G && G.awalanNPC ? G.awalanNPC(rng, tahap, wanita ? 'P' : 'L') : '') + a + ' ' + b;
@@ -166,7 +166,7 @@
 
   /** Senarai Ketua Bahagian dengan skor. musim = benih supaya NPC stabil. */
   function senaraiCalon(p, bp, musim) {
-    var n = bilBahagian(p), rng = S().rngBerbenih(String(p.id) + ctx.kunci + '|negeriBP|' + musim), out = [], ada = layak(p), pemainDi = Math.floor(rng() * n);
+    ctx.elakNama = {}; var n = bilBahagian(p), rng = S().rngBerbenih(String(p.id) + ctx.kunci + '|negeriBP|' + musim), out = [], ada = layak(p), pemainDi = Math.floor(rng() * n);
     for (var i = 0; i < n; i++) {
       var nama = janaNama(rng, wanitaCtx(), 'bahagian'), skor = 25 + rng() * 40;
       if (bp && bp.pengerusi && !bp.pengerusi.pemain && bp.pengerusi.id === 'b' + (i + 1)) { skor += CONFIG.BONUS_PENYANDANG; }
@@ -178,9 +178,9 @@
 
   /** Calon lantikan luar (bukan Ketua Bahagian). */
   function calonLuar(p, benih) {
-    var rng = S().rngBerbenih(String(p.id) + ctx.kunci + '|luar|' + benih), out = [], sayap = ['Ketua Pemuda Negeri', 'Ketua Wanita Negeri', 'Ketua Puteri Negeri'];
+    ctx.elakNama = {}; var rng = S().rngBerbenih(String(p.id) + ctx.kunci + '|luar|' + benih), out = [], sayap = ['Ketua Pemuda Negeri', 'Ketua Wanita Negeri', 'Ketua Puteri Negeri'];
     if (ctx.sayap) { for (var q = 0; q < 3; q++) { out.push({ id: 'l-s' + q, nama: janaNama(rng, WN() !== 'Pemuda', null), bahagian: 'Ketua Sayap Cawangan', kategori: 'sayap' }); } }
-    else { sayap.forEach(function (s, i) { out.push({ id: 'l-s' + i, nama: janaNama(rng, i > 0, 'bahagian'), bahagian: s, kategori: 'sayap' }); }); }
+    else { sayap.forEach(function (s, i) { out.push({ id: 'l-s' + i, nama: janaNama(rng, i > 0, 'bahagian', ['pemuda', 'wanita', 'puteri'][i]), bahagian: s, kategori: 'sayap' }); }); }
     for (var t = 0; t < 3; t++) { out.push({ id: 'l-t' + t, nama: janaNama(rng, wanitaCtx() || t === 2, t === 0 ? 'bahagian' : 'dato'), bahagian: ['ADUN', 'Bekas Exco', 'Tokoh Parti'][t], kategori: 'tokoh' }); }
     var kolam = kolamBhg(p, true);
     for (var k = 0; k < 3; k++) { out.push({ id: 'l-n' + k, nama: janaNama(rng, wanitaCtx(), 'bahagian'), bahagian: 'Naib Ketua Bahagian ' + (kolam.length ? kolam[Math.floor(rng() * kolam.length)] : (k + 1)), kategori: 'naib' }); }
@@ -274,7 +274,7 @@
   function simpanLain(lain, kesan, log) { var patch = {}; patch[kunciLain()] = lain; return S().applyEffects(kesan || {}, { kiraTindakan: false, patch: patch, log: log || undefined }); }
   /** Calon Pengerusi bagi negeri lain: Ketua-Ketua Bahagian NPC negeri itu (skor menurun). */
   function calonNegeri(p, key, benih) {
-    var n = BIL_BAHAGIAN[key], rng = S().rngBerbenih(String(p.id) + ctx.kunci + '|lain|' + key + '|' + benih), kolam = kolamBhg(p, true, KEY_NAMA[key]), out = [];
+    ctx.elakNama = {}; var n = BIL_BAHAGIAN[key], rng = S().rngBerbenih(String(p.id) + ctx.kunci + '|lain|' + key + '|' + benih), kolam = kolamBhg(p, true, KEY_NAMA[key]), out = [];
     for (var i = 0; i < n; i++) {
       out.push({ id: 'l' + (i + 1), nama: janaNama(rng, wanitaCtx(), 'bahagian'), bahagian: kolam[i] || ('Bahagian ' + (i + 1)), skor: Math.round((25 + rng() * 40) * 10) / 10 });
     }

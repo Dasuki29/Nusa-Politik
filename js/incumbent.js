@@ -210,7 +210,7 @@
   function janaPenentang(rng, p) {
     var nmS = penentangStruktur(p); if (nmS) { return { nama: nmS, peranan: pilih(rng, PENENTANG_PERANAN) }; }
     var DTn = (typeof globalThis !== 'undefined' && globalThis.MyPolitikData);
-    if (DTn && DTn.janaNama && p && p.parti && p.parti !== 'UMNO') { return { nama: DTn.janaNama(rng, rng() < 0.75 ? 'L' : 'P', null), peranan: pilih(rng, PENENTANG_PERANAN) }; }   // v13.20
+    if (DTn && DTn.janaNama) { return { nama: DTn.janaNama(rng, rng() < 0.75 ? 'L' : 'P', 'bahagian'), peranan: pilih(rng, PENENTANG_PERANAN) }; }   // v13.20; v15.05: semua parti (dahulu 'Puan Hajjah … bin …')
     var nama = pilih(rng, PENENTANG_GELARAN) + ' ' + pilih(rng, PENENTANG_NAMA) + ' bin ' + pilih(rng, PENENTANG_BIN);
     return { nama: nama, peranan: pilih(rng, PENENTANG_PERANAN) };
   }

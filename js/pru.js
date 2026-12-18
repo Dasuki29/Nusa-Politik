@@ -515,7 +515,7 @@
     a.senarai = a.senarai || {};
     if (!a.senarai[jenis]) {
       var sd = (parseInt(p.tahun, 10) || 2026) * 31 + (jenis === 'DUN' ? 7 : 3) + String(p.bahagian || '').length * 13, r = function () { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
-      var D = modul('MyPolitikData', 'data.js'), nm = function (j) { try { return D && D.janaNama ? D.janaNama(r, j, 'bahagian') : (j === 'P' ? 'Puan Aminah' : 'Encik Ahmad'); } catch (e) { return 'Encik Ahmad'; } };
+      var D = modul('MyPolitikData', 'data.js'), elakN = {}, nm = function (j) { try { return D && D.janaNama ? D.janaNama(r, j, 'bahagian', { elak: elakN }) : (j === 'P' ? 'Puan Aminah' : 'Encik Ahmad'); } catch (e) { return 'Encik Ahmad'; } };
       var t = tahapCalon(p).tahap, jw = jenis === 'DUN' ? [t === 'ketua' ? 'Naib Ketua Bahagian' : 'Ketua Cawangan', r() < 0.5 ? 'Ketua Pemuda Bahagian' : 'Ketua Wanita Bahagian']
         : [t === 'ketua' ? 'Timbalan Ketua Bahagian' : 'Ketua Bahagian', r() < 0.5 ? 'Ketua Pemuda Bahagian' : 'Ketua Wanita Bahagian'];
       a.senarai[jenis] = jw.map(function (x, i) { var wanita = /Wanita/.test(x); return { nama: nm(wanita ? 'P' : 'L'), jawatan: x, kuat: i === 0 ? 'Kuat' : 'Sederhana' }; });

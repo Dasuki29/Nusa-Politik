@@ -523,7 +523,7 @@
       var nama, cuba = 0;
       do {
         var lelaki = rng() < 0.55, DTn = (typeof globalThis !== 'undefined' && globalThis.MyPolitikData); if (jk) { lelaki = jk === 'L'; }
-        if (DTn && DTn.janaNama && p.parti && p.parti !== 'UMNO') { nama = DTn.janaNama(rng, lelaki ? 'L' : 'P', null); continue; }   // v13.20: nama ikut kaum majoriti parti
+        if (DTn && DTn.janaNama) { nama = DTn.janaNama(rng, lelaki ? 'L' : 'P', null, { sayap: /pemuda|puteri/.test(String(kod)) ? (/pemuda/.test(String(kod)) ? 'pemuda' : 'puteri') : null }); continue; }   // v15.05: semua parti   // v13.20: nama ikut kaum majoriti parti
         var senaraiNama = lelaki ? NAMA_L : NAMA_P;
         nama = senaraiNama[Math.floor(rng() * senaraiNama.length)] + ' ' + NAMA_2[Math.floor(rng() * NAMA_2.length)] +
                (lelaki ? ' bin ' : ' binti ') + NAMA_L[Math.floor(rng() * NAMA_L.length)];

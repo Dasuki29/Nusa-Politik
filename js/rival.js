@@ -54,7 +54,7 @@
   function janaNama(p, lv, siri) {
     var r = rngBenih(p, lv, siri), lelaki = lv === 'sayap' ? p.sayap === 'pemuda' : r() < 0.7;
     var DT = root.MyPolitikData;                   // v11.3: pencabar parti Sarawak boleh bernama Dayak (ikut komposisi DUN)
-    if (DT && DT.janaNama && p.parti && p.parti !== 'UMNO') { return DT.janaNama(r, lelaki ? 'L' : 'P', lv === 'bahagian' ? 'bahagian' : null); }      // v13.20: semua parti bukan UMNO ikut kaum majoriti parti
+    if (DT && DT.janaNama) { return DT.janaNama(r, lelaki ? 'L' : 'P', lv === 'bahagian' ? 'bahagian' : lv === 'pusat' ? 'dato' : null, { sayap: lv === 'sayap' ? p.sayap : null }); }   // v15.05: semua parti      // v13.20: semua parti bukan UMNO ikut kaum majoriti parti
     var a = (lelaki ? NAMA_L : NAMA_P)[Math.floor(r() * (lelaki ? NAMA_L.length : NAMA_P.length))], b = NAMA_2[Math.floor(r() * NAMA_2.length)];
     var G = G0();                                  // v8.24: gelaran NPC (Bahagian: sebahagian sahaja)
     return ((lv === 'bahagian' || lv === 'pusat') && G && G.awalanNPC ? G.awalanNPC(r, lv === 'pusat' ? 'dato' : 'bahagian', lelaki ? 'L' : 'P') : '') + a + ' ' + b;
@@ -175,7 +175,7 @@
     pen.tindak = idx(p); pen.kuasa = clamp(Math.round((pen.kuasa + t.kuasa) * 10) / 10, 10, 95);
     if (jenis === 'rangkul') {
       if (rng() < t.undur) { var lama = pen.nama, nb = baru(p, lv, (r.siri || 1) * 10 + idx(p) % 10); nb.kuasa = Math.max(10, cfg(p).mula - 10); nb.tindak = idx(p); r.senaraiPencabar[lv] = nb; mesej = lama + ' berundur dan kini menyokong anda. Pencabar baharu yang lebih lemah muncul: ' + nb.nama + '.'; }
-      else { mesej = 'Anda merangkul ' + pen.nama + '. Kuasa pencabar ' + t.kuasa + '.'; }
+      else { mesej = 'Anda merangkul ' + pen.nama + '. Kuasa pencabar ' + t.kuasa + '.'; var DTp = root.MyPolitikData, pg = DTp && DTp.panggilan ? DTp.panggilan(pen.nama, /\s(binti|a\/p)\s/.test(pen.nama) ? 'P' : 'L') : ''; if (pg) { mesej += ' Kini anda memanggilnya ' + pg + '.'; } }   // v15.05: nama panggilan mesra
     } else if (jenis === 'dedah') {
       var E = root.MyPolitikEtika || (typeof require === 'function' ? tryReq('./etika.js') : null);
       if (E && E.getEtika) { var e = E.getEtika(p); e.risiko = clamp((Number(e.risiko) || 0) + t.etika, 0, 100); e.modal = clamp((Number(e.modal) || 0) + t.modal, 0, 100); patch.etika = e; }

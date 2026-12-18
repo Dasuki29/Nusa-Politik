@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v15.05 — 🧑‍🤝‍🧑 Generator nama NPC (mockup v15.05)
+
+- Nama Melayu ikut **generasi**: tahun lahir NPC (umur ikut kumpulan: Pemuda / Puteri muda, NPC bergelar / Pusat / Veteran senior) memilih kolam klasik (≤ 1965), pertengahan (1966–1985) atau moden (≥ 1986). Bapa sentiasa generasi lebih tua. Tahun permainan bergerak: menjelang 2060 NPC senior bernama generasi moden.
+- Kolam ~350 nama Melayu; bentuk 1–3 perkataan; ejaan pelbagai (Mohd / Mohamad / Md, Abdul / Abd, Yusof / Yusoff ...); "Abdul" sentiasa berpasangan, tiada lagi "bin Mohd" bersendirian.
+- Sentuhan klasik: "bin Haji …", keturunan (Wan, Nik, Megat, Syed / Sharifah, Raja, Ku, Pengiran), Che, Dr. / Ir. (senior), Ustaz / Ustazah (Majlis Ulama, PAS). Gaya negeri pemain: Kelantan-Terengganu, Kedah-Perlis, Johor, Sabah.
+- Cina: tiada suku kata berulang, nama Inggeris lebih kerap bagi generasi muda, kolam nama keluarga lebih besar. India: kolam ×3 (bapa klasik), ~8% Sikh. Dayak / KDM: kolam lebih besar, bapa bukan nama sendiri.
+- Senarai larangan gabungan menyerupai ahli politik sebenar; `opts.elak` mengelak pendua dalam satu senarai (Struktur, calon Blok, calon PRU, Majlis Negeri).
+- UMNO kini turut guna enjin ini (negeri.js, rival.js, election.js, incumbent.js); pencabar incumbent tidak lagi "Puan Hajjah … bin …". Keluarga: nama polos, anak / cucu generasi moden.
+- `MyPolitikData.panggilan`: nama panggilan mesra (Pak Man, Kak Som, Ah Seng) dalam mesej "rangkul" pencabar.
+- ⚠️ Nama NPC yang dijana semula (Struktur, saingan) bertukar sekali selepas kemas kini; nama yang disimpan kekal.
+
 ## v15.04 — 🏛️ Badan UMNO (mockup v15.04)
 
 - `js/badan.js` + `js/badan-ui.js`: kad **🏛️ Badan UMNO** (Tindakan › Parti, UMNO sahaja). Semua jawatan dilantik, tiada pemilihan.

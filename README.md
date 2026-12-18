@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/data.js` (v15.05) | 🧑‍🤝‍🧑 Enjin nama NPC: generasi (klasik / pertengahan / moden), ejaan & bentuk pelbagai, keturunan, gaya negeri, larangan nama sebenar, tiada pendua, panggilan |
 | `js/badan.js`, `js/badan-ui.js` (v15.04) | 🏛️ Badan UMNO: UMNOSiswa, Kelab UMNO Luar Negara, Majlis Ulama, lantikan Presiden (majlis / jawatankuasa / sekretariat) |
 | `js/veteran.js`, `js/veteran-ui.js` (v15.03) | 🎖️ Veteran UMNO: kelab veteran, pemilihan dengan enjin yang sama, aktiviti, lencana & pencapaian |
 | `js/kewangan-ui.js`, `js/pendapatan.js`, `js/app.js` (v15.02) | Penyata dana: bersih & baki dana sekarang → selepas, label kasar, toast perubahan dana (baris 83) |

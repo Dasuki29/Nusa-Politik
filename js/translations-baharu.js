@@ -6547,6 +6547,8 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.05 Nama NPC */
+  ["Kini anda memanggilnya {x}.", "You now call them {x}."],
   /* v15.04 Badan UMNO */
   ["Badan UMNO", "UMNO Bodies"],
   ["🏛️ Badan UMNO", "🏛️ UMNO Bodies"],

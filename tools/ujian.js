@@ -5603,6 +5603,35 @@ ujian('v15.04 Badan UMNO: UMNOSiswa / KULN / Majlis Ulama (kelayakan, sertai, ak
   sama(B.bonusUndi(S2.loadPlayer(), { kod: 'presiden' }), 2, 'barisan setia +1 setiap satu'); betul(B.calonPresiden(S2.loadPlayer(), 'raja')[0].nama.length > 2, 'calon NPC rekaan');
   P.tetap({ parti: 'DAP' }); sama(B.sertai('siswa').ok, false, 'UMNO sahaja');
 });
+ujian('v15.05 Nama NPC: generasi (klasik / pertengahan / moden), bentuk & ejaan, keturunan, larangan, tiada pendua, kaum lain, panggilan', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(7); P.daftar({ nama: 'Uji Nama', umur: 40 }); P.tetap({ tahun: 2026 });
+  const D = g2.MyPolitikData, r = g2.MyPolitikSave.rngBerbenih('ujian-nama'), MODEN = /\b(Batrisyia|Danial|Haziq|Aiman|Syafiq|Qistina|Sofea|Balqis|Irfan|Rayyan|Haikal)\b/;
+  const diri = (n) => n.split(/\s+(bin|binti)\s+/)[0], bapa = (n) => n.split(/\s+(bin|binti)\s+/)[2] || '';
+  let senior = 0, muda = 0, bapaModen = 0, abdulSahaja = 0, N = 400;
+  for (let i = 0; i < N; i++) {
+    const a = D.janaNama(r, i % 2 ? 'L' : 'P', 'tan'), b = D.janaNama(r, i % 2 ? 'L' : 'P', null, { sayap: i % 2 ? 'pemuda' : 'puteri' });
+    if (MODEN.test(diri(a))) { senior++; } if (MODEN.test(diri(b))) { muda++; } if (MODEN.test(bapa(b))) { bapaModen++; }
+    if (/\b(bin|binti) (Haji )?(Mohd|Abdul|Abd|Muhammad)$/.test(a) || /^(Abdul|Abd) (bin|binti)\b/.test(a)) { abdulSahaja++; }
+  }
+  betul(senior < N * 0.08, 'NPC senior jarang bernama moden (' + senior + ')'); betul(muda > N * 0.15, 'Pemuda / Puteri banyak nama moden (' + muda + ')');
+  sama(bapaModen, 0, 'nama bapa tidak lebih moden'); sama(abdulSahaja, 0, 'tiada "bin Mohd" / "bin Abdul" bersendirian');
+  const semua = []; for (let i = 0; i < 1500; i++) { semua.push(D.janaNama(r, 'L', 'bahagian')); }
+  betul(semua.some((n) => /\b(Md|Mohamad|Mohamed)\b/.test(n)) && semua.some((n) => /\bAbd\b/.test(n)), 'ejaan pelbagai');
+  betul(semua.some((n) => /^(Dato' )?(Wan|Nik|Syed|Megat|Raja|Ku) /.test(n)) && semua.some((n) => / bin Haji /.test(n)), 'keturunan & Haji');
+  betul(semua.some((n) => /^(Dato' )?[A-Z][a-z]+ bin /.test(n)) && semua.some((n) => /^(Dato' )?\S+ \S+ \S+ bin /.test(n)), 'bentuk 1 dan 3 perkataan');
+  sama(semua.filter((n) => D.dilarang(n)).length, 0, 'tiada nama dilarang'); betul(D.dilarang('Ahmad Zahid bin Hamidi') && D.dilarang('Lim Guan Eng'), 'senarai larangan');
+  const el = {}; for (let i = 0; i < 200; i++) { D.janaNama(r, 'L', null, { elak: el }); } sama(Object.keys(el).length, 200, 'elak: tiada pendua');
+  for (let i = 0; i < 300; i++) {
+    const c = D.janaNama(r, 'L', null, { etnik: 'cina' }).split(' '); betul(c[c.length - 1] !== c[c.length - 2], 'Cina: tiada suku kata berulang');
+    const d = D.janaNama(r, 'L', null, { etnik: 'dayak' }).split(' anak '); betul(d[0].split(' ').pop() !== d[1], 'Dayak: bapa bukan nama sendiri');
+  }
+  const ind = new Set(); for (let i = 0; i < 3000; i++) { ind.add(D.janaNama(r, i % 2 ? 'L' : 'P', null, { etnik: 'india' })); } betul(ind.size > 2000, 'India: kolam besar (' + ind.size + ')');
+  betul([...ind].some((n) => / Singh a\/l /.test(n)), 'India: Sikh');
+  P.tetap({ negeri: 'Kelantan' }); const kl = []; for (let i = 0; i < 400; i++) { kl.push(D.janaNama(r, 'L', null)); } betul(kl.filter((n) => /^(Wan|Nik|Che) /.test(n)).length > 30, 'Kelantan: Wan / Nik / Che');
+  betul(!D.janaNama(r, 'L', 'dato', { polos: true, etnik: 'melayu' }).match(/ Haji |^Dato' (Wan|Nik|Syed|Dr\.|Ir\.)/), 'polos');
+  sama(D.panggilan("Dato' Mohd Rosli bin Abd Hamid", 'L', 60, 40), 'Pak Li'); sama(D.panggilan('Kalsom binti Ismail', 'P', 40, 40), 'Kak Som'); sama(D.panggilan('Tan Kok Seng', 'L'), 'Ah Seng');
+  P.tetap({ tahun: 2060 }); let m60 = 0; for (let i = 0; i < 200; i++) { if (MODEN.test(diri(D.janaNama(r, 'L', 'tan', { etnik: 'melayu' })))) { m60++; } } betul(m60 > 20, 'tahun 2060: NPC senior generasi moden (' + m60 + ')');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

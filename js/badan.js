@@ -138,7 +138,7 @@
   }
 
   /* ---------- lantikan Presiden ---------- */
-  function namaNPC(p, k, t, jt) { var r = benih(p, 'npc|' + k + '|' + t), D = DT(); try { return D && D.janaNama ? D.janaNama(r, jt || 'L', 'pusat') : 'Pemimpin NPC'; } catch (e) { return 'Pemimpin NPC'; } }
+  function namaNPC(p, k, t, jt) { var r = benih(p, 'npc|' + k + '|' + t), D = DT(); try { return D && D.janaNama ? D.janaNama(r, jt || 'L', 'pusat', /^ulama/.test(k) ? { peranan: 'ulama' } : null) : 'Pemimpin NPC'; } catch (e) { return 'Pemimpin NPC'; } }
   function kitar(p) { var e = E(), t = parseInt(p.tahun, 10); return e && e.tahunPemilihanLepas ? (e.tahunPemilihanLepas(t) || t) : t; }
   function syaratLantikan(p, x, kod) { var d = CONFIG.LANTIKAN[kod]; if (!d) { return false; } if (d.perlu === 'kuln') { return !!x.pernah.kuln; } if (d.perlu === 'ulama') { return x.ulama.ahli && x.ulama.tahap >= 2; } if (d.perlu === 'sabah') { return p.negeri === 'Sabah'; } return true; }
   function janaTawaran(p, x, rng) {
