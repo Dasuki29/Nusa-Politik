@@ -144,6 +144,7 @@
       a.laluan = a.laluan && typeof a.laluan === 'object' ? a.laluan : { perniagaan: 0, masyarakat: 0 };
       a.cucu = Array.isArray(a.cucu) ? a.cucu : [];
     });
+    selarasBapaKeturunan(k.pasangan); k.anak.forEach(function (a) { selarasBapaKeturunan(a.menantu); });   // v15.07: "Sharifah X binti Jamal" -> "binti Syed Jamal"
     try { selarasGelaranAnak(p, k); } catch (eS) { if (typeof console !== "undefined" && globalThis.__DBG) { console.log(eS); } }   // v15.07
     if (p) { lengkapBesar(p, k); }   // v14.77: ibu bapa dan adik-beradik (berbenih)
     k.amanah = Number(k.amanah) || 0;
@@ -169,6 +170,15 @@
   /* v14.93: gelaran keturunan (js/kerabat.js): anak (Tengku / Megat / Puteri ...) dan bapa ("bin Tengku Hamzah") */
   function KRm() { return modul('MyPolitikKerabat', 'kerabat.js'); }
   function bapaPenuh(p, k) { var b = namaBapa(p, k), KR = KRm(), g = KR ? KR.gelaranBapa(p, k) : ''; return g && b.indexOf(g + ' ') !== 0 ? g + ' ' + b : b; }
+  /** v15.07: nama keturunan dijana generator lama tanpa gelaran bapa ("Sharifah Najwa binti Jamal"): tambah gelaran bapa (Sharifah→Syed, Puteri→Megat, Dayang→Abang, lain sama). Nama ditukar pemain tidak diubah. */
+  var BAPA_KETURUNAN = { Sharifah: 'Syed', Syed: 'Syed', Puteri: 'Megat', Megat: 'Megat', Dayang: 'Abang', Abang: 'Abang', Tengku: 'Tengku', Tunku: 'Tunku', Raja: 'Raja', Engku: 'Engku', Wan: 'Wan', Nik: 'Nik', Pengiran: 'Pengiran' };
+  function selarasBapaKeturunan(o) {
+    if (!o || o.namaDitukar || o.ditukar || typeof o.nama !== 'string') { return; }
+    var m = /^(\S+)\s+(.+?)\s+(bin|binti)\s+(.+)$/.exec(o.nama), g = m && BAPA_KETURUNAN[m[1]]; if (!g) { return; }
+    if (m[1] === 'Puteri' && !/^(Megat)\s/.test(m[4])) { return; }   // "Puteri" juga nama biasa: hanya jika bapa Megat
+    if (new RegExp('^(Tun |Tan Sri |Datuk |Dato\' |Dr\\. |Haji )*' + g + '\\s').test(m[4])) { return; }
+    o.nama = m[1] + ' ' + m[2] + ' ' + m[3] + ' ' + g + ' ' + m[4];
+  }
   /** v15.07: anak sedia ada mewarisi awalan keturunan bapa (cth. "Tengku") jika belum ada — sekali, hanya anak pemain (bahagian bapa sepadan). */
   function selarasGelaranAnak(p, k) {
     if (!p || !k.anak.length || (k.kaum || kaumKeluarga(p)) !== 'melayu' || !KRm()) { return; }

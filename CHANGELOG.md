@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v15.08 — Nama pasangan keturunan (laporan pemain)
+
+- Pasangan "Sharifah Najwa binti Jamal" dijana generator lama tanpa gelaran bapa. Simpanan sedia ada kini dibetulkan semasa dimuat: Sharifah / Syed → "binti Syed …", Puteri → "binti Megat …" (hanya jika bapa Megat), Dayang → "binti Abang …", Tengku / Raja / Wan / Nik … sama. Pasangan dan menantu; nama yang ditukar sendiri oleh pemain tidak diubah.
+- Generator semasa (v15.05 + calon kerabat v14.93) sudah konsisten: 360 bulan calon pasangan diuji, tiada "Sharifah" tanpa "binti Syed".
+
 ## v15.07 — Pembaikan daripada rakaman skrin pemain (Keluarga)
 
 - Pemain bernama "Tengku Roslan Redzuan bin Tengku Abdullah" (tanpa status kerabat): anak bernama "Nur Farhana binti Tengku Roslan Redzuan" tanpa "Tengku". Kini awalan keturunan bapa diwarisi (Tengku, Tunku, Raja, Engku, Wan, Nik, Ku, Pengiran; Syed → Sharifah, Megat → Puteri, Abang → Dayang), termasuk anak sedia ada dalam simpanan.

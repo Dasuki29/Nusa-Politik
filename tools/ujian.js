@@ -5665,6 +5665,8 @@ ujian('v15.07 Keturunan dalam nama pemain: anak mewarisi awalan bapa (Tengku / S
   const k = K.getK(S2.loadPlayer()); sama(k.anak[0].nama, 'Tengku Nur Farhana binti Tengku Roslan Redzuan', 'anak pemain mewarisi Tengku'); sama(k.anak[1].nama, 'Ali bin Ahmad', 'bukan anak pemain: tidak diubah');
   sama(KR.gelaranAnak(S2.loadPlayer(), k, 'L'), 'Tengku', 'anak baharu');
   P.tetap({ demografik: Object.assign({}, S2.loadPlayer().demografik, { jantina: 'Perempuan' }), kerabat: { jenis: 'keturunan', negeri: 'Perlis', istana: 30 } }); sama(KR.gelaranPemain(S2.loadPlayer()), 'Sharifah', 'pemain perempuan kerabat Perlis: Sharifah (dahulu Syed)');
+  P.tetap({ keluarga: { kaum: 'melayu', pasangan: { nama: 'Sharifah Najwa binti Jamal', j: 'P', latar: 'peniaga' }, anak: [] } }); sama(K.getK(S2.loadPlayer()).pasangan.nama, 'Sharifah Najwa binti Syed Jamal', 'v15.08: pasangan Sharifah -> binti Syed');
+  P.tetap({ keluarga: { kaum: 'melayu', pasangan: { nama: 'Sharifah Najwa binti Jamal', j: 'P', latar: 'peniaga', namaDitukar: true }, anak: [] } }); sama(K.getK(S2.loadPlayer()).pasangan.nama, 'Sharifah Najwa binti Jamal', 'nama ditukar pemain kekal');
   const D = g2.MyPolitikData, r = S2.rngBerbenih('sh'); for (let i = 0; i < 400; i++) { const n = D.janaNama(r, 'P', null, { etnik: 'melayu' }); betul(!/^Sharifah /.test(n) || / binti Syed /.test(n), 'Sharifah mesti binti Syed: ' + n); }
 });
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

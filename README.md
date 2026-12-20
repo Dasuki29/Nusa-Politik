@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/keluarga.js` (v15.08) | Pasangan / menantu keturunan dari generator lama: gelaran bapa ditambah ("Sharifah … binti Syed …") |
 | `js/kerabat.js`, `js/keluarga.js`, `js/app.js` (v15.07) | Anak mewarisi awalan keturunan daripada nama bapa (Tengku / Syed→Sharifah ...); skrin sentuh: ketik butang lumpuh → toast sebab |
 | `js/badan.js`, `js/badan-ui.js` (v15.06) | ⚖️ Lembaga Disiplin & Jawatankuasa Perlembagaan sebagai badan bebas: syarat tawaran, konflik kepentingan, kes disiplin, barisan Presiden bebas / setia |
 | `js/data.js` (v15.05) | 🧑‍🤝‍🧑 Enjin nama NPC: generasi (klasik / pertengahan / moden), ejaan & bentuk pelbagai, keturunan, gaya negeri, larangan nama sebenar, tiada pendua, panggilan |
