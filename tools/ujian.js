@@ -5632,6 +5632,31 @@ ujian('v15.05 Nama NPC: generasi (klasik / pertengahan / moden), bentuk & ejaan,
   sama(D.panggilan("Dato' Mohd Rosli bin Abd Hamid", 'L', 60, 40), 'Pak Li'); sama(D.panggilan('Kalsom binti Ismail', 'P', 40, 40), 'Kak Som'); sama(D.panggilan('Tan Kok Seng', 'L'), 'Ah Seng');
   P.tetap({ tahun: 2060 }); let m60 = 0; for (let i = 0; i < 200; i++) { if (MODEN.test(diri(D.janaNama(r, 'L', 'tan', { etnik: 'melayu' })))) { m60++; } } betul(m60 > 20, 'tahun 2060: NPC senior generasi moden (' + m60 + ')');
 });
+ujian('v15.06 Lembaga Disiplin bebas: syarat tawaran, konflik kepentingan (MB), kes disiplin, barisan Presiden bebas / setia', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(5); P.daftar({ nama: 'Uji Disiplin', umur: 58, tahunAhli: 30 });
+  const S2 = g2.MyPolitikSave, B = g2.MyPolitikBadan, KB = { kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2029 };
+  P.tetap({ tahun: 2029, bulan: 10, ap: 20, ip: 450, jawatanList: [KB], kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar Kelantan' } });
+  let p = S2.loadPlayer(); betul(/Menteri Besar Kelantan/.test(B.sebabBebas(p, 'disiplin')), 'MB: tidak layak Lembaga Disiplin'); betul(!!B.sebabBebas(p, 'perlembagaan'), 'MB: tidak layak J/K Perlembagaan');
+  for (let i = 0; i < 40; i++) { betul(B.janaTawaran(p, B.getB(p), g2.MyPolitikSave.rngBerbenih('t' + i)).indexOf('disiplin') < 0, 'tiada tawaran disiplin kepada MB'); }
+  P.tetap({ kabinet: { hasGovernmentRole: false, roleLevel: 'NONE' } }); p = S2.loadPlayer(); sama(B.sebabBebas(p, 'disiplin'), '', 'veteran tanpa jawatan kerajaan: layak');
+  P.tetap({ jawatanList: [KB, { kod: 'naib_presiden', jawatan: 'Naib Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 10, tahun: 2029 }] }); betul(/Naib Presiden/.test(B.sebabBebas(S2.loadPlayer(), 'disiplin')), 'Naib Presiden: tidak layak');
+  P.tetap({ jawatanList: [KB] });
+  // terima, kemudian dilantik MB -> dilepaskan
+  const x = B.getB(S2.loadPlayer()); x.tawaran = { senarai: ['disiplin'], tahun: 2029 }; P.tetap({ badan: x }); betul(B.terima('disiplin').ok, 'terima disiplin');
+  P.tetap({ bulan: 11, kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar Kelantan' } });
+  let ev = B.prosesBulan({ rng: () => 0.9 }).peristiwa; sama(S2.loadPlayer().badan.lantikan, null, 'konflik: dilepaskan'); betul(ev.some((e) => /konflik kepentingan/.test(e.mesej)), 'mesej konflik');
+  // kes disiplin
+  P.tetap({ tahun: 2030, bulan: 3, kabinet: { hasGovernmentRole: false, roleLevel: 'NONE' }, badan: Object.assign(B.getB(S2.loadPlayer()), { lantikan: { kod: 'disiplin', sejak: 1, tahun: 2029 }, restu: 50 }) });
+  ev = B.prosesBulan({ rng: () => 0.1 }).peristiwa; betul(!!S2.loadPlayer().badan.kesDisiplin && ev.some((e) => /ditangguhkan/.test(e.mesej)), 'kes disiplin muncul');
+  const rp = () => { const q = S2.loadPlayer(); return B.restu(q, B.getB(q)); }, r0 = rp(); betul(B.jawabKes('teruskan').ok, 'teruskan'); sama(rp(), r0 - 6, 'Restu -6'); sama(S2.loadPlayer().badan.kesDisiplin, null);
+  sama(B.jawabKes('teruskan').ok, false, 'tiada kes');
+  P.tetap({ badan: Object.assign(B.getB(S2.loadPlayer()), { kesDisiplin: { nama: 'NPC', idx: 1 } }) }); betul(B.jawabKes('letak').ok, 'letak sebagai bantahan'); sama(S2.loadPlayer().badan.lantikan, null);
+  // Presiden: calon disiplin bebas / setia
+  P.tetap({ jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }] });
+  const c = B.calonPresiden(S2.loadPlayer(), 'disiplin'); sama(c[0].label, 'bebas'); betul(/^Tan Sri Dr\. /.test(c[0].nama) && !!c[0].latar, 'calon Tan Sri Dr. + latar');
+  betul(B.lantikNPC('disiplin', 'setia').ok, 'lantik setia'); P.tetap({ bulan: 9 }); const rk0 = g2.MyPolitikEtika.getEtika(S2.loadPlayer()).risiko || 0;
+  B.prosesBulan({ rng: () => 0.9 }); betul((g2.MyPolitikEtika.getEtika(S2.loadPlayer()).risiko || 0) > rk0, 'setia: Risiko Etika parti naik');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

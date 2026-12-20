@@ -47,25 +47,38 @@
     return h + '<p class="vt-h">Aktiviti</p><div class="vt-pil">' + r.aktiviti[kod].map(butangAkt).join('') + '</div>';
   }
   function kecil(k) { return '<small><span>Ahli MKT turut hadir</span> · <span>AP +' + C.AP_BULAN + ' sebulan</span> · ' + String(k).split(' · ').map(function (t) { return '<span>' + esc(t) + '</span>'; }).join(' · ') + '</small>'; }
+  /** v15.06: syarat badan bebas (Lembaga Disiplin, Jawatankuasa Perlembagaan). */
+  function bebasH(r) {
+    if (r.layak.lantikan) { return ''; }
+    var h = ['disiplin', 'perlembagaan'].filter(function (k) { return r.bebas[k]; }).map(function (k) { var d = C.LANTIKAN[k]; return '<div class="kv"><span>' + d.ikon + ' ' + esc(d.nama) + '</span><b class="vt-neg">✗ <span>' + esc(r.bebas[k]) + '</span></b></div>'; }).join('');
+    if (!r.bebas.disiplin && r.diutamakan) { h += '<p class="note">⚖️ Anda calon diutamakan Pengerusi Lembaga Disiplin (veteran / undang-undang / bekas Menteri): peluang tawaran ×2.</p>'; }
+    return h;
+  }
   function bahagianLantikan(r) {
     var h = '<div class="kv"><span>Restu Presiden</span><b>' + r.restu + ' / 100</b></div>';
     if (r.presiden) {
       h += '<p class="note">Anda Presiden: lantik barisan Jemaah Penasihat, Majlis &amp; Sekretariat. Cekap: kesan jabatan lebih besar (Jabatan Pilihanraya: kempen PRU +' + C.PRESIDEN.cekapKempen + '). Setia: kekuatan mempertahankan jawatan Presiden +' + C.PRESIDEN.setia + ' setiap satu (maks ' + C.PRESIDEN.setiaMaks + ').</p>';
       return h + r.barisan.map(function (j) {
         return '<div class="bd-of"><b>' + j.ikon + ' ' + esc(j.nama) + '</b><div class="vt-pil vt-pil--baris">' + j.calon.map(function (c) {
-          return '<button type="button" class="btn ' + (j.pilih === c.jenis ? 'btn--primary' : 'btn--ghost') + ' btn--sm" data-badan="npc:' + j.kod + ':' + c.jenis + '"><span data-i18n-skip>' + esc(c.nama) + '</span> · <span>' + (c.jenis === 'cekap' ? 'cekap' : 'setia') + ' ' + (c.jenis === 'cekap' ? c.cekap : c.setia) + '</span></button>'; }).join('') + '</div></div>';
+          return '<button type="button" class="btn ' + (j.pilih === c.jenis ? 'btn--primary' : 'btn--ghost') + ' btn--sm" data-badan="npc:' + j.kod + ':' + c.jenis + '"><span data-i18n-skip>' + esc(c.nama) + '</span> · <span>' + (c.label || (c.jenis === 'cekap' ? 'cekap' : 'setia')) + ' ' + (c.jenis === 'cekap' ? c.cekap : c.setia) + '</span>' + (c.latar ? ' · <span>' + esc(c.latar) + '</span>' : '') + '</button>'; }).join('') + (j.kod === 'disiplin' ? '<p class="note">Bebas: Integriti +' + C.PRESIDEN.disiplinBebas + ' setiap PAU. Setia: kekuatan Presiden +' + C.PRESIDEN.setia + ' tetapi Risiko Etika parti +' + C.PRESIDEN.disiplinSetiaRisiko + ' setiap PAU.</p>' : '') + '</div></div>';
       }).join('');
     }
     if (r.lantikan) {
-      return h + '<div class="bd-of"><b>' + r.lantikan.ikon + ' ' + esc(r.lantikan.nama) + '</b>' + kecil(r.lantikan.kesan) + '</div>' +
+      var K = C.KES_DISIPLIN, tg = function (n) { return (n >= 0 ? '+' : '') + n; }, kesH = r.kesDisiplin && r.lantikan.kod === 'disiplin' ? '<div class="bd-of bd-kes"><b>⚖️ Kes disiplin pemimpin kanan</b><small><span>Pejabat Presiden meminta pendengaran kes Naib Presiden</span> <span data-i18n-skip>' + esc(r.kesDisiplin.nama) + '</span> <span>ditangguhkan.</span></small>' +
+        '<div class="vt-pil vt-pil--baris"><button type="button" class="btn btn--ghost btn--sm" data-badan="kes:tangguh"><span>Tangguh ikut arahan</span></button><button type="button" class="btn btn--primary btn--sm" data-badan="kes:teruskan"><span>Teruskan pendengaran</span></button><button type="button" class="btn btn--ghost btn--sm" data-badan="kes:letak"><span>Letak jawatan sebagai bantahan</span></button></div>' +
+        '<small><span>Tangguh: Restu Presiden ' + tg(K.tangguh.restu) + '</span> · <span>Integriti ' + tg(K.tangguh.integriti) + '</span> · <span>Reputasi ' + tg(K.tangguh.reputasi) + '</span></small>' +
+        '<small><span>Teruskan: Restu Presiden ' + tg(K.teruskan.restu) + '</span> · <span>Integriti ' + tg(K.teruskan.integriti) + '</span> · <span>Reputasi ' + tg(K.teruskan.reputasi) + '</span></small>' +
+        '<small><span>Letak jawatan: Integriti ' + tg(K.letak.integriti) + '</span> · <span>Imej Awam ' + tg(K.letak.imej) + '</span> · <span>Restu Presiden ' + tg(K.letak.restu) + '</span></small></div>' : '';
+      return h + '<div class="bd-of"><b>' + r.lantikan.ikon + ' ' + esc(r.lantikan.nama) + '</b>' + kecil(r.lantikan.kesan) + '</div>' + kesH +
+        (r.lantikan.bebas ? '<p class="note">' + (r.lantikan.kod === 'disiplin' ? 'Lembaga Disiplin' : 'Jawatankuasa Perlembagaan') + ' bebas daripada jawatan politik aktif. Memegang jawatan kerajaan atau jawatan tertinggi parti akan menamatkan lantikan.</p>' : '') +
         '<p class="note">Rombakan selepas PAU tahun pemilihan. Dilucutkan jika Restu Presiden di bawah ' + C.RESTU.lucut + '.</p><div class="vt-pil vt-pil--baris"><button type="button" class="btn btn--ghost" data-badan="letak">Letak jawatan</button></div>';
     }
     if (r.tawaran.length) {
-      return h + '<p class="vt-h">Tawaran lantikan Presiden</p>' + r.tawaran.map(function (t) {
+      return h + bebasH(r) + '<p class="vt-h">Tawaran lantikan Presiden</p>' + r.tawaran.map(function (t) {
         return '<div class="bd-of"><b>' + t.ikon + ' ' + esc(t.nama) + '</b>' + kecil(t.kesan) + '<div class="vt-pil vt-pil--baris"><button type="button" class="btn btn--primary btn--sm" data-badan="terima:' + t.kod + '">Terima</button></div></div>'; }).join('') +
         '<div class="vt-pil vt-pil--baris"><button type="button" class="btn btn--ghost" data-badan="tolak">Tolak semua (Restu ' + C.TAWARAN.tolak + ')</button></div>';
     }
-    return h + (r.layak.lantikan ? '<div class="kv"><span>Kelayakan</span><b class="vt-neg">✗ ' + esc(r.layak.lantikan) + '</b></div>' : '<p class="note">Tawaran lantikan dibuat selepas PAU (bulan ' + C.TAWARAN.bulan + '): rombakan pada tahun pemilihan, peluang ' + Math.round(C.TAWARAN.peluangBukanPilihan * 100) + '% pada tahun lain jika tiada jawatan.</p>');
+    return h + bebasH(r) + (r.layak.lantikan ? '<div class="kv"><span>Kelayakan</span><b class="vt-neg">✗ <span>' + esc(r.layak.lantikan) + '</span></b></div>' : '<p class="note">Tawaran lantikan dibuat selepas PAU (bulan ' + C.TAWARAN.bulan + '): rombakan pada tahun pemilihan, peluang ' + Math.round(C.TAWARAN.peluangBukanPilihan * 100) + '% pada tahun lain jika tiada jawatan.</p>');
   }
 
   function kad(p) {
@@ -92,13 +105,14 @@
     else if (v[0] === 'tolak') { r = BD.tolak(); }
     else if (v[0] === 'letak') { r = BD.letak(); }
     else if (v[0] === 'npc') { r = BD.lantikNPC(v[1], v[2]); }
+    else if (v[0] === 'kes') { r = BD.jawabKes(v[1]); }
     if (!r) { return; }
     if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (U().render) { U().render(); }
   });
   var st = W.document.createElement('style');
   st.textContent = '.bd-seg{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.bd-seg__b{border:2px solid var(--border,#111);border-radius:999px;padding:3px 10px;font-weight:800;font-size:.74rem;background:var(--bg-elev-1,#fff);color:inherit;cursor:pointer}' +
-    '.bd-seg__b.is-on{background:#111;color:#fff}.bd-btn{display:block;text-align:left;white-space:normal;height:auto;padding:6px 8px}.bd-btn b{display:block;line-height:1.3}.bd-btn small{display:block;font-weight:400;font-size:.74rem;line-height:1.35;margin-top:2px}.bd-sebab{color:#c0392b}' +
+    '.bd-seg__b.is-on{background:#111;color:#fff}.bd-btn{display:block;text-align:left;white-space:normal;height:auto;padding:6px 8px}.bd-btn b{display:block;line-height:1.3}.bd-btn small{display:block;font-weight:400;font-size:.74rem;line-height:1.35;margin-top:2px}.bd-sebab{color:#c0392b}.bd-kes{background:rgba(192,57,43,.08)}.bd-kes small{margin-top:3px}' +
     '.bd-of{border:2px solid var(--border,#111);border-radius:10px;padding:6px 8px;margin:6px 0;background:rgba(242,183,5,.14)}.bd-of b{display:block}.bd-of small{display:block;font-size:.74rem}' +
     '.badge-badan{display:inline-flex;align-items:center;gap:4px;border:2px solid #111;border-radius:999px;padding:1px 8px;color:#111;font-weight:800;font-size:.72rem;vertical-align:middle}';
   W.document.head.appendChild(st);

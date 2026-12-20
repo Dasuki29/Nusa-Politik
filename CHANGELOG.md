@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v15.06 — ⚖️ Lembaga Disiplin sebagai badan bebas (mockup v15.06)
+
+- Laporan pemain: ADUN Menteri Besar Kelantan boleh serentak menjadi Pengerusi Lembaga Disiplin. Dalam UMNO sebenar jawatan ini dipegang veteran / bekas menteri bersara / tokoh undang-undang (Tengku Ahmad Rithauddeen, Mohamed Apandi Ali, Zulhasnan Rafique, Hafarizam Harun), bukan pemegang jawatan politik aktif.
+- Syarat tawaran Pengerusi Lembaga Disiplin: tiada jawatan kerajaan (MB / KM / EXCO / Menteri / Timbalan Menteri / PM), bukan Naib Presiden ke atas atau Ketua Sayap Pusat, umur ≥ 55, Integriti Parti ≥ 60. Jawatankuasa Perlembagaan: tiada jawatan kerajaan / bukan Naib Presiden ke atas. Ahli Veteran UMNO, ijazah Undang-undang atau bekas Menteri: peluang tawaran ×2.
+- Konflik kepentingan (semakan bulanan): jawatan dilepaskan automatik jika pemain memegang jawatan kerajaan atau jawatan tertinggi parti (termasuk simpanan lama).
+- Peristiwa tekanan kes disiplin (bulan 3, 40%): Tangguh ikut arahan / Teruskan pendengaran / Letak jawatan sebagai bantahan; tamat sendiri selepas 3 bulan.
+- Pemain Presiden: calon Lembaga Disiplin "Tan Sri Dr." rekaan dengan latar (bekas hakim, bekas Peguam Negara ...); bebas (Integriti +2 setiap PAU) atau setia (kekuatan Presiden +1, Risiko Etika parti +3 setiap PAU).
+- ⚠️ Ambang umur, Integriti, peluang dan angka kesan ialah penyeimbang simulasi.
+
 ## v15.05 — 🧑‍🤝‍🧑 Generator nama NPC (mockup v15.05)
 
 - Nama Melayu ikut **generasi**: tahun lahir NPC (umur ikut kumpulan: Pemuda / Puteri muda, NPC bergelar / Pusat / Veteran senior) memilih kolam klasik (≤ 1965), pertengahan (1966–1985) atau moden (≥ 1986). Bapa sentiasa generasi lebih tua. Tahun permainan bergerak: menjelang 2060 NPC senior bernama generasi moden.

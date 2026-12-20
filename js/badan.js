@@ -51,8 +51,8 @@
       pilihanraya: { ikon: '🗳️', nama: 'Ketua Jabatan Pilihanraya', kesan: 'PRU: sokongan kempen anda +2', kempen: 2 },
       raja: { ikon: '👑', nama: 'Pengerusi Majlis Hal Ehwal Kedaulatan Raja-Raja', kesan: 'Reputasi +2 · peluang gelaran +5%', reputasi: 2, istiadat: 0.05 },
       pertanian: { ikon: '🌾', nama: 'Ketua Sekretariat Pertanian, Perladangan & Komuniti', kesan: 'kerusi luar bandar: sokongan kempen +2', kempenLuar: 2 },
-      disiplin: { ikon: '⚖️', nama: 'Pengerusi Lembaga Disiplin', kesan: 'Integriti +5 · Modal Sosial +1 sebulan', integriti: 5, modal: 1 },
-      perlembagaan: { ikon: '📜', nama: 'Pengerusi Jawatankuasa Perlembagaan dan Peraturan', kesan: 'bentang usul pindaan di PAU: Reputasi +2 setahun', reputasiPAU: 2 },
+      disiplin: { ikon: '⚖️', nama: 'Pengerusi Lembaga Disiplin', kesan: 'Badan bebas · Integriti +5 · Modal Sosial +1 sebulan', integriti: 5, modal: 1, bebas: 'penuh', umur: 55, integritiMin: 60, utama: true },
+      perlembagaan: { ikon: '📜', nama: 'Pengerusi Jawatankuasa Perlembagaan dan Peraturan', kesan: 'bentang usul pindaan di PAU: Reputasi +2 setahun', reputasiPAU: 2, bebas: 'kerajaan' },
       pendidikan: { ikon: '🎓', nama: 'Ketua Sekretariat Pendidikan', kesan: 'Sokongan Belia +1 sebulan', belia: 1 },
       kuln: { ikon: '✈️', nama: 'Ketua Sekretariat Kelab UMNO Luar Negara', kesan: 'IP +3 sebulan', ip: 3, perlu: 'kuln' },
       hakasasi: { ikon: '🛡️', nama: 'Pengerusi Majlis Hak Asasi dan Kepentingan Melayu/Bumiputera', kesan: 'Sokongan Akar Umbi +1 sebulan', akar: 1 },
@@ -60,7 +60,10 @@
       sabah: { ikon: '🌴', nama: 'Ketua Sekretariat Kerajaan Perpaduan Sabah', kesan: 'IP +3 sebulan', ip: 3, perlu: 'sabah' }
     },
     PANGKAT: 7, AP_BULAN: 1, TAWARAN: { bulan: 10, maks: 3, tolak: -3, peluangBukanPilihan: 0.5 }, RESTU: { awal: 50, lucut: 20 },
-    PRESIDEN: { setia: 1, setiaMaks: 3, cekapKempen: 1 },
+    PRESIDEN: { setia: 1, setiaMaks: 3, cekapKempen: 1, disiplinBebas: 2, disiplinSetiaRisiko: 3 },
+    /* v15.06 (mockup v15.06-disiplin): tekanan kes disiplin (Apandi 2019 sebagai ilham; NPC rekaan). */
+    KES_DISIPLIN: { bulan: 3, peluang: 0.4, tempoh: 3,
+      tangguh: { restu: 4, integriti: -6, reputasi: -2 }, teruskan: { restu: -6, integriti: 4, reputasi: 3 }, letak: { restu: -8, integriti: 6, imej: 3 } },
     BADAN: { siswa: { ikon: '🎓', nama: 'UMNOSiswa' }, kuln: { ikon: '✈️', nama: 'Kelab UMNO Luar Negara' }, ulama: { ikon: '🕌', nama: 'Majlis Ulama UMNO' } }
   };
 
@@ -140,16 +143,42 @@
   /* ---------- lantikan Presiden ---------- */
   function namaNPC(p, k, t, jt) { var r = benih(p, 'npc|' + k + '|' + t), D = DT(); try { return D && D.janaNama ? D.janaNama(r, jt || 'L', 'pusat', /^ulama/.test(k) ? { peranan: 'ulama' } : null) : 'Pemimpin NPC'; } catch (e) { return 'Pemimpin NPC'; } }
   function kitar(p) { var e = E(), t = parseInt(p.tahun, 10); return e && e.tahunPemilihanLepas ? (e.tahunPemilihanLepas(t) || t) : t; }
-  function syaratLantikan(p, x, kod) { var d = CONFIG.LANTIKAN[kod]; if (!d) { return false; } if (d.perlu === 'kuln') { return !!x.pernah.kuln; } if (d.perlu === 'ulama') { return x.ulama.ahli && x.ulama.tahap >= 2; } if (d.perlu === 'sabah') { return p.negeri === 'Sabah'; } return true; }
+  /* ---------- v15.06: badan bebas (Lembaga Disiplin, Jawatankuasa Perlembagaan) ---------- */
+  function kabinetP(p) { var K = modul('MyPolitikKabinet', 'kabinet.js'); try { return (K && K.getKabinet ? K.getKabinet(p) : p.kabinet) || {}; } catch (e) { return p.kabinet || {}; } }
+  /** Nama jawatan kerajaan semasa (MB / KM / EXCO / Menteri / Timbalan Menteri / PM) atau ''. */
+  function jawatanKerajaan(p) { var k = kabinetP(p); return k && k.hasGovernmentRole ? String(k.portfolioName || 'Kerajaan') : ''; }
+  /** Jawatan parti peringkat atas (Naib Presiden ke atas, Ketua Sayap Pusat) atau ''. */
+  function jawatanPartiAtas(p) { var j = J(), s = j && j.getJawatan ? j.getJawatan(p) : []; var a = s.filter(function (y) { return /^(presiden|timbalan_presiden|naib_presiden|naib_presiden_kanan)$/.test(y.kod) || /^sayap_pusat_/.test(y.kod); })[0]; return a ? a.jawatan : ''; }
+  function skorIntegriti(p) { var I = modul('MyPolitikIntegriti', 'integriti.js'); try { return I && I.getIntegriti ? Number(I.getIntegriti(p).skor) : null; } catch (e) { return null; } }
+  function namaBadanBebas(kod) { return kod === 'disiplin' ? 'Lembaga Disiplin' : 'Jawatankuasa Perlembagaan'; }
+  /** Sebab tidak layak jawatan badan bebas ('' jika layak). */
+  function sebabBebas(p, kod) {
+    var d = CONFIG.LANTIKAN[kod]; if (!d || !d.bebas) { return ''; }
+    var g = jawatanKerajaan(p); if (g) { return 'Anda memegang jawatan kerajaan (' + g + '): ' + namaBadanBebas(kod) + ' perlu bebas daripada jawatan politik aktif.'; }
+    var a = jawatanPartiAtas(p); if (a) { return 'Anda memegang jawatan ' + a + ': ' + namaBadanBebas(kod) + ' perlu bebas daripada jawatan politik aktif.'; }
+    if (d.bebas !== 'penuh') { return ''; }
+    var u = umur(p); if (d.umur && u !== null && u < d.umur) { return 'Umur ' + d.umur + ' tahun ke atas.'; }
+    var s0 = skorIntegriti(p); if (d.integritiMin && s0 !== null && isFinite(s0) && s0 < d.integritiMin) { return 'Integriti Parti sekurang-kurangnya ' + d.integritiMin + '.'; }
+    return '';
+  }
+  /** Calon diutamakan Lembaga Disiplin: ahli Veteran UMNO, ijazah Undang-undang, atau bekas Menteri / MB / KM. */
+  function diutamakan(p) {
+    if (p.veteran && p.veteran.ahli) { return true; }
+    var P0 = PD(), pd = P0 && P0.getPendidikan ? P0.getPendidikan(p) : (p.pendidikan || {}); if ((pd.ijazah || []).some(function (i) { return i.bidang === 'undang'; })) { return true; }
+    return (kabinetP(p).sejarah || []).some(function (h) { return h.hasil === 'dilantik' && /Menteri/.test(String(h.nama)); });
+  }
+  function syaratLantikan(p, x, kod) { var d = CONFIG.LANTIKAN[kod]; if (!d) { return false; } if (d.bebas && sebabBebas(p, kod)) { return false; } if (d.perlu === 'kuln') { return !!x.pernah.kuln; } if (d.perlu === 'ulama') { return x.ulama.ahli && x.ulama.tahap >= 2; } if (d.perlu === 'sabah') { return p.negeri === 'Sabah'; } return true; }
   function janaTawaran(p, x, rng) {
     var kod = Object.keys(CONFIG.LANTIKAN).filter(function (k) { return syaratLantikan(p, x, k) && !(x.lantikan && x.lantikan.kod === k); });
     var n = clamp(1 + Math.floor((restu(p, x) - 30) / 25) + ((Number(p.ip) || 0) >= 400 ? 1 : 0), 1, CONFIG.TAWARAN.maks), out = [];
-    while (out.length < n && kod.length) { var i = Math.floor(rng() * kod.length); out.push(kod.splice(i, 1)[0]); }
+    if (kod.indexOf('disiplin') >= 0 && diutamakan(p)) { kod.push('disiplin'); }   // v15.06: peluang ×2
+    while (out.length < n && kod.length) { var i = Math.floor(rng() * kod.length), k0 = kod.splice(i, 1)[0]; if (out.indexOf(k0) < 0) { out.push(k0); } }
     return out;
   }
   function terima(kod) {
     var Sv = S(), p = Sv.loadPlayer(), x = getB(p), e = sekatan(p); if (e) { return { ok: false, ralat: e }; }
     if (!x.tawaran || x.tawaran.senarai.indexOf(kod) < 0) { return { ok: false, ralat: 'Tiada tawaran ini.' }; }
+    var sb = sebabBebas(p, kod); if (sb) { return { ok: false, ralat: sb }; }
     var d = CONFIG.LANTIKAN[kod], kes = {}, patch = {}; x.lantikan = { kod: kod, sejak: idx(p), tahun: Number(p.tahun) }; x.tawaran = null; x.pernah['lantik_' + kod] = true;
     if (d.reputasi) { kes.reputasi = d.reputasi; }
     if (d.integriti) { var I = modul('MyPolitikIntegriti', 'integriti.js'); try { if (I && I.ubahSkor) { I.ubahSkor(d.integriti, 'Pengerusi Lembaga Disiplin UMNO'); p = Sv.loadPlayer(); } } catch (er) { /* abai */ } }
@@ -165,12 +194,33 @@
   }
   function letak() {
     var Sv = S(), p = Sv.loadPlayer(), x = getB(p); if (!x.lantikan) { return { ok: false, ralat: 'Tiada jawatan lantikan.' }; }
-    var nm = CONFIG.LANTIKAN[x.lantikan.kod].nama; x.lantikan = null;
+    var nm = CONFIG.LANTIKAN[x.lantikan.kod].nama; x.lantikan = null; x.kesDisiplin = null;
     var r = Sv.applyEffects({}, { kiraTindakan: false, patch: { badan: x } });
     return r.ok ? { ok: true, mesej: 'Anda meletak jawatan ' + nm + '.' } : { ok: false, ralat: r.ralat };
   }
   /** Calon NPC bagi setiap jawatan (pemain Presiden): [cekap, setia]. */
-  function calonPresiden(p, kod) { var t = kitar(p), r = benih(p, 'calon|' + kod + '|' + t); return [{ jenis: 'cekap', nama: namaNPC(p, kod + 'c', t), cekap: 70 + Math.floor(r() * 25), setia: 35 + Math.floor(r() * 25) }, { jenis: 'setia', nama: namaNPC(p, kod + 's', t), cekap: 40 + Math.floor(r() * 25), setia: 75 + Math.floor(r() * 20) }]; }
+  var LATAR_DISIPLIN = ['bekas hakim Mahkamah Rayuan', 'bekas Peguam Negara', 'bekas Menteri, kini bersara', 'peguam kanan parti'];
+  function namaDisiplin(p, k, t, r) { var D = DT(), r2 = benih(p, 'npc|' + k + '|' + t); try { return D && D.janaNama ? D.janaNama(r2, 'L', 'tan', { umur: 60 + Math.floor(r() * 15), polos: true }).replace(/^(Tan Sri) /, '$1 Dr. ') : 'Pemimpin NPC'; } catch (e) { return 'Pemimpin NPC'; } }
+  function calonPresiden(p, kod) {
+    var t = kitar(p), r = benih(p, 'calon|' + kod + '|' + t);
+    if (kod === 'disiplin') { var la = Math.floor(r() * LATAR_DISIPLIN.length); return [{ jenis: 'cekap', label: 'bebas', nama: namaDisiplin(p, kod + 'c', t, r), latar: LATAR_DISIPLIN[la], cekap: 80 + Math.floor(r() * 18), setia: 25 + Math.floor(r() * 20) }, { jenis: 'setia', label: 'setia', nama: namaDisiplin(p, kod + 's', t, r), latar: LATAR_DISIPLIN[(la + 2) % LATAR_DISIPLIN.length], cekap: 45 + Math.floor(r() * 20), setia: 80 + Math.floor(r() * 18) }]; }
+    return [{ jenis: 'cekap', nama: namaNPC(p, kod + 'c', t), cekap: 70 + Math.floor(r() * 25), setia: 35 + Math.floor(r() * 25) }, { jenis: 'setia', nama: namaNPC(p, kod + 's', t), cekap: 40 + Math.floor(r() * 25), setia: 75 + Math.floor(r() * 20) }];
+  }
+  /** v15.06: jawab kes disiplin pemimpin kanan (tangguh | teruskan | letak). */
+  function jawabKes(pil) {
+    var Sv = S(), p = Sv.loadPlayer(), x = getB(p), K = CONFIG.KES_DISIPLIN[pil]; if (!x.kesDisiplin || !x.lantikan || x.lantikan.kod !== 'disiplin') { return { ok: false, ralat: 'Tiada kes disiplin.' }; }
+    if (!K || pil === 'bulan' || pil === 'peluang' || pil === 'tempoh') { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    var kes = {}, patch = {}, rr = ubahRestu(p, x, K.restu, patch), I = modul('MyPolitikIntegriti', 'integriti.js'), nm = x.kesDisiplin.nama;
+    try { if (I && I.ubahSkor) { I.ubahSkor(K.integriti, 'Kes disiplin ' + nm); p = Sv.loadPlayer(); } } catch (e) { /* abai */ }
+    if (K.reputasi) { kes.reputasi = K.reputasi; } if (K.imej) { ubahMedia(p, patch, 0, -K.imej); }
+    x.kesDisiplin = null; if (pil === 'letak') { x.lantikan = null; } x.restu = rr; patch.badan = x;
+    var r = Sv.applyEffects(kes, { kiraTindakan: false, patch: patch, log: { tindakan: 'badan_kes_' + pil, nama: 'Kes disiplin: ' + pil, peringkat: 'ahli' } });
+    var tanda = function (n) { return (n >= 0 ? '+' : '') + n; };
+    var m = pil === 'tangguh' ? '⚖️ Pendengaran kes ' + nm + ' ditangguhkan ikut arahan. Restu Presiden ' + tanda(K.restu) + ', Integriti ' + tanda(K.integriti) + ', Reputasi ' + tanda(K.reputasi) + '.'
+      : pil === 'teruskan' ? '⚖️ Anda meneruskan pendengaran kes ' + nm + '. Restu Presiden ' + tanda(K.restu) + ', Integriti ' + tanda(K.integriti) + ', Reputasi ' + tanda(K.reputasi) + '.'
+      : '⚖️ Anda meletak jawatan Pengerusi Lembaga Disiplin sebagai bantahan terhadap campur tangan. Integriti ' + tanda(K.integriti) + ', Imej Awam ' + tanda(K.imej) + ', Restu Presiden ' + tanda(K.restu) + '.';
+    return r.ok ? { ok: true, mesej: m } : { ok: false, ralat: r.ralat };
+  }
   function lantikNPC(kod, jenis) {
     var Sv = S(), p = Sv.loadPlayer(), x = getB(p); if (!presiden(p)) { return { ok: false, ralat: 'Untuk Presiden parti sahaja.' }; }
     if (!CONFIG.LANTIKAN[kod] || (jenis !== 'cekap' && jenis !== 'setia')) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
@@ -209,13 +259,31 @@
       }
     }
     if (x.tawaran && x.tawaran.tahun !== t && b >= CONFIG.TAWARAN.bulan) { x.tawaran = null; adaKes(); }
+    // v15.06: konflik kepentingan badan bebas
+    if (L && CONFIG.LANTIKAN[L.kod].bebas) {
+      var kg = jawatanKerajaan(p), ka = kg || jawatanPartiAtas(p);
+      if (ka) { ev.push({ jenis: 'badan', mesej: '📜 Anda kini memegang jawatan ' + ka + '. Jawatan ' + CONFIG.LANTIKAN[L.kod].nama + ' dilepaskan untuk mengelak konflik kepentingan.' }); x.lantikan = null; x.kesDisiplin = null; L = null; adaKes(); }
+    }
+    // v15.06: tekanan kes disiplin
+    var KD = CONFIG.KES_DISIPLIN;
+    if (x.kesDisiplin && idx(p) - x.kesDisiplin.idx >= KD.tempoh) { ev.push({ jenis: 'badan', mesej: '⚖️ Kes ' + x.kesDisiplin.nama + ' diputuskan oleh ahli lembaga lain tanpa anda.' }); x.kesDisiplin = null; adaKes(); }
+    if (L && L.kod === 'disiplin' && b === KD.bulan && x.kesDiTahun !== t && !x.kesDisiplin) {
+      x.kesDiTahun = t; adaKes();
+      if (rng() < KD.peluang) { var D0 = DT(), r3 = benih(p, 'kes|' + t), nmK = D0 && D0.janaNama ? D0.janaNama(r3, 'L', 'dato', { senior: true }) : 'Pemimpin NPC'; x.kesDisiplin = { nama: nmK, idx: idx(p) }; ev.push({ jenis: 'badan', mesej: '⚖️ Pejabat Presiden meminta pendengaran kes disiplin Naib Presiden ' + nmK + ' ditangguhkan. Buat keputusan di kad Badan UMNO (Tindakan › Parti).' }); }
+    }
+    // v15.06: barisan Presiden — Lembaga Disiplin bebas / setia (setiap PAU)
+    if (presiden(p) && b === 9 && x.presiden.disiplin) {
+      if (x.presiden.disiplin === 'cekap') { var I2 = modul('MyPolitikIntegriti', 'integriti.js'); try { if (I2 && I2.ubahSkor) { I2.ubahSkor(CONFIG.PRESIDEN.disiplinBebas, 'Lembaga Disiplin bebas'); p = Sv.loadPlayer(); } } catch (e2) { /* abai */ } ev.push({ jenis: 'badan', mesej: '⚖️ Lembaga Disiplin yang bebas meningkatkan kepercayaan ahli. Integriti +' + CONFIG.PRESIDEN.disiplinBebas + '.' }); }
+      else if (Et && Et.getEtika) { var e3 = Et.getEtika(p); e3.risiko = clamp((Number(e3.risiko) || 0) + CONFIG.PRESIDEN.disiplinSetiaRisiko, 0, 100); patch.etika = e3; ev.push({ jenis: 'badan', mesej: '⚖️ Lembaga Disiplin dilihat berat sebelah. Risiko Etika parti +' + CONFIG.PRESIDEN.disiplinSetiaRisiko + '.' }); }
+      adaKes();
+    }
     // kesan bulanan lantikan
     if (L && st !== 'digantung') {
       kes.ap = (kes.ap || 0) + CONFIG.AP_BULAN; var d = CONFIG.LANTIKAN[L.kod];
       if (d.ip) { kes.ip = (kes.ip || 0) + d.ip; }
       if (d.akar) { kes.kesetiaan = { akarUmbi: d.akar }; }
       if (d.belia) { ubahMedia(p, patch, d.belia, 0); }
-      if (d.modal && Et && Et.selepasTindakanBersih) { patch.etika = Et.selepasTindakanBersih(p, { modal: d.modal }); }
+      if (d.modal && Et && Et.selepasTindakanBersih) { patch.etika = Object.assign({}, Et.selepasTindakanBersih(p, { modal: d.modal }), patch.etika && patch.etika.risiko !== undefined ? { risiko: patch.etika.risiko } : {}); }
       if (d.reputasiPAU && b === 9) { kes.reputasi = (kes.reputasi || 0) + d.reputasiPAU; ev.push({ jenis: 'badan', mesej: '📜 Anda membentang usul pindaan perlembagaan di PAU. Reputasi +' + d.reputasiPAU + '.' }); }
       adaKes();
     }
@@ -274,11 +342,12 @@
       nilai: { siswa: nilaiLayak(p, 'siswa'), kuln: nilaiLayak(p, 'kuln'), ulama: nilaiLayak(p, 'ulama') },
       aktiviti: { siswa: akt('siswa'), kuln: akt('kuln'), ulama: akt('ulama') }, jawatan: jawatanBadan(x),
       tawaran: x.tawaran ? x.tawaran.senarai.map(function (k) { return Object.assign({ kod: k }, CONFIG.LANTIKAN[k]); }) : [],
-      lantikan: x.lantikan ? Object.assign({ kod: x.lantikan.kod }, CONFIG.LANTIKAN[x.lantikan.kod]) : null,
+      lantikan: x.lantikan ? Object.assign({ kod: x.lantikan.kod }, CONFIG.LANTIKAN[x.lantikan.kod]) : null, kesDisiplin: x.kesDisiplin || null,
+      bebas: { disiplin: sebabBebas(p, 'disiplin'), perlembagaan: sebabBebas(p, 'perlembagaan') }, diutamakan: diutamakan(p),
       barisan: presiden(p) ? Object.keys(CONFIG.LANTIKAN).filter(function (k) { return k !== 'sabah' || p.negeri === 'Sabah'; }).map(function (k) { return { kod: k, nama: CONFIG.LANTIKAN[k].nama, ikon: CONFIG.LANTIKAN[k].ikon, pilih: x.presiden[k] || '', calon: calonPresiden(p, k) }; }) : [] };
   }
 
   return { CONFIG: CONFIG, getB: getB, restu: restu, layak: layak, sertai: sertai, semakAktiviti: semakAktiviti, aktiviti: aktiviti, terima: terima, tolak: tolak, letak: letak,
-    calonPresiden: calonPresiden, lantikNPC: lantikNPC, prosesBulan: prosesBulan, bonusKempen: bonusKempen, bonusUndi: bonusUndi, bonusLantikan: bonusLantikan, bonusIstiadat: bonusIstiadat,
+    calonPresiden: calonPresiden, lantikNPC: lantikNPC, jawabKes: jawabKes, sebabBebas: sebabBebas, jawatanKerajaan: jawatanKerajaan, prosesBulan: prosesBulan, bonusKempen: bonusKempen, bonusUndi: bonusUndi, bonusLantikan: bonusLantikan, bonusIstiadat: bonusIstiadat,
     lencanaHTML: lencanaHTML, htmlStruktur: htmlStruktur, ringkasan: ringkasan, janaTawaran: janaTawaran };
 });

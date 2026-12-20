@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/badan.js`, `js/badan-ui.js` (v15.06) | ⚖️ Lembaga Disiplin & Jawatankuasa Perlembagaan sebagai badan bebas: syarat tawaran, konflik kepentingan, kes disiplin, barisan Presiden bebas / setia |
 | `js/data.js` (v15.05) | 🧑‍🤝‍🧑 Enjin nama NPC: generasi (klasik / pertengahan / moden), ejaan & bentuk pelbagai, keturunan, gaya negeri, larangan nama sebenar, tiada pendua, panggilan |
 | `js/badan.js`, `js/badan-ui.js` (v15.04) | 🏛️ Badan UMNO: UMNOSiswa, Kelab UMNO Luar Negara, Majlis Ulama, lantikan Presiden (majlis / jawatankuasa / sekretariat) |
 | `js/veteran.js`, `js/veteran-ui.js` (v15.03) | 🎖️ Veteran UMNO: kelab veteran, pemilihan dengan enjin yang sama, aktiviti, lencana & pencapaian |
@@ -299,7 +300,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
-node tools/ujian-badan.js            # pelayar: Badan UMNO (kelayakan, sertai, aktiviti, tawaran lantikan, barisan Presiden, lencana, Struktur), EN v15.04
+node tools/ujian-badan.js            # pelayar: Badan UMNO (kelayakan, sertai, aktiviti, tawaran lantikan, barisan Presiden, lencana, Struktur, kes disiplin & badan bebas v15.06), EN v15.04
 node tools/ujian-veteran.js          # pelayar: Veteran UMNO (sertai, aktiviti, pemilihan, lencana, Struktur, pencapaian), EN v15.03
 node tools/ujian-psm.js          # pelayar: daftar PSM (Sungai Siput), kad Parti Kecil, istilah, EN v14.96
 node tools/ujian-sosial.js       # pelayar: kad Media Sosial v14.95 (hantaran, kontroversi, EN)

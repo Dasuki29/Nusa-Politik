@@ -54,6 +54,20 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().badan.lantikan.kod === 'pilihanraya' && MyPolitikBadan.bonusKempen(MyPolitikSave.loadPlayer()) >= 2), 'terima Jabatan Pilihanraya + bonus kempen');
   b0 = await bocor('.bd-kad'); semak(!b0.length, 'BM bocor (lantikan): ' + b0.join(' | '));
   const sk = await pg.evaluate(() => MyPolitikBadan.htmlStruktur(MyPolitikSave.loadPlayer())); semak(/Ketua Jabatan Pilihanraya/.test(sk) && /\(anda\)/.test(sk), 'Struktur: anda Ketua Jabatan Pilihanraya');
+  // v15.06: kes disiplin + syarat badan bebas
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(), x = MyPolitikBadan.getB(p); x.lantikan = { kod: 'disiplin', sejak: 1, tahun: p.tahun }; x.kesDisiplin = { nama: 'Dato\' Ujian bin Contoh', idx: 1 }; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { badan: x } }); NusaUI.render(); });
+  await pg.waitForTimeout(300);
+  semak(!!(await pg.$('.bd-kad .bd-kes [data-badan="kes:teruskan"]')), 'v15.06: kad kes disiplin');
+  b0 = await bocor('.bd-kad'); semak(!b0.length, 'BM bocor (kes disiplin): ' + b0.join(' | '));
+  if (process.env.SHOT) { await (await pg.$('.bd-kad')).screenshot({ path: process.env.SHOT.replace('.png', '-kes.png') }); }
+  await pg.click('.bd-kad [data-badan="kes:teruskan"]'); await pg.waitForTimeout(300);
+  semak(await pg.evaluate(() => !MyPolitikSave.loadPlayer().badan.kesDisiplin), 'v15.06: kes dijawab');
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(), x = MyPolitikBadan.getB(p); x.lantikan = null; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { badan: x, kabinet: Object.assign({}, p.kabinet || {}, { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar Kelantan' }) } }); NusaUI.render(); });
+  await pg.waitForTimeout(300);
+  semak(/Menteri Besar Kelantan|Chief Minister|Menteri Besar/.test(await pg.$eval('.bd-kad', (k) => k.textContent)), 'v15.06: ✗ Lembaga Disiplin kerana MB');
+  b0 = await bocor('.bd-kad'); semak(!b0.length, 'BM bocor (badan bebas): ' + b0.join(' | '));
+  if (process.env.SHOT) { await (await pg.$('.bd-kad')).screenshot({ path: process.env.SHOT.replace('.png', '-bebas.png') }); }
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { kabinet: Object.assign({}, p.kabinet, { hasGovernmentRole: false, roleLevel: 'NONE' }) } }); });
   // Presiden: barisan
   await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(), x = MyPolitikBadan.getB(p); x.lantikan = null; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { badan: x, jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: p.tahun }] } }); NusaUI.render(); });
   await pg.waitForTimeout(300);
