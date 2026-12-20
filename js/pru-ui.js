@@ -32,7 +32,10 @@
     '.pru-hari{display:flex;gap:3px;margin:6px 0 10px}.pru-hari i{flex:1;height:14px;border:2px solid var(--garis,var(--border));border-radius:2px;background:var(--bg-elev-1)}' +
     '.pru-hari i.d{background:var(--red)}.pru-hari i.n{background:var(--gold)}.pru-hari i.f{border-style:dashed}' +
     '.pru-pecah{display:flex;height:26px;border:2px solid var(--garis,var(--border));border-radius:4px;overflow:hidden;margin:6px 0}' +
-    '.pru-pecah div{display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}' +
+    '.pru-pecah div{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 4px;color:#fff;font-size:.72rem;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}' +
+    '.pru-pecah div span{overflow:hidden;text-overflow:ellipsis;min-width:0}.pru-pecah div b{flex-shrink:0}' +
+    '.pru-pecah-ket{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.76rem;margin:-2px 0 6px}.pru-pecah-ket i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}' +
+    '.pru-pecah-ket .anda i{background:#14994F}.pru-pecah-ket .lawan i{background:#C8102E}.pru-pecah-ket .rakan i{background:#555}' +
     '.pru-pecah .anda{background:#14994F}.pru-pecah .lawan{background:#C8102E}.pru-pecah .rakan{background:#555}' +
     '.pru-log{margin:8px 0 0;padding:0;list-style:none;font-size:.8rem}.pru-log li{border-left:4px solid var(--garis,var(--border));padding-left:8px;margin:4px 0;color:var(--text-muted)}' +
     '.pru-final{background:var(--red);color:#fff;border:2px solid var(--garis,#111);padding:6px 10px;font-weight:900;font-size:.8rem;text-transform:uppercase;margin:10px 0 8px;text-align:center}' +
@@ -71,7 +74,9 @@
       '<div class="progress progress--sm' + (bahaya ? ' progress--danger' : '') + '" role="progressbar" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + nilai + '"><div class="progress__bar" style="width:' + nilai + '%"></div></div></div>';
   }
   function pecahHtml(pk) {
-    return '<div class="pru-pecah">' + pk.map(function (x) { return '<div class="' + x.ke + '" style="width:' + Math.max(8, x.nilai) + '%" title="' + esc(x.nama) + '"><span>' + esc(x.nama.replace(' (UMNO)', '')) + '</span> ' + Math.round(x.nilai) + '%</div>'; }).join('') + '</div>';
+    /* v15.09: label + peratus sebaris (dahulu display:grid meletakkan peratus pada baris kedua yang terpotong); segmen sempit: peratus sahaja */
+    return '<div class="pru-pecah">' + pk.map(function (x) { var lbl = x.nama.replace(/ \((?!Bebas)[^)]+\)$/, ''); return '<div class="' + x.ke + '" style="width:' + Math.max(10, x.nilai) + '%" title="' + esc(x.nama + ' ' + Math.round(x.nilai) + '%') + '">' + (x.nilai >= 20 ? '<span>' + esc(lbl) + '</span> ' : '') + '<b>' + Math.round(x.nilai) + '%</b></div>'; }).join('') + '</div>' +
+      '<div class="pru-pecah-ket">' + pk.map(function (x) { return '<span class="' + x.ke + '"><i></i>' + esc(x.nama) + ' <b>' + Math.round(x.nilai) + '%</b></span>'; }).join('') + '</div>';
   }
   function fx(r) { return r ? '<span class="badge badge--gold">' + esc(r) + '</span>' : ''; }
 

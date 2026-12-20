@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v15.09 — Bar Keputusan Pengundian (laporan pemain)
+
+- Peratus dalam bar pecahan undi terpotong: `display:grid` meletakkan peratus pada baris kedua dalam bar setinggi 26px. Kini label + peratus sebaris (flex), label terlalu panjang dipendekkan, segmen < 20% papar peratus sahaja, dan petunjuk warna penuh di bawah bar.
+- Calon Bebas bekas PKR di Port Dickson berdepan "Calon PKR" dan "PKR": label lawan diambil daripada kolam lawan berpusat UMNO (MIXED: PKR, PAS) kerana `bertandingBebas` tidak menetapkan lawan. Kini lawan Bebas ikut modul parti asal (cth. PKR → PAS / Bersatu), dan label lawan keputusan tidak boleh sama dengan parti sendiri, parti asal calon Bebas atau rakan blok parti sendiri.
+
 ## v15.08 — Nama pasangan keturunan (laporan pemain)
 
 - Pasangan "Sharifah Najwa binti Jamal" dijana generator lama tanpa gelaran bapa. Simpanan sedia ada kini dibetulkan semasa dimuat: Sharifah / Syed → "binti Syed …", Puteri → "binti Megat …" (hanya jika bapa Megat), Dayang → "binti Abang …", Tengku / Raja / Wan / Nik … sama. Pasangan dan menantu; nama yang ditukar sendiri oleh pemain tidak diubah.

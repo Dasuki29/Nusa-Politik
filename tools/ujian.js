@@ -5669,6 +5669,15 @@ ujian('v15.07 Keturunan dalam nama pemain: anak mewarisi awalan bapa (Tengku / S
   P.tetap({ keluarga: { kaum: 'melayu', pasangan: { nama: 'Sharifah Najwa binti Jamal', j: 'P', latar: 'peniaga', namaDitukar: true }, anak: [] } }); sama(K.getK(S2.loadPlayer()).pasangan.nama, 'Sharifah Najwa binti Jamal', 'nama ditukar pemain kekal');
   const D = g2.MyPolitikData, r = S2.rngBerbenih('sh'); for (let i = 0; i < 400; i++) { const n = D.janaNama(r, 'P', null, { etnik: 'melayu' }); betul(!/^Sharifah /.test(n) || / binti Syed /.test(n), 'Sharifah mesti binti Syed: ' + n); }
 });
+ujian('v15.09 Keputusan PRU: label lawan bukan parti sendiri / parti asal Bebas; bar pecahan peratus sebaris + petunjuk', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(9); P.daftar({ nama: 'Uji Bebas', umur: 45, parti: 'PKR' }); P.tetap({ parti: 'PKR' });
+  const PRU = g2.MyPolitikPRU;
+  sama(PRU.lawanUtama({ bebas: { dari: 'PKR' }, lawan: ['PKR', 'PAS'] }, 'MIXED'), 'PAS', 'Bebas bekas PKR: lawan bukan PKR');
+  sama(PRU.lawanUtama({ lawan: ['DAP', 'PKR'] }, 'URBAN'), 'PAS', 'pemain PKR: lawan bukan PKR / rakan PH');
+  P.tetap({ parti: 'UMNO' }); sama(PRU.lawanUtama({ lawan: ['PAS', 'Bersatu'] }, 'RURAL'), 'PAS', 'UMNO: kekal PAS');
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'pru-ui.js'), 'utf8');
+  betul(/pru-pecah div\{display:flex/.test(src) && /pru-pecah-ket/.test(src), 'bar: flex sebaris + petunjuk');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

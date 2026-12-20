@@ -606,6 +606,7 @@
     a.kerusi2 = null; a.candidateType2 = null; a.calonImport = null; a.ofsetKerusi = 0; a.perluRunding = false; a.isThreeCorneredFight = true; a.fasa = 'manifesto';
     var penyandang = semuaStatus(p).some(function (x) { return x.jenis === stJ; }), ak = Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50;
     a.bebas = { deposit: kb.deposit, dari: p.parti || 'UMNO', penyandang: penyandang, keluar: kb.keluarParti };
+    var Mb = mca(p); try { a.lawan = Mb && Mb.adalah && Mb.adalah(p) && Mb.lawan ? Mb.lawan(p, jenis) : lawanPool(a.constituencyType); } catch (eL) { a.lawan = lawanPool(a.constituencyType); }   // v15.09: lawan utama ikut parti asal (dahulu kekal kolam UMNO: "PKR" lawan bekas ahli PKR)
     a.partiPopulariti = clamp(bulat(30 + ((Number(p.reputasi) || 50) - 50) * 0.4 + (ak - 50) * 0.2 + (penyandang ? B.PENYANDANG : 0)), 15, 60);   // sokongan peribadi, bukan populariti parti
     var patch = {}, nota = '';
     if (kb.keluarParti) {
@@ -628,6 +629,13 @@
     return { anda: s1, rakan: 0, lawan: 100 - s1 };
   }
   function namaAnda(a) { return a.bebas ? 'Anda (Bebas)' : 'Anda (UMNO)'; }
+  /** v15.09: label lawan utama, tidak sama dengan parti sendiri / parti asal calon Bebas (kolam LAWAN asal berpusat UMNO). */
+  function lawanUtama(a, prof) {
+    var Sv = S(), p0 = Sv && Sv.loadPlayer ? Sv.loadPlayer() : null, sendiri = (a.bebas && a.bebas.dari) || (p0 && p0.parti) || '';
+    var BL = { PKR: 'PH', DAP: 'PH', AMANAH: 'PH', UPKO: 'PH', UMNO: 'BN', MCA: 'BN', MIC: 'BN', PBRS: 'BN', PAS: 'PN', BERSATU: 'PN', Bersatu: 'PN', GERAKAN: 'PN', Gerakan: 'PN' }, bS = BL[sendiri];
+    var c = (a.lawan && a.lawan.length ? a.lawan : lawanPool(prof)).concat(lawanPool(prof), ['PAS', 'Bersatu', 'PKR', 'DAP', 'UMNO']).filter(function (x) { return x && x !== sendiri && (a.bebas || !bS || BL[x] !== bS); });
+    return c[0] || 'Lawan';
+  }
   function namaKedua(a) { return a.bebas ? 'Calon ' + a.bebas.dari : 'Rakan Gabungan'; }
 
   /* ---- v8.17: kerusi lain ---- */
@@ -1306,7 +1314,7 @@
     var menang = anda > Math.max(rakan, lawan);
     var pecah = [{ nama: namaAnda(a), nilai: round1(anda), ke: 'anda' }];
     if (a.isThreeCorneredFight) { pecah.push({ nama: namaKedua(a), nilai: round1(rakan), ke: 'rakan' }); }
-    pecah.push({ nama: (a.lawan && a.lawan[0]) || lawanPool(prof)[0], nilai: round1(lawan), ke: 'lawan' });
+    pecah.push({ nama: lawanUtama(a, prof), nilai: round1(lawan), ke: 'lawan' });
     var c = CONFIG[a.candidateType], jumlah = Math.round(antara(r, c.pengundi[0], c.pengundi[1]) / 100) * 100;
     var lawanTertinggi = Math.max(rakan, lawan);
     var majoritiPct = Math.abs(anda - lawanTertinggi);
@@ -1642,7 +1650,7 @@
     CONFIG: CONFIG, PROFIL: PROFIL, IKON_PROFIL: IKON_PROFIL, PENGGANDA: PENGGANDA, JANJI: JANJI, TINDAKAN: TINDAKAN, FINAL: FINAL, KEJUTAN: KEJUTAN, KEJUTAN_PARTI: KEJUTAN_PARTI, KEJUTAN_PARTI_PELUANG: KEJUTAN_PARTI_PELUANG, pilihKejutan: pilihKejutan, KOS_RUNDING: KOS_RUNDING,
     setRng: function (f) { rngLalai = f || Math.random; },
     janaNasionalUji: function (p) { return janaNasional(p, getPRU(p), null, null, true); },      // v13.11: untuk ujian
-    kekuatanKerusi: kekuatanKerusi, getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
+    kekuatanKerusi: kekuatanKerusi, getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, lawanUtama: lawanUtama, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
     pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, janaNasional: janaNasional, mbPresiden: mbPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
     baikiStatusSarawak: baikiStatusSarawak, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
     janjiStatus: janjiStatus, majukanJanji: majukanJanji, pecahan: pecahan, hitungKeputusan: hitungKeputusan,
