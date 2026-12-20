@@ -5678,6 +5678,15 @@ ujian('v15.09 Keputusan PRU: label lawan bukan parti sendiri / parti asal Bebas;
   const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'js', 'pru-ui.js'), 'utf8');
   betul(/pru-pecah div\{display:flex/.test(src) && /pru-pecah-ket/.test(src), 'bar: flex sebaris + petunjuk');
 });
+ujian('v15.10 Calon Menteri Besar: Ketua Wanita Negeri perempuan, Ketua Pemuda Negeri lelaki', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(10); P.daftar({ nama: 'Uji MB', umur: 45 });
+  const S2 = g2.MyPolitikSave, LL = g2.MyPolitikLaluan; let w = 0, pm = 0;
+  for (const ng of ['Selangor', 'Johor', 'Kedah', 'Perak', 'Pahang', 'Kelantan', 'Terengganu', 'Melaka', 'Negeri Sembilan', 'Perlis', 'Pulau Pinang']) for (let t = 0; t < 4; t++) {
+    P.tetap({ negeri: ng, id: 'mb' + t }); const c = LL.calonMB(S2.loadPlayer()).calon;
+    c.forEach((x) => { const tg = (x.tag || []).join(' '); if (/Ketua Wanita Negeri/.test(tg)) { w++; betul(/ binti /.test(x.nama), 'Ketua Wanita perempuan: ' + x.nama); } if (/Ketua Pemuda Negeri/.test(tg)) { pm++; betul(/ bin /.test(x.nama), 'Ketua Pemuda lelaki: ' + x.nama); } });
+  }
+  betul(w > 0 && pm > 0, 'sampel Wanita (' + w + ') dan Pemuda (' + pm + ')');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

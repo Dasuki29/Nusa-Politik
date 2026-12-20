@@ -57,7 +57,11 @@
   function partiSW(p) { var K = KB(); return !!(K && K.SW && K.SW(p.parti)); }
   function negeriKM(p) { return ['melaka', 'pulau pinang', 'sabah', 'sarawak'].indexOf(String(p.negeri || '').toLowerCase()) >= 0; }
   function skorIntegriti(p) { var I = IG(); try { return I && I.getIntegriti ? I.getIntegriti(p).skor : 70; } catch (e) { return 70; } }
-  function namaNPC(r, p) { var D = DT(); try { return D && D.janaNama ? D.janaNama(r, r() < 0.2 ? 'P' : 'L', 'dato') : 'Datuk Ahmad'; } catch (e) { return 'Datuk Ahmad'; } }
+  /** v15.10: jantina & generasi ikut jawatan (Ketua Wanita / Puteri Negeri = perempuan; Ketua Pemuda / Puteri = muda). */
+  function namaNPC(r, p, tag) {
+    var D = DT(), t = String(tag || ''), j = /Wanita|Puteri/.test(t) ? 'P' : /Pemuda/.test(t) ? 'L' : (r() < 0.2 ? 'P' : 'L'), sy = /Pemuda/.test(t) ? 'pemuda' : /Puteri/.test(t) ? 'puteri' : null;
+    try { return D && D.janaNama ? D.janaNama(r, j, 'dato', sy ? { sayap: sy } : null) : 'Datuk Ahmad'; } catch (e) { return 'Datuk Ahmad'; }
+  }
   function kunciPRU(p) { var P = PR(), pr = P && P.getPRU ? P.getPRU(p) : {}; return String(pr.tahunPRU || p.tahun) + '-' + String(pr.bulanPRU || 0); }
   function statusKerusi(p, jenis) { var P = PR(); if (!P || !P.getPRU) { return null; } var pr = P.getPRU(p); return [pr.status, pr.statusKedua].filter(function (x) { return x && x.jenis === jenis; })[0] || null; }
   function kabSejarah(p, re) { var K = KB(), k = K ? K.getKabinet(p) : null; return !!(k && ((k.hasGovernmentRole && re.test(String(k.portfolioName || '') + ' ' + k.roleLevel)) || (k.sejarah || []).some(function (x) { return re.test(String(x.nama || '')); }))); }
@@ -95,7 +99,7 @@
       calon.push({ nama: b.pengerusi.nama, pemain: false, skor: adun ? rint(r, 66, 80) : null, tag: ['Pengerusi Perhubungan'], bukanADUN: !adun, penggal: adun ? rint(r, 2, 5) : 0 });
     }
     [['Timbalan Pengerusi Negeri', 'Ketua Bahagian'], ['Ketua Wanita Negeri', 'Ketua Pemuda Negeri', 'Setiausaha Negeri']].forEach(function (pil) {
-      calon.push({ nama: namaNPC(r, p), pemain: false, skor: rint(r, 36, 56), tag: [pil[Math.floor(r() * pil.length)]], penggal: rint(r, 1, 4) });
+      var tg = pil[Math.floor(r() * pil.length)]; calon.push({ nama: namaNPC(r, p, tg), pemain: false, skor: rint(r, 36, 56), tag: [tg], penggal: rint(r, 1, 4) });   // v15.10: jawatan dipilih dahulu (dahulu 'Ketua Wanita Negeri' boleh bernama lelaki)
     });
     var layak = calon.filter(function (c) { return c.skor; }), jum = layak.reduce(function (a, c) { return a + c.skor * c.skor; }, 0);
     var pasti = pres || peng || serantau(p) || partiSW(p), peluang = pasti ? 1 : (jum ? (saya.skor * saya.skor) / jum : 1);

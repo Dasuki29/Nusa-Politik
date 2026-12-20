@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v15.10 — Calon Menteri Besar (laporan pemain)
+
+- "Dato' Hariz bin Badrul · Ketua Wanita Negeri": nama NPC dijana (20% perempuan) sebelum jawatan dipilih. Kini jawatan dipilih dahulu: Ketua Wanita / Puteri Negeri perempuan, Ketua Pemuda Negeri lelaki dan generasi muda.
+- Lencana jawatan dua baris (cth. "Timbalan Pengerusi Negeri") tidak lagi berbentuk kapsul herot (bucu 10px).
+
 ## v15.09 — Bar Keputusan Pengundian (laporan pemain)
 
 - Peratus dalam bar pecahan undi terpotong: `display:grid` meletakkan peratus pada baris kedua dalam bar setinggi 26px. Kini label + peratus sebaris (flex), label terlalu panjang dipendekkan, segmen < 20% papar peratus sahaja, dan petunjuk warna penuh di bawah bar.
