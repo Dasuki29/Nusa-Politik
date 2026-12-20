@@ -709,17 +709,17 @@
   var MP = {
     klasik: ['Kalsom', 'Zabedah', 'Rahmah', 'Maimunah', 'Fauziah', 'Saodah', 'Rubiah', 'Zainab', 'Halimah', 'Salmah', 'Aminah', 'Habsah', 'Khadijah', 'Mariam', 'Asmah', 'Rokiah', 'Fatimah', 'Esah',
       'Zaharah', 'Hasnah', 'Ramlah', 'Jamilah', 'Latifah', 'Rosnah', 'Normah', 'Hamidah', 'Sabariah', 'Kamariah', 'Zaiton', 'Siti Hawa', 'Siti Aminah', 'Puteh', 'Hindon', 'Zubaidah', 'Saripah',
-      'Che Som', 'Bedah', 'Rahimah', 'Som', 'Mahani', 'Hajar', 'Sharifah Aini', 'Ruqiah', 'Zainon', 'Yah', 'Siti Rahmah'],
+      'Che Som', 'Bedah', 'Rahimah', 'Som', 'Mahani', 'Hajar', 'Aini', 'Ruqiah', 'Zainon', 'Yah', 'Siti Rahmah'],
     pertengahan: ['Norazah', 'Zaleha', 'Noraini', 'Rosmawati', 'Siti Zubaidah', 'Norhayati', 'Rosnani', 'Noriah', 'Rozita', 'Suraya', 'Norliza', 'Rohani', 'Faridah', 'Haslinda', 'Norashikin', 'Zarina',
       'Azlina', 'Juliana', 'Siti Rohani', 'Nurhayati', 'Shahida', 'Salina', 'Rosliza', 'Haryati', 'Marina', 'Rahayu', 'Norlela', 'Maznah', 'Zakiah', 'Nor Hafizah', 'Kamsiah', 'Aida', 'Suhaila',
-      'Liza', 'Rohana', 'Marlina', 'Hasnita', 'Norsiah', 'Sharifah Norliza', 'Nor Azian', 'Rosmaliza', 'Haslina', 'Zuraini', 'Norizan', 'Zanariah', 'Hayati', 'Norsuhana', 'Wahida', 'Rafeah'],
+      'Liza', 'Rohana', 'Marlina', 'Hasnita', 'Norsiah', 'Hanizah', 'Nor Azian', 'Rosmaliza', 'Haslina', 'Zuraini', 'Norizan', 'Zanariah', 'Hayati', 'Norsuhana', 'Wahida', 'Rafeah'],
     moden: ['Nur Batrisyia', 'Nurul Izzati', 'Sofea', 'Aina', 'Syazwani', 'Balqis', 'Nur Aisyah', 'Nur Atiqah', 'Nurul Huda', 'Alya', 'Damia', 'Hana', 'Qistina', 'Syafiqah', 'Nabila', 'Nur Insyirah',
       'Aqilah', 'Farah Ain', 'Najwa', 'Zulaikha', 'Hanis', 'Wardah', 'Iman', 'Dhia', 'Aleesya', 'Nur Amira', 'Nur Syahirah', 'Afiqah', 'Husna', 'Natasha', 'Adriana', 'Sarah', 'Nur Farhana', 'Izzati']
   };
   var M2 = { L: { klasik: ['Shah'], pertengahan: ['Anuar', 'Nizam', 'Azmi', 'Bahari', 'Hisham', 'Effendi', 'Iskandar', 'Shah', 'Rizal', 'Hafiz', 'Fadzil', 'Azam', 'Hakim', 'Fitri'], moden: ['Ikhwan', 'Hakimi', 'Danish', 'Irfan', 'Haziq', 'Aqil', 'Rayyan', 'Hariz', 'Zafran', 'Aidil', 'Haikal', 'Amsyar'] },
     P: { klasik: ['Ton', 'Bee'], pertengahan: ['Azura', 'Hanim', 'Suriani', 'Ayu', 'Hayati', 'Liza', 'Ain', 'Diana', 'Wati'], moden: ['Sofea', 'Humaira', 'Qaisara', 'Damia', 'Medina', 'Alisya', 'Irdina', 'Aleya'] } };
   var SABAH_L = ['Jainal', 'Sapawi', 'Arshad', 'Jaujan', 'Saidil', 'Jumat', 'Hamsah', 'Ampong', 'Matbali', 'Bakhtiar', 'Sahari', 'Abdul Gani', 'Kamarlin', 'Jainuddin', 'Mohd Arifin', 'Hasbi', 'Rasidi'];
-  var SABAH_P = ['Jainab', 'Salbiah', 'Masnah', 'Norbaya', 'Rusnah', 'Dayang Norhaya', 'Siti Aidah', 'Norjanah', 'Jamilah', 'Rubiah'];
+  var SABAH_P = ['Jainab', 'Salbiah', 'Masnah', 'Norbaya', 'Rusnah', 'Norhaya', 'Siti Aidah', 'Norjanah', 'Jamilah', 'Rubiah'];
   var PANTAI_TIMUR_L = ['Deraman', 'Mamat', 'Jusoh', 'Embong', 'Awang', 'Mat', 'Sulong', 'Ghani', 'Yusoff'], PANTAI_TIMUR_P = ['Mek', 'Esah', 'Wook', 'Minah', 'Teh', 'Limah'];
   var EJAAN = { 'Mohd': [['Mohd', 50], ['Mohamad', 15], ['Mohamed', 10], ['Muhammad', 15], ['Md', 10]], 'Abdul': [['Abdul', 70], ['Abd', 30]], 'Yusof': [['Yusof', 50], ['Yusoff', 30], ['Yusuf', 20]],
     'Hassan': [['Hassan', 60], ['Hasan', 40]], 'Othman': [['Othman', 70], ['Osman', 30]], 'Mustapha': [['Mustapha', 50], ['Mustafa', 35], ['Mustaffa', 15]], 'Ariffin': [['Ariffin', 60], ['Arifin', 40]],

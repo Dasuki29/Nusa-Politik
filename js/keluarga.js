@@ -144,6 +144,7 @@
       a.laluan = a.laluan && typeof a.laluan === 'object' ? a.laluan : { perniagaan: 0, masyarakat: 0 };
       a.cucu = Array.isArray(a.cucu) ? a.cucu : [];
     });
+    try { selarasGelaranAnak(p, k); } catch (eS) { if (typeof console !== "undefined" && globalThis.__DBG) { console.log(eS); } }   // v15.07
     if (p) { lengkapBesar(p, k); }   // v14.77: ibu bapa dan adik-beradik (berbenih)
     k.amanah = Number(k.amanah) || 0;
     return k;
@@ -168,6 +169,15 @@
   /* v14.93: gelaran keturunan (js/kerabat.js): anak (Tengku / Megat / Puteri ...) dan bapa ("bin Tengku Hamzah") */
   function KRm() { return modul('MyPolitikKerabat', 'kerabat.js'); }
   function bapaPenuh(p, k) { var b = namaBapa(p, k), KR = KRm(), g = KR ? KR.gelaranBapa(p, k) : ''; return g && b.indexOf(g + ' ') !== 0 ? g + ' ' + b : b; }
+  /** v15.07: anak sedia ada mewarisi awalan keturunan bapa (cth. "Tengku") jika belum ada — sekali, hanya anak pemain (bahagian bapa sepadan). */
+  function selarasGelaranAnak(p, k) {
+    if (!p || !k.anak.length || (k.kaum || kaumKeluarga(p)) !== 'melayu' || !KRm()) { return; }
+    var bapa = bapaPenuh(p, k);
+    k.anak.forEach(function (a) {
+      var b = String(a.nama || '').split(/\s+(bin|binti)\s+/); if (b.length < 3 || b[2] !== bapa) { return; }
+      var baru = awalAnak(p, k, a.j === 'P' ? 'P' : 'L', b[0]); if (baru !== b[0] && KRm().buangGelaran(baru) === KRm().buangGelaran(b[0])) { a.nama = baru + ' ' + b[1] + ' ' + b[2]; }
+    });
+  }
   function awalAnak(p, k, j, n) { var KR = KRm(); if (!KR) { return n; } var g = KR.gelaranAnak(p, k, j), b = KR.buangGelaran(n); return g ? g + ' ' + b : b; }
   function namaAnak(r, j, p, k) {
     var kaum = k.kaum || kaumKeluarga(p), n = janaNama(r, j, kaum, 0), bapa = bapaPenuh(p, k);

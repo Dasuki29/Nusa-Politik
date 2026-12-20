@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.07 — Pembaikan daripada rakaman skrin pemain (Keluarga)
+
+- Pemain bernama "Tengku Roslan Redzuan bin Tengku Abdullah" (tanpa status kerabat): anak bernama "Nur Farhana binti Tengku Roslan Redzuan" tanpa "Tengku". Kini awalan keturunan bapa diwarisi (Tengku, Tunku, Raja, Engku, Wan, Nik, Ku, Pengiran; Syed → Sharifah, Megat → Puteri, Abang → Dayang), termasuk anak sedia ada dalam simpanan.
+- Pepijat kerabat.js: jantina pemain ("Lelaki" / "Perempuan") dibanding terus dengan 'L', jadi anak lelaki kerabat keturunan tidak pernah mendapat gelaran bapa dan pemain perempuan Perlis mendapat "Syed" (bukan "Sharifah").
+- Skrin sentuh: butang lumpuh hanya menyimpan sebab dalam atribut `title` (tooltip hover) yang tidak kelihatan pada telefon, jadi mengetik "Laksana" (Ajak pasangan berkempen) atau butang Masa bersama anak tiada sebarang maklum balas. Kini ketikan memaparkan toast "🔒 <sebab>" (semua kad yang guna corak ini).
+- Enjin nama v15.05: buang "Sharifah …" / "Dayang …" daripada kolam nama biasa (mesti "binti Syed …").
+- Ujian: unit v15.07 + `tools/ujian-sentuh.js`.
+
 ## v15.06 — ⚖️ Lembaga Disiplin sebagai badan bebas (mockup v15.06)
 
 - Laporan pemain: ADUN Menteri Besar Kelantan boleh serentak menjadi Pengerusi Lembaga Disiplin. Dalam UMNO sebenar jawatan ini dipegang veteran / bekas menteri bersara / tokoh undang-undang (Tengku Ahmad Rithauddeen, Mohamed Apandi Ali, Zulhasnan Rafique, Hafarizam Harun), bukan pemegang jawatan politik aktif.

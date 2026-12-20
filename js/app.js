@@ -2619,6 +2619,22 @@
       else if (lama && (Number(p.bulan) || 1) >= 3) { sessionStorage.setItem('nusa_ingat_simpan', '1'); toast('Simpanan hanya dalam pelayar ini. Eksport sandaran di Menu, bahagian Pindah Career.', 'ok'); }
     } catch (e) { /* abaikan */ }
   }
+  /* v15.07: skrin sentuh tiada 'hover', jadi sebab butang dilumpuhkan (atribut title) tidak pernah kelihatan.
+     Ketik butang lumpuh yang bertitle -> toast sebabnya (butang lumpuh dijadikan pointer-events:none supaya ketikan sampai ke induk). */
+  (function () {
+    try {
+      var st = document.createElement('style'); st.textContent = '@media (hover:none){button[disabled][title]{pointer-events:none}}'; document.head.appendChild(st);
+      var akhir = 0;
+      document.addEventListener('click', function (ev) {
+        if (!(window.matchMedia && window.matchMedia('(hover:none)').matches) || ev.target.closest && ev.target.closest('button:not([disabled]),a,input,select,textarea')) { return; }
+        var x = ev.clientX, y = ev.clientY, bs = document.querySelectorAll('button[disabled][title]'), i, r, t;
+        for (i = 0; i < bs.length; i++) {
+          r = bs[i].getBoundingClientRect(); if (!r.width || x < r.left || x > r.right || y < r.top || y > r.bottom) { continue; }
+          t = bs[i].getAttribute('title'); if (t && Date.now() - akhir > 600) { akhir = Date.now(); toast('🔒 ' + t); } return;
+        }
+      }, true);
+    } catch (e) { /* abai */ }
+  })();
   W.NusaUI = { modal: modal, toast: toast, render: render, esc: esc, fmt: fmt, lapor: urusPeristiwa, gotoTab: setTab, subProfil: function (id, kekal) { var r = subProfil(id); if (!kekal && state.tab !== 'profil') { setTab('profil'); } return r; }, subTindakan: function (id, kekal) { var r = subTindakan(id); if (!kekal && state.tab !== 'tindakan') { setTab('tindakan'); } return r; } };   // v14.19   // v7.3: dikongsi dengan js/pru-ui.js
   mula();
 })();

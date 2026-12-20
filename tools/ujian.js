@@ -5657,6 +5657,16 @@ ujian('v15.06 Lembaga Disiplin bebas: syarat tawaran, konflik kepentingan (MB), 
   betul(B.lantikNPC('disiplin', 'setia').ok, 'lantik setia'); P.tetap({ bulan: 9 }); const rk0 = g2.MyPolitikEtika.getEtika(S2.loadPlayer()).risiko || 0;
   B.prosesBulan({ rng: () => 0.9 }); betul((g2.MyPolitikEtika.getEtika(S2.loadPlayer()).risiko || 0) > rk0, 'setia: Risiko Etika parti naik');
 });
+ujian('v15.07 Keturunan dalam nama pemain: anak mewarisi awalan bapa (Tengku / Syed→Sharifah / Megat→Puteri), jantina "Lelaki"/"Perempuan" kerabat.js', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(4); P.daftar({ nama: 'Tengku Roslan Redzuan bin Tengku Abdullah', umur: 24 });
+  const S2 = g2.MyPolitikSave, K = g2.MyPolitikKeluarga, KR = g2.MyPolitikKerabat;
+  sama(KR.gelaranDariNama("Dato' Seri Syed Hamid bin Syed Ali", 'P'), 'Sharifah'); sama(KR.gelaranDariNama('Megat Iskandar bin Megat Ali', 'P'), 'Puteri'); sama(KR.gelaranDariNama('Ahmad bin Ali', 'L'), '');
+  P.tetap({ keluarga: { kaum: 'melayu', pasangan: { nama: 'Najwa binti Jamal', j: 'P', latar: 'peniaga' }, anak: [{ id: 1, nama: 'Nur Farhana binti Tengku Roslan Redzuan', j: 'P', lahir: 2061 }, { id: 2, nama: 'Ali bin Ahmad', j: 'L', lahir: 2050 }] } });
+  const k = K.getK(S2.loadPlayer()); sama(k.anak[0].nama, 'Tengku Nur Farhana binti Tengku Roslan Redzuan', 'anak pemain mewarisi Tengku'); sama(k.anak[1].nama, 'Ali bin Ahmad', 'bukan anak pemain: tidak diubah');
+  sama(KR.gelaranAnak(S2.loadPlayer(), k, 'L'), 'Tengku', 'anak baharu');
+  P.tetap({ demografik: Object.assign({}, S2.loadPlayer().demografik, { jantina: 'Perempuan' }), kerabat: { jenis: 'keturunan', negeri: 'Perlis', istana: 30 } }); sama(KR.gelaranPemain(S2.loadPlayer()), 'Sharifah', 'pemain perempuan kerabat Perlis: Sharifah (dahulu Syed)');
+  const D = g2.MyPolitikData, r = S2.rngBerbenih('sh'); for (let i = 0; i < 400; i++) { const n = D.janaNama(r, 'P', null, { etnik: 'melayu' }); betul(!/^Sharifah /.test(n) || / binti Syed /.test(n), 'Sharifah mesti binti Syed: ' + n); }
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

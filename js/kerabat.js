@@ -36,12 +36,20 @@
     MAJLIS: { ap: 1, myr: 2000, istana: 5, jeda: 3 },
     MB: 5
   };
-  var AWALAN = ['Tengku', 'Tunku', 'Raja', 'Syed', 'Sharifah', 'Megat', 'Puteri'];
+  var AWALAN = ['Tengku', 'Tunku', 'Raja', 'Syed', 'Sharifah', 'Megat', 'Puteri', 'Engku', 'Wan', 'Nik', 'Ku', 'Pengiran', 'Abang', 'Dayang'];
+  /* v15.07: keturunan disimpulkan daripada nama bapa (pemain menaip "Tengku ..." tanpa status kerabat): anak mewarisi awalan bapa. */
+  var WARIS = { Tengku: ['Tengku', 'Tengku'], Tunku: ['Tunku', 'Tunku'], Raja: ['Raja', 'Raja'], Engku: ['Engku', 'Engku'], Syed: ['Syed', 'Sharifah'], Wan: ['Wan', 'Wan'], Nik: ['Nik', 'Nik'],
+    Megat: ['Megat', 'Puteri'], Ku: ['Ku', 'Ku'], Pengiran: ['Pengiran', 'Pengiran'], Abang: ['Abang', 'Dayang'] };
+  function gelaranDariNama(nama, j) {
+    var s = String(nama || '').trim(), re = /^(Tun|Toh Puan|Tan Sri|Puan Sri|Datuk Seri|Dato' Seri|Dato' Sri|Datuk Patinggi|Datuk Amar|Datin Paduka|Datin Seri|Datuk|Dato'|Dato|Datin|Dr\.|Ir\.|Prof\.|Haji|Hajah|Hajjah|Ustaz|Ustazah|Tuan|YB)\s+/i;
+    while (re.test(s)) { s = s.replace(re, ''); }
+    var m = /^(\S+)\s/.exec(s), w = m && WARIS[m[1]]; return w ? w[j === 'P' ? 1 : 0] : '';
+  }
 
   function namaNegeri(n) { var s = String(n || '').trim(), k = Object.keys(CONFIG.GELARAN); for (var i = 0; i < k.length; i++) { if (k[i].toLowerCase() === s.toLowerCase()) { return k[i]; } } return null; }
   function beraja(n) { return !!namaNegeri(n); }
   function gelaranNegeri(ng, j) { var g = CONFIG.GELARAN[namaNegeri(ng)]; return g ? g[j === 'P' ? 1 : 0] : ''; }
-  function jantina(p) { var d = p && p.demografik; return (d && d.jantina) || p.jantina || 'L'; }
+  function jantina(p) { var d = p && p.demografik, j = String((d && d.jantina) || (p && p.jantina) || 'L'); return /^p/i.test(j) ? 'P' : 'L'; }   // v15.07: 'Lelaki' / 'Perempuan' (dahulu dibanding terus dengan 'L')
   function kaum(p) {
     var K = modul('MyPolitikKeluarga', 'keluarga.js'); try { if (K && K.kaumKeluarga) { return K.kaumKeluarga(p); } } catch (e) { /* teruskan */ }
     var n = String((p && p.nama) || ''); if (/\b(bin|binti|bt|bte)\b/i.test(n)) { return 'melayu'; } if (/\ba\/[lp]\b/i.test(n)) { return 'india'; }
@@ -117,7 +125,7 @@
     var ngBapa = jp === 'L' ? ngS : ngP, ngIbu = jp === 'L' ? ngP : ngS;
     if (ngBapa) { return gelaranNegeri(ngBapa, j); }
     if (ngIbu && CONFIG.MEGAT.indexOf(namaNegeri(ngIbu)) >= 0) { return j === 'L' ? 'Megat' : 'Puteri'; }
-    return '';
+    return gelaranDariNama(jp === 'L' ? (p && p.nama) : (pas && pas.nama), j);   // v15.07
   }
   /** Awalan keturunan bapa (untuk "bin Tengku Hamzah"). */
   function gelaranBapa(p, k) {
@@ -132,7 +140,7 @@
       majlis: { boleh: !semakMajlis(p), sebab: semakMajlis(p) } };
   }
 
-  return { CONFIG: CONFIG, namaNegeri: namaNegeri, beraja: beraja, gelaranNegeri: gelaranNegeri, buangGelaran: buangGelaran, getKB: getKB, gelaranPemain: gelaranPemain, aktif: aktif,
+  return { CONFIG: CONFIG, namaNegeri: namaNegeri, beraja: beraja, gelaranNegeri: gelaranNegeri, buangGelaran: buangGelaran, gelaranDariNama: gelaranDariNama, getKB: getKB, gelaranPemain: gelaranPemain, aktif: aktif,
     bulanGelaran: bulanGelaran, bonusMB: bonusMB, dariBorang: dariBorang, selaras: selaras, prosesBulan: prosesBulan, semakMajlis: semakMajlis, majlis: majlis,
     calonKerabat: calonKerabat, selepasKahwin: selepasKahwin, gelaranAnak: gelaranAnak, gelaranBapa: gelaranBapa, ringkasan: ringkasan };
 });
