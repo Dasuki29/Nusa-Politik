@@ -52,6 +52,13 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => { try { NusaUI.gotoTab('pilihanraya'); } catch (e) { document.querySelector('[data-tab="pilihanraya"]') && document.querySelector('[data-tab="pilihanraya"]').click(); } }); await pg.waitForTimeout(600);
   const tPR = await pg.evaluate(() => document.body.innerText);
   semak(!/★ parti anda|★ your party/.test(tPR), 'tiada "★ parti anda"'); semak(!/Sokongan AJK|AJK Support|Populariti parti|Party popularity/.test(tPR), 'tiada Sokongan AJK / Populariti parti');
+  // v15.18: Dewan Rakyat: kerusi pemain dalam blok Bebas/lain, tiada "Bukan kerajaan" / "Blok anda"
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: { tahun: p.tahun, bulan: p.bulan, parti: 60, rakan: 25, pembangkang: 130, bebas: 7, kerajaan: false } } }); NusaUI.render(); });
+  await pg.evaluate(() => { try { NusaUI.gotoTab('dewan'); } catch (e) { const t = document.querySelector('[data-tab="dewan"]'); if (t) { t.click(); } } }); await pg.waitForTimeout(700);
+  const dw = await pg.evaluate(() => { const c = document.querySelector('#panel-dewan circle[data-hemi-anda]'); return { t: (document.querySelector('#panel-dewan') || document.body).innerText, anda: c ? c.textContent : '' }; });
+  semak(/Bebas|Independent/.test(dw.anda), 'titik kerusi anda dalam blok Bebas/lain: ' + dw.anda);
+  semak(!/Bukan kerajaan|Not in government|Blok anda|Your bloc/.test(dw.t), 'tiada "Bukan kerajaan" / "Blok anda" di Dewan');
+  semak(/Ahli Parlimen Bebas \(pembangkang\)|Independent MP \(opposition\)/.test(dw.t), 'kad pembangkang: Ahli Parlimen Bebas (pembangkang)');
   semak(!ralat.length, 'Ralat JavaScript: ' + ralat.join(' | '));
   await br.close(); srv.close();
   if (gagal.length) { console.log('GAGAL:\n - ' + gagal.join('\n - ')); process.exit(1); } else { console.log('Ujian wakil Bebas lulus.'); }

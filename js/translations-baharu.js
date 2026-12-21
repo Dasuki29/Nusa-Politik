@@ -6547,7 +6547,7 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
-  /* v15.18 Bebas: unsur parti */
+  /* v15.18-19 Bebas: unsur parti, Dewan, acara */
   ["Barisan Nasional (bekas parti anda) {x}", "Barisan Nasional (your former party) {x}"],
   ["Gabungan Parti Sarawak (bekas parti anda) {x}", "Gabungan Parti Sarawak (your former party) {x}"],
   ["Kerajaan Perpaduan (bekas parti anda) {x}", "Unity Government (your former party) {x}"],
@@ -6555,6 +6555,13 @@
   ["Perikatan Nasional (bekas parti anda) {x}", "Perikatan Nasional (your former party) {x}"],
 
   ["fasa biasa · Bebas", "normal phase · Independent"],
+  ["🏛️ Ahli Parlimen Bebas (pembangkang)", "🏛️ Independent MP (opposition)"],
+  ["Ahli Parlimen Bebas (pembangkang)", "Independent MP (opposition)"],
+  ["Kerusi pembangkang {a} kerusi · kerajaan {c} (majoriti {d})", "Opposition seats {a} · government {c} (majority {d})"],
+  ["Sebagai wakil Bebas, anda tidak boleh menjadi Ketua Pembangkang. Anda boleh mengemukakan Soalan Lisan dan membahas RUU.", "As an Independent, you cannot be Leader of the Opposition. You can ask Oral Questions and debate bills."],
+  ["Bonus kerusi parti tidak terpakai bagi wakil Bebas. Naratif susut 1 sebulan ke arah 50.", "The party seat bonus does not apply to an Independent. Narrative eases by 1 a month towards 50."],
+  ["Bebas · mesra kerajaan", "Independent · government-friendly"],
+  ["Bebas · pembangkang", "Independent · opposition"],
   ["Reputasi peribadi", "Personal reputation"],
   ["Sentimen Pengundi fasa biasa · Bebas", "Voter Sentiment normal phase · Independent"],
   /* v15.17 Wakil Bebas: mesra kerajaan / pembangkang */

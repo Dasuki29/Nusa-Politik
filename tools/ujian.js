@@ -5782,6 +5782,14 @@ ujian('v15.17 Wakil Bebas: pilih mesra kerajaan / pembangkang, peruntukan, tukar
   const pr2 = g2.MyPolitikPRU.getPRU(S2.loadPlayer()); pr2.mulaIdx = 2035 * 12 + 5; P.tetap({ pru: pr2 }); betul(B.perluPilih(S2.loadPlayer()), 'penggal baharu: pilih semula');
   P.tetap({ pru: Object.assign(g2.MyPolitikPRU.getPRU(S2.loadPlayer()), { status: { jenis: 'MP', kerusi: 'X', kerajaan: true } }) }); betul(!B.perluPilih(S2.loadPlayer()), 'bukan Bebas');
 });
+ujian('v15.18: pemain dipecat (Bebas): tiada acara parti; Dewan/pembangkang tanpa blok parti', () => {
+  P.daftar(); P.tetap({ etika: Object.assign({}, ET.getEtika(S.loadPlayer()), { status: 'dipecat' }) });
+  const p = S.loadPlayer();
+  ['dana_program_kering', 'isu_keahlian', 'konvensyen_wanita', 'pendengaran_disiplin', 'kenduri_kahwin_kempen'].forEach(id => sama(EV.beratAcara(id, p), 0, 'acara parti disekat: ' + id));
+  for (let i = 0; i < 8; i++) { const e = EV.janaAcara({ abaikanPeluang: true, rng: () => 0.05 + i * 0.11 }); betul(!e || ['wakil', 'luar', 'kewangan', 'sprm'].indexOf(e.kategori) >= 0 || ['kebakaran_rumah', 'dewan_ponteng_tular', 'pembangkang_dokumen_kerajaan', 'pembangkang_demonstrasi'].indexOf(e.id) >= 0, 'Bebas: acara bukan parti (' + (e && e.id) + ')'); EV.buangTertunggak(); }
+  P.daftar(); betul(EV.beratAcara('dana_program_kering', S.loadPlayer()) > 0, 'ahli biasa: acara cawangan kekal');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

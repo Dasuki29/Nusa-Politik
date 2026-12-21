@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v15.19 — Dewan Rakyat & acara rawak bagi pemain Bebas
+
+- Carta Dewan: titik kerusi pemain dipindah dari blok bekas parti ke "Bebas/lain"; kiraan Kerajaan / Pembangkang ikut sikap (mesra kerajaan / pembangkang).
+- Baris atas Dewan: "Bukan kerajaan PH" → "Bebas · pembangkang" / "Bebas · mesra kerajaan".
+- Kad pembangkang: "Ahli Parlimen Bebas (pembangkang)", "Kerusi pembangkang N", tidak layak Ketua Pembangkang, bonus kerusi parti tidak terpakai; mesra kerajaan: kad pembangkang disembunyikan.
+- Acara rawak: pemain dipecat hanya menerima acara tanpa unsur parti (wakil rakyat, luar negara, kewangan, SPRM, kebakaran rumah, ponteng Dewan, dokumen kerajaan, demonstrasi). Acara cawangan / sayap / AJK / Tataetika parti disekat.
+
 ## v15.18 — Unsur parti dibuang bagi pemain Bebas (rakaman pemain: dipecat PKR)
 
 - Bar atas: logo PKR + "PKR" → logo Nusa Politik + "Bebas" semasa pemain dipecat (dipulihkan apabila menyertai parti).
