@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/lompat.js`, `js/lompat-ui.js`, `js/app.js` (v15.15) | Lompat parti: keluarga berpindah (jawatan sayap lama tamat), nota wakil Bebas dipecat, tahun keahlian baharu |
 | `js/keluarga.js`, `js/keluarga-ui.js` (v15.14) | 🔄 Transisi sayap anak & pasangan (Puteri → Wanita, Pemuda → Induk, Putera → Pemuda, Wanita → Induk), jawatan Induk, bekas jawatan |
 | `js/keluarga.js` (v15.13) | Serah kerusi: anak menggantikan anda di DUN itu (status ADUN anda dilepaskan); satu DUN satu anak |
 | `js/keluarga.js`, `js/keluarga-ui.js` (v15.12) | 🔁 Serah kerusi kepada semua anak 21+; risiko dinasti tiga tahap ikut asas parti |

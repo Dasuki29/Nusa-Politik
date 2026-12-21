@@ -122,6 +122,15 @@
     n.kesetiaan = Object.assign({}, baru.kesetiaan, { akarUmbi: CONFIG.AKAR_UMBI });
     n.keahlian = { sejakTahun: parseInt(lama.tahun, 10), sejakBulan: parseInt(lama.bulan, 10) || 1 };
     n.kabinet = { sejarah: (lama.kabinet && Array.isArray(lama.kabinet.sejarah)) ? salin(lama.kabinet.sejarah) : [] };
+    if (n.keluarga && typeof n.keluarga === 'object') {                     // v15.15: keluarga berpindah bersama; jawatan sayap parti lama tamat, sayap dinilai semula ikut parti baharu
+      var SYl = modul('MyPolitikSayap', 'sayap.js'), tl = parseInt(lama.tahun, 10) || 0, ada = false;
+      (n.keluarga.anak || []).concat(n.keluarga.pasangan ? [n.keluarga.pasangan] : []).forEach(function (a) {
+        if (!a || !a.sayap) { return; } ada = true;
+        a.bekasAras = Math.max(a.bekasAras || 0, a.sayap !== 'utama' ? (a.aras || 0) : 0); a.aras = 0; a.sokong = false; a.sayapTahun = tl; a.bekas = null;
+        if (SYl && SYl.cadangan && a.lahir) { a.sayap = SYl.cadangan(a.j || 'L', tl - a.lahir, baru.parti); }
+      });
+      if (ada) { n.keluarga.berita = ['🔀 Keluarga anda turut berpindah ke ' + baru.parti + ': jawatan sayap dalam parti lama tamat, bermula sebagai ahli biasa.'].concat(n.keluarga.berita || []).slice(0, 3); }
+    }
     var pk = lama.prk && typeof lama.prk === 'object' ? salin(lama.prk) : null; if (pk) { pk.aktif = null; n.prk = pk; }
     // pilihan raya: sejarah kekal; kerusi dikosongkan (Perkara 49A) kecuali dipecat
     var pr = lama.pru && typeof lama.pru === 'object' ? salin(lama.pru) : null, kos = [];

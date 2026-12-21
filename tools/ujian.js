@@ -5742,6 +5742,16 @@ ujian('v15.14 Transisi sayap anak & pasangan: Pemuda 40 -> Induk, Puteri 35 -> W
   sama(K.jawatanAhli(a1), 'AJK Bahagian'); sama(K.keadaan(S2.loadPlayer()).anak[0].tahapSerah, 'A', 'bekas Ketua Pemuda Bahagian: serah tahap A');
   betul(K.jawatanAnak(S2.loadPlayer()).some((x) => x.kod === 'ajk_bahagian'), 'jawatan Induk dalam Struktur');
 });
+ujian('v15.15 Lompat parti: keluarga berpindah (jawatan sayap lama tamat, sayap dinilai ikut parti baharu); nota wakil Bebas dipecat', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(16); P.daftar({ nama: 'Uji Lompat', umur: 60 });
+  const S2 = g2.MyPolitikSave, LP = g2.MyPolitikLompat, D = g2.MyPolitikData;
+  P.tetap({ tahun: 2040, parti: 'UMNO', keluarga: { kaum: 'melayu', pasangan: { nama: 'Siti binti Ali', j: 'P', lahir: 1985, sayap: 'wanita', aras: 3 }, anak: [{ id: 'a1', nama: 'Ali bin Uji', j: 'L', lahir: 2015, sayap: 'pemuda', aras: 5, minat: 60 }, { id: 'a2', nama: 'Aina binti Uji', j: 'P', lahir: 2012, minat: 40 }] } });
+  const lama = S2.loadPlayer(), c = D.getFallbackData().negeri[0].bahagian[0].dun[0].cawangan[0];
+  const baru = S2.buildPlayerProfile({ nama: 'X', demografik: D.tentukanDemografi('L', 35, 'PKR'), cawangan: c, sayap: 'utama', parti: 'PKR', tahunAhli: 0 });
+  const n = LP.gabung(lama, baru), a1 = n.keluarga.anak[0];
+  sama(a1.aras, 0, 'jawatan sayap lama tamat'); sama(a1.bekasAras, 5, 'bekas jawatan disimpan'); sama(a1.sayap, g2.MyPolitikSayap.cadangan('L', 25, 'PKR'), 'sayap ikut parti baharu');
+  sama(n.keluarga.pasangan.aras, 0); sama(n.keluarga.anak[1].sayap, undefined, 'bukan ahli kekal bukan ahli'); betul(/berpindah ke PKR/.test(n.keluarga.berita[0]), 'berita keluarga');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

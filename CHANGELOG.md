@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v15.15 — Lompat parti (rakaman pemain: dipecat WARISAN → PKR)
+
+- Modal lompat parti menyatakan serentak "kerusi dikosongkan" (Perkara 49A) dan "kerusi kekal" (dipecat). Bagi Ahli Parlimen yang menang sebagai calon Bebas, menyertai parti mengosongkan kerusi: amaran kini menyebut "Anda menang kerusi itu sebagai calon Bebas: menyertai parti = kerusi dikosongkan", dan nota dipecat hanya menyebut "tiada penalti Reputasi".
+- Keluarga yang berjawatan sayap dalam parti lama terus memegang jawatan itu dalam parti baharu (cth. "Ketua Puteri Cabang PKR" sejurus lompat). Kini keluarga berpindah bersama sebagai ahli biasa: jawatan sayap lama tamat (bekas jawatan dikira untuk serah kerusi), sayap dinilai semula ikut parti baharu; baris "Keluarga dalam parti" dalam modal dan berita dalam kad Keluarga.
+- Borang pendaftaran lompat parti: "Menjadi ahli … sejak" dikunci kepada "Ahli baharu (<tahun permainan>)" (dahulu "Ahli baharu (2026)" walaupun tahun 2104).
+
 ## v15.14 — 🔄 Transisi sayap anak & pasangan
 
 - Sebelum ini hanya pemain melalui transisi; anak / pasangan kekal dalam sayap asal selamanya (cth. Ketua Pemuda Bahagian berumur 60), dan ahli Induk tiada jawatan.

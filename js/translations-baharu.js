@@ -6547,6 +6547,13 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.15 Lompat parti: keluarga, wakil Bebas */
+  ["⚠️ Perkara 49A: anda {a}. Anda menang kerusi itu sebagai calon Bebas: menyertai parti = kerusi dikosongkan dan PRK diadakan bulan depan. Anda boleh bertanding PRK atas tiket {b}.", "⚠️ Article 49A: you are {a}. You won the seat as an Independent: joining a party = the seat is vacated and a by-election is held next month. You may contest the by-election on the {b} ticket."],
+  ["Anda Ahli Politik Bebas (dipecat): tiada penalti Reputasi.", "You are an Independent Politician (expelled): no Reputation penalty."],
+  ["Keluarga dalam parti", "Family in the party"],
+  ["Ikut berpindah · jawatan sayap lama tamat", "Moves with you · old wing posts end"],
+  ["🔀 Keluarga anda turut berpindah ke {x}: jawatan sayap dalam parti lama tamat, bermula sebagai ahli biasa.", "🔀 Your family moves to {x} with you: their wing posts in the old party end and they start as ordinary members."],
+  ["Ahli baharu ({n})", "New member ({n})"],
   /* v15.14 Transisi sayap keluarga */
   ["🔄 {x} beralih dari {y} ke {z} (had umur sayap).", "🔄 {x} moves from {y} to {z} (wing age limit)."],
   ["Jawatan kini: {x}.", "Post now: {x}."],

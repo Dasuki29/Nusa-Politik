@@ -633,6 +633,7 @@
     selParti.value = keLp; selParti.disabled = true;
     state.parti = keLp; state.blok = null; state.blokManual = false; if (PT) { PT.tetapPilihan(keLp); }
     suaikanBorangParti();
+    var ahLp = $('s-ahli'); if (ahLp) { ahLp.value = '0'; if (ahLp.options[0]) { ahLp.options[0].textContent = 'Ahli baharu (' + (parseInt(LOMPAT.tahun, 10) || 2026) + ')'; } ahLp.disabled = true; }   // v15.15: lompat = ahli baharu tahun semasa permainan (dahulu '2026')
     Promise.resolve(muatData()).then(function () { return tungguPilihan(el.negeri); }).then(function () {
       if (!pilihIkutNama(el.negeri, LOMPAT.negeri)) { return; }
       return tungguPilihan(el.bahagian).then(function () { if (pilihIkutNama(el.bahagian, LOMPAT.bahagian)) { return tungguPilihan(el.dun).then(function () { pilihIkutNama(el.dun, LOMPAT.dun); }); } });
