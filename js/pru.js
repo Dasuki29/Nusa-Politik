@@ -437,7 +437,7 @@
     var pru = getPRU(p), ubah = [], presiden = adalahPresiden(p);
     if (pru.aktif) { return false; }
     [pru.status, pru.statusKedua].forEach(function (st) {
-      if (!st || st.kerajaan !== false || (st.lain && st.jenis !== 'ADUN')) { return; }   // v14.86: ADUN negeri lain disemak ikut kad DUN negeri kerusi
+      if (!st || st.kerajaan !== false || st.bebas || (st.lain && st.jenis !== 'ADUN')) { return; }   // v15.17: wakil Bebas ikut pilihan kedudukan   // v14.86: ADUN negeri lain disemak ikut kad DUN negeri kerusi
       if (st.jenis === 'MP' && presiden) { return; }
       if (kerajaanSemasa(p, st.jenis) === true) { st.kerajaan = true; ubah.push(st.jenis); }
     });

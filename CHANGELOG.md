@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v15.17 — 🧍 Wakil Bebas: mesra kerajaan atau pembangkang (mockup v15.17)
+
+- Wakil rakyat yang menang PRU / PRK sebagai Bebas memilih kedudukan dalam modal "🧍 Kedudukan anda di Dewan" (bulan selepas menang, dan semula setiap penggal baharu):
+  - 🤝 Mesra kerajaan: status kerajaan (peruntukan kawasan penuh, isu / komuniti kerajaan), Imej Awam −3, peluang 12% setiap Januari dilantik Pengerusi GLC rekaan (elaun RM 4,000 + IP 3 sebulan). "Bangkang keras" dalam perbahasan Dewan Rakyat = amaran; kali kedua sokongan ditarik (kembali pembangkang).
+  - ⚖️ Pembangkang bebas: Imej Awam +2, bebas mengundi, peruntukan ×0.4.
+- Kad "🧍 Wakil Rakyat Bebas" (Profil › Jawatan): tukar kedudukan sekali setahun (2 AP, Imej Awam −2 tambahan). Lencana "Ahli Parlimen (Bebas, mesra kerajaan / pembangkang)".
+- Pembetulan status kerajaan automatik (`baikiStatusKerajaan`) tidak lagi menyentuh wakil Bebas. Menyertai parti kekal mengosongkan kerusi (Perkara 49A(1)(b)).
+- ⚠️ Penyimpangan daripada mockup: lantikan Timbalan Menteri tidak dilaksana (hanya Pengerusi GLC); kiraan kerusi blok kerajaan Dewan tidak berubah; tiada undian individu usul tidak percaya bagi MP biasa, jadi "wajib sokong" dikuatkuasakan melalui perbahasan.
+
 ## v15.16 — PRK: calon Bebas bagi pemain dipecat (laporan pemain)
 
 - PRK Damansara (penyandang meninggal dunia): "Mohon dicalonkan" dilumpuhkan dengan sebab "bertanding sebagai calon Bebas", tetapi tiada butang Bebas, jadi pilihan hanya "Tidak bertanding". Kini pemain yang dipecat mendapat pilihan "🧍 Bertanding sebagai calon Bebas" (tanpa kelulusan parti, tanpa jentera / tokoh parti, populariti parti 30), termasuk PRK yang sudah diisytiharkan dalam simpanan. Menang = wakil Bebas (menyertai parti kemudian mengosongkan kerusi).

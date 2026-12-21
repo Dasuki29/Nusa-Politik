@@ -664,6 +664,8 @@
     if (SNm && SNm.prosesBulan) { peristiwa = peristiwa.concat(SNm.prosesBulan().peristiwa || []); }
     var SOSm = muat('MyPolitikSosial', 'sosial.js');                                            // v14.95: media sosial (pengikut, pengurus)
     if (SOSm && SOSm.prosesBulan) { peristiwa = peristiwa.concat(SOSm.prosesBulan().peristiwa || []); }
+    var BBm = muat('MyPolitikBebas', 'bebas.js');                                              // v15.17: wakil Bebas (mesra kerajaan / pembangkang)
+    if (BBm && BBm.prosesBulan) { peristiwa = peristiwa.concat(BBm.prosesBulan().peristiwa || []); }
     var BDm = muat('MyPolitikBadan', 'badan.js');                                              // v15.04: Badan UMNO (UMNOSiswa, KULN, Majlis Ulama, lantikan Presiden)
     if (BDm && BDm.prosesBulan) { peristiwa = peristiwa.concat(BDm.prosesBulan().peristiwa || []); }
     var VTm = muat('MyPolitikVeteran', 'veteran.js');                                          // v15.03: Veteran UMNO (pemilihan Bahagian / Konvensyen, kesan bulanan)

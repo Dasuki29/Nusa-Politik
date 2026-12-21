@@ -390,7 +390,7 @@
   /** v14.19: kad maklumat (syarat Menteri Besar, tiada lobi) untuk tab Profil. */
   function kadProfil(p) {
     function lip(html, buka) { if (!html) { return ''; } var m = /<h2 class="card__title"[^>]*>([\s\S]*?)<\/h2>/.exec(html); return '<details class="card pf-info"' + (buka ? ' open' : '') + '><summary>' + (m ? m[1] : '') + '</summary>' + html.replace(m ? m[0] : '', '').replace(/^\s*<section[^>]*>/, '').replace(/<\/section>\s*$/, '') + '</details>'; }
-    try { return lip(kadSemakMB(p), true) + (KB && !KB.ringkasan(p).hasGovernmentRole && !KB.ringkasan(p).lobi ? lip(kadTiadaLobi(p), false) : ''); } catch (e) { return ''; }
+    try { return (W.MyPolitikBebasUI ? W.MyPolitikBebasUI.kad(p) : '') + lip(kadSemakMB(p), true) + (KB && !KB.ringkasan(p).hasGovernmentRole && !KB.ringkasan(p).lobi ? lip(kadTiadaLobi(p), false) : ''); } catch (e) { return ''; }
   }
   function bannerPenyata(p) {      // v14.78: penyata perbelanjaan pilihan raya (31 hari)
     var r = PRU.ringkasan(p), py = r.penyata, pt = r.petisyen, h = '';
@@ -403,7 +403,7 @@
   }
   function lencana(p) {
     var h = '', pru = PRU.getPRU(p), kb = KB ? KB.getKabinet(p) : null;
-    PRU.semuaStatus(p).forEach(function (s) { h += '<span class="badge-office badge-office--menteri" title="Kerusi ' + esc(s.kerusi) + '">' + (s.jenis === 'ADUN' ? 'ADUN' : 'Ahli Parlimen') + (s.bebas ? ' (Bebas)' : '') + '</span> '; });
+    PRU.semuaStatus(p).forEach(function (s) { h += '<span class="badge-office badge-office--menteri" title="Kerusi ' + esc(s.kerusi) + '">' + (s.jenis === 'ADUN' ? 'ADUN' : 'Ahli Parlimen') + (s.bebas ? (s.sikap === 'kerajaan' ? ' (Bebas, mesra kerajaan)' : s.sikap === 'pembangkang' ? ' (Bebas, pembangkang)' : ' (Bebas)') : '') + '</span> '; });   // v15.17
     if (PRU.pengkhianat && PRU.pengkhianat(p)) { h += '<span class="badge-office badge-office--gantung" title="Bertanding sebagai calon Bebas menentang calon parti">Pengkhianat Parti</span> '; }   // v13.87    // v7.55: dua jawatan wakil rakyat dipapar serentak
     if (kb && kb.hasGovernmentRole) { h += '<span class="badge-office badge-office--menteri">' + esc(kb.portfolioName) + '</span>'; }
     if (W.MyPolitikSenat ? W.MyPolitikSenat.aktif(p) : (W.MyPolitikSabahBN && W.MyPolitikSabahBN.adalah(p) && W.MyPolitikSabahBN.senatorAktif(p))) { h += ' <span class="badge-office badge-office--menteri">Senator</span>'; }   // v14.21: semua parti   // v13.16: MIC Sabah

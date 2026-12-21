@@ -2147,6 +2147,7 @@
     //                                            // v7.34: Presiden/Pengerusi membuat lantikan
     var modal0 = bilModal;                                                     // v14.43: tetingkap wajib selepas ini dikira
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
+    if (W.MyPolitikBebasUI && W.MyPolitikBebasUI.selepasBulan) { await W.MyPolitikBebasUI.selepasBulan(r.peristiwa); }     // v15.17: wakil Bebas pilih kedudukan
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)
     if (W.NusaIntegriti_UI && W.NusaIntegriti_UI.selepasBulan) { await W.NusaIntegriti_UI.selepasBulan(r.peristiwa); }     // v7.58: Whip & Audit SPRM
     if (W.NusaMedia_UI && W.NusaMedia_UI.selepasBulan) { await W.NusaMedia_UI.selepasBulan(r.peristiwa); }     // v7.59: sidang media rawak

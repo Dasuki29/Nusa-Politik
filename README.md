@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/bebas.js`, `js/bebas-ui.js` (v15.17) | 🧍 Wakil Bebas: mesra kerajaan / pembangkang (modal selepas menang, kad Profil, tukar setahun sekali, amaran Dewan, Pengerusi GLC) |
 | `js/prk.js`, `js/pru-ui.js` (v15.16) | PRK: pemain dipecat boleh bertanding sebagai calon Bebas |
 | `js/lompat.js`, `js/lompat-ui.js`, `js/app.js` (v15.15) | Lompat parti: keluarga berpindah (jawatan sayap lama tamat), nota wakil Bebas dipecat, tahun keahlian baharu |
 | `js/keluarga.js`, `js/keluarga-ui.js` (v15.14) | 🔄 Transisi sayap anak & pasangan (Puteri → Wanita, Pemuda → Induk, Putera → Pemuda, Wanita → Induk), jawatan Induk, bekas jawatan |
@@ -310,6 +311,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
+node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07, ibu bapa & adik-beradik v15.11
 node tools/ujian-badan.js            # pelayar: Badan UMNO (kelayakan, sertai, aktiviti, tawaran lantikan, barisan Presiden, lencana, Struktur, kes disiplin & badan bebas v15.06), EN v15.04
 node tools/ujian-veteran.js          # pelayar: Veteran UMNO (sertai, aktiviti, pemilihan, lencana, Struktur, pencapaian), EN v15.03

@@ -5762,6 +5762,26 @@ ujian('v15.16 PRK: pemain dipecat boleh bertanding sebagai calon Bebas (dahulu h
   const kl = K.kelayakan(S2.loadPlayer()); betul(kl.boleh && kl.bebas, 'layak Bebas');
   const m = K.mohonCalon({ rng: () => 0.99 }); betul(m.ok && m.diluluskan, m.ralat || ''); const a = K.getPRK(S2.loadPlayer()).aktif; sama(a.fasa, 'calon'); betul(a.bebas, 'bendera Bebas'); sama(a.partiPopulariti, K.CONFIG.BEBAS_POPULARITI);
 });
+ujian('v15.17 Wakil Bebas: pilih mesra kerajaan / pembangkang, peruntukan, tukar setahun sekali, langgar sokongan, GLC, penggal baharu', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(18); P.daftar({ nama: 'Uji Bebas', umur: 50 });
+  const S2 = g2.MyPolitikSave, B = g2.MyPolitikBebas, DR = g2.MyPolitikDewanRakyat;
+  const pr = g2.MyPolitikPRU.getPRU(S2.loadPlayer()); pr.status = { jenis: 'MP', kerusi: 'Damansara', sejakTahun: 2030, kerajaan: false, bebas: true }; pr.mulaIdx = 2030 * 12 + 5;
+  P.tetap({ tahun: 2030, bulan: 6, ap: 20, myr: 10000, pru: pr });
+  betul(B.perluPilih(S2.loadPlayer()), 'perlu pilih'); betul(B.prosesBulan({ rng: () => 0.99 }).peristiwa.some((e) => e.jenis === 'bebas_pilih'), 'peristiwa pilih');
+  const im0 = 100 - (g2.MyPolitikMedia.getMedia(S2.loadPlayer()).persepsi || 0);
+  betul(B.pilih('kerajaan').ok, 'pilih mesra'); let p = S2.loadPlayer(); sama(p.pru.status.kerajaan, true); sama(p.pru.status.sikap, 'kerajaan'); sama(100 - g2.MyPolitikMedia.getMedia(p).persepsi, im0 - 3, 'Imej −3');
+  betul(!B.perluPilih(p)); sama(B.pilih('pembangkang').ok, false, 'sudah dipilih');
+  // langgar: bangkang keras dua kali -> sokongan ditarik
+  sama(B.langgar(), '⚠️ Amaran kerajaan: wakil Bebas mesra kerajaan dijangka menyokong kerajaan. Sekali lagi, sokongan ditarik.'); betul(/menarik sokongan/.test(B.langgar())); sama(S2.loadPlayer().pru.status.kerajaan, false, 'kembali pembangkang');
+  // tukar sekali setahun
+  betul(B.tukar().ok, 'tukar'); sama(S2.loadPlayer().pru.status.sikap, 'kerajaan'); sama(B.tukar().ok, false, 'sekali setahun');
+  // GLC Januari
+  P.tetap({ tahun: 2031, bulan: 1 }); const ev = B.prosesBulan({ rng: () => 0.01 }).peristiwa; betul(ev.some((e) => /Pengerusi/.test(e.mesej)), 'tawaran GLC'); const m0 = S2.loadPlayer().myr;
+  P.tetap({ bulan: 2 }); B.prosesBulan({ rng: () => 0.99 }); sama(S2.loadPlayer().myr, m0 + B.CONFIG.GLC.elaun, 'elaun GLC');
+  // penggal baharu -> pilih semula
+  const pr2 = g2.MyPolitikPRU.getPRU(S2.loadPlayer()); pr2.mulaIdx = 2035 * 12 + 5; P.tetap({ pru: pr2 }); betul(B.perluPilih(S2.loadPlayer()), 'penggal baharu: pilih semula');
+  P.tetap({ pru: Object.assign(g2.MyPolitikPRU.getPRU(S2.loadPlayer()), { status: { jenis: 'MP', kerusi: 'X', kerajaan: true } }) }); betul(!B.perluPilih(S2.loadPlayer()), 'bukan Bebas');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
