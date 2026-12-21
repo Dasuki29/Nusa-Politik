@@ -6547,6 +6547,12 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.16 PRK calon Bebas */
+  ["🧍 Bertanding sebagai calon Bebas", "🧍 Run as an Independent candidate"],
+  ["Tanpa jentera & tokoh parti · peruntukan minimum RM {n}", "No party machinery or leaders · minimum allocation RM {n}"],
+  ["Tanpa jentera & tokoh parti", "No party machinery or leaders"],
+  ["Anda menghantar borang pencalonan sebagai calon Bebas untuk PRK {x}. Tetapkan peruntukan kempen kilat.", "You file your nomination as an Independent candidate for the {x} by-election. Set your snap campaign allocation."],
+  ["Calon Bebas PRK {x}", "Independent by-election candidate {x}"],
   /* v15.15 Lompat parti: keluarga, wakil Bebas */
   ["⚠️ Perkara 49A: anda {a}. Anda menang kerusi itu sebagai calon Bebas: menyertai parti = kerusi dikosongkan dan PRK diadakan bulan depan. Anda boleh bertanding PRK atas tiket {b}.", "⚠️ Article 49A: you are {a}. You won the seat as an Independent: joining a party = the seat is vacated and a by-election is held next month. You may contest the by-election on the {b} ticket."],
   ["Anda Ahli Politik Bebas (dipecat): tiada penalti Reputasi.", "You are an Independent Politician (expelled): no Reputation penalty."],

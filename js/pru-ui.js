@@ -967,7 +967,8 @@
           var j = await modal({
             tajuk: '⚡ Pilihan Raya Kecil',
             isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + esc(r.sebab) + '</b> (kerusi ' + (a.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + esc(a.nama) + '). Hari mengundi dalam <b>7 hari</b>.</p><p style="font-size:.85rem">Sentimen nasional: <b>' + (r.sentimen > 0 ? '+' : '') + r.sentimen + '</b> · ' + (a.pertahan ? 'Kerusi dipertahankan oleh parti anda (kalah = penalti lebih berat).' : 'Kerusi dimenangi pihak lawan sebelum ini (menang = bonus tambahan).') + '</p><ul class="acara__pil">' +
-              opsi('calon', 'Mohon dicalonkan', 'Syor IP ≥ ' + kl.ipMin + ' · peruntukan minimum RM ' + fmt(kl.minPeruntukan) + '<br>' + (kl.boleh ? 'Peluang diluluskan ± ' + kl.peluang + '%' : esc(kl.sebab.join('; '))), kl.boleh && (Number(p.myr) || 0) >= kl.minPeruntukan) +
+              (kl.bebas ? opsi('calon', '🧍 Bertanding sebagai calon Bebas', 'Tanpa jentera & tokoh parti · peruntukan minimum RM ' + fmt(kl.minPeruntukan), (Number(p.myr) || 0) >= kl.minPeruntukan) :   // v15.16
+              opsi('calon', 'Mohon dicalonkan', 'Syor IP ≥ ' + kl.ipMin + ' · peruntukan minimum RM ' + fmt(kl.minPeruntukan) + '<br>' + (kl.boleh ? 'Peluang diluluskan ± ' + kl.peluang + '%' : esc(kl.sebab.join('; '))), kl.boleh && (Number(p.myr) || 0) >= kl.minPeruntukan)) +
               opsi('tidak', 'Tidak bertanding', 'Tiada risiko kehilangan IP.', true) + '</ul>', butang: [] });
           if (!j) { break; }
           if (j === 'tidak') { var t = PK.tidakBertanding(); toast(t.mesej || t.ralat, t.ok ? 'ok' : 'ralat'); segarkan(); break; }

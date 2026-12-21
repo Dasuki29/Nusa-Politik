@@ -136,6 +136,7 @@
     var sebab = o.sebab === 'kematian' || o.sebab === 'peletakan' || o.sebab === 'petisyen' ? o.sebab : (r() < CONFIG.PELUANG_KEMATIAN ? 'kematian' : 'peletakan');
     var pertahan = o.pertahan !== undefined ? !!o.pertahan : r() < CONFIG.PELUANG_PERTAHAN;
     var profil = PRU().profilKawasan(p);
+    if (!o.lompat && !o.bebas && dipecatK(p)) { o = Object.assign({}, o, { bebas: true }); }   // v15.16: pemain dipecat hanya boleh bertanding Bebas
     var lawanSenarai = lawanPRK(p, profil, o.lompat, o.bebas);
     prk.aktif = {
       fasa: 'isytihar', jenis: jenis, sebab: sebab, pertahan: pertahan, constituencyType: profil, lawan: lawanSenarai[0],
@@ -161,11 +162,13 @@
   }
 
   /* --------------------------------------------------------- PENCALONAN */
+  function dipecatK(p) { var Pr = PRU(); try { return !!(Pr && Pr.dipecat && Pr.dipecat(p)); } catch (e) { return false; } }
   function kelayakan(p) {
     var prk = getPRK(p), a = prk.aktif;
     if (!a) { return null; }
     var kl = PRU().kelayakan(p)[a.jenis], c = CONFIG[a.jenis];
-    if (a.lompat || a.bebas) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100 }; }   // v13.51: bekas penyandang yang lompat parti
+    if (a.lompat || a.bebas) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100, bebas: !!a.bebas }; }
+    if (dipecatK(p)) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100, bebas: true, bebasBaru: true }; }   // v15.16: dipecat -> bertanding Bebas (dahulu tiada pilihan)   // v13.51: bekas penyandang yang lompat parti
     return { boleh: kl.boleh, sebab: kl.sebab, ipMin: kl.ipMin, minPeruntukan: c.minPeruntukan, peluang: clamp(kl.peluang + Math.round(CONFIG.TERIMA_BONUS * 100), 20, 95) };
   }
   function mohonCalon(o) {
@@ -174,6 +177,12 @@
     var kl = kelayakan(p);
     if (!kl.boleh) { return { ok: false, ralat: kl.sebab.join('; ') }; }
     if ((Number(p.myr) || 0) < kl.minPeruntukan) { return { ok: false, ralat: 'Dana tidak cukup (minimum RM ' + kl.minPeruntukan.toLocaleString('ms-MY') + ').' }; }
+    if (kl.bebasBaru) { a.bebas = true; a.pertahan = false; a.partiPopulariti = CONFIG.BEBAS_POPULARITI; a.lawan = lawanPRK(p, a.constituencyType, false, true)[0] || a.lawan; }   // v15.16
+    if (kl.bebas) {
+      a.fasa = 'calon';
+      simpan(prk, {}, { log: { tindakan: 'prk_calon', nama: 'Calon Bebas PRK ' + a.nama, peringkat: 'ahli' } });
+      return { ok: true, diluluskan: true, mesej: 'Anda menghantar borang pencalonan sebagai calon Bebas untuk PRK ' + a.nama + '. Tetapkan peruntukan kempen kilat.' };
+    }
     if (rng(o)() * 100 < kl.peluang) {
       a.fasa = 'calon';
       simpan(prk, {}, { log: { tindakan: 'prk_calon', nama: 'Dicalonkan PRK ' + a.nama, peringkat: 'ahli' } });

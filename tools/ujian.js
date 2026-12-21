@@ -5752,6 +5752,16 @@ ujian('v15.15 Lompat parti: keluarga berpindah (jawatan sayap lama tamat, sayap 
   sama(a1.aras, 0, 'jawatan sayap lama tamat'); sama(a1.bekasAras, 5, 'bekas jawatan disimpan'); sama(a1.sayap, g2.MyPolitikSayap.cadangan('L', 25, 'PKR'), 'sayap ikut parti baharu');
   sama(n.keluarga.pasangan.aras, 0); sama(n.keluarga.anak[1].sayap, undefined, 'bukan ahli kekal bukan ahli'); betul(/berpindah ke PKR/.test(n.keluarga.berita[0]), 'berita keluarga');
 });
+ujian('v15.16 PRK: pemain dipecat boleh bertanding sebagai calon Bebas (dahulu hanya "Tidak bertanding")', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(17); P.daftar({ nama: 'Uji Bebas PRK', umur: 50 });
+  const S2 = g2.MyPolitikSave, K = g2.MyPolitikPRK, E = g2.MyPolitikEtika;
+  P.tetap({ myr: 100000, ip: 300, etika: Object.assign(E.getEtika(S2.loadPlayer()), { status: 'dipecat' }) });
+  // PRK sedia ada tanpa bendera Bebas (simpanan lama)
+  const prk = K.getPRK(S2.loadPlayer()); prk.aktif = { fasa: 'isytihar', jenis: 'PARLIMEN', sebab: 'kematian', pertahan: false, constituencyType: 'URBAN', lawan: 'PKR', nama: 'Damansara', kod: 'P.106', hari: 0, hariBaki: 7, voterSupport: 0, campaignFunds: 0, jentera: 70, dermaGuna: 0, log: [], partiPopulariti: 45, sentimenSemasa: -7 };
+  P.tetap({ prk: prk });
+  const kl = K.kelayakan(S2.loadPlayer()); betul(kl.boleh && kl.bebas, 'layak Bebas');
+  const m = K.mohonCalon({ rng: () => 0.99 }); betul(m.ok && m.diluluskan, m.ralat || ''); const a = K.getPRK(S2.loadPlayer()).aktif; sama(a.fasa, 'calon'); betul(a.bebas, 'bendera Bebas'); sama(a.partiPopulariti, K.CONFIG.BEBAS_POPULARITI);
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

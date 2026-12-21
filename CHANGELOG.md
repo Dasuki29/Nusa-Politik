@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v15.16 — PRK: calon Bebas bagi pemain dipecat (laporan pemain)
+
+- PRK Damansara (penyandang meninggal dunia): "Mohon dicalonkan" dilumpuhkan dengan sebab "bertanding sebagai calon Bebas", tetapi tiada butang Bebas, jadi pilihan hanya "Tidak bertanding". Kini pemain yang dipecat mendapat pilihan "🧍 Bertanding sebagai calon Bebas" (tanpa kelulusan parti, tanpa jentera / tokoh parti, populariti parti 30), termasuk PRK yang sudah diisytiharkan dalam simpanan. Menang = wakil Bebas (menyertai parti kemudian mengosongkan kerusi).
+
 ## v15.15 — Lompat parti (rakaman pemain: dipecat WARISAN → PKR)
 
 - Modal lompat parti menyatakan serentak "kerusi dikosongkan" (Perkara 49A) dan "kerusi kekal" (dipecat). Bagi Ahli Parlimen yang menang sebagai calon Bebas, menyertai parti mengosongkan kerusi: amaran kini menyebut "Anda menang kerusi itu sebagai calon Bebas: menyertai parti = kerusi dikosongkan", dan nota dipecat hanya menyebut "tiada penalti Reputasi".
