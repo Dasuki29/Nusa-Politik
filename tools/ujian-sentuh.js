@@ -46,6 +46,19 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
     const toast = await pg.evaluate(() => Array.from(document.querySelectorAll('#toasts *, .toast, .pp-toast')).map((e) => e.textContent).join(' | '));
     semak(toast.indexOf(t) >= 0, 'ketik butang lumpuh: toast sebab "' + t + '" (dapat: ' + toast.slice(0, 200) + ')');
   }
+  // v15.11: ibu bapa bernama + interaksi adik-beradik
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { ap: 10, myr: 100000, keluarga: Object.assign({}, p.keluarga, { saudara: [{ nama: 'Amirul Farhan bin Tengku Abdullah', j: 'L', kerjaya: 'penjawat', tua: true }, { nama: 'Habsah Ain binti Tengku Abdullah', j: 'P', kerjaya: 'politik', tua: true }, { nama: 'Mazlan Iskandar bin Tengku Abdullah', j: 'L', kerjaya: 'guru', tua: false }] }) } }); NusaUI.render(); });
+  await pg.waitForTimeout(400);
+  const kad2 = await pg.textContent('.kl-kad');
+  semak(/Tengku Abdullah bin Tengku /.test(kad2), 'v15.11: nama ayah daripada nama pemain');
+  semak(/Kakak · Tengku Habsah Ain binti Tengku Abdullah/.test(kad2), 'v15.11: label & nama adik-beradik (awalan Tengku)');
+  semak((await pg.$$('.kl-kad [data-kl^="sd:"]')).length >= 6, 'v15.11: butang tindakan adik-beradik');
+  const hub0 = await pg.evaluate(() => MyPolitikKeluarga.getK(MyPolitikSave.loadPlayer()).saudara[0].hub);
+  await pg.click('.kl-kad [data-kl="sd:s0:jumpa"]'); await pg.waitForTimeout(400);
+  semak(await pg.evaluate(() => MyPolitikKeluarga.getK(MyPolitikSave.loadPlayer()).saudara[0].hub) === Math.min(100, hub0 + 8), 'v15.11: jumpa: hubungan +8');
+  await pg.click('.kl-kad [data-kl="ortu:ziarah"]'); await pg.waitForTimeout(400);
+  semak(await pg.evaluate(() => MyPolitikKeluarga.getK(MyPolitikSave.loadPlayer()).ziarahBulan > 0), 'v15.11: ziarah ibu bapa');
+  if (process.env.SHOT) { const el = await pg.$('.kl-sd'); if (el) { await el.scrollIntoViewIfNeeded(); } await pg.screenshot({ path: process.env.SHOT, fullPage: false }); }
   semak(!ralat.length, 'Ralat JavaScript: ' + ralat.join(' | '));
   await br.close(); srv.close();
   if (gagal.length) { console.log('GAGAL:\n - ' + gagal.join('\n - ')); process.exit(1); } else { console.log('Ujian sentuh & keturunan lulus.'); }

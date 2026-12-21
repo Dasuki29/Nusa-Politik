@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.11 — 🧓 Ibu bapa & adik-beradik (mockup v15.11)
+
+- Ibu bapa bernama: nama ayah diambil daripada nama pemain ("bin Tengku Abdullah" → Tengku Abdullah bin Tengku …; a/l, anak, keturunan dikekalkan), ibu dijana; kerjaya ibu bapa. Nama adik-beradik diselaraskan supaya berkongsi bapa dengan pemain (dan awalan keturunan), tanpa nama berulang.
+- Tindakan: 🏡 Ziarah ibu bapa (sebulan sekali), 🤲 Minta restu sebelum PRU (musim kempen), 🎉 Rumah terbuka perayaan ikut kaum (setahun sekali, semua hubungan +10).
+- Adik-beradik: label Abang / Kakak / Adik, umur, bar hubungan; ☕ Jumpa; tindakan ikut kerjaya (penjawat: maklumat dalaman; politik: kempen bersama / sokong pencalonan, bonus pemilihan cawangan / bahagian +1 bila AJK Bahagian & hubungan ≥ 50; guru: tuisyen kampung; kontraktor: isytihar jarak).
+- Hubungan −2 sebulan jika tidak berjumpa 6 bulan; ahli politik dengan hubungan < 25 boleh menjadi pengkritik. Peristiwa: ibu / ayah uzur (tanggung rawatan: peluang meninggal tahun itu ÷2), pinjaman RM 5,000, penjawat awam disiasat; pertikaian harta pusaka bila ibu bapa meninggal (hubungan < 40).
+- ⚠️ Angka kesan, kekerapan dan ambang hubungan ialah penyeimbang simulasi.
+
 ## v15.10 — Calon Menteri Besar (laporan pemain)
 
 - "Dato' Hariz bin Badrul · Ketua Wanita Negeri": nama NPC dijana (20% perempuan) sebelum jawatan dipilih. Kini jawatan dipilih dahulu: Ketua Wanita / Puteri Negeri perempuan, Ketua Pemuda Negeri lelaki dan generasi muda.

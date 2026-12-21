@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/keluarga.js`, `js/keluarga-ui.js` (v15.11) | 🧓 Ibu bapa bernama (ziarah, restu, rawatan) & adik-beradik berinteraksi (hubungan, jumpa, tindakan ikut kerjaya, rumah terbuka, pusaka) |
 | `js/laluan.js`, `js/laluan-ui.js` (v15.10) | Calon Menteri Besar NPC: jantina / generasi ikut jawatan (Ketua Wanita Negeri perempuan) |
 | `js/pru.js`, `js/pru-ui.js` (v15.09) | Bar keputusan pengundian: peratus sebaris + petunjuk; label lawan bukan parti sendiri / parti asal calon Bebas |
 | `js/keluarga.js` (v15.08) | Pasangan / menantu keturunan dari generator lama: gelaran bapa ditambah ("Sharifah … binti Syed …") |
@@ -304,7 +305,7 @@ node tools/sim-imbangan.js 400  # analisis imbangan PRU (kadar menang ikut mod b
 node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pelayar (selari, ulang yang gagal sekali)
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
-node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07
+node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07, ibu bapa & adik-beradik v15.11
 node tools/ujian-badan.js            # pelayar: Badan UMNO (kelayakan, sertai, aktiviti, tawaran lantikan, barisan Presiden, lencana, Struktur, kes disiplin & badan bebas v15.06), EN v15.04
 node tools/ujian-veteran.js          # pelayar: Veteran UMNO (sertai, aktiviti, pemilihan, lencana, Struktur, pencapaian), EN v15.03
 node tools/ujian-psm.js          # pelayar: daftar PSM (Sungai Siput), kad Parti Kecil, istilah, EN v14.96

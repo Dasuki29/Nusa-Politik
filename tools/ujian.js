@@ -5687,6 +5687,22 @@ ujian('v15.10 Calon Menteri Besar: Ketua Wanita Negeri perempuan, Ketua Pemuda N
   }
   betul(w > 0 && pm > 0, 'sampel Wanita (' + w + ') dan Pemuda (' + pm + ')');
 });
+ujian('v15.11 Ibu bapa bernama & adik-beradik: nama ayah daripada nama pemain, label, jumpa / tindakan kerjaya, hubungan menurun, bonus pemilihan', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(12); P.daftar({ nama: 'Tengku Roslan Redzuan bin Tengku Abdullah', umur: 40 });
+  const S2 = g2.MyPolitikSave, K = g2.MyPolitikKeluarga;
+  P.tetap({ ap: 30, myr: 100000, keluarga: { kaum: 'melayu', anak: [], saudara: [{ nama: 'Amirul bin Ali', j: 'L', kerjaya: 'penjawat', tua: true }, { nama: 'Habsah binti Ali', j: 'P', kerjaya: 'politik', tua: true }, { nama: 'Zul bin Ali', j: 'L', kerjaya: 'kontraktor', tua: false }] } });
+  let v = K.keadaan(S2.loadPlayer()).v77;
+  betul(/^Tengku Abdullah bin Tengku \S/.test(v.ibubapa[0].nama), 'ayah: ' + v.ibubapa[0].nama); betul(/ binti /.test(v.ibubapa[1].nama) && !!v.ibubapa[1].kerjaya, 'ibu bernama');
+  sama(v.saudara.map((x) => x.label).join(','), 'Abang,Kakak,Adik'); betul(/^Tengku \S.* binti Tengku Abdullah$/.test(v.saudara[1].nama), 'adik-beradik berkongsi bapa: ' + v.saudara[1].nama);
+  const h0 = v.saudara[0].hub; betul(K.aksiSaudara('s0', 'jumpa').ok, 'jumpa'); sama(K.keadaan(S2.loadPlayer()).v77.saudara[0].hub, Math.min(100, h0 + 8)); sama(K.aksiSaudara('s0', 'jumpa').ok, false, 'sekali sebulan');
+  sama(K.aksiSaudara('s0', 'tuisyen').ok, false, 'tidak sesuai kerjaya'); betul(K.aksiSaudara('s0', 'maklumat').ok, 'maklumat dalaman');
+  betul(K.aksiSaudara('s2', 'jarak').ok, 'isytihar jarak'); betul(!K.PERISTIWA.filter((e) => e.kod === 'projek')[0].syarat(S2.loadPlayer(), K.getK(S2.loadPlayer())), 'jarak: tiada peristiwa projek');
+  betul(K.aksiOrtu('ziarah').ok, 'ziarah'); sama(K.aksiOrtu('ziarah').ok, false, 'ziarah sekali sebulan'); betul(K.aksiOrtu('terbuka').ok, 'rumah terbuka');
+  // hubungan menurun selepas 6 bulan tidak berjumpa
+  const k = K.getK(S2.loadPlayer()); k.saudara.forEach((x) => { x.jumpa = 1; x.hub = 60; }); P.tetap({ keluarga: k, bulan: 6 }); K.prosesBulan({ rng: () => 0.99 });
+  betul(K.getK(S2.loadPlayer()).saudara.every((x) => x.hub === 58), 'hubungan -2');
+  const k2 = K.getK(S2.loadPlayer()); k2.saudara[1].aras = 3; k2.saudara[1].hub = 70; k2.saudara[1].parti = S2.loadPlayer().parti; P.tetap({ keluarga: k2 }); sama(K.bonusSaudara(S2.loadPlayer(), 'bahagian'), 1, 'bonus pemilihan adik-beradik AJK Bahagian');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
