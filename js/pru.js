@@ -946,7 +946,7 @@
   /** Pecahan undi semasa (anggaran) untuk paparan. */
   function pecahan(a) {
     var s1 = clamp(30 + a.voterSupport * 0.4 + (a.ofsetKerusi || 0), 5, 95), lw = a.lawan && a.lawan.length ? a.lawan : lawanPool(a.constituencyType);
-    if (!a.isThreeCorneredFight) { return [{ nama: 'Anda (UMNO)', nilai: round1(s1), ke: 'anda' }, { nama: lw[0], nilai: round1(100 - s1), ke: 'lawan' }]; }
+    if (!a.isThreeCorneredFight) { return [{ nama: namaAnda(a), nilai: round1(s1), ke: 'anda' }, { nama: lw[0], nilai: round1(100 - s1), ke: 'lawan' }]; }
     var u = bahagiUndi(a, s1);                                                     // v13.87: calon Bebas
     return [{ nama: namaAnda(a), nilai: round1(u.anda), ke: 'anda' }, { nama: namaKedua(a), nilai: round1(u.rakan), ke: 'rakan' }, { nama: lw[0], nilai: round1(u.lawan), ke: 'lawan' }];
   }

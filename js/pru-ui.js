@@ -1022,7 +1022,7 @@
     if (!a || a.fasa !== 'keputusan' || !a.keputusan) { return; }
     var k = a.keputusan, h = '<div class="pru-menang' + (k.menang ? '' : ' pru-kalah') + '">' + (k.menang ? '🎉 Anda Menang PRK!' : 'Anda Tewas PRK') + '</div>';
     h += '<p style="text-align:center"><b>' + (k.menang ? (a.jenis === 'DUN' ? 'ADUN ' : 'Ahli Parlimen ') : 'Kerusi ') + esc(a.nama) + '</b></p>';
-    h += pecahHtml([{ nama: 'Anda (UMNO)', nilai: k.anda, ke: 'anda' }, { nama: k.lawanNama, nilai: k.lawan, ke: 'lawan' }]);
+    h += pecahHtml([{ nama: a.bebas ? 'Anda (Bebas)' : 'Anda (UMNO)', nilai: k.anda, ke: 'anda' }, { nama: k.lawanNama, nilai: k.lawan, ke: 'lawan' }]);   // v15.18
     h += info78(k);   // v14.81: kiraan langsung, keluar mengundi, kiraan semula, perbelanjaan
     h += '<div class="kv"><span>Majoriti</span><b>' + (k.tanpaBertanding ? 'tanpa bertanding' : (k.menang ? '' : 'kalah ') + fmt(k.majoriti) + ' undi') + '</b></div><div class="kv"><span>Ayunan sentimen nasional</span><b>' + (k.sentimen > 0 ? '+' : '') + k.sentimen + '%</b></div>';
     h += k.menang ? '<h3 style="margin:12px 0 4px">Ganjaran</h3><div class="kv"><span>Pengaruh (IP)</span><b class="pru-ok">+' + k.bonusIp + '</b></div><div class="kv"><span>Kestabilan</span><b class="pru-ok">' + esc(k.stabil) + '</b></div>'

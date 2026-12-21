@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.18 — Unsur parti dibuang bagi pemain Bebas (rakaman pemain: dipecat PKR)
+
+- Bar atas: logo PKR + "PKR" → logo Nusa Politik + "Bebas" semasa pemain dipecat (dipulihkan apabila menyertai parti).
+- PRK kempen kilat / keputusan: "Anda (PKR)" (UMNO dijenamakan semula) → "Anda (Bebas)" bagi calon Bebas; juga bar PRU dua penjuru.
+- Kad Kerusi Parlimen / DUN: "Pakatan Harapan (★ parti anda)" → "(bekas parti anda)".
+- Sentimen Pengundi: tiada "Sokongan AJK" dan "Populariti parti" bagi Bebas (diganti Reputasi peribadi); kad Sokongan & Reputasi: "Reputasi Parti" → "Reputasi peribadi".
+- Kad hitam "Anda telah dipecat" (rayuan / sertai parti lain / bertanding Bebas) kekal.
+
 ## v15.17 — 🧍 Wakil Bebas: mesra kerajaan atau pembangkang (mockup v15.17)
 
 - Wakil rakyat yang menang PRU / PRK sebagai Bebas memilih kedudukan dalam modal "🧍 Kedudukan anda di Dewan" (bulan selepas menang, dan semula setiap penggal baharu):

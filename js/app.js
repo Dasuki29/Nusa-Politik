@@ -965,7 +965,7 @@
       var INCz = W.MyPolitikIncumbent, zon = k === 'penentang' && INCz && INCz.zonAtasPagar ? INCz.zonAtasPagar(v) : null;      // v8.9: zon Atas Pagar
       h += bar('Sokongan ' + S.KESETIAAN_LABEL[k] + (zon ? ' · ' + (zon === 'musuh' ? 'Memusuhi' : zon === 'sokong' ? 'Condong sokong' : 'Goyah') : ''), v, (k === 'akarUmbi' && v < 40) || zon === 'musuh');
     });
-    h += bar('Reputasi Parti', p.reputasi, false);
+    h += bar(pecatS ? 'Reputasi peribadi' : 'Reputasi Parti', p.reputasi, false);   // v15.18
     $('s-kesetiaan').innerHTML = h;
 
     function rmIsu(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('ms-MY'); }
@@ -1810,6 +1810,7 @@
   }
 
   function render() {                                                   // v14.86: loadPlayer dikongsi sepanjang satu render (Profil lambat / lag)
+    try { if (W.MyPolitikParti && W.MyPolitikParti.logoBebas) { W.MyPolitikParti.logoBebas(); } } catch (eLB) { /* abai */ }   // v15.18: jenama Bebas di bar atas
     if (S.snapshot) { S.snapshot(true); }
     try { return renderAsal.apply(this, arguments); } finally { if (S.snapshot) { S.snapshot(false); } }
   }

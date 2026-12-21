@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/parti.js`, `js/paparan.js`, `js/prk.js`, `js/pru-ui.js`, `js/app.js` (v15.18) | Pemain dipecat (Bebas): logo Nusa + "Bebas" di bar atas, "bekas parti anda", sentimen tanpa AJK / populariti parti, "Anda (Bebas)" dalam PRK |
 | `js/bebas.js`, `js/bebas-ui.js` (v15.17) | 🧍 Wakil Bebas: mesra kerajaan / pembangkang (modal selepas menang, kad Profil, tukar setahun sekali, amaran Dewan, Pengerusi GLC) |
 | `js/prk.js`, `js/pru-ui.js` (v15.16) | PRK: pemain dipecat boleh bertanding sebagai calon Bebas |
 | `js/lompat.js`, `js/lompat-ui.js`, `js/app.js` (v15.15) | Lompat parti: keluarga berpindah (jawatan sayap lama tamat), nota wakil Bebas dipecat, tahun keahlian baharu |

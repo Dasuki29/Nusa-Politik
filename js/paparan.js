@@ -345,6 +345,7 @@
   /** v13.31: pemain PAS = slot gabungan pemain ialah Perikatan Nasional; slot lawan 'PN' dalaman mewakili Barisan Nasional. */
   function adalahPN(p) { return !!p && (p.parti === 'PAS' || p.parti === 'BERSATU'); }   // v13.89: BERSATU
   /** v13.34: pemain PKR = slot gabungan pemain ialah Pakatan Harapan; slot lawan 'PH' dalaman mewakili Barisan Nasional. */
+  function dipecatPp(p) { var PRx = root.MyPolitikPRU; try { return !!(p && PRx && PRx.dipecat && PRx.dipecat(p)); } catch (e) { return false; } }   // v15.18: bukan ahli parti (Bebas)
   function adalahPH(p) { return !!p && (p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH'); }   // v13.37: DAP juga
   function modGab(p) {
     var n = p && p.parti === 'BERSATU' ? ['MyPolitikBersatu', './bersatu.js'] : adalahPN(p) ? ['MyPolitikPAS', './pas.js'] : p && p.parti === 'PSM' ? ['MyPolitikPSM', './psm.js'] : p && p.parti === 'BERJASA' ? ['MyPolitikBERJASA', './berjasa.js'] : p && p.parti === 'WARISAN' ? ['MyPolitikWarisan', './warisan.js'] : p && p.parti === 'DAP' ? ['MyPolitikDAP', './dap.js'] : p && p.parti === 'AMANAH' ? ['MyPolitikAmanah', './amanah.js'] : adalahPH(p) ? ['MyPolitikPKR', './pkr.js'] : null; if (!n) { return null; }
@@ -378,7 +379,8 @@
   function segGabungan(n, bn, lw) {
     bn = bn || GABUNGAN.BN; lw = lw || { PH: GABUNGAN.PH, PN: GABUNGAN.PN };
     function g(k) { return k === 'BN' ? { nama: bn.nama, pendek: bn.pendek, warna: bn.warna || GABUNGAN.BN.warna } : k === 'LAIN' ? GABUNGAN.LAIN : lw[k]; }
-    return ['BN', 'PH', 'PN', 'LAIN'].map(function (k) { var x = g(k); return { nama: x.nama + (k === 'BN' ? ' (★ parti anda)' : ''), n: n[k], warna: x.warna, kod: k, label: k === 'LAIN' ? '' : x.pendek }; });
+    var Sx = root.MyPolitikSave, px = null; try { px = Sx && Sx.loadPlayer ? Sx.loadPlayer() : null; } catch (e) { px = null; } var bekas = dipecatPp(px);   // v15.18
+    return ['BN', 'PH', 'PN', 'LAIN'].map(function (k) { var x = g(k); return { nama: x.nama + (k === 'BN' ? (bekas ? ' (bekas parti anda)' : ' (★ parti anda)') : ''), n: n[k], warna: x.warna, kod: k, label: k === 'LAIN' ? '' : x.pendek }; });
   }
   /** Selaras dengan permainan: BN membentuk kerajaan jika kerusinya mencapai ambang; jika tidak, pihak pembangkang membentuk kerajaan (diketuai PH atau PN yang lebih besar). */
   function ayatKerajaan(tajuk, n, ambang, bn, lw) {
@@ -442,6 +444,7 @@
     }
     var kes = p.kesetiaan || {}, kab = p.kabinet || {};
     var pop = kab.hasGovernmentRole ? kab.popularitiNasional : 45 + ((Number(p.reputasi) || 50) - 50) * 0.3;
+    if (dipecatPp(p)) { return '<h4>Sentimen Pengundi <small>fasa biasa · Bebas</small></h4>' + pb('Sokongan akar umbi', kes.akarUmbi, '#C8102E') + pb('Reputasi peribadi', p.reputasi, '#14994F'); }   // v15.18: tiada AJK / populariti parti bagi Bebas
     return '<h4>Sentimen Pengundi <small>fasa biasa</small></h4>' + pb('Sokongan akar umbi', kes.akarUmbi, '#C8102E') + pb('Sokongan AJK', kes.ajk, '#2B6CB0') + pb('Populariti parti', pop, '#14994F');
   }
 

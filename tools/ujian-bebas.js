@@ -45,6 +45,13 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   const teks = await pg.evaluate(() => document.body.innerText); semak(/mesra kerajaan|government-friendly/i.test(teks), 'lencana mesra kerajaan');
   if (kadB) { const vis = await kadB.isVisible(); semak(vis, "kad Bebas kelihatan dalam Profil"); await pg.evaluate(() => document.querySelector('[data-bebas="tukar"]').click()); await pg.waitForTimeout(400); semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().pru.status.sikap === 'pembangkang'), 'tukar ke pembangkang'); }
   if (process.env.EN) { const tk = await pg.evaluate(() => { const c = document.querySelector('[data-bebas]'); return c ? c.closest('section').innerText : ''; }); semak(!BM.test(tk), 'BM bocor (kad): ' + tk.slice(0, 300)); }
+  // v15.18: pemain dipecat (Bebas): tiada unsur parti di bar atas, kad kerusi & sentimen pengundi
+  await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(), e = MyPolitikEtika.getEtika(p); e.status = 'dipecat'; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { etika: e } }); NusaUI.render(); });
+  await pg.waitForTimeout(400);
+  semak(await pg.evaluate(() => /^(Bebas|Independent)$/.test((document.querySelector('.brand__sub') || {}).textContent || '') && /logo-nusa/.test(document.querySelector('img.brand__img').getAttribute('src'))), 'bar atas: logo Nusa + Bebas');
+  await pg.evaluate(() => { try { NusaUI.gotoTab('pilihanraya'); } catch (e) { document.querySelector('[data-tab="pilihanraya"]') && document.querySelector('[data-tab="pilihanraya"]').click(); } }); await pg.waitForTimeout(600);
+  const tPR = await pg.evaluate(() => document.body.innerText);
+  semak(!/★ parti anda|★ your party/.test(tPR), 'tiada "★ parti anda"'); semak(!/Sokongan AJK|AJK Support|Populariti parti|Party popularity/.test(tPR), 'tiada Sokongan AJK / Populariti parti');
   semak(!ralat.length, 'Ralat JavaScript: ' + ralat.join(' | '));
   await br.close(); srv.close();
   if (gagal.length) { console.log('GAGAL:\n - ' + gagal.join('\n - ')); process.exit(1); } else { console.log('Ujian wakil Bebas lulus.'); }

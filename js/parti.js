@@ -582,7 +582,16 @@
     st.textContent = 'img.logo-parti{object-fit:contain;width:auto;max-width:72px;height:34px;border-radius:3px;background:#fff}img.kertas__logo.logo-parti{height:56px;max-width:84px}';
     D.head.appendChild(st);
   }
+  /** v15.18: pemain dipecat (Bebas): jenama parti di bar atas diganti logo Nusa Politik + "Bebas". */
+  function bebasKini() { var Sx = W.MyPolitikSave, PRx = W.MyPolitikPRU, p = null; try { p = Sx && Sx.loadPlayer ? Sx.loadPlayer() : null; return !!(p && PRx && PRx.dipecat && PRx.dipecat(p)); } catch (e) { return false; } }
+  function logoBebas() {
+    if (!D || !D.querySelector) { return; }
+    var b = D.querySelector('img.brand__img'), sub = D.querySelector('.brand__sub'), on = bebasKini();
+    if (b) { if (on) { if (!b.__asal) { b.__asal = b.getAttribute('src'); } b.setAttribute('data-netral', ''); b.setAttribute('src', 'assets/images/logo-nusa.svg'); b.classList.remove('logo-parti'); } else if (b.__asal) { b.removeAttribute('data-netral'); b.setAttribute('src', b.__asal); b.__asal = null; } }
+    if (sub) { if (on) { sub.setAttribute('data-jenama-skip', ''); sub.textContent = 'Bebas'; } else if (sub.hasAttribute('data-jenama-skip')) { sub.removeAttribute('data-jenama-skip'); sub.textContent = info(kini()).kod; } }
+  }
   function logo() {
+    logoBebas();
     var i = info(kini()); if (i.kod === 'UMNO') { return; }
     var im = D.querySelectorAll('img.brand__img, img.kertas__logo, img[src$="assets/images/logo.png"]');
     for (var k = 0; k < im.length; k++) { if (im[k].hasAttribute('data-netral') || (im[k].closest && im[k].closest('[data-jenama-skip]'))) { continue; } if (im[k].getAttribute('src') !== i.logo) { im[k].onerror = null; im[k].setAttribute('src', i.logo); im[k].classList.add('logo-parti'); } }
@@ -638,5 +647,5 @@
   }
   if (D) { if (D.readyState === 'loading') { D.addEventListener('DOMContentLoaded', mula); } else { mula(); } }
 
-  return { SENARAI: SENARAI, SENARAI_KOD: SENARAI_KOD, sah: sah, kod: kod, sarawak: function (k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }, ringan: function (k) { return !!(SENARAI[k] && SENARAI[k].ringan); }, info: info, keUntuk: keUntuk, dariUntuk: dariUntuk, dariAlt: dariAlt, kini: kini, pilihan: pilihan, tetapPilihan: tetapPilihan, ke: ke, dari: dari, terapkan: terapkan };
+  return { logoBebas: logoBebas, SENARAI: SENARAI, SENARAI_KOD: SENARAI_KOD, sah: sah, kod: kod, sarawak: function (k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }, ringan: function (k) { return !!(SENARAI[k] && SENARAI[k].ringan); }, info: info, keUntuk: keUntuk, dariUntuk: dariUntuk, dariAlt: dariAlt, kini: kini, pilihan: pilihan, tetapPilihan: tetapPilihan, ke: ke, dari: dari, terapkan: terapkan };
 });

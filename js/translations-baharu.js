@@ -6547,6 +6547,16 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.18 Bebas: unsur parti */
+  ["Barisan Nasional (bekas parti anda) {x}", "Barisan Nasional (your former party) {x}"],
+  ["Gabungan Parti Sarawak (bekas parti anda) {x}", "Gabungan Parti Sarawak (your former party) {x}"],
+  ["Kerajaan Perpaduan (bekas parti anda) {x}", "Unity Government (your former party) {x}"],
+  ["Pakatan Harapan (bekas parti anda) {x}", "Pakatan Harapan (your former party) {x}"],
+  ["Perikatan Nasional (bekas parti anda) {x}", "Perikatan Nasional (your former party) {x}"],
+
+  ["fasa biasa · Bebas", "normal phase · Independent"],
+  ["Reputasi peribadi", "Personal reputation"],
+  ["Sentimen Pengundi fasa biasa · Bebas", "Voter Sentiment normal phase · Independent"],
   /* v15.17 Wakil Bebas: mesra kerajaan / pembangkang */
   ["Ahli Parlimen (Bebas, mesra kerajaan)", "Member of Parliament (Independent, government-friendly)"],
   ["Ahli Parlimen (Bebas, pembangkang)", "Member of Parliament (Independent, opposition)"],
