@@ -5714,6 +5714,21 @@ ujian('v15.12 Serah kerusi: semua anak 21+, tahap risiko dinasti ikut asas parti
     const a = K.getK(S2.loadPlayer()).anak[0]; sama(a.calonPRU.tahap, tp); if (tp === 'C') { betul(a.ahliBiasa, 'didaftar ahli biasa'); }
   }
 });
+ujian('v15.12b Serah kerusi: anak memenangi DUN yang anda pegang -> anak kekal, status ADUN anda dilepaskan; DUN tidak boleh diserah dua kali', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(14); P.daftar({ nama: 'Uji Serah', umur: 55 });
+  const S2 = g2.MyPolitikSave, K = g2.MyPolitikKeluarga;
+  const anak = (id, extra) => Object.assign({ id: id, nama: 'Aina binti Uji', j: 'P', lahir: 2000, minat: 50, sayap: 'puteri', aras: 4, bimbing: 0, sifat: 'rajin', didik: 60, kerjaya: 'politik' }, extra || {});
+  // keputusan PRU: anda menang DUN Bandar Utama + MP; anak calon DUN itu -> mewarisi
+  P.tetap({ tahun: 2030, bulan: 10, dun: 'Bandar Utama', pru: { status: { jenis: 'MP', kerusi: 'Damansara', sejakTahun: 2030 }, statusKedua: { jenis: 'ADUN', kerusi: 'Bandar Utama', sejakTahun: 2030 } }, keluarga: { kaum: 'melayu', anak: [anak('a1', { calonPRU: { kerusi: 'Bandar Utama', tahun: 2028, tahap: 'A' } }), anak('a2', { nama: 'Ali bin Uji', j: 'L' })] } });
+  const m = K.keputusanPRUAnak({ rng: () => 0.01 }); betul(/menggantikan anda/.test(m[0] || ''), 'mesej: ' + m[0]);
+  let p = S2.loadPlayer(); sama(p.pru.status.jenis, 'MP'); sama(p.pru.statusKedua, null, 'status ADUN dilepaskan'); sama(K.getK(p).anak[0].wakil.kerusi, 'Bandar Utama');
+  sama(K.keadaan(p).anak[1].semakSerah, 'DUN Bandar Utama sudah dipegang Aina.', 'tidak boleh serah DUN yang sama');
+  // simpanan lama: kedua-dua memegang DUN sama (anak menang PRU sama) -> bulanan: anak kekal
+  P.tetap({ pru: { status: { jenis: 'MP', kerusi: 'Damansara', sejakTahun: 2030 }, statusKedua: { jenis: 'ADUN', kerusi: 'Bandar Utama', sejakTahun: 2030 } }, keluarga: { kaum: 'melayu', anak: [anak('a1', { wakil: { jenis: 'ADUN', kerusi: 'Bandar Utama', tahun: 2030 } })] } });
+  K.prosesBulan({ rng: () => 0.99 }); p = S2.loadPlayer(); sama(p.pru.statusKedua, null, 'simpanan lama: ADUN anda dilepaskan'); sama(K.getK(p).anak[0].wakil.kerusi, 'Bandar Utama', 'anak kekal ADUN');
+  const k3 = K.getK(S2.loadPlayer()); k3.anak.push(anak('a3', { nama: 'Ikhwan bin Uji', j: 'L', calonPRU: { kerusi: 'Bandar Utama', tahun: 2030, tahap: 'B' } })); P.tetap({ keluarga: k3, bulan: 11 });
+  K.prosesBulan({ rng: () => 0.99 }); sama(K.getK(S2.loadPlayer()).anak[1].calonPRU, null, 'pencalonan adik-beradik bagi DUN sama dibatalkan');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v15.13 — Serah kerusi: anak benar-benar menggantikan anda (rakaman pemain)
+
+- Rakaman: pemain Ahli Parlimen + ADUN Bandar Utama, anak sulung juga "ADUN Bandar Utama", dan anak kedua dicalonkan untuk DUN yang sama. Punca: anak yang dicadangkan bertanding "secara berasingan" walaupun anda juga bertanding dan menang DUN itu; selarasan bulanan kemudian menamatkan penggal anak.
+- Kini jika anda menang DUN yang diserahkan, anak menggantikan anda sebagai calon parti dan mewarisi kemenangan; status ADUN anda dilepaskan (status Ahli Parlimen kekal). Simpanan lama yang kedua-duanya memegang DUN sama (anak menang pada PRU yang sama) dibetulkan pada bulan seterusnya: anak kekal ADUN.
+- DUN yang sudah dipegang seorang anak tidak boleh diserahkan kepada anak lain; pencalonan sedia ada bagi DUN itu dibatalkan dengan mesej.
+
 ## v15.12 — 🔁 Serah kerusi kepada anak tanpa jawatan parti (mockup v15.12)
 
 - Syarat "AJK Sayap Bahagian ke atas" dibuang: semua anak 21+ boleh dicadangkan (anda Ahli Parlimen / ADUN). Risiko ikut asas parti anak:

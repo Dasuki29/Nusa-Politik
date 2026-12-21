@@ -902,10 +902,23 @@
   function selarasWakilAnak(p, k, ev) {
     var PRm = modul('MyPolitikPRU', 'pru.js'), pr = PRm && PRm.getPRU ? PRm.getPRU(p) : null, ubah = false; if (!pr) { return false; }
     var kerusiP = [pr.status, pr.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN'; }).map(function (x) { return x.kerusi; });
+    var stP = [pr.status, pr.statusKedua];
     (k.anak || []).forEach(function (a) {
       if (!a.wakil || !kerusiP.some(function (kr) { return samaKerusi(kr, a.wakil.kerusi); })) { return; }
+      // v15.12: anak memenangi kerusi itu pada PRU yang sama / selepas anda (serah kerusi): anak kekal, status ADUN anda dilepaskan
+      var st = stP.filter(function (z) { return z && z.jenis === 'ADUN' && samaKerusi(z.kerusi, a.wakil.kerusi); })[0];
+      if (st && Number(st.sejakTahun) > 0 && (Number(a.wakil.tahun) || 0) >= Number(st.sejakTahun)) {
+        var pr2 = salin(pr); if (pr2.status && pr2.status.jenis === 'ADUN' && samaKerusi(pr2.status.kerusi, a.wakil.kerusi)) { pr2.status = pr2.statusKedua || null; pr2.statusKedua = null; } else { pr2.statusKedua = null; }
+        S().applyEffects({}, { kiraTindakan: false, patch: { pru: pr2 } }); pr.status = pr2.status; pr.statusKedua = pr2.statusKedua;
+        var m2 = '🔁 Anda menyerahkan kerusi DUN ' + a.wakil.kerusi + ' kepada ' + namaDiri(a.nama) + ' dan melepaskan jawatan ADUN.'; ubah = true; k.berita = [m2].concat(k.berita || []).slice(0, 3); ev.push({ jenis: 'keluarga', mesej: m2 }); return;
+      }
       var m = '🔁 Penggal ' + namaDiri(a.nama) + ' sebagai ADUN ' + a.wakil.kerusi + ' tamat: anda kini wakil rakyat kerusi itu.';
       a.wakil = null; ubah = true; k.berita = [m].concat(k.berita || []).slice(0, 3); ev.push({ jenis: 'keluarga', mesej: m });
+    });
+    // v15.12: pencalonan anak lain bagi DUN yang sudah dipegang adik-beradik dibatalkan
+    (k.anak || []).forEach(function (a) {
+      if (!a.calonPRU) { return; } var h = (k.anak || []).filter(function (z) { return z !== a && z.wakil && samaKerusi(z.wakil.kerusi, a.calonPRU.kerusi); })[0]; if (!h) { return; }
+      var m3 = '🔁 Pencalonan ' + namaDiri(a.nama) + ' bagi DUN ' + a.calonPRU.kerusi + ' dibatalkan: kerusi itu dipegang ' + namaDiri(h.nama) + '.'; a.calonPRU = null; ubah = true; k.berita = [m3].concat(k.berita || []).slice(0, 3); ev.push({ jenis: 'keluarga', mesej: m3 });
     });
     return ubah;
   }
@@ -916,6 +929,8 @@
     if (a.wakil) { return 'Anak sudah menjadi wakil rakyat.'; }
     if (a.calonPRU) { return 'Sudah dicadangkan untuk PRU akan datang.'; }
     if (k.anak.some(function (z) { return z.calonPRU; })) { return 'Hanya seorang anak boleh dicadangkan.'; }
+    var pemegang = k.anak.filter(function (z) { return z.wakil && samaKerusi(z.wakil.kerusi, p.dun || ''); })[0];   // v15.12
+    if (pemegang) { return 'DUN ' + pemegang.wakil.kerusi + ' sudah dipegang ' + namaDiri(pemegang.nama) + '.'; }
     if (umurAnak(p, a) < C.umur) { return 'Umur minimum ' + C.umur + ' tahun.'; }
     if (p.pru && p.pru.aktif && p.pru.aktif.fasa === 'kempen') { return 'Pencalonan sudah ditutup.'; }
     return null;
@@ -943,6 +958,13 @@
       var kr = a.calonPRU.kerusi, sd = kesediaan(x.p, a), tpP = a.calonPRU.tahap || 'A'; a.calonPRU = null;   // v15.12: peluang dipilih ikut tahap asas parti
       if (r() >= C.pilih + sd / 200 + ((C.tahap[tpP] || {}).pilih || 0)) { out.push('🔁 Jawatankuasa pemilihan calon memilih calon lain untuk DUN ' + kr + ', bukan ' + namaDiri(a.nama) + '.'); return; }
       var pel = clamp(0.5 + ((Number(x.p.reputasi) || 50) - 50) / 200 + (sd - 50) / 200, 0.15, 0.85);
+      var prA = x.p.pru || {}, stA = [prA.status, prA.statusKedua].filter(function (z) { return z && z.jenis === 'ADUN' && samaKerusi(z.kerusi, kr); })[0];
+      if (stA) {   // v15.12: anda memenangi DUN ini: anak menggantikan anda sebagai calon parti, kemenangan diwarisi; status ADUN anda dilepaskan
+        var pr3 = salin(prA); if (pr3.status === stA || (pr3.status && pr3.status.jenis === 'ADUN' && samaKerusi(pr3.status.kerusi, kr))) { pr3.status = pr3.statusKedua || null; pr3.statusKedua = null; } else { pr3.statusKedua = null; }
+        x.Sv.applyEffects({}, { kiraTindakan: false, patch: { pru: pr3 } }); x.p = x.Sv.loadPlayer();
+        a.wakil = { jenis: 'ADUN', kerusi: kr, tahun: x.p.tahun }; a.minat = clamp(a.minat + 10, 0, 100);
+        out.push('🎉 ' + namaDiri(a.nama) + ' menggantikan anda sebagai calon DUN ' + kr + ' dan menang. Anda melepaskan jawatan ADUN kerusi itu.'); return;
+      }
       if (r() < pel) { a.wakil = { jenis: 'ADUN', kerusi: kr, tahun: x.p.tahun }; a.minat = clamp(a.minat + 10, 0, 100); out.push('🎉 ' + namaDiri(a.nama) + ' menang kerusi DUN ' + kr + ' dan menjadi ADUN. Dinasti anda bertambah kuat.'); }
       else { out.push('💔 ' + namaDiri(a.nama) + ' kalah di DUN ' + kr + '.'); }
     });

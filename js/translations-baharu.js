@@ -6548,6 +6548,10 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
   /* v15.12 Serah kerusi */
+  ["🔁 Pencalonan {x} bagi DUN {y} dibatalkan: kerusi itu dipegang {z}.", "🔁 {x}'s nomination for state seat {y} is cancelled: the seat is held by {z}."],
+  ["🔁 Anda menyerahkan kerusi DUN {x} kepada {y} dan melepaskan jawatan ADUN.", "🔁 You hand state seat {x} over to {y} and give up your State Assembly seat."],
+  ["DUN {x} sudah dipegang {y}.", "State seat {x} is already held by {y}."],
+  ["🎉 {x} menggantikan anda sebagai calon DUN {y} dan menang. Anda melepaskan jawatan ADUN kerusi itu.", "🎉 {x} replaces you as the candidate for state seat {y} and wins. You give up that State Assembly seat."],
   ["🔁 Serah kerusi (anda Ahli Parlimen / ADUN; anak 21+): anak dicadangkan sebagai calon DUN pada PRU akan datang. Kritikan \"politik dinasti\": AJK Sayap Bahagian ke atas Reputasi {n}, ahli sayap {m}, ahli biasa {k} (peluang dipilih {x}%). 💒 Jodohkan (anak {y}+): 1 AP, RM 10,000.", "🔁 Hand over seat (you are an MP / State Assemblyman; child 21+): child is proposed as a state seat candidate at the next GE. \"Political dynasty\" criticism: Division wing committee or higher Reputation {n}, wing member {m}, ordinary member {k} (selection chance {x}%). 💒 Matchmake (child {y}+): 1 AP, RM 10,000."],
   ["⚠️ Tiada asas parti: Reputasi {n}, peluang dipilih {m}%", "⚠️ No party base: Reputation {n}, selection chance {m}%"],
   ["⚠️ Asas parti rendah: Reputasi {n}, peluang dipilih {m}%", "⚠️ Weak party base: Reputation {n}, selection chance {m}%"],
