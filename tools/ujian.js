@@ -3724,6 +3724,7 @@ ujian('v14.18 Dinasti Politik: kahwin, anak, bimbing, daftar sayap, naik jawatan
   const t = K.teruskan(0); betul(t.ok, t.ralat); const h = S.loadPlayer();
   betul(!h.tamat); sama(h.nama, cw[0].nama); sama(h.tahun, 2034); sama(HY.umurSemasa(h), 22); sama(h.parti, p.parti); sama(h.bahagian, p.bahagian);
   sama(h.reputasi, Math.round(30 + 0.25 * rep0)); sama(h.myr, 1000 + Math.round(0.25 * myr0)); sama(h.jawatan, 'AJK Pemuda Cawangan'); sama(h.sayap, 'pemuda');
+  { const kw = K.getK(S.loadPlayer()), ay = kw.ibubapa.ayah; sama(ay.nama, p.nama, 'v15.20: ayah waris = pemain lalu'); sama(ay.hidup, false); sama(ay.wafat, 2034); betul(ay.tetap); sama(kw.saudara.length, p.keluarga.anak.length - 1, 'adik-beradik = anak lain'); }
   sama(h.dinasti.generasi.length, 1); sama(h.dinasti.generasi[0].nama, p.nama); betul(/^Dinasti /.test(h.dinasti.nama)); sama(h.dinasti.tahunMula, 2034);
   betul(K.anakTokoh(h)); sama(K.bonusPemilihan(h, 'bahagian'), C.WARIS.tokohBonus); sama(K.bonusPemilihan(h, 'pusat'), 0);
   P.tetap({ tahun: 2039 }); betul(!K.anakTokoh(S.loadPlayer()), '5 tahun');
@@ -5788,6 +5789,22 @@ ujian('v15.18: pemain dipecat (Bebas): tiada acara parti; Dewan/pembangkang tanp
   ['dana_program_kering', 'isu_keahlian', 'konvensyen_wanita', 'pendengaran_disiplin', 'kenduri_kahwin_kempen'].forEach(id => sama(EV.beratAcara(id, p), 0, 'acara parti disekat: ' + id));
   for (let i = 0; i < 8; i++) { const e = EV.janaAcara({ abaikanPeluang: true, rng: () => 0.05 + i * 0.11 }); betul(!e || ['wakil', 'luar', 'kewangan', 'sprm'].indexOf(e.kategori) >= 0 || ['kebakaran_rumah', 'dewan_ponteng_tular', 'pembangkang_dokumen_kerajaan', 'pembangkang_demonstrasi'].indexOf(e.id) >= 0, 'Bebas: acara bukan parti (' + (e && e.id) + ')'); EV.buangTertunggak(); }
   P.daftar(); betul(EV.beratAcara('dana_program_kering', S.loadPlayer()) > 0, 'ahli biasa: acara cawangan kekal');
+});
+
+ujian('v15.20: waris: ibu bapa = generasi lalu, adik-beradik = anak lain (umur kekal); simpanan lama dibaiki', () => {
+  const K = g.MyPolitikKeluarga, HY = g.MyPolitikHayat;
+  P.daftar(); let p = S.loadPlayer(); const kl = K.getK(p), t0 = parseInt(p.tahun, 10);
+  kl.pasangan = { nama: 'Aminah binti Yusof', j: 'P', lahir: t0 - 60, tahun: t0 - 30 };
+  kl.anak = [{ id: 'a1', nama: 'Hakim bin Ali', j: 'L', lahir: t0 - 40, minat: 90 }, { id: 'a2', nama: 'Siti binti Ali', j: 'P', lahir: t0 - 44, minat: 50, kerjaya: 'peniaga' }, { id: 'a3', nama: 'Amir bin Ali', j: 'L', lahir: t0 - 35, minat: 50, kerjaya: 'politik', aras: 3 }];
+  P.tetap({ keluarga: kl }); betul(HY.tamatkan('bersara_sukarela').ok); p = S.loadPlayer();
+  const i = K.calonWaris(p).findIndex(c => c.id === 'a1'); betul(K.teruskan(i).ok);
+  const h = S.loadPlayer(), k = K.getK(h), b = k.ibubapa;
+  sama(b.ibu.nama, 'Aminah binti Yusof', 'ibu = pasangan'); betul(b.ibu.hidup, 'ibu masih hidup'); sama(b.ayah.wafat, t0);
+  sama(k.saudara.length, 2); const sd = k.saudara.map(x => [h.tahun - x.lahir, x.tua, x.kerjaya].join('/')).sort();
+  sama(JSON.stringify(sd), JSON.stringify(['35/false/politik', '44/true/kontraktor']), 'umur, abang/kakak, kerjaya kekal');
+  // simpanan waris lama: ayah rawak dibaiki daripada rekod dinasti
+  const k2 = Object.assign({}, h.keluarga); k2.ibubapa = { ayah: { nama: 'Rawak bin Entah', lahir: t0 - 90, hidup: false }, ibu: { nama: 'X binti Y', lahir: t0 - 80, hidup: false } }; delete k2.warisSelaras;
+  P.tetap({ keluarga: k2 }); const k3 = K.getK(S.loadPlayer()); sama(k3.ibubapa.ayah.nama, p.nama, 'ayah lama dibaiki'); betul(k3.ibubapa.ibu.wafat > 0, 'tahun wafat diisi');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

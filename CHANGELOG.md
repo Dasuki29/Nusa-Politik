@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v15.20 — Keluarga waris & riwayat selepas dipecat (rakaman pemain: Teruskan Dinasti)
+
+- Teruskan Dinasti: ayah / ibu waris kini pemain generasi lalu dan pasangannya (dahulu nama datuk rawak, cth. "bin Tengku Mohd Azhari" walhal bapa "bin Tengku Abdullah"); tahun wafat = tahun kerjaya tamat.
+- Adik-beradik waris = anak lain pemain lalu (nama, umur, jantina, kerjaya kekal); dahulu umur dijana semula (cth. Izzati 65 → 75).
+- "wafat null" dibaiki (tahun wafat diisi / "telah wafat"); "Allahyarham / mendiang" → Allahyarham, Allahyarhamah atau mendiang ikut keluarga.
+- Simpanan waris lama: nama ayah/ibu dibaiki daripada rekod Pokok Dinasti.
+- Senarai calon waris: jawatan sayap ikut had umur (bukan "Ketua Puteri Cabang" pada umur 72); "jawatan dikekalkan" bagi jawatan Dewan Induk.
+- Riwayat: sertai parti lain selepas dipecat → "Menyertai parti baharu", bukan "Lompat parti" (simpanan lama juga).
+
 ## v15.19 — Dewan Rakyat & acara rawak bagi pemain Bebas
 
 - Carta Dewan: titik kerusi pemain dipindah dari blok bekas parti ke "Bebas/lain"; kiraan Kerajaan / Pembangkang ikut sikap (mesra kerajaan / pembangkang).

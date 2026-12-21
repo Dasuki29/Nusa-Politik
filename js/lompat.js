@@ -146,7 +146,7 @@
     }
     if (lama.kerusiNasional) { n.lompatKerusi = { dari: lama.parti || 'UMNO', id: lama.id || '', k: salin(lama.kerusiNasional) }; }   // v13.85: kerusi kekal, ditukar perspektif di dashboard (paparan.js)
     var l = getL(lama);
-    l.kali += 1; l.sejarah = l.sejarah.concat([{ dari: lama.parti || 'UMNO', ke: n.parti, tahun: parseInt(lama.tahun, 10), bulan: parseInt(lama.bulan, 10) || 1 }]);
+    l.kali += 1; l.sejarah = l.sejarah.concat([{ dari: lama.parti || 'UMNO', ke: n.parti, tahun: parseInt(lama.tahun, 10), bulan: parseInt(lama.bulan, 10) || 1, dipecat: !!dp }]);   // v15.20: dipecat -> sertai parti baharu
     if (!dp) { l.katakSehingga = mula + CONFIG.KATAK_BULAN; }
     l.prk = kos.length ? kos.slice(0, 1) : l.prk.filter(function (x) { return x.terhenti; }).map(function (x) { return { jenis: x.jenis, nama: x.nama, i: x.i, terhenti: true, sertai: true }; });   // kerusi pertama: PRK pemain (tiket parti baharu); v14.66: PRK selepas keahlian terhenti dibawa
     n.lompat = l;

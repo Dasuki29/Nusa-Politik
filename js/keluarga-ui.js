@@ -116,7 +116,7 @@
       h += '<h3 class="kl-h">🧓 Ibu bapa &amp; adik-beradik</h3>';
       /* v15.11: ibu bapa bernama + tindakan; adik-beradik: hubungan, umur, tindakan ikut kerjaya */
       var SDc = v.SD || {};
-      (v.ibubapa || []).forEach(function (o) { h += '<div class="kv"><span>' + (o.kod === 'ayah' ? '👴 ' : '👵 ') + '<span>' + esc(o.label) + '</span>' + (o.nama ? ' · <b>' + (o.hidup ? '' : '<span>Allahyarham / mendiang</span> ') + nm(o.nama) + '</b>' : '') + '</span><b>' + (o.hidup ? '<span>' + esc(o.umur + ' tahun') + '</span>' + (o.kerjaya ? ' · <span>' + esc(o.kerjaya) + '</span>' : '') : '<span>' + esc('wafat ' + o.wafat) + '</span>') + '</b></div>'; });
+      (v.ibubapa || []).forEach(function (o) { h += '<div class="kv"><span>' + (o.kod === 'ayah' ? '👴 ' : '👵 ') + '<span>' + esc(o.label) + '</span>' + (o.nama ? ' · <b>' + (o.hidup ? '' : '<span>' + esc(o.gelar || 'Allahyarham') + (o.j === 'P' || o.kod === 'ibu' ? (o.gelar === 'mendiang' ? '' : 'ah') : '') + '</span> ') + nm(o.nama) + '</b>' : '') + '</span><b>' + (o.hidup ? '<span>' + esc(o.umur + ' tahun') + '</span>' + (o.kerjaya ? ' · <span>' + esc(o.kerjaya) + '</span>' : '') : '<span>' + esc(o.wafat ? 'wafat ' + o.wafat : 'telah wafat') + '</span>') + '</b></div>'; });
       if ((v.ibubapa || []).some(function (o) { return o.hidup; })) {
         h += '<div class="kl-ev"><div class="kl-calon">' + btnS('ortu:ziarah', '🏡 Ziarah ibu bapa · ' + SDc.ziarah.ap + ' AP', v.semakZiarah) + btnS('ortu:restu', '🤲 Minta restu sebelum PRU · ' + SDc.restu.ap + ' AP', v.semakRestu) + '</div>' +
           '<small><span>Ziarah (sekali sebulan): Keharmonian +' + SDc.ziarah.harmoni + ', Stres ' + SDc.ziarah.stres + '</span> · <span>Restu (musim kempen PRU): sokongan pengundi +' + SDc.restu.vs + '%, Akar Umbi +' + SDc.restu.akar + '</span></small></div>';
@@ -183,7 +183,7 @@
       if (pilihan >= c.length) { pilihan = 0; }
       var h = '<h2 class="legasi__sub">🏛️ Teruskan Dinasti</h2><p class="note">Pilih waris untuk meneruskan perjuangan keluarga.' + (c[0].jana ? ' Tiada anak berumur ' + C.WARIS.umur + ' tahun ke atas dalam rekod: dua calon waris dijana.' : '') + '</p><div class="kl-waris">';
       c.forEach(function (w, i) {
-        var info = (w.kesediaan != null ? 'Kesediaan ' + w.kesediaan + ' · ' : '') + 'Minat ' + w.minat + ' · ' + (w.jawatan ? 'jawatan sayap dikekalkan (' + esc(w.jawatan) + ')' : w.sayap ? 'bermula sebagai ahli' : 'belum masuk parti: bermula sebagai ahli biasa') + ' · ⭐ Anak Tokoh';
+        var info = (w.kesediaan != null ? 'Kesediaan ' + w.kesediaan + ' · ' : '') + 'Minat ' + w.minat + ' · ' + (w.jawatan ? (w.sayap && w.sayap !== 'utama' ? 'jawatan sayap dikekalkan (' : 'jawatan dikekalkan (') + esc(w.jawatan) + ')' : w.sayap ? 'bermula sebagai ahli' : 'belum masuk parti: bermula sebagai ahli biasa') + ' · ⭐ Anak Tokoh';
         h += '<label class="sl-pil' + (i === pilihan ? ' is-on' : '') + '" data-kl="waris:' + i + '" style="display:block;cursor:pointer"><b>' + (w.j === 'L' ? '👦 ' : '👧 ') + nm(w.nama) + '</b> <span class="badge-office">umur ' + w.umur + '</span>' + (w.hubungan !== 'anak' ? ' <span class="badge-office">Anak saudara</span>' : '') + '<small>' + info + '</small></label>';
       });
       var W0 = C.WARIS, rep = Math.round(W0.reputasiAsas + W0.reputasiKadar * (Number(p.reputasi) || 0)), dana = 1000 + Math.round(W0.danaKadar * Math.max(0, Number(p.myr) || 0));

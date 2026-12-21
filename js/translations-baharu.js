@@ -6547,6 +6547,13 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.20 Waris: keluarga sebenar */
+  ["Allahyarham", "The late"],
+  ["Allahyarhamah", "The late"],
+  ["mendiang", "the late"],
+  ["telah wafat", "deceased"],
+  ["jawatan dikekalkan", "post retained"],
+  ["Menyertai parti baharu", "Joined a new party"],
   /* v15.18-19 Bebas: unsur parti, Dewan, acara */
   ["Barisan Nasional (bekas parti anda) {x}", "Barisan Nasional (your former party) {x}"],
   ["Gabungan Parti Sarawak (bekas parti anda) {x}", "Gabungan Parti Sarawak (your former party) {x}"],
