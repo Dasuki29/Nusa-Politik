@@ -6547,6 +6547,13 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.14 Transisi sayap keluarga */
+  ["🔄 {x} beralih dari {y} ke {z} (had umur sayap).", "🔄 {x} moves from {y} to {z} (wing age limit)."],
+  ["Jawatan kini: {x}.", "Post now: {x}."],
+  ["bekas {x}", "former {x}"],
+  ["🔄 beralih ke {x} dalam {n} tahun", "🔄 moves to {x} in {n} years"],
+  ["Dewan Induk {x}", "{x} main body"],
+  ["Dewan Induk", "Main body"],
   /* v15.12 Serah kerusi */
   ["🔁 Pencalonan {x} bagi DUN {y} dibatalkan: kerusi itu dipegang {z}.", "🔁 {x}'s nomination for state seat {y} is cancelled: the seat is held by {z}."],
   ["🔁 Anda menyerahkan kerusi DUN {x} kepada {y} dan melepaskan jawatan ADUN.", "🔁 You hand state seat {x} over to {y} and give up your State Assembly seat."],

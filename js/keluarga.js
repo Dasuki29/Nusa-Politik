@@ -135,6 +135,7 @@
   ];
   var PERAYAAN = { melayu: 'Hari Raya', cina: 'Tahun Baru Cina', india: 'Deepavali', dayak: 'Gawai', kdm: 'Kaamatan' };
   var ARAS = [null, 'sayap_ajk_cawangan_', 'sayap_naib_cawangan_', 'sayap_cawangan_', 'sayap_ajk_bahagian_', 'sayap_bahagian_'];   // v14.77: + Ketua Sayap Bahagian
+  var INDUK = [null, 'ajk_cawangan', 'ketua_cawangan', 'ajk_bahagian'];   // v15.14: jawatan anak / pasangan dalam Dewan Induk
 
   function umurPemain(p) { var H = HY(); return H && H.umurSemasa ? H.umurSemasa(p) : 30; }
   function jantinaPemain(p) { var j = String((p && p.demografik && p.demografik.jantina) || 'L'); return /^p/i.test(j) ? 'P' : 'L'; }
@@ -315,8 +316,33 @@
   }
   function labelSayap(s, parti) { var Y = SY(), i = Y && Y.INFO ? Y.INFO[s] : null; return s === 'utama' || !i ? (parti || 'parti') : i.nama + ' ' + (parti || ''); }
   /** v14.86: jawatan sayap anak (untuk Struktur, js/organisasi.js): [{ kod, nama }]. */
-  function jawatanAnak(p) { var k = p && p.keluarga ? getK(p) : null; return k ? (k.anak || []).filter(function (a) { return !a.meninggal && a.sayap && a.sayap !== 'utama' && a.aras; }).map(function (a) { return { kod: ARAS[a.aras] + a.sayap, nama: a.nama }; }) : []; }
-  function jawatanAras(a) { var J0 = J(), kod = a && a.aras && a.sayap && a.sayap !== 'utama' ? ARAS[a.aras] + a.sayap : null, d = kod && J0 && J0.cariDef ? J0.cariDef(kod) : null; return d; }
+  function kodAras(a) { return !a || !a.sayap || !a.aras ? null : a.sayap === 'utama' ? INDUK[Math.min(a.aras, INDUK.length - 1)] : ARAS[a.aras] + a.sayap; }   // v15.14
+  function jawatanAnak(p) { var k = p && p.keluarga ? getK(p) : null; return k ? (k.anak || []).filter(function (a) { return !a.meninggal && kodAras(a); }).map(function (a) { return { kod: kodAras(a), nama: a.nama }; }) : []; }
+  /** v15.14: Puteri -> Wanita, Pemuda -> Induk, Putera -> Pemuda (ikut kelayakan sayap.js) pada tahun had umur; jawatan dipetakan, bekas jawatan disimpan. */
+  function transisiSayap(p, k, ev) {
+    var Y = SY(); if (!Y || !Y.kelayakan || !Y.cadangan) { return; }
+    (k.anak || []).concat(k.pasangan && k.pasangan.sayap ? [k.pasangan] : []).forEach(function (a) {
+      if (!a.sayap || a.sayap === 'utama' || a.meninggal) { return; }
+      var u = umurAnak(p, a); if (!terlaluTua(Y, a, u, p.parti)) { return; }
+      var ke = Y.cadangan(a.j, u, p.parti), dari = a.sayap, lama = jawatanAras(a), arasL = a.aras || 0;
+      if (lama) { a.bekas = lama.jawatan; } a.bekasAras = Math.max(a.bekasAras || 0, arasL);
+      a.aras = ke === 'utama' ? (arasL >= 5 ? 3 : arasL >= 4 ? 2 : arasL >= 2 ? 1 : 0) : Math.max(0, arasL - 1);
+      a.sayap = ke; a.sayapTahun = p.tahun; a.sokong = false;
+      var baru = jawatanAras(a), m = '🔄 ' + namaDiri(a.nama) + ' beralih dari ' + labelSayap(dari, p.parti) + ' ke ' + (ke === 'utama' ? 'Dewan Induk' : labelSayap(ke, p.parti)) + ' (had umur sayap).' + (baru ? ' Jawatan kini: ' + baru.jawatan + '.' : '');
+      k.berita = [m].concat(k.berita || []).slice(0, 3); ev.push({ jenis: 'keluarga', mesej: m });
+    });
+  }
+  /** v15.14: melepasi had umur ATAS sayap (bukan terlalu muda, cth. ahli Wanita 31 tahun dalam simpanan lama). */
+  function terlaluTua(Y, a, u, parti) {
+    var k0 = Y.kelayakan(a.j, u, parti); if (!k0[a.sayap] || k0[a.sayap].boleh) { return false; }
+    for (var d = 1; d <= 30; d++) { var k1 = Y.kelayakan(a.j, u - d, parti); if (k1[a.sayap] && k1[a.sayap].boleh) { return true; } } return false;
+  }
+  /** v15.14: tahun lagi sebelum melepasi had umur sayap (1–2), atau 0. */
+  function bakiTransisi(p, a) {
+    var Y = SY(); if (!Y || !Y.kelayakan || !a || !a.sayap || a.sayap === 'utama') { return 0; }
+    var u = umurAnak(p, a); if (terlaluTua(Y, a, u, p.parti)) { return 0; } for (var d = 1; d <= 2; d++) { if (terlaluTua(Y, a, u + d, p.parti)) { return d; } } return 0;
+  }
+  function jawatanAras(a) { var J0 = J(), kod = kodAras(a), d = kod && J0 && J0.cariDef ? J0.cariDef(kod) : null; return d; }
 
   /* ---------- Bulanan (calendar.js): proses tahunan pada Januari ---------- */
   /** v14.45: anak hanya boleh naik jawatan pada tahun pemilihan parti (ikut kitaran parti pemain, cth. 3 tahun). */
@@ -338,11 +364,12 @@
         var j = r() < 0.5 ? 'L' : 'P', a = { id: 'a' + p.tahun + k.anak.length, nama: namaAnak(r, j, p, k), j: j, lahir: p.tahun, minat: 10 + Math.floor(r() * 21), sayap: null, aras: 0, bimbing: 0, sifat: CONFIG.SIFAT[Math.floor(r() * CONFIG.SIFAT.length)], didik: 10, laluan: { perniagaan: 0, masyarakat: 0 } };
         k.anak.push(a); ev.push({ jenis: 'keluarga', mesej: '👶 Tahniah! Anak ' + (j === 'L' ? 'lelaki' : 'perempuan') + ' anda, ' + a.nama + ', dilahirkan. Tukar nama di Profil › Keluarga (✏️ Nama).' });   // v14.89
       }
+      transisiSayap(p, k, ev);   // v15.14: anak / pasangan beralih sayap apabila melepasi had umur
       var tinggi = pangkatPemain(p) >= CONFIG.NAIK.pangkatTinggi, pemilihan = tahunPemilihan(p);
       k.anak.concat(k.pasangan && k.pasangan.sayap ? [k.pasangan] : []).forEach(function (a) {   // v14.77: pasangan bersayap turut naik jawatan
         if (!a.sayap) { return; }
         a.minat = clamp(a.minat + (pangkatPemain(p) >= 5 ? 2 : 1), 0, 100);
-        if (!pemilihan || a.sayap === 'utama' || a.aras >= ARAS.length - 1 || p.tahun <= a.sayapTahun) { return; }   // v14.45: sekali sepenggal
+        if (!pemilihan || a.aras >= (a.sayap === 'utama' ? INDUK.length - 1 : ARAS.length - 1) || p.tahun <= a.sayapTahun) { return; }   // v14.45: sekali sepenggal; v15.14: Induk naik hingga AJK Bahagian
         var pel = CONFIG.NAIK.asas + a.minat / 200 + ((Number(p.reputasi) || 50) - 50) / 200 + (a.sokong ? CONFIG.SOKONG.peluang : 0), dsk = !!a.sokong; a.sokong = false;   // v14.64: sokong kempen anak
         if (r() < pel) {
           a.aras += 1; var d = jawatanAras(a);
@@ -936,7 +963,7 @@
     return null;
   }
   /** v15.12: A = AJK Sayap Bahagian ke atas, B = ahli sayap / AJK Cawangan, C = ahli biasa / bukan ahli. */
-  function tahapSerah(a) { return a && a.sayap && a.sayap !== 'utama' && (a.aras || 0) >= CONFIG.SERAH.arasMin ? 'A' : a && a.sayap ? 'B' : 'C'; }
+  function tahapSerah(a) { return a && a.sayap && ((a.sayap !== 'utama' && (a.aras || 0) >= CONFIG.SERAH.arasMin) || (a.sayap === 'utama' && (a.aras || 0) >= 3) || (a.bekasAras || 0) >= CONFIG.SERAH.arasMin) ? 'A' : a && a.sayap ? 'B' : 'C'; }   // v15.14: Induk AJK Bahagian / bekas jawatan sayap
   function serahKerusi(id, o) {
     var x = mula(); if (!x) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
     var a = cariAnak(x.k, id), e = semakSerah(x.p, x.k, a); if (e) { return { ok: false, ralat: e }; }
@@ -1118,7 +1145,7 @@
     return { kahwin: semakKahwin(p), pasangan: k.pasangan, umurPasangan: k.pasangan ? p.tahun - k.pasangan.lahir : null,
       anak: k.anak.map(function (a) {
         var u = umurAnak(p, a), d = jawatanAras(a);
-        return { id: a.id, nama: a.nama, j: a.j, umur: u, minat: a.minat, sayap: a.sayap, label: a.sayap ? labelSayap(a.sayap, p.parti) : null, jawatan: d ? d.jawatan : (a.sayap ? 'Ahli' : null),
+        return { id: a.id, nama: a.nama, j: a.j, umur: u, minat: a.minat, sayap: a.sayap, label: a.sayap ? (a.sayap === 'utama' ? 'Dewan Induk ' + (p.parti || '') : labelSayap(a.sayap, p.parti)) : null, bekas: a.bekas || null, bakiTransisi: bakiTransisi(p, a), keSayap: bakiTransisi(p, a) && SY() && SY().cadangan ? SY().cadangan(a.j, u + bakiTransisi(p, a), p.parti) : null, jawatan: d ? d.jawatan : (a.sayap ? 'Ahli' : null),
           bimbing: !p.tamat && u >= CONFIG.BIMBING.umurMin && a.bimbing !== kini && a.minat < 100 && (Number(p.ap) || 0) >= CONFIG.BIMBING.ap,
           daftar: !p.tamat && !a.sayap && u >= CONFIG.DAFTAR.umur && a.minat >= CONFIG.DAFTAR.minat, bolehDaftarUmur: u >= CONFIG.DAFTAR.umur,
           sifat: a.sifat, didik: a.didik, tahap: a.tahap || (u < 7 ? 'kecil' : u < 18 ? 'sekolah' : null), kerjaya: a.kerjaya || null, pegawai: !!a.pegawai, sokong: !!a.sokong, kesediaan: kesediaan(p, a),
@@ -1138,7 +1165,7 @@
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, setGaya: setGaya, lantikPegawai: lantikPegawai,
     berhentiPegawai: berhentiPegawai, sokongAnak: sokongAnak, jawabPeristiwa: jawabPeristiwa, tambahHarmoni: tambahHarmoni, belanja: belanja, pendapatanPasangan: pendapatanPasangan, kesediaan: kesediaan, warisTerkuat: warisTerkuat, musimKempen: musimKempen,
-    /* v14.77 */ LABEL_MENANTU: LABEL_MENANTU, calonMenantu: calonMenantu, jodohkan: jodohkan, serahKerusi: serahKerusi, keputusanPRUAnak: keputusanPRUAnak, pasanganSertai: pasanganSertai,
+    /* v14.77 */ LABEL_MENANTU: LABEL_MENANTU, calonMenantu: calonMenantu, jodohkan: jodohkan, serahKerusi: serahKerusi, keputusanPRUAnak: keputusanPRUAnak, jawatanAhli: function (a) { var d0 = jawatanAras(a); return d0 ? d0.jawatan : null; }, bakiTransisi: bakiTransisi, transisiSayap: transisiSayap, pasanganSertai: pasanganSertai,
     tubuhYayasan: tubuhYayasan, beliRumah: beliRumah, isytiharHarta: isytiharHarta, simpanAmanah: simpanAmanah, keluarAmanah: keluarAmanah, wawancara: wawancara, kempenDigital: kempenDigital, risikoCuti: risikoCuti,
     bonusKempen: bonusKempen, adaBesan: adaBesan, aksiSaudara: aksiSaudara, aksiOrtu: aksiOrtu, bonusSaudara: bonusSaudara, namaAyah: namaAyah, pendapatanMenantu: pendapatanMenantu };
 });

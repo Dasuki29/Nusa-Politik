@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.14 — 🔄 Transisi sayap anak & pasangan
+
+- Sebelum ini hanya pemain melalui transisi; anak / pasangan kekal dalam sayap asal selamanya (cth. Ketua Pemuda Bahagian berumur 60), dan ahli Induk tiada jawatan.
+- Kini setiap Januari, anak / pasangan yang melepasi had umur atas sayap (ikut `sayap.js` & parti: Pemuda 40, Puteri 35, Putera MIC 29, Wanita 59, AMK 35 ...) beralih: Puteri → Wanita (jawatan turun satu tahap), Pemuda → Dewan Induk (Ketua Sayap Bahagian → AJK Bahagian, AJK Sayap Bahagian → Ketua Cawangan, AJK / Naib Cawangan → AJK Cawangan), Putera → Pemuda; mesej "🔄 … beralih dari … ke …".
+- Dewan Induk kini ada kenaikan jawatan anak / pasangan (AJK Cawangan → Ketua Cawangan → AJK Bahagian) pada tahun pemilihan, dan dipaparkan dalam Struktur.
+- Bekas jawatan sayap disimpan ("bekas Ketua Pemuda Bahagian") dan dikira untuk serah kerusi tahap 🟢. Amaran "🔄 beralih ke … dalam N tahun" 2 tahun sebelum had.
+- Ahli dalam simpanan lama yang terlalu muda bagi sayapnya (cth. Wanita 31 tahun) tidak dipindahkan.
+
 ## v15.13 — Serah kerusi: anak benar-benar menggantikan anda (rakaman pemain)
 
 - Rakaman: pemain Ahli Parlimen + ADUN Bandar Utama, anak sulung juga "ADUN Bandar Utama", dan anak kedua dicalonkan untuk DUN yang sama. Punca: anak yang dicadangkan bertanding "secara berasingan" walaupun anda juga bertanding dan menang DUN itu; selarasan bulanan kemudian menamatkan penggal anak.

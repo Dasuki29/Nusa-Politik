@@ -5729,6 +5729,19 @@ ujian('v15.12b Serah kerusi: anak memenangi DUN yang anda pegang -> anak kekal, 
   const k3 = K.getK(S2.loadPlayer()); k3.anak.push(anak('a3', { nama: 'Ikhwan bin Uji', j: 'L', calonPRU: { kerusi: 'Bandar Utama', tahun: 2030, tahap: 'B' } })); P.tetap({ keluarga: k3, bulan: 11 });
   K.prosesBulan({ rng: () => 0.99 }); sama(K.getK(S2.loadPlayer()).anak[1].calonPRU, null, 'pencalonan adik-beradik bagi DUN sama dibatalkan');
 });
+ujian('v15.14 Transisi sayap anak & pasangan: Pemuda 40 -> Induk, Puteri 35 -> Wanita; jawatan dipetakan, bekas jawatan, kenaikan dalam Induk', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(15); P.daftar({ nama: 'Uji Transisi', umur: 65 });
+  const S2 = g2.MyPolitikSave, K = g2.MyPolitikKeluarga;
+  const an = (id, j, umur, sayap, aras) => ({ id: id, nama: (j === 'L' ? 'Ali bin Uji' : 'Aina binti Uji') + id, j: j, lahir: 2031 - umur, minat: 60, sayap: sayap, aras: aras, sayapTahun: 2020, bimbing: 0, sifat: 'rajin', didik: 60, kerjaya: 'politik' });
+  P.tetap({ tahun: 2030, bulan: 12, parti: 'UMNO', keluarga: { kaum: 'melayu', harmoni: 70, pasangan: { nama: 'Siti binti Ali', j: 'P', lahir: 1995, tahun: 2015, latar: 'aktivis', sayap: 'puteri', aras: 2, sayapTahun: 2020 }, anak: [an('a1', 'L', 41, 'pemuda', 5), an('a2', 'P', 36, 'puteri', 3), an('a3', 'L', 40, 'pemuda', 1)] } });
+  let v = K.keadaan(S2.loadPlayer()); betul(v.anak[2].bakiTransisi === 2 && v.anak[2].keSayap === 'utama', 'amaran 2 tahun: ' + v.anak[2].bakiTransisi + ' ' + v.anak[2].keSayap);
+  P.tetap({ tahun: 2031, bulan: 1 }); K.prosesBulan({ rng: () => 0.99 });
+  const k = K.getK(S2.loadPlayer()), a1 = k.anak[0], a2 = k.anak[1];
+  sama(a1.sayap, 'utama'); sama(a1.aras, 3, 'Ketua Pemuda Bahagian -> AJK Bahagian induk'); betul(/Pemuda Bahagian/.test(a1.bekas || ''), 'bekas: ' + a1.bekas);
+  sama(a2.sayap, 'wanita'); sama(a2.aras, 2, 'Puteri aras 3 -> Wanita aras 2'); sama(k.pasangan.sayap, 'wanita', 'pasangan Puteri 36 -> Wanita'); sama(k.anak[2].sayap, 'pemuda', 'anak 40 kekal Pemuda');
+  sama(K.jawatanAhli(a1), 'AJK Bahagian'); sama(K.keadaan(S2.loadPlayer()).anak[0].tahapSerah, 'A', 'bekas Ketua Pemuda Bahagian: serah tahap A');
+  betul(K.jawatanAnak(S2.loadPlayer()).some((x) => x.kod === 'ajk_bahagian'), 'jawatan Induk dalam Struktur');
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
