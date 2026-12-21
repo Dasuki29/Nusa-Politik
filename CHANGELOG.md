@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v15.12 — 🔁 Serah kerusi kepada anak tanpa jawatan parti (mockup v15.12)
+
+- Syarat "AJK Sayap Bahagian ke atas" dibuang: semua anak 21+ boleh dicadangkan (anda Ahli Parlimen / ADUN). Risiko ikut asas parti anak:
+  - AJK Sayap Bahagian ke atas: Reputasi −2, 25% Akar Umbi −3, peluang dipilih seperti sebelum ini.
+  - Ahli sayap / AJK Cawangan: Reputasi −3, 45% Akar Umbi −4, peluang dipilih −10%.
+  - Ahli biasa / bukan ahli: Reputasi −4, 65% Akar Umbi −5, peluang dipilih −20%, 30% liputan "anak emas" (Imej Awam −2); didaftarkan sebagai ahli biasa.
+- Butang serah kerusi memaparkan amaran tahap risiko.
+
 ## v15.11 — 🧓 Ibu bapa & adik-beradik (mockup v15.11)
 
 - Ibu bapa bernama: nama ayah diambil daripada nama pemain ("bin Tengku Abdullah" → Tengku Abdullah bin Tengku …; a/l, anak, keturunan dikekalkan), ibu dijana; kerjaya ibu bapa. Nama adik-beradik diselaraskan supaya berkongsi bapa dengan pemain (dan awalan keturunan), tanpa nama berulang.

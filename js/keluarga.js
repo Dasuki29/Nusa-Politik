@@ -76,7 +76,9 @@
     SIFAT: ['rajin', 'memberontak', 'influencer', 'peramah'],
     KERJAYA_UMUR: 23, UNI: { umur: 18, didik: 50 },
     /* v14.77 */
-    SERAH: { arasMin: 4, umur: 21, pilih: 0.45, rep: -2, akarRisiko: 0.25, akar: -3 },
+    SERAH: { arasMin: 4, umur: 21, pilih: 0.45, rep: -2, akarRisiko: 0.25, akar: -3,
+      /* v15.12 (mockup v15.12-serah): semua anak 21+; risiko dinasti ikut asas parti */
+      tahap: { A: { rep: -2, akarRisiko: 0.25, akar: -3, pilih: 0 }, B: { rep: -3, akarRisiko: 0.45, akar: -4, pilih: -0.10 }, C: { rep: -4, akarRisiko: 0.65, akar: -5, pilih: -0.20, imejRisiko: 0.3, imej: 2 } } },
     TADAH: { minat: 40, ajk: -3 },
     MENANTU: { umur: 24, ap: 1, myr: 10000, besan: { ajk: 5, bonus: 3, jatuh: 0.04, rep: -3 }, peniaga: { myr: 1250, sprm: 2 }, profesional: { harmoni: 8 } },
     CUCU: { peluang: 0.3, maks: 4, umurMaks: 45 },
@@ -915,16 +917,20 @@
     if (a.calonPRU) { return 'Sudah dicadangkan untuk PRU akan datang.'; }
     if (k.anak.some(function (z) { return z.calonPRU; })) { return 'Hanya seorang anak boleh dicadangkan.'; }
     if (umurAnak(p, a) < C.umur) { return 'Umur minimum ' + C.umur + ' tahun.'; }
-    if (!a.sayap || a.sayap === 'utama' || (a.aras || 0) < C.arasMin) { return 'Perlu AJK Sayap Bahagian ke atas.'; }
     if (p.pru && p.pru.aktif && p.pru.aktif.fasa === 'kempen') { return 'Pencalonan sudah ditutup.'; }
     return null;
   }
+  /** v15.12: A = AJK Sayap Bahagian ke atas, B = ahli sayap / AJK Cawangan, C = ahli biasa / bukan ahli. */
+  function tahapSerah(a) { return a && a.sayap && a.sayap !== 'utama' && (a.aras || 0) >= CONFIG.SERAH.arasMin ? 'A' : a && a.sayap ? 'B' : 'C'; }
   function serahKerusi(id, o) {
     var x = mula(); if (!x) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
     var a = cariAnak(x.k, id), e = semakSerah(x.p, x.k, a); if (e) { return { ok: false, ralat: e }; }
-    var C = CONFIG.SERAH, kesan = { reputasi: C.rep }, ms = 'Reputasi ' + C.rep + '.';
-    a.calonPRU = { kerusi: x.p.dun || 'DUN', tahun: x.p.tahun };
-    if (rng(o)() < C.akarRisiko) { kesan.kesetiaan = { akarUmbi: C.akar }; ms += ' Akar umbi tidak senang: Akar Umbi ' + C.akar + '.'; }
+    var tp = tahapSerah(a), C = CONFIG.SERAH.tahap[tp], rr = rng(o), kesan = { reputasi: C.rep }, ms = 'Reputasi ' + C.rep + '.', patchM = null;
+    a.calonPRU = { kerusi: x.p.dun || 'DUN', tahun: x.p.tahun, tahap: tp };
+    if (tp === 'C' && !a.sayap) { a.ahliBiasa = true; }
+    if (rr() < C.akarRisiko) { kesan.kesetiaan = { akarUmbi: C.akar }; ms += ' Akar umbi tidak senang: Akar Umbi ' + C.akar + '.'; }
+    if (C.imejRisiko && rr() < C.imejRisiko) { patchM = {}; ubahMediaK(x.p, patchM, 0, C.imej); ms += ' Liputan "anak emas": Imej Awam −' + C.imej + '.'; }
+    if (patchM) { x.Sv.applyEffects({}, { kiraTindakan: false, patch: patchM }); }
     var h = simpanK(x, kesan, { tindakan: 'serah_kerusi', nama: 'Mencadangkan ' + a.nama + ' sebagai calon DUN', peringkat: 'ahli' });
     return h.ok ? { ok: true, mesej: '🔁 ' + namaDiri(a.nama) + ' dicadangkan sebagai calon DUN ' + a.calonPRU.kerusi + ' pada PRU akan datang. Kritikan "politik dinasti": ' + ms } : { ok: false, ralat: h.ralat };
   }
@@ -934,8 +940,8 @@
     var r = rng(o), C = CONFIG.SERAH, out = [], kesan = {};
     x.k.anak.forEach(function (a) {
       if (!a.calonPRU) { return; }
-      var kr = a.calonPRU.kerusi, sd = kesediaan(x.p, a); a.calonPRU = null;
-      if (r() >= C.pilih + sd / 200) { out.push('🔁 Jawatankuasa pemilihan calon memilih calon lain untuk DUN ' + kr + ', bukan ' + namaDiri(a.nama) + '.'); return; }
+      var kr = a.calonPRU.kerusi, sd = kesediaan(x.p, a), tpP = a.calonPRU.tahap || 'A'; a.calonPRU = null;   // v15.12: peluang dipilih ikut tahap asas parti
+      if (r() >= C.pilih + sd / 200 + ((C.tahap[tpP] || {}).pilih || 0)) { out.push('🔁 Jawatankuasa pemilihan calon memilih calon lain untuk DUN ' + kr + ', bukan ' + namaDiri(a.nama) + '.'); return; }
       var pel = clamp(0.5 + ((Number(x.p.reputasi) || 50) - 50) / 200 + (sd - 50) / 200, 0.15, 0.85);
       if (r() < pel) { a.wakil = { jenis: 'ADUN', kerusi: kr, tahun: x.p.tahun }; a.minat = clamp(a.minat + 10, 0, 100); out.push('🎉 ' + namaDiri(a.nama) + ' menang kerusi DUN ' + kr + ' dan menjadi ADUN. Dinasti anda bertambah kuat.'); }
       else { out.push('💔 ' + namaDiri(a.nama) + ' kalah di DUN ' + kr + '.'); }
@@ -1096,7 +1102,7 @@
           sifat: a.sifat, didik: a.didik, tahap: a.tahap || (u < 7 ? 'kecil' : u < 18 ? 'sekolah' : null), kerjaya: a.kerjaya || null, pegawai: !!a.pegawai, sokong: !!a.sokong, kesediaan: kesediaan(p, a),
           semakPegawai: semakPegawai(p, k, a), semakSokong: a.sayap && a.sayap !== 'utama' ? semakSokong(p, k, a) : null,
           /* v14.77 */ menantu: a.menantu || null, cucu: (a.cucu || []).map(function (c) { return { nama: c.nama, j: c.j, umur: umurAnak(p, c) }; }), kahwin: !!a.kahwin, wakil: a.wakil || null, calonPRU: a.calonPRU || null, tadah: a.tadah || null, aras: a.aras || 0,
-          semakJodoh: semakJodoh(p, k, a), calonMenantu: !a.kahwin && umurAnak(p, a) >= CONFIG.MENANTU.umur ? calonMenantu(p, k, a) : [], semakSerah: semakSerah(p, k, a), semakDigital: a.sifat === 'influencer' ? semakDigital(p, k, a) : null };
+          semakJodoh: semakJodoh(p, k, a), calonMenantu: !a.kahwin && umurAnak(p, a) >= CONFIG.MENANTU.umur ? calonMenantu(p, k, a) : [], semakSerah: semakSerah(p, k, a), tahapSerah: tahapSerah(a), semakDigital: a.sifat === 'influencer' ? semakDigital(p, k, a) : null };
       }), adik: k.adik || [], dinasti: dn, skor: skorDinasti(dn), anakTokoh: anakTokoh(p),
       /* v14.64 */
       berkeluarga: berkeluarga(k), harmoni: k.harmoni, gaya: k.gaya, belanja: belanja(p, k), pendapatanPasangan: pendapatanPasangan(p, k), latar: k.pasangan ? CONFIG.LATAR[k.pasangan.latar] : null, latarKod: k.pasangan ? k.pasangan.latar : null,

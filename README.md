@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/keluarga.js`, `js/keluarga-ui.js` (v15.12) | 🔁 Serah kerusi kepada semua anak 21+; risiko dinasti tiga tahap ikut asas parti |
 | `js/keluarga.js`, `js/keluarga-ui.js` (v15.11) | 🧓 Ibu bapa bernama (ziarah, restu, rawatan) & adik-beradik berinteraksi (hubungan, jumpa, tindakan ikut kerjaya, rumah terbuka, pusaka) |
 | `js/laluan.js`, `js/laluan-ui.js` (v15.10) | Calon Menteri Besar NPC: jantina / generasi ikut jawatan (Ketua Wanita Negeri perempuan) |
 | `js/pru.js`, `js/pru-ui.js` (v15.09) | Bar keputusan pengundian: peratus sebaris + petunjuk; label lawan bukan parti sendiri / parti asal calon Bebas |

@@ -5703,6 +5703,17 @@ ujian('v15.11 Ibu bapa bernama & adik-beradik: nama ayah daripada nama pemain, l
   betul(K.getK(S2.loadPlayer()).saudara.every((x) => x.hub === 58), 'hubungan -2');
   const k2 = K.getK(S2.loadPlayer()); k2.saudara[1].aras = 3; k2.saudara[1].hub = 70; k2.saudara[1].parti = S2.loadPlayer().parti; P.tetap({ keluarga: k2 }); sama(K.bonusSaudara(S2.loadPlayer(), 'bahagian'), 1, 'bonus pemilihan adik-beradik AJK Bahagian');
 });
+ujian('v15.12 Serah kerusi: semua anak 21+, tahap risiko dinasti ikut asas parti', () => {
+  const P = require('./persekitaran'), g2 = P.muat(); P.benih(13); P.daftar({ nama: 'Uji Serah', umur: 55 });
+  const S2 = g2.MyPolitikSave, K = g2.MyPolitikKeluarga;
+  const anak = (sayap, aras) => ({ id: 'a1', nama: 'Aina binti Uji', j: 'P', lahir: 2000, minat: 50, sayap: sayap, aras: aras, bimbing: 0, sifat: 'rajin', didik: 60, kerjaya: 'politik' });
+  for (const [sy, ar, tp, rep] of [['puteri', 4, 'A', -2], ['puteri', 1, 'B', -3], [null, 0, 'C', -4]]) {
+    P.tetap({ tahun: 2030, reputasi: 50, pru: { status: { jenis: 'ADUN', kerusi: 'N.01', sejakTahun: 2028 } }, dun: 'Bukit Uji', keluarga: { kaum: 'melayu', anak: [anak(sy, ar)] } });
+    const v = K.keadaan(S2.loadPlayer()).anak[0]; sama(v.tahapSerah, tp, 'tahap ' + tp); sama(v.semakSerah, null, 'boleh serah (' + tp + ')');
+    const r0 = S2.loadPlayer().reputasi; betul(K.serahKerusi('a1', { rng: () => 0.99 }).ok, 'serah ' + tp); sama(S2.loadPlayer().reputasi, r0 + rep, 'reputasi ' + tp);
+    const a = K.getK(S2.loadPlayer()).anak[0]; sama(a.calonPRU.tahap, tp); if (tp === 'C') { betul(a.ahliBiasa, 'didaftar ahli biasa'); }
+  }
+});
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

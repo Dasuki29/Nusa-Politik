@@ -6547,6 +6547,11 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.12 Serah kerusi */
+  ["🔁 Serah kerusi (anda Ahli Parlimen / ADUN; anak 21+): anak dicadangkan sebagai calon DUN pada PRU akan datang. Kritikan \"politik dinasti\": AJK Sayap Bahagian ke atas Reputasi {n}, ahli sayap {m}, ahli biasa {k} (peluang dipilih {x}%). 💒 Jodohkan (anak {y}+): 1 AP, RM 10,000.", "🔁 Hand over seat (you are an MP / State Assemblyman; child 21+): child is proposed as a state seat candidate at the next GE. \"Political dynasty\" criticism: Division wing committee or higher Reputation {n}, wing member {m}, ordinary member {k} (selection chance {x}%). 💒 Matchmake (child {y}+): 1 AP, RM 10,000."],
+  ["⚠️ Tiada asas parti: Reputasi {n}, peluang dipilih {m}%", "⚠️ No party base: Reputation {n}, selection chance {m}%"],
+  ["⚠️ Asas parti rendah: Reputasi {n}, peluang dipilih {m}%", "⚠️ Weak party base: Reputation {n}, selection chance {m}%"],
+  ["Liputan \"anak emas\": Imej Awam −{n}.", "\"Golden child\" coverage: Public Image −{n}."],
   /* v15.11 Ibu bapa & adik-beradik */
   ["Allahyarham / mendiang", "The late"],
   ["wafat {n}", "died {n}"],
