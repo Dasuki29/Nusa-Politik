@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v15.21 — Ketua Negeri: lencana Profil & kad (tangkapan skrin pemain: Ketua Angkatan Muda PKR Negeri Perak)
+
+- Profil: lencana baharu bagi Pengerusi Badan Perhubungan / Ketua Sayap Negeri (cth. "Ketua Angkatan Muda Negeri Perak"); dahulu tiada.
+- "Runding Kerusi BN Negeri" → ikut gabungan parti (PKR/DAP/AMANAH: PH, PAS/BERSATU: PN, …).
+- Pengerusi: "Kedudukan anda #1 / 24 Ketua … Cabang" → "Skor prestasi anda" + amaran digugurkan jika skor < 45 (kedekatan menyumbang 45%).
+
 ## v15.20 — Keluarga waris & riwayat selepas dipecat (rakaman pemain: Teruskan Dinasti)
 
 - Teruskan Dinasti: ayah / ibu waris kini pemain generasi lalu dan pasangannya (dahulu nama datuk rawak, cth. "bin Tengku Mohd Azhari" walhal bapa "bin Tengku Abdullah"); tahun wafat = tahun kerjaya tamat.

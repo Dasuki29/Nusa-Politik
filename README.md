@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/negeri.js`, `js/app.js` (v15.21) | Pengerusi Badan Perhubungan / Ketua Sayap Negeri: lencana Profil, "Runding Kerusi <gabungan> Negeri", skor prestasi (bukan kedudukan calon) |
 | `js/keluarga.js`, `js/keluarga-ui.js`, `js/riwayat.js`, `js/lompat.js` (v15.20) | Waris: ayah/ibu = generasi lalu & pasangannya, adik-beradik = anak lain (umur/kerjaya kekal), Allahyarham/Allahyarhamah/mendiang, tahun wafat; calon waris ikut had umur sayap; riwayat "Menyertai parti baharu" selepas dipecat |
 | `js/dewan-ui.js`, `js/pembangkang.js`, `js/pembangkang-ui.js`, `js/events.js` (v15.19) | Pemain dipecat (Bebas): kerusi dalam blok Bebas/lain di carta Dewan, "Ahli Parlimen Bebas (pembangkang)", acara rawak tanpa unsur parti |
 | `js/parti.js`, `js/paparan.js`, `js/prk.js`, `js/pru-ui.js`, `js/app.js` (v15.18) | Pemain dipecat (Bebas): logo Nusa + "Bebas" di bar atas, "bekas parti anda", sentimen tanpa AJK / populariti parti, "Anda (Bebas)" dalam PRK |

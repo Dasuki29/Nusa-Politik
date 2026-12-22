@@ -76,6 +76,12 @@
     runding: { label: 'Runding Kerusi BN Negeri', ap: 4, myr: 5000, had: 'tahun', kesan: { reputasi: 3, ip: 6 }, mesej: 'Rundingan kerusi dengan rakan komponen berjalan lancar.' }
   };
 
+  /** v15.21: label tindakan ikut gabungan parti pemain (bukan "BN" bagi PKR/DAP/PAS…). */
+  function labelTindak(p, k) {
+    var d = TINDAKAN[k]; if (k !== 'runding') { return d.label; }
+    var PT = root.MyPolitikParti, inf = PT && PT.SENARAI ? PT.SENARAI[(p && p.parti) || 'UMNO'] : null, g = inf ? inf.gabungan : 'BN';
+    return g ? 'Runding Kerusi ' + g + ' Negeri' : 'Runding Kerusi Pakatan Negeri';
+  }
   function bina(ctx) {
   /* terjemah istilah induk -> sayap pada sempadan output sahaja (data tersimpan kekal istilah induk) */
   function WN() { var p0 = S() && S().loadPlayer(); return (p0 && NAMA_SAYAP[p0.sayap]) || 'Sayap'; }
@@ -445,12 +451,12 @@
     var s = S(), p = s.loadPlayer(), d = TINDAKAN[id]; if (!p || !d) { return { ok: false, ralat: 'Tindakan tidak sah.' }; }
     var bp = keadaan(p); if (!bp.pengerusi.pemain) { return { ok: false, ralat: 'Hanya Pengerusi Badan Perhubungan boleh melakukan ini.' }; }
     var tempoh = d.had === 'bulan' ? p.tahun + '-' + p.bulan : String(p.tahun);
-    if (bp.guna[id] === tempoh) { return { ok: false, ralat: d.label + ' sudah dilakukan ' + (d.had === 'bulan' ? 'bulan ini' : 'tahun ini') + '.' }; }
+    if (bp.guna[id] === tempoh) { return { ok: false, ralat: labelTindak(p, id) + ' sudah dilakukan ' + (d.had === 'bulan' ? 'bulan ini' : 'tahun ini') + '.' }; }
     var kesan = { ap: -d.ap, myr: -d.myr, ip: d.kesan.ip, reputasi: d.kesan.reputasi, kesetiaan: d.kesan.kesetiaan };
     if ((Number(p.ap) || 0) < d.ap) { return { ok: false, ralat: 'Mata Tindakan (AP) tidak mencukupi.' }; }
     if (d.myr && (Number(p.myr) || 0) < kos(p, d.myr)) { return { ok: false, ralat: ralatDana(p, d.myr) }; }   // v8.0: kos ikut tahap kesukaran
     bp.guna[id] = tempoh;
-    var r = simpan(bp, kesan, { tindakan: 'tindakan_negeri', nama: d.label, peringkat: 'negeri' });
+    var r = simpan(bp, kesan, { tindakan: 'tindakan_negeri', nama: labelTindak(p, id), peringkat: 'negeri' });
     return r.ok ? { ok: true, mesej: d.mesej } : { ok: false, ralat: r.ralat };
   }
 
@@ -616,7 +622,8 @@
     h += '<p class="note">Pengerusi: ' + esc(bp.pengerusi.nama) + (bp.pengerusi.pemain ? ' (anda)' : '') + '. Senarai penuh pemimpin ada dalam <b>Struktur</b>.</p>';
     if (st.layak && !st.sayaPresiden) {
       h += '<div class="kv"><span>Kedekatan dengan Presiden</span><b>' + bp.dekat + '%</b></div><div class="rv-m"><i class="a" style="width:' + bp.dekat + '%"></i><i class="b" style="width:' + (100 - bp.dekat) + '%"></i></div>';
-      h += '<div class="kv"><span>Kedudukan anda</span><b>#' + st.kedudukan + ' / ' + st.jumlah + ' Ketua Bahagian (skor ' + st.skor + ')</b></div>';
+      h += st.sayaPengerusi ? '<div class="kv"><span>Skor prestasi anda</span><b>' + st.skor + (st.skor < 45 ? ' ⚠️' : '') + '</b></div><p class="note">Skor di bawah 45 berisiko digugurkan pada pertengahan penggal. Kedekatan menyumbang 45% skor.</p>'   // v15.21: Pengerusi: bukan kedudukan calon
+        : '<div class="kv"><span>Kedudukan anda</span><b>#' + st.kedudukan + ' / ' + st.jumlah + ' Ketua Bahagian (skor ' + st.skor + ')</b></div>';
       if (tawaranLobi(p)) { h += '<button type="button" class="btn btn--gold" data-act="lobi-presiden" data-b="' + ctx.id + '">Lobi Presiden</button> '; }
       h += '<button type="button" class="btn btn--gold" data-act="dekati-presiden" data-b="' + ctx.id + '">Dekati Presiden (' + CONFIG.KOS_AP + ' AP, RM ' + kos(p, CONFIG.KOS_MYR).toLocaleString('ms-MY') + ')</button>';
     } else if (!st.sayaPresiden) { h += '<p class="note">Anda belum layak dilantik: hanya <b>Ketua Bahagian</b> negeri ini layak menjadi Pengerusi.</p>'; }
@@ -635,13 +642,18 @@
     if (st.sayaPengerusi) {
       h += '<p class="note" style="margin-top:.6rem"><b>Kuasa Pengerusi</b> (ex-officio MKT; +' + CONFIG.BONUS_IP + ' IP dan +' + CONFIG.BONUS_AJK + ' sokongan AJK sebulan)</p><div class="pp-negeri__tindak">' + Object.keys(TINDAKAN).map(function (k) {
         var d = TINDAKAN[k], guna = bp.guna[k] === (d.had === 'bulan' ? p.tahun + '-' + p.bulan : String(p.tahun));
-        return '<button type="button" class="btn btn--ghost" data-act="negeri-tindak" data-b="' + ctx.id + '" data-id="' + k + '"' + (guna ? ' disabled' : '') + '>' + esc(d.label) + '<small> ' + d.ap + ' AP' + (d.myr ? ', RM ' + kos(p, d.myr).toLocaleString('ms-MY') : '') + (d.had === 'bulan' ? ' &middot; sebulan' : ' &middot; setahun') + '</small></button>'; }).join(' ') + '</div>';
+        return '<button type="button" class="btn btn--ghost" data-act="negeri-tindak" data-b="' + ctx.id + '" data-id="' + k + '"' + (guna ? ' disabled' : '') + '>' + esc(labelTindak(p, k)) + '<small> ' + d.ap + ' AP' + (d.myr ? ', RM ' + kos(p, d.myr).toLocaleString('ms-MY') : '') + (d.had === 'bulan' ? ' &middot; sebulan' : ' &middot; setahun') + '</small></button>'; }).join(' ') + '</div>';
     }
     return tr(h + '</div>');
   }
 
+  /** v15.21: lencana Profil bagi Pengerusi Badan Perhubungan / Ketua Sayap Negeri (pemain). */
+  function lencanaHTML(p) {
+    if (!p || !ctx.aktif(p)) { return ''; } var bp = p[ctx.kunci]; if (!bp || !bp.pengerusi || !bp.pengerusi.pemain) { return ''; }
+    return ' <span class="badge-office badge-office--mt" title="ex-officio">' + esc(tr('Pengerusi Badan Perhubungan')) + ' <span data-i18n-skip>' + esc(namaNegeri(p)) + '</span></span>';
+  }
   var API = { CONFIG: CONFIG, LOBI: LOBI, TINDAKAN: TINDAKAN, prosesBulan: prosesBulan, tawaranLobi: tawaranLobi, lobi: lobi, dekatiPresiden: dekatiPresiden, tindakan: tindakan,
-    pilihPengerusi: pilihPengerusi, lantikSemuaLain: lantikSemuaLain, senaraiLantikan: senaraiLantikan, sahkanLantikan: sahkanLantikan, lantikAjk: lantikAjk, menunggu: menunggu, status: status, htmlKad: htmlKad, htmlStruktur: htmlStruktur, htmlPusat: htmlPusat, senaraiPengerusiNegeri: senaraiPengerusiNegeri, layak: layak, negeriKecil: negeriKecil, namaNegeri: namaNegeri,
+    pilihPengerusi: pilihPengerusi, lantikSemuaLain: lantikSemuaLain, senaraiLantikan: senaraiLantikan, sahkanLantikan: sahkanLantikan, lantikAjk: lantikAjk, menunggu: menunggu, status: status, htmlKad: htmlKad, lencanaHTML: lencanaHTML, htmlStruktur: htmlStruktur, htmlPusat: htmlPusat, senaraiPengerusiNegeri: senaraiPengerusiNegeri, layak: layak, negeriKecil: negeriKecil, namaNegeri: namaNegeri,
     _senaraiCalon: senaraiCalon, _keadaan: keadaan, _bil: bilBahagian, id: ctx.id, aktif: ctx.aktif, tr: tr };
   if (ctx.sayap) {
     ['prosesBulan', 'tawaranLobi', 'lobi', 'dekatiPresiden', 'tindakan', 'pilihPengerusi', 'lantikAjk', 'menunggu', 'sahkanLantikan'].forEach(function (k) { var f = API[k]; API[k] = function () { return trObj(f.apply(null, arguments)); }; });

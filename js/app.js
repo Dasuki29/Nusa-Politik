@@ -876,7 +876,7 @@
       jl.innerHTML = semua.length > 1 ? semua.slice(1).map(function (j) {
         return '<span class="badge-office badge-office--' + kelasLencana(j.jawatan) + '" title="' + esc(j.label) + '">' + esc(j.jawatan) + '</span>'; }).join(' ') : '';
       var lcn = W.NusaPRU_UI && W.NusaPRU_UI.lencana ? W.NusaPRU_UI.lencana(p) : '';                          // v7.3: lencana ADUN / MP / EXCO / Menteri
-      var lvt = (W.MyPolitikVeteran ? W.MyPolitikVeteran.lencanaHTML(p) : '') + (W.MyPolitikBadan ? W.MyPolitikBadan.lencanaHTML(p) : '');   // v15.03: Veteran UMNO; v15.04: Badan UMNO
+      var lvt = (W.MyPolitikVeteran ? W.MyPolitikVeteran.lencanaHTML(p) : '') + (W.MyPolitikBadan ? W.MyPolitikBadan.lencanaHTML(p) : '') + (W.MyPolitikNegeri && W.MyPolitikNegeri.lencanaHTML ? W.MyPolitikNegeri.lencanaHTML(p) + (W.MyPolitikNegeri.sayap && W.MyPolitikNegeri.sayap.lencanaHTML ? W.MyPolitikNegeri.sayap.lencanaHTML(p) : '') : '');   // v15.21: Pengerusi / Ketua Sayap Negeri; v15.03: Veteran UMNO; v15.04: Badan UMNO
       jl.innerHTML += lcn + lvt;
       jl.hidden = semua.length <= 1 && !lcn && !lvt;
     }

@@ -6547,6 +6547,11 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v15.21 Pengerusi / Ketua Sayap Negeri */
+  ["Runding Kerusi {x} Negeri", "Negotiate State {x} Seats"],
+  ["Runding Kerusi Pakatan Negeri", "Negotiate State Pact Seats"],
+  ["Skor prestasi anda", "Your performance score"],
+  ["Skor di bawah 45 berisiko digugurkan pada pertengahan penggal. Kedekatan menyumbang 45% skor.", "A score below 45 risks being dropped mid-term. Closeness makes up 45% of the score."],
   /* v15.20 Waris: keluarga sebenar */
   ["Allahyarham", "The late"],
   ["Allahyarhamah", "The late"],

@@ -5807,6 +5807,14 @@ ujian('v15.20: waris: ibu bapa = generasi lalu, adik-beradik = anak lain (umur k
   P.tetap({ keluarga: k2 }); const k3 = K.getK(S.loadPlayer()); sama(k3.ibubapa.ayah.nama, p.nama, 'ayah lama dibaiki'); betul(k3.ibubapa.ibu.wafat > 0, 'tahun wafat diisi');
 });
 
+ujian('v15.21: Pengerusi Negeri: lencana Profil, label rundingan ikut gabungan, skor (bukan kedudukan calon)', () => {
+  const NG = g.MyPolitikNegeri; P.daftar({ parti: 'PKR' }); P.tetap({ parti: 'PKR', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian' }] });
+  sama(NG.lencanaHTML(S.loadPlayer()), '', 'bukan Pengerusi: tiada lencana');
+  const bp = NG._keadaan(S.loadPlayer()); bp.pengerusi = { id: 'pemain', nama: 'Anda', bahagian: '', pemain: true }; P.tetap({ negeriBP: bp });
+  const p = S.loadPlayer(); betul(/Pengerusi Badan Perhubungan/.test(NG.lencanaHTML(p)), 'lencana Pengerusi');
+  const h = NG.htmlKad(p); betul(/Runding Kerusi PH Negeri/.test(h), 'PKR: gabungan PH'); betul(!/Runding Kerusi BN/.test(h)); betul(!/Kedudukan anda/.test(h), 'tiada kedudukan calon'); betul(/Skor prestasi anda/.test(h));
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
