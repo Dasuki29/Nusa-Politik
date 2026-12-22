@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/negeri.js`, `css/style.css` (v15.23) | Lencana Ketua Negeri: teks tidak lagi terpotong |
 | `js/runding.js`, `js/runding-ui.js` (v15.22) | Mini game Rundingan Kerusi: kerusi di luar kuota gabungan (modal PRK, pencalonan PRU, butang Runding Kerusi Negeri); 3 pusingan, 5 kad, sasaran 70 |
 | `js/negeri.js`, `js/app.js` (v15.21) | Pengerusi Badan Perhubungan / Ketua Sayap Negeri: lencana Profil, "Runding Kerusi <gabungan> Negeri", skor prestasi (bukan kedudukan calon) |
 | `js/keluarga.js`, `js/keluarga-ui.js`, `js/riwayat.js`, `js/lompat.js` (v15.20) | Waris: ayah/ibu = generasi lalu & pasangannya, adik-beradik = anak lain (umur/kerjaya kekal), Allahyarham/Allahyarhamah/mendiang, tahun wafat; calon waris ikut had umur sayap; riwayat "Menyertai parti baharu" selepas dipecat |

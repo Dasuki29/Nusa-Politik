@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v15.23 — Lencana Ketua Negeri terpotong (tangkapan skrin pemain)
+
+- Lencana Profil "Ketua Angkatan Muda Negeri Perak" dipapar sebagai dua lajur ("Pera k"): label dan nama negeri kini satu blok teks dalam lencana (`.bo-teks`).
+
 ## v15.22 — Mini game Rundingan Kerusi (mockup v15.22-runding dipersetujui)
 
 - Modul baharu `js/runding.js` + `js/runding-ui.js`: apabila kerusi anda di luar kuota parti dalam gabungan (cth. PKR dalam PH, kerusi untuk DAP), berunding dengan wakil parti rakan: 2 AP, 3 pusingan, satu kad setiap pusingan.

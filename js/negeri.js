@@ -651,7 +651,7 @@
   /** v15.21: lencana Profil bagi Pengerusi Badan Perhubungan / Ketua Sayap Negeri (pemain). */
   function lencanaHTML(p) {
     if (!p || !ctx.aktif(p)) { return ''; } var bp = p[ctx.kunci]; if (!bp || !bp.pengerusi || !bp.pengerusi.pemain) { return ''; }
-    return ' <span class="badge-office badge-office--mt" title="ex-officio">' + esc(tr('Pengerusi Badan Perhubungan')) + ' <span data-i18n-skip>' + esc(namaNegeri(p)) + '</span></span>';
+    return ' <span class="badge-office badge-office--mt" title="ex-officio"><span class="bo-teks"><span>' + esc(tr('Pengerusi Badan Perhubungan')) + '</span> <span data-i18n-skip>' + esc(namaNegeri(p)) + '</span></span></span>';   // v15.23: satu anak flex (dahulu "Pera k" terpotong)
   }
   var API = { CONFIG: CONFIG, LOBI: LOBI, TINDAKAN: TINDAKAN, prosesBulan: prosesBulan, tawaranLobi: tawaranLobi, lobi: lobi, dekatiPresiden: dekatiPresiden, tindakan: tindakan,
     pilihPengerusi: pilihPengerusi, lantikSemuaLain: lantikSemuaLain, senaraiLantikan: senaraiLantikan, sahkanLantikan: sahkanLantikan, lantikAjk: lantikAjk, menunggu: menunggu, status: status, htmlKad: htmlKad, lencanaHTML: lencanaHTML, htmlStruktur: htmlStruktur, htmlPusat: htmlPusat, senaraiPengerusiNegeri: senaraiPengerusiNegeri, layak: layak, negeriKecil: negeriKecil, namaNegeri: namaNegeri,

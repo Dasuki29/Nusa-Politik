@@ -1529,3 +1529,4 @@ html[data-skema="gelap"] .pn-kotak strong { color: #4ADE80; } html[data-skema="g
 .rd-bar .rd-sas { position: absolute; top: -2px; bottom: -2px; border-left: 3px dashed #c00; }
 .rd-hati { color: #c00; letter-spacing: 2px; }
 .rd-nilai { float: right; font-weight: 600; font-size: .78rem; opacity: .75; }
+.badge-office .bo-teks { display: inline; white-space: normal; }   /* v15.23: teks lencana berbilang span */
