@@ -6547,6 +6547,12 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v16.01 Avatar PKR */
+  ["AMK: lelaki muda, kemeja korporat putih, kolar biru muda berlapik merah", "AMK: young man, white corporate shirt, light blue collar with red lining"],
+  ["Wanita KEADILAN: tudung putih, blaus korporat putih berjalur merah", "KEADILAN Women: white headscarf, white corporate blouse with a red stripe"],
+  ["Wanita KEADILAN: blaus korporat putih berjalur merah, rambut paras bahu (tanpa tudung)", "KEADILAN Women: white corporate blouse with a red stripe, shoulder-length hair (no headscarf)"],
+  ["Lelaki pertengahan umur, kemeja korporat putih, kolar biru muda, bercermin mata", "Middle-aged man, white corporate shirt, light blue collar, glasses"],
+  ["Lelaki berusia, kemeja korporat putih, kolar biru muda, berkaca mata", "Older man, white corporate shirt, light blue collar, glasses"],
   /* v16.00 Dewan 3D */
   ["ANDA", "YOU"],
   ["Seluruh dewan", "Whole chamber"],

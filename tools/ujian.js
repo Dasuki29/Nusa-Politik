@@ -5835,6 +5835,12 @@ ujian('v15.22: mini game Rundingan Kerusi (PKR, kerusi DAP): berjaya -> kuota PK
   sama(h2.tamat, 'putus'); sama(Number(PRU.getPRU(S.loadPlayer()).hubunganGabungan), Math.max(0, hub0 - 20), 'hubungan -5 -5 -10'); betul(!RD.dapat(S.loadPlayer(), 'PARLIMEN'));
 });
 
+ujian('v16.01 Avatar PKR: baju korporat putih bagi keenam-enam avatar; parti lain dan avatar rasmi tidak berubah', () => {
+  const A = g.MyPolitikAvatar, KOLAR = 'fill="#FBFCFE"';
+  ['pemuda', 'wanita', 'wanita2', 'biasa', 'veteran', 'veteran_p'].forEach((k) => { const v = A.svg(k, { parti: 'PKR' }); betul(v.includes(KOLAR) && v.includes('#4BA8E6') && v.includes('#D7262E'), k + ': kemeja putih, kolar biru, merah'); betul(!/undefined|NaN/.test(v), k + ': SVG sah'); });
+  betul(A.svg('wanita', { parti: 'PKR' }).includes('#F8FAFC'), 'tudung putih'); betul(!A.svg('pemuda', { parti: 'DAP' }).includes(KOLAR) && !A.svg('pemuda', { parti: 'UMNO' }).includes(KOLAR), 'parti lain kekal');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

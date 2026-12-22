@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.01 — Avatar PKR: baju korporat rasmi (mockup v16.01-avatar-pkr dipersetujui)
+
+- Enam avatar PKR: lelaki berkemeja putih, kolar biru muda berlapik merah, poket berjalur biru; wanita berblaus putih berjalur merah, tudung putih (Veteran: biru cair). Lelaki 41–59 kini bercermin mata.
+- Latar wanita: merah → biru. Tompok kulit di atas rambut Wanita tanpa tudung ditutup. Lencana parti sedia ada dikekalkan.
+
 ## v16.00 — Dewan 3D (prototaip v16-dewan-3d dipersetujui)
 
 - Tab Dewan: togol "2D | 3D" (Dewan Rakyat, DUN dan sejarah PRU). 2D kekal sebagai lalai; pilihan diingat pada peranti. Data blok, kiraan kerajaan dan kerusi anda (termasuk wakil Bebas) sama dengan carta 2D.
