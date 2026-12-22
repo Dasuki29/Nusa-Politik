@@ -6547,6 +6547,15 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v16.06 Istiadat gelaran 3D */
+  ["Istiadat Pengurniaan", "Investiture Ceremony"],
+  ["Persekutuan", "Federal"],
+  ["Dikurniakan oleh negeri", "Awarded by the state of"],
+  ["Dikurniakan di peringkat Persekutuan", "Awarded at federal level"],
+  ["Nama pada profil tidak berubah. Pilih Gelaran Utama di tab Tindakan.", "The name on your profile does not change. Choose your Main Title in the Actions tab."],
+  ["Istiadat pengurniaan gelaran 3D", "3D title investiture ceremony"],
+  ["🎖️ Animasi istiadat: hidup", "🎖️ Ceremony animation: on"],
+  ["🎖️ Animasi istiadat: mati", "🎖️ Ceremony animation: off"],
   /* v16.05 Gelaran lebih jelas */
   ["Gelaran & pingat", "Titles & medals"],
   ["{n} gelaran", "{n} titles"],

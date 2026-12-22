@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/gelaran-3d.js`, `js/dewan-3d-enjin.js` (v16.06) | Istiadat kurniaan gelaran 3D (pilihan), dimainkan apabila gelaran diterima. Sumber enjin: `tools/dewan3d/gelaran.mjs` |
 | `js/ceramah-3d.js`, `js/dewan-3d-enjin.js` (v16.04) | Ceramah Perdana 3D (pilihan) dalam kempen PRU: tiga pilihan ucapan menentukan kedudukan dalam julat sokongan sedia ada. Sumber enjin: `tools/dewan3d/ceramah.mjs` |
 | `js/pejabat-3d.js`, `js/dewan-3d-enjin.js` (v16.03) | Pejabat Anda 3D (pilihan, Profil › Ringkasan): lima bilik ikut jawatan, isi ikut simpanan, pintasan barang. Sumber enjin: `tools/dewan3d/pejabat.mjs` |
 | `js/undi-3d.js`, `js/dewan-3d-enjin.js` (v16.02) | Malam Pengiraan Undi 3D (pilihan) selepas hari mengundi PRU: peta 222 kawasan, kiraan langsung kerusi pemain. Sumber enjin: `tools/dewan3d/undi.mjs` |
@@ -325,6 +326,7 @@ node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk k
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
+node tools/ujian-gelaran3d.js        # pelayar: istiadat gelaran 3D: babak, langkau, nama, enjin gagal, togol (EN=1) v16.06
 node tools/ujian-ceramah3d.js        # pelayar: Ceramah Perdana 3D: batal, tiga pilihan, keputusan, tutup di tengah, langkau, togol, enjin gagal (EN=1) v16.04
 node tools/ujian-pejabat3d.js        # pelayar: Pejabat Anda 3D: tahap ikut jawatan, isi bilik, pintasan, babak pindah, enjin gagal (EN=1) v16.03
 node tools/ujian-undi3d.js           # pelayar: Malam Pengiraan Undi 3D: jumlah kerusi & undi sama dengan permainan, langkau, tonton semula, padanan 222 kawasan (EN=1) v16.02

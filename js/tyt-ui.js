@@ -66,7 +66,7 @@
   W.document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-tyt]') : null; if (!b || b.disabled) { return; }
     var a = b.getAttribute('data-tyt'), r = null;
-    if (a === 'terima') { r = T.terima(); if (r.ok && UI().gotoTab) { setTimeout(function () { UI().gotoTab('istana'); }, 50); } }
+    if (a === 'terima') { r = T.terima(); if (r.ok && r.kurnia && window.NusaGelaran3D) { window.NusaGelaran3D.main(r.kurnia); } if (r.ok && UI().gotoTab) { setTimeout(function () { UI().gotoTab('istana'); }, 50); } }
     else if (a === 'tolak') { r = T.tolak(); }
     else if (a.indexOf('hadap:') === 0) { r = T.menghadap(a.slice(6)); }
     else if (a === 'majlis') { r = T.majlis(); }

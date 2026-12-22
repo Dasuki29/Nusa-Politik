@@ -5873,6 +5873,16 @@ ujian('v16.05 Gelaran: sebab belum dikurnia sama dengan keputusan sebenar; pilih
   P.tetap({ gelaran: { negeriN: { Kedah: { t1: x } } } }); betul(!GL.pilihUtama('FED').ok, 'tiada gelaran persekutuan');
 });
 
+ujian('v16.06 Istiadat gelaran: peristiwa kurniaan membawa data (nama, negeri, aras, awalan sebelum dan selepas); pingat tiada', () => {
+  const GL = g.MyPolitikGelaran, KB = g.MyPolitikKabinet, x = { tahun: 2030, bulan: 1 };
+  const jadi = (r) => { const k = KB.getKabinet(S.loadPlayer()); Object.assign(k, { hasGovernmentRole: !!r, roleLevel: r || 'NONE', portfolioName: '' }); S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: k } }); };
+  const main = (gel, o, r) => { P.kosongkan(); P.daftar({ jantina: 'L' }); P.tetap(Object.assign({ negeri: 'Kedah', tahun: 2040, bulan: 6, reputasi: 70, integriti: { skor: 90 }, gelaran: gel }, o)); jadi(r); return GL.prosesBulan({ rng: () => 0 }).peristiwa; };
+  let e = main({ bulanDato: 60 }, { negeri: 'Johor' }, 'MENTERI_PENUH').filter((z) => z.kurnia).map((z) => z.kurnia); sama(e.length, 1); sama([e[0].nama, e[0].negeri, e[0].aras, e[0].dulu, e[0].kini].join('|'), 'Datuk||0||Datuk ');
+  e = main({ dato: x, tansri: x, bulanPM: 40, negeriN: { Kedah: { t1: x, t2: x } } }, {}, 'PERDANA_MENTERI').filter((z) => z.kurnia).map((z) => z.kurnia); const tun = e.filter((z) => z.nama === 'Tun')[0]; betul(tun && tun.aras === 3 && tun.dulu === "Tan Sri Dato' Wira " && tun.kini === 'Tun ', JSON.stringify(e));
+  e = main({ dato: x, negeriN: { Kedah: { t1: x, t2: x, b3: 60 } }, luar: [{ negeri: 'Perak', nama: "Dato'", tahun: 2030, bulan: 1 }] }, {}, 'MENTERI_BESAR').filter((z) => z.kurnia).map((z) => z.kurnia); const s3 = e.filter((z) => z.nama === "Dato' Seri")[0]; betul(s3 && s3.negeri === 'Kedah' && s3.aras === 1 && s3.kini === "Dato' Seri ", JSON.stringify(e));
+  P.kosongkan(); P.daftar({}); P.tetap({ tahun: 2040, bulan: 1, integriti: { skor: 90 } }); const pg = GL.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(pg.length && pg.every((z) => !z.kurnia), 'pingat: notis biasa');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

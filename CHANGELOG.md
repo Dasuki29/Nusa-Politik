@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.06 — Istiadat kurniaan gelaran 3D (maklum balas baris 98, prototaip v16-gelaran-3d dipersetujui)
+
+- Apabila gelaran dikurniakan (Datuk, Dato', gelaran negeri, Tan Sri, Tun, termasuk Tun ketika dilantik Yang di-Pertua Negeri), istiadat 3D ~6 saat dimainkan: berjalan ke pentas, bintang tersemat, hadirin bertepuk tangan, nama lama bertukar kepada nama bergelar. Boleh dilangkau.
+- Bintang dan konfeti ikut aras gelaran. Pakaian dan tudung / songkok ikut watak dan parti. Pingat biasa kekal dengan notis sedia ada.
+- Paparan sahaja: peraturan dan kesan gelaran tidak berubah. Togol "Animasi istiadat: hidup / mati" dalam kad Gelaran. Gagal dimuat, tiada WebGL atau dimatikan: notis biasa.
+- ANDAIAN: bintang, selempang dan dewan ialah rekaan, bukan darjah sebenar; tiada watak Sultan atau Agong. Enjin 3D v=5.
+
 ## v16.05 — Gelaran lebih jelas (maklum balas baris 85, 89, 94, 97)
 
 - **Baris 85** (Dato' Johor tidak dikurnia walaupun 48/48 bulan): apabila tempoh sudah cukup, kad Gelaran kini menyatakan syarat yang belum lulus (Integriti, Reputasi, gelaran tahap Datuk, tahap sebelumnya, disiplin) atau bulan istiadat seterusnya dan peluang. Peraturan tidak berubah. Kerabat diraja: tempoh sebenar (24 / 30 bulan) dipapar.

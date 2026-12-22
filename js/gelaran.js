@@ -317,7 +317,9 @@
   function prosesBulan(o) {
     var ev = [], p = S() && S().loadPlayer(), rngL = (o && o.rng) || Math.random;
     if (!p || p.tamat) { return { peristiwa: ev }; }
-    var d = getGelaran(p), st = statusEtika(p), kes = {}, ubah = false, skor = skorIntegriti(p);
+    var d = getGelaran(p), st = statusEtika(p), kes = {}, ubah = false, skor = skorIntegriti(p), namaDulu = awalan(p);
+    /** v16.06: data istiadat 3D bagi peristiwa terakhir: gelaran baharu, awalan nama sebelum dan selepas. */
+    function istiadat3D(nama, ng, aras, rep) { var kini = awalan(Object.assign({}, p, { gelaran: d })); ev[ev.length - 1].kurnia = { nama: nama, negeri: ng || null, aras: aras, reputasi: rep, dulu: namaDulu, kini: kini }; namaDulu = kini; }
     if (d.pulihBaru) { ev.push({ jenis: 'gelaran_kurniaan', mesej: '🎖️ Gelaran anda dipulihkan (' + d.pulihBaru + '): darjah kebesaran tidak ditarik balik kerana disiplin parti.' }); rekod(d, p, 'Gelaran dipulihkan'); delete d.pulihBaru; ubah = true; }
     var pj = p.sprm && p.sprm.penjara, pjI = pj ? Number(pj.mula) || 0 : 0;                  // v14.87: sabitan mahkamah -> Istana menarik balik semua gelaran
     if (d.sabitIdx === undefined) { d.sabitIdx = pjI; ubah = true; }                     // garis dasar: sabitan sebelum v14.87 tidak dikenakan semula
@@ -339,11 +341,11 @@
       if (d.dato && layakTan(p) && skor >= CONFIG.INTEGRITI_TAN) { d.bulanTan += 1; ubah = true; }
       if (!d.dato && d.bulanDato >= CONFIG.BULAN_LAYAK && cukupReputasi(p) && istiadat(p, d, 'dato', null, rngL)) {   // v14.95: istiadat Hari Keputeraan Agong
         d.dato = { tahun: p.tahun, bulan: p.bulan }; kes.reputasi = (kes.reputasi || 0) + CONFIG.REPUTASI; rekod(d, p, 'Dikurniakan Datuk');
-        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Datuk (fiksyen permainan) atas khidmat cemerlang. Reputasi +' + CONFIG.REPUTASI + '.' });
+        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Datuk (fiksyen permainan) atas khidmat cemerlang. Reputasi +' + CONFIG.REPUTASI + '.' }); istiadat3D('Datuk', null, 0, CONFIG.REPUTASI);
       }
       if (d.dato && !d.tansri && d.bulanTan >= CONFIG.BULAN_LAYAK && cukupDatuk(d) && istiadat(p, d, 'tansri', null, rngL)) {   // v13.88: >= 3 gelaran tahap Datuk; v14.95: istiadat
         d.tansri = { tahun: p.tahun, bulan: p.bulan }; kes.reputasi = (kes.reputasi || 0) + CONFIG.REPUTASI; rekod(d, p, 'Dikurniakan Tan Sri');
-        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Tan Sri (fiksyen permainan). Reputasi +' + CONFIG.REPUTASI + '.' });
+        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Tan Sri (fiksyen permainan). Reputasi +' + CONFIG.REPUTASI + '.' }); istiadat3D('Tan Sri', null, 2, CONFIG.REPUTASI);
       }
       var tahun = tahunBerkhidmat(p), pangkat = pangkatSemasa(p), bersih = bersihRekod(p);
       // v13.13: Tun dan gelaran negeri
@@ -351,7 +353,7 @@
       if (tahap === 'PERDANA_MENTERI') { d.bulanPM += 1; ubah = true; }
       if (d.tansri && !d.tun && d.bulanPM >= T.bulanPM && skor >= T.integriti && bersih) {
         d.tun = { tahun: p.tahun, bulan: p.bulan }; kes.reputasi = (kes.reputasi || 0) + T.reputasi; rekod(d, p, 'Dikurniakan Tun');
-        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Tun (fiksyen permainan), gelaran persekutuan tertinggi. Reputasi +' + T.reputasi + '.' });
+        ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran Tun (fiksyen permainan), gelaran persekutuan tertinggi. Reputasi +' + T.reputasi + '.' }); istiadat3D('Tun', null, 3, T.reputasi);
       }
       /* v14.55: gelaran negeri cawangan semasa (T1–T4), kiraan khidmat disimpan setiap negeri */
       var adun = !!(R && R.pegang && R.pegang(p, 'ADUN')), mp = !!(R && R.pegang && R.pegang(p, 'MP')), mb = tahap === 'MENTERI_BESAR', exco = tahap === 'EXCO_NEGERI' || mb;
@@ -373,7 +375,7 @@
         var kurnia = function (kod, rep) {
           rk[kod] = { tahun: p.tahun, bulan: p.bulan }; rep = rep || N.reputasi; kes.reputasi = (kes.reputasi || 0) + rep;
           var nm = ada[kod].nama + ' (' + ada[kod].darjah + ')'; rekod(d, p, 'Gelaran negeri: ' + nm);
-          ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran negeri ' + nm + ' oleh ' + ngK + ' (fiksyen permainan). Reputasi +' + rep + '.' });
+          ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran negeri ' + nm + ' oleh ' + ngK + ' (fiksyen permainan). Reputasi +' + rep + '.' }); istiadat3D(ada[kod].nama, ngK, { t1: 0, t2: 1, t3: 1, t4: 2 }[kod], rep);
         };
         var t1 = rk.t1 || luarNg, KRb = modul('MyPolitikKerabat', 'kerabat.js'), bN = (KRb && KRb.bulanGelaran ? KRb.bulanGelaran(p, ngK) : null) || N.bulan;   // v14.93: kerabat diraja: khidmat 24 / 30 bulan
         if (!t1 && rk.b1 >= bN && skor >= N.int1 && cukupReputasi(p) && lulus('t1')) { kurnia('t1'); t1 = true; }
@@ -404,7 +406,7 @@
             if (sebabL === 'fed') { d.bulanLuarF = 0; } else { d.bulanLuarP = 0; }
             d.luar.push({ negeri: ngL, nama: NEGERI_LUAR[ngL], sebab: sebabL, tahun: p.tahun, bulan: p.bulan });
             kes.reputasi = (kes.reputasi || 0) + LU.reputasi; rekod(d, p, 'Gelaran negeri ' + ngL + ': ' + NEGERI_LUAR[ngL]);
-            ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran ' + NEGERI_LUAR[ngL] + ' oleh negeri ' + ngL + ' atas khidmat ' + (sebabL === 'fed' ? 'di peringkat persekutuan' : 'sebagai pemimpin parti pusat') + ' (fiksyen permainan). Reputasi +' + LU.reputasi + '.' });
+            ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran ' + NEGERI_LUAR[ngL] + ' oleh negeri ' + ngL + ' atas khidmat ' + (sebabL === 'fed' ? 'di peringkat persekutuan' : 'sebagai pemimpin parti pusat') + ' (fiksyen permainan). Reputasi +' + LU.reputasi + '.' }); istiadat3D(NEGERI_LUAR[ngL], ngL, 0, LU.reputasi);
           }
         }
       }

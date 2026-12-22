@@ -778,6 +778,7 @@
     for (var i = 0; i < (senarai || []).length; i++) {
       var e = senarai[i];
       if (!e || !e.mesej) { continue; }
+      if (e.kurnia && W.NusaGelaran3D && await W.NusaGelaran3D.main(e.kurnia)) { continue; }                   // v16.06: istiadat kurniaan 3D (gagal / dimatikan: notis biasa)
       if (penting[e.jenis]) { await modal({ tajuk: penting[e.jenis], isi: '<p>' + esc(e.mesej) + '</p>' }); }
       else { toast(e.mesej); }
     }

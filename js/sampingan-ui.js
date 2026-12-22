@@ -50,6 +50,7 @@
       h += '<p class="note gl-ist" style="font-size:.78rem;margin:2px 0 4px">🗓️ <span>Kurniaan hanya pada bulan istiadat tahunan, tidak automatik.</span> <span>Peluang anda: ' + IS.peluang + '% (Reputasi ≥ ' + IS.reputasi + ' diperlukan).</span></p>' +
         calonL('Datuk (Persekutuan)', IS.fed) + calonL('gelaran negeri tahap 1', IS.negeri);
     }
+    h += W.NusaGelaran3D ? W.NusaGelaran3D.togol() : '';                                                   // v16.06
     var TD = r.tahapDatuk, TP = r.tahapDatukPerlu, cukup = TD >= TP;                                       // v13.88: kiraan gelaran tahap Datuk
     h += '<p class="note" style="margin:2px 0"><b>Gelaran tahap Datuk: ' + Math.min(TD, 5) + ' / ' + TP + '</b> · <span>' + (cukup ? '✓ syarat Tan Sri dan gelaran negeri tahap 2 dipenuhi' : 'perlu ' + TP + ' untuk Tan Sri dan gelaran negeri tahap 2') + '</span></p>' +
       '<div style="height:8px;background:var(--bg-elev-1);border-radius:9px;overflow:hidden;margin:2px 0 6px"><i style="display:block;height:100%;width:' + Math.round(Math.min(1, TD / TP) * 100) + '%;background:var(--ok, #1f7a4d)"></i></div>' +
