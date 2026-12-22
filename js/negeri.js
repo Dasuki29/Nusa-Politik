@@ -447,12 +447,13 @@
   }
 
   /** Kuasa Pengerusi: lawatan | media | syor | runding. */
-  function tindakan(id) {
+  function tindakan(id, mini) {                                       // v15.22: mini = hasil mini game rundingan (kos sudah dibayar dalam mini game)
     var s = S(), p = s.loadPlayer(), d = TINDAKAN[id]; if (!p || !d) { return { ok: false, ralat: 'Tindakan tidak sah.' }; }
     var bp = keadaan(p); if (!bp.pengerusi.pemain) { return { ok: false, ralat: 'Hanya Pengerusi Badan Perhubungan boleh melakukan ini.' }; }
     var tempoh = d.had === 'bulan' ? p.tahun + '-' + p.bulan : String(p.tahun);
     if (bp.guna[id] === tempoh) { return { ok: false, ralat: labelTindak(p, id) + ' sudah dilakukan ' + (d.had === 'bulan' ? 'bulan ini' : 'tahun ini') + '.' }; }
     var kesan = { ap: -d.ap, myr: -d.myr, ip: d.kesan.ip, reputasi: d.kesan.reputasi, kesetiaan: d.kesan.kesetiaan };
+    if (mini) { bp.guna[id] = tempoh; var rm = simpan(bp, mini.tamat === 'berjaya' ? { ip: d.kesan.ip, reputasi: d.kesan.reputasi } : {}, { tindakan: 'tindakan_negeri', nama: labelTindak(p, id) + ' (mini game)', peringkat: 'negeri' }); return rm.ok ? { ok: true, mesej: mini.tamat === 'berjaya' ? d.mesej : 'Rundingan kerusi negeri tidak berjaya.' } : { ok: false, ralat: rm.ralat }; }
     if ((Number(p.ap) || 0) < d.ap) { return { ok: false, ralat: 'Mata Tindakan (AP) tidak mencukupi.' }; }
     if (d.myr && (Number(p.myr) || 0) < kos(p, d.myr)) { return { ok: false, ralat: ralatDana(p, d.myr) }; }   // v8.0: kos ikut tahap kesukaran
     bp.guna[id] = tempoh;

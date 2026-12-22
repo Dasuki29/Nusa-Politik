@@ -5815,6 +5815,26 @@ ujian('v15.21: Pengerusi Negeri: lencana Profil, label rundingan ikut gabungan, 
   const h = NG.htmlKad(p); betul(/Runding Kerusi PH Negeri/.test(h), 'PKR: gabungan PH'); betul(!/Runding Kerusi BN/.test(h)); betul(!/Kedudukan anda/.test(h), 'tiada kedudukan calon'); betul(/Skor prestasi anda/.test(h));
 });
 
+ujian('v15.22: mini game Rundingan Kerusi (PKR, kerusi DAP): berjaya -> kuota PKR, Tukar kerusi; putus -> hubungan -10', () => {
+  const RD = g.MyPolitikRunding, KP = g.MyPolitikKerusiParti, PRU = g.MyPolitikPRU, d = KP.dataSegera();
+  const kodDAP = KP.agihAsas('PH').DAP[0], nama = d.parlimen[kodDAP].nama;
+  P.daftar({ parti: 'PKR' }); P.tetap({ parti: 'PKR', bahagian: nama, ap: 20, myr: 50000, ip: 2000 });
+  let p = S.loadPlayer(); const kx = RD.konteks(p, 'PARLIMEN'); sama(kx.rakan, 'DAP', 'rakan = DAP'); sama(kx.kod, kodDAP);
+  betul(RD.semak(p, 'pru', 'PARLIMEN').boleh, 'boleh berunding');
+  const m = RD.mula('pru', 'PARLIMEN'); betul(m.ok, m.ralat); sama(S.loadPlayer().ap, 18, '2 AP');
+  betul(!RD.semak(S.loadPlayer(), 'pru', 'PARLIMEN').boleh, 'sekali sahaja');
+  const kad = RD.ringkasan(S.loadPlayer()).aktif.kad; sama(kad.map(k => k.id).join(','), 'data,tukar,jentera,dun,desak'); const tk = kad[1].kerusiTukar; betul(tk && tk.kod, 'ada kerusi untuk ditukar');
+  let h = RD.main('tukar'); betul(h.ok); if (!h.tamat) { h = RD.main('dun'); } if (!h.tamat) { h = RD.main('jentera'); }
+  sama(h.tamat, 'berjaya', 'persetujuan >= 70'); betul(h.hasil.persetujuan >= 70);
+  p = S.loadPlayer(); betul(RD.dapat(p, 'PARLIMEN'), 'kerusi kini kuota PKR');
+  const ag = KP.agih(p).agih; betul(ag.PKR.indexOf(kodDAP) >= 0, 'agihan: kerusi pindah ke PKR'); betul(ag.DAP.indexOf(tk.kod) >= 0, 'Tukar kerusi: ' + tk.nama + ' ke DAP');
+  betul(!PRU.kelayakan(p).PARLIMEN.sebab.some(RD.sebabKuota), 'tiada sebab kuota dalam kelayakan');
+  // putus
+  P.daftar({ parti: 'PKR' }); P.tetap({ parti: 'PKR', bahagian: nama, ap: 20, myr: 50000 });
+  const hub0 = Number(PRU.getPRU(S.loadPlayer()).hubunganGabungan) || 50; betul(RD.mula('pru', 'PARLIMEN').ok); RD.main('desak'); const h2 = RD.main('desak');
+  sama(h2.tamat, 'putus'); sama(Number(PRU.getPRU(S.loadPlayer()).hubunganGabungan), Math.max(0, hub0 - 20), 'hubungan -5 -5 -10'); betul(!RD.dapat(S.loadPlayer(), 'PARLIMEN'));
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

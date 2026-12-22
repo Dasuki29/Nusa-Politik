@@ -568,6 +568,7 @@
         if (p.parti === 'MCA' && !MCk.cukupKeahlian(p)) { sebab.push('Perlu menjadi ahli sekurang-kurangnya 3 tahun (Perkara 120)'); }
         if ((p.parti === 'PAS' || p.parti === 'DAP') && MCk.sekatanCalon) { var skC = MCk.sekatanCalon(p, jenis); if (skC) { sebab.push(skC); } }   // v13.32: Ahli Bersekutu
       }
+      var RDk = modul('MyPolitikRunding', 'runding.js'); if (RDk && !lain && RDk.dapat(p, jenis)) { sebab = sebab.filter(function (z) { return !RDk.sebabKuota(z); }); }   // v15.22: rundingan kerusi berjaya
       var tc = jenis === 'PARLIMEN' ? tahapCalon(p) : { tahap: 'ketua', kurang: 0 };   // v14.74: bukan lagi syarat mutlak Ketua Bahagian
       if (tc.tahap === 'tiada') { sebab.push('Perlu sekurang-kurangnya Ketua Cawangan atau AJK Bahagian untuk masuk senarai calon Parlimen'); }
       var ratio = ip / c.ipMin;

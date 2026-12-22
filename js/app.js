@@ -2266,6 +2266,9 @@
       var rN = nginst(t).sahkanLantikan(pilN); toast(rN.ok ? rN.mesej : rN.ralat, rN.ok ? 'ok' : 'ralat'); render();
     }
     else if (act === 'lobi-presiden') { tawarkanLobi(nginst(t)); }
+    else if (act === 'negeri-tindak' && t.getAttribute('data-id') === 'runding' && W.NusaRundingUI && W.MyPolitikRunding && W.MyPolitikPRU && (function () { var pN = S.loadPlayer(), kq = W.MyPolitikPRU.kelayakan(pN).PARLIMEN, rq = W.MyPolitikRunding.ringkasan(pN); return rq.aktif || (kq.sebab.some(W.MyPolitikRunding.sebabKuota) && W.MyPolitikRunding.semak(pN, 'negeri', 'PARLIMEN').kx.rakan); })()) {   // v15.22: kerusi anda di luar kuota -> mini game
+      var ngI = nginst(t); W.NusaRundingUI.main('negeri', 'PARLIMEN').then(function (hs) { if (hs) { var nm = ngI.tindakan('runding', hs); if (nm.ok) { toast(nm.mesej, 'ok'); } } render(); });
+    }
     else if (act === 'negeri-tindak') { var nt = nginst(t).tindakan(t.getAttribute('data-id')); render(); if (nt.ok) { toast(nt.mesej, 'ok'); } else { toast(nt.ralat, 'ralat'); } }
     else if (act === 'glc-syarikat' || act === 'glc-kembali') { if (W.NusaGLC_UI) { W.NusaGLC_UI.pilih(act === 'glc-syarikat' ? t.getAttribute('data-id') : null); } render(); }
     else if (act === 'pindah-mula') { if (W.NusaPindah_UI) { W.NusaPindah_UI.mula(); } }   // v8.28

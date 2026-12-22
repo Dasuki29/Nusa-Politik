@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/runding.js`, `js/runding-ui.js` (v15.22) | Mini game Rundingan Kerusi: kerusi di luar kuota gabungan (modal PRK, pencalonan PRU, butang Runding Kerusi Negeri); 3 pusingan, 5 kad, sasaran 70 |
 | `js/negeri.js`, `js/app.js` (v15.21) | Pengerusi Badan Perhubungan / Ketua Sayap Negeri: lencana Profil, "Runding Kerusi <gabungan> Negeri", skor prestasi (bukan kedudukan calon) |
 | `js/keluarga.js`, `js/keluarga-ui.js`, `js/riwayat.js`, `js/lompat.js` (v15.20) | Waris: ayah/ibu = generasi lalu & pasangannya, adik-beradik = anak lain (umur/kerjaya kekal), Allahyarham/Allahyarhamah/mendiang, tahun wafat; calon waris ikut had umur sayap; riwayat "Menyertai parti baharu" selepas dipecat |
 | `js/dewan-ui.js`, `js/pembangkang.js`, `js/pembangkang-ui.js`, `js/events.js` (v15.19) | Pemain dipecat (Bebas): kerusi dalam blok Bebas/lain di carta Dewan, "Ahli Parlimen Bebas (pembangkang)", acara rawak tanpa unsur parti |
@@ -316,6 +317,7 @@ node tools/jalan-ujian.js        # SEMUA ujian: unit + semakan terjemahan + pela
 node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk kemas kini senarai asas)
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
+node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
 node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07, ibu bapa & adik-beradik v15.11
 node tools/ujian-badan.js            # pelayar: Badan UMNO (kelayakan, sertai, aktiviti, tawaran lantikan, barisan Presiden, lencana, Struktur, kes disiplin & badan bebas v15.06), EN v15.04
 node tools/ujian-veteran.js          # pelayar: Veteran UMNO (sertai, aktiviti, pemilihan, lencana, Struktur, pencapaian), EN v15.03

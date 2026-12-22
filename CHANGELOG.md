@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v15.22 — Mini game Rundingan Kerusi (mockup v15.22-runding dipersetujui)
+
+- Modul baharu `js/runding.js` + `js/runding-ui.js`: apabila kerusi anda di luar kuota parti dalam gabungan (cth. PKR dalam PH, kerusi untuk DAP), berunding dengan wakil parti rakan: 2 AP, 3 pusingan, satu kad setiap pusingan.
+- Kad: 📊 Hujah data (+12 hingga +20, ikut Reputasi & sentimen), 🔁 Tukar kerusi (+30; satu kerusi parti diserah kepada rakan pada PRU), 💰 Sokong jentera (+15, RM 8,000), 🏛️ Kongsi DUN (+20), 😤 Desak (+25, kesabaran −1, hubungan −5; 2× desak = putus).
+- Persetujuan bermula ikut kekuatan tuntutan rakan (komposisi pengundi); sasaran 70. Berjaya: kerusi menjadi kuota parti anda (PRK itu / PRU semasa), IP +5. Gagal: IP −2. Putus: IP −2, hubungan gabungan −10.
+- Tempat: modal PRK, modal pencalonan PRU (Parlimen / DUN), dan butang "Runding Kerusi <gabungan> Negeri" (Pengerusi / Ketua Sayap Negeri) jika kerusi anda di luar kuota.
+- Modal PRK: "Kerusi dipertahankan oleh parti anda" → "oleh gabungan anda (PH); calon daripada DAP" bagi kerusi rakan.
+- Syarat lain pencalonan (IP, jawatan) kekal.
+
 ## v15.21 — Ketua Negeri: lencana Profil & kad (tangkapan skrin pemain: Ketua Angkatan Muda PKR Negeri Perak)
 
 - Profil: lencana baharu bagi Pengerusi Badan Perhubungan / Ketua Sayap Negeri (cth. "Ketua Angkatan Muda Negeri Perak"); dahulu tiada.

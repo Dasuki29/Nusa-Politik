@@ -83,7 +83,14 @@
   function kitarPRU(p) { var P = PR(), pr = P && P.getPRU ? P.getPRU(p) : {}; return { tahun: parseInt(pr.tahunPRU, 10) || 0, bulan: parseInt(pr.bulanPRU, 10) || 1, kunci: String(pr.tahunPRU || 0) + '-' + String(pr.bulanPRU || 1), pr: pr }; }
   function rundinganSemasa(p) { var k = kitarPRU(p), r = p && p.rundingKerusi; return r && r.kunci === k.kunci ? r : null; }
   /** Pembahagian selepas rundingan (jika ada) — kerusi bertukar antara parti pemain dan rakan. */
-  function agih(p) {
+  function agih(p) { var x = agih0(p); if (x) { mini(p, x); } return x; }
+  /** v15.22: mini game rundingan: kerusi pemain diperoleh, kerusi diserah (kad Tukar kerusi). */
+  function mini(p, x) {
+    var RD = modul('MyPolitikRunding', 'runding.js'); if (!RD || !p || !p.rundingMini) { return; }
+    function pindah(kod, ke) { Object.keys(x.agih).forEach(function (z) { x.agih[z] = x.agih[z].filter(function (k) { return k !== kod; }); }); (x.agih[ke] = x.agih[ke] || []).push(kod); }
+    RD.dapatKod(p).forEach(function (m) { pindah(m.kod, p.parti); }); RD.serahan(p).forEach(function (z) { pindah(z.kod, z.ke); });
+  }
+  function agih0(p) {
     var gab = gabunganParti(p.parti), a = gab ? agihAsas(gab) : null; if (!a) { return null; }
     var r = rundinganSemasa(p), d = dataSegera(); if (!r || !r.arah || !a[p.parti]) { return { gab: gab, agih: a, pindah: 0 }; }
     var sendiri = p.parti, n = Math.max(1, Math.round(a[sendiri].length * CONFIG.RUNDING.kadar)), pindah = 0;
@@ -140,5 +147,5 @@
   /** Faktor kerusi untuk janaNasional (js/pru.js): 1 + arah x 0.08 bagi PRU semasa. */
   function faktorNasional(p) { var r = p ? rundinganSemasa(p) : null; return r && r.arah ? 1 + r.arah * CONFIG.RUNDING.kadar : 1; }
 
-  return { CONFIG: CONFIG, muat: muat, setData: setData, gabunganParti: gabunganParti, agihAsas: agihAsas, agih: agih, ringkasan: ringkasan, semakRunding: semakRunding, runding: runding, faktorNasional: faktorNasional, rundinganSemasa: rundinganSemasa };
+  return { CONFIG: CONFIG, muat: muat, setData: setData, dataSegera: dataSegera, serasi: serasi, gabunganParti: gabunganParti, agihAsas: agihAsas, agih: agih, ringkasan: ringkasan, semakRunding: semakRunding, runding: runding, faktorNasional: faktorNasional, rundinganSemasa: rundinganSemasa };
 });
