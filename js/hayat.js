@@ -109,7 +109,7 @@
     { kod: 'akar_umbi', ikon: '\uD83C\uDF31', nama: 'Pemimpin Akar Umbi', huraian: 'Sokongan akar umbi kekal kukuh.', semak: function (c) { return c.akarUmbi >= 70; } },
     { kod: 'berintegriti', ikon: '\uD83E\uDD1D', nama: 'Pemimpin Berintegriti', huraian: 'Kerjaya bersih tanpa rekod disiplin.', semak: function (c) { return c.salah === 0 && c.modal >= 60 && c.status === 'baik'; } },
     { kod: 'kontroversial', ikon: '\uD83D\uDD25', nama: 'Politikus Kontroversial', huraian: 'Kerjaya diwarnai tindakan disiplin dan kontroversi.', semak: function (c) { return c.salah >= 2 || c.status === 'dipecat' || c.status === 'dilarang' || c.status === 'digantung'; } },
-    { kod: 'penyatu', ikon: '\uD83D\uDD4A\uFE0F', nama: 'Penyatu Parti', huraian: 'Reputasi parti yang tinggi.', semak: function (c) { return c.reputasi >= 80; } },
+    { kod: 'penyatu', ikon: '\uD83D\uDD4A\uFE0F', nama: 'Penyatu Parti', huraian: 'Reputasi yang tinggi.', semak: function (c) { return c.reputasi >= 80; } },
     { kod: 'gigih', ikon: '\uD83D\uDCAA', nama: 'Pejuang Gigih', huraian: 'Berkhidmat 15 tahun atau lebih.', semak: function (c) { return c.tahunBerkhidmat >= 15; } }
   ];
   var GELARAN_LALAI = { kod: 'ahli_setia', ikon: '\uD83D\uDEA9', nama: 'Ahli Setia', huraian: 'Berkhidmat dengan setia kepada parti.' };

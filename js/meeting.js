@@ -14,7 +14,7 @@
      Pembahas       berbahas menyokong atau membantah (kos 1 AP).
      Mengundi       mengundi sokong, bantah atau berkecuali (percuma).
    Peranan, pendirian, pengaruh (IP) dan sokongan menentukan sama ada usul lulus
-   serta perubahan IP dan Reputasi Parti pemain.
+   serta perubahan IP dan Reputasi pemain.
 
    Hanya perwakilan yang dipilih (atau pemegang jawatan yang berkaitan) menghadiri
    mesyuarat Bahagian dan PAU. Usul Lokaliti mengambil isu daripada Sembang Warung.
@@ -53,7 +53,7 @@
     ASAS_LULUS: 50,                                   // sokongan (0 hingga 100) untuk lulus
     SISIHAN_RAWAK: 8,
     KOS_AP: { pembawa: 2, pembahas: 1, undi: 0 },
-    KREDIT: { pembawa: 1, pembahas: 0.5, undi: 0.25 }, // bahagian kredit Reputasi Parti
+    KREDIT: { pembawa: 1, pembahas: 0.5, undi: 0.25 }, // bahagian kredit Reputasi
     GANJARAN_IP: {
       pembawa: { lulus: 12, ditolak: -4 },
       pembahas: { padan: 6, tidakPadan: 2 },
@@ -91,7 +91,7 @@
 
   /* ------------------------------------------------------------------------
      1. KOLAM USUL
-     populariti: sokongan asas (0 hingga 100). nilai: kesan pada Reputasi Parti jika diluluskan.
+     populariti: sokongan asas (0 hingga 100). nilai: kesan pada Reputasi jika diluluskan.
      ------------------------------------------------------------------------ */
   var KOLAM = {
     cawangan: [

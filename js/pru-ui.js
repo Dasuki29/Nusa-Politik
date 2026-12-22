@@ -447,7 +447,7 @@
       isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + sebabLawan + '.</b> Hari mengundi dalam 14 hari. Populariti parti: <b>' + a.partiPopulariti + '%</b>. 📋 Serahkan nama ke senarai pencalonan:</p>' +
         '<ul class="acara__pil">' + baris('DUN', 'DUN') + baris('PARLIMEN', 'Parlimen') + barisRunding() + (kl.DUN.boleh && kl.PARLIMEN.boleh && !a.ditolak.DUN && !a.ditolak.PARLIMEN ? opsi('KEDUA', '🏛️🏢 Kedua-dua: Parlimen + DUN (serentak)', 'Satu kempen 14 hari, dua keputusan. Tumpuan terbahagi: sokongan -3%, jentera -8. Peluang diluluskan: Parlimen ' + kl.PARLIMEN.peluang + '%, DUN ' + kl.DUN.peluang + '%. Menang kedua-dua = dua jawatan wakil rakyat.', true) : '') + barisBebas('DUN', 'DUN') + barisBebas('PARLIMEN', 'Parlimen') + opsi('NONE', 'Tidak bertanding', 'Fokus jawatan parti. Tiada risiko kehilangan IP.', true) + '</ul>' +
         (bolehLain ? opsi('LAIN', '🗺️ Kerusi lain…', 'Bertanding di Parlimen atau DUN lain (calon dari luar). Peluang diluluskan lebih rendah, sokongan awal dan kos kempen terjejas; kerusi sukar memberi ganjaran IP lebih tinggi.', true) : '') +
-        ((a.ditolak.DUN || a.ditolak.PARLIMEN) ? '<ul class="acara__pil">' + opsi('BANTU', '🤝 Bantu kempen calon parti', 'Tidak bertanding; Reputasi Parti +1 dan sokongan akar umbi +3.', true) + '</ul>' : '') +   // v14.74
+        ((a.ditolak.DUN || a.ditolak.PARLIMEN) ? '<ul class="acara__pil">' + opsi('BANTU', '🤝 Bantu kempen calon parti', 'Tidak bertanding; Reputasi +1 dan sokongan akar umbi +3.', true) + '</ul>' : '') +   // v14.74
         '<p style="font-size:.8rem">Bahagian menghantar senarai nama; calon dipilih oleh ' + esc(PRU.jawatankuasaCalon ? PRU.jawatankuasaCalon(p) : 'Majlis Tertinggi') + ' (IP, reputasi, kedudukan parti). Parlimen: Ketua Bahagian diutamakan, tetapi bukan syarat mutlak.</p>',
       butang: []
     });
@@ -624,7 +624,7 @@
 
   /** v7.18: menarik diri selepas dicalonkan (supaya pemain tidak tersekat jika dana tidak cukup). */
   async function tarikDiriPRU() {
-    var ya = await modal({ tajuk: 'Tarik Diri?', isi: '<p>Anda tidak akan bertanding pada pilihan raya ini. Reputasi Parti <b>-3</b> kerana menarik diri selepas dicalonkan. Bulan boleh dimajukan semula selepas itu.</p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Ya, Tarik Diri', nilai: true, kelas: 'btn--danger' }] });
+    var ya = await modal({ tajuk: 'Tarik Diri?', isi: '<p>Anda tidak akan bertanding pada pilihan raya ini. Reputasi <b>-3</b> kerana menarik diri selepas dicalonkan. Bulan boleh dimajukan semula selepas itu.</p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Ya, Tarik Diri', nilai: true, kelas: 'btn--danger' }] });
     if (!ya) { return; }
     var t = PRU.tidakBertanding(); toast(t.mesej || t.ralat, t.ok ? 'ok' : 'ralat'); segarkan();
     if (t.nasional) { await nasional(); }

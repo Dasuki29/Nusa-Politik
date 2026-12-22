@@ -907,7 +907,7 @@
     var pem = adalahTahunPemilihan(p.tahun);
     var tk = K ? K.getTakwim(p) : null;
     var tp = $('p-tahun'); tp.textContent = labelTahun(p.tahun) + (tk ? ' · BULAN ' + tk.bulan : ''); tp.setAttribute('data-fasa', pem ? 'pemilihan' : 'pentadbiran');
-    $('r-ip').textContent = fmt(p.ip); $('r-myr').textContent = 'RM ' + fmt(p.myr); $('r-ap').textContent = fmt(p.ap);
+    $('r-ip').textContent = fmt(p.ip); $('r-myr').textContent = 'RM ' + fmt(p.myr); $('r-ap').textContent = fmt(p.ap); if (W.MyPolitikReputasi) { W.MyPolitikReputasi.segar(p); }
     var apAm = $('r-ap-amaran'); if (apAm) { var apN = Number(p.ap) || 0; apAm.hidden = apN > 1; apAm.textContent = apN <= 0 ? '⚠️ AP habis. Tamatkan bulan untuk tambah AP.' : '⚠️ AP hampir habis.'; }   // v13.41: amaran AP rendah (maklum balas thread)
     var stm = ST ? ST.ringkasan(p) : null, mb = $('meter-bar');                               // v5.6: meter Stress dan Kesihatan
     if (mb) {
@@ -971,7 +971,7 @@
       var INCz = W.MyPolitikIncumbent, zon = k === 'penentang' && INCz && INCz.zonAtasPagar ? INCz.zonAtasPagar(v) : null;      // v8.9: zon Atas Pagar
       h += bar('Sokongan ' + S.KESETIAAN_LABEL[k] + (zon ? ' · ' + (zon === 'musuh' ? 'Memusuhi' : zon === 'sokong' ? 'Condong sokong' : 'Goyah') : ''), v, (k === 'akarUmbi' && v < 40) || zon === 'musuh');
     });
-    h += bar(pecatS ? 'Reputasi peribadi' : 'Reputasi Parti', p.reputasi, false);   // v15.18
+    h += bar('Reputasi', p.reputasi, false);   // v15.18
     $('s-kesetiaan').innerHTML = h;
 
     function rmIsu(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('ms-MY'); }
@@ -1633,7 +1633,7 @@
   function panelMesyuarat(p) {
     if (!M) { return '<div class="card"><p class="empty">Modul mesyuarat tidak dimuatkan.</p></div>'; }
     var k = M.getKeadaanMesyuarat(p), h = '';
-    h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Mesyuarat berlangsung mengikut urutan: Cawangan, Bahagian, kemudian Perhimpunan Agung (PAU). Jika anda dalam laluan ' + (esSW(p.parti) ? 'Pemuda atau Wanita' : 'Pemuda, Puteri atau Wanita') + ', setiap peringkat didahului mesyuarat sayap anda; mesyuarat utama terkunci sehingga mesyuarat sayap selesai, dan sayap membawa satu usul ke mesyuarat utama. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi. Setiap pilihan mempengaruhi IP dan Reputasi Parti.</div>';
+    h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Mesyuarat berlangsung mengikut urutan: Cawangan, Bahagian, kemudian Perhimpunan Agung (PAU). Jika anda dalam laluan ' + (esSW(p.parti) ? 'Pemuda atau Wanita' : 'Pemuda, Puteri atau Wanita') + ', setiap peringkat didahului mesyuarat sayap anda; mesyuarat utama terkunci sehingga mesyuarat sayap selesai, dan sayap membawa satu usul ke mesyuarat utama. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi. Setiap pilihan mempengaruhi IP dan Reputasi.</div>';
     if (W.MyPolitikMesyuarat2UI) { h += W.MyPolitikMesyuarat2UI.atas(p); }   // v14.79: draf usul, AJK bulanan, resolusi, usul tidak percaya, minit
     var sp = M.getStatusPerwakilan(p);
     function kadPerw(nama, st) {
@@ -1853,7 +1853,7 @@
       ['Jawatan tertinggi', t.jawatanTertinggi, t.jawatanTertinggiParti], ['Jawatan terakhir', t.jawatanAkhir],
       ['Sokongan akar umbi (akhir)', (t.kesetiaanAkarUmbi === undefined ? '\u2013' : t.kesetiaanAkarUmbi + '%')],
       ['Status disiplin', (DISIPLIN[t.statusDisiplin] || 'Baik') + (t.hukumanDisiplin ? ' \u00B7 ' + t.hukumanDisiplin + ' hukuman' : '')],
-      ['Gaya kepimpinan', t.gaya || '\u2013'], ['Pengaruh (IP)', fmt(t.ip)], ['Reputasi Parti', t.reputasi + '%']];
+      ['Gaya kepimpinan', t.gaya || '\u2013'], ['Pengaruh (IP)', fmt(t.ip)], ['Reputasi', t.reputasi + '%']];
     try {                                                                     // v13.13: gelaran kurniaan & pendidikan
       var gk = W.MyPolitikGelaran ? W.MyPolitikGelaran.ringkasan(p) : null, sen = [];
       if (gk) { if (gk.tun) { sen.push('Tun'); } if (gk.tansri) { sen.push('Tan Sri'); } if (gk.dato) { sen.push('Datuk'); } gk.negeri.forEach(function (x) { if (x.diperoleh) { sen.push(x.nama + ' (' + gk.negeriNama + ')'); } }); }

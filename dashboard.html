@@ -107,7 +107,8 @@
     .year-pill { display: inline-flex; align-items: center; gap: 8px; padding: .45rem .9rem; border-radius: 999px; font-weight: 800; font-size: .85rem; letter-spacing: .03em; background: var(--bg-elev-3); border: 1px solid var(--border); color: var(--text); }
     .year-pill[data-fasa="pemilihan"] { background: linear-gradient(135deg, var(--red), var(--red-dark)); border-color: transparent; color: #fff; box-shadow: var(--shadow-red); }
     .year-pill[data-fasa="pentadbiran"] { background: linear-gradient(135deg, var(--gold-light), var(--gold-dark)); border-color: transparent; color: #2B2100; }
-    .res-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-2); }
+    .res-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); }
+    @media (max-width: 760px) { .res-bar { grid-template-columns: 1fr 1fr; } }   /* v16.12: IP, Dana, AP, Reputasi */
     .res-bar .stat__value { font-size: 1.5rem; }
     .res-bar .stat--tahun { display: none; }   /* v8.30: Status Tahun digabung dengan lencana tahun di atas */
     @media (max-width: 560px) { .dash-profile__top { display: grid; grid-template-columns: auto 1fr; align-items: center; } .dash-profile__info { display: contents; } .dash-profile__top .avatar { grid-row: 1 / span 3; } .dash-profile__top .dash-loc { grid-column: 1 / -1; } .res-bar .stat { padding: var(--space-2) var(--space-3); } .res-bar .stat__value { font-size: .9rem; white-space: nowrap; overflow: visible; text-overflow: clip; } .res-bar .stat__label { font-size: .62rem; } .dash-profile { gap: var(--space-3); } .dash-profile__top { gap: var(--space-3); } .year-pill { padding: .3rem .7rem; font-size: .75rem; } .meter small { display: none; } }
@@ -302,6 +303,7 @@
         <div class="stat"><div class="stat__label">Pengaruh (IP)</div><div class="stat__value stat__value--gold" id="r-ip">0</div></div>
         <div class="stat"><div class="stat__label">Dana (MYR)</div><div class="stat__value" id="r-myr">0</div></div>
         <div class="stat"><div class="stat__label">Mata Tindakan (AP)</div><div class="stat__value stat__value--red" id="r-ap">0</div><div id="r-ap-amaran" role="status" style="font-size:.72rem;font-weight:700;color:#B3122B;margin-top:2px" hidden></div></div>
+        <button type="button" class="stat stat--rep" data-rep-buka><span class="stat__label">Reputasi</span><span class="rep-v"><b class="stat__value" id="r-rep" data-i18n-skip>50</b><small><span id="r-rep-t">Biasa</span> ›</small></span></button>
         <div class="stat stat--tahun"><div class="stat__label">Status Tahun</div><div class="stat__value" id="r-tahun" style="font-size:1.1rem">2026</div><div class="stat__label" id="r-tahun-sub" style="margin-top:2px;text-transform:none;letter-spacing:0"></div></div>
       </div>
 
@@ -656,6 +658,7 @@
   <script src="js/lompat.js"></script>
   <script src="js/lompat-ui.js"></script>
   <script src="js/parti-sendiri-ui.js"></script>
+  <script src="js/reputasi-ui.js"></script>
   <script src="js/tyt.js"></script>
   <script src="js/tyt-ui.js"></script>
   <script src="js/duta.js"></script>

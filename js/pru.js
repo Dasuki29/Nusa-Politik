@@ -802,7 +802,7 @@
     if (bantu) { var pb = S().loadPlayer(), ks = Object.assign({}, pb.kesetiaan || {}); ks.akarUmbi = Math.min(100, (Number(ks.akarUmbi) || 0) + 3); S().applyEffects({ reputasi: CONFIG.SENARAI.bantu.reputasi }, { kiraTindakan: false, patch: { kesetiaan: ks }, log: { tindakan: 'pru_bantu', nama: 'Bantu kempen calon parti', peringkat: 'ahli' } }); }
     var nas = null;
     if (adalahPresiden(p) && !tanpaNasional(p, pru)) { var p2 = S().loadPlayer(), pr2 = getPRU(p2); pr2.nasional = janaNasional(p2, pr2, a, null, false); simpanPRU(pr2, {}, {}); nas = true; }   // v7.22
-    return { ok: true, tarik: tarik, bantu: bantu, nasional: nas, mesej: bantu ? 'Anda membantu kempen calon parti. Reputasi Parti +1, sokongan akar umbi +3.' : tarik ? 'Anda menarik diri daripada pilihan raya. Reputasi Parti -3 kerana menarik diri selepas dicalonkan.' : 'Anda tidak bertanding pada pilihan raya kali ini. Fokus pada jawatan parti.', hasil: jadi };
+    return { ok: true, tarik: tarik, bantu: bantu, nasional: nas, mesej: bantu ? 'Anda membantu kempen calon parti. Reputasi +1, sokongan akar umbi +3.' : tarik ? 'Anda menarik diri daripada pilihan raya. Reputasi -3 kerana menarik diri selepas dicalonkan.' : 'Anda tidak bertanding pada pilihan raya kali ini. Fokus pada jawatan parti.', hasil: jadi };
   }
 
   /* ------------------------------------------------------------------------

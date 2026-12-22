@@ -98,7 +98,7 @@
     p.ip = Math.max(0, Math.round(Number(p.ip) || 0));
     p.ap = Math.max(0, Math.round(Number(p.ap) || 0));
     p.myr = Math.max(0, Math.round(Number(p.myr) || 0));
-    var rep = Number(p.reputasi);                    // Reputasi Parti, 0 hingga 100
+    var rep = Number(p.reputasi);                    // Reputasi, 0 hingga 100
     p.reputasi = isFinite(rep) ? clamp(Math.round(rep), 0, 100) : DEFAULTS.reputasi;
     if (!p.kesetiaan || typeof p.kesetiaan !== 'object') { p.kesetiaan = {}; }
     Object.keys(KESETIAAN_LALAI).forEach(function (k) {
@@ -468,7 +468,7 @@
     if (perubahan.ip) { bahagian.push(tanda(perubahan.ip) + ' IP'); }
     if (perubahan.myr) { bahagian.push((perubahan.myr > 0 ? '+' : '-') + 'MYR ' + Math.abs(perubahan.myr).toLocaleString('ms-MY')); }
     if (perubahan.ap) { bahagian.push(tanda(perubahan.ap) + ' AP'); }
-    if (perubahan.reputasi) { bahagian.push(tanda(perubahan.reputasi) + ' Reputasi Parti'); }
+    if (perubahan.reputasi) { bahagian.push(tanda(perubahan.reputasi) + ' Reputasi'); }
     Object.keys(perubahan.kesetiaan || {}).forEach(function (k) {
       bahagian.push(tanda(perubahan.kesetiaan[k]) + ' Sokongan ' + KESETIAAN_LABEL[k]);
     });

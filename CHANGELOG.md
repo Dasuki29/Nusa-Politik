@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.12 — Kotak Reputasi (mockup v16-reputasi dipersetujui)
+
+- Kad atas kini ada empat kotak: IP, Dana, AP dan **Reputasi** (2 × 2 di telefon). Tekan untuk butiran: kesan sekarang, cara menaikkan dan lima perubahan terakhir daripada log.
+- Kesan ikut status: Ahli Politik Bebas melihat populariti PRU; Presiden parti sendiri tidak melihat peluang pencalonan (sentiasa diterima).
+- Nama diseragamkan kepada "Reputasi" (dahulu "Reputasi Parti" dan "Reputasi peribadi" untuk nilai yang sama).
+- Paparan sahaja: tiada formula berubah. ANDAIAN: tahap 0-29 Buruk, 30-44 Lemah, 45-59 Biasa, 60-79 Baik, 80-100 Cemerlang.
+
 ## v16.11 — Tubuh parti sendiri, Peringkat 1 (mockup v16-parti-sendiri dipersetujui)
 
 - **Profil › Kerjaya › Tubuh Parti Sendiri**: syarat (Reputasi 50, IP 500, Dana RM 50,000), reka nama, singkatan, logo, warna dan dasar, kemudian pilih 4 penaja. Yuran RM 20,000; penaja 40 IP seorang; baki IP dibahagi dua.

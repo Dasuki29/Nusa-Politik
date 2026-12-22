@@ -10,7 +10,7 @@
    Kelebihan (angka ialah andaian permainan; laras dalam CONFIG):
      Utama  : +10% pada setiap kemasukan Dana (elaun dan sumbangan).
      Pemuda : +20% kenaikan IP (selepas redaman IP tinggi), tetapi beban Stress bulanan +10%.
-     Puteri : +25% kenaikan Sokongan AJK dan Perwakilan, dan +25% kenaikan Reputasi Parti.
+     Puteri : +25% kenaikan Sokongan AJK dan Perwakilan, dan +25% kenaikan Reputasi.
      Wanita : kerugian Sokongan Akar Umbi -30%, susutan akar umbi bulanan pemegang jawatan -1,
               beban Stress bulanan -20% dan pemulihan Stress +1 sebulan.
    Modul ini tiada kebergantungan; save.js, stress.js dan calendar.js memanggilnya.
@@ -40,7 +40,7 @@
   var INFO = {
     utama:  { kod: 'utama',  nama: 'Utama / Induk', ikon: '🏛️', ringkas: 'Laluan jawatan utama parti', kelebihan: ['+10% Dana masuk'], syarat: 'Terbuka kepada semua.' },
     pemuda: { kod: 'pemuda', nama: 'Pemuda',        ikon: '⚡', ringkas: 'Laju naik, tetapi lebih penat', kelebihan: ['+20% kenaikan IP', 'Beban Stress +10%'], syarat: 'Lelaki berumur 18 hingga 40 tahun.' },
-    puteri: { kod: 'puteri', nama: 'Puteri',        ikon: '🌸', ringkas: 'Rangkaian dan nama baik', kelebihan: ['+25% sokongan AJK dan Perwakilan', '+25% Reputasi Parti'], syarat: 'Perempuan berumur 18 hingga 35 tahun.' },
+    puteri: { kod: 'puteri', nama: 'Puteri',        ikon: '🌸', ringkas: 'Rangkaian dan nama baik', kelebihan: ['+25% sokongan AJK dan Perwakilan', '+25% Reputasi'], syarat: 'Perempuan berumur 18 hingga 35 tahun.' },
     wanita: { kod: 'wanita', nama: 'Wanita',        ikon: '🛡️', ringkas: 'Stabil dan tenang', kelebihan: ['Kerugian akar umbi -30%', 'Susutan akar umbi pemegang jawatan -1', 'Beban Stress -20%, pulih +1'], syarat: 'Perempuan berumur 36 hingga 59 tahun.' },
     putera: { kod: 'putera', nama: 'Putera',        ikon: '🚀', ringkas: 'Sayap paling muda, laju naik', kelebihan: ['+20% kenaikan IP', 'Beban Stress +10%'], syarat: 'Lelaki berumur 18 hingga 29 tahun (MIC dan PPP sahaja).' }
   };

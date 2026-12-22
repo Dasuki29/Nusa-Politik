@@ -5987,6 +5987,15 @@ ujian('v16.11 Parti sendiri: nama, syarat, keluar parti, ROS (tanya, tolak, rayu
   P.benih(null);
 });
 
+ujian('v16.12 Reputasi: tahap, kesan sepadan dengan formula PRU dan kabinet, Bebas, parti sendiri, sejarah', () => {
+  const R = require('../js/reputasi-ui.js'), PR = g.MyPolitikPRU, L = () => S.loadPlayer(); sama([0, 29, 30, 45, 60, 80, 100].map(R.tahap).join(), 'Buruk,Buruk,Lemah,Biasa,Baik,Cemerlang,Cemerlang');
+  P.kosongkan(); P.daftar({}); betul(/- 50\) \* 0\.003 \+ bp/.test(require('fs').readFileSync(require('path').join(__dirname, '../js/kabinet.js'), 'utf8')) && R.KADAR.kabinet === 0.3, 'kadar kabinet = kabinet.js');
+  const calon = (r) => { P.tetap({ ip: 600, reputasi: r, jawatan: 'Ketua Bahagian', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2026 }] }); return PR.kelayakan(L()).PARLIMEN.peluang; }; sama(calon(60) - calon(50), Math.round(10 * R.KADAR.calon), 'kadar calon = pru.js');
+  P.tetap({ reputasi: 62 }); sama(R.kesan(L()).map((x) => x.nilai).join(), '+4.8%,+3.6%,Cukup'); P.tetap({ reputasi: 40 }); sama(R.kesan(L()).map((x) => x.nilai).join(), '−4%,−3%,Belum cukup');
+  const e = L().etika || {}; e.status = 'dipecat'; P.tetap({ etika: e }); sama(R.kesan(L())[0].nama, 'Populariti anda dalam PRU sebagai Bebas');
+  S.applyEffects({ reputasi: 2 }, { log: { tindakan: 'x', nama: 'Uji' } }); S.applyEffects({ ip: 2 }, { log: { tindakan: 'x', nama: 'Tiada' } }); sama(R.sejarah(L()).map((x) => x.nama + x.perubahan.reputasi).slice(0, 1).join(), 'Uji2');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

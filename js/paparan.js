@@ -446,7 +446,7 @@
     }
     var kes = p.kesetiaan || {}, kab = p.kabinet || {};
     var pop = kab.hasGovernmentRole ? kab.popularitiNasional : 45 + ((Number(p.reputasi) || 50) - 50) * 0.3;
-    if (dipecatPp(p)) { return '<h4>Sentimen Pengundi <small>fasa biasa · Bebas</small></h4>' + pb('Sokongan akar umbi', kes.akarUmbi, '#C8102E') + pb('Reputasi peribadi', p.reputasi, '#14994F'); }   // v15.18: tiada AJK / populariti parti bagi Bebas
+    if (dipecatPp(p)) { return '<h4>Sentimen Pengundi <small>fasa biasa · Bebas</small></h4>' + pb('Sokongan akar umbi', kes.akarUmbi, '#C8102E') + pb('Reputasi', p.reputasi, '#14994F'); }   // v15.18: tiada AJK / populariti parti bagi Bebas
     return '<h4>Sentimen Pengundi <small>fasa biasa</small></h4>' + pb('Sokongan akar umbi', kes.akarUmbi, '#C8102E') + pb('Sokongan AJK', kes.ajk, '#2B6CB0') + pb('Populariti parti', pop, '#14994F');
   }
 
