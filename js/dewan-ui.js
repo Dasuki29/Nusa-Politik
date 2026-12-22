@@ -199,10 +199,19 @@
     }
     return h;
   }
+  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : p.parti === 'PAS' || p.parti === 'BERSATU' ? 'PN' : p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
+  /** v16.02: blok kerusi Parlimen PRU semasa (sama dengan carta), tanpa menyimpan: Presiden belum selesai berunding. */
+  function blokNasional(p) {
+    var A = W.NusaPaparan, r = { tahun: p.tahun, bulan: p.bulan }, kn = p.kerusiNasional; if (!A || !A.kerusiGabungan) { return null; }
+    if (!kn || kn.tahun !== p.tahun || kn.bulan !== p.bulan) { kn = A.anggarKerusi(p, r); }
+    var k = A.kerusiGabungan(Object.assign({}, p, { kerusiNasional: kn })); if (!k) { return null; }
+    var bb = bebasDewan(p, false), k1 = bb ? kBebas(k) : k, gab = labelGab(p);
+    return { jumlah: k.jumlah, gab: gab, kerajaan: k.kerajaanBN !== false && !(bb && bb.sikap !== 'kerajaan'), kj: k.kerajaanBN === false ? k.jumlah - k1.BN : k1.BN, blok: blokHemi(k1, { gab: gab }, p, false).map(function (x) { return { kod: x.kod, nama: x.nama, n: x.n, anda: !!x.anda, warna: warnaH(x.kod, p) }; }) };
+  }
   /* ---------- Panel ---------- */
   function panel(p) {
     try {
-      var r = pilih(p).ringkasan(p), L = r.label || { dewan: 'Dewan Rakyat', usul: 'RUU', ketua: 'kerajaan', gab: SW(p.parti) ? 'Perpaduan' : p.parti === 'PAS' || p.parti === 'BERSATU' ? 'PN' : p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN' };
+      var r = pilih(p).ringkasan(p), L = r.label || { dewan: 'Dewan Rakyat', usul: 'RUU', ketua: 'kerajaan', gab: labelGab(p) };
       var sw = kedua(p) ? '<div class="dw-tukar" role="group" aria-label="Pilih dewan"><button type="button" class="btn btn--sm ' + (D === D0 ? 'btn--primary' : 'btn--ghost') + '" data-dewan="tukar" data-id="RAKYAT">🏛️ Dewan Rakyat</button> <button type="button" class="btn btn--sm ' + (D === N ? 'btn--primary' : 'btn--ghost') + '" data-dewan="tukar" data-id="DUN">🏢 DUN' + (p.negeri ? ' ' + esc(p.negeri) : '') + '</button></div>' : '';
       if (!r.aktif) { return '<div class="banner"><strong>Dewan Rakyat</strong>Tab ini terbuka apabila anda menjadi Ahli Parlimen, Menteri, ADUN atau EXCO Negeri.</div>'; }
       var k = r.kerusi, h = sw;
@@ -338,5 +347,5 @@
   });
 
   function guna(p) { return pilih(p); }
-  W.NusaDewan_UI = { guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
+  W.NusaDewan_UI = { blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
 })(window);

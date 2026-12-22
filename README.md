@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/undi-3d.js`, `js/dewan-3d-enjin.js` (v16.02) | Malam Pengiraan Undi 3D (pilihan) selepas hari mengundi PRU: peta 222 kawasan, kiraan langsung kerusi pemain. Sumber enjin: `tools/dewan3d/undi.mjs` |
 | `js/avatar.js` (v16.01) | Avatar PKR: baju korporat putih (kolar biru muda berlapik merah), tudung putih, latar biru |
 | `js/dewan-3d.js`, `js/dewan-3d-enjin.js`, `js/dewan-ui.js` (v16.00) | Paparan 3D pilihan bagi Dewan Rakyat / DUN dan belah bahagi RUU; enjin three.js dimuat hanya apabila dipilih. Sumber enjin & arahan bina: `tools/dewan3d/enjin.mjs` |
 | `js/app.js`, `js/negeri.js` (v15.24) | Turutan lencana Profil ikut pangkat: parti (termasuk Ketua Negeri) → wakil rakyat / kerajaan → Badan / Veteran |
@@ -322,6 +323,7 @@ node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk k
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
+node tools/ujian-undi3d.js           # pelayar: Malam Pengiraan Undi 3D: jumlah kerusi & undi sama dengan permainan, langkau, tonton semula, padanan 222 kawasan (EN=1) v16.02
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24
 node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07, ibu bapa & adik-beradik v15.11

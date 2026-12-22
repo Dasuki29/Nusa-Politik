@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.02 — Malam Pengiraan Undi 3D (prototaip v16-malam-undi-3d dipersetujui)
+
+- Selepas hari mengundi PRU: tawaran "Tonton (3D)" atau "Terus ke keputusan". Peta 222 kawasan Parlimen diumumkan satu demi satu, bar kerusi setiap blok ke garis 112, laju 1× / 3×, langkau bila-bila masa.
+- Kerusi pemain (Parlimen, atau DUN dalam Parlimen induknya): kiraan langsung ikut data saluran, undi akhir dan majoriti sebenar permainan; kiraan semula dipapar jika berlaku.
+- Jumlah kerusi setiap blok sama dengan carta Dewan / kad Kerusi Parlimen. Pemenang kawasan lain ialah ANGGARAN yang dipadankan dengan jumlah itu (dilabel dalam paparan).
+- "Terus ke keputusan" diingat: PRU akan datang terus ke keputusan biasa; butang "📺 Tonton malam undi (3D)" kekal dalam modal keputusan dan menghidupkan semula tawaran.
+- Notis MENANG / KALAH disorok sehingga malam undi selesai. Tiada WebGL, gagal dimuat atau bawah 12 fps: keputusan biasa. Tidak ditawarkan bagi PRN Sabah / Sarawak.
+- Enjin 3D kini v=2 (Dewan + peta undi dalam satu fail).
+
 ## v16.01 — Avatar PKR: baju korporat rasmi (mockup v16.01-avatar-pkr dipersetujui)
 
 - Enam avatar PKR: lelaki berkemeja putih, kolar biru muda berlapik merah, poket berjalur biru; wanita berblaus putih berjalur merah, tudung putih (Veteran: biru cair). Lelaki 41–59 kini bercermin mata.

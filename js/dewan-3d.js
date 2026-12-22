@@ -6,7 +6,7 @@
    ========================================================================== */
 (function (W) {
   'use strict';
-  var D = W.document, KUNCI = 'nusa-dewan-3d', FAIL = 'js/dewan-3d-enjin.js?v=1';
+  var D = W.document, KUNCI = 'nusa-dewan-3d', FAIL = 'js/dewan-3d-enjin.js?v=2';
   var janji = null, en = null, el = null, data = null, dipasang = false, sidang = false;   // sidang: pentas sedang digunakan oleh modal belah bahagi
   function U() { return W.NusaUI || {}; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -91,6 +91,6 @@
     '#d3-undi{min-height:0}.d3--undi .d3-lihat,.d3--undi .d3-info{display:none}.d3-kira{display:flex;justify-content:space-between;margin-top:8px;font-weight:700}.d3-kira b{font-size:1.4rem;font-variant-numeric:tabular-nums}' +
     '.d3-bar{position:relative;height:16px;border:2px solid var(--border,#111);border-radius:8px;overflow:hidden;background:var(--bg-elev-1,#fff)}.d3-bar i{position:absolute;top:0;bottom:0;width:0}#d3-bya{left:0;background:#2E9E5B}#d3-btak{right:0;background:#D7263D}.d3-bar b{position:absolute;top:0;bottom:0;border-left:2px dashed #111}';
   D.head.appendChild(st);
-  var api = { aktif: aktif, tempat: tempat, togol: togol, undian: undian, enjin: function () { return en; }, uji: false };
+  var api = { muat: muat, aktif: aktif, tempat: tempat, togol: togol, undian: undian, enjin: function () { return en; }, uji: false };
   W.NusaDewan3D = api;
 })(window);

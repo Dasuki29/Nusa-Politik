@@ -771,8 +771,10 @@
     var p = S.loadPlayer(), a = PRU.getPRU(p).aktif;
     if (!a || a.fasa !== 'keputusan' || !a.keputusan) { return; }
     var kpu = a.keputusan, U0 = V78.UCAPAN;
-    var uc = await modal({ tajuk: 'Keputusan Pengundian', isi: htmlKeputusan(kpu, a), butang: kpu.ucapan ? [{ label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] :
-      [{ label: (kpu.menang ? '🤝 Ucapan kemenangan beradab' : '🤝 Terima keputusan') + ' (Reputasi +' + U0.terima + ')', nilai: 'terima', kelas: 'btn--gold' }].concat(!kpu.menang && !kpu.tanpaBertanding ? [{ label: '⚖️ Failkan petisyen (RM ' + fmt(U0.petisyen.myr) + ')', nilai: 'petisyen' }] : []).concat([{ label: 'Teruskan', nilai: true }]) });
+    var u3 = W.NusaUndi3D && W.NusaUndi3D.layak(p) ? [{ label: '📺 Tonton malam undi (3D)', nilai: 'undi3d' }] : [];   // v16.02
+    var uc = await modal({ tajuk: 'Keputusan Pengundian', isi: htmlKeputusan(kpu, a), butang: kpu.ucapan ? [{ label: 'Teruskan', nilai: true, kelas: 'btn--gold' }].concat(u3) :
+      [{ label: (kpu.menang ? '🤝 Ucapan kemenangan beradab' : '🤝 Terima keputusan') + ' (Reputasi +' + U0.terima + ')', nilai: 'terima', kelas: 'btn--gold' }].concat(!kpu.menang && !kpu.tanpaBertanding ? [{ label: '⚖️ Failkan petisyen (RM ' + fmt(U0.petisyen.myr) + ')', nilai: 'petisyen' }] : []).concat([{ label: 'Teruskan', nilai: true }]).concat(u3) });
+    if (uc === 'undi3d') { await W.NusaUndi3D.semula(); return keputusan(); }
     if (uc === 'terima' || uc === 'petisyen') { var ru = PRU.ucapan(uc); toast(ru.ok ? ru.mesej : ru.ralat, ru.ok ? 'ok' : 'ralat'); }   // v14.78
     var buka = a.keputusan.kabinetBuka;
     PRU.tutupKeputusan(); segarkan();
@@ -790,9 +792,13 @@
       if (!ar) { segarkan(); return; }
       var ra = PRU.arahanMengundi(ar); if (!ra.ok) { toast(ra.ralat, 'ralat'); segarkan(); return; }
     }
-    var r = PRU.selesaikan();
-    if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
-    segarkan(); await keputusan();
+    W.document.body.classList.add('d3-sidang');                                  // v16.02: notis MENANG / KALAH disorok sehingga malam pengiraan undi selesai
+    try {
+      var r = PRU.selesaikan();
+      if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
+      segarkan(); if (W.NusaUndi3D) { await W.NusaUndi3D.tanya(); }
+    } finally { W.document.body.classList.remove('d3-sidang'); }
+    await keputusan();
   }
 
   async function tindak(id) {
