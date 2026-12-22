@@ -958,7 +958,8 @@
     a.campaignFunds -= t.dana; belanjaKempen(a, t.dana); a.jentera = clamp(a.jentera + t.jentera, 0, 100);   // v14.78: jejak perbelanjaan
     var gain = 0, fu = 1;
     if (t.gain[1] > 0 && !final) { a.ulang = a.ulang && a.ulang.id === t.id ? { id: t.id, n: a.ulang.n + 1 } : { id: t.id, n: 1 }; fu = faktorUlang(a.ulang.n); }   // v14.57: kesan berkurang jika berulang
-    if (t.gain[1] > 0) { gain = antara(r, t.gain[0], t.gain[1]) * m * fu * faktorJentera(a.jentera - t.jentera) * faktorTurun(a.voterSupport) * CONFIG.SKALA_GAIN; }
+    var smb = t.id === 'ceramah' && o && typeof o.sambutan === 'number' && isFinite(o.sambutan) ? clamp(o.sambutan, 0, 100) / 100 : null;   // v16.04: sambutan Ceramah 3D menentukan kedudukan dalam julat yang sama
+    if (t.gain[1] > 0) { gain = (smb === null ? antara(r, t.gain[0], t.gain[1]) : t.gain[0] + smb * (t.gain[1] - t.gain[0])) * m * fu * faktorJentera(a.jentera - t.jentera) * faktorTurun(a.voterSupport) * CONFIG.SKALA_GAIN; }
     var WRg = warRoom(); if (WRg && gain > 0) { gain *= WRg.faktor(a); }          // v12.8: keletihan kempen (burnout)
     gain = Math.round(gain * 10) / 10;
     a.voterSupport = clamp(Math.round((a.voterSupport + gain) * 10) / 10, 0, 100);

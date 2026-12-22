@@ -6,7 +6,7 @@
    ========================================================================== */
 (function (W) {
   'use strict';
-  var D = W.document, KUNCI = 'nusa-dewan-3d', FAIL = 'js/dewan-3d-enjin.js?v=3';
+  var D = W.document, KUNCI = 'nusa-dewan-3d', FAIL = 'js/dewan-3d-enjin.js?v=4';
   var janji = null, en = null, el = null, data = null, dipasang = false, sidang = false;   // sidang: pentas sedang digunakan oleh modal belah bahagi
   function U() { return W.NusaUI || {}; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }

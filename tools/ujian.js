@@ -5841,6 +5841,17 @@ ujian('v16.01 Avatar PKR: baju korporat putih bagi keenam-enam avatar; parti lai
   betul(A.svg('wanita', { parti: 'PKR' }).includes('#F8FAFC'), 'tudung putih'); betul(!A.svg('pemuda', { parti: 'DAP' }).includes(KOLAR) && !A.svg('pemuda', { parti: 'UMNO' }).includes(KOLAR), 'parti lain kekal');
 });
 
+ujian('v16.04 Ceramah 3D: sambutan menentukan kedudukan dalam julat 5-12 sahaja; kos sama; tindakan lain dan mod biasa tidak berubah', () => {
+  const PR = g.MyPolitikPRU, KC = { kod: 'ketua_cawangan', jawatan: 'Ketua Cawangan', peringkat: 'cawangan', kumpulan: 'utama', sayap: null, pangkat: 3, tahun: 2026 };
+  const main = (id, o) => { P.daftar({ parti: 'UMNO' }); P.tetap({ kod: { parlimen: '093', dun: '1' }, ip: 900, reputasi: 60, myr: 50000, stress: 0, jawatan: 'Ketua Cawangan', jawatanList: [KC] });
+    let pru = PR.getPRU(S.loadPlayer()); P.tetap({ tahun: pru.tahunPRU, bulan: pru.bulanPRU }); PR.isytihar('tamat_penggal', { rng: () => 0.01 }); betul(PR.pilihKerusi('DUN', { rng: () => 0.01 }).ok); let a = PR.getPRU(S.loadPlayer()).aktif; if (a.fasa === 'runding') { PR.runding('abai'); a = PR.getPRU(S.loadPlayer()).aktif; }
+    const pil = PR.peruntukanPilihan(S.loadPlayer(), a); betul(PR.mulaKempen(PR.JANJI.map((x) => x.id).slice(0, 3), pil.pilihan[pil.pilihan.length - 1], { rng: () => 0.5 }).ok); pru = PR.getPRU(S.loadPlayer()); pru.aktif.kejutanHari = {}; S.applyEffects({}, { kiraTindakan: false, patch: { pru } });
+    const x = PR.getPRU(S.loadPlayer()).aktif, r = PR.tindakanKempen(id, o), y = PR.getPRU(S.loadPlayer()).aktif; betul(r.ok, r.ralat); return { g: r.gain, d: x.campaignFunds - y.campaignFunds, j: x.jentera - y.jentera }; };
+  const R = (v) => () => v, min = main('ceramah', { rng: R(0) }), maks = main('ceramah', { rng: R(1) }), t = (v) => main('ceramah', { rng: R(0.5), sambutan: v });
+  sama(t(0).g, min.g); sama(t(100).g, maks.g); sama(t(999).g, maks.g, 'dihadkan'); sama(t(-5).g, min.g); betul(t(50).g > min.g && t(50).g < maks.g); sama(t(NaN).g, main('ceramah', { rng: R(0.5) }).g, 'bukan nombor = rawak'); sama(t(100).d, min.d, 'dana sama'); sama(t(100).j, min.j, 'jentera sama');
+  sama(main('digital', { rng: R(0.5), sambutan: 100 }).g, main('digital', { rng: R(0.5) }).g, 'tindakan lain diabaikan');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

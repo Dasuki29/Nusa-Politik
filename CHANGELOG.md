@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v16.04 — Ceramah Perdana 3D (prototaip v16-ceramah-3d dipersetujui, tanpa hujan)
+
+- Kempen PRU: Ceramah Perdana kini dibuka di pentas 3D. Hadirin tiba, anda membuat tiga pilihan ucapan (isu utama, sampukan, penutup), hadirin bertindak balas, kemudian keputusan sebenar dipaparkan.
+- Sambutan 0-100 hanya menentukan kedudukan dalam julat sedia ada (5-12 asas). Kos RM3,000, Jentera -20%, Stress +5, pengganda kawasan, ulangan dan keletihan tidak berubah.
+- Isu dan kesesuaiannya ikut data janji manifesto (enam isu, tiga dipilih setiap malam, sekurang-kurangnya satu paling sesuai). Empat jenis sampukan dengan jawapan terbaik yang berbeza.
+- Latar ikut profil kawasan (kampung, rumah kedai, flat); bilangan hadirin ikut sokongan; warna, pakaian penceramah dan nama kerusi ikut simpanan. Bebas: warna neutral.
+- Langkau = rawak seperti biasa. Tutup sebelum naik ke pentas = tiada kos; selepas naik, ceramah dikira ikut sambutan semasa. Nasib ditetapkan ikut hari kempen, jadi memuat semula halaman tidak mengubahnya.
+- Togol "Ceramah 3D: hidup / mati" di bawah tindakan kempen. Peranti perlahan: ketajaman turun, kemudian hadirin dikurangkan, akhirnya 3D dimatikan. Gagal dimuat: ceramah biasa.
+- Skop: kempen PRU sahaja; Ceramah Kilat PRK dan ceramah khas parti tidak berubah. Kejutan "Hujan lebat malam ceramah" sedia ada kekal sebagai kad biasa.
+- Papan nama dan papan tulis Pejabat 3D kini memakai fon permainan. Enjin 3D v=4.
+
 ## v16.03 — Pejabat Anda 3D (prototaip v16-pejabat-3d dipersetujui)
 
 - Profil › Ringkasan: kad "Pejabat Anda" membuka bilik 3D (pilihan). Lima tahap ikut jawatan tertinggi semasa: bilik gerakan Cawangan → Bahagian → wakil rakyat → Menteri → Perdana Menteri.

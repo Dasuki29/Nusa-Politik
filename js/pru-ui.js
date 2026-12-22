@@ -173,7 +173,7 @@
     else if (ck.hariBaki <= 0) { h += kadMengundi(ck.v78 && ck.v78.mengundi) + '<button type="button" class="btn btn--primary btn--block" data-pru="selesai">🗳️ ' + (ck.v78 && ck.v78.mengundi.tanpaBertanding ? 'Lihat Keputusan' : 'Hari Mengundi: Lihat Keputusan') + '</button>'; }
     else {
       if (ck.hariFinal) { h += '<div class="pru-final">🚨 War Room · Hari ' + (ck.hariSemasa + 1) + ' · Final Push dibuka (satu sehari, risiko berganda jika diulang)</div><div class="choice-list">' + ck.final.map(btnTindak).join('') + '</div><p class="note" style="margin:10px 0 4px">Tindakan biasa:</p>'; }
-      h += '<div class="choice-list">' + ck.biasa.map(btnTindak).join('') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.butangKempen(p) : '') + '</div>';   // v13.15: Friends of BN
+      h += '<div class="choice-list">' + ck.biasa.map(btnTindak).join('') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.butangKempen(p) : '') + '</div>' + (W.NusaCeramah3D ? W.NusaCeramah3D.togol() : '');   // v13.15: Friends of BN; v16.04: togol ceramah 3D
     }
     if (a.log && a.log.length) { h += '<ul class="pru-log">' + a.log.slice(0, 4).map(function (l) { return '<li><b>Hari ' + l.hari + ':</b> ' + esc(l.teks) + '</li>'; }).join('') + '</ul>'; }
     h += kadPolling(ck.polling) + kadWarRoom(ck.warRoom, p);                   // v13.0: panel analisis selepas butang tindakan (mudah alih)
@@ -803,7 +803,11 @@
 
   async function tindak(id) {
     if (sibuk) { return; }
-    var r = PRU.tindakanKempen(id);
+    var r = null, C3 = id === 'ceramah' ? W.NusaCeramah3D : null;                     // v16.04: Ceramah Perdana 3D (pilihan)
+    if (C3 && C3.guna()) {
+      sibuk = true; try { r = await C3.main(function (s) { return PRU.tindakanKempen(id, s === null ? null : { sambutan: s }); }); } finally { sibuk = false; }
+      if (!r) { segarkan(); return; }                                                 // ditutup sebelum naik ke pentas: tiada kos
+    } else { r = PRU.tindakanKempen(id); }
     if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
     toast(r.mesej + (r.risiko ? (r.risiko === 'sprm' ? ' ⚠️ Pihak berkuasa mula memerhati.' : ' ⚠️ Dakwaan fitnah dibuat.') : ''), r.risiko ? 'ralat' : 'ok');
     if (r.amaran) { toast('📊 ' + r.amaran, 'ralat'); }
