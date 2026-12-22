@@ -1109,12 +1109,6 @@ body.menu-aktif { overflow: hidden; }
 .jm-meter__b { height: 12px; border: 2px solid var(--border); border-radius: 4px; overflow: hidden; margin-top: 3px; background: var(--bg-elev-2); }
 .jm-meter__b i { display: block; height: 100%; }
 .jm-meter small { color: var(--text-muted); font-size: .78rem; }
-.jm-senarai { margin-top: 10px; }
-.jm-senarai summary { cursor: pointer; font-weight: 700; }
-.jm-jadual { overflow-x: auto; }
-.jm-jadual table { width: 100%; border-collapse: collapse; font-size: .85rem; min-width: 560px; }
-.jm-jadual th, .jm-jadual td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
-.jm-jadual tr.is-anda td { background: var(--bg-elev-3); font-weight: 700; }
 
 /* ---------- v12.2: Isu Semasa (js/isu-ui.js) ---------- */
 .isu-kad { border-left: 8px solid var(--red); }
@@ -1558,6 +1552,21 @@ html[data-skema="gelap"] .pn-kotak strong { color: #4ADE80; } html[data-skema="g
 .rd-hati { color: #c00; letter-spacing: 2px; }
 .rd-nilai { float: right; font-weight: 600; font-size: .78rem; opacity: .75; }
 .badge-office .bo-teks { display: inline; white-space: normal; }   /* v15.23: teks lencana berbilang span */
+/* v16.09: kerusi menteri dan 222 Ahli Parlimen (js/wakil-ui.js) */
+.wk { margin-top: 10px; scroll-margin-top: 70px; }
+.wk-seg { flex-wrap: wrap; } .wk-seg .tn-seg__b { min-height: 44px; flex: 1 1 auto; }
+.wk-b { display: grid; grid-template-columns: 32px 1fr; gap: 9px; padding: 10px 4px; border-top: 1.5px dashed var(--border); } .wk-b:first-child { border-top: 0; } .wk-b > i { font-style: normal; font-size: 1.35rem; text-align: center; } .wk-b > div { min-width: 0; }
+.wk-b.is-anda { background: #FFF1A8; color: #111; border-radius: 10px; } .wk-b.is-anda .wk-p, .wk-b.is-anda small, .wk-b.is-anda .wk-ke { color: #333; }
+.wk-p { display: block; font-size: .8rem; font-weight: 700; color: var(--text-muted); } .wk-nm { margin-right: 4px; } .wk-sn { display: block; font-size: .84rem; margin-top: 2px; }
+.wk-ke { display: flex; gap: 6px; width: 100%; min-height: 44px; align-items: center; text-align: left; font: inherit; font-size: .86rem; line-height: 1.35; color: inherit; background: none; border: 0; padding: 2px 0; cursor: pointer; } .wk-ke b { text-decoration: underline; text-underline-offset: 3px; }
+.wk-t { margin-top: 5px; padding-left: 10px; border-left: 3px solid var(--border-soft); font-size: .9rem; }
+.wk svg { display: block; width: 100%; margin-top: 8px; } .wk svg.wk-sem { max-height: 460px; } .wk svg.wk-bor { max-height: 270px; } .wk path { stroke: #7d818b; stroke-width: .6; vector-effect: non-scaling-stroke; stroke-linejoin: round; cursor: pointer; } .wk path.is-mn { stroke: #111; stroke-width: 1.5; } .wk path.is-ini { stroke: #111; stroke-width: 3.5; } html[data-skema="gelap"] .wk path.is-ini { stroke: #FFE45C; }
+.wk-kt { background: #15151B; color: #fff; border-radius: 12px; padding: 11px 13px; min-height: 104px; } .wk .wk-kt, .wk .wk-kt * { color: #fff !important; opacity: 1; } .wk .wk-kt p { margin: 2px 0 0; }
+.wk-lg { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: .84rem; font-weight: 700; margin-top: 10px; } .wk-lg i, .wk-l i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1.5px solid #111; margin-right: 5px; }
+.wk-cr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .wk-cr input { grid-column: 1 / -1; } .wk-cr input, .wk-cr select { font: inherit; min-height: 44px; min-width: 0; width: 100%; padding: 5px 11px; border: 2.5px solid var(--border); border-radius: 11px; background: var(--bg-elev-1); color: var(--text); }
+.wk .wk-l { list-style: none; margin: 4px 0 10px; padding: 0; } .wk-l li { border-top: 1.5px dashed var(--border); } .wk-l li.is-anda { background: #FFF1A8; color: #111; border-radius: 8px; } .wk-l button { display: grid; grid-template-columns: 1fr auto; gap: 10px; width: 100%; padding: 8px 4px; text-align: left; font: inherit; font-size: .88rem; line-height: 1.4; color: inherit; background: none; border: 0; cursor: pointer; } .wk-l button > span:last-child { text-align: right; }
+.wk button:focus-visible, .wk input:focus-visible, .wk select:focus-visible { outline: 3px solid #2a4fc0; outline-offset: 2px; }
+.wk .jm-tag--rakan { background: #FFE29A; } .wk .jm-tag--borneo { background: #D3DEFF; }   /* sama dengan warna peta */
 
 /* ==========================================================================
    Nusa Politik — responsive.css

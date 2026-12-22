@@ -25,7 +25,7 @@
   function aktif(p) { var P = W.MyPolitikPRU, a = P && p ? P.getPRU(p).aktif : null; return a && a.fasa === 'keputusan' && a.keputusan ? a : null; }
   /** Boleh ditonton? (PRU Parlimen dengan anggaran kerusi nasional; bukan PRN) */
   function layak(p) {
-    var a = aktif(p), P = W.MyPolitikPRU; if (!a || !adaGL() || !W.NusaDewan_UI || !W.NusaDewan_UI.blokNasional) { return false; }
+    var a = aktif(p), P = W.MyPolitikPRU; if (!a || !adaGL() || !W.NusaDewan_UI || !W.NusaDewan_UI.blokNasional || !W.MyPolitikWakil) { return false; }
     if (P.musim && P.musim(p) === 'PRN') { return false; }
     var b = W.NusaDewan_UI.blokNasional(p); return !!(b && b.jumlah === 222 && b.blok.reduce(function (x, y) { return x + y.n; }, 0) === 222);
   }
@@ -45,33 +45,8 @@
     }
     return id;
   }
-  /* kesesuaian blok dengan kawasan (untuk anggaran pemenang kawasan lain) */
-  var SARAWAK = /^(PBB|PRS|SUPP|PDP|PSB)$/, SABAH = /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PBRS)$/;
-  function padanParti(kod, s) {
-    var ng = String(s.negeri), borneo = ng === '12' || ng === '13' || ng === '15', K = W.MyPolitikKerusiParti;
-    if (SARAWAK.test(kod)) { return ng === '13' ? 130 : -90; } if (SABAH.test(kod)) { return ng === '12' || ng === '15' ? 125 : -90; }
-    if (kod === 'PH') { return Math.max(s.cina * 1.1 + s.india * 0.8, 72 - Math.abs(s.bumi - 55) * 1.1) - (borneo ? 18 : 0); }
-    if (kod === 'PN') { return s.bumi * 0.75 + (['2', '3', '9', '11'].indexOf(ng) >= 0 ? 26 : 0) - (borneo ? 45 : 0); }
-    if (kod === 'BN') { return s.bumi * 0.7 + (['1', '4', '5', '6', '8'].indexOf(ng) >= 0 ? 15 : 0) - (ng === '13' ? 60 : borneo ? 12 : 0); }
-    var g = K && K.gabunganParti ? K.gabunganParti(kod) : null, asas = K && K.serasi ? K.serasi(kod, s) * 0.8 : 40;
-    return asas + (kod === 'UMNO' && ['1', '4', '5', '6', '8'].indexOf(ng) >= 0 ? 15 : 0) - (borneo ? (g === 'PH' ? 20 : 40) : 0);
-  }
-  function skor(b, p, s, gab) {
-    var ng = String(s.negeri), borneo = ng === '12' || ng === '13' || ng === '15';
-    if (b.kod === 'PARTI') { return padanParti(p.parti, s); }
-    if (b.kod === 'BN') { return Math.max(padanParti(p.parti, s), padanParti(/^(PH|PN|BN)$/.test(gab) ? gab : 'BN', s)); }
-    if (b.kod === 'RAKAN') { return Math.max(borneo ? 100 : -99, padanParti(/^(PH|PN|BN)$/.test(gab) ? gab : 'PH', s) - 4); }
-    if (b.kod === 'LAIN') { return borneo ? 62 : 22; }
-    return padanParti(b.nama, s);
-  }
-  /** Padankan jumlah kerusi setiap blok dengan 222 kawasan. Pulang indeks blok bagi setiap kawasan (tetap bagi PRU yang sama). */
-  function padan(fitur, d, B, p, tetap) {
-    var baki = B.blok.map(function (b) { return b.n; }), r = benih((p.id || '') + '|undi3d|' + p.tahun + '|' + p.bulan), out = [], L = [], jarak = [];
-    if (tetap && baki[tetap.blok] > 0) { out[tetap.i] = tetap.blok; baki[tetap.blok]--; }
-    fitur.forEach(function (f, i) { var s = d.parlimen[f.id], v = B.blok.map(function (b) { return skor(b, p, s, B.gab) + (r() - 0.5) * 34; }), u = v.slice().sort(function (x, y) { return y - x; }); jarak[i] = Math.max(0, u[0] - (u[1] || 0)); v.forEach(function (x, n) { L.push([x, i, n]); }); });
-    L.sort(function (x, y) { return y[0] - x[0]; }).forEach(function (x) { if (out[x[1]] === undefined && baki[x[2]] > 0) { out[x[1]] = x[2]; baki[x[2]]--; } });
-    return { blok: out, tinggi: jarak.map(function (x) { return Math.min(1, 0.12 + x / 70); }) };
-  }
+  /** Pemenang anggaran 222 kawasan: js/wakil.js (v16.09, sumber sama dengan senarai Ahli Parlimen). */
+  function padan(fitur, d, B, p, tetap) { return W.MyPolitikWakil.padan(fitur.map(function (f) { return f.id; }), d, B, p, tetap); }
 
   /* ---------- paparan ---------- */
   function sk(t) { return '<span data-i18n-skip data-jenama-skip>' + esc(t) + '</span>'; }

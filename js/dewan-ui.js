@@ -199,7 +199,7 @@
     }
     return h;
   }
-  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : p.parti === 'PAS' || p.parti === 'BERSATU' ? 'PN' : p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
+  function labelGab(p) { return W.MyPolitikWakil.labelGab(p); }   // v16.09: js/wakil.js
   /** v16.02: blok kerusi Parlimen PRU semasa (sama dengan carta), tanpa menyimpan: Presiden belum selesai berunding. */
   function blokNasional(p) {
     var A = W.NusaPaparan, r = { tahun: p.tahun, bulan: p.bulan }, kn = p.kerusiNasional; if (!A || !A.kerusiGabungan) { return null; }
@@ -347,5 +347,5 @@
   });
 
   function guna(p) { return pilih(p); }
-  W.NusaDewan_UI = { blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
+  W.NusaDewan_UI = { warna: warnaH, blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
 })(window);

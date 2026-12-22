@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.09 — Kerusi menteri dan 222 Ahli Parlimen (maklum balas baris 95, mockup v16-kerusi-menteri dipersetujui)
+
+- Kad **Jemaah Menteri** kini ada tiga paparan: **Senarai** (setiap menteri dan timbalan dengan kerusi, negeri, undi dan majoriti), **Peta kerusi** dan **222 kerusi** (carian, tapisan negeri / parti / kabinet).
+- Semua pemain, termasuk pembangkang: butang **Lihat 222 Ahli Parlimen** dalam kad Kerusi Parlimen selepas PRU pertama.
+- Jumlah setiap blok sentiasa sama dengan carta Dewan. Kerusi, undi dan majoriti pemain ialah rekod sebenar; PRK semasa penggal menukar kerusi yang terlibat. PRK di kawasan lain kini memilih kerusi yang memang dipegang blok itu.
+- Teknokrat, dan pegawai parti apabila parti kehabisan kerusi, ialah Senator. Menteri Sabah/Sarawak memegang kerusi di sana.
+- Pembetulan: nama menteri bagi pemain bukan PM dahulu bertukar setiap Januari; kini kekal sepanjang penggal.
+- ANDAIAN: pemenang kawasan lain, nama, undi dan majoriti ialah rekaan. Paparan sahaja, tiada kesan permainan. Selepas lompat parti, anggaran kerusi lain disusun semula ikut parti baharu.
+
 ## v16.08 — Prestasi Negeri & Projek Mega (maklum balas baris 87, mockup v16-prestasi-negeri dipersetujui)
 
 - Kad **Prestasi Negeri** (tab Tindakan › Kerajaan) untuk EXCO, Menteri Besar / Ketua Menteri / Premier, dan ADUN kerajaan (lihat sahaja): Indeks 0-100 daripada lima petunjuk (KDNK, pengangguran, infrastruktur, perkhidmatan rakyat, alam sekitar), carta 12 bulan dan kedudukan 13 negeri.

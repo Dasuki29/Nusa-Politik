@@ -879,7 +879,8 @@
   }
   /** opts: etnik, sayap ('pemuda'|'puteri'|'wanita'|'siswa'), senior, umur, generasi, negeri, peranan ('ulama'), polos (tiada keturunan / Haji / Dr.), elak (Set | {} | [] nama sedia ada). */
   function janaNama(rng, jantina, tahap, opts) {
-    var pp = pemainKini(), o = opts || {}, el = o.elak, ada = function (n) { return !el ? false : Array.isArray(el) ? el.indexOf(n) >= 0 : typeof el.has === 'function' ? el.has(n) : !!el[n]; }, h, full;
+    var o = opts || {}, pp = pemainKini(), el = o.elak, ada = function (n) { return !el ? false : Array.isArray(el) ? el.indexOf(n) >= 0 : typeof el.has === 'function' ? el.has(n) : !!el[n]; }, h, full;
+    if (o.tahun && pp) { pp = Object.assign({}, pp, { tahun: o.tahun }); }   // v16.09: tahun rujukan tetap (nama berbenih tidak bertukar setiap Januari)
     for (var c = 0; c < 8; c++) {
       h = janaNamaSekali(rng, jantina, tahap, o, pp);
       full = awalanTahap(rng, tahap, jantina) + awalanProfesional(rng, tahap, o, h.kaum, jantina === 'P' ? 'P' : 'L', pp) + h.nama;

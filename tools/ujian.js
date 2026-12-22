@@ -5909,6 +5909,35 @@ ujian('v16.08 Prestasi Negeri: peranan, projek (cadang, tender, bina, siap), kej
   P.tetap({ negeri: 'Kedah' }); sama(PN.getP(L()).negeri, 'Kedah'); betul(!PN.getP(L()).proj);
 });
 
+ujian('v16.09 Ahli Parlimen: 222 kerusi sama jumlah dengan carta, kerusi menteri unik dan ikut blok, PRK, pembangkang, nama tetap sepenggal', () => {
+  const Wk = g.MyPolitikWakil, KS = g.MyPolitikKerusiSemasa, PR = g.MyPolitikPRU, L = () => S.loadPlayer(), BL = ['PARTI', 'RAKAN', 'LAIN', 'PH', 'PN'];
+  const kira = (w) => { const c = {}; BL.forEach((k) => { c[k] = 0; }); w.kerusi.forEach((z) => { c[z.blok]++; }); return BL.map((k) => c[k]).join(','); }, jum = (b) => BL.map((k) => b[k]).join(',');
+  const jadi = (parti, hasil, peranan) => {
+    P.kosongkan(); P.daftar({ parti: 'UMNO' }); P.tetap({ parti, tahun: 2031, bulan: 4 }); const p = L(), pr = PR.getPRU(p);
+    pr.sejarah = [{ jenis: 'PARLIMEN', kerusi: p.bahagian, hasil, anda: 51.2, majoriti: 1234, tahun: 2031, bulan: 4 }]; pr.status = hasil === 'menang' ? { jenis: 'MP', kerusi: p.bahagian, kerajaan: true } : null; pr.statusKedua = null;
+    P.tetap({ pru: pr, kerusiNasional: g.NusaPaparan.anggarKerusi(L(), { tahun: 2031, bulan: 4 }, { pop: 60 }) });
+    if (peranan) { const k = g.MyPolitikKabinet.getKabinet(L()); Object.assign(k, { hasGovernmentRole: true, roleLevel: peranan, portfolioName: 'Menteri Kesihatan', sejarah: [{ hasil: 'dilantik', tahun: 2031, bulan: 5 }] }); P.tetap({ kabinet: k }); }
+  };
+  P.kosongkan(); P.daftar({}); P.tetap({ kerusiNasional: null }); sama(Wk.wakil(L()), null, 'belum ada PRU: tiada senarai');
+  ['UMNO', 'MCA', 'PAS', 'BERSATU', 'PKR', 'DAP', 'AMANAH', 'PBB', 'GAGASAN'].forEach((parti) => {
+    jadi(parti, 'menang', 'MENTERI_PENUH'); const w = Wk.wakil(L()); sama(w.kerusi.length, 222, parti + ' 222'); sama(kira(w), jum(KS.blok(L(), false)), parti + ': jumlah blok = carta'); sama(new Set(w.kerusi.map((z) => z.mp)).size, 222, parti + ': nama unik');
+    const a = w.kerusi.find((z) => z.anda); sama([a.nama, a.blok, a.maj].join('|'), [L().bahagian, 'PARTI', 1234].join('|'), parti + ': kerusi pemain sebenar');
+    if (w.kabinet) { const k = w.kabinet.filter((o) => o.kod), cari = (o) => w.kerusi.find((z) => z.kod === o.kod); sama(new Set(k.map((o) => o.kod)).size, k.length, parti + ': seorang satu kerusi'); betul(k.every((o) => w.kj.includes(cari(o).blok)), parti + ': menteri di kerusi kerajaan'); betul(k.filter((o) => o.jenis === 'borneo').every((o) => /^(12|13|15)$/.test(cari(o).ng)), parti + ': menteri Borneo di Sabah/Sarawak'); betul(k.filter((o) => o.papar === 'anda').every((o) => cari(o).blok === 'PARTI'), parti + ': label parti sepadan kerusi'); }
+  });
+  /* tetap sepenggal */
+  jadi('UMNO', 'menang', 'MENTERI_PENUH'); const w1 = Wk.wakil(L()), n1 = w1.kerusi.map((z) => z.mp).join(), k1 = w1.kabinet.map((o) => o.nama + o.kod).join(); P.tetap({ tahun: 2033, bulan: 9 }); const w2 = Wk.wakil(L());
+  sama(w2.kerusi.map((z) => z.mp).join(), n1, 'nama Ahli Parlimen kekal'); sama(w2.kabinet.map((o) => o.nama + o.kod).join(), k1, 'menteri dan kerusi kekal (dahulu nama bertukar setiap Januari)');
+  /* PRK semasa penggal */
+  P.tetap({ kerusiSejarah: KS.arkibkan(L()) }); const z = w1.kerusi.find((q) => q.blok === 'PH' && !q.jawatan.length); betul(KS.geser({ dari: 'PH', ke: 'PARTI', kerusi: z.kod + ' ' + z.nama }).ok, 'geser'); const w3 = Wk.wakil(L());
+  sama(w3.kerusi.find((q) => q.kod === z.kod).blok, 'PARTI', 'kerusi PRK bertukar'); sama(kira(w3), jum(KS.blok(L(), false)), 'jumlah selepas PRK'); sama(w3.kerusi.filter((q, i) => q.blok !== w1.kerusi[i].blok).length, 1, 'hanya satu kerusi berubah');
+  betul(Wk.milikBlok(L(), 'PH').every((k) => w3.kerusi.find((q) => q.kod === k).blok === 'PH'), 'PRK luar: kerusi blok yang betul');
+  /* kalah dan pembangkang */
+  jadi('PKR', 'kalah'); const w4 = Wk.wakil(L()); sama(w4.anda, null, 'kalah: tiada kerusi'); betul(w4.kerusi.find((q) => q.nama === L().bahagian).blok !== 'PARTI', 'kerusi yang tewas dipegang lawan'); sama(w4.kabinet, null, 'bukan kerajaan: tiada kabinet');
+  /* Senator */
+  jadi('GAGASAN', 'menang', 'PERDANA_MENTERI'); const J = g.MyPolitikJemaah, l = J.senarai(L()); l[2].jenis = 'teknokrat'; l[3].jenis = 'teknokrat'; P.tetap({ jemaah: { kunci: '2031-5', umum: true, senarai: l } });
+  const w5 = Wk.wakil(L()); if (w5.kabinet) { sama(w5.kabinet.filter((o) => o.jenis === 'teknokrat' && o.kod === null).length, 2, 'teknokrat = Senator'); } else { betul(false, 'kabinet GAGASAN'); }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

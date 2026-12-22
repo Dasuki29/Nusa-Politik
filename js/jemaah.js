@@ -59,14 +59,15 @@
     var sj = (kab(p).sejarah || []).filter(function (x) { return x && x.hasil === 'dilantik'; }), x = sj[sj.length - 1];
     return x ? x.tahun + '-' + x.bulan : String(p.tahun || '');
   }
-  function rngUntuk(p, garam) { var Sv = S(); return Sv.rngBerbenih(String(p.id || p.nama || 'nusa') + '|jemaah|' + garam); }
+  var thnNama = null;   // v16.09: nama menteri ikut tahun penggal, bukan tahun semasa (dahulu bertukar setiap Januari bagi pemain bukan PM)
+  function rngUntuk(p, garam) { var Sv = S(); thnNama = parseInt(kunciPenggal(p), 10) || null; return Sv.rngBerbenih(String(p.id || p.nama || 'nusa') + '|jemaah|' + garam); }
   function senaraiPortfolio() { var d = KD(); return d && d.menteri && d.menteri.length ? d.menteri.map(function (m) { return m.nama; }) : CONFIG.UTAMA.slice(); }
   /** v13.42 (maklum balas baris 32): menteri rakan gabungan termasuk wakil Cina dan India (cth MCA, MIC, DAP). ANDAIAN: Melayu 40%, Cina 40%, India 20%. */
   function etnikRakan(x) { return x < CONFIG.ETNIK_RAKAN.melayu ? 'melayu' : x < CONFIG.ETNIK_RAKAN.melayu + CONFIG.ETNIK_RAKAN.cina ? 'cina' : 'india'; }
   function nama(rng, jenis, gelar) {
     var d = D(), j = rng() < 0.75 ? 'L' : 'P';
     if (!d || !d.janaNama) { return 'Pemimpin NPC'; }
-    var n = d.janaNama(rng, j, gelar ? 'dato' : null, { etnik: jenis === 'borneo' ? (rng() < 0.6 ? 'dayak' : 'melayu') : jenis === 'rakan' ? etnikRakan(rng()) : undefined });   // 'anda': ikut kaum parti pemain (cth DAP / MCA)
+    var n = d.janaNama(rng, j, gelar ? 'dato' : null, { tahun: thnNama, etnik: jenis === 'borneo' ? (rng() < 0.6 ? 'dayak' : 'melayu') : jenis === 'rakan' ? etnikRakan(rng()) : undefined });   // 'anda': ikut kaum parti pemain (cth DAP / MCA)
     return n.replace(/^Datin( Paduka)? /, "Dato' ");                // menteri wanita memegang gelaran sendiri (bukan gelaran isteri)
   }
   function bulat(n) { return Math.round(n); }
