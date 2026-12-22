@@ -431,6 +431,10 @@
     PSB: { gaya: 'borneo', u: '#D7262E', g: '#1C1C1C', c: '#E8C234', wn: 'merah', latar: ['#2B2B30', '#0E0E12'] }
   };
   function warnaGelap(h, t) { var n = parseInt(h.slice(1), 16), k = function (x) { return Math.round(x * (t || 0.7)); }; return '#' + [k(n >> 16 & 255), k(n >> 8 & 255), k(n & 255)].map(function (x) { return (x < 16 ? '0' : '') + x.toString(16); }).join('').toUpperCase(); }
+  /* v16.11: parti sendiri: warna ikut logo pilihan pemain. */
+  function gelapkan(h) { var n = parseInt(String(h).slice(1), 16) || 0; return '#' + [n >> 16, n >> 8 & 255, n & 255].map(function (x) { return ('0' + Math.round(x * 0.6).toString(16)).slice(-2); }).join(''); }
+  function warnaSendiri() { var P = (typeof globalThis !== 'undefined' ? globalThis : {}).MyPolitikParti; if (P && P.kini) { try { P.kini(); } catch (e) { /* abai */ } } return (P && P.SENARAI && P.SENARAI.PSENDIRI && P.SENARAI.PSENDIRI.warna) || '#555B66'; }
+  KHAS.PSENDIRI = { gaya: 'melayu', w2: true, wn: 'parti', get u() { return warnaSendiri(); }, get g() { return gelapkan(warnaSendiri()); }, get c() { return gelapkan(warnaSendiri()); }, latar: ['#6B7387', '#242834'] };
   function lencanaLogo(parti, x, y, r) {
     var P = (typeof globalThis !== 'undefined' ? globalThis : {}).MyPolitikParti, inf = P && P.info ? P.info(parti) : null, src = inf && inf.logo ? inf.logo : null, id = 'mpl' + (++seq);
     if (!src) { return ''; }

@@ -5959,6 +5959,34 @@ ujian('v16.10 Berita: kejadian sebenar menjadi tajuk, sudut ikut pihak pemain, t
   const q0 = L(); B.terbit(e0); const q1 = L(); sama([q1.ip, q1.myr, q1.ap, q1.reputasi].join(), [q0.ip, q0.myr, q0.ap, q0.reputasi].join(), 'tiada kesan');
 });
 
+ujian('v16.11 Parti sendiri: nama, syarat, keluar parti, ROS (tanya, tolak, rayu, semula), lancar, Kekuatan, pakatan, pemilihan, warisan nama', () => {
+  const M = g.MyPolitikPartiSendiri, C = g.MyPolitikCalendar, PR = g.MyPolitikPRU, L = () => S.loadPlayer(), D = { nm: 'Parti Suara Desa', sk: 'desa', b: 2, i: 0, w1: 2, w2: 1, a: 0, pl: { t: 0, c: 0, h: 0 }, pj: [0, 1, 2, 5] };
+  const kosong = () => { const p = L(); if (p.prk) { p.prk.aktif = null; P.tetap({ prk: p.prk }); } if (p.harta && p.harta.menunggu) { p.harta.menunggu = null; P.tetap({ harta: p.harta }); } }, maju = () => { let r = C.majuBulan(); if (!r.ok) { kosong(); r = C.majuBulan(); } betul(r.ok, 'maju: ' + r.ralat); return r; };
+  const sedia = (patch) => { P.kosongkan(); P.benih(7); P.daftar({ nama: 'Ahmad Uji bin Karim' }); const pr = PR.getPRU(L()); pr.status = { jenis: 'MP', kerusi: L().bahagian, kerajaan: true, sejakTahun: 2026, sejakBulan: 1 }; P.tetap(Object.assign({ ip: 900, myr: 120000, ap: 12, reputasi: 62, pru: pr }, patch)); };
+  /* nama dan singkatan */
+  sama(M.semakNama('Parti Suara Desa', 'DESA'), '', 'nama sah'); ['umno', 'PH', 'AP', 'AB', 'ROSMAHXYZ', 'A1B'].forEach((k) => betul(M.semakNama('Parti Suara Desa', k), 'singkatan ditolak: ' + k)); ['Desa', 'PartiSuaraDesa', 'Parti <b>Desa</b>', 'Parti Bodoh Sekali'].forEach((n) => betul(M.semakNama(n, 'DESA'), 'nama ditolak: ' + n));
+  /* syarat */
+  [{ reputasi: 40 }, { ip: 499 }, { myr: 49000 }, { negeri: 'Sarawak' }].forEach((x) => { sedia(x); betul(!M.mohon(D).ok, 'syarat: ' + JSON.stringify(x)); sama(L().partiSendiri || null, null, 'tiada kesan'); });
+  sedia(); betul(!M.mohon(Object.assign({}, D, { pj: [0, 1] })).ok, '4 penaja'); betul(M.mohon(D).ok, 'mohon'); let p = L();
+  sama([p.ip, p.myr, p.jawatan, p.etika.status, p.partiSendiri.status, PR.getPRU(p).status, p.lompat.prk.length].join(), [370, 100000, 'Ahli Biasa', 'dipecat', 'proses', '', 1].join(), 'keluar parti, kerusi kosong, PRK'); betul(!M.mohon(D).ok, 'sekali sahaja');
+  /* ROS: pertanyaan bulan 2, keputusan bulan 6 */
+  const p0 = M.peluang(p.partiSendiri); sama(M.soalanAktif(p), false); maju(); maju(); betul(M.soalanAktif(L()), 'pertanyaan bulan 2'); P.tetap({ ap: 9 }); betul(M.jawab('pinda').ok); betul(M.peluang(L().partiSendiri) > p0, 'pinda menaikkan peluang'); betul(!M.jawab('kekal').ok, 'jawab sekali');
+  for (let i = 0; i < 4; i++) { maju(); } betul(/^(lulus|tolak)$/.test(L().partiSendiri.status), 'keputusan bulan 6');
+  /* tolak: rayu sekali, kemudian mohon semula selepas menunggu */
+  const x = L().partiSendiri; x.status = 'tolak'; x.tolak = 1; x.rayu = false; x.tungguIdx = L().tahun * 12 + L().bulan + 3; P.tetap({ partiSendiri: x, ap: 9 }); const pl = M.peluang(x); M.rayu({ rng: () => 0.999 }); sama(L().partiSendiri.status, 'tolak', 'rayuan ditolak'); betul(!M.rayu({ rng: () => 0 }).ok, 'rayu sekali'); betul(!M.mohonSemula().ok, 'perlu menunggu');
+  for (let i = 0; i < 3; i++) { maju(); } betul(M.mohonSemula().ok, 'mohon semula'); betul(M.peluang(L().partiSendiri) >= pl, 'peluang tidak turun'); sama(L().partiSendiri.nm, 'Parti Suara Desa', 'nama kekal');
+  /* lancar */
+  betul(!M.lancar().ok, 'belum lulus'); const y = L().partiSendiri; y.status = 'lulus'; P.tetap({ partiSendiri: y, ap: 12 }); betul(M.lancar().ok, 'lancar'); p = L(); sama([p.parti, p.jawatan, p.partiSendiri.status, p.partiSendiri.kekuatan, p.partiSendiri.bahagian.length].join(), 'PSENDIRI,Presiden,aktif,5,1'); betul(p.etika.status !== 'dipecat', 'bukan Bebas lagi');
+  /* Kekuatan: rekrut sebulan sekali, had ikut Bahagian, susut tanpa usaha */
+  P.tetap({ ap: 20, myr: 200000 }); betul(M.rekrut().ok); betul(!M.rekrut().ok, 'rekrut sebulan sekali'); betul(M.buka('P.004').ok, 'buka'); sama(L().partiSendiri.kekuatan, 10); const h = M.had(L().partiSendiri); betul(h < 40, 'had ' + h);
+  const z = L().partiSendiri; z.kekuatan = 100; P.tetap({ partiSendiri: z }); M.ceramah(); betul(L().partiSendiri.kekuatan <= 100); z.kekuatan = 50; P.tetap({ partiSendiri: z }); maju(); maju(); betul(L().partiSendiri.kekuatan < 50, 'susut');
+  /* pakatan: hanya dekat PRU */
+  betul(M.semakPakatan(L()), 'pakatan ditutup jauh dari PRU'); P.tetap({ tahun: 2030, bulan: 12, ap: 12 }); sama(M.semakPakatan(L()), '', 'pakatan dibuka'); const o0 = M.ofset(L()); betul(M.runding('PH', { rng: () => 0 }).ok, 'runding'); betul(M.ofset(L()) > o0, 'pakatan membantu'); betul(!M.lawan(L()).includes('PH'), 'PH tidak bertanding'); betul(M.semakPakatan(L()), 'sekali setiap PRU');
+  betul(M.adalahTahunPemilihan(L(), L().partiSendiri.mula.tahun + 3) && !M.adalahTahunPemilihan(L(), L().partiSendiri.mula.tahun + 2), 'pemilihan setiap 3 tahun');
+  betul(M.kerusiParlimen(50, () => 0.5).parti <= L().partiSendiri.bahagian.length, 'kerusi tidak melebihi Bahagian');
+  P.benih(null);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -68,6 +68,18 @@
     lompat: { s: 88, g: 'skandal', j: ['Tukar parti', 'Party switch'], n: ['{o} sertai {x}', '{o} joins {x}'], p: ['{o} pilih haluan baharu bersama {x}', '{o} takes a new path with {x}'], k: ['{o} tinggalkan {y}: prinsip atau kuasa?', '{o} leaves {y}: principle or power?'],
       f: ['{o} meninggalkan {y} dan menyertai {x}.', '{o} has left {y} to join {x}.'], tp: ['Beliau berkata keputusan itu dibuat untuk rakyat.', 'The move was made for the people, according to a statement.'], tk: ['Bekas rakan separti menyifatkan tindakan itu mengecewakan.', 'Former party colleagues call the move disappointing.'],
       q: ['Perjuangan saya tidak berubah.', 'My struggle has not changed.'], c: ['{o} menerima borang keahlian {x}.', '{o} receives a {x} membership form.'] },
+    ps_mohon: { s: 87, g: 'prk', j: ['Parti baharu', 'New party'], n: ['{o} mahu tubuh parti sendiri', '{o} seeks to form own party'], p: ['{o} buka lembaran baharu', '{o} opens a new chapter'], k: ['{o} tubuh parti: mampukah bertahan?', '{o} forms party: can it last?'],
+      f: ['{o} keluar parti dan memohon mendaftarkan {x} dengan ROS.', '{o} left the party and applied to register {x} with the ROS.'], tp: ['Penyokong menyifatkan langkah itu berani.', 'Supporters call it a bold move.'], tk: ['Pengkritik berkata negara sudah ada terlalu banyak parti.', 'Critics say the country already has too many parties.'],
+      q: ['Rakyat perlukan pilihan baharu.', 'The people need a new choice.'], c: ['{o} menunjukkan dokumen permohonan.', '{o} shows the application documents.'] },
+    ps_lulus: { s: 81, g: 'menang', j: ['Parti baharu', 'New party'], n: ['ROS luluskan {x}', 'ROS approves {x}'], p: ['{x} sah: pilihan baharu untuk rakyat', '{x} official: a new choice for voters'], k: ['{x} lulus, ujian sebenar baru bermula', '{x} approved, the real test begins'],
+      f: ['Jabatan Pendaftaran Pertubuhan meluluskan pendaftaran {x} yang diketuai {o}.', 'The Registrar of Societies approved the registration of {x}, led by {o}.'], tp: ['Pendaftaran ahli dijangka dibuka segera.', 'Membership is expected to open soon.'], tk: ['Parti itu belum mempunyai jentera di kebanyakan negeri.', 'The party has no machinery in most states yet.'],
+      q: ['Hari ini kita mula dari bawah.', 'Today we start from the ground up.'], c: ['{o} bersama penaja parti.', '{o} with the party\'s founding members.'] },
+    ps_tolak: { s: 76, g: 'kalah', j: ['Parti baharu', 'New party'], n: ['ROS tolak {x}', 'ROS rejects {x}'], p: ['{o} tidak putus asa selepas ROS tolak permohonan', '{o} undeterred after ROS rejection'], k: ['{x} gagal di ROS', '{x} fails at the ROS'],
+      f: ['Permohonan {x} ditolak kerana perlembagaannya belum lengkap.', 'The application for {x} was rejected because its constitution was incomplete.'], tp: ['Permohonan itu boleh dipinda dan dihantar semula.', 'It can be amended and resubmitted.'], tk: ['Penolakan itu menimbulkan soalan tentang persediaan {o}.', 'The rejection raises questions about how prepared {o} is.'],
+      q: ['Kami akan perbaiki dan kembali.', 'We will fix it and come back.'], c: ['{o} keluar dari pejabat ROS.', '{o} leaves the ROS office.'] },
+    ps_lancar: { s: 94, g: 'menang', j: ['Parti baharu', 'New party'], n: ['{o} lancar {x}', '{o} launches {x}'], p: ['Ribuan hadir pelancaran {x}', 'Thousands attend {x} launch'], k: ['{x} dilancarkan: satu lagi parti serpihan?', '{x} launched: just another splinter party?'],
+      f: ['{x} dilancarkan dengan {o} sebagai Presiden pengasas.', '{x} was launched with {o} as founding President.'], tp: ['Majlis itu dihadiri penyokong dari beberapa negeri.', 'Supporters came from several states.'], tk: ['Pemerhati berkata parti baharu sukar memenangi kerusi.', 'Observers say new parties struggle to win seats.'],
+      q: ['Parti ini milik rakyat.', 'This party belongs to the people.'], c: ['{o} melancarkan logo parti.', '{o} unveils the party logo.'] },
     disiplin: { s: 78, g: 'skandal', j: ['Tindakan disiplin', 'Disciplinary action'], n: ['Parti kenakan tindakan ke atas {o}', 'Party takes action against {o}'], p: ['{o} akur tindakan parti', '{o} accepts party decision'], k: ['{o} dihukum parti sendiri', '{o} punished by own party'],
       f: ['Lembaga Disiplin {z} mengenakan tindakan terhadap {o}: {x}.', 'The {z} Disciplinary Board took action against {o}: {x}.'], tp: ['Beliau dijangka mengemukakan penjelasan.', 'An explanation is expected.'], tk: ['Kes itu menjejaskan imej parti di peringkat akar umbi.', 'The case hurts the party\'s image at the grassroots.'],
       q: ['Saya hormati proses parti.', 'I respect the party process.'], c: ['{o} keluar dari ibu pejabat parti.', '{o} leaves party headquarters.'] },
@@ -164,7 +176,7 @@
   }
   function pihakKerajaan(p) {
     var k = p.kerusiNasional; if (k && typeof k.kerajaan === 'boolean') { var B = modul('MyPolitikBebas', 'bebas.js'), sk = B && B.sikap ? B.sikap(p) : null; return sk ? sk === 'kerajaan' : k.kerajaan; }
-    return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB)$/.test(p.parti || 'UMNO');
+    return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB|PSENDIRI)$/.test(p.parti || 'UMNO');
   }
   function skorJawatan(x) { return /^Presiden/.test(x) ? 93 : /Timbalan Presiden|Naib Presiden/.test(x) ? 84 : /Perwakilan/.test(x) ? 41 : /Majlis|MKT|Pusat|Malaysia|Kebangsaan|Jawatankuasa Kerja/.test(x) ? 78 : /Negeri|Perhubungan/.test(x) ? 72 : /Cawangan|Ranting/.test(x) ? 48 : /Ketua/.test(x) ? 71 : 55; }
 
@@ -189,6 +201,7 @@
     if (t === 'pru_isytihar') { return hasil('pru_isytihar'); }
     if ((t === 'pru_calon' || t === 'pru_bebas' || t === 'prk_calon') && (m = /(?:Dicalonkan(?: serentak)?:?|Calon Bebas(?: PRK)?:?)(?: PRK)? ([^(+]+)/.exec(n))) { return hasil('calon', { x: m[1].trim() }); }
     if (t === 'lompat_parti' && (m = /: (\S+) → (\S+)/.exec(n))) { return hasil('lompat', { x: m[2], y: m[1] }); }
+    if (/^ps_(mohon|lulus|tolak|lancar)$/.test(t) && (m = /(?:mendaftarkan|meluluskan|permohonan|Melancarkan) ([^(]+?)(?: \(\w+\))?$/.exec(n))) { return hasil(t, { x: m[1] }); }   // v16.11
     if (t === 'disiplin' && (m = /^(Amaran|Gantung hak keahlian|Dilarang bertanding|Dipecat daripada parti):/.exec(n))) { return hasil('disiplin', { x: m[1] }, /Dipecat/.test(m[1]) ? 92 : m[1] === 'Amaran' ? 62 : 0); }
     if (/^pemilihan_/.test(t) && (m = /^(Menang|Kalah) (.+)$/.exec(n))) { return hasil(m[1] === 'Menang' ? 'parti_menang' : 'parti_kalah', { x: m[2] }, skorJawatan(m[2]) - (m[1] === 'Menang' ? 0 : 6)); }
     if (t === 'sprm_bela') { return hasil('sprm_kes'); } if (t === 'sprm_surat' || t === 'sprm_audit') { return hasil('sprm'); }
@@ -224,7 +237,7 @@
     var ringkas = baki.slice(CONFIG.SAMPING, CONFIG.SAMPING + CONFIG.RINGKAS); for (var q = 0; ringkas.length < 2; q++) { ringkas.push({ k: 'lain', d: { n: (lain + q * 3) % LAIN.length } }); }
     function bersih(x) { return { k: x.k, d: x.d }; }
     var A = modul('MyPolitikAvatar', 'avatar.js');
-    return { t: p.tahun, b: p.bulan, kj: pihakKerajaan(p), nama: pendek(p.nama), tempat: p.bahagian || p.dun || p.negeri || 'Malaysia', negeri: p.negeri || 'Malaysia', parti: p.parti || 'UMNO', skor: utama.s,
+    return { t: p.tahun, b: p.bulan, kj: pihakKerajaan(p), nama: pendek(p.nama), tempat: p.bahagian || p.dun || p.negeri || 'Malaysia', negeri: p.negeri || 'Malaysia', parti: p.parti === 'PSENDIRI' && p.partiSendiri ? p.partiSendiri.sk : p.parti || 'UMNO', skor: utama.s,
       av: { kod: p.avatar || (p.demografik && p.demografik.kategoriKod) || 'pemuda', jantina: p.demografik && p.demografik.jantina, rasmi: A && A.rasmiDari ? A.rasmiDari(p) : null }, u: bersih(utama), s: samping.map(bersih), r: ringkas.map(bersih) };
   }
   function getB(p) { var b = p && p.berita && typeof p.berita === 'object' ? p.berita : {}; return { edisi: Array.isArray(b.edisi) ? b.edisi : [], keratan: Array.isArray(b.keratan) ? b.keratan : [] }; }

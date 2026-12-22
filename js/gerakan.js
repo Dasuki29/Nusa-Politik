@@ -49,6 +49,7 @@
     var m = MP(), semua = m && m.NEGERI14 ? m.NEGERI14 : [];
     if (SARAWAK.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sarawak'; }); }
     if (SABAH.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sabah'; }); }
+    if (p.parti === 'PSENDIRI') { return semua.filter(function (n) { return n.kod !== 'sarawak'; }); }   // v16.11
     if (p.parti === 'BERJASA' || p.parti === 'PSM') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
     return semua;
   }

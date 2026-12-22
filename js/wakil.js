@@ -27,7 +27,7 @@
   function SW(k) { return /^(PBB|PRS|SUPP|PDP|PSB)$/.test(k); }
   function PN(p) { return /^(PAS|BERSATU)$/.test(p.parti); }
   function PH(p) { return /^(PKR|DAP|AMANAH)$/.test(p.parti); }
-  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
+  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'PSENDIRI' ? 'PSENDIRI' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
 
   /* ---------- kesesuaian blok dengan kawasan ---------- */
   var SARAWAK = /^(PBB|PRS|SUPP|PDP|PSB)$/, SABAH = /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PBRS)$/;

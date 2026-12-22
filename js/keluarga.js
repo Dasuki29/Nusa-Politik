@@ -682,7 +682,7 @@
     h.keahlian = { sejakTahun: c.sayap ? (c.sayapTahun || tahun) : tahun, sejakBulan: 1 };
     if (d) { h.jawatanList = [{ kod: d.kod, jawatan: d.jawatan, peringkat: d.peringkat, kumpulan: d.kumpulan, sayap: d.sayap, pangkat: d.pangkat, tahun: tahun }]; h.jawatan = d.jawatan; }
     dn.tahunMula = tahun; dn.umurMula = c.umur; dn.anakTokohHingga = tahun + W0.tokohTahun - 1; dn.tahunNepotisme = tahun;
-    h.dinasti = dn;
+    h.dinasti = dn; if (p.partiSendiri) { h.partiSendiri = p.partiSendiri; }   // v16.11: waris mewarisi parti sendiri
     h.keluarga = { kaum: k.kaum || kaumKeluarga(p), pasangan: null, anak: [], tahunProses: tahun,
       adik: k.anak.filter(function (a) { return a.id !== c.id; }).map(function (a) { return a.nama; }) };
     keluargaWaris(p, k, c, h.keluarga, tahun);                                // v15.20: ibu bapa = generasi lalu, adik-beradik = anak lain

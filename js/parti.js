@@ -490,6 +490,15 @@
     sayapAgung(k, ['Pemuda', 'Wanita'], function (w) { return 'Perhimpunan Agung ' + w + ' ' + k; }, function (w) { return k + ' ' + w + ' General Assembly'; }, /^(PBS|UPKO|LDP|PHRS|PCS|PRS|PDP)$/.test(k));
   });
   sayapAgung('SUPP', ['Pemuda', 'Wanita'], function (w) { return 'Persidangan Perwakilan Seksyen ' + w; }, function (w) { return 'SUPP ' + w + ' Section Delegates Conference'; }, true);
+  /* v16.11: parti yang ditubuhkan pemain (js/parti-sendiri.js). Kod dalaman 'PSENDIRI'; nama, logo dan songsangan ditetapkan daripada p.partiSendiri. */
+  var IS_SENDIRI = [[/ di WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' di ibu pejabat parti'], [/ at WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' at party headquarters']];
+  SENARAI.PSENDIRI = { kod: 'PSENDIRI', nama: 'Parti anda', penuh: 'Parti anda', logo: 'assets/images/logo-placeholder.svg', sayap: ['pemuda', 'puteri', 'wanita'], negeriTetap: null, data: 'data/amanah-malaysia.csv', bahagianJenis: 'Parlimen', gabungan: null, sendiri: true,
+    istilah: IS_SENDIRI, istilahSongsang: [[/ di ibu pejabat parti/g, " di WTC Kuala Lumpur (Menara Dato' Onn)"], [/ at party headquarters/g, " at WTC Kuala Lumpur (Menara Dato' Onn)"]] };
+  var kunciSendiri = '', RE_KOD = /\bPSENDIRI\b/g;
+  function selaraskanSendiri(p) {
+    var x = p && p.partiSendiri; if (!x || !x.sk) { return; } var k = x.sk + '|' + x.nm + '|' + x.b + x.i + x.w1 + x.w2; if (k === kunciSendiri) { return; }
+    kunciSendiri = k; var i = SENARAI.PSENDIRI; i.nama = x.sk; i.penuh = x.nm; i.logo = x.logo || i.logo; i.warna = x.warna;
+  }
   var SENARAI_KOD = Object.keys(SENARAI);
 
   function sah(k) { return SENARAI_KOD.indexOf(k) >= 0; }
@@ -503,6 +512,7 @@
     var S = W.MyPolitikSave, p = null;
     try { p = S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { p = null; }
     if (p && p.lompatTertunda && sah(p.lompatTertunda.ke) && W.document && W.document.getElementById && W.document.getElementById('reg-form')) { return p.lompatTertunda.ke; }   // v13.51: borang lompat parti
+    selaraskanSendiri(p);
     return p ? kod(p) : (pilihan() || 'UMNO');
   }
 
@@ -512,6 +522,7 @@
   function ke(s) { return keUntuk(s, kini()); }
   /** v14.63: jenamakan teks mengikut parti tertentu (rekod sejarah: parti pada masa itu, bukan parti semasa). */
   function keUntuk(s, k) {
+    if (s != null && kunciSendiri && String(s).indexOf('PSENDIRI') >= 0) { s = String(s).replace(RE_KOD, SENARAI.PSENDIRI.nama); }   // v16.11
     if (!k || k === 'UMNO' || s == null) { return s; }
     if (k === 'PKR' && /(Fasal|Clause) 20\.(5|7|10|12|13)/.test(s)) { s = terap(String(s), FASAL_PKR); }
     if (k === 'DAP' && /(Fasal|Clause) 20\.(5|7|10|12|13)/.test(s)) { s = terap(String(s), FASAL_DAP); }
@@ -526,13 +537,13 @@
   }
   /** v11.1: calon songsangan alternatif (PAU / Perhimpunan Agung UMNO / (PAU) tidak boleh dibezakan; bulan mungkin asli). */
   function dariAlt(s) {
-    var k = kini(); if ((k !== 'PBB' && k !== 'MCA' && k !== 'MIC' && k !== 'PPP' && k !== 'PBRS' && k !== 'PAS' && k !== 'PKR' && k !== 'DAP' && k !== 'AMANAH' && k !== 'BERSATU' && k !== 'BERJASA' && k !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PRS|PDP|SUPP)$/.test(k)) || s == null) { return []; }
+    var k = kini(); if ((k !== 'PBB' && k !== 'MCA' && k !== 'MIC' && k !== 'PPP' && k !== 'PBRS' && k !== 'PAS' && k !== 'PKR' && k !== 'DAP' && k !== 'AMANAH' && k !== 'BERSATU' && k !== 'BERJASA' && k !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|PRS|PDP|SUPP)$/.test(k)) || s == null) { return []; }
     var i = info(k), a = String(s), out = [], d = dari(a);
     var tanpaBulan = terap(a, i.istilahSongsang.filter(function (x) { return !/ulan/.test(x[0].source); })).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + i.nama + '\\b', 'g'), 'UMNO');
     var calon = k === 'DAP' || k === 'MCA' || k === 'MIC' || k === 'PPP' || k === 'PBRS' ? [a, d, tanpaBulan] : [d, tanpaBulan];   // v13.93: DAP: kunci kamus DAP sendiri didahulukan
     if (k === 'BERJASA' || k === 'PSM' || k === 'AMANAH' || k === 'BERSATU') { calon.push(a); }
     if (k === 'PPP') { calon.push(terap(a, i.istilahSongsang)); }   // v13.57: istilah Pengerusi PPP disongsang, nama parti kekal (kunci kamus lama "perlembagaan PPP ...")   // v13.53: teks khas BERJASA (kunci kamus asal, cth "Kawasan ...", "Muktamar BERJASA")
-    if (k === 'PAS' || k === 'BERJASA' || k === 'PSM' || k === 'AMANAH' || k === 'BERSATU') { calon.push(terap(a, i.istilahSongsang.filter(function (x) { return !/Kawasan\(|\(\?<!/.test(x[0].source); })).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + k + '\\b', 'g'), 'UMNO')); }   // v13.31: "Kawasan" asal (Peruntukan Kawasan dll.)
+    if (k === 'PAS' || k === 'PSENDIRI' || k === 'BERJASA' || k === 'PSM' || k === 'AMANAH' || k === 'BERSATU') { calon.push(terap(a, i.istilahSongsang.filter(function (x) { return !/Kawasan\(|\(\?<!/.test(x[0].source); })).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + k + '\\b', 'g'), 'UMNO')); }   // v13.31: "Kawasan" asal (Peruntukan Kawasan dll.)
     if (k === 'DAP' || k === 'PKR' || k === 'AMANAH' || k === 'BERSATU') { [d, tanpaBulan].forEach(function (x) { ['20.13', '20.10a', '20.10b', '20.10c', '20.10d', '20.12.2'].forEach(function (f0) { var y = x.replace(/Fasal 20\.(10|12|5)\b/, 'Fasal ' + f0); if (y !== x) { calon.push(y); } }); }); }   // v13.38: rujukan disiplin dipetakan banyak-ke-satu
     calon.forEach(function (x) {
       [x, x.replace('Perhimpunan Agung UMNO (PAU)', 'Perhimpunan Agung UMNO'), x.replace('Perhimpunan Agung UMNO (PAU)', 'PAU'), x.replace('Perhimpunan Agung UMNO (PAU)', 'Perhimpunan Agung (PAU)')].forEach(function (y) { if (out.indexOf(y) < 0) { out.push(y); } });
@@ -545,6 +556,7 @@
   function dari(s) { return dariUntuk(s, kini()); }
   /** v14.63: songsang teks parti tertentu -> bentuk UMNO (normalkan rekod sejarah lama). */
   function dariUntuk(s, k) {
+    if (s != null && k === 'PSENDIRI') { s = String(s).replace(RE_KOD, 'UMNO'); }
     if (!k || k === 'UMNO' || s == null) { return s; }
     var i = info(k); return terap(String(s), i.istilahSongsang).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + i.nama + '\\b', 'g'), 'UMNO');
   }
@@ -553,7 +565,8 @@
   var D = W.document, pemerhati = null, ATTR = ['title', 'aria-label', 'placeholder', 'alt', 'content'];
   var RE_PERLU = /Masjid|Mosque|surau|bahagian|Lembaga Disiplin|Disciplinary Board|[Rr]anting|Perhimpunan Agung|JPKP|JTP|DAPSY|Setiausaha Agung|Pengerusi|Presiden|President|Ranting|Cabang|Kongres|KEADILAN|\bMPP\b|\bMPN\b|Majlis Pimpinan|Angkatan Muda|Leadership Council|National Congress|Pemuda|Cawangan|cawangan|Bahagian|Branch|Division|bulan 4|Bulan 4|bulan 7|Bulan 7|[Mm]onths? (4|7)|General Assembly|UMNO|Liaison|Perhubungan|Naib Presiden|Vice Presidents|WTC|Fasal \d|Perkara \d|Perlembagaan|Clause|Article \d|\bPBB\b|Parti Pesaka|Pertubuhan Kebangsaan|\bMKT\b|\bPAU\b|Wanita|Women|Muktamar|Kawasan|Pesuruhjaya|JK Pusat|Muslimat|Area|Puteri|Beliawanis|Wira|Wanita|AWAN|WARDA|Majlis Kerja Tertinggi|bulan 8|Bulan 8|[Mm]onth 8|[Bb]ulan (6|9|10)|[Mm]onths? (6|9|10)|bulan 1-3|Bulan 1-3|bulan 3|[Mm]onths 1-3|month 3/;
   function nod(n) {
-    var v = n.nodeValue; if (!v || !RE_PERLU.test(v)) { return; }
+    var v = n.nodeValue; if (v && kunciSendiri && v.indexOf('PSENDIRI') >= 0) { v = n.nodeValue = v.replace(RE_KOD, SENARAI.PSENDIRI.nama); }   // v16.11: kod dalaman tidak pernah dipapar
+    if (!v || !RE_PERLU.test(v)) { return; }
     var p = n.parentElement; if (p && (/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || (p.closest && p.closest('[data-jenama-skip]')))) { return; }
     var sj = p && p.closest ? p.closest('[data-jenama-parti]') : null, kd = sj ? sj.getAttribute('data-jenama-parti') : kini();   // v14.63: rekod sejarah ikut parti pada masa itu
     if (kd === 'UMNO' && !n.__npAsal) { return; }
@@ -588,7 +601,7 @@
     if (!D || !D.querySelector) { return; }
     var b = D.querySelector('img.brand__img'), sub = D.querySelector('.brand__sub'), on = bebasKini();
     if (b) { if (on) { if (!b.__asal) { b.__asal = b.getAttribute('src'); } b.setAttribute('data-netral', ''); b.setAttribute('src', 'assets/images/logo-nusa.svg'); b.classList.remove('logo-parti'); } else if (b.__asal) { b.removeAttribute('data-netral'); b.setAttribute('src', b.__asal); b.__asal = null; } }
-    if (sub) { if (on) { sub.setAttribute('data-jenama-skip', ''); sub.textContent = 'Bebas'; } else if (sub.hasAttribute('data-jenama-skip')) { sub.removeAttribute('data-jenama-skip'); sub.textContent = info(kini()).kod; } }
+    if (sub) { if (on) { sub.setAttribute('data-jenama-skip', ''); sub.textContent = 'Bebas'; } else if (sub.hasAttribute('data-jenama-skip')) { sub.removeAttribute('data-jenama-skip'); sub.textContent = info(kini()).sendiri ? info(kini()).nama : info(kini()).kod; } }
   }
   function logo() {
     logoBebas();
@@ -618,6 +631,7 @@
     if (!D || !D.body) { return; }
     var k = kini(); D.documentElement.setAttribute('data-parti', k);
     var pb = D.querySelectorAll('[data-perlembagaan]'); for (var q = 0; q < pb.length; q++) { pb[q].style.display = k === 'UMNO' || k === 'MCA' || k === 'MIC' ? '' : 'none'; }      // v13.1: MCA ada Perlembagaan MCA sendiri      // v10.6: Perlembagaan yang dipaparkan ialah Perlembagaan UMNO; disembunyi untuk parti lain
+    if (k === 'UMNO' && kunciSendiri) { imbas(D.body); }   // v16.11: rekod parti sendiri lama
     if (k === 'UMNO') { if (pernahTukar) { if (pemerhati) { pemerhati.disconnect(); } try { pulihUMNO(); } finally { pernahTukar = false; partiAktif = 'UMNO'; sambung(); } }
       var sj = D.querySelectorAll('[data-jenama-parti]:not([data-jenama-parti="UMNO"])'); if (sj.length) { if (pemerhati) { pemerhati.disconnect(); } try { for (var q2 = 0; q2 < sj.length; q2++) { imbas(sj[q2]); } } finally { sambung(); } }   // v14.63
       return; }
@@ -632,7 +646,7 @@
     D.documentElement.setAttribute('data-parti', kini());
     if (typeof MutationObserver === 'function' && !pemerhati) {
       pemerhati = new MutationObserver(function (muts) {
-        if (kini() === 'UMNO' && !D.querySelector('[data-jenama-parti]:not([data-jenama-parti="UMNO"])')) { return; }   // v14.63: pemain UMNO masih perlu jenama rekod parti lama
+        if (kini() === 'UMNO' && !kunciSendiri && !D.querySelector('[data-jenama-parti]:not([data-jenama-parti="UMNO"])')) { return; }   // v14.63: pemain UMNO masih perlu jenama rekod parti lama
         pemerhati.disconnect();
         try {
           muts.forEach(function (m) {

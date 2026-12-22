@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/parti-sendiri.js`, `js/parti-sendiri-ui.js` (v16.11) | Parti yang ditubuhkan pemain (kod dalaman `PSENDIRI`, `p.partiSendiri`): borang, ROS, Kekuatan, Bahagian, pakatan kerusi, enjin PRU dan pemilihan parti |
 | `js/berita.js`, `js/berita-ui.js` (v16.10) | Akhbar bulanan daripada log permainan: tiga akhbar, keratan, simpan PNG (`p.berita`); teks BM / EN dalam modul |
 | `js/wakil.js`, `js/wakil-ui.js` (v16.09) | 222 Ahli Parlimen (anggaran pemenang sama jumlah dengan carta), kerusi setiap menteri, peta dan carian; `padan()` dikongsi dengan Malam Undi 3D |
 | `js/prestasi.js`, `js/prestasi-ui.js` (v16.08) | Prestasi Negeri: indeks, lima petunjuk, Projek Mega dan kedudukan 13 negeri untuk EXCO / MB / ADUN kerajaan (`p.prestasi`) |
@@ -330,6 +331,7 @@ node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk k
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
+node tools/ujian-parti-sendiri.js   # pelayar: borang, ROS, pelancaran, kad parti, jenama (EN=1) v16.11
 node tools/ujian-berita.js           # pelayar: akhbar bulanan, keratan dan PNG (EN=1) v16.10
 node tools/ujian-wakil.js            # pelayar: kerusi menteri, peta dan 222 Ahli Parlimen (EN=1) v16.09
 node tools/ujian-prestasi-negeri.js  # pelayar: Prestasi Negeri: ringkasan, carta, projek mega hingga siap, kedudukan, ADUN (EN=1) v16.08

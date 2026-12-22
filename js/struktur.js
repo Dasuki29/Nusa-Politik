@@ -208,6 +208,10 @@
       sumber: 'Wikipedia (ANDAIAN)',
       jawatan: { ajk_cawangan: { kerusi: 9 }, ajk_bahagian: { kerusi: 15 }, naib_ketua_bahagian: { tutup: 'Bahagian parti ini memilih Ketua, Timbalan Ketua dan AJK sahaja (andaian permainan).' }, ahli_mkt: { kerusi: 15 } }
     },
+    PSENDIRI: {   // v16.11: parti pemain (js/parti-sendiri.js); had penggal ikut perlembagaan parti pilihan pemain
+      sumber: 'Perlembagaan parti anda',
+      jawatan: { ajk_cawangan: { kerusi: 7 }, ajk_bahagian: { kerusi: 9 }, naib_presiden: { kerusi: 3 }, ahli_mkt: { kerusi: 15 } }
+    },
     PSM: {   // v14.96 (ANDAIAN): parti kader kecil
       sumber: 'Maklumat awam (ANDAIAN)', kitaran: { mula: 2027, tahun: 2 },
       jawatan: { ajk_cawangan: { kerusi: 5 }, ajk_bahagian: { kerusi: 9 }, naib_ketua_bahagian: { tutup: 'Kawasan PSM memilih Pengerusi, Timbalan Pengerusi dan AJK sahaja (andaian permainan).' }, ahli_mkt: { kerusi: 15 } }
@@ -258,7 +262,7 @@
 
   /* v14.3: audit menyeluruh Fasa 2: tiada G10 / G2 UMNO bagi parti lain. Sayap Bahagian memilih 5 Perwakilan ke perhimpunan sayap sendiri (ANDAIAN 5).
      PKR: semua anggota Cabang hadir Mesyuarat Agung Tahunan Cabang (Fasal 33.2), jadi tiada wakil sayap; wakil Kongres AMK / Wanita kekal (wakilDewanPA). */
-  ['BERJASA', 'PSM', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
+  ['BERJASA', 'PSM', 'PSENDIRI', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
   if (STRUKTUR.PKR) { STRUKTUR.PKR.tanpaG10 = true; }
   function untuk(p) { var k = p && p.parti; return k && STRUKTUR[k] ? STRUKTUR[k] : null; }
   /** Entri jadual bagi jawatan d (atau kod) untuk parti pemain; padanan tepat, kemudian corak 'awalan_*'. */
@@ -285,7 +289,9 @@
   /** Bilangan wakil Bahagian ke Perhimpunan Agung ikut perlembagaan parti, atau null. */
   function wakilBahagian(p, ahli) { var s = untuk(p); return s && s.wakilBahagian ? s.wakilBahagian(ahli, p) : null; }
   /** v13.61: tetapan mesyuarat parti: gabungMesyuarat, wakilSayapDilantik, g10, tanpaG2, wakilDewanPA (atau null). v13.93: tanpaG10, sayapKongres (DAP). */
-  function mesyuarat(p, k) { var s = untuk(p); return s && s[k] != null ? s[k] : null; }
+  function mesyuarat(p, k) {
+    if (k === 'hadPenggalPresiden' && p && p.parti === 'PSENDIRI') { return p.partiSendiri && p.partiSendiri.pl && p.partiSendiri.pl.h === 0 ? 3 : null; }
+    var s = untuk(p); return s && s[k] != null ? s[k] : null; }
   /** Had jumlah perwakilan Perhimpunan Agung (MIC Perkara 74.1: 2,000), atau null. */
   function hadPA(p) { var s = untuk(p); return s && s.hadPA ? s.hadPA : null; }
   /** Syarat perwakilan ke Perhimpunan Agung: { kod, sebab } atau null. */

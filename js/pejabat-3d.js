@@ -23,7 +23,7 @@
   ];
   /* warna parti sahaja (tiada logo): u = utama, c = kedua */
   var WARNA = { UMNO: ['#C8102E', '#FFFFFF'], PAS: ['#0A7A3B', '#FFFFFF'], PKR: ['#3FB2EA', '#D7262E'], DAP: ['#D71920', '#FFFFFF'], AMANAH: ['#F27A1A', '#FFFFFF'], BERSATU: ['#D7262E', '#1B1B20'], MCA: ['#12306E', '#E8C234'], MIC: ['#1E7A43', '#E8C234'], PPP: ['#D7262E', '#2A1414'],
-    PBB: ['#2F6E3E', '#E8C234'], SUPP: ['#D7262E', '#F2D234'], WARISAN: ['#5EC2E6', '#16306B'], GAGASAN: ['#5EC2E6', '#D7262E'], PBS: ['#3FA0DE', '#E2C28A'], UPKO: ['#12306E', '#C0272D'], LDP: ['#E8731C', '#FFFFFF'], PBRS: ['#1F3FB5', '#F2D234'], PSM: ['#C8102E', '#FFFFFF'], BERJASA: ['#7A2A5E', '#FFFFFF'] };
+    PBB: ['#2F6E3E', '#E8C234'], SUPP: ['#D7262E', '#F2D234'], WARISAN: ['#5EC2E6', '#16306B'], GAGASAN: ['#5EC2E6', '#D7262E'], PBS: ['#3FA0DE', '#E2C28A'], UPKO: ['#12306E', '#C0272D'], LDP: ['#E8731C', '#FFFFFF'], PBRS: ['#1F3FB5', '#F2D234'], PSM: ['#C8102E', '#FFFFFF'], BERJASA: ['#7A2A5E', '#FFFFFF'], PSENDIRI: ['#555B66', '#FFFFFF'] };
 
   /* ---------- baca simpanan ---------- */
   /** Tahap pejabat (0-4) dan jawatan untuk papan nama, ikut jawatan tertinggi SEKARANG. */

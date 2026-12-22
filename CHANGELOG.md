@@ -1,5 +1,17 @@
 # Catatan Perubahan
 
+## v16.11 — Tubuh parti sendiri, Peringkat 1 (mockup v16-parti-sendiri dipersetujui)
+
+- **Profil › Kerjaya › Tubuh Parti Sendiri**: syarat (Reputasi 50, IP 500, Dana RM 50,000), reka nama, singkatan, logo, warna dan dasar, kemudian pilih 4 penaja. Yuran RM 20,000; penaja 40 IP seorang; baki IP dibahagi dua.
+- Sebaik memohon, pemain keluar parti dan menjadi Ahli Politik Bebas. Kerusi dikosongkan (Perkara 49A) dan PRK diadakan.
+- **ROS mengambil 6 bulan**: satu pertanyaan (pinda atau kekalkan fasal), kemudian keputusan. Ditolak: rayu sekali, atau mohon semula selepas 3 bulan. Nama dan logo tidak hilang.
+- **Lancar parti**: pemain menjadi Presiden, penaja menjadi Timbalan dan Naib Presiden. Nama, warna dan logo parti dipakai di seluruh permainan.
+- **Kekuatan parti 0-100** (Tindakan › Parti): rekrut ahli, ceramah perdana, buka Bahagian. Had = 25 + 1.5 × bilangan Bahagian. Susut 1 sebulan tanpa usaha. Kekuatan menentukan undi dan kerusi parti dalam PRU.
+- **Pakatan kerusi** dengan BN, PH atau PN dibuka 6 bulan sebelum PRU (Kekuatan 20): 1-5 kerusi tanpa pertembungan.
+- Pemilihan parti setiap 3 atau 5 tahun, had penggal ikut perlembagaan yang dipilih. Pewaris mewarisi parti.
+- Belum dibuka: sertai gabungan (Kekuatan 40), tubuh gabungan sendiri (Kekuatan 65), dan Sarawak.
+- ANDAIAN: semua syarat, tempoh dan peluang ROS ialah angka permainan, bukan prosedur sebenar. Satu parti bagi setiap watak; nama tidak boleh ditukar selepas diluluskan. Pencalonan pengasas dalam PRU sentiasa diterima.
+
 ## v16.10 — Berita dalam game (maklum balas baris 93, mockup v16-berita dipersetujui)
 
 - Kad **Berita** dalam Tindakan › Utama: setiap bulan ada akhbar tentang bulan yang baru tamat. Tajuk datang daripada kejadian sebenar (pilihan raya, PRK, jawatan, kabinet, undi tidak percaya, krisis tular, SPRM, gelaran, projek mega, RUU, isu kawasan). Bulan yang sunyi: isu kawasan rekaan.

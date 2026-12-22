@@ -163,7 +163,7 @@
   function takwimKhas(k) { var c2 = Math.max(k.c, Math.min(k.b - 1, k.c + 1)); return { FASA: fasaUMNO(k.c, c2, k.b, k.a), TETINGKAP: tetingkapUMNO(k.c, c2, k.b, k.a), khas: true }; }
   /** v14.99: takwim tetap bagi kod parti (tanpa musim khas UMNO); null = takwim UMNO lalai. */
   function takwimParti(k) {
-    if (k === 'PBB') { return CONFIG.PBB; } if (k === 'MCA') { return CONFIG.MCA; } if (k === 'MIC') { return CONFIG.MIC; } if (k === 'PPP') { return CONFIG.PPP; } if (k === 'PBRS') { return CONFIG.PBRS; } if (k === 'PAS') { return CONFIG.PAS; } if (k === 'BERSATU') { return CONFIG.BERSATU; } if (k === 'PKR') { return CONFIG.PKR; } if (k === 'DAP') { return CONFIG.DAP; } if (k === 'BERJASA') { return CONFIG.BERJASA; } if (k === 'PSM') { return CONFIG.PSM; } if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN)$/.test(k)) { return CONFIG.PPP; }   /* v13.54: GRS (ANDAIAN takwim 3/5/9) */ if (k === 'AMANAH') { return CONFIG.AMANAH; }
+    if (k === 'PBB') { return CONFIG.PBB; } if (k === 'MCA') { return CONFIG.MCA; } if (k === 'MIC') { return CONFIG.MIC; } if (k === 'PPP') { return CONFIG.PPP; } if (k === 'PBRS') { return CONFIG.PBRS; } if (k === 'PAS') { return CONFIG.PAS; } if (k === 'BERSATU') { return CONFIG.BERSATU; } if (k === 'PKR') { return CONFIG.PKR; } if (k === 'DAP') { return CONFIG.DAP; } if (k === 'BERJASA') { return CONFIG.BERJASA; } if (k === 'PSM') { return CONFIG.PSM; } if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(k)) { return CONFIG.PPP; }   /* v16.11: parti sendiri juga 3/5/9 */   /* v13.54: GRS (ANDAIAN takwim 3/5/9) */ if (k === 'AMANAH') { return CONFIG.AMANAH; }
     return null;
   }
   /** Set takwim aktif mengikut parti pemain (PBB atau lalai UMNO). */
@@ -528,6 +528,8 @@
     if (GRm && GRm.prosesBulan) { peristiwa = peristiwa.concat(GRm.prosesBulan().peristiwa || []); }
     var BJm = muat('MyPolitikBERJASA', 'berjasa.js');                                          // v13.53: BERJASA (Parti Kecil: Kekuatan Parti, had umur ANGKASA)
     if (BJm && BJm.prosesBulan) { peristiwa = peristiwa.concat(BJm.prosesBulan().peristiwa || []); }
+    var PSd = muat('MyPolitikPartiSendiri', 'parti-sendiri.js');                                // v16.11: parti pemain sendiri (ROS, Kekuatan)
+    if (PSd && PSd.prosesBulan) { peristiwa = peristiwa.concat(PSd.prosesBulan().peristiwa || []); }
     var PSMm = muat('MyPolitikPSM', 'psm.js');                                                 // v14.96: PSM (Parti Kecil)
     if (PSMm && PSMm.prosesBulan) { peristiwa = peristiwa.concat(PSMm.prosesBulan().peristiwa || []); }
     var PPPm = muat('MyPolitikPPP', 'ppp.js');                                                 // v13.8: PPP (Tuntut Kerusi BN, krisis kepimpinan & ROS)
