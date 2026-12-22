@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.05 — Gelaran lebih jelas (maklum balas baris 85, 89, 94, 97)
+
+- **Baris 85** (Dato' Johor tidak dikurnia walaupun 48/48 bulan): apabila tempoh sudah cukup, kad Gelaran kini menyatakan syarat yang belum lulus (Integriti, Reputasi, gelaran tahap Datuk, tahap sebelumnya, disiplin) atau bulan istiadat seterusnya dan peluang. Peraturan tidak berubah. Kerabat diraja: tempoh sebenar (24 / 30 bulan) dipapar.
+- **Baris 94**: jubin "Gelaran & pingat" di Profil › Ringkasan membuka kad Gelaran terus.
+- **Baris 97**: Gelaran Utama boleh dipilih "Persekutuan sahaja" (Datuk / Tan Sri tanpa gelaran negeri).
+- **Baris 89** (Tan Sri + Dato' Seri): bukan pepijat; penerangan ditambah dalam kad.
+
 ## v16.04 — Ceramah Perdana 3D (prototaip v16-ceramah-3d dipersetujui, tanpa hujan)
 
 - Kempen PRU: Ceramah Perdana kini dibuka di pentas 3D. Hadirin tiba, anda membuat tiga pilihan ucapan (isu utama, sampukan, penutup), hadirin bertindak balas, kemudian keputusan sebenar dipaparkan.

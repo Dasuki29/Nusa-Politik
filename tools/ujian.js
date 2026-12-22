@@ -5852,6 +5852,27 @@ ujian('v16.04 Ceramah 3D: sambutan menentukan kedudukan dalam julat 5-12 sahaja;
   sama(main('digital', { rng: R(0.5), sambutan: 100 }).g, main('digital', { rng: R(0.5) }).g, 'tindakan lain diabaikan');
 });
 
+ujian('v16.05 Gelaran: sebab belum dikurnia sama dengan keputusan sebenar; pilih "Persekutuan sahaja"', () => {
+  const GL = g.MyPolitikGelaran, KB = g.MyPolitikKabinet, x = { tahun: 2030, bulan: 1 }; let kurnia = 0, tahan = 0;
+  const role = (r) => { const k = KB.getKabinet(S.loadPlayer()); Object.assign(k, { hasGovernmentRole: true, roleLevel: r, portfolioName: 'Ujian' }); S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: k } }); };
+  ['Johor', 'Kedah', 'Perak'].forEach((ng) => ['t1', 't2', 't3', 't4'].forEach((kod) => [50, 90].forEach((int) => [40, 60].forEach((rep) => [0, 1].forEach((dulu) => {
+    if (!GL.TANGGA[ng].some((z) => z[0] === kod)) { return; }
+    const n = {}; if (dulu) { ['t1', 't2', 't3'].forEach((k) => { if (k < kod && GL.TANGGA[ng].some((z) => z[0] === k)) { n[k] = x; } }); }
+    P.kosongkan(); P.daftar({ jantina: 'L' }); P.tetap({ negeri: ng, tahun: 2040, bulan: GL.bulanIstiadat(ng), reputasi: rep, integriti: { skor: int }, gelaran: { negeriN: { [ng]: Object.assign(n, { b1: 99, b2: 99, b3: 99, b4: 99 }) } } }); role('MENTERI_BESAR');
+    const s = GL.ringkasan(S.loadPlayer()).negeri.filter((z) => z.kod === kod)[0].sekat; betul(s.cukupBulan);
+    GL.prosesBulan({ rng: () => 0 }); const dpt = !!GL.getGelaran(S.loadPlayer()).negeriN[ng][kod]; const sebabLain = s.kurang.filter((z) => z.k !== 'dahulu').length;
+    if (sebabLain) { betul(!dpt, ng + kod + ' ditahan: ' + JSON.stringify(s.kurang)); tahan++; } else if (!s.kurang.length) { betul(dpt, ng + kod + ' patut dikurnia'); kurnia++; }
+  })))));
+  betul(kurnia > 5 && tahan > 10, kurnia + '/' + tahan);
+  /* kes baris 85: Johor 48/48, Reputasi kurang; kemudian menunggu istiadat Mac */
+  P.kosongkan(); P.daftar({ jantina: 'L' }); P.tetap({ negeri: 'Johor', tahun: 2039, bulan: 9, reputasi: 40, integriti: { skor: 80 }, gelaran: { dato: x, negeriN: { Johor: { b1: 48 } }, luar: [{ negeri: 'Sarawak', nama: 'Datuk', tahun: 2032, bulan: 1 }] } });
+  let t = GL.ringkasan(S.loadPlayer()).negeri[0].sekat; sama(t.kurang.map((z) => z.k + z.a + '/' + z.b).join(), 'reputasi40/55'); P.tetap({ reputasi: 60 }); t = GL.ringkasan(S.loadPlayer()).negeri[0].sekat; sama(t.kurang.length, 0); sama(t.istiadat, 3);
+  /* baris 89 / 97 */
+  P.tetap({ gelaran: { dato: x, tansri: x, negeriN: { Kedah: { t3: x } } } }); sama(GL.awalan(S.loadPlayer()), "Tan Sri Dato' Seri "); betul(GL.pilihUtama('FED').ok); sama(GL.awalan(S.loadPlayer()), 'Tan Sri '); betul(GL.pilihUtama('Kedah|t3').ok); sama(GL.awalan(S.loadPlayer()), "Tan Sri Dato' Seri ");
+  P.tetap({ gelaran: { dato: x, negeriN: { Kedah: { t1: x } } } }); GL.pilihUtama('FED'); sama(GL.awalan(S.loadPlayer()), 'Datuk '); sama(GL.gelaranPasangan(S.loadPlayer()), 'Datin');
+  P.tetap({ gelaran: { negeriN: { Kedah: { t1: x } } } }); betul(!GL.pilihUtama('FED').ok, 'tiada gelaran persekutuan');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
