@@ -5883,6 +5883,32 @@ ujian('v16.06 Istiadat gelaran: peristiwa kurniaan membawa data (nama, negeri, a
   P.kosongkan(); P.daftar({}); P.tetap({ tahun: 2040, bulan: 1, integriti: { skor: 90 } }); const pg = GL.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(pg.length && pg.every((z) => !z.kurnia), 'pingat: notis biasa');
 });
 
+ujian('v16.08 Prestasi Negeri: peranan, projek (cadang, tender, bina, siap), kejutan, audit, kesan KPI / undi DUN / lobi, semua had', () => {
+  const PN = g.MyPolitikPrestasi, KB = g.MyPolitikKabinet, R = (v) => ({ rng: () => v }), L = () => S.loadPlayer();
+  const jadi = (r, id, x) => { P.kosongkan(); P.daftar({ parti: 'UMNO' }); P.tetap(Object.assign({ negeri: 'Perak', tahun: 2032, bulan: 1, ap: 20, ip: 300 }, x || {})); const k = KB.getKabinet(L()); Object.assign(k, { hasGovernmentRole: !!r, roleLevel: r || 'NONE', portfolioId: id || null, portfolioName: 'x', governanceRating: 50 }); S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: k } }); };
+  const maju = (o) => { const p = L(), b = p.bulan === 12; P.tetap({ bulan: b ? 1 : p.bulan + 1, tahun: b ? p.tahun + 1 : p.tahun }); return PN.prosesBulan(o || R(0.5)).peristiwa; };
+  jadi(null); sama(PN.peranan(L()), null); sama(PN.ringkasan(L()), null); sama(PN.prosesBulan(R(0.5)).peristiwa.length, 0); betul(!L().prestasi, 'tiada data tanpa peranan');
+  jadi('EXCO_NEGERI', 'exco_kerjaraya'); sama(PN.setPortfolio(L()), 'kerjaraya'); betul(PN.projekUntuk(L()).every((z) => z.set.includes('kerjaraya')) && PN.projekUntuk(L()).length >= 3); betul(Math.abs(PN.peluangLulus(L()) - 0.65) < 1e-9);
+  Object.keys(KB.TINDAKAN_EXCO).forEach((k) => { const s = k.replace('exco_', ''); betul(PN.KESAN_TINDAKAN[s], 'kesan ' + s); betul(PN.PROJEK.filter((z) => z.set.includes(s)).length >= 2, 'projek ' + s); });
+  KB.PORTFOLIO.SARAWAK.concat(KB.PORTFOLIO.SABAH, KB.PORTFOLIO.DUN).forEach((d) => { jadi('EXCO_NEGERI', d.id); betul(PN.KESAN_TINDAKAN[PN.setPortfolio(L())], d.id); });
+  jadi('EXCO_NEGERI', 'exco_kerjaraya'); betul(!PN.cadang('hospital', R(0)).ok, 'bukan portfolio'); let r = PN.cadang('banjir', R(0.99)); betul(r.ok && r.lulus === false); sama(L().ap, 19); betul(!PN.cadang('banjir', R(0)).ok, 'ditolak: tunggu bulan depan');
+  maju(); const d0 = PN.getP(L()).dana; r = PN.cadang('banjir', R(0)); betul(r.lulus); sama(PN.getP(L()).dana, d0 - 26); betul(PN.perluKeputusan(L())); betul(!PN.cadang('lebuh', R(0)).ok, 'satu projek');
+  const kpi0 = KB.getKabinet(L()).governanceRating; betul(PN.pilihTender('buka').ok); sama(KB.getKabinet(L()).governanceRating, kpi0 + 3); betul(!PN.pilihTender('terus').ok, 'sekali'); maju(); maju(); sama(PN.getP(L()).proj.f, 'bina');
+  let n = 0, siap = null, ip0 = L().ip; while (n++ < 14 && !siap) { const e = maju(R(0.3)); if (PN.getP(L()).proj && PN.getP(L()).proj.ev) { betul(PN.jawabKejutan(PN.KEJUTAN[PN.getP(L()).proj.ev].pilihan[0].id).ok); } siap = e.filter((x) => x.jenis === 'prestasi_siap')[0]; }
+  betul(siap, 'projek siap dalam ' + n + ' bulan'); betul(L().ip > ip0 && siap.mesej.includes('IP +' + (L().ip - ip0) + ','), siap.mesej + ' ' + ip0 + ' -> ' + L().ip); betul(!PN.getP(L()).proj && PN.getP(L()).siap.banjir); betul(!PN.cadang('banjir', R(0)).ok, 'tidak berulang'); sama(PN.getP(L()).sej.length, 12);
+  /* MB: terus lulus, semua projek; rundingan terus + audit */
+  jadi('MENTERI_BESAR', 'exco_tanah'); sama(PN.projekUntuk(L()).length, PN.PROJEK.length); betul(PN.cadang('banjir', R(0.999)).lulus, 'MB terus lulus'); const d1 = PN.getP(L()).dana; betul(PN.pilihTender('terus', R(0)).ok); sama(PN.getP(L()).dana, Math.round((d1 - 3.9) * 10) / 10); betul(PN.getP(L()).proj.audit); const rs0 = g.MyPolitikSPRM.risiko(L()); let ad = false; for (let i = 0; i < 6 && !ad; i++) { ad = maju(R(0.9)).some((x) => x.jenis === 'prestasi_audit'); } betul(ad, 'audit'); betul(g.MyPolitikSPRM.risiko(L()) > rs0, 'risiko SPRM');
+  /* kesan indeks */
+  const setI = (v) => { const x = PN.getP(L()); x.v = { kdnk: v / 10 - 2, kerja: (100 - v) / 12, infra: v, khidmat: v, alam: v }; x.asas = JSON.parse(JSON.stringify(x.v)); P.tetap({ prestasi: x }); };
+  [[80, 2, 4, 0.1], [55, 1, 1, 0], [45, 0, 0, 0], [20, -2, -4, -0.1]].forEach(([v, k, u, lb]) => { jadi('EXCO_NEGERI', 'exco_belia'); setI(v); sama(PN.bonusKempen(L(), { candidateType: 'DUN' }), u); sama(PN.bonusKempen(L(), { candidateType: 'PARLIMEN' }), 0); sama(PN.bonusKempen(L(), { candidateType: 'DUN', bebas: true }), 0); sama(PN.bonusLobi(L(), { tahap: 'EXCO_NEGERI' }), lb); const a = KB.getKabinet(L()).governanceRating; maju(); sama(KB.getKabinet(L()).governanceRating - a, k, 'KPI indeks ' + v); });
+  /* tindakan khas EXCO menaikkan petunjuk */
+  jadi('EXCO_NEGERI', 'exco_kerjaraya', { myr: 90000 }); PN.prosesBulan(R(0.5)); const f0 = PN.getP(L()).v.infra; const t = KB.tindakanEXCO('jalan', R(0)); betul(t.ok && /Infrastruktur \+2/.test(t.mesej), t.mesej); betul(Math.abs(PN.getP(L()).v.infra - f0 - 2) < 1e-9);
+  /* 20 tahun tanpa projek dan dengan rawak: kekal dalam had; bertukar negeri = data baharu */
+  P.benih(5); for (let i = 0; i < 240; i++) { maju({ rng: Math.random }); const j = PN.getP(L()).proj; if (!j && i % 7 === 0) { P.tetap({ ap: 20 }); const c = PN.ringkasan(L()).cadangan.filter((z) => z.boleh)[0]; if (c) { PN.cadang(c.def.id, { rng: Math.random }); } } } P.benih(null);
+  const x = PN.getP(L()), ix = PN.indeks(x.v); betul(ix > 25 && ix < 95, 'indeks ' + ix); betul(x.dana >= 0 && x.dana <= 200); Object.keys(PN.PETUNJUK).forEach((k) => betul(x.v[k] >= PN.PETUNJUK[k].min && x.v[k] <= PN.PETUNJUK[k].maks, k)); sama(PN.ringkasan(L()).jadual.length, 13);
+  P.tetap({ negeri: 'Kedah' }); sama(PN.getP(L()).negeri, 'Kedah'); betul(!PN.getP(L()).proj);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

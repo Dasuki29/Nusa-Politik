@@ -611,6 +611,8 @@
     if (KWG && KWG.prosesBulan) { peristiwa = peristiwa.concat(KWG.prosesBulan().peristiwa || []); }
     var RZB = muat('MyPolitikRizab', 'rizab.js');                                               // v14.92: dana rizab (Laporan Ketua Audit Negara, pemberi maklumat)
     if (RZB && RZB.prosesBulan) { peristiwa = peristiwa.concat(RZB.prosesBulan().peristiwa || []); }
+    var PRN8 = muat('MyPolitikPrestasi', 'prestasi.js');                                        // v16.08: Prestasi Negeri (petunjuk, projek mega, KPI)
+    if (PRN8 && PRN8.prosesBulan) { peristiwa = peristiwa.concat(PRN8.prosesBulan().peristiwa || []); }
     var SPR = muat('MyPolitikSPRM', 'sprm.js');                                                 // v14.40: rasuah besar, siasatan SPRM, mahkamah, penjara
     if (SPR && SPR.prosesBulan) { peristiwa = peristiwa.concat(SPR.prosesBulan().peristiwa || []); }
     var RWY = muat('MyPolitikRiwayat', 'riwayat.js');                                           // v14.41: riwayat kerjaya (penanda untuk Rumusan Kerjaya)

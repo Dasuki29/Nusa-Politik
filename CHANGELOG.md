@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.08 — Prestasi Negeri & Projek Mega (maklum balas baris 87, mockup v16-prestasi-negeri dipersetujui)
+
+- Kad **Prestasi Negeri** (tab Tindakan › Kerajaan) untuk EXCO, Menteri Besar / Ketua Menteri / Premier, dan ADUN kerajaan (lihat sahaja): Indeks 0-100 daripada lima petunjuk (KDNK, pengangguran, infrastruktur, perkhidmatan rakyat, alam sekitar), carta 12 bulan dan kedudukan 13 negeri.
+- **Projek Mega** (16 projek): cadang (3 AP) → tender → bina → siap. EXCO melihat projek portfolionya sahaja dan peluang lulus ikut KPI (35% + 0.6 × KPI); ketua kerajaan negeri terus lulus dan melihat semua. Tender terbuka: lewat 2 bulan, KPI +3. Rundingan terus: mula segera, kos +15%, 35% kemungkinan laporan audit (KPI -8, Risiko SPRM +20). Tiga jenis kejutan pembinaan; tidak dijawab = pegawai negeri memutuskan.
+- Siap: petunjuk naik, IP +20 (selepas redaman), Akar umbi +5. Projek yang sama boleh diulang selepas 5 tahun.
+- **Kesan indeks:** ≥ 65: KPI +2 sebulan, undi DUN +4, lobi EXCO +10% · 50-64: +1 / +1 / 0 · 40-49: tiada · < 40: -2 / -4 / -10%. Undi hanya untuk kerusi DUN apabila parti pemain dalam kerajaan negeri.
+- Dana pembangunan (RM juta, had 200) diisi setiap Januari ikut kedudukan: 80 / 65 / 50. Tindakan khas EXCO bulanan juga menaikkan satu petunjuk sedikit.
+- ANDAIAN: semua angka negeri dijana rawak bagi setiap watak dan dilabel rekaan; ia bukan penilaian negeri sebenar. Simulasi 5 tahun: tanpa projek indeks turun ke ~50, dengan projek ~62.
+- Label navigasi "DUN" tidak lagi melimpah dalam EN.
+
 ## v16.07 — Ikon tab gaya komik (mockup v16-ikon-tab dipersetujui)
 
 - Sembilan tab utama (Peta, Tindakan, Profil, Pemilihan, Mesyuarat, Dewan, Istana, Kedutaan, Pilihan Raya) memakai ikon SVG sendiri (`js/ikon.js`) dan bukan emoji, jadi rupanya sama pada semua peranti. Versi mod gelap bergaris cerah.

@@ -246,7 +246,8 @@
     var PK = p && p.parti === 'PKR' ? modul('MyPolitikPKR', 'pkr.js') : null, kem = PK && PK.adjLantikan ? PK.adjLantikan(p) : 0;   // v13.36: kem lawan menguasai MPP
     var kl = p && p.kabinet && p.kabinet.lobi, sn = kl && kl.sumber === 'SENAT' ? -0.10 : 0;   // v14.22: Senator tiada kerusi
     var BDl = modul('MyPolitikBadan', 'badan.js'), ea = BDl && BDl.bonusLantikan ? BDl.bonusLantikan(p) : 0;   // v15.04: Executive Apprentice (KULN)
-    return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn + ea, 0.1, 0.95);
+    var PNl = modul('MyPolitikPrestasi', 'prestasi.js'), pnL = PNl ? PNl.bonusLobi(p, def) : 0;   // v16.08: indeks Prestasi Negeri
+    return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn + ea + pnL, 0.1, 0.95);
   }
   /** v7.42: Parlimen: hanya portfolio dengan IP perlu <= IP pemain; paling HAMPIR dengan IP pemain dahulu, maks HAD_PILIHAN (rawak tetap bagi IP sama). */
   /** v9.2: kolam portfolio mengikut sumber; pemain PBB melobi portfolio Sarawak untuk kerusi DUN. */
@@ -775,6 +776,7 @@
     if (x.rating) { bh.push('KPI ' + (x.rating > 0 ? '+' : '') + x.rating); } if (x.ip) { bh.push('IP ' + (x.ip > 0 ? '+' : '') + x.ip); } if (x.akar) { bh.push('Akar umbi ' + (x.akar > 0 ? '+' : '') + x.akar); }
     if (x.dana) { bh.push('Dana +RM ' + x.dana.toLocaleString('ms-MY')); } if (x.pop) { bh.push('Populariti ' + (x.pop > 0 ? '+' : '') + x.pop); }
     if (x.tekanan) { bh.push('Tekanan politik +' + x.tekanan); } if (x.rombak) { bh.push('Risiko rombakan +' + x.rombak); } if (x.ig) { bh.push('Risiko integriti +' + x.ig); }
+    var PNx = jaya === false ? null : modul('MyPolitikPrestasi', 'prestasi.js'), pnT = PNx ? PNx.selepasTindakan() : ''; if (pnT) { bh.push(pnT); }   // v16.08
     return { ok: true, jaya: jaya, mesej: (jaya === false ? 'Timbul dakwaan salah guna kuasa: ' : 'Dilaksanakan: ') + t.nama + '. ' + bh.join(' · ') + '.' };
   }
 

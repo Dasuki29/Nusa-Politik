@@ -344,7 +344,7 @@
     return l.map(function (z) { return '<small>' + z + '</small>'; }).join('');
   }
   function kadPejabat(pj) {
-    return '<p class="note">' + esc(pj.ikon) + ' <b>' + esc(pj.nama) + '</b> · satu tindakan khas sebulan (' + pj.ap + ' AP + dana).' + (pj.sudah ? ' <b>Tindakan bulan ini sudah dibuat.</b>' : '') + '</p>' +
+    return '<p class="note">' + esc(pj.ikon) + ' <b>' + esc(pj.nama) + '</b> · satu tindakan khas sebulan (' + pj.ap + ' AP + dana).' + (W.MyPolitikPrestasi ? (function (f) { return f ? ' <span>Setiap tindakan juga menaikkan petunjuk negeri:</span> <b>' + esc(W.MyPolitikPrestasi.teksKesan(f).join(' · ')) + '</b>.' : ''; })(W.MyPolitikPrestasi.KESAN_TINDAKAN[W.MyPolitikPrestasi.setPortfolio(S.loadPlayer())]) : '') + (pj.sudah ? ' <b>Tindakan bulan ini sudah dibuat.</b>' : '') + '</p>' +
       pj.tindakan.map(function (t) {
         return '<div class="exco-tx"><b>' + t.ikon + ' ' + esc(t.nama) + '</b><p>' + esc(t.huraian) + '</p><small>' + pj.ap + ' AP' + (t.myr ? ' · RM ' + fmt(t.myr) : '') + '</small>' + teksKesan(t) +
           '<div><button type="button" class="btn btn--sm btn--primary" data-pru="exco-tindak" data-id="' + esc(t.id) + '"' + (t.boleh ? '' : ' disabled title="' + esc(t.sebab) + '"') + '>Laksana</button></div></div>';
@@ -384,6 +384,8 @@
       if (JM && JM.perluBentuk && JM.perluBentuk(p)) { o.segera += jk; } else { o.kerajaan += jk; }
       var EXm = W.MyPolitikExco, exk = W.MyPolitikExcoUI ? W.MyPolitikExcoUI.kad(p) : '';   // v14.34: Barisan EXCO Negeri
       if (EXm && EXm.perluBentuk && EXm.perluBentuk(p)) { o.segera += exk; } else { o.kerajaan += exk; }   // bentuk / rombak Jemaah Menteri = keputusan menunggu
+      var PNm = W.MyPolitikPrestasi, pnk = W.MyPolitikPrestasiUI ? W.MyPolitikPrestasiUI.kad(p) : '';   // v16.08: Prestasi Negeri (keputusan projek menunggu = atas)
+      if (PNm && PNm.perluKeputusan(p)) { o.segera += pnk; } else { o.kerajaan += pnk; }
     } catch (e) { /* abaikan */ }
     return o;
   }
