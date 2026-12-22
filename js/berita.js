@@ -89,6 +89,15 @@
     ps_gab_keluar: { s: 88, g: 'gugur', j: ['Gabungan parti', 'Coalition'], n: ['{x} keluar daripada {y}', '{x} leaves {y}'], p: ['{x} pilih jalan sendiri', '{x} chooses its own path'], k: ['Perpecahan: {x} tinggalkan {y}', 'Split: {x} walks out on {y}'],
       f: ['{x} pimpinan {o} tidak lagi menjadi parti komponen {y}.', '{x}, led by {o}, is no longer a component of {y}.'], tp: ['Parti itu kini bebas menentukan calonnya.', 'The party is now free to choose its candidates.'], tk: ['Pemerhati menjangka parti itu sukar mempertahankan kerusi.', 'Observers expect it to struggle to hold its seats.'],
       q: ['Prinsip lebih penting daripada jawatan.', 'Principles matter more than posts.'], c: ['{o} mengumumkan keputusan parti.', '{o} announces the party\'s decision.'] },
+    ps_gs_tubuh: { s: 93, g: 'menang', j: ['Gabungan parti', 'Coalition'], n: ['{o} ketuai gabungan baharu {x}', '{o} leads new coalition {x}'], p: ['{x}: kuasa ketiga sudah lahir', '{x}: a third force is born'], k: ['{x}: gabungan parti kecil, cabaran besar', '{x}: small parties, big challenge'],
+      f: ['{x} didaftarkan ROS dengan {o} sebagai Pengerusi.', '{x} has been registered by the ROS with {o} as Chairman.'], tp: ['Gabungan itu menyasarkan pengundi yang mahukan pilihan baharu.', 'The coalition targets voters who want a new choice.'], tk: ['Pemerhati meragui parti kecil boleh kekal bersatu.', 'Observers doubt small parties can stay united.'],
+      q: ['Kami kecil, tetapi kami bersama.', 'We are small, but we are together.'], c: ['{o} bersama ketua parti rakan.', '{o} with partner party leaders.'] },
+    ps_gs_pecah: { s: 83, g: 'gugur', j: ['Gabungan parti', 'Coalition'], n: ['{x} keluar daripada {y}', '{x} quits {y}'], p: ['{y} terus kukuh walaupun {x} keluar', '{y} stands firm despite {x} exit'], k: ['Retak: {y} hilang {x}', 'Cracks: {y} loses {x}'],
+      f: ['{x} tidak lagi bersama gabungan pimpinan {o}.', '{x} is no longer part of the coalition led by {o}.'], tp: ['Parti rakan lain menyatakan sokongan kepada {o}.', 'Other partners voiced support for {o}.'], tk: ['Tuntutan parti rakan didakwa tidak dilayan.', 'Partner demands were allegedly ignored.'],
+      q: ['Pintu kami sentiasa terbuka.', 'Our door is always open.'], c: ['{o} selepas mesyuarat gabungan.', '{o} after the coalition meeting.'] },
+    ps_gs_bubar: { s: 87, g: 'gugur', j: ['Gabungan parti', 'Coalition'], n: ['{x} dibubarkan', '{x} dissolved'], p: ['{o} buka lembaran baharu selepas {x}', '{o} turns a new page after {x}'], k: ['Berakhirnya {x}', 'The end of {x}'],
+      f: ['{x} yang diketuai {o} tidak lagi wujud.', '{x}, led by {o}, no longer exists.'], tp: ['Parti {o} akan bergerak sendiri.', '{o}\'s party will move on alone.'], tk: ['Kegagalan itu menjejaskan nama {o}.', 'The failure hurts {o}\'s standing.'],
+      q: ['Perjuangan parti kami diteruskan.', 'Our party\'s struggle continues.'], c: ['{o} mengumumkan pembubaran.', '{o} announces the dissolution.'] },
     disiplin: { s: 78, g: 'skandal', j: ['Tindakan disiplin', 'Disciplinary action'], n: ['Parti kenakan tindakan ke atas {o}', 'Party takes action against {o}'], p: ['{o} akur tindakan parti', '{o} accepts party decision'], k: ['{o} dihukum parti sendiri', '{o} punished by own party'],
       f: ['Lembaga Disiplin {z} mengenakan tindakan terhadap {o}: {x}.', 'The {z} Disciplinary Board took action against {o}: {x}.'], tp: ['Beliau dijangka mengemukakan penjelasan.', 'An explanation is expected.'], tk: ['Kes itu menjejaskan imej parti di peringkat akar umbi.', 'The case hurts the party\'s image at the grassroots.'],
       q: ['Saya hormati proses parti.', 'I respect the party process.'], c: ['{o} keluar dari ibu pejabat parti.', '{o} leaves party headquarters.'] },
@@ -211,6 +220,9 @@
     if ((t === 'pru_calon' || t === 'pru_bebas' || t === 'prk_calon') && (m = /(?:Dicalonkan(?: serentak)?:?|Calon Bebas(?: PRK)?:?)(?: PRK)? ([^(+]+)/.exec(n))) { return hasil('calon', { x: m[1].trim() }); }
     if (t === 'lompat_parti' && (m = /: (\S+) → (\S+)/.exec(n))) { return hasil('lompat', { x: m[2], y: m[1] }); }
     if (/^ps_(mohon|lulus|tolak|lancar)$/.test(t) && (m = /(?:mendaftarkan|meluluskan|permohonan|Melancarkan) ([^(]+?)(?: \(\w+\))?$/.exec(n))) { return hasil(t, { x: m[1] }); }   // v16.11
+    if (t === 'ps_gs_tubuh' && (m = /^(.+) ditubuhkan$/.exec(n))) { return hasil(t, { x: m[1] }); }   // v16.14
+    if (t === 'ps_gs_bubar' && (m = /^(.+) dibubarkan$/.exec(n))) { return hasil(t, { x: m[1] }); }
+    if (t === 'ps_gs_pecah' && (m = /^(\S+) keluar daripada (.+)$/.exec(n))) { return hasil(t, { x: m[1], y: m[2] }); }
     if (t === 'ps_gab_masuk' && (m = /^(\S+) menyertai (.+)$/.exec(n))) { return hasil(t, { x: m[1], y: m[2] }); }   // v16.13
     if (t === 'ps_gab_keluar' && (m = /^(\S+) keluar daripada (.+)$/.exec(n))) { return hasil(t, { x: m[1], y: m[2] }); }
     if ((t === 'ps_gab_tolak' || t === 'ps_gab_singkir') && (m = /^(.+) (?:menolak|menyingkirkan) (\S+)$/.exec(n))) { return hasil(t === 'ps_gab_tolak' ? t : 'ps_gab_keluar', { x: m[2], y: m[1] }); }

@@ -688,7 +688,7 @@
     var j = n.jumlah, pc = function (x) { return Math.max(0, x / j * 100).toFixed(1) + '%'; };
     var ket = n.status === 'MAJORITI' ? '<b>Majoriti mutlak.</b> <span>Parti anda membentuk kerajaan sendirian.</span>'
       : n.status === 'GABUNGAN' ? (n.gabungan ? '<b>Kerajaan gabungan.</b> <span>Rakan baharu: ' + esc(n.gabungan.join(', ')) + '.</span> ' : '<b>Tiada majoriti mutlak.</b> ') + '<span>Parti + rakan = ' + (n.parti + n.rakan) + ' kerusi (cukup ' + n.majoriti + ').</span> <span>Rundingan pembentukan kerajaan diperlukan.</span>'
-      : '<b>Gabungan anda ' + (n.parti + n.rakan) + ' kerusi, kurang daripada ' + n.majoriti + '.</b> <span>' + (adaRundingan(n) ? 'Parlimen tergantung: anda boleh mengajak gabungan lain membentuk kerajaan.' : n.ahliGab ? 'Gabungan anda menjadi pembangkang.' : 'Parti anda menjadi pembangkang.') + '</span>';
+      : '<b>Gabungan anda ' + (n.parti + n.rakan) + ' kerusi, kurang daripada ' + n.majoriti + '.</b> <span>' + (adaRundingan(n) ? 'Parlimen tergantung: anda boleh mengajak gabungan lain membentuk kerajaan.' : n.ahliGab || n.gs ? 'Gabungan anda menjadi pembangkang.' : 'Parti anda menjadi pembangkang.') + '</span>';
     return '<p style="font-size:.85rem">Anda Presiden parti. ' + j + ' kerusi Parlimen; majoriti mudah ' + n.majoriti + '.</p>' +
       '<div class="pru-nas"><div class="p" style="width:' + pc(n.parti) + '"><span>Parti</span> ' + n.parti + '</div>' + (n.rakan ? '<div class="r" style="width:' + pc(n.rakan) + '"><span>Rakan</span> ' + n.rakan + '</div>' : '') + '<div class="b" style="width:' + pc(n.pembangkang) + '"><span>Lawan</span> ' + n.pembangkang + '</div></div>' +
       '<div class="kv"><span>🔴 Parti anda</span><b>' + n.parti + ' kerusi</b></div><div class="kv"><span>🔵 Rakan gabungan</span><b>' + n.rakan + ' kerusi</b></div><div class="kv"><span>⚫ Pembangkang</span><b>' + n.pembangkang + ' kerusi</b></div>' +
@@ -732,6 +732,8 @@
   async function nasional() {
     var p = S.loadPlayer(), n = PRU.nasionalTertunggak(p);
     if (!n) { return; }
+    var tgS = W.MyPolitikGabunganSendiri && W.MyPolitikGabunganSendiri.penentu(p);   // v16.14: gabungan sendiri menentukan kerajaan
+    if (tgS && W.NusaGabunganSendiriUI) { await W.NusaGabunganSendiriUI.penentu(); p = S.loadPlayer(); n = PRU.nasionalTertunggak(p) || n; }
     var boleRG = adaRundingan(n);
     await modal({ tajuk: '🗳️ Keputusan Nasional', isi: htmlNasional(n), butang: [{ label: n.status === 'PEMBANGKANG' ? (boleRG ? 'Runding Gabungan' : 'Teruskan') : n.status === 'MAJORITI' && n.bolehPM ? 'Teruskan' : 'Runding Pembentukan Kerajaan', nilai: true, kelas: 'btn--gold' }] });
     var pil;

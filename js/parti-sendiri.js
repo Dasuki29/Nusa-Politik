@@ -244,7 +244,7 @@
   function getPRU(p) { var P0 = PRU(); try { return P0.getPRU(p); } catch (e) { return (p && p.pru) || {}; } }
   function jadualPRU(p) { var pr = getPRU(p); return pr && pr.tahunPRU ? idxT(pr.tahunPRU, pr.bulanPRU || 3) : idxT(2031, 3); }
   function pruTerakhir(p) { var r = (getPRU(p).sejarah || []); var l = r[r.length - 1]; return l ? idxT(l.tahun, l.bulan) : 0; }
-  function pakatanSah(p) { var k = X(p).gab ? null : X(p).pakatan; return k && pruTerakhir(p) < k.i ? k : null; }
+  function pakatanSah(p) { var k = X(p).gab || X(p).gs ? null : X(p).pakatan; return k && pruTerakhir(p) < k.i ? k : null; }
   function kawasan(p) {
     var x = X(p), kod = kodPL(p), buka0 = !!kod && (x.bahagian || []).indexOf(kod) >= 0;
     return { parlimen: kod ? { kod: kod, n: p.bahagian } : null, dun: p.dun ? { n: p.dun } : null, kuotaPL: buka0, kuotaDUN: buka0, bilBahagian: (x.bahagian || []).length };
@@ -256,11 +256,12 @@
   }
   function GS() { return modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'); }
   function gabP(p) { var G = GS(); return G ? G.gab(p) : null; }   // v16.13
-  function ofset(p) { var O = CONFIG.OFSET, k = kekuatan(p), pk = pakatanSah(p); return Math.round(((pk && pk.jaya ? O.pakatan + k * O.pakatanSkala : O.solo + k * O.soloSkala) + (gabP(p) ? GS().CONFIG.UNDI : 0) + ofsetDasar(p)) * 10) / 10; }
+  function gsP(p) { var G = GS(); return G ? G.gs(p) : null; }   // v16.14
+  function ofset(p) { var O = CONFIG.OFSET, k = kekuatan(p), pk = pakatanSah(p); return Math.round(((pk && pk.jaya ? O.pakatan + k * O.pakatanSkala : O.solo + k * O.soloSkala) + (gabP(p) ? GS().CONFIG.UNDI : gsP(p) ? GS().CONFIG.GS.UNDI : 0) + ofsetDasar(p)) * 10) / 10; }
   function lawan(p) { var pk = pakatanSah(p), l = ['PN', 'BN', 'PH']; return l.filter(function (g) { return !(pk && pk.jaya && pk.gab === g) && g !== gabP(p); }).slice(0, 2); }
   function pemain() { var Sv = S(); return Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; }
   function kerusiParlimen(pop, rng) {
-    var p = pemain(), x = X(p), k = kekuatan(p), pk = p ? pakatanSah(p) : null, b = Math.max(0, (x.bahagian || []).length - 1), jp = b * clamp(0.02 + k / 100 * 0.38, 0, 0.45), n = Math.floor(jp * (0.6 + rng() * 0.8) + rng() * 0.6);
+    var p = pemain(), x = X(p), k = kekuatan(p), pk = p ? pakatanSah(p) : null, b = Math.max(0, (x.bahagian || []).length - 1), jp = b * clamp(0.02 + k / 100 * 0.38, 0, 0.45), n = Math.floor(jp * (gsP(p) ? GS().CONFIG.GS.KUAT : 1) * (0.6 + rng() * 0.8) + rng() * 0.6);
     return { parti: clamp(n + (pk && pk.jaya ? Math.round(pk.kerusi * 0.5) : 0), 0, Math.max(b, 0) + 1), rakan: 0 };
   }
   function kadarDUN(kodNegeri, pop, rng) { var p = pemain(), x = X(p), d = data(), n = d ? (x.bahagian || []).filter(function (k) { return d.parlimen[k] && String(d.parlimen[k].negeri) === String(kodNegeri); }).length : 1, j = d && d.negeri[kodNegeri] ? d.negeri[kodNegeri].bilParlimen || 15 : 15; return clamp(n / j * clamp(0.03 + kekuatan(p) / 100 * 0.45, 0, 0.5) + rng() * 0.01, 0, 0.45); }
@@ -281,7 +282,7 @@
   function peluangPakatan(p) { var P0 = CONFIG.PAKATAN; return Math.round(clamp(P0.asas + kekuatan(p) * P0.skala, 0, P0.maks)); }
   function kerusiPakatan(p) { return clamp(1 + Math.floor(kekuatan(p) / 20), 1, CONFIG.PAKATAN.kerusiMaks); }
   function semakPakatan(p) {
-    var C = CONFIG.PAKATAN, j = jadualPRU(p), n = idx(p); if (!adalah(p)) { return 'Hanya untuk parti sendiri.'; } if (gabP(p)) { return 'Parti anda sudah dalam gabungan.'; } if (kekuatan(p) < C.min) { return 'Perlu Kekuatan ' + C.min + '.'; } if (pakatanSah(p)) { return 'Rundingan untuk PRU ini sudah dibuat.'; }
+    var C = CONFIG.PAKATAN, j = jadualPRU(p), n = idx(p); if (!adalah(p)) { return 'Hanya untuk parti sendiri.'; } if (gabP(p)) { return 'Parti anda sudah dalam gabungan.'; } if (gsP(p) || X(p).gsp) { return 'Parti anda mengetuai gabungan sendiri.'; } if (kekuatan(p) < C.min) { return 'Perlu Kekuatan ' + C.min + '.'; } if (pakatanSah(p)) { return 'Rundingan untuk PRU ini sudah dibuat.'; }
     if (getPRU(p).aktif) { return 'Pilihan raya sedang berlangsung.'; } if (!(n >= j - C.bulanSebelum && n <= j)) { return 'Dibuka ' + C.bulanSebelum + ' bulan sebelum PRU.'; } if ((Number(p.ap) || 0) < C.ap) { return 'AP tidak mencukupi.'; } return '';
   }
   function runding(gab, o) {
@@ -311,7 +312,7 @@
       x.menangPRU = t; var naik = 0; [pr.status, pr.statusKedua].forEach(function (z) { if (z && z.sejakTahun && idxT(z.sejakTahun, z.sejakBulan) === t) { naik += z.jenis === 'MP' ? CONFIG.KEKUATAN.menangMP : CONFIG.KEKUATAN.menangADUN; } });
       if (naik && t > idxT(x.mula.tahun, x.mula.bulan)) { x.kekuatan = clamp(x.kekuatan + naik, 0, 100); ev.push({ jenis: 'parti_sendiri', mesej: 'Kemenangan kerusi menarik ahli baharu: Kekuatan parti +' + naik + '.' }); }
     }
-    if (x.kekuatan >= CONFIG.PAKATAN.min && !x.gab && !x.gp && !pakatanSah(p) && idx(p) === jadualPRU(p) - CONFIG.PAKATAN.bulanSebelum) { ev.push({ jenis: 'parti_sendiri', mesej: 'PRU dijangka dalam ' + CONFIG.PAKATAN.bulanSebelum + ' bulan. Runding pakatan kerusi di tab Tindakan › Parti.' }); }
+    if (x.kekuatan >= CONFIG.PAKATAN.min && !x.gab && !x.gp && !x.gs && !x.gsp && !pakatanSah(p) && idx(p) === jadualPRU(p) - CONFIG.PAKATAN.bulanSebelum) { ev.push({ jenis: 'parti_sendiri', mesej: 'PRU dijangka dalam ' + CONFIG.PAKATAN.bulanSebelum + ' bulan. Runding pakatan kerusi di tab Tindakan › Parti.' }); }
     simpanX(x, {}); if (GS()) { ev = ev.concat(GS().prosesBulan(o)); } return { peristiwa: ev };
   }
   /** Nama parti pada paparan bukan DOM (cth. gambar akhbar). */

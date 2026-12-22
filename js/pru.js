@@ -1494,6 +1494,11 @@
     if (penyandang) { peluangPM = kongsi >= 0.5 ? 1 : clamp(peluangPM + N.PENYANDANG_PM, 0, 0.97); }
     var hasilN = { tahun: p.tahun, bulan: p.bulan, jumlah: N.JUMLAH, majoriti: N.MAJORITI, parti: parti, rakan: rakan, pembangkang: N.JUMLAH - parti - rakan,
       status: status, bolehPM: !!adaMP, peluangPM: Math.round(peluangPM * 100), penyandang: penyandang, hubungan: Number(pru.hubunganGabungan) || 50, selesai: false, hasil: null };
+    var GSn = p && p.parti === 'PSENDIRI' ? modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js') : null;
+    if (GSn && GSn.gs(p)) {   // v16.14: gabungan sendiri: kerusi parti rakan dan tiga blok lain
+      var rkS = GSn.kerusiRakan(p, p.tahun, p.bulan); hasilN.rakan = rkS.reduce(function (t, z) { return t + z.n; }, 0); var sS = parti + hasilN.rakan;
+      hasilN.pembangkang = N.JUMLAH - sS; hasilN.status = sS >= N.MAJORITI ? (parti >= N.MAJORITI ? 'MAJORITI' : 'GABUNGAN') : 'PEMBANGKANG'; hasilN.adaMP = !!adaMP; hasilN.tanpaRunding = true; hasilN.gs = Object.assign({ s: sS, r: rkS }, GSn.blokLain(p, sS, p.tahun, p.bulan)); if (hasilN.status === 'GABUNGAN') { hasilN.ahliGab = true; hasilN.peluangPM = adaMP ? 95 : 0; }
+    }
     if (status === 'PEMBANGKANG' && p && p.parti === 'PSENDIRI' && kodG(p) !== 'PSENDIRI') {   // v16.13: ketua gabungan (bukan pemain) berunding membentuk kerajaan
       var RGn = modul('MyPolitikRundingan', 'rundingan.js'), An = modul('NusaPaparan', 'paparan.js'), kaN = RGn && An ? An.anggarKerusi(Object.assign({}, p, { pru: Object.assign({}, pru, { nasional: hasilN }) }), { tahun: p.tahun, bulan: p.bulan }, {}) : null, hN = kaN ? RGn.npc(p, kaN) : null;
       if (hN) { hasilN.rakan += hN.tambah; hasilN.pembangkang = N.JUMLAH - parti - hasilN.rakan; hasilN.status = 'GABUNGAN'; hasilN.gabungan = hN.setuju.map(function (x) { return x.kod; }); hasilN.ubah = { PH: hN.ubah.PH, PN: hN.ubah.PN }; hasilN.ambilBebas = hN.ambilBebas; }

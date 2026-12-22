@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.14 — Parti sendiri: tubuh gabungan sendiri (Peringkat 2b, mockup v16-gabungan dipersetujui)
+
+- **Tindakan › Parti › Hala tuju PRU › Tubuh gabungan sendiri** (Kekuatan 65, IP 300, RM 40,000, 4 AP): pilih nama, singkatan, warna dan 2 atau 3 parti rakan rekaan (NELAYAN, PROGRES, PEKERJA, ASB). ROS mengambil 3 bulan; pemain menjadi Pengerusi.
+- **Perpaduan gabungan** (mula 60, turun 1 sebulan). Parti rakan menuntut sesuatu dari semasa ke semasa: terima (+8, ada kos), tawar (55%: +3, gagal -5) atau tolak (-8). Tidak dijawab dalam 2 bulan: -12. Di bawah 30: satu rakan boleh keluar; tiada rakan lagi: gabungan dibubarkan.
+- Majlis Tertinggi gabungan (+6), jemput rakan baharu (3 AP, RM 10,000), bubarkan gabungan (Reputasi -3, Kekuatan -3).
+- **PRU**: kerusi PH, BN dan PN dikira sebagai tiga blok. Jika Parlimen tergantung, pemain memilih membentuk kerajaan bersama PH + BN atau PN + BN, atau kekal pembangkang (Reputasi +3, Kekuatan +4). Jawatan PM hanya jika gabungan pemain blok terbesar dalam kerajaan; TPM jika 20% kerusi kerajaan ke atas.
+- Hanya Presiden parti boleh mengurus gabungan (termasuk v16.13). Jika pemain kalah jawatan Presiden, NPC mengurusnya dan meter tidak bergerak.
+- Kad kerusi, Dewan dan 222 Ahli Parlimen memakai nama gabungan pemain. Tiga tajuk berita baharu.
+- ANDAIAN: simulasi PRU: Kekuatan 68 dengan 30 Bahagian ~23 kerusi; Kekuatan 100 dengan 80 Bahagian ~56; 140 Bahagian ~84. Logo gabungan satu simbol tetap. Sarawak belum dibuka.
+
 ## v16.13 — Parti sendiri: sertai gabungan (Peringkat 2a, mockup v16-gabungan dipersetujui)
 
 - **Tindakan › Parti › Hala tuju PRU › Sertai gabungan** (Kekuatan 40, 4 AP, RM 15,000): pilih BN, PH atau PN. Peluang = 40% + Kekuatan + pakatan lalu + dasar + pertembungan pengundi + Reputasi. Terima kuota yang ditawarkan (+8%) atau minta 2 kerusi lagi (-10%). Keputusan selepas 3 bulan; ditolak: Kekuatan -3, tunggu 6 bulan.

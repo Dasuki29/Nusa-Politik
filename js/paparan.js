@@ -262,11 +262,17 @@
         parti = 23 + Math.floor(rng() * 6); rakan = Math.min(J - parti, CONFIG.MAJORITI - parti + 8 + Math.floor(rng() * 30));
       }
     }
+    var GSm = p && p.parti === 'PSENDIRI' ? root.MyPolitikGabunganSendiri || (typeof require === 'function' ? require('./gabungan-sendiri.js') : null) : null, zGS = null, sGS = 0;   // v16.14: gabungan yang diketuai pemain
+    if (GSm && GSm.gs(p) && !GSm.gab(p)) {
+      var Ng = N && N.gs && N.tahun === rekod.tahun && N.bulan === rekod.bulan ? N : null, rkG = GSm.kerusiRakan(p, rekod.tahun, rekod.bulan); if (Ng) { sGS = Ng.gs.s; } else { rakan = rkG.reduce(function (a, z) { return a + z.n; }, 0); sGS = parti + rakan; }
+      zGS = GSm.pecahGS(p, sGS, rekod.tahun, rekod.bulan, Ng ? Ng.gabungan : null); zGS.gs.r = Ng ? Ng.gs.r : rkG; bebas = zGS.bebas;
+    }
     bebas = Math.min(bebas, J - parti - rakan);
     var Ngab = N && N.gabungan && N.tahun === rekod.tahun && N.bulan === rekod.bulan ? N : null;      // v13.33: rakan gabungan dipilih Presiden
     if (Ngab) { bebas = Math.max(0, bebas - (Number(Ngab.ambilBebas) || 0)); }
     var lawan = J - parti - rakan - bebas, gabung = parti + rakan, kerajaan = gabung >= CONFIG.MAJORITI;
     var o = { tahun: rekod.tahun, bulan: rekod.bulan, parti: parti, rakan: rakan, pembangkang: lawan, bebas: bebas, kerajaan: kerajaan };
+    if (zGS) { o.pecah = zGS.pecah; o.gs = zGS.gs; }
     if (Ngab) { o.gabungan = Ngab.gabungan.slice(); o.ubah = Object.assign({ PH: 0, PN: 0 }, Ngab.ubah || {}); o.pecahTetap = false; }
     var ngr = (opt && opt.negeri) || negeriPemainDUN(p), dun = negeriDUN(p, ngr);
     if (dun) {
@@ -355,7 +361,7 @@
   }
   /** v13.53: BERJASA (tanpa gabungan): slot 'PH' = Kerajaan Perpaduan (PH + BN), slot 'PN' = Perikatan Nasional. */
   function adalahBERJASA(p) { return !!p && (p.parti === 'BERJASA' || p.parti === 'PSM' || kodG(p) === 'PSENDIRI' || p.parti === 'WARISAN'); }   // v13.55: Warisan juga parti tanpa gabungan
-  function lawanGab(p) { if (p && p.parti === 'WARISAN') { return { PH: { nama: 'GRS & Kerajaan Perpaduan', pendek: 'Kerajaan', warna: '#1E5AA8' }, PN: GABUNGAN.PN }; } if (p && GRSk(p.parti)) { return { PH: { nama: 'Warisan', pendek: 'Warisan', warna: '#1E9E8A' }, PN: GABUNGAN.PN }; } if (adalahBERJASA(p)) { return { PH: { nama: 'Kerajaan Perpaduan (PH + BN)', pendek: 'PH+BN', warna: GABUNGAN.PH.warna }, PN: GABUNGAN.PN }; } return adalahPN(p) ? { PH: GABUNGAN.PH, PN: GABUNGAN.BN } : adalahPH(p) ? { PH: GABUNGAN.BN, PN: GABUNGAN.PN } : { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; }
+  function lawanGab(p) { if (p && p.parti === 'WARISAN') { return { PH: { nama: 'GRS & Kerajaan Perpaduan', pendek: 'Kerajaan', warna: '#1E5AA8' }, PN: GABUNGAN.PN }; } if (p && GRSk(p.parti)) { return { PH: { nama: 'Warisan', pendek: 'Warisan', warna: '#1E9E8A' }, PN: GABUNGAN.PN }; } if (p && p.kerusiNasional && p.kerusiNasional.gs && (p.kerusiNasional.gabungan || []).indexOf('BN') >= 0) { return { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; } if (adalahBERJASA(p)) { return { PH: { nama: 'Kerajaan Perpaduan (PH + BN)', pendek: 'PH+BN', warna: GABUNGAN.PH.warna }, PN: GABUNGAN.PN }; } return adalahPN(p) ? { PH: GABUNGAN.PH, PN: GABUNGAN.BN } : adalahPH(p) ? { PH: GABUNGAN.BN, PN: GABUNGAN.PN } : { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; }
   /** Pecah kerusi pembangkang kepada PH/PN (anggaran deterministik). Jika parti anda kalah, PH diberi bahagian lebih besar (gabungan pembangkang utama). */
   function pecahPembangkang(p, k, jumlah, kerajaan, kunci) {
     var u = kunci === 'dun' ? (k.dun && k.dun.ubah) : k.ubah, uPH = u ? Number(u.PH) || 0 : 0, uPN = u ? Number(u.PN) || 0 : 0;   // v13.26: pelarasan PRK (js/kerusi-semasa.js)
@@ -371,6 +377,7 @@
     if (p && p.parti === 'PSB' && !dun) { return { nama: 'Parti Sarawak Bersatu', pendek: 'PSB' }; }   // v10.3: pembangkang di luar Kerajaan Perpaduan
     if (p && SW(p.parti)) { return dun ? { nama: 'Gabungan Parti Sarawak', pendek: 'GPS' } : { nama: 'Kerajaan Perpaduan', pendek: 'Perpaduan' }; }
     if (p && p.parti === 'WARISAN') { return { nama: 'Warisan', pendek: 'Warisan', warna: '#4FB3E8' }; }   // v13.55
+    if (p && p.parti === 'PSENDIRI' && p.partiSendiri && p.partiSendiri.gs) { return { nama: p.partiSendiri.gs.nm, pendek: p.partiSendiri.gs.sk, warna: root.MyPolitikGabunganSendiri ? root.MyPolitikGabunganSendiri.warnaGS(p.partiSendiri.gs) : '#5B2A86' }; }   // v16.14
     if (p && kodG(p) === 'PSENDIRI' && p.partiSendiri) { return { nama: p.partiSendiri.nm, pendek: p.partiSendiri.sk, warna: p.partiSendiri.warna || '#555B66' }; }   // v16.11
     if (p && p.parti === 'PSM') { return { nama: 'Parti Sosialis Malaysia', pendek: 'PSM', warna: '#C8102E' }; }   // v14.96
     if (adalahBERJASA(p)) { return { nama: 'BERJASA', pendek: 'BERJASA', warna: '#76094A' }; }   // v13.53
