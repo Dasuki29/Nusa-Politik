@@ -141,6 +141,14 @@
     return sb ? { sikap: sb.sikap || null } : null;
   }
   function kBebas(k) { if (!k || !(k.BN > 0)) { return k; } var c = Object.assign({}, k); c.BN = k.BN - 1; c.LAIN = (k.LAIN || 0) + 1; if (typeof k.rakan === 'number' && c.BN - c.rakan < 0) { c.rakan = c.BN; } return c; }
+  /** v16.00: carta 2D atau pentas 3D (js/dewan-3d.js) daripada data blok yang sama. */
+  var data3D = null;
+  function tiga() { return W.NusaDewan3D && W.NusaDewan3D.aktif() ? W.NusaDewan3D : null; }
+  function togol3D() { return W.NusaDewan3D ? W.NusaDewan3D.togol() : ''; }
+  function carta(b, jumlah, ambang, opt, d) {
+    var x = { jumlah: jumlah, blok: b.map(function (z) { return { nama: z.nama, warna: z.warna, n: z.n }; }), kj: d.kj, anda: d.anda || null }; if (!d.lepas) { data3D = x; }
+    return tiga() ? tiga().tempat(x) : lukis(b, jumlah, ambang, opt);
+  }
   function hemisikal(k, L, p, dun) {
     var bbs = lihat ? null : bebasDewan(p, dun), k0 = k; if (bbs) { k = kBebas(k); }
     var jumlah = k.jumlah, b = blokHemi(k, L, p, dun), anda = kerusiAnda(p, dun), sasar = -1, h = '', M = KS();
@@ -153,7 +161,7 @@
       var bs = kods.map(function (kd) { return { warna: warnaH(kd === 'LAWAN' ? 'LAWAN' : (dun && kd === 'PARTI' ? 'BN' : kd), p), nama: namaBlok(kd, p, L, dun), n: Number(d[kd]) || 0 }; }).filter(function (x) { return x.n > 0; });
       var kjE = (d.PARTI + (d.RAKAN || 0)) >= d.ambang; if (!kjE) { bs.reverse(); }
       var gK = kjE ? d.PARTI + (d.RAKAN || 0) : d.jumlah - d.PARTI - (d.RAKAN || 0), ix = senarai.indexOf(e), sbl = ix > 0 ? (dun ? senarai[ix - 1].dun : senarai[ix - 1]) : null;
-      h += '<div class="dw-hemi" role="img" aria-label="PRU ' + e.tahun + '">' + butang + lukis(bs, d.jumlah, d.ambang) +
+      h += '<div class="dw-hemi" role="img" aria-label="PRU ' + e.tahun + '">' + togol3D() + butang + carta(bs, d.jumlah, d.ambang, null, { kj: gK, lepas: true }) +
         '<p class="dw-hemi-sub"><b>PRU ' + e.tahun + ' · Kerajaan ' + gK + ' · Pembangkang ' + (d.jumlah - gK) + '</b></p>' + legenda(bs, true) +
         (sbl ? '<p class="note dw-hemi-sub" style="font-size:.8rem">' + (!dun && (d.RAKAN || sbl.RAKAN) ? 'Berbanding PRU ' + senarai[ix - 1].tahun + ': ' + esc(namaBlok('PARTI', p, L, dun)) + ' ' + tanda1(d.PARTI - sbl.PARTI) + ', rakan gabungan ' + tanda1((d.RAKAN || 0) - (sbl.RAKAN || 0)) + '.' : 'Berbanding PRU ' + senarai[ix - 1].tahun + ': ' + esc(namaBlok('PARTI', p, L, dun)) + ' ' + tanda1(d.PARTI - sbl.PARTI) + '.') + '</p>' : '') +
         (d.LAWAN != null ? '<p class="note dw-hemi-sub" style="font-size:.76rem">PRU ini disimpan sebelum v13.26: pembangkang dipapar sebagai satu blok.</p>' : '') + '</div>';
@@ -161,6 +169,7 @@
     }
     var kunci = 'nusa-hemi-' + (dun ? 'dun' : 'rakyat') + '-' + k.tahun + '-' + k.bulan, anim = false;
     try { anim = !W.localStorage.getItem(kunci); if (anim) { W.localStorage.setItem(kunci, '1'); } } catch (eA) { anim = false; }
+    if (tiga()) { anim = false; }
     if (anda) { var bA = 0; b.forEach(function (x) { if (bbs ? x.kod === 'LAIN' : x.anda) { sasar = bA + (hash(anda.nama) % x.n); } bA += x.n; }); }
     /* perubahan semasa penggal: lencana, titik berkelip (sekali bagi setiap perubahan), senarai */
     var ubah = M && M.terkini ? M.terkini(p, 3).filter(function (x) { return !!x.dun === !!dun; }) : [], kelip = [], beza = {};
@@ -176,10 +185,10 @@
     var bw = b.map(function (x) { return { warna: warnaH(x.kod, p), nama: x.nama, n: x.n }; });
     var kj = k0.kerajaanBN === false ? jumlah - k0.BN : k0.BN;
     if (bbs) { kj = (k0.kerajaanBN === false ? jumlah - k0.BN : k0.BN - 1) + (bbs.sikap === 'kerajaan' ? 1 : 0); }   // v15.18
-    h += '<div class="dw-hemi' + (anim ? ' dw-hemi--anim' : '') + '" role="img" aria-label="' + esc((L && L.dewan) || 'Dewan Rakyat') + '">' + butang + (lencana ? '<p class="dw-hemi-sub">' + lencana + '</p>' : '') +
-      lukis(bw, jumlah, k.ambang, { anim: anim, sasar: sasar, namaAnda: anda ? anda.nama : '', kelip: kelip }) +
+    h += '<div class="dw-hemi' + (anim ? ' dw-hemi--anim' : '') + '" role="img" aria-label="' + esc((L && L.dewan) || 'Dewan Rakyat') + '">' + togol3D() + butang + (lencana ? '<p class="dw-hemi-sub">' + lencana + '</p>' : '') +
+      carta(bw, jumlah, k.ambang, { anim: anim, sasar: sasar, namaAnda: anda ? anda.nama : '', kelip: kelip }, { kj: bbs && bbs.sikap === 'kerajaan' ? kj - 1 : kj, anda: anda && sasar >= 0 ? { i: sasar, nama: anda.nama, kj: bbs ? bbs.sikap === 'kerajaan' : sasar < kj } : null }) +
       '<p class="dw-hemi-sub"><b>Kerajaan ' + kj + ' · Pembangkang ' + (jumlah - kj) + '</b></p>' + legenda(bw) +
-      '<p class="note dw-hemi-sub" style="font-size:.76rem">Garis putus = majoriti mudah (' + k.ambang + ').' + (anda ? ' Titik bertepi kuning = kerusi anda.' : '') + '</p>' +
+      '<p class="note dw-hemi-sub" style="font-size:.76rem">' + (tiga() ? 'Majoriti mudah: ' + k.ambang + ' kerusi.' : 'Garis putus = majoriti mudah (' + k.ambang + ').' + (anda ? ' Titik bertepi kuning = kerusi anda.' : '')) + '</p>' +
       (anda ? '<p class="note dw-hemi-sub" style="font-size:.8rem">⭐ Kerusi anda: <b>' + esc(anda.nama) + '</b>' + (anda.majoriti != null ? ' · majoriti ' + Number(anda.majoriti).toLocaleString('en') : '') + '</p>' : '') +
       (anim ? '<p class="dw-hemi-sub"><button type="button" class="btn btn--sm btn--ghost" data-dewan="hemi-langkau">⏭️ Langkau animasi</button></p>' : '') + '</div>';
     var log = (p.kerusiNasional && Array.isArray(p.kerusiNasional.perubahan) ? p.kerusiNasional.perubahan : []).filter(function (x) { return !!x.dun === !!dun; });
@@ -265,10 +274,12 @@
   async function mulaUndi() {
     var ok = await tanya('Mula undian?', '<p>Undian akan dikira sekarang. Pastikan lobi sudah mencukupi.</p>', 'Undi');
     if (!ok) { return; }
-    var r = D.undi();
+    if (lihat) { lihat = null; panel(S.loadPlayer()); }
+    var d3 = data3D, tj = ((D.ringkasan(S.loadPlayer()).undi || {}).undi || {}).tajuk, r = D.undi();
     if (!r.ok) { toast(r.ralat, 'ralat'); return; }
     var amb = D.ringkasan(S.loadPlayer()).ambang;
-    await modal({ tajuk: r.lulus ? '✅ Lulus' : '❌ Gagal', isi: hemiUndi([{ warna: WARNA_U.SOKONG, nama: 'Sokong', n: r.sokong }, { warna: WARNA_U.BANTAH, nama: 'Bantah', n: r.bantah }], amb, { anim: true }) +   // v13.26
+    var main3 = tiga() ? await tiga().undian({ tajuk: tj, sokong: r.sokong, bantah: r.bantah, ambang: amb }, d3) : false;   // v16.00: keputusan sudah dikira; 3D hanya memainkannya semula
+    await modal({ tajuk: r.lulus ? '✅ Lulus' : '❌ Gagal', isi: hemiUndi([{ warna: WARNA_U.SOKONG, nama: 'Sokong', n: r.sokong }, { warna: WARNA_U.BANTAH, nama: 'Bantah', n: r.bantah }], amb, { anim: !main3 }) +   // v13.26
       '<div class="dw-undi"><div>Sokong<b>' + r.sokong + '</b></div><div>Bantah<b>' + r.bantah + '</b></div><div>Perlu<b>' + amb + '</b></div></div><p>' + esc(r.mesej) + '</p>' });
     segarkan();
   }

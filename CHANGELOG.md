@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.00 — Dewan 3D (prototaip v16-dewan-3d dipersetujui)
+
+- Tab Dewan: togol "2D | 3D" (Dewan Rakyat, DUN dan sejarah PRU). 2D kekal sebagai lalai; pilihan diingat pada peranti. Data blok, kiraan kerajaan dan kerusi anda (termasuk wakil Bebas) sama dengan carta 2D.
+- Tiga sudut pandangan (seluruh dewan, kerusi anda, Speaker); ketik kerusi untuk parti dan bloknya. Leret menegak masih menatal halaman.
+- Undian RUU / Bajet dalam mod 3D: belah bahagi dimainkan ikut keputusan yang sudah dikira (peraturan tidak berubah), boleh dilangkau; notis keputusan disorok sehingga selesai.
+- Enjin `js/dewan-3d-enjin.js` (three.js, MIT) dimuat hanya apabila 3D dipilih dan dibawa ke cache versi seterusnya (`KEKAL` dalam sw.js) untuk kegunaan luar talian.
+- Ketajaman turun sendiri jika bawah 45 fps dan dipulihkan apabila paparan berhenti. Gagal dimuat, tiada WebGL atau bawah 15 fps: kembali ke 2D dengan notis.
+- ANDAIAN: kedudukan kerusi dalam blok ialah ilustrasi; siapa yang mengundi silang tidak disimpan oleh permainan, hanya jumlahnya tepat.
+
 ## v15.24 — Turutan lencana Profil ikut pangkat (mockup v15.24-lencana dipersetujui)
 
 - Jawatan parti disusun ikut pangkat, tertinggi di atas; Pengerusi Badan Perhubungan (pangkat 8) / Ketua Sayap Negeri (pangkat 6) kini termasuk dalam susunan ini (dahulu ditambah di hujung). Cth. Ketua Angkatan Muda Negeri Perak → Ketua Angkatan Muda Cabang → Ketua Angkatan Muda Ranting.
