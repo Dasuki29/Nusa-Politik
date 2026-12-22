@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/app.js`, `js/negeri.js` (v15.24) | Turutan lencana Profil ikut pangkat: parti (termasuk Ketua Negeri) → wakil rakyat / kerajaan → Badan / Veteran |
 | `js/negeri.js`, `css/style.css` (v15.23) | Lencana Ketua Negeri: teks tidak lagi terpotong |
 | `js/runding.js`, `js/runding-ui.js` (v15.22) | Mini game Rundingan Kerusi: kerusi di luar kuota gabungan (modal PRK, pencalonan PRU, butang Runding Kerusi Negeri); 3 pusingan, 5 kad, sasaran 70 |
 | `js/negeri.js`, `js/app.js` (v15.21) | Pengerusi Badan Perhubungan / Ketua Sayap Negeri: lencana Profil, "Runding Kerusi <gabungan> Negeri", skor prestasi (bukan kedudukan calon) |
@@ -319,6 +320,7 @@ node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk k
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
+node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24
 node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07, ibu bapa & adik-beradik v15.11
 node tools/ujian-badan.js            # pelayar: Badan UMNO (kelayakan, sertai, aktiviti, tawaran lantikan, barisan Presiden, lencana, Struktur, kes disiplin & badan bebas v15.06), EN v15.04
 node tools/ujian-veteran.js          # pelayar: Veteran UMNO (sertai, aktiviti, pemilihan, lencana, Struktur, pencapaian), EN v15.03

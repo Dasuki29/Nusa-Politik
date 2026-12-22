@@ -649,12 +649,17 @@
   }
 
   /** v15.21: lencana Profil bagi Pengerusi Badan Perhubungan / Ketua Sayap Negeri (pemain). */
+  /** v15.24: data lencana untuk disusun ikut pangkat (Pengerusi = ex-officio MKT pangkat 8; Ketua Sayap Negeri pangkat 6, js/jawatan.js). */
+  function lencanaData(p) {
+    if (!p || !ctx.aktif(p)) { return null; } var bp = p[ctx.kunci]; if (!bp || !bp.pengerusi || !bp.pengerusi.pemain) { return null; }
+    return { inner: '<span class="bo-teks"><span>' + esc(tr('Pengerusi Badan Perhubungan')) + '</span> <span data-i18n-skip>' + esc(namaNegeri(p)) + '</span></span>', kelas: 'mt', pangkat: ctx.sayap ? 6 : 8, title: 'ex-officio' };
+  }
   function lencanaHTML(p) {
     if (!p || !ctx.aktif(p)) { return ''; } var bp = p[ctx.kunci]; if (!bp || !bp.pengerusi || !bp.pengerusi.pemain) { return ''; }
     return ' <span class="badge-office badge-office--mt" title="ex-officio"><span class="bo-teks"><span>' + esc(tr('Pengerusi Badan Perhubungan')) + '</span> <span data-i18n-skip>' + esc(namaNegeri(p)) + '</span></span></span>';   // v15.23: satu anak flex (dahulu "Pera k" terpotong)
   }
   var API = { CONFIG: CONFIG, LOBI: LOBI, TINDAKAN: TINDAKAN, prosesBulan: prosesBulan, tawaranLobi: tawaranLobi, lobi: lobi, dekatiPresiden: dekatiPresiden, tindakan: tindakan,
-    pilihPengerusi: pilihPengerusi, lantikSemuaLain: lantikSemuaLain, senaraiLantikan: senaraiLantikan, sahkanLantikan: sahkanLantikan, lantikAjk: lantikAjk, menunggu: menunggu, status: status, htmlKad: htmlKad, lencanaHTML: lencanaHTML, htmlStruktur: htmlStruktur, htmlPusat: htmlPusat, senaraiPengerusiNegeri: senaraiPengerusiNegeri, layak: layak, negeriKecil: negeriKecil, namaNegeri: namaNegeri,
+    pilihPengerusi: pilihPengerusi, lantikSemuaLain: lantikSemuaLain, senaraiLantikan: senaraiLantikan, sahkanLantikan: sahkanLantikan, lantikAjk: lantikAjk, menunggu: menunggu, status: status, htmlKad: htmlKad, lencanaHTML: lencanaHTML, lencanaData: lencanaData, htmlStruktur: htmlStruktur, htmlPusat: htmlPusat, senaraiPengerusiNegeri: senaraiPengerusiNegeri, layak: layak, negeriKecil: negeriKecil, namaNegeri: namaNegeri,
     _senaraiCalon: senaraiCalon, _keadaan: keadaan, _bil: bilBahagian, id: ctx.id, aktif: ctx.aktif, tr: tr };
   if (ctx.sayap) {
     ['prosesBulan', 'tawaranLobi', 'lobi', 'dekatiPresiden', 'tindakan', 'pilihPengerusi', 'lantikAjk', 'menunggu', 'sahkanLantikan'].forEach(function (k) { var f = API[k]; API[k] = function () { return trObj(f.apply(null, arguments)); }; });

@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v15.24 — Turutan lencana Profil ikut pangkat (mockup v15.24-lencana dipersetujui)
+
+- Jawatan parti disusun ikut pangkat, tertinggi di atas; Pengerusi Badan Perhubungan (pangkat 8) / Ketua Sayap Negeri (pangkat 6) kini termasuk dalam susunan ini (dahulu ditambah di hujung). Cth. Ketua Angkatan Muda Negeri Perak → Ketua Angkatan Muda Cabang → Ketua Angkatan Muda Ranting.
+- Kemudian wakil rakyat & kerajaan (ADUN, Ahli Parlimen, Menteri, Senator, Speaker), kemudian Badan dan Veteran.
+
 ## v15.23 — Lencana Ketua Negeri terpotong (tangkapan skrin pemain)
 
 - Lencana Profil "Ketua Angkatan Muda Negeri Perak" dipapar sebagai dua lajur ("Pera k"): label dan nama negeri kini satu blok teks dalam lencana (`.bo-teks`).

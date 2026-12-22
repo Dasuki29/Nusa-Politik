@@ -850,7 +850,7 @@
     else { $('p-avatar').textContent = inisial(p.nama); }
     var lp = $('p-perwakilan'), sp = M ? M.getStatusPerwakilan(p) : null;
     if (lp) { var lb = sp && (sp.pau.lencana || sp.bahagian.lencana); lp.hidden = !lb; lp.textContent = lb || ''; }
-    var l = $('p-jawatan'); l.textContent = p.jawatan; l.className = 'badge-office badge-office--' + kelasLencana(p.jawatan);
+    var l = $('p-jawatan'); l.textContent = p.jawatan; l.removeAttribute('title'); l.className = 'badge-office badge-office--' + kelasLencana(p.jawatan);
     var sa = statusAhli(p), rg = sa.rg, gantung = sa.gantung, pecat = sa.pecat, bebasP = sa.bebas;   // v14.32: lencana status keahlian tersendiri
     if (gantung) { l.textContent = sa.hingga ? 'Ahli Digantung · hingga ' + sa.hingga : 'Ahli Digantung'; l.className = 'badge-office badge-office--gantung'; if (lp) { lp.hidden = true; } }     // v4.6
     if (pecat) { l.textContent = bebasP ? 'Ahli Politik Bebas' : (p.etika && p.etika.terhenti ? 'Keahlian Terhenti' : 'Dipecat · Bukan Ahli'); l.className = 'badge-office ' + (bebasP ? 'badge-office--bebas' : 'badge-office--pecat'); if (lp) { lp.hidden = true; } }   // v7.57/v7.58
@@ -871,14 +871,18 @@
       kg.innerHTML = '<strong>🔒 <span>Anda sedang menjalani hukuman penjara</span> · <span>bebas</span> ' + esc(kj.bebasLabel) + '</strong><span>Tiada AP, elaun atau jawatan kerajaan. Rayuan, pengampunan dan memoir di tab Profil › Harta › Integriti.</span>';
     }
     var jl = $('p-jawatan-lain');
-    if (jl) {
-      var semua = J ? J.ringkas(p) : [];
-      jl.innerHTML = semua.length > 1 ? semua.slice(1).map(function (j) {
-        return '<span class="badge-office badge-office--' + kelasLencana(j.jawatan) + '" title="' + esc(j.label) + '">' + esc(j.jawatan) + '</span>'; }).join(' ') : '';
+    if (jl) {                                                                            // v15.24: lencana disusun ikut pangkat: parti (termasuk Ketua Negeri) -> wakil rakyat / kerajaan -> Badan / Veteran
+      var semua = J ? J.ringkas(p) : [], pkJ = J && J.getJawatan ? J.getJawatan(p) : [], NGl = W.MyPolitikNegeri;
+      var items = semua.map(function (j, i) { var dj = pkJ.filter(function (x) { return x.kod === j.kod; })[0]; return { inner: esc(j.jawatan), kelas: kelasLencana(j.jawatan), title: j.label, pangkat: dj ? Number(dj.pangkat) || 0 : 0, utama: i === 0, n: i }; });
+      if (NGl && NGl.lencanaData) { [NGl.lencanaData(p), NGl.sayap && NGl.sayap.lencanaData ? NGl.sayap.lencanaData(p) : null].forEach(function (x, k) { if (x) { items.push({ inner: x.inner, kelas: x.kelas, title: x.title, pangkat: x.pangkat, negeri: true, n: 100 + k }); } }); }
+      items.sort(function (a, b) { return (b.pangkat - a.pangkat) || (a.n - b.n); });
+      if (!gantung && !pecat && items.length && items[0].negeri) { l.innerHTML = items[0].inner; l.className = 'badge-office badge-office--' + items[0].kelas; l.title = items[0].title || ''; items = items.slice(1); }
+      else { items = items.filter(function (x) { return !x.utama; }); }
+      jl.innerHTML = items.map(function (x) { return '<span class="badge-office badge-office--' + x.kelas + '" title="' + esc(x.title || '') + '">' + x.inner + '</span>'; }).join(' ');
       var lcn = W.NusaPRU_UI && W.NusaPRU_UI.lencana ? W.NusaPRU_UI.lencana(p) : '';                          // v7.3: lencana ADUN / MP / EXCO / Menteri
-      var lvt = (W.MyPolitikVeteran ? W.MyPolitikVeteran.lencanaHTML(p) : '') + (W.MyPolitikBadan ? W.MyPolitikBadan.lencanaHTML(p) : '') + (W.MyPolitikNegeri && W.MyPolitikNegeri.lencanaHTML ? W.MyPolitikNegeri.lencanaHTML(p) + (W.MyPolitikNegeri.sayap && W.MyPolitikNegeri.sayap.lencanaHTML ? W.MyPolitikNegeri.sayap.lencanaHTML(p) : '') : '');   // v15.21: Pengerusi / Ketua Sayap Negeri; v15.03: Veteran UMNO; v15.04: Badan UMNO
-      jl.innerHTML += lcn + lvt;
-      jl.hidden = semua.length <= 1 && !lcn && !lvt;
+      var lvt = (W.MyPolitikBadan ? W.MyPolitikBadan.lencanaHTML(p) : '') + (W.MyPolitikVeteran ? W.MyPolitikVeteran.lencanaHTML(p) : '');   // v15.03: Veteran UMNO; v15.04: Badan UMNO
+      jl.innerHTML += (items.length && lcn ? ' ' : '') + lcn + lvt;
+      jl.hidden = !items.length && !lcn && !lvt;
     }
     var sb = $('p-sayap'), SYd = W.MyPolitikSayap;                                       // v5.9: lencana laluan sayap
     if (sb && SYd) {
