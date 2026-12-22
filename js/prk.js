@@ -99,7 +99,7 @@
   var LABEL_LAWAN = { BERSATU: 'Bersatu', AMANAH: 'Amanah', GERAKAN: 'Gerakan' };
   function gabPemainPRK(kod) { return GAB_LAWAN[LABEL_LAWAN[kod] || kod] || null; }
   function lawanPRK(p, profil, lompat, bebas) {
-    var kod = p && p.parti, g = gabPemainPRK(kod), L;
+    var GSx = root.MyPolitikGabunganSendiri || (typeof require === 'function' ? require('./gabungan-sendiri.js') : null), kod = p && p.parti, g = gabPemainPRK(GSx ? GSx.wakilKod(p) : kod), L;   // v16.13
     var SWX = root.MyPolitikSarawakPH || null; if (!SWX) { try { SWX = typeof require === 'function' ? require('./ph-sarawak.js') : null; } catch (eX) { SWX = null; } }
     if (g === 'PH' && SWX && SWX.diSW(p)) { L = ['GPS', 'PSB']; }   // v14.38: PH di Sarawak berdepan GPS / PSB
     else if (g === 'PH') { L = { RURAL: ['PAS', 'Bersatu'], URBAN: ['Gerakan', 'Bersatu'], MIXED: ['Bersatu', 'PAS'] }[profil] || ['Bersatu', 'PAS']; }   // v13.37: pemain PH tidak berdepan rakan sendiri

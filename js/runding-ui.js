@@ -34,7 +34,7 @@
     var ok = h.tamat === 'berjaya';
     return '<p class="acara__ikon" aria-hidden="true">' + (ok ? '✅' : h.tamat === 'putus' ? '💥' : '❌') + '</p><p><b>' + mesejH(h) + '</b></p>' +
       '<div class="kv"><span>Persetujuan</span><b>' + h.persetujuan + ' / ' + h.sasaran + '</b></div>' +
-      (ok ? '<div class="kv"><span>Kerusi</span><b><span>kuota</span> <span data-i18n-skip>' + esc(W.MyPolitikSave.loadPlayer().parti || '') + '</span> (' + (h.sumber === 'prk' ? '<span>PRK ini</span>' : '<span>PRU semasa</span>') + ')</b></div>' : '') +
+      (ok ? '<div class="kv"><span>Kerusi</span><b><span>kuota</span> <span data-i18n-skip>' + esc(W.MyPolitikSave.loadPlayer().parti || '') + '</span> (' + (h.sumber === 'ps' ? '<span>kekal</span>' : h.sumber === 'prk' ? '<span>PRK ini</span>' : '<span>PRU semasa</span>') + ')</b></div>' : '') +
       (ok && h.tukar ? '<div class="kv"><span>Ditukar</span><b><span data-i18n-skip>' + esc(h.tukar.nama) + '</span> → <span data-i18n-skip>' + esc(RD.namaParti(h.rakan)) + '</span> (<span>PRU seterusnya</span>)</b></div>' : '') +
       (ok && h.dunKongsi ? '<div class="kv"><span>Kongsi DUN</span><b><span>satu DUN kepada</span> <span data-i18n-skip>' + esc(RD.namaParti(h.rakan)) + '</span></b></div>' : '') +
       (h.hubungan ? '<div class="kv"><span>Hubungan gabungan</span><b class="' + (h.hubungan < 0 ? 'neg' : 'pos') + '">' + (h.hubungan > 0 ? '+' : '') + h.hubungan + '</b></div>' : '') +

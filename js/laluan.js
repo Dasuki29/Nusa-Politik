@@ -234,7 +234,7 @@
     if (l.kompromi && !l.kompromi.selesai) { return l.kompromi; }
     var C = CONFIG.KOMPROMI, kunci = kunciPRU(p), K = KB(), k = K ? K.getKabinet(p) : null, P = PR(), mp = statusKerusi(p, 'MP');
     if (l.kompromiKunci === kunci) { return null; }
-    if (adalahPresiden(p) || pangkatUtama(p) < C.pangkat || !mp || !mp.kerajaan || !k || k.hasGovernmentRole || !k.lobi || partiSW(p) || serantau(p) || ['MCA', 'MIC', 'PPP', 'GERAKAN'].indexOf(p.parti) >= 0) { return null; }
+    if (adalahPresiden(p) || pangkatUtama(p) < C.pangkat || !mp || !mp.kerajaan || !k || k.hasGovernmentRole || !k.lobi || partiSW(p) || serantau(p) || ['MCA', 'MIC', 'PPP', 'GERAKAN', 'PSENDIRI'].indexOf(p.parti) >= 0) { return null; }
     var r = (o && o.rng) || benih(p, 'kompromi|' + kunci);
     l.kompromiKunci = kunci;
     if (r() >= C.peluang) { simpan(l, {}); return null; }

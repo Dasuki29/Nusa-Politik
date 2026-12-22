@@ -496,8 +496,8 @@
     istilah: IS_SENDIRI, istilahSongsang: [[/ di ibu pejabat parti/g, " di WTC Kuala Lumpur (Menara Dato' Onn)"], [/ at party headquarters/g, " at WTC Kuala Lumpur (Menara Dato' Onn)"]] };
   var kunciSendiri = '', RE_KOD = /\bPSENDIRI\b/g;
   function selaraskanSendiri(p) {
-    var x = p && p.partiSendiri; if (!x || !x.sk) { return; } var k = x.sk + '|' + x.nm + '|' + x.b + x.i + x.w1 + x.w2; if (k === kunciSendiri) { return; }
-    kunciSendiri = k; var i = SENARAI.PSENDIRI; i.nama = x.sk; i.penuh = x.nm; i.logo = x.logo || i.logo; i.warna = x.warna;
+    var x = p && p.partiSendiri; if (!x || !x.sk) { return; } var k = x.sk + '|' + x.nm + '|' + x.b + x.i + x.w1 + x.w2 + '|' + (x.gab ? x.gab.kod : ''); if (k === kunciSendiri) { return; }
+    kunciSendiri = k; var i = SENARAI.PSENDIRI; i.nama = x.sk; i.penuh = x.nm; i.logo = x.logo || i.logo; i.warna = x.warna; i.gabungan = x.gab ? x.gab.kod : null;
   }
   var SENARAI_KOD = Object.keys(SENARAI);
 

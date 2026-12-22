@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v16.13 — Parti sendiri: sertai gabungan (Peringkat 2a, mockup v16-gabungan dipersetujui)
+
+- **Tindakan › Parti › Hala tuju PRU › Sertai gabungan** (Kekuatan 40, 4 AP, RM 15,000): pilih BN, PH atau PN. Peluang = 40% + Kekuatan + pakatan lalu + dasar + pertembungan pengundi + Reputasi. Terima kuota yang ditawarkan (+8%) atau minta 2 kerusi lagi (-10%). Keputusan selepas 3 bulan; ditolak: Kekuatan -3, tunggu 6 bulan.
+- **Ahli gabungan**: kerusi pemain sentiasa dalam kuota, undi +8, lobi Menteri apabila gabungan menang. Hubungan turun 1 sebulan; di bawah 25 parti diberi amaran, kemudian boleh disingkirkan.
+- Tindakan: Majlis Tertinggi gabungan (hubungan +6), **tuntut kerusi tambahan** (mini game Rundingan Kerusi, sekali setiap PRU), keluar gabungan (Reputasi -5, Kekuatan -5, larangan 24 bulan). Menentang kerajaan gabungan di Dewan: hubungan -8.
+- Kad kerusi, Dewan, 222 Ahli Parlimen, PRK dan rundingan kerajaan mengikut gabungan. Jumlah 222 kerusi tidak berubah apabila parti masuk atau keluar.
+- Parti yang memegang kurang 20% kerusi kerajaan tidak boleh menuntut jawatan PM atau TPM. Jika Parlimen tergantung, ketua gabungan berunding secara automatik.
+- Tiga tajuk berita baharu: sertai, ditolak dan keluar gabungan.
+- Pembetulan: parti sendiri tanpa gabungan tidak lagi ditawarkan rundingan kerajaan seolah-olah mengetuai BN.
+- ANDAIAN: undi +8 (mockup +10) selepas simulasi; pecahan PH / BN ketika masuk PN ialah 58 / 42. Gabungan sendiri (Kekuatan 65) dan Sarawak belum dibuka.
+
 ## v16.12 — Kotak Reputasi (mockup v16-reputasi dipersetujui)
 
 - Kad atas kini ada empat kotak: IP, Dana, AP dan **Reputasi** (2 × 2 di telefon). Tekan untuk butiran: kesan sekarang, cara menaikkan dan lima perubahan terakhir daripada log.

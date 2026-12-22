@@ -46,12 +46,17 @@
   };
 
   /* ---------- data kerusi ---------- */
+  function GS() { return modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'); }
   function dataD() { var K = KP(); return K && K.dataSegera ? K.dataSegera() : null; }
   function cariParlimen(d, nama) { var out = null; Object.keys(d.parlimen).some(function (k) { if (samaNama(d.parlimen[k].nama, nama)) { out = d.parlimen[k]; return true; } return false; }); return out; }
   function cariDun(d, nama) { var out = null; Object.keys(d.dun).some(function (k) { if (samaNama(d.dun[k].nama, nama)) { out = d.dun[k]; return true; } return false; }); return out; }
   function namaParti(k) { return CONFIG.NAMA_PARTI[k] || k; }
   /** Kerusi pemain dan parti rakan yang memegang kuotanya. */
-  function konteks(p, jenis) {
+  function konteks(p, jenis, sumber) {
+    var gsK = GS(); if (sumber === 'ps' && gsK) {                             // v16.13: tuntut kerusi tambahan untuk parti sendiri
+      var kk = KP(), gg = gsK.gab(p), sk = gg ? gsK.calonTuntut(p) : null, rk = sk ? kk.CONFIG.GABUNGAN[gg].ahli.filter(function (z) { return z !== 'GERAKAN'; }).sort(function (a, b) { return kk.serasi(b, sk) - kk.serasi(a, sk); })[0] : null;
+      return { jenis: jenis, kerusi: sk ? sk.nama : '', gab: gg, rakan: rk, kod: sk ? sk.kod : null, s: sk };
+    }
     var K = KP(), d = dataD(), gab = K && K.gabunganParti ? K.gabunganParti(p && p.parti) : null;
     var nama = jenis === 'DUN' ? p.dun : p.bahagian, out = { jenis: jenis, kerusi: nama || '', gab: gab, rakan: null, kod: null, s: null };
     if (!gab || !d || !nama) { return out; }
@@ -87,7 +92,8 @@
   /** Boleh mula rundingan? sumber: 'prk' | 'pru' | 'negeri'. */
   function semak(p, sumber, jenis) {
     if (!p) { return { boleh: false, sebab: 'Tiada pemain.' }; }
-    var kx = konteks(p, jenis), k = kunci(p, sumber), r = getR(p);
+    var kx = konteks(p, jenis, sumber), k = kunci(p, sumber), r = getR(p);
+    if (sumber === 'ps') { var es = GS().semakTuntut(p); return { boleh: !es, sebab: es, kx: kx }; }
     if (!kx.gab) { return { boleh: false, sebab: 'Parti anda tidak berada dalam gabungan BN / PH / PN.', kx: kx }; }
     if (!kx.rakan) { return { boleh: false, sebab: 'Data kerusi tidak tersedia.', kx: kx }; }
     if (!k) { return { boleh: false, sebab: 'Tiada pilihan raya aktif.', kx: kx }; }
@@ -113,15 +119,15 @@
     var kx = c.kx, t = tuntutan(p, kx), r = getR(p), k = kunci(p, sumber);
     var a = { sumber: sumber, jenis: jenis, kunci: k, kerusi: kx.kerusi, kod: kx.kod, rakan: kx.rakan, gab: kx.gab, pusingan: 1, persetujuan: t.mula, sabar: CONFIG.SABAR, desak: 0, guna: [], hubungan: 0, myr: 0, tukar: null, dunKongsi: false, tuntutan: t };
     a.ayat = pilihAyat(rngR(p, a), JAWAB.buka, p.parti);
-    r.aktif = a; r.guna[k + ':' + jenis] = true;
-    var h = Sv.applyEffects({ ap: -CONFIG.AP }, { kiraTindakan: true, patch: { rundingMini: r }, log: { tindakan: 'runding_mini', nama: 'Rundingan kerusi ' + kx.kerusi + ' dengan ' + namaParti(kx.rakan), peringkat: 'negeri' } });
+    r.aktif = a; if (sumber !== 'ps') { r.guna[k + ':' + jenis] = true; }
+    var h = Sv.applyEffects({ ap: -(sumber === 'ps' ? GS().CONFIG.TUNTUT.ap : CONFIG.AP) }, { kiraTindakan: true, patch: Object.assign({ rundingMini: r }, sumber === 'ps' ? { partiSendiri: GS().tandaTuntut(p) } : {}), log: { tindakan: 'runding_mini', nama: 'Rundingan kerusi ' + kx.kerusi + ' dengan ' + namaParti(kx.rakan), peringkat: 'negeri' } });
     if (!h.ok) { return h; }
     return { ok: true, aktif: ringkasan(Sv.loadPlayer()).aktif };
   }
   /** Kad yang boleh dipilih bagi pusingan semasa. */
   function kadSenarai(p) {
     var r = getR(p), a = r.aktif; if (!a) { return []; }
-    var C = CONFIG.KAD, Sv = S(), kx = konteks(p, a.jenis), tk = calonTukar(p, kx), myr = Sv && Sv.kosSebenar ? Sv.kosSebenar(p, C.jentera.myr) : C.jentera.myr;
+    var C = CONFIG.KAD, Sv = S(), kx = konteks(p, a.jenis, a.sumber), tk = calonTukar(p, kx), myr = Sv && Sv.kosSebenar ? Sv.kosSebenar(p, C.jentera.myr) : C.jentera.myr;
     var sent = sentimen(p);
     return [
       { id: 'data', ikon: C.data.ikon, nama: C.data.nama, nilai: '+' + C.data.min + ' hingga +' + C.data.maks, ket: 'Reputasi ' + (Number(p.reputasi) || 50) + ' · sentimen ' + (sent > 0 ? '+' : '') + sent, boleh: true },
@@ -151,7 +157,8 @@
   function selesai(p, r, a, tamat, kesan, naik) {
     var Sv = S(), H = CONFIG.HASIL[tamat], patch = {}, hub = a.hubungan + (H.hubungan || 0);
     kesan.ip = (kesan.ip || 0) + H.ip;
-    if (tamat === 'berjaya') {
+    if (tamat === 'berjaya' && a.sumber === 'ps') { patch.partiSendiri = GS().hasilTuntut(p, a.kod); }
+    else if (tamat === 'berjaya') {
       r.menang = r.menang.concat([{ sumber: a.sumber, kunci: a.kunci, jenis: a.jenis, kerusi: a.kerusi, kod: a.kod, rakan: a.rakan, tahun: p.tahun }]).slice(-12);
       if (a.tukar) { r.serah = r.serah.concat([{ kod: a.tukar.kod, nama: a.tukar.nama, ke: a.rakan, kunci: kunciPRU(p), dariKunci: a.kunci }]).slice(-12); }
     }

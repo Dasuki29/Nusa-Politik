@@ -688,12 +688,12 @@
     var j = n.jumlah, pc = function (x) { return Math.max(0, x / j * 100).toFixed(1) + '%'; };
     var ket = n.status === 'MAJORITI' ? '<b>Majoriti mutlak.</b> <span>Parti anda membentuk kerajaan sendirian.</span>'
       : n.status === 'GABUNGAN' ? (n.gabungan ? '<b>Kerajaan gabungan.</b> <span>Rakan baharu: ' + esc(n.gabungan.join(', ')) + '.</span> ' : '<b>Tiada majoriti mutlak.</b> ') + '<span>Parti + rakan = ' + (n.parti + n.rakan) + ' kerusi (cukup ' + n.majoriti + ').</span> <span>Rundingan pembentukan kerajaan diperlukan.</span>'
-      : '<b>Gabungan anda ' + (n.parti + n.rakan) + ' kerusi, kurang daripada ' + n.majoriti + '.</b> <span>' + (adaRundingan(n) ? 'Parlimen tergantung: anda boleh mengajak gabungan lain membentuk kerajaan.' : 'Parti anda menjadi pembangkang.') + '</span>';
+      : '<b>Gabungan anda ' + (n.parti + n.rakan) + ' kerusi, kurang daripada ' + n.majoriti + '.</b> <span>' + (adaRundingan(n) ? 'Parlimen tergantung: anda boleh mengajak gabungan lain membentuk kerajaan.' : n.ahliGab ? 'Gabungan anda menjadi pembangkang.' : 'Parti anda menjadi pembangkang.') + '</span>';
     return '<p style="font-size:.85rem">Anda Presiden parti. ' + j + ' kerusi Parlimen; majoriti mudah ' + n.majoriti + '.</p>' +
       '<div class="pru-nas"><div class="p" style="width:' + pc(n.parti) + '"><span>Parti</span> ' + n.parti + '</div>' + (n.rakan ? '<div class="r" style="width:' + pc(n.rakan) + '"><span>Rakan</span> ' + n.rakan + '</div>' : '') + '<div class="b" style="width:' + pc(n.pembangkang) + '"><span>Lawan</span> ' + n.pembangkang + '</div></div>' +
       '<div class="kv"><span>🔴 Parti anda</span><b>' + n.parti + ' kerusi</b></div><div class="kv"><span>🔵 Rakan gabungan</span><b>' + n.rakan + ' kerusi</b></div><div class="kv"><span>⚫ Pembangkang</span><b>' + n.pembangkang + ' kerusi</b></div>' +
       '<p style="font-size:.85rem;margin-top:8px">' + ket + '</p>' +
-      (n.bolehPM || n.status === 'PEMBANGKANG' ? '' : '<p style="font-size:.8rem;color:var(--text-muted)">Anda bukan Ahli Parlimen yang menang, jadi tidak layak menjadi Perdana Menteri.</p>') +
+      (n.partiKecil ? '<p style="font-size:.8rem;color:var(--text-muted)">Parti anda parti kecil dalam gabungan: jawatan Perdana Menteri dan Timbalan dipegang parti utama. Anda boleh melobi portfolio Menteri.</p>' : n.bolehPM || n.status === 'PEMBANGKANG' ? '' : '<p style="font-size:.8rem;color:var(--text-muted)">Anda bukan Ahli Parlimen yang menang, jadi tidak layak menjadi Perdana Menteri.</p>') +
       '<p style="font-size:.72rem;color:var(--text-muted)">Anggaran permainan, bukan data pilihan raya sebenar.</p>';
   }
   /* v13.33 (Fasa 3): Rundingan Gabungan selepas Parlimen tergantung (js/rundingan.js). */
@@ -757,10 +757,10 @@
           (n.bolehPM ? opsi('PM', '👑 Tuntut jawatan Perdana Menteri', (n.penyandang ? 'PM penyandang. ' : '') + 'Peluang berjaya ± ' + n.peluangPM + '%. Gagal: hubungan gabungan ' + PRU.CONFIG.NASIONAL.GAGAL_PM_HUBUNGAN + ' dan anda menerima Timbalan PM.', true) : '') +
           (n.bolehPM || n.rakanPM ? opsi('TPM', '🤝 Terima Timbalan Perdana Menteri', 'Selamat. Rakan gabungan memegang jawatan Perdana Menteri.', true) : '') +
           opsiMB(false) + opsi('KABINET', '🗂️ Pilih portfolio kabinet', 'Lobi Menteri seperti biasa (guna IP dan Dana).', true) +
-          opsi('PEMBANGKANG', '🪧 Jadi pembangkang', 'Tolak gabungan. Kerajaan dibentuk tanpa anda.', true) + '</ul>',
+          (n.ahliGab ? '' : opsi('PEMBANGKANG', '🪧 Jadi pembangkang', 'Tolak gabungan. Kerajaan dibentuk tanpa anda.', true)) + '</ul>',
         butang: []
       });
-      if (!pil) { pil = 'PEMBANGKANG'; }
+      if (!pil) { pil = n.ahliGab ? 'KABINET' : 'PEMBANGKANG'; }
     }
     var r = PRU.rundingKerajaan(pil);
     if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }

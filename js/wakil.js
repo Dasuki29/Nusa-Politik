@@ -25,9 +25,10 @@
   function acak(t) { return benih(t)(); }
   function borneo(s) { return /^(12|13|15)$/.test(String(s.negeri)); }
   function SW(k) { return /^(PBB|PRS|SUPP|PDP|PSB)$/.test(k); }
-  function PN(p) { return /^(PAS|BERSATU)$/.test(p.parti); }
-  function PH(p) { return /^(PKR|DAP|AMANAH)$/.test(p.parti); }
-  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'PSENDIRI' ? 'PSENDIRI' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
+  function kodG(p) { var G = root.MyPolitikGabunganSendiri || null; if (!G && typeof require === 'function') { try { G = require('./gabungan-sendiri.js'); } catch (e) { G = null; } } return G ? G.wakilKod(p) : p && p.parti; }   // v16.13: parti sendiri dalam gabungan
+  function PN(p) { return /^(PAS|BERSATU)$/.test(kodG(p)); }
+  function PH(p) { return /^(PKR|DAP|AMANAH)$/.test(kodG(p)); }
+  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : kodG(p) === 'PSENDIRI' ? 'PSENDIRI' : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
 
   /* ---------- kesesuaian blok dengan kawasan ---------- */
   var SARAWAK = /^(PBB|PRS|SUPP|PDP|PSB)$/, SABAH = /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PBRS)$/;
@@ -97,7 +98,7 @@
   function data() { var K = KP(); return K && K.dataSegera ? K.dataSegera() : null; }
   function susun(p) {
     var d = data(); if (!p || !d || !p.kerusiNasional) { return null; } var b = blokKini(p); if (!b) { return null; }
-    var st = statusMP(p), k = JSON.stringify([p.id, p.parti, b, p.kerusiNasional.tahun, p.kerusiNasional.bulan, p.kerusiNasional.perubahan, st, (p.kerusiSejarah || []).length, p.kerusiNasional.lompatDari]);
+    var st = statusMP(p), k = JSON.stringify([p.id, p.parti, b, p.kerusiNasional.tahun, p.kerusiNasional.bulan, p.kerusiNasional.perubahan, st, (p.kerusiSejarah || []).length, p.kerusiNasional.lompatDari, kodG(p)]);
     if (cS.k !== k) { cS = { k: k, v: susunSebenar(p, d, b) }; } return cS.v;
   }
 

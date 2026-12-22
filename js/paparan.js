@@ -254,6 +254,7 @@
       rakan = Math.min(J - parti, Math.round(J * (0.14 + rng() * 0.12)));
       var PASm = modGab(p);                                                                              // v13.34: PAS (PN) atau PKR (PH)
       if (PASm) { var kp = PASm.kerusiParlimen(pop, rng); parti = kp.parti; rakan = kp.rakan; }   // v13.31: PN (PAS + rakan) bermula lebih lemah di peringkat persekutuan
+      if (p && p.parti === 'PSENDIRI' && kodG(p) !== 'PSENDIRI') { var aG = root.MyPolitikGabunganSendiri || require('./gabungan-sendiri.js'), sG = aG.asing(p, parti, rakan, pop, rekod.tahun, rekod.bulan, false); parti = sG.parti; rakan = sG.rakan; }   // v16.13: kerusi parti sendiri diasingkan daripada gabungan
       if (p && GRSk(p.parti)) {                                                          // v13.54: GRS = rakan Kerajaan Perpaduan (andaian 5-8 kerusi Parlimen)
         parti = 5 + Math.floor(rng() * 4); rakan = Math.min(J - parti, CONFIG.MAJORITI - parti + 8 + Math.floor(rng() * 30));
       }
@@ -343,16 +344,17 @@
     LAIN: { nama: 'Bebas & lain-lain', pendek: 'Bebas', warna: '#7A808C' }
   };
   /** v13.31: pemain PAS = slot gabungan pemain ialah Perikatan Nasional; slot lawan 'PN' dalaman mewakili Barisan Nasional. */
-  function adalahPN(p) { return !!p && (p.parti === 'PAS' || p.parti === 'BERSATU'); }   // v13.89: BERSATU
+  function kodG(p) { var G = root.MyPolitikGabunganSendiri || null; if (!G && typeof require === 'function') { try { G = require('./gabungan-sendiri.js'); } catch (e) { G = null; } } return G ? G.wakilKod(p) : p && p.parti; }   // v16.13: parti sendiri dalam gabungan
+  function adalahPN(p) { return !!p && (kodG(p) === 'PAS' || p.parti === 'BERSATU'); }   // v13.89: BERSATU
   /** v13.34: pemain PKR = slot gabungan pemain ialah Pakatan Harapan; slot lawan 'PH' dalaman mewakili Barisan Nasional. */
   function dipecatPp(p) { var PRx = root.MyPolitikPRU; try { return !!(p && PRx && PRx.dipecat && PRx.dipecat(p)); } catch (e) { return false; } }   // v15.18: bukan ahli parti (Bebas)
-  function adalahPH(p) { return !!p && (p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH'); }   // v13.37: DAP juga
+  function adalahPH(p) { return !!p && (kodG(p) === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH'); }   // v13.37: DAP juga
   function modGab(p) {
-    var n = p && p.parti === 'BERSATU' ? ['MyPolitikBersatu', './bersatu.js'] : adalahPN(p) ? ['MyPolitikPAS', './pas.js'] : p && p.parti === 'PSENDIRI' ? ['MyPolitikPartiSendiri', './parti-sendiri.js'] : p && p.parti === 'PSM' ? ['MyPolitikPSM', './psm.js'] : p && p.parti === 'BERJASA' ? ['MyPolitikBERJASA', './berjasa.js'] : p && p.parti === 'WARISAN' ? ['MyPolitikWarisan', './warisan.js'] : p && p.parti === 'DAP' ? ['MyPolitikDAP', './dap.js'] : p && p.parti === 'AMANAH' ? ['MyPolitikAmanah', './amanah.js'] : adalahPH(p) ? ['MyPolitikPKR', './pkr.js'] : null; if (!n) { return null; }
+    var n = p && p.parti === 'BERSATU' ? ['MyPolitikBersatu', './bersatu.js'] : adalahPN(p) ? ['MyPolitikPAS', './pas.js'] : p && kodG(p) === 'PSENDIRI' ? ['MyPolitikPartiSendiri', './parti-sendiri.js'] : p && p.parti === 'PSM' ? ['MyPolitikPSM', './psm.js'] : p && p.parti === 'BERJASA' ? ['MyPolitikBERJASA', './berjasa.js'] : p && p.parti === 'WARISAN' ? ['MyPolitikWarisan', './warisan.js'] : p && p.parti === 'DAP' ? ['MyPolitikDAP', './dap.js'] : p && p.parti === 'AMANAH' ? ['MyPolitikAmanah', './amanah.js'] : adalahPH(p) ? ['MyPolitikPKR', './pkr.js'] : null; if (!n) { return null; }
     return root[n[0]] || (typeof require === 'function' ? (function () { try { return require(n[1]); } catch (e) { return null; } })() : null);
   }
   /** v13.53: BERJASA (tanpa gabungan): slot 'PH' = Kerajaan Perpaduan (PH + BN), slot 'PN' = Perikatan Nasional. */
-  function adalahBERJASA(p) { return !!p && (p.parti === 'BERJASA' || p.parti === 'PSM' || p.parti === 'PSENDIRI' || p.parti === 'WARISAN'); }   // v13.55: Warisan juga parti tanpa gabungan
+  function adalahBERJASA(p) { return !!p && (p.parti === 'BERJASA' || p.parti === 'PSM' || kodG(p) === 'PSENDIRI' || p.parti === 'WARISAN'); }   // v13.55: Warisan juga parti tanpa gabungan
   function lawanGab(p) { if (p && p.parti === 'WARISAN') { return { PH: { nama: 'GRS & Kerajaan Perpaduan', pendek: 'Kerajaan', warna: '#1E5AA8' }, PN: GABUNGAN.PN }; } if (p && GRSk(p.parti)) { return { PH: { nama: 'Warisan', pendek: 'Warisan', warna: '#1E9E8A' }, PN: GABUNGAN.PN }; } if (adalahBERJASA(p)) { return { PH: { nama: 'Kerajaan Perpaduan (PH + BN)', pendek: 'PH+BN', warna: GABUNGAN.PH.warna }, PN: GABUNGAN.PN }; } return adalahPN(p) ? { PH: GABUNGAN.PH, PN: GABUNGAN.BN } : adalahPH(p) ? { PH: GABUNGAN.BN, PN: GABUNGAN.PN } : { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; }
   /** Pecah kerusi pembangkang kepada PH/PN (anggaran deterministik). Jika parti anda kalah, PH diberi bahagian lebih besar (gabungan pembangkang utama). */
   function pecahPembangkang(p, k, jumlah, kerajaan, kunci) {
@@ -369,7 +371,7 @@
     if (p && p.parti === 'PSB' && !dun) { return { nama: 'Parti Sarawak Bersatu', pendek: 'PSB' }; }   // v10.3: pembangkang di luar Kerajaan Perpaduan
     if (p && SW(p.parti)) { return dun ? { nama: 'Gabungan Parti Sarawak', pendek: 'GPS' } : { nama: 'Kerajaan Perpaduan', pendek: 'Perpaduan' }; }
     if (p && p.parti === 'WARISAN') { return { nama: 'Warisan', pendek: 'Warisan', warna: '#4FB3E8' }; }   // v13.55
-    if (p && p.parti === 'PSENDIRI' && p.partiSendiri) { return { nama: p.partiSendiri.nm, pendek: p.partiSendiri.sk, warna: p.partiSendiri.warna || '#555B66' }; }   // v16.11
+    if (p && kodG(p) === 'PSENDIRI' && p.partiSendiri) { return { nama: p.partiSendiri.nm, pendek: p.partiSendiri.sk, warna: p.partiSendiri.warna || '#555B66' }; }   // v16.11
     if (p && p.parti === 'PSM') { return { nama: 'Parti Sosialis Malaysia', pendek: 'PSM', warna: '#C8102E' }; }   // v14.96
     if (adalahBERJASA(p)) { return { nama: 'BERJASA', pendek: 'BERJASA', warna: '#76094A' }; }   // v13.53
     if (p && GRSk(p.parti)) { return dun ? { nama: 'Gabungan Rakyat Sabah', pendek: 'GRS', warna: '#1E5AA8' } : { nama: 'Kerajaan Perpaduan', pendek: 'Perpaduan' }; }   // v13.54

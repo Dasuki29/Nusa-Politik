@@ -80,6 +80,15 @@
     ps_lancar: { s: 94, g: 'menang', j: ['Parti baharu', 'New party'], n: ['{o} lancar {x}', '{o} launches {x}'], p: ['Ribuan hadir pelancaran {x}', 'Thousands attend {x} launch'], k: ['{x} dilancarkan: satu lagi parti serpihan?', '{x} launched: just another splinter party?'],
       f: ['{x} dilancarkan dengan {o} sebagai Presiden pengasas.', '{x} was launched with {o} as founding President.'], tp: ['Majlis itu dihadiri penyokong dari beberapa negeri.', 'Supporters came from several states.'], tk: ['Pemerhati berkata parti baharu sukar memenangi kerusi.', 'Observers say new parties struggle to win seats.'],
       q: ['Parti ini milik rakyat.', 'This party belongs to the people.'], c: ['{o} melancarkan logo parti.', '{o} unveils the party logo.'] },
+    ps_gab_masuk: { s: 90, g: 'menang', j: ['Gabungan parti', 'Coalition'], n: ['{x} sertai {y}', '{x} joins {y}'], p: ['{y} makin kuat dengan {x}', '{y} grows stronger with {x}'], k: ['{x} jual prinsip untuk kerusi?', 'Did {x} trade principles for seats?'],
+      f: ['{y} menerima {x} pimpinan {o} sebagai parti komponen.', '{y} has accepted {x}, led by {o}, as a component party.'], tp: ['Kedua-dua pihak bersetuju tentang kuota kerusi.', 'Both sides agreed on a seat quota.'], tk: ['Sebahagian ahli bimbang identiti parti akan hilang.', 'Some members fear the party will lose its identity.'],
+      q: ['Kami masuk untuk membawa suara rakyat.', 'We are joining to bring the people\'s voice.'], c: ['{o} selepas mesyuarat gabungan.', '{o} after the coalition meeting.'] },
+    ps_gab_tolak: { s: 74, g: 'kalah', j: ['Gabungan parti', 'Coalition'], n: ['{y} tolak permohonan {x}', '{y} rejects {x}'], p: ['{x} terus bergerak sendiri', '{x} carries on alone'], k: ['{x} tidak laku di mata {y}', '{x} fails to impress {y}'],
+      f: ['{y} memutuskan untuk tidak menerima {x} buat masa ini.', '{y} has decided not to accept {x} for now.'], tp: ['Permohonan baharu boleh dibuat kemudian.', 'A new application can be made later.'], tk: ['Parti komponen bimbang tentang pembahagian kerusi.', 'Component parties worry about seat allocation.'],
+      q: ['Kami hormati keputusan itu.', 'We respect the decision.'], c: ['{o} selepas keputusan diumumkan.', '{o} after the decision was announced.'] },
+    ps_gab_keluar: { s: 88, g: 'gugur', j: ['Gabungan parti', 'Coalition'], n: ['{x} keluar daripada {y}', '{x} leaves {y}'], p: ['{x} pilih jalan sendiri', '{x} chooses its own path'], k: ['Perpecahan: {x} tinggalkan {y}', 'Split: {x} walks out on {y}'],
+      f: ['{x} pimpinan {o} tidak lagi menjadi parti komponen {y}.', '{x}, led by {o}, is no longer a component of {y}.'], tp: ['Parti itu kini bebas menentukan calonnya.', 'The party is now free to choose its candidates.'], tk: ['Pemerhati menjangka parti itu sukar mempertahankan kerusi.', 'Observers expect it to struggle to hold its seats.'],
+      q: ['Prinsip lebih penting daripada jawatan.', 'Principles matter more than posts.'], c: ['{o} mengumumkan keputusan parti.', '{o} announces the party\'s decision.'] },
     disiplin: { s: 78, g: 'skandal', j: ['Tindakan disiplin', 'Disciplinary action'], n: ['Parti kenakan tindakan ke atas {o}', 'Party takes action against {o}'], p: ['{o} akur tindakan parti', '{o} accepts party decision'], k: ['{o} dihukum parti sendiri', '{o} punished by own party'],
       f: ['Lembaga Disiplin {z} mengenakan tindakan terhadap {o}: {x}.', 'The {z} Disciplinary Board took action against {o}: {x}.'], tp: ['Beliau dijangka mengemukakan penjelasan.', 'An explanation is expected.'], tk: ['Kes itu menjejaskan imej parti di peringkat akar umbi.', 'The case hurts the party\'s image at the grassroots.'],
       q: ['Saya hormati proses parti.', 'I respect the party process.'], c: ['{o} keluar dari ibu pejabat parti.', '{o} leaves party headquarters.'] },
@@ -176,7 +185,7 @@
   }
   function pihakKerajaan(p) {
     var k = p.kerusiNasional; if (k && typeof k.kerajaan === 'boolean') { var B = modul('MyPolitikBebas', 'bebas.js'), sk = B && B.sikap ? B.sikap(p) : null; return sk ? sk === 'kerajaan' : k.kerajaan; }
-    return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB|PSENDIRI)$/.test(p.parti || 'UMNO');
+    return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB|PSENDIRI)$/.test((modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js') || { wakilKod: function (z) { return z.parti; } }).wakilKod(p) || 'UMNO');
   }
   function skorJawatan(x) { return /^Presiden/.test(x) ? 93 : /Timbalan Presiden|Naib Presiden/.test(x) ? 84 : /Perwakilan/.test(x) ? 41 : /Majlis|MKT|Pusat|Malaysia|Kebangsaan|Jawatankuasa Kerja/.test(x) ? 78 : /Negeri|Perhubungan/.test(x) ? 72 : /Cawangan|Ranting/.test(x) ? 48 : /Ketua/.test(x) ? 71 : 55; }
 
@@ -202,6 +211,9 @@
     if ((t === 'pru_calon' || t === 'pru_bebas' || t === 'prk_calon') && (m = /(?:Dicalonkan(?: serentak)?:?|Calon Bebas(?: PRK)?:?)(?: PRK)? ([^(+]+)/.exec(n))) { return hasil('calon', { x: m[1].trim() }); }
     if (t === 'lompat_parti' && (m = /: (\S+) → (\S+)/.exec(n))) { return hasil('lompat', { x: m[2], y: m[1] }); }
     if (/^ps_(mohon|lulus|tolak|lancar)$/.test(t) && (m = /(?:mendaftarkan|meluluskan|permohonan|Melancarkan) ([^(]+?)(?: \(\w+\))?$/.exec(n))) { return hasil(t, { x: m[1] }); }   // v16.11
+    if (t === 'ps_gab_masuk' && (m = /^(\S+) menyertai (.+)$/.exec(n))) { return hasil(t, { x: m[1], y: m[2] }); }   // v16.13
+    if (t === 'ps_gab_keluar' && (m = /^(\S+) keluar daripada (.+)$/.exec(n))) { return hasil(t, { x: m[1], y: m[2] }); }
+    if ((t === 'ps_gab_tolak' || t === 'ps_gab_singkir') && (m = /^(.+) (?:menolak|menyingkirkan) (\S+)$/.exec(n))) { return hasil(t === 'ps_gab_tolak' ? t : 'ps_gab_keluar', { x: m[2], y: m[1] }); }
     if (t === 'disiplin' && (m = /^(Amaran|Gantung hak keahlian|Dilarang bertanding|Dipecat daripada parti):/.exec(n))) { return hasil('disiplin', { x: m[1] }, /Dipecat/.test(m[1]) ? 92 : m[1] === 'Amaran' ? 62 : 0); }
     if (/^pemilihan_/.test(t) && (m = /^(Menang|Kalah) (.+)$/.exec(n))) { return hasil(m[1] === 'Menang' ? 'parti_menang' : 'parti_kalah', { x: m[2] }, skorJawatan(m[2]) - (m[1] === 'Menang' ? 0 : 6)); }
     if (t === 'sprm_bela') { return hasil('sprm_kes'); } if (t === 'sprm_surat' || t === 'sprm_audit') { return hasil('sprm'); }
