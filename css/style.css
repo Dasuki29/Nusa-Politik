@@ -1130,8 +1130,9 @@ html, body { overflow-x: clip; }
 .lp-ring { font-size: .82rem; margin: 6px 0; }
 
 /* v13.52: Yang di-Pertua Negeri (Istana) */
-.tyt-ban { background: linear-gradient(135deg, #5B1A6E, #2B0F3A); color: #fff; border-radius: var(--radius); padding: 10px; margin-bottom: 8px; }
-.tyt-ban small { display: block; color: #E8D5F2; font-size: .78rem; }
+.tyt-ban { background: #FFE45C; color: #111; border: 3px solid #15151B; box-shadow: 4px 4px 0 #15151B; border-radius: 12px; padding: 10px 13px; margin: 0 4px 12px 0; }
+.tyt-ban b { display: flex; align-items: center; gap: 8px; } .tyt-ban b .ik { font-size: 1.6rem; flex: none; }
+.tyt-ban small { display: block; color: #111; font-size: .8rem; margin-top: 2px; }
 .tyt-bar i { background: #F5C518 !important; }
 .tyt-ev { border: 2px solid #5B1A6E; border-radius: var(--radius); padding: 8px 10px; margin: 8px 0; background: rgba(91, 26, 110, .08); }
 .tyt-ev small { display: block; color: var(--text-muted); font-size: .8rem; margin-top: 2px; }
@@ -1140,8 +1141,6 @@ html, body { overflow-x: clip; }
 .sl-pil { border: 2px solid var(--border); border-radius: var(--radius); padding: 8px 10px; margin: 8px 0; }
 .sl-pil.is-on { border-color: #F5C518; }
 .sl-pil small { display: block; color: var(--text-muted); font-size: .8rem; margin-top: 2px; }
-.sl-ban { background: linear-gradient(135deg, #0E4D64, #082A3A); }
-.sl-ban small { color: #CFE8F2; }
 .gk-jad { width: 100%; border-collapse: collapse; font-size: .84rem; margin: 6px 0; }
 .gk-jad th { text-align: left; font-size: .7rem; text-transform: uppercase; color: var(--text-muted); padding: 4px; border-bottom: 2px solid var(--border); }
 .gk-jad td { padding: 5px 4px; border-bottom: 1px dashed var(--border); }
@@ -1252,7 +1251,7 @@ details.pf-info > summary { font-weight: 700; cursor: pointer; }
 @media (max-width: 640px) { .pf-jubin-grid { grid-template-columns: 1fr 1fr; } }
 
 /* v14.21: Senator Dewan Negara */
-.sn-ban { background: linear-gradient(135deg, #3B1F5C, #7A2E5C) !important; }
+.sn-ban { background: #C8102E; color: #fff; } .sn-ban small { color: #fff; }
 .sn-kerusi { height: 14px; border: 2px solid var(--border); border-radius: 6px; overflow: hidden; background: #9AA1AE; margin: 2px 0 8px; }
 .sn-kerusi i { display: block; height: 100%; background: #1D4E9E; }
 .sn-ruu { border: 2px solid var(--border); border-radius: var(--radius); padding: 8px 10px; margin: 8px 0; font-size: .85rem; }
@@ -1271,7 +1270,7 @@ details.pf-info > summary { font-weight: 700; cursor: pointer; }
 .jm-tag--teknokrat { background: #E3D7FF; }   /* v14.22 */
 
 /* v14.23: Yang di-Pertua Dewan Negara */
-.sn-ban--ydp { background: linear-gradient(135deg, #5C1F1F, #9E2B2B) !important; }
+.sn-ban--ydp { background: #FFE45C; color: #111; } .sn-ban--ydp small { color: #111; }
 .sn-pilih .prkl-act { border-top-color: rgba(0,0,0,.2); }
 
 /* v14.27: kertas undi dalam mesyuarat */

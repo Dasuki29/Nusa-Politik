@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.07 — Ikon tab gaya komik (mockup v16-ikon-tab dipersetujui)
+
+- Sembilan tab utama (Peta, Tindakan, Profil, Pemilihan, Mesyuarat, Dewan, Istana, Kedutaan, Pilihan Raya) memakai ikon SVG sendiri (`js/ikon.js`) dan bukan emoji, jadi rupanya sama pada semua peranti. Versi mod gelap bergaris cerah.
+- Tab yang dipilih: kotak kuning dan teks gelap (dahulu teks kuning di atas putih sukar dibaca); sama di navigasi bawah dan tab atas.
+- Banner Yang di-Pertua Negeri, Duta dan Yang di-Pertua Dewan Negara kini kuning; Senator merah. Gradien ungu dan biru dibuang.
+- Emoji di tempat lain tidak berubah.
+
 ## v16.06 — Istiadat kurniaan gelaran 3D (maklum balas baris 98, prototaip v16-gelaran-3d dipersetujui)
 
 - Apabila gelaran dikurniakan (Datuk, Dato', gelaran negeri, Tan Sri, Tun, termasuk Tun ketika dilantik Yang di-Pertua Negeri), istiadat 3D ~6 saat dimainkan: berjalan ke pentas, bintang tersemat, hadirin bertepuk tangan, nama lama bertukar kepada nama bergelar. Boleh dilangkau.

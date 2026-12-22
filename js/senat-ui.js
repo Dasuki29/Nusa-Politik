@@ -42,7 +42,7 @@
       var k = SN.keadaan(p); if (!k.aktif) { return ''; }
       var a = k.a, kr = k.kerajaan, ln = C.KERUSI - kr, h = '<section class="card sn-panel">';
       var ydp = k.jawatan === 'ydp', elaun = ydp ? C.YDP.elaun : k.jawatan === 'tydp' ? C.TYDP.elaun : C.ELAUN;   // v14.23
-      h += '<div class="tyt-ban sn-ban' + (ydp ? ' sn-ban--ydp' : '') + '"><b>' + (ydp ? '⚖️ Yang di-Pertua Dewan Negara' : k.jawatan === 'tydp' ? '🏛️ Timbalan Yang di-Pertua · Senator' : '🏛️ ' + (k.menteri ? esc(k.menteri.portfolio) + ' · Senator' : 'Senator · Dewan Negara')) + '</b><small>' + esc(k.label) + ' · Penggal ' + a.penggal + ' · bulan ' + k.bulanKe + ' daripada ' + C.PENGGAL + (a.sumber === 'sbn' && !k.jawatan ? '' : ' · Elaun ' + rm(elaun)) + '</small></div>';
+      h += '<div class="tyt-ban sn-ban' + (ydp ? ' sn-ban--ydp' : '') + '"><b>' + (window.NusaIkon ? window.NusaIkon.svg('dewan') : '') + '<span>' + (ydp ? 'Yang di-Pertua Dewan Negara' : k.jawatan === 'tydp' ? 'Timbalan Yang di-Pertua · Senator' : (k.menteri ? esc(k.menteri.portfolio) + ' · Senator' : 'Senator · Dewan Negara')) + '</span></b><small>' + esc(k.label) + ' · Penggal ' + a.penggal + ' · bulan ' + k.bulanKe + ' daripada ' + C.PENGGAL + (a.sumber === 'sbn' && !k.jawatan ? '' : ' · Elaun ' + rm(elaun)) + '</small></div>';
       if (k.lobi && k.lobi.boleh) { h += act('🏛️ Lobi Portfolio Kerajaan (Senator)', 'Parti dalam kerajaan · 1 percubaan setiap penggal Senator · peluang 10% lebih rendah (tiada kerusi)', btn('lobi', 'Buka Lobi', true, 'btn--gold')); }
       h += meter('Pengaruh Senat', a.pengaruh) + (ydp ? meter('Kewibawaan Kerusi (berkecuali)', k.kewibawaan) : '') + meter('Hubungan Kerajaan', a.hubungan) + meter('Kehadiran', a.kehadiran, '%');
       if (k.pemilihan) {

@@ -6547,6 +6547,15 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  /* v16.07 Ikon tab */
+  ["Peta Pengaruh", "Influence Map"],
+  ["Tindakan Pemain", "Player Actions"],
+  ["Mesyuarat & Usul", "Meetings & Motions"],
+  ["Dewan Rakyat", "Dewan Rakyat"],
+  ["Dewan Negara", "Senate"],
+  ["Tuan Yang Terutama Yang di-Pertua Negeri {a}", "His Excellency the Governor of {a}"],
+  ["Timbalan Yang di-Pertua · Senator", "Deputy President · Senator"],
+  ["Senator · Dewan Negara", "Senator · Dewan Negara (Senate)"],
   /* v16.06 Istiadat gelaran 3D */
   ["Istiadat Pengurniaan", "Investiture Ceremony"],
   ["Persekutuan", "Federal"],

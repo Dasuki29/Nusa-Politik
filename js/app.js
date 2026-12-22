@@ -1782,6 +1782,9 @@
     if (fk) { var f = el.querySelector('[data-fk="' + fk.replace(/"/g, '\\"') + '"]'); if (f && !f.disabled) { f.focus({ preventScroll: true }); } }
   }
 
+  /* v16.07: ikon tab kekal dalam HTML; di sini hanya label dan lencana dikemas kini */
+  function setLabel(t, teks) { var x = $('tab-' + t).querySelector('.tab__t'); if (x && x.getAttribute('data-bm') !== teks) { x.setAttribute('data-bm', teks); x.textContent = teks; } }
+  function lencanaTab(b, html) { if (!b) { return; } Array.prototype.forEach.call(b.querySelectorAll('.dot,.tab-seru'), function (x) { x.remove(); }); if (html) { b.insertAdjacentHTML('beforeend', html); } }
   function renderTabs(p) {
     var musim = musimPR(p);                                                       // v7.10: tab Pilihan Raya hanya muncul semasa musim pilihan raya (PRU/PRN/PRK)
     if (musim && !state.musimLalu) { state.tab = 'pilihanraya'; }
@@ -1791,7 +1794,7 @@
     var dwD = !!(W.MyPolitikDewan && W.MyPolitikDewan.aktif(p)), dwN = !!(W.MyPolitikDUN && W.MyPolitikDUN.aktif(p)), dwS = !!(W.MyPolitikSenat && W.MyPolitikSenat.aktif(p)), dw = dwD || dwN || dwS;   // v14.21: Senator                   // v7.55: tab Dewan Rakyat untuk Ahli Parlimen / Menteri
     if (!dw && state.tab === 'dewan') { state.tab = 'tindakan'; }
     $('tab-dewan').hidden = !dw; $('nav-dewan').hidden = !dw;
-    if (dw) { $('tab-dewan').textContent = (dwD && dwN) || (dwS && (dwD || dwN)) ? '🏛️ Dewan' : dwS ? '🏛️ Dewan Negara' : dwN ? '🏛️ DUN' : '🏛️ Dewan Rakyat'; $('nav-dewan').innerHTML = '<span class="icon" aria-hidden="true">🏛️</span>' + (dwN && !dwD ? 'DUN' : 'Dewan'); }
+    if (dw) { setLabel('dewan', (dwD && dwN) || (dwS && (dwD || dwN)) ? 'Dewan' : dwS ? 'Dewan Negara' : dwN ? 'DUN' : 'Dewan Rakyat'); $('nav-dewan').lastChild.textContent = dwN && !dwD ? 'DUN' : 'Dewan'; }
     var ist = !!(W.MyPolitikTYT && W.MyPolitikTYT.aktif(p));                     // v13.52: tab Istana untuk Yang di-Pertua Negeri
     if (ist && !state.istanaLalu) { state.tab = 'istana'; } state.istanaLalu = ist;
     if (!ist && state.tab === 'istana') { state.tab = 'tindakan'; }
@@ -1801,7 +1804,7 @@
     if (!dt && state.tab === 'kedutaan') { state.tab = 'tindakan'; }
     $('tab-kedutaan').hidden = !dt; $('nav-kedutaan').hidden = !dt;
     if (dt && W.MyPolitikDuta.pejabat) { var pj = W.MyPolitikDuta.pejabat(p), tk = $('tab-kedutaan'), nk = $('nav-kedutaan');   // v14.17: Suruhanjaya Tinggi bagi negara Komanwel
-      if (tk && tk.getAttribute('data-label') !== pj) { tk.setAttribute('data-label', pj); tk.textContent = '🌏 ' + pj; if (nk && nk.lastChild) { nk.lastChild.textContent = pj; } } }
+      if (tk && tk.getAttribute('data-label') !== pj) { tk.setAttribute('data-label', pj); setLabel('kedutaan', pj); if (nk && nk.lastChild) { nk.lastChild.textContent = pj; } } }
     var dl = document.querySelector('.dashboard-layout'); if (dl) { dl.classList.toggle('is-peta', state.tab === 'peta'); }   // v14.9: tab Peta lebar penuh (kad sisi disembunyikan)
     TABS.forEach(function (t) {
       var b = $('tab-' + t), a = t === state.tab;
@@ -1811,11 +1814,11 @@
     });
     Array.prototype.forEach.call($('bottom-nav').querySelectorAll('button'), function (b) { b.classList.toggle('is-active', b.getAttribute('data-tab') === state.tab); });
     var tp = $('tab-pemilihan'), seruD = !!(W.MyPolitikDAP && W.MyPolitikDAP.perluSasaran && W.MyPolitikDAP.perluSasaran(p)) || !!(W.MyPolitikAmanah && W.MyPolitikAmanah.perluSasaran && W.MyPolitikAmanah.perluSasaran(p));   // v14.69: Amanah   // v14.68: "!" Mesyuarat Pertama JTP menunggu sasaran
-    tp.innerHTML = '🗳️ Pemilihan' + (seruD ? '<b class="tab-seru" title="Mesyuarat parti: pilih jawatan sasaran">!</b>' : adalahTahunPemilihan(p.tahun) ? '<span class="dot" title="Tahun pemilihan"></span>' : '');
+    lencanaTab(tp, seruD ? '<b class="tab-seru" title="Mesyuarat parti: pilih jawatan sasaran">!</b>' : adalahTahunPemilihan(p.tahun) ? '<span class="dot" title="Tahun pemilihan"></span>' : '');
     var tm = $('tab-mesyuarat'), sedia = M && M.getKeadaanMesyuarat(p).peringkat.some(function (x) { return x.status === 'boleh_mula' || x.status === 'sedang'; });
     var nb = W.NusaPencapaian_UI ? W.NusaPencapaian_UI.bilBaru() : 0, hm = W.MyPolitikHarta && W.MyPolitikHarta.menunggu(S.loadPlayer());   // v8.30: lencana Profil (trofi baharu, pengisytiharan harta)
-    var tpf = $('tab-profil'); if (tpf) { tpf.innerHTML = '👤 Profil' + (nb || hm ? '<span class="dot" title="Ada perkara baharu di Profil"></span>' : ''); }
-    tm.innerHTML = '📜 Mesyuarat &amp; Usul' + (sedia ? '<span class="dot" title="Mesyuarat tersedia"></span>' : '');
+    var tpf = $('tab-profil'); if (tpf) { lencanaTab(tpf, nb || hm ? '<span class="dot" title="Ada perkara baharu di Profil"></span>' : ''); }
+    lencanaTab(tm, sedia ? '<span class="dot" title="Mesyuarat tersedia"></span>' : '');
   }
 
   function render() {                                                   // v14.86: loadPlayer dikongsi sepanjang satu render (Profil lambat / lag)

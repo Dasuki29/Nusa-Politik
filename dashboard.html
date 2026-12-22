@@ -128,15 +128,25 @@
     .tabs::-webkit-scrollbar { display: none; }
     .tab { flex: 1 0 auto; min-height: 46px; padding: .55rem 1rem; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); font: 600 .92rem var(--font-body); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s; }
     .tab:hover { color: var(--text); }
-    .tab[aria-selected="true"] { background: linear-gradient(135deg, var(--red), var(--red-dark)); color: #fff; box-shadow: var(--shadow-red); }
+    .tab[aria-selected="true"], html[data-tema="poster"] .tab[aria-selected="true"] { background: #FFE45C; color: #111; box-shadow: inset 0 0 0 2.5px #15151B; }
     .tab:focus-visible, .bottom-nav button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
     .tab[hidden], .bottom-nav button[hidden] { display: none !important; }
     .tab--khas:not([aria-selected="true"]) { color: var(--red); box-shadow: inset 0 0 0 2px var(--red); }
     .nav--khas { color: var(--red) !important; font-weight: 700; }
     .tab .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); margin-left: 6px; vertical-align: middle; }
     .bottom-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: none; border: 0; font: inherit; font-size: .68rem; color: var(--text-dim); cursor: pointer; }
-    .bottom-nav button .icon { font-size: 1.3rem; line-height: 1; }
-    .bottom-nav button.is-active { color: var(--gold); }
+    .bottom-nav button .icon { font-size: 1.65rem; line-height: 1; padding: 2px 9px; border: 2.5px solid transparent; border-radius: 12px; }
+    .bottom-nav button.is-active { color: var(--text); font-weight: 800; }
+    .bottom-nav button.is-active .icon { background: #FFE45C; border-color: #15151B; }
+    /* v16.07: ikon komik (js/ikon.js) */
+    .ik { width: 1em; height: 1em; display: block; overflow: visible; --g: #15151B; --p: #fff; }
+    .ik * { stroke: var(--g); stroke-width: 3.4; stroke-linejoin: round; stroke-linecap: round; }
+    .ik .w { stroke-width: 4.3; }
+    .ik .g { fill: none; } .ik .p { fill: var(--p); } .ik .k { fill: #FFC91F; } .ik .m { fill: #E4002B; } .ik .b { fill: #4AA3E0; } .ik .s { fill: #E3AC7C; } .ik .d { fill: #15151B; } .ik .r { fill: none; stroke: #E4002B; }
+    html[data-skema="gelap"] .bottom-nav button:not(.is-active) .ik, html[data-skema="gelap"] .tab:not([aria-selected="true"]) .ik { --g: #F4F1E6; --p: #2B2D38; }
+    .tab { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    .tab__i { font-size: 1.45rem; flex: none; }
+    .tab .dot, .tab .tab-seru { margin-left: 0; flex: none; }
     .panel[hidden] { display: none; }
     .panel > .card + .card { margin-top: var(--space-4); }
     .sub-title { margin: 0 0 var(--space-2); font-size: .8rem; text-transform: uppercase; letter-spacing: .1em; color: var(--text-dim); }
@@ -325,15 +335,15 @@
 
     <!-- 2. Tab navigasi utama -->
     <div class="tabs" role="tablist" aria-label="Menu utama">
-      <button class="tab" role="tab" id="tab-peta" data-tab="peta" aria-controls="panel-peta" aria-selected="true">🗺️ Peta Pengaruh</button>
-      <button class="tab" role="tab" id="tab-tindakan" data-tab="tindakan" aria-controls="panel-tindakan" aria-selected="false" tabindex="-1">⚡ Tindakan Pemain</button>
-      <button class="tab" role="tab" id="tab-profil" data-tab="profil" aria-controls="panel-profil" aria-selected="false" tabindex="-1">👤 Profil</button>
-      <button class="tab" role="tab" id="tab-pemilihan" data-tab="pemilihan" aria-controls="panel-pemilihan" aria-selected="false" tabindex="-1">🗳️ Pemilihan</button>
-      <button class="tab" role="tab" id="tab-mesyuarat" data-tab="mesyuarat" aria-controls="panel-mesyuarat" aria-selected="false" tabindex="-1">📜 Mesyuarat &amp; Usul</button>
-      <button class="tab" role="tab" id="tab-dewan" data-tab="dewan" aria-controls="panel-dewan" aria-selected="false" tabindex="-1" hidden>🏛️ Dewan Rakyat</button>
-      <button class="tab" role="tab" id="tab-istana" data-tab="istana" aria-controls="panel-istana" aria-selected="false" tabindex="-1" hidden>🏰 Istana</button>
-      <button class="tab" role="tab" id="tab-kedutaan" data-tab="kedutaan" aria-controls="panel-kedutaan" aria-selected="false" tabindex="-1" hidden>🌏 Kedutaan</button>
-      <button class="tab tab--khas" role="tab" id="tab-pilihanraya" data-tab="pilihanraya" aria-controls="panel-pilihanraya" aria-selected="false" tabindex="-1" hidden>📣 Pilihan Raya<span class="dot" title="Musim pilihan raya"></span></button>
+      <button class="tab" role="tab" id="tab-peta" data-tab="peta" aria-controls="panel-peta" aria-selected="true"><span class="tab__i" data-ikon="peta"></span><span class="tab__t">Peta Pengaruh</span></button>
+      <button class="tab" role="tab" id="tab-tindakan" data-tab="tindakan" aria-controls="panel-tindakan" aria-selected="false" tabindex="-1"><span class="tab__i" data-ikon="tindakan"></span><span class="tab__t">Tindakan Pemain</span></button>
+      <button class="tab" role="tab" id="tab-profil" data-tab="profil" aria-controls="panel-profil" aria-selected="false" tabindex="-1"><span class="tab__i" data-ikon="profil"></span><span class="tab__t">Profil</span></button>
+      <button class="tab" role="tab" id="tab-pemilihan" data-tab="pemilihan" aria-controls="panel-pemilihan" aria-selected="false" tabindex="-1"><span class="tab__i" data-ikon="pemilihan"></span><span class="tab__t">Pemilihan</span></button>
+      <button class="tab" role="tab" id="tab-mesyuarat" data-tab="mesyuarat" aria-controls="panel-mesyuarat" aria-selected="false" tabindex="-1"><span class="tab__i" data-ikon="mesyuarat"></span><span class="tab__t">Mesyuarat &amp; Usul</span></button>
+      <button class="tab" role="tab" id="tab-dewan" data-tab="dewan" aria-controls="panel-dewan" aria-selected="false" tabindex="-1" hidden><span class="tab__i" data-ikon="dewan"></span><span class="tab__t">Dewan Rakyat</span></button>
+      <button class="tab" role="tab" id="tab-istana" data-tab="istana" aria-controls="panel-istana" aria-selected="false" tabindex="-1" hidden><span class="tab__i" data-ikon="istana"></span><span class="tab__t">Istana</span></button>
+      <button class="tab" role="tab" id="tab-kedutaan" data-tab="kedutaan" aria-controls="panel-kedutaan" aria-selected="false" tabindex="-1" hidden><span class="tab__i" data-ikon="kedutaan"></span><span class="tab__t">Kedutaan</span></button>
+      <button class="tab tab--khas" role="tab" id="tab-pilihanraya" data-tab="pilihanraya" aria-controls="panel-pilihanraya" aria-selected="false" tabindex="-1" hidden><span class="tab__i" data-ikon="pilihanraya"></span><span class="tab__t">Pilihan Raya</span><span class="dot" title="Musim pilihan raya"></span></button>
     </div>
 
     <div class="dashboard-layout">
@@ -371,15 +381,15 @@
   </main>
 
   <nav class="bottom-nav" aria-label="Navigasi bawah" id="bottom-nav">
-    <button type="button" data-tab="peta"><span class="icon" aria-hidden="true">🗺️</span>Peta</button>
-    <button type="button" data-tab="tindakan"><span class="icon" aria-hidden="true">⚡</span>Tindakan</button>
-    <button type="button" data-tab="profil"><span class="icon" aria-hidden="true">👤</span>Profil</button>
-    <button type="button" data-tab="pemilihan"><span class="icon" aria-hidden="true">🗳️</span>Pemilihan</button>
-    <button type="button" data-tab="mesyuarat"><span class="icon" aria-hidden="true">📜</span>Mesyuarat</button>
-    <button type="button" data-tab="dewan" id="nav-dewan" hidden><span class="icon" aria-hidden="true">🏛️</span>Dewan</button>
-    <button type="button" data-tab="istana" id="nav-istana" hidden><span class="icon" aria-hidden="true">🏰</span>Istana</button>
-    <button type="button" data-tab="kedutaan" id="nav-kedutaan" hidden><span class="icon" aria-hidden="true">🌏</span>Kedutaan</button>
-    <button type="button" data-tab="pilihanraya" id="nav-pilihanraya" class="nav--khas" hidden><span class="icon" aria-hidden="true">📣</span>Pilihan Raya</button>
+    <button type="button" data-tab="peta"><span class="icon" aria-hidden="true" data-ikon="peta"></span>Peta</button>
+    <button type="button" data-tab="tindakan"><span class="icon" aria-hidden="true" data-ikon="tindakan"></span>Tindakan</button>
+    <button type="button" data-tab="profil"><span class="icon" aria-hidden="true" data-ikon="profil"></span>Profil</button>
+    <button type="button" data-tab="pemilihan"><span class="icon" aria-hidden="true" data-ikon="pemilihan"></span>Pemilihan</button>
+    <button type="button" data-tab="mesyuarat"><span class="icon" aria-hidden="true" data-ikon="mesyuarat"></span>Mesyuarat</button>
+    <button type="button" data-tab="dewan" id="nav-dewan" hidden><span class="icon" aria-hidden="true" data-ikon="dewan"></span>Dewan</button>
+    <button type="button" data-tab="istana" id="nav-istana" hidden><span class="icon" aria-hidden="true" data-ikon="istana"></span>Istana</button>
+    <button type="button" data-tab="kedutaan" id="nav-kedutaan" hidden><span class="icon" aria-hidden="true" data-ikon="kedutaan"></span>Kedutaan</button>
+    <button type="button" data-tab="pilihanraya" id="nav-pilihanraya" class="nav--khas" hidden><span class="icon" aria-hidden="true" data-ikon="pilihanraya"></span>Pilihan Raya</button>
   </nav>
 
   <!-- v7.16: Tetingkap Menu (rupa, struktur, perlembagaan, simpan, tukar watak) -->
@@ -669,6 +679,7 @@
   <script src="js/pembangkang-ui.js"></script>
   <script src="js/pwa.js"></script>
   <script src="js/paparan.js"></script>
+  <script src="js/ikon.js"></script>
   <script src="js/app.js"></script>
   <script src="js/maklumbalas.js"></script>
   <!-- Statistik lawatan tanpa kuki (GoatCounter) -->
