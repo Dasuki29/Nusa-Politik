@@ -490,6 +490,7 @@
 
     peristiwa = peristiwa.concat(tutupMusim(p));
     p = S.loadPlayer();
+    var BRm = muat('MyPolitikBerita', 'berita.js'), edisi = null; try { edisi = BRm ? BRm.susun(p) : null; } catch (eB) { edisi = null; }   // v16.10: akhbar bulan yang tamat
     var tahunBaharu = bulanLama >= 12, bulan = tahunBaharu ? 1 : bulanLama + 1, tahun = tahunBaharu ? tahunLama + 1 : tahunLama;
     var rg = regenerasi(p), E = muat('MyPolitikElection', 'election.js'), r;
 
@@ -687,6 +688,7 @@
 
     var PDN = muat('MyPolitikPendapatan', 'pendapatan.js');                                 // v14.42: rekod pendapatan sebenar bulan yang tamat (hujung, selepas semua aliran)
     if (PDN && PDN.tutupBulan) { PDN.tutupBulan({ bulan: bulanLama, tahun: tahunLama }); }
+    if (edisi) { BRm.terbit(edisi); }                                                            // v16.10
     peristiwa = peristiwa.concat(mesejMasuk(bulan, tahun, tahunBaharu));
     var akhir = S.loadPlayer(), tunai = penyesuaianTunai(asal, akhir, rg, logAtas);
     if (tunai && tunai.mesej) { peristiwa.push({ jenis: 'tunai', mesej: tunai.mesej }); }

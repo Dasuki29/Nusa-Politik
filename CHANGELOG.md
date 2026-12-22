@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.10 — Berita dalam game (maklum balas baris 93, mockup v16-berita dipersetujui)
+
+- Kad **Berita** dalam Tindakan › Utama: setiap bulan ada akhbar tentang bulan yang baru tamat. Tajuk datang daripada kejadian sebenar (pilihan raya, PRK, jawatan, kabinet, undi tidak percaya, krisis tular, SPRM, gelaran, projek mega, RUU, isu kawasan). Bulan yang sunyi: isu kawasan rekaan.
+- Tiga akhbar rekaan dengan sudut berbeza: **Suara Nusa** (neutral), **Warta Perdana** (menyokong kerajaan), **Lensa Rakyat** (mengkritik kerajaan). Jika pemain pembangkang, Warta mengkritik pemain dan Lensa menyebelahinya.
+- **Keratan akhbar anda**: maksimum 24 muka depan penting. **Simpan gambar**: PNG 1080 px dengan tanda "berita rekaan daripada permainan".
+- Paparan sahaja: tiada kesan pada IP, undi, AP atau Imej Awam. Tiada pop-up. Keratan kekal selepas lompat parti.
+- ANDAIAN: nama akhbar, petikan dan penduduk rekaan.
+
 ## v16.09 — Kerusi menteri dan 222 Ahli Parlimen (maklum balas baris 95, mockup v16-kerusi-menteri dipersetujui)
 
 - Kad **Jemaah Menteri** kini ada tiga paparan: **Senarai** (setiap menteri dan timbalan dengan kerusi, negeri, undi dan majoriti), **Peta kerusi** dan **222 kerusi** (carian, tapisan negeri / parti / kabinet).

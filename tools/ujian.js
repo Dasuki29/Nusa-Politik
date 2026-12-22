@@ -5938,6 +5938,27 @@ ujian('v16.09 Ahli Parlimen: 222 kerusi sama jumlah dengan carta, kerusi menteri
   const w5 = Wk.wakil(L()); if (w5.kabinet) { sama(w5.kabinet.filter((o) => o.jenis === 'teknokrat' && o.kod === null).length, 2, 'teknokrat = Senator'); } else { betul(false, 'kabinet GAGASAN'); }
 });
 
+ujian('v16.10 Berita: kejadian sebenar menjadi tajuk, sudut ikut pihak pemain, tiada pemegang tempat bocor, had simpanan, tiada kesan permainan', () => {
+  const B = g.MyPolitikBerita, L = () => S.loadPlayer(), C = g.MyPolitikCalendar, lg = (t, n, patch) => S.applyEffects({}, { kiraTindakan: false, patch: patch || {}, log: { tindakan: t, nama: n } });
+  sama(['Dato\' Sri Haji Ahmad Uji bin Karim', 'Tan Wei Ming', 'Kavitha a/p Rajan', 'Tun Aminah binti Ali'].map(B.pendek).join(','), 'Ahmad Uji,Tan Wei Ming,Kavitha,Aminah', 'nama pendek');
+  P.kosongkan(); P.daftar({ nama: 'Ahmad Uji bin Karim' }); P.tetap({ ip: 100 }); sama(B.getB(L()).edisi.length, 0, 'belum ada edisi');
+  const e0 = B.susun(L()); betul(B.K[e0.u.k].isi, 'bulan kosong: isu kawasan'); sama(JSON.stringify(e0), JSON.stringify(B.susun(L())), 'deterministik');
+  /* semua templat: tiga akhbar, dua bahasa, tiada {x} / undefined, tiga tajuk berbeza */
+  const ed = { t: 2031, b: 5, kj: true, nama: 'Ahmad Uji', tempat: 'Maran', negeri: 'Pahang', parti: 'UMNO' };
+  Object.keys(B.K).concat(['nasional', 'lain']).forEach((k) => ['BM', 'EN'].forEach((l) => { const T = ['suara', 'warta', 'lensa'].map((a) => B.teks({ k, d: { x: 'Contoh X', y: 'Contoh Y', m: 1234, u: 51.2, n: 0 } }, ed, a, l)); T.forEach((x) => betul(!/[{}]|undefined|null|NaN/.test(JSON.stringify(Object.values(x))), k + ' ' + l + ': ' + JSON.stringify(x))); if (B.K[k]) { sama(new Set(T.map((x) => x.tajuk)).size, 3, k + ' ' + l + ': tiga sudut'); } }));
+  /* sudut: kerajaan -> Warta memuji; pembangkang -> Warta mengkritik */
+  const x = { k: 'pru_menang', d: { x: 'Maran', m: 1234, u: 51.2 } }, j = (kj, a) => B.teks(x, Object.assign({}, ed, { kj }), a, 'BM').tajuk; sama(j(true, 'warta'), j(false, 'lensa'), 'pujian bertukar akhbar'); sama(j(true, 'lensa'), j(false, 'warta'), 'kritikan bertukar akhbar');
+  betul(/tanpa bertanding/.test(B.teks({ k: 'pru_menang', d: { x: 'Maran' } }, ed, 'suara', 'BM').isi), 'menang tanpa bertanding');
+  /* tafsiran log */
+  [['lobi_jaya', 'Dilantik: Menteri Kesihatan', 'lantik'], ['rombakan', 'Rombakan kabinet: digugurkan daripada Menteri Kesihatan', 'gugur'], ['kabinet_lucut', 'Lobi portfolio ditutup', null], ['dewan_tp', 'Kerajaan tumbang: undi tidak percaya (113)', 'tumbang'], ['dewan_tp', 'Selamat daripada undi tidak percaya (90)', 'selamat'], ['pru_calon', 'Dicalonkan serentak: Maran (Parlimen) + Chenor (DUN)', 'calon'], ['disiplin', 'Anda diberi amaran.', null], ['pemilihan_x', 'Kalah Ketua Bahagian', 'parti_kalah'], ['krisis_peta', 'Mengabaikan Banjir di Maran', 'krisis_abai'], ['regenerasi', 'Pendapatan', null]].forEach((q) => { const y = B.tafsir({ tindakan: q[0], nama: q[1] }, L()); sama(y ? y.k : null, q[2], q[0]); });
+  betul(B.tafsir({ tindakan: 'pemilihan_a', nama: 'Menang Presiden' }, L()).s > B.tafsir({ tindakan: 'pemilihan_b', nama: 'Menang Ketua Cawangan' }, L()).s + 30, 'Presiden lebih penting');
+  /* majuBulan menerbitkan edisi; kejadian paling penting di muka depan */
+  lg('kawasan_aktiviti', 'Aktiviti rakyat: Gotong-royong'); lg('lobi_jaya', 'Dilantik: Menteri Kesihatan'); const t0 = L().tahun, b0 = L().bulan; betul(C.majuBulan().ok, 'maju'); const b1 = B.getB(L());
+  sama([b1.edisi[0].u.k, b1.edisi[0].s[0].k, b1.edisi[0].t, b1.edisi[0].b, b1.keratan.length].join(), ['lantik', 'aktiviti', t0, b0, 1].join(), 'edisi bulan yang tamat');
+  for (let i = 0; i < 30; i++) { B.terbit(Object.assign({}, b1.edisi[0], { t: 2040 + i })); } const b2 = B.getB(L()); sama(b2.edisi.length + ',' + b2.keratan.length, '3,24', 'had simpanan'); betul(JSON.stringify(b2).length < 20000, 'saiz simpanan ' + JSON.stringify(b2).length);
+  const q0 = L(); B.terbit(e0); const q1 = L(); sama([q1.ip, q1.myr, q1.ap, q1.reputasi].join(), [q0.ip, q0.myr, q0.ap, q0.reputasi].join(), 'tiada kesan');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
