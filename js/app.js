@@ -1482,7 +1482,8 @@
     } catch (e) { /* abaikan */ }
     var gaya = '';
     try { if (WK) { var w = WK.tentukan(p); gaya = '<button type="button" class="pf-gaya" data-act="pf-sub" data-v="peribadi"><b>🎯 Gaya Kepimpinan: ' + esc(w.nama) + '</b><small>' + esc(w.huraian) + '</small></button>'; } } catch (e2) { /* abaikan */ }
-    return '<div class="pf-jubin-grid">' + t.join('') + '</div>' + gaya;
+    var pj = ''; try { pj = W.NusaPejabat3D ? W.NusaPejabat3D.kad(p) : ''; } catch (e3) { /* abaikan */ }   // v16.03: Pejabat Anda 3D
+    return pj + '<div class="pf-jubin-grid">' + t.join('') + '</div>' + gaya;
   }
   function panelProfil(p) {
     var hm = W.MyPolitikHarta && W.MyPolitikHarta.menunggu(p), nb = W.NusaPencapaian_UI ? W.NusaPencapaian_UI.bilBaru() : 0;
@@ -2645,6 +2646,6 @@
       }, true);
     } catch (e) { /* abai */ }
   })();
-  W.NusaUI = { modal: modal, toast: toast, render: render, esc: esc, fmt: fmt, lapor: urusPeristiwa, gotoTab: setTab, subProfil: function (id, kekal) { var r = subProfil(id); if (!kekal && state.tab !== 'profil') { setTab('profil'); } return r; }, subTindakan: function (id, kekal) { var r = subTindakan(id); if (!kekal && state.tab !== 'tindakan') { setTab('tindakan'); } return r; } };   // v14.19   // v7.3: dikongsi dengan js/pru-ui.js
+  W.NusaUI = { modal: modal, toast: toast, render: render, esc: esc, fmt: fmt, lapor: urusPeristiwa, gotoTab: setTab, subTindakan: function (id) { return subTindakan(id); }, subProfil: function (id, kekal) { var r = subProfil(id); if (!kekal && state.tab !== 'profil') { setTab('profil'); } return r; }, subTindakan: function (id, kekal) { var r = subTindakan(id); if (!kekal && state.tab !== 'tindakan') { setTab('tindakan'); } return r; } };   // v14.19   // v7.3: dikongsi dengan js/pru-ui.js
   mula();
 })();

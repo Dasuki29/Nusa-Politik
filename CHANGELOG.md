@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.03 — Pejabat Anda 3D (prototaip v16-pejabat-3d dipersetujui)
+
+- Profil › Ringkasan: kad "Pejabat Anda" membuka bilik 3D (pilihan). Lima tahap ikut jawatan tertinggi semasa: bilik gerakan Cawangan → Bahagian → wakil rakyat → Menteri → Perdana Menteri.
+- Isi bilik ikut simpanan: Stress (kertas dan kopi atas meja), bilangan pencapaian (piala), pasangan dan anak (gambar), warna parti (bendera, baju), sokongan parti (papan). Dipecat / Bebas: tiada bendera parti.
+- Ketik barang untuk maklumat dan butang pintasan ke bahagian berkaitan. Kerusi plastik dari bilik gerakan pertama dibawa ke setiap pejabat.
+- Apabila jawatan mengubah tahap pejabat: kad bertanda "Berpindah"; lawatan seterusnya memainkan babak pindah yang boleh dilangkau. Hilang jawatan = pejabat mengecil semula.
+- Tiada kesan pada angka permainan. Tiada WebGL, gagal dimuat atau terlalu perlahan: ditutup dengan notis. Enjin 3D kini v=3.
+- ANDAIAN: Menteri Besar, EXCO dan Timbalan Menteri memakai pejabat Menteri; Senator dan jawatan parti peringkat pusat (pangkat 8 ke atas) memakai pejabat wakil rakyat; bendera parti ialah warna sahaja, tanpa logo.
+
 ## v16.02 — Malam Pengiraan Undi 3D (prototaip v16-malam-undi-3d dipersetujui)
 
 - Selepas hari mengundi PRU: tawaran "Tonton (3D)" atau "Terus ke keputusan". Peta 222 kawasan Parlimen diumumkan satu demi satu, bar kerusi setiap blok ke garis 112, laju 1× / 3×, langkau bila-bila masa.

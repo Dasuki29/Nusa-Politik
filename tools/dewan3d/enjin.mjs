@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nusa Politik — tools/dewan3d/enjin.mjs   (v16.00; v16.02: + undi.mjs)
+   Nusa Politik — tools/dewan3d/enjin.mjs   (v16.00; v16.02: + undi.mjs; v16.03: + pejabat.mjs)
    SUMBER enjin 3D dewan. Fail yang dimuat permainan ialah js/dewan-3d-enjin.js (dibina daripada fail ini):
      cd tools/dewan3d && npm i --no-save three@0.188.0 esbuild
      npx esbuild enjin.mjs --bundle --minify --format=iife --legal-comments=inline --outfile=../../js/dewan-3d-enjin.js
@@ -8,6 +8,7 @@
    ========================================================================== */
 import * as T from 'three';
 import { buatUndi } from './undi.mjs';
+import { buatPejabat } from './pejabat.mjs';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 
@@ -154,4 +155,4 @@ export function buat(o) {
     mati: () => { mati = true; ro.disconnect(); ctl.dispose(); if (akar) buang(akar); renderer.dispose(); } };
   return api;
 }
-window.NusaDewan3DEnjin = { buat, susun, buatUndi };
+window.NusaDewan3DEnjin = { buat, susun, buatUndi, buatPejabat };
