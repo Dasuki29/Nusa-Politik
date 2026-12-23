@@ -5932,7 +5932,7 @@ ujian('v16.09 Ahli Parlimen: 222 kerusi sama jumlah dengan carta, kerusi menteri
   sama(w3.kerusi.find((q) => q.kod === z.kod).blok, 'PARTI', 'kerusi PRK bertukar'); sama(kira(w3), jum(KS.blok(L(), false)), 'jumlah selepas PRK'); sama(w3.kerusi.filter((q, i) => q.blok !== w1.kerusi[i].blok).length, 1, 'hanya satu kerusi berubah');
   betul(Wk.milikBlok(L(), 'PH').every((k) => w3.kerusi.find((q) => q.kod === k).blok === 'PH'), 'PRK luar: kerusi blok yang betul');
   /* kalah dan pembangkang */
-  jadi('PKR', 'kalah'); const w4 = Wk.wakil(L()); sama(w4.anda, null, 'kalah: tiada kerusi'); betul(w4.kerusi.find((q) => q.nama === L().bahagian).blok !== 'PARTI', 'kerusi yang tewas dipegang lawan'); sama(w4.kabinet, null, 'bukan kerajaan: tiada kabinet');
+  jadi('PKR', 'kalah'); const w4 = Wk.wakil(L()); sama(w4.anda, null, 'kalah: tiada kerusi'); betul(w4.kerusi.find((q) => q.nama === L().bahagian).blok !== 'PARTI', 'kerusi yang tewas dipegang lawan'); betul(w4.kabinet, 'v16.27: ahli gabungan kerajaan melihat kabinet walaupun tanpa jawatan'); { const q4 = L(), k4 = q4.kerusiNasional; P.tetap({ kerusiNasional: Object.assign({}, k4, { kerajaan: false }) }); sama(g.MyPolitikJemaah.senarai(L()), null, 'bukan kerajaan: tiada kabinet'); P.tetap({ kerusiNasional: k4 }); }
   /* Senator */
   jadi('GAGASAN', 'menang', 'PERDANA_MENTERI'); const J = g.MyPolitikJemaah, l = J.senarai(L()); l[2].jenis = 'teknokrat'; l[3].jenis = 'teknokrat'; P.tetap({ jemaah: { kunci: '2031-5', umum: true, senarai: l } });
   const w5 = Wk.wakil(L()); if (w5.kabinet) { sama(w5.kabinet.filter((o) => o.jenis === 'teknokrat' && o.kod === null).length, 2, 'teknokrat = Senator'); } else { betul(false, 'kabinet GAGASAN'); }
@@ -6294,6 +6294,23 @@ ujian('v16.26: meja rundingan membentuk kerajaan: tawaran, perjanjian, gagal, wa
   jg(); for (let i = 0; i < 3; i++) { r = M.majuJanji(0); betul(r.ok, r.ralat); } betul(r.siap); sama(L().janjiGabungan.length, 0); sama(L().ap, 7);
   jg({ tamat: 2031 * 12 + 4 }); const hb = PR.getPRU(L()).hubunganGabungan; let ev = M.prosesBulan().peristiwa; betul(/tidak ditunaikan/.test(ev[0].mesej)); sama(L().dewan.laras, C.JANJI.kestabilan); sama(PR.getPRU(L()).hubunganGabungan, Math.max(0, hb + C.JANJI.hubungan));
   jg(); P.tetap({ kerusiNasional: Object.assign({}, kn, { kerajaan: false }) }); ev = M.prosesBulan().peristiwa; sama(ev.length, 0); sama(L().janjiGabungan.length, 0, 'kerajaan tumbang: janji gugur tanpa penalti');
+});
+
+ujian('v16.27: siapa memerintah: PM, MB, kabinet lawan, EXCO, sejarah; kerusi ikut jawatan; IP sebenar', () => {
+  const G = g.MyPolitikPemerintah, A = g.NusaPaparan, KB = g.MyPolitikKabinet, L = () => S.loadPlayer(); P.daftar({ umur: 45 }); P.tetap({ tahun: 2030, bulan: 1, parti: 'UMNO', negeri: 'Johor' });
+  let k = G.kini(L()); sama(k.pusat, null); betul(k.pm.nama && k.mb.nama, 'sebelum PRU'); G.prosesBulan(); const n0 = L().pemerintah.pm.nama; P.tetap({ tahun: 2031, bulan: 2 }); G.prosesBulan(); sama(L().pemerintah.pm.nama, n0, 'nama tetap');
+  /* pembangkang: gabungan lawan memerintah */
+  P.tetap({ kerusiNasional: { tahun: 2031, bulan: 3, parti: 45, rakan: 15, pembangkang: 158, bebas: 4, kerajaan: false, dun: { jumlah: 56, kerajaan: 12, bebas: 1, pembangkang: 43, negeri: 'Johor' } }, bulan: 3 }); k = G.kini(L()); betul(k.pusat && !k.pusat.kami && /PH|PN/.test(k.pusat.gab), JSON.stringify(k.pusat)); betul(k.negeri && !k.negeri.kami);
+  const kl = G.kabinetLawan(L(), k.k); sama(kl[0].menteri, k.pm.nama); betul(kl.length > 25 && kl.every((x) => x.menteri)); sama(JSON.stringify(G.kabinetLawan(L(), G.kira(L()))), JSON.stringify(kl), 'tetap'); const ag = kl.filter((x) => /Hal Ehwal Agama/.test(x.portfolio))[0]; betul(/ (bin|binti) /.test(ag.menteri) && / (bin|binti) /.test(ag.timbalan)); betul(G.exco(L(), k.k).length >= 8);
+  G.prosesBulan(); betul(L().pemerintah.sejarah.length >= 1, 'pertukaran direkod'); const s1 = L().pemerintah.sejarah.length; G.prosesBulan(); sama(L().pemerintah.sejarah.length, s1, 'tidak berganda');
+  /* gabungan pemain memerintah; pemain tanpa jawatan tetap melihat kabinet; dilantik kemudian: nama tidak bertukar */
+  P.tetap({ kerusiNasional: { tahun: 2031, bulan: 3, parti: 90, rakan: 40, pembangkang: 88, bebas: 4, kerajaan: true, dun: { jumlah: 56, kerajaan: 40, bebas: 1, pembangkang: 15, negeri: 'Johor' } } }); k = G.kini(L()); betul(k.pusat.kami && k.pusat.gab === 'BN'); const jl = g.MyPolitikJemaah.senarai(L()); betul(jl && jl[0].menteri === k.pm.nama, 'PM sama dengan Jemaah Menteri'); G.prosesBulan();
+  KB.lantikTM('Timbalan Menteri Kewangan'); const jl2 = g.MyPolitikJemaah.senarai(L()); sama(jl2[0].menteri, jl[0].menteri, 'nama PM kekal selepas dilantik'); sama(jl2[5].menteri, jl[5].menteri);
+  /* pemain PM */
+  P.tetap({ kabinet: null }); KB.lantikKanan('PERDANA_MENTERI'); G.prosesBulan(); betul(L().pemerintah.pm.anda); P.tetap({ kabinet: null, tahun: 2034 }); G.prosesBulan(); const sj = L().pemerintah.sejarah.filter((x) => x.anda)[0]; betul(sj && sj.dari === 2031 && sj.hingga === 2034, JSON.stringify(sj));
+  P.tetap({ negeri: 'Wilayah Persekutuan Kuala Lumpur' }); sama(G.kini(L()).mb, null, 'WP tiada MB');
+  /* baris 123: IP dipaparkan = IP diterima */
+  [0, 100, 250, 900].forEach((ip) => { P.tetap({ ip: ip }); const j = g.NusaIP(20), a = L().ip; S.applyEffects({ ip: 20 }, { kiraTindakan: false }); sama(L().ip - a, j, 'IP pada ' + ip); });
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

@@ -6,7 +6,7 @@
    ========================================================================== */
 (function (W) {
   'use strict';
-  var D = W.document, KUNCI = 'nusa-dewan-3d', FAIL = 'js/dewan-3d-enjin.js?v=5';
+  var D = W.document, KUNCI = 'nusa-dewan-3d', FAIL = 'js/dewan-3d-enjin.js?v=6';
   var janji = null, en = null, el = null, data = null, dipasang = false, sidang = false;   // sidang: pentas sedang digunakan oleh modal belah bahagi
   function U() { return W.NusaUI || {}; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -39,6 +39,11 @@
   }
   function pandang(v) { if (!en) { return; } en.ke(v); tandaV(v); }
   function tandaV(v) { Array.prototype.forEach.call(el.querySelectorAll('[data-d3v]'), function (b) { var on = b.getAttribute('data-d3v') === v; b.classList.toggle('btn--primary', on); b.classList.toggle('btn--ghost', !on); b.setAttribute('aria-pressed', String(on)); }); }
+  /** v16.27: kerusi pemain ikut jawatan dalam susunan 3D sendiri (barisan hadapan untuk pemimpin). */
+  function duduk(E, d) {
+    var T = W.NusaDewan_UI && W.NusaDewan_UI.tempatDuduk; if (!d.anda || d.anda.tahap === undefined || !E.susun || !T) { return d; } var m = 0, b = null; d.blok.forEach(function (x) { if (d.anda.i >= m && d.anda.i < m + x.n) { b = [m, x.n]; } m += x.n; });
+    return b ? Object.assign({}, d, { anda: Object.assign({}, d.anda, { i: T(E.susun(d.jumlah).pos, b[0], b[1], d.anda.tahap, d.anda.nama) }) }) : d;
+  }
   /** Letak pentas (satu sahaja, dikongsi) ke dalam bekas dan papar data. */
   function pasang(bekas, d) {
     return muat().then(function (E) {
@@ -46,7 +51,7 @@
       if (!el) { binaEl(E); }
       bekas.innerHTML = ''; bekas.appendChild(el);
       en.latar(getComputedStyle(D.documentElement).getPropertyValue('--bg').trim() || '#FFE45C');
-      el.querySelector('[data-d3v="anda"]').hidden = !d.anda; el.querySelector('[data-d3v="speaker"]').textContent = d.ketua || 'Speaker'; info(null); en.batalUndi(); en.data(d); en.saiz(); return true;
+      el.querySelector('[data-d3v="anda"]').hidden = !d.anda; el.querySelector('[data-d3v="speaker"]').textContent = d.ketua || 'Speaker'; info(null); en.batalUndi(); en.data(duduk(E, d)); en.saiz(); return true;
     });
   }
   function gagal() { undur('Paparan 3D tidak dapat dimuat. Semak sambungan internet; carta 2D digunakan.'); }

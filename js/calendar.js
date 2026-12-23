@@ -712,6 +712,8 @@
     if (GKm && GKm.prosesBulan) { peristiwa = peristiwa.concat(GKm.prosesBulan().peristiwa || []); }
     var MJm = muat('MyPolitikMeja', 'meja.js');                             // v16.26: janji gabungan
     if (MJm && MJm.prosesBulan) { peristiwa = peristiwa.concat(MJm.prosesBulan().peristiwa || []); }
+    var PGm = muat('MyPolitikPemerintah', 'pemerintah.js');                      // v16.27: rekod PM dan MB
+    if (PGm) { PGm.prosesBulan(); }
     var SKm = muat('MyPolitikSokong', 'sokong.js');                                           // v14.8: sokong calon pertandingan lain
     if (SKm && SKm.prosesBulan) { peristiwa = peristiwa.concat(SKm.prosesBulan().peristiwa || []); }
     var PRK = muat('MyPolitikPRK', 'prk.js');                                                   // v7.6: sentimen nasional & PRK pertengahan penggal

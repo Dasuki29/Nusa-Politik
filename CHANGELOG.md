@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.27 — Istiadat angkat sumpah 3D, siapa memerintah (maklum balas baris 90, 116, 119, 122, 123)
+
+- **Istiadat angkat sumpah 3D** selepas PRU / PRN, sekali setiap pilihan raya: ketua kerajaan (PM, MB, KM, Premier), beramai-ramai (Timbalan PM, Menteri, EXCO), atau menyaksikan (wakil rakyat kerajaan). Dewan dan panji ikut negeri; singgahsana kosong (tiada watak Agong, Sultan atau Tuan Yang Terutama). Langkau, dan dimatikan bersama animasi istiadat gelaran. Enjin `tools/dewan3d/sumpah.mjs`.
+- **Siapa memerintah** (116, 122): kad di Tindakan › Kerajaan untuk semua pemain: PM, MB / KM / Premier, gabungan dan kerusi, kabinet dan EXCO (termasuk apabila anda pembangkang), pemimpin terdahulu. Kad Jemaah Menteri kini dipaparkan kepada semua ahli gabungan kerajaan. Nama menteri mengikut PRU, tidak bertukar apabila pemain dilantik.
+- **Kerusi ikut jawatan** (119): PM / MB / Ketua Pembangkang di barisan paling hadapan, kemudian Menteri / EXCO, pemimpin parti, penyokong (2D dan 3D).
+- **Carta kepimpinan terkini** (90) dalam tab Pemilihan.
+- **IP sebenar** (123): teks "+20 IP" kini menunjukkan IP selepas redaman (30 tempat). Kiraan tidak berubah.
+- ANDAIAN: pemimpin NPC diganti selepas dua penggal; sebelum PRU pertama, kerajaan persekutuan ialah Kerajaan Perpaduan.
+
 ## v16.26 — Rundingan membentuk kerajaan (maklum balas baris 102, mockup v16-runding-kerajaan dipersetujui)
 
 - **Meja rundingan** (Presiden, gabungan kurang 112 kerusi): 5 hari, sehari satu rakan dan satu tawaran. Persetujuan bermula pada separuh Kesediaan; 70 = setuju. Menggantikan kotak tanda dan lambungan nasib.

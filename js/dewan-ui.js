@@ -98,6 +98,19 @@
     var sj = (pr.sejarah || []).filter(function (x) { return x && x.kerusi === st.kerusi && x.hasil === 'menang'; }).pop();
     return { nama: st.kerusi || '', majoriti: sj && sj.majoriti != null ? sj.majoriti : null };
   }
+  /** v16.27 (maklum balas baris 119): kedudukan kerusi ikut jawatan. 3 = ketua kerajaan / Ketua Pembangkang, 2 = Menteri / EXCO, 1 = Timbalan Menteri / pemimpin tertinggi parti, 0 = penyokong. */
+  function tahapKerusi(p, dun) {
+    var K = W.MyPolitikKabinet, kb = K ? K.getKabinet(p) : {}, lv = kb.hasGovernmentRole ? kb.roleLevel : '', J = W.MyPolitikJawatan, pk = J && J.pangkatTertinggi ? Number(J.pangkatTertinggi(p, 'utama')) || 0 : 0;
+    if (lv === (dun ? 'MENTERI_BESAR' : 'PERDANA_MENTERI') || (!dun && (lv === 'TIMBALAN_PM' || (p.pembangkang && p.pembangkang.kp)))) { return 3; }
+    if (lv === (dun ? 'EXCO_NEGERI' : 'MENTERI_PENUH')) { return 2; } return (!dun && lv === 'TIMBALAN_MENTERI') || pk >= 10 ? 1 : 0;
+  }
+  /** Indeks kerusi dalam blok [mula, mula+bil): barisan hadapan (r kecil) untuk jawatan tinggi. */
+  function tempatDuduk(pos, mula, bil, tahap, kunci) {
+    var l = []; for (var i = mula; i < mula + bil && i < pos.length; i++) { l.push(i); } if (!l.length) { return -1; }
+    l.sort(function (a, b) { return pos[a].r - pos[b].r || Math.abs((pos[a].a || pos[a].t) - Math.PI / 2) - Math.abs((pos[b].a || pos[b].t) - Math.PI / 2); });
+    var n = l.length, a = tahap === 3 ? 0 : tahap === 2 ? Math.min(1, n - 1) : tahap === 1 ? Math.floor(n * 0.25) : Math.floor(n * 0.45), z = tahap === 3 ? 1 : tahap === 2 ? Math.max(a + 1, Math.ceil(n * 0.25)) : tahap === 1 ? Math.max(a + 1, Math.ceil(n * 0.45)) : n;
+    return l[Math.min(n - 1, a + hash(kunci) % Math.max(1, z - a))];
+  }
   function blokHemi(k, L, p, dun) {
     var gab = (L && L.gab) || 'BN', b = [];
     if (!dun && typeof k.rakan === 'number' && k.rakan > 0 && k.BN - k.rakan > 0) {
@@ -170,7 +183,7 @@
     var kunci = 'nusa-hemi-' + (dun ? 'dun' : 'rakyat') + '-' + k.tahun + '-' + k.bulan, anim = false;
     try { anim = !W.localStorage.getItem(kunci); if (anim) { W.localStorage.setItem(kunci, '1'); } } catch (eA) { anim = false; }
     if (tiga()) { anim = false; }
-    if (anda) { var bA = 0; b.forEach(function (x) { if (bbs ? x.kod === 'LAIN' : x.anda) { sasar = bA + (hash(anda.nama) % x.n); } bA += x.n; }); }
+    if (anda) { var bA = 0; b.forEach(function (x) { if (bbs ? x.kod === 'LAIN' : x.anda) { sasar = tempatDuduk(geom(jumlah).pos, bA, x.n, tahapKerusi(p, dun), anda.nama); } bA += x.n; }); }
     /* perubahan semasa penggal: lencana, titik berkelip (sekali bagi setiap perubahan), senarai */
     var ubah = M && M.terkini ? M.terkini(p, 3).filter(function (x) { return !!x.dun === !!dun; }) : [], kelip = [], beza = {};
     ubah.forEach(function (x) { beza[x.ke] = (beza[x.ke] || 0) + 1; beza[x.dari] = (beza[x.dari] || 0) - 1; });
@@ -186,9 +199,9 @@
     var kj = k0.kerajaanBN === false ? jumlah - k0.BN : k0.BN;
     if (bbs) { kj = (k0.kerajaanBN === false ? jumlah - k0.BN : k0.BN - 1) + (bbs.sikap === 'kerajaan' ? 1 : 0); }   // v15.18
     h += '<div class="dw-hemi' + (anim ? ' dw-hemi--anim' : '') + '" role="img" aria-label="' + esc((L && L.dewan) || 'Dewan Rakyat') + '">' + togol3D() + butang + (lencana ? '<p class="dw-hemi-sub">' + lencana + '</p>' : '') +
-      carta(bw, jumlah, k.ambang, { anim: anim, sasar: sasar, namaAnda: anda ? anda.nama : '', kelip: kelip }, { kj: bbs && bbs.sikap === 'kerajaan' ? kj - 1 : kj, anda: anda && sasar >= 0 ? { i: sasar, nama: anda.nama, kj: bbs ? bbs.sikap === 'kerajaan' : sasar < kj } : null }) +
+      carta(bw, jumlah, k.ambang, { anim: anim, sasar: sasar, namaAnda: anda ? anda.nama : '', kelip: kelip }, { kj: bbs && bbs.sikap === 'kerajaan' ? kj - 1 : kj, anda: anda && sasar >= 0 ? { i: sasar, nama: anda.nama, tahap: tahapKerusi(p, dun), kj: bbs ? bbs.sikap === 'kerajaan' : sasar < kj } : null }) +
       '<p class="dw-hemi-sub"><b>Kerajaan ' + kj + ' · Pembangkang ' + (jumlah - kj) + '</b></p>' + legenda(bw) +
-      '<p class="note dw-hemi-sub" style="font-size:.76rem">' + (tiga() ? 'Majoriti mudah: ' + k.ambang + ' kerusi.' : 'Garis putus = majoriti mudah (' + k.ambang + ').' + (anda ? ' Titik bertepi kuning = kerusi anda.' : '')) + '</p>' +
+      '<p class="note dw-hemi-sub" style="font-size:.76rem">' + (tiga() ? 'Majoriti mudah: ' + k.ambang + ' kerusi.' : 'Garis putus = majoriti mudah (' + k.ambang + ').' + (anda ? ' Titik bertepi kuning = kerusi anda; barisan hadapan untuk pemimpin.' : '')) + '</p>' +
       (anda ? '<p class="note dw-hemi-sub" style="font-size:.8rem">⭐ Kerusi anda: <b>' + esc(anda.nama) + '</b>' + (anda.majoriti != null ? ' · majoriti ' + Number(anda.majoriti).toLocaleString('en') : '') + '</p>' : '') +
       (anim ? '<p class="dw-hemi-sub"><button type="button" class="btn btn--sm btn--ghost" data-dewan="hemi-langkau">⏭️ Langkau animasi</button></p>' : '') + '</div>';
     var log = (p.kerusiNasional && Array.isArray(p.kerusiNasional.perubahan) ? p.kerusiNasional.perubahan : []).filter(function (x) { return !!x.dun === !!dun; });
@@ -358,5 +371,5 @@
   function senaraiDewan(p) { return [['RAKYAT', D0], ['DUN', N]].filter(function (x) { return x[1] && x[1].aktif(p); }).map(function (x) { var m = false; try { m = !!(x[1].tpSemasa(p) || x[1].soalanSemasa(p)); } catch (e) { m = false; } return { id: x[0], mendesak: m }; }); }
   function panelTerus(p, id) { pilihan = id === 'DUN' ? 'DUN' : 'RAKYAT'; tanpaTukar = true; try { return panel(p); } finally { tanpaTukar = false; } }
   function guna(p) { return pilih(p); }
-  W.NusaDewan_UI = { cartaSenat: cartaSenat, senaraiDewan: senaraiDewan, panelTerus: panelTerus, warna: warnaH, blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
+  W.NusaDewan_UI = { tempatDuduk: tempatDuduk, tahapKerusi: tahapKerusi, cartaSenat: cartaSenat, senaraiDewan: senaraiDewan, panelTerus: panelTerus, warna: warnaH, blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
 })(window);

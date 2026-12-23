@@ -54,9 +54,12 @@
   function kab(p) { var K = KB(); return K && K.getKabinet ? K.getKabinet(p) : (p.kabinet || {}); }
   function adalahPM(p) { return !!p && kab(p).roleLevel === 'PERDANA_MENTERI'; }
   function dalamKerajaan(p) { var k = p ? kab(p) : null; return !!(k && k.hasGovernmentRole && ['TIMBALAN_MENTERI', 'MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(k.roleLevel) >= 0); }
+  /** v16.27 (maklum balas baris 122): senarai kabinet untuk semua ahli gabungan kerajaan, bukan pemegang jawatan sahaja. */
+  function gabunganMemerintah(p) { var kn = p && p.kerusiNasional, P = modul('MyPolitikPRU', 'pru.js'), n = P && P.getPRU ? P.getPRU(p).nasional : null; return !!(kn && kn.kerajaan && !(n && !n.selesai) && !(n && n.hasil === 'PEMBANGKANG' && n.tahun === kn.tahun && n.bulan === kn.bulan)); }
   /** Kunci penggal: lantikan kerajaan persekutuan terakhir (tahun-bulan). */
   function kunciPenggal(p) {
     var sj = (kab(p).sejarah || []).filter(function (x) { return x && x.hasil === 'dilantik'; }), x = sj[sj.length - 1];
+    var kn = p.kerusiNasional; if (kn && kn.tahun && !adalahPM(p) && !(x && x.tahun * 12 + x.bulan > kn.tahun * 12 + kn.bulan && dalamKerajaan(p))) { return kn.tahun + '-' + kn.bulan; }   // v16.27: kunci PRU, supaya nama menteri tidak bertukar apabila pemain dilantik
     return x ? x.tahun + '-' + x.bulan : String(p.tahun || '');
   }
   var thnNama = null;   // v16.09: nama menteri ikut tahun penggal, bukan tahun semasa (dahulu bertukar setiap Januari bagi pemain bukan PM)
@@ -220,7 +223,7 @@
     return out;
   }
   function senarai(p) {
-    if (!dalamKerajaan(p)) { return null; }
+    if (!dalamKerajaan(p) && !gabunganMemerintah(p)) { return null; }
     var j = p.jemaah;
     if (adalahPM(p) && j && j.umum && j.kunci === kunciPenggal(p) && j.senarai) { return betulAgama(p, j.senarai); }
     return betulAgama(p, binaSenarai(p, kunciPenggal(p), null));

@@ -1591,7 +1591,7 @@
     });
     cKm += '</div>' + (state.mesej.kempen ? '<p class="result" style="margin-top:12px">' + state.mesej.kempen + '</p>' : '') + '</section>';
     h += lipatKad('pm-kempen', cKm, { buka: daftar.length > 0 });
-    return h;
+    return h + (W.NusaPemerintahUI ? W.NusaPemerintahUI.carta(p) : '');   // v16.27 (maklum balas baris 90)
   }
 
   /* ---------- Panel: Mesyuarat & Usul ---------- */

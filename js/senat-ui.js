@@ -54,7 +54,7 @@
       var U = C.UNDI;
       h += '<div class="sn-ruu"><b>' + esc(r.tajuk) + '</b><small>' + (r.wang ? 'RUU Wang · tolak hanya menangguh 1 bulan' : 'Lulus Dewan Rakyat ' + r.undi + '–' + (222 - r.undi) + ' · tolak menangguh 1 tahun') + '</small><div class="sn-opt">' +
         '<button type="button" class="sn-o" data-sn="undi:' + esc(r.id) + ':sokong"><b>✅ Sokong</b>Hubungan Kerajaan +' + (r.wang ? U.sokongWang.hubungan : U.sokong.hubungan) + '</button>' +
-        (r.wang ? '' : '<button type="button" class="sn-o" data-sn="undi:' + esc(r.id) + ':pinda"><b>✏️ Cadang pindaan</b>Pengaruh +' + U.pinda.pengaruh + ' · IP +' + U.pinda.ip + ' · Hubungan ' + U.pinda.hubungan + '</button>') +
+        (r.wang ? '' : '<button type="button" class="sn-o" data-sn="undi:' + esc(r.id) + ':pinda"><b>✏️ Cadang pindaan</b>Pengaruh +' + U.pinda.pengaruh + ' · IP +' + NusaIP(U.pinda.ip) + ' · Hubungan ' + U.pinda.hubungan + '</button>') +
         '<button type="button" class="sn-o is-r" data-sn="undi:' + esc(r.id) + ':tolak"><b>❌ Tolak</b>Hubungan ' + (r.wang ? U.tolakWang.hubungan : U.tolak.hubungan) + ' · Reputasi ' + (r.popular ? '−2' : '+1') + '</button></div></div>';
     });
     if (a.ruu.length) { h += '<small class="note">RUU yang tidak diundi sebelum bulan depan: Kehadiran ' + C.PONTENG + ' setiap satu.</small>'; }
@@ -71,7 +71,7 @@
   function kadTugas(k) {
     var T = C.TUGAS, MT = C.MENTERI, h = '';
     if (k.jawatan === 'ydp') { return kadD('🗣️ Tugas bulanan', '<p class="note">Sebagai pengerusi, anda tidak mengundi RUU dan tidak berbahas.</p><p class="note">Tugas anda ada dalam sub-tab ⚖️ Yang di-Pertua.</p>'); }
-    h += act('Bahas RUU', T.bahas.ap + ' AP · IP +' + T.bahas.ip + ', Pengaruh Senat +' + T.bahas.pengaruh + ' · sekali sebulan', btn('tugas:bahas', 'Bahas', k.boleh.bahas));
+    h += act('Bahas RUU', T.bahas.ap + ' AP · IP +' + NusaIP(T.bahas.ip) + ', Pengaruh Senat +' + T.bahas.pengaruh + ' · sekali sebulan', btn('tugas:bahas', 'Bahas', k.boleh.bahas));
     if (k.menteri) {
       h += act('Jawab soalan Senator', MT.jawab.ap + ' AP · KPI Portfolio +' + MT.jawab.kpi + ', Pengaruh Senat +' + MT.jawab.pengaruh + ' · sekali sebulan', btn('mtugas:jawab', 'Jawab', k.menteri.jawab));
       h += act('Bentang RUU kementerian di Dewan Negara', MT.bentang.ap + ' AP · KPI Portfolio +' + MT.bentang.kpi + (k.komposisi.ada ? '' : ' (' + Math.round(C.TANGGUH_RUU * 100) + '% ditangguh: kerajaan tanpa majoriti Senat)') + ' · sekali sebulan', btn('mtugas:bentang', 'Bentang', k.menteri.bentang));
@@ -87,10 +87,10 @@
     if (ydp && k.usul) { var UP = C.USUL_PILIH; h += kadD('⚖️ Usul tergempar', '<p class="note">Seorang Senator memohon usul tergempar dibahaskan. Keputusan anda sebagai pengerusi:</p><div class="sn-opt"><button type="button" class="sn-o" data-sn="usul:benar"><b>Benarkan</b>Hubungan Kerajaan ' + UP.benar.hubungan + ' · Kewibawaan +' + UP.benar.kewibawaan + '</button><button type="button" class="sn-o is-r" data-sn="usul:tolak"><b>Tolak</b>Hubungan Kerajaan +' + UP.tolak.hubungan + ' · Kewibawaan ' + UP.tolak.kewibawaan + '</button></div>'); }
     if (ydp) {
       return h + kadD('⚖️ Tugas Yang di-Pertua', meter('Kewibawaan Kerusi (berkecuali)', k.kewibawaan) + '<p class="note" style="margin:8px 0 2px">Sebagai pengerusi, anda tidak mengundi RUU dan tidak berbahas.</p>' +
-        act('Pengerusikan sidang', TY.pengerusi.ap + ' AP · IP +' + TY.pengerusi.ip + ', Kewibawaan +' + TY.pengerusi.kewibawaan + ' · sekali sebulan', btn('ydp:pengerusi', 'Pengerusikan', k.ydp.pengerusi)) +
+        act('Pengerusikan sidang', TY.pengerusi.ap + ' AP · IP +' + NusaIP(TY.pengerusi.ip) + ', Kewibawaan +' + TY.pengerusi.kewibawaan + ' · sekali sebulan', btn('ydp:pengerusi', 'Pengerusikan', k.ydp.pengerusi)) +
         act('Lawatan diplomatik parlimen', TY.lawatan.ap + ' AP, ' + rm(TY.lawatan.myr) + ' · Reputasi +' + TY.lawatan.reputasi + ' · sekali setahun', btn('ydp:lawatan', 'Lawat', k.ydp.lawatan)));
     }
-    if (k.jawatan === 'tydp') { h += kadD('⚖️ Timbalan Yang di-Pertua', act('Pengerusikan sidang (ganti)', TY.ganti.ap + ' AP · IP +' + TY.ganti.ip + ' · sekali sebulan', btn('ydp:ganti', 'Pengerusikan', k.ydp.ganti))); }
+    if (k.jawatan === 'tydp') { h += kadD('⚖️ Timbalan Yang di-Pertua', act('Pengerusikan sidang (ganti)', TY.ganti.ap + ' AP · IP +' + NusaIP(TY.ganti.ip) + ' · sekali sebulan', btn('ydp:ganti', 'Pengerusikan', k.ydp.ganti))); }
     if (k.pemilihan) {
       var Y = k.pemilihan.ydp, Td = k.pemilihan.tydp;
       h += kadD('🗳️ Pemilihan Yang di-Pertua Dewan Negara', '<p class="note">Dewan Negara memilih Yang di-Pertua dan Timbalan daripada kalangan Senator (Perkara 56). Calon kerajaan biasanya menang.</p>' +

@@ -167,6 +167,8 @@ Modul utama dalam `js/`:
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
 | `js/senat.js`, `js/senat-ui.js` (v14.21, v16.24) | Dewan Negara: Senator, sub-tab, carta 70 kerusi, Yang di-Pertua, laluan ke Kabinet (rombakan Julai, lobi tahunan, tawaran selepas PRU) |
+| `js/pemerintah.js`, `js/pemerintah-ui.js` (v16.27) | Siapa memerintah: PM, MB, kabinet, EXCO, sejarah; carta kepimpinan parti |
+| `js/sumpah-3d.js`, `tools/dewan3d/sumpah.mjs` (v16.27) | Istiadat angkat sumpah 3D |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
 | `js/telefon.js`, `css/telefon.css`, `js/lebih-ui.js` (v16.19) | Paparan telefon ringkas (≤600px) dan kerja lebih masa (+1 AP dibayar dengan Stress; enjin dalam `js/stress.js` CONFIG.LEBIH) |
@@ -357,6 +359,7 @@ node tools/ujian-gelaran3d.js        # pelayar: istiadat gelaran 3D: babak, lang
 node tools/ujian-ceramah3d.js        # pelayar: Ceramah Perdana 3D: batal, tiga pilihan, keputusan, tutup di tengah, langkau, togol, enjin gagal (EN=1) v16.04
 node tools/ujian-pejabat3d.js        # pelayar: Pejabat Anda 3D: tahap ikut jawatan, isi bilik, pintasan, babak pindah, enjin gagal (EN=1) v16.03
 node tools/ujian-undi3d.js           # pelayar: Malam Pengiraan Undi 3D: jumlah kerusi & undi sama dengan permainan, langkau, tonton semula, padanan 222 kawasan (EN=1) v16.02
+node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24
 node tools/ujian-sentuh.js           # pelayar (sentuh): toast sebab butang lumpuh, anak "Tengku ..." v15.07, ibu bapa & adik-beradik v15.11

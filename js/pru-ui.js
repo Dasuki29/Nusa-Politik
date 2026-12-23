@@ -373,7 +373,7 @@
       o.banner = bannerNasional(p) + bannerMusim(p);
       o.segera = (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
       o.media = W.MyPolitikTularUI && !(W.MyPolitikMedia && W.MyPolitikMedia.ringkasan(p).aktif) ? W.MyPolitikTularUI.kad(p) : '';   // v14.51: digabung dalam kad Media & Imej
-      o.kawasan = kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26
+      if (W.NusaPemerintahUI) { o.kerajaan += W.NusaPemerintahUI.kad(p); } o.kawasan = kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26
       var kk = kadKabinet(p, true), peranan = KB && KB.ringkasan(p).hasGovernmentRole;
       if (peranan) { o.kerajaan += kk; } else { o.segera += kk; }
       if (W.MyPolitikSenatUI) { o.segera += W.MyPolitikSenatUI.kadTawaran(p); o.kerajaan += W.MyPolitikSenatUI.kadKuota(p); }   // v14.22: tawaran Senator-Menteri, kuota Senator (PM)   // lobi / tuntutan MB (boleh bertindak) di atas
@@ -696,6 +696,8 @@
   /* v13.33 (Fasa 3): Rundingan Gabungan selepas Parlimen tergantung (js/rundingan.js). */
   function RGm() { return W.MyPolitikRundingan; }
   function adaRundingan(n) { var R = RGm(); return !!(n && n.status === 'PEMBANGKANG' && R && R.calon(S.loadPlayer()).length); }
+  /** v16.27: istiadat angkat sumpah 3D (js/sumpah-3d.js), sekali setiap pilihan raya. */
+  async function sumpah() { if (W.NusaSumpah3D) { try { await W.NusaSumpah3D.semak(); } catch (e) { /* paparan sahaja */ } } }
   async function nasional() {
     var p = S.loadPlayer(), n = PRU.nasionalTertunggak(p);
     if (!n) { return; }
@@ -736,6 +738,7 @@
     await modal({ tajuk: r.hasil === 'PM' ? '👑 Perdana Menteri Malaysia' : r.hasil === 'TPM' ? '🤝 Timbalan Perdana Menteri' : r.hasil === 'KABINET' ? '🗂️ Kabinet' : r.hasil === 'MB' ? '🏛️ ' + (mbP ? mbP.label : 'Menteri Besar') : '🪧 Pembangkang', isi: '<p>' + esc(r.mesej) + '</p>' + (r.hasil === 'PM' || r.hasil === 'TPM' ? '<p style="font-size:.85rem">Elaun bulanan, isu kementerian dan risiko rombakan berjalan seperti jawatan kabinet lain.</p>' : '') });
     if (r.bukaLobi) { var mbN = KB && KB.maklumatMB ? KB.maklumatMB(S.loadPlayer()) : null; if (mbN && mbN.boleh) { await menteriBesar(); } else { await lobi(); } }   // v13.21: MB dahulu jika layak (pilihan Lobi portfolio biasa kekal)
     segarkan();
+    await sumpah();                                                             // v16.27
   }
   async function keputusan() {
     var p = S.loadPlayer(), a = PRU.getPRU(p).aktif;
@@ -753,6 +756,7 @@
     if (PRU.nasionalTertunggak(S.loadPlayer())) { segarkan(); }
     else if (buka && W.MyPolitikLaluanUI && await W.MyPolitikLaluanUI.kompromi()) { segarkan(); }   // v14.84: calon kompromi PM (Presiden bukan Ahli Parlimen)
     else if (buka) { var mbk = KB && KB.maklumatMB ? KB.maklumatMB(S.loadPlayer()) : null; if (mbk && mbk.boleh) { await menteriBesar(); } else { await lobi(); } }
+    await sumpah();                                                             // v16.27
   }
   async function selesai() {
     var ckm = PRU.keadaanKempen(S.loadPlayer()), mg = ckm && ckm.v78 ? ckm.v78.mengundi : null;   // v14.78: arahan hari mengundi sebelum keputusan
@@ -835,6 +839,7 @@
       if (r.tutup) { if (r.mbTertunda) { await menteriBesar(); } break; }   // v13.40: MB masih boleh dituntut sekali
     }
     segarkan();
+    await sumpah();                                                             // v16.27
   }
   /** v7.63: Menteri Besar / Ketua Menteri (majoriti sendiri = terus; gabungan = rundingan). */
   async function menteriBesar() {
@@ -863,6 +868,7 @@
     if (!r.ok) { toast(r.ralat, 'ralat'); return; }
     segarkan();
     await modal({ tajuk: r.dilantik === false ? 'Tuntutan Ditolak' : '👔 Dilantik!', isi: '<p>' + esc(r.mesej) + '</p>' });
+    await sumpah();                                                             // v16.27
   }
   async function acara() {
     if (!KB) { return; }

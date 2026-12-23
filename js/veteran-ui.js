@@ -14,8 +14,8 @@
 
   function kesanTeks(a) {
     if (a.id === 'kebajikan') { return 'Reputasi +' + a.reputasi + ' · Sokongan Akar Umbi +' + a.akar + ' · pengaruh veteran +' + a.pengaruh; }
-    if (a.id === 'nasihat') { return 'IP +' + a.ip + ' · Sokongan Belia +' + a.belia + ' · pengaruh veteran +' + a.pengaruh; }
-    if (a.id === 'jentera') { return 'Musim PRU / PRN: sokongan kempen anda +' + a.sokongan + ' (atau Sokongan Akar Umbi +' + a.akar + ', IP +' + a.ip + ')'; }
+    if (a.id === 'nasihat') { return 'IP +' + NusaIP(a.ip) + ' · Sokongan Belia +' + a.belia + ' · pengaruh veteran +' + a.pengaruh; }
+    if (a.id === 'jentera') { return 'Musim PRU / PRN: sokongan kempen anda +' + a.sokongan + ' (atau Sokongan Akar Umbi +' + a.akar + ', IP +' + NusaIP(a.ip) + ')'; }
     return '';
   }
   function kosTeks(a) { return a.ap + ' AP' + (a.myr ? ' · RM ' + fmt(a.myr) : ''); }
@@ -42,7 +42,7 @@
       '<div class="kv"><span>Pengaruh veteran</span><b>' + x.pengaruh + ' / 100</b></div><div class="vt-bar"><i style="width:' + x.pengaruh + '%"></i></div>' +
       '<div class="kv"><span>Restu Presiden</span><b>' + x.restu + ' / 100</b></div>' +
       '<div class="kv"><span>Pemilihan Veteran seterusnya</span><b>' + (r.tahunPilih && r.fasa !== 'selesai' ? '<span>Tahun ini</span> · ' : '<span>' + r.tahunSeterusnya + '</span> · ') + '<span>Bahagian bulan ' + C.BULAN.bahagian + ', Konvensyen bulan ' + C.BULAN.konvensyen + '</span></b></div>' +
-      (r.pengerusi ? '<p class="note">Kesan jawatan Pengerusi: AP +' + C.BULANAN.ap + ' sebulan' + (x.malaysia ? ', IP +' + C.BULANAN.ipMalaysia + ' sebulan' : '') + '.</p>' : '') +
+      (r.pengerusi ? '<p class="note">Kesan jawatan Pengerusi: AP +' + C.BULANAN.ap + ' sebulan' + (x.malaysia ? ', IP +' + NusaIP(C.BULANAN.ipMalaysia) + ' sebulan' : '') + '.</p>' : '') +
       '<p class="vt-h">Aktiviti</p><div class="vt-pil">';
     r.aktiviti.forEach(function (a) {
       if (a.id === 'media') {

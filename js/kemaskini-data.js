@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.27', t: '2026-12-24', r: ['Istiadat angkat sumpah 3D', '3D swearing-in ceremony'], b: [
+      { i: '👑', w: 5, t: ['Istiadat angkat sumpah 3D', '3D swearing-in ceremony'], d: ['Dimainkan selepas kerajaan dibentuk. Jika bukan ketua, anda duduk menyaksikannya.', 'It plays after a government is formed. If you are not the leader, you watch from your seat.'] },
+      { i: '🏛️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['Siapa memerintah', 'Who is in power'], d: ['Lihat PM, Menteri Besar, kabinet, EXCO dan pemimpin terdahulu, walaupun anda pembangkang.', 'See the PM, Menteri Besar, Cabinet, EXCO and former leaders, even in opposition.'] },
+      { i: '📊', w: 3, p: 1, t: ['Carta kepimpinan terkini', 'Current leadership chart'], d: ['Ada dalam tab Pemilihan. Berubah setiap kali jawatan bertukar.', 'Found in the Elections tab. It changes whenever a post changes hands.'] },
+      { i: '💺', w: 2, p: 1, t: ['Kerusi ikut jawatan', 'Seats follow your post'], d: ['Pemimpin duduk di barisan hadapan dalam carta Dewan.', 'Leaders sit in the front rows of the chamber chart.'] }], f: [
+      ['Tambahan IP yang dipaparkan kini sama dengan IP yang anda terima.', 'The IP gain shown now matches the IP you receive.']] },
     { v: 'v16.26', t: '2026-12-24', r: ['Berunding untuk membentuk kerajaan', 'Negotiate to form the government'], b: [
       { i: '🤝', w: 5, p: 1, ke: 'tindakan:utama', t: ['Berunding membentuk kerajaan', 'Negotiate to form the government'], d: ['Presiden ada 5 hari selepas PRU untuk memikat rakan. Setiap tawaran ada harganya.', 'A party President has 5 days after the election to win partners. Every offer has a price.'] },
       { i: '🎖️', w: 4, p: 1, ke: 'tindakan:utama', t: ['Jadi wakil runding', 'Become a negotiator'], d: ['Timbalan dan Naib Presiden boleh ditugaskan mendapatkan rakan gabungan.', 'Deputy and Vice Presidents can be asked to win over coalition partners.'] },

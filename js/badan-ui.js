@@ -13,7 +13,7 @@
 
   function kesan(a) {
     var o = [];
-    if (a.belia) { o.push('Sokongan Belia +' + a.belia); } if (a.ip) { o.push('IP +' + a.ip); } if (a.nilai) { o.push('penilaian Pemuda +' + a.nilai); }
+    if (a.belia) { o.push('Sokongan Belia +' + a.belia); } if (a.ip) { o.push('IP +' + NusaIP(a.ip)); } if (a.nilai) { o.push('penilaian Pemuda +' + a.nilai); }
     if (a.imej) { o.push('Imej Awam +' + a.imej); } if (a.pengajian) { o.push('pengajian +' + a.pengajian + ' bulan'); } if (a.pengaruh) { o.push('pengaruh kelab +' + a.pengaruh); }
     if (a.lantikan) { o.push('peluang lantikan kerajaan +' + Math.round(a.lantikan * 100) + '%'); } if (a.akar) { o.push('Sokongan Akar Umbi +' + a.akar); } if (a.modal) { o.push('Modal Sosial +' + a.modal); }
     if (a.restu) { o.push('Restu Presiden +' + a.restu); }

@@ -536,3 +536,5 @@
     subscribe: subscribe
   };
 });
+/* v16.27 (maklum balas baris 123): IP sebenar yang akan diterima (redaman IP + kelebihan sayap) untuk teks kesan dalam paparan. */
+(function (r) { r.NusaIP = function (n) { var S = r.MyPolitikSave, p = S && S.loadPlayer ? S.loadPlayer() : null; return p && S.ipSebenar ? S.ipSebenar(p, n) : n; }; })(typeof globalThis !== 'undefined' ? globalThis : self);

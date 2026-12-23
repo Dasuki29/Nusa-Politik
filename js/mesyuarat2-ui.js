@@ -59,7 +59,7 @@
         h += '<h3 class="m2-h">⚠️ Usul tidak percaya terhadap Ketua Bahagian</h3><div class="loy__row"><div class="loy__label"><span>Tandatangan perwakilan (⅓ untuk Mesyuarat Agung Khas)</span><b>' + tp.tandatangan + ' / ' + tp.sasaran + '</b></div>' +
           '<div class="progress progress--sm"><div class="progress__bar" style="width:' + w + '%"></div></div></div><div class="roles">' +
           btn('tp', '✍️ Kumpul tandatangan (' + C.TIDAK_PERCAYA.ap + ' AP, RM ' + rm(C.TIDAK_PERCAYA.myr) + ')', tp.bulanIni ? 'Sudah mengumpul tandatangan bulan ini.' : null) + (tp.tandatangan >= tp.sasaran ? btn('egm', '⚖️ Mesyuarat Agung Khas', null, 'btn--gold') : '') + '</div>' +
-          '<p class="note">Berjaya: Reputasi +' + C.TIDAK_PERCAYA.ganjaran.rep + ', IP +' + C.TIDAK_PERCAYA.ganjaran.ip + '. Gagal: Reputasi ' + C.TIDAK_PERCAYA.gagal.rep + ', Kesetiaan AJK ' + C.TIDAK_PERCAYA.gagal.ajk + '.</p>';
+          '<p class="note">Berjaya: Reputasi +' + C.TIDAK_PERCAYA.ganjaran.rep + ', IP +' + NusaIP(C.TIDAK_PERCAYA.ganjaran.ip) + '. Gagal: Reputasi ' + C.TIDAK_PERCAYA.gagal.rep + ', Kesetiaan AJK ' + C.TIDAK_PERCAYA.gagal.ajk + '.</p>';
       }
       // I: minit
       h += '<h3 class="m2-h">📚 Minit &amp; rekod</h3><p class="note"><span>Pembawa usul: ' + r.statistik.lulus + ' lulus / ' + r.statistik.ditolak + ' ditolak.</span>' + (r.pakatan ? ' <span>🤝 Pakatan puak: anda mesti menyokong</span> "' + esc(r.pakatan.tajuk) + '".' : '') + '</p>';
