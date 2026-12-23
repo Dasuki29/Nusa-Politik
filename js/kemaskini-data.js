@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.23', t: '2026-12-23', r: ['Tiga projek mega setahun', 'Three mega projects a year'], b: [
+      { i: '🏗️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['Tiga projek mega setahun', 'Three mega projects a year'], d: ['Menteri Besar, Ketua Menteri dan Premier boleh menjalankan tiga projek serentak.', 'A Menteri Besar, Chief Minister or Premier can run three projects at the same time.'] }], f: [
+      ['Bank kini memaklumkan apabila ansuran pinjaman diambil daripada akaun simpanan.', 'The bank now tells you when a loan instalment is taken from your savings.']] },
     { v: 'v16.22', t: '2026-12-23', r: ['Catatan kemas kini dalam permainan', 'Update notes inside the game'], b: [
       { i: '📣', w: 2, p: 1, t: ['Apa yang baharu', 'What\'s new'], d: ['Lihat perubahan setiap versi di sini. Buka semula bila-bila masa dari Menu.', 'See what changed in each version here. Reopen it any time from the Menu.'] }] },
     { v: 'v16.21', t: '2026-12-23', r: ['Kekuatan negeri dan aktiviti anak lebih jelas', 'Clearer state strength and children\'s activities'], f: [

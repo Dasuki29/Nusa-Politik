@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.23 — Tiga projek mega setahun (maklum balas baris 103, mockup v16-projek-mega dipersetujui)
+
+- **Projek Mega**: ketua kerajaan negeri (MB / Ketua Menteri / Premier) mendapat 3 kelulusan setahun dan boleh menjalankan 3 projek serentak. Kelulusan dibuka semula setiap Januari. EXCO kekal satu projek pada satu masa.
+- Setiap projek ada tender, kejutan dan audit sendiri. Dana dan kelulusan dipaparkan di atas; projek yang boleh dicadangkan disenaraikan dahulu dengan baki dana selepas diluluskan.
+- Kos, tempoh, dana tahunan dan AP tidak berubah. Simulasi 10 tahun: 1.4 kepada 2.5 projek setahun, baki dana RM 157 juta kepada RM 19 juta, indeks 72 kepada 83.
+- Simpanan lama: projek yang sedang berjalan diteruskan (`prestasi.proj` menjadi `prestasi.projek[]`) dan tidak mengurangkan kelulusan.
+- **Bank Nusa** (baris 113): notifikasi apabila tunai tidak cukup dan ansuran pinjaman diambil daripada akaun simpanan; faedah dan ansuran bulan lepas dipaparkan. Kiraan tidak berubah.
+
 ## v16.22 — Apa yang baharu (maklum balas baris 104, mockup v16-apa-baharu dipersetujui)
 
 - **Apa yang baharu**: tetingkap sekali selepas kemas kini, dalam bahasa mudah (BM dan EN). Tiga perkara paling penting dibuka, yang lain dilipat; versi yang terlepas digabungkan. Butang Lihat membawa pemain ke tempatnya. Perkara daripada maklum balas ditanda "Permintaan pemain".
