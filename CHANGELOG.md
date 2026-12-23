@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.20 — Had notifikasi pada telefon
+
+- **Telefon**: paling banyak 2 notifikasi serentak (dahulu sehingga 7), supaya kad tindakan tidak tertutup. Notifikasi terbaharu sentiasa dipaparkan; ralat dibuang paling akhir.
+- Mesej yang dibuang awal disimpan dalam loceng (6 terakhir, sehingga halaman dimuat semula) dan dikira dalam angka merah. Perubahan IP, Dana dan AP kekal dalam Log Aktiviti seperti biasa. Komputer tidak berubah.
+
 ## v16.19 — Kerja lebih masa dan paparan telefon ringkas (maklum balas 23/12, mockup v16-ap-telefon dipersetujui)
 
 - **Kerja lebih masa** (Tindakan › Utama, semua peranti): +1 AP setiap kali, sehingga 3 kali sebulan. Harga Stress +5, +8, +12 (ikut pengali kesukaran: Mudah ×0.75, Hardcore ×1.4). Kesan ditunjukkan sebelum disahkan. Ditutup jika Stress akan melepasi 80, AP sudah penuh atau pemain dipenjara. AP bulanan asas dan had simpanan tidak berubah. Tidak boleh di-undo.

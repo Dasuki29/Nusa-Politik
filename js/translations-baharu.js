@@ -6547,6 +6547,8 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di China. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in China. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di United Kingdom. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United Kingdom. Choose an action in the Embassy tab."],
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
+  ["🔕 Senyapkan pop-up", "🔕 Mute pop-ups"],
+  ["🔔 Aktifkan pop-up semula", "🔔 Turn pop-ups back on"],
   /* v16.19 kerja lebih masa dan telefon */
   ["Kerja lebih masa", "Work overtime"],
   ["🌙 Kerja lebih masa", "🌙 Work overtime"],

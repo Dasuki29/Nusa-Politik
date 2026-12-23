@@ -19,7 +19,7 @@
   function SW(k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }
   function GRSk(k) { return k === 'GAGASAN' || k === 'PBS' || k === 'UPKO' || k === 'LDP' || k === 'PHRS' || k === 'PCS'; }   // v13.54: parti GRS
 
-  var CONFIG = { JUMLAH_PARLIMEN: 222, MAJORITI: 112, GABUNG_MS: 400, MAKS_TOAST: 3, MAKS_BIASA: 4, TOAST_MS: 4000, BEBAS_MAKS: 8, KUNCI_LIHAT: 'myPolitik_logLihat', KUNCI_SENYAP: 'myPolitik_notifSenyap' };
+  var CONFIG = { JUMLAH_PARLIMEN: 222, MAJORITI: 112, GABUNG_MS: 400, MAKS_TOAST: 3, MAKS_BIASA: 4, MAKS_TELEFON: 2, MAKS_TERLEPAS: 6, TOAST_MS: 4000, BEBAS_MAKS: 8, KUNCI_LIHAT: 'myPolitik_logLihat', KUNCI_SENYAP: 'myPolitik_notifSenyap' };
   var BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
   var DUN_NEGERI = { perlis: 15, kedah: 36, kelantan: 45, terengganu: 32, 'pulau pinang': 40, perak: 59, pahang: 42, selangor: 56, 'negeri sembilan': 36, melaka: 28, johor: 56, sabah: 73, sarawak: 82 };   // bilangan kerusi DUN dipilih (anggaran)
 
@@ -67,12 +67,26 @@
     if (v && st) { Array.prototype.slice.call(st.querySelectorAll('.pp-toast:not(.toast--danger)')).forEach(buangToast); }
     kemaskiniLoceng();
   }
+  /* v16.20: telefon: paling banyak 2 notifikasi serentak. Yang dibuang awal: perubahan (sudah ada dalam log), kemudian mesej biasa
+     (disimpan dalam loceng), dan ralat paling akhir. Notifikasi terbaharu sentiasa dipaparkan. */
+  var terlepas = [], terlepasBaharu = 0;
+  function telefon() { return !!(root.NusaTelefon && root.NusaTelefon.aktif()); }
+  function hadTelefon(st, baharu) {
+    var berat = function (x) { return x.classList.contains('pp-toast--impak') ? 0 : x.classList.contains('toast--danger') ? 2 : 1; };
+    while (st.children.length > CONFIG.MAKS_TELEFON) {
+      var x = Array.prototype.filter.call(st.children, function (k) { return k !== baharu; }).sort(function (a, b) { return berat(a) - berat(b); })[0];   // susunan stabil: yang paling lama dahulu
+      if (berat(x)) { terlepas = [{ teks: x.__teks || x.textContent }].concat(terlepas).slice(0, CONFIG.MAKS_TERLEPAS); terlepasBaharu += 1; }
+      buangToast(x);
+    }
+    kemaskiniLoceng();
+  }
   function letak(t, ms) {
     var st = bekas(); if (!st) { return; }
     st.appendChild(t);
     var maks = t.classList.contains('pp-toast--impak') ? CONFIG.MAKS_TOAST : CONFIG.MAKS_BIASA;
     var semua = Array.prototype.filter.call(st.children, function (x) { return x.classList.contains('pp-toast--impak') === t.classList.contains('pp-toast--impak'); });
     while (semua.length > maks) { buangToast(semua.shift()); }
+    if (telefon()) { hadTelefon(st, t); }
     var timer = setTimeout(function () { buangToast(t); }, ms);
     var bt = dok().createElement('div'); bt.className = 'pp-toast__bt';
     bt.innerHTML = '<button type="button" class="pp-toast__min" aria-label="Kecilkan notifikasi (senyap)" title="Kecilkan">\u2014</button><button type="button" class="pp-toast__x" aria-label="Tutup notifikasi" title="Tutup">\u2715</button>';
@@ -90,7 +104,7 @@
     var t = d.createElement('div');
     t.className = 'toast pp-toast' + (jenis === 'ok' ? ' toast--success' : jenis === 'ralat' ? ' toast--danger' : '');
     t.setAttribute('role', jenis === 'ralat' ? 'alert' : 'status');
-    t.textContent = teks;
+    t.textContent = teks; t.__teks = teks;                                  // teks asal (BM) untuk loceng
     letak(t, jenis === 'ralat' ? 5500 : CONFIG.TOAST_MS - 500);
   }
   /** Toast impak: tajuk + chip warna. */
@@ -150,7 +164,7 @@
   }
   function kemaskiniLoceng() {
     var d = dok(), b = d && d.getElementById('pp-loceng'); if (!b || !S()) { return; }
-    var n = bilBaharu(S().loadPlayer()), em = b.querySelector('em'), sy = senyap();
+    var n = bilBaharu(S().loadPlayer()) + terlepasBaharu, em = b.querySelector('em'), sy = senyap();
     if (em) { em.textContent = n > 99 ? '99+' : String(n); em.hidden = !n; }
     b.classList.toggle('pp-pil--penuh', n > 0 || sy);                       // teks \"Notifikasi\" hanya bila ada yang belum dibaca atau mod senyap
     b.classList.toggle('pp-pil--senyap', sy);
@@ -186,7 +200,8 @@
   function htmlPop(p) {
     var log = ((p && p.log) || []).filter(function (e) { return e.perubahan && chipDaripada(e.perubahan).length; }).slice(0, 4);
     var h = '<div class="pp-pop__kepala"><b>Notifikasi terkini</b></div>';
-    if (!log.length) { h += '<p class="pp-kosong">Tiada notifikasi baharu.</p>'; }
+    terlepas.forEach(function (x) { h += '<div class="pp-pop__baris pp-pop__mesej">' + esc(x.teks) + '</div>'; });   // v16.20
+    if (!log.length && !terlepas.length) { h += '<p class="pp-kosong">Tiada notifikasi baharu.</p>'; }
     log.forEach(function (e) { h += '<div class="pp-pop__baris"><b>' + esc(e.nama || e.tindakan || 'Aktiviti') + '</b><div class="pp-chips">' + chipHtml(chipDaripada(e.perubahan)) + '</div></div>'; });
     h += '<div class="pp-pop__kaki"><button type="button" data-pp-lihat>Lihat semua \u203A Log Aktiviti</button><button type="button" data-pp-senyap aria-pressed="' + senyap() + '">' + (senyap() ? '\uD83D\uDD14 Aktifkan pop-up semula' : '\uD83D\uDD15 Senyapkan pop-up') + '</button></div>';
     return h;
@@ -199,7 +214,7 @@
     var d = dok(), po = d && d.getElementById('pp-pop'), b = d && d.getElementById('pp-loceng'); if (!po || !S()) { return; }
     if (!po.hidden) { tutupPop(true); return; }
     po.innerHTML = htmlPop(S().loadPlayer()); po.hidden = false; b.setAttribute('aria-expanded', 'true');
-    tandaLihat(); kemaskiniLoceng();
+    terlepasBaharu = 0; tandaLihat(); kemaskiniLoceng();
   }
   function pasangUI() {
     var d = dok(); if (!d || d.getElementById('pp-loceng')) { return; }
