@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.21 — Gerakan negeri dan masa bersama anak lebih jelas (maklum balas baris 107 hingga 109)
+
+- **Pembetulan** (Tindakan › Parti › Gerakan Parti Negeri): lajur Kekuatan hanya memaparkan nilai asas, jadi Buka Cawangan Baharu nampak tidak memberi kesan. Kini Kekuatan termasuk Gerakan, dan bonus kekal serta sementara dipaparkan berasingan. Bonus sebenar tidak berubah.
+- Kenaikan pada butang program ialah angka sebenar (negeri lemah ×1.5, had +15), dan notifikasi menunjukkan "(Kekuatan +n)".
+- **Masa bersama anak** (Profil › Keluarga): setiap fokus kini menerangkan fungsinya, had umur dan bilangan anak yang terkesan sekarang.
+- Baris 107 (PhD tidak tamat): punca sama dengan v16.18, tiada perubahan kod baharu.
+
 ## v16.20 — Had notifikasi pada telefon
 
 - **Telefon**: paling banyak 2 notifikasi serentak (dahulu sehingga 7), supaya kad tindakan tidak tertutup. Notifikasi terbaharu sentiasa dipaparkan; ralat dibuang paling akhir.

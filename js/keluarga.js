@@ -535,17 +535,22 @@
     return null;
   }
   var FOKUS = ['politik', 'pelajaran', 'perniagaan', 'masyarakat'];
+  /** v16.21: adakah fokus ini memberi kesan kepada anak itu sekarang? */
+  function terkesan(p, a, fokus) {
+    var u = umurAnak(p, a); if (u < CONFIG.MASA.umurMin) { return false; }
+    return fokus === 'politik' ? u >= CONFIG.BIMBING.umurMin : fokus === 'pelajaran' ? u < CONFIG.KERJAYA_UMUR : u >= 12 && !a.kerjaya;
+  }
+  function bilTerkesan(p, fokus) { return getK(p).anak.filter(function (a) { return terkesan(p, a, fokus); }).length; }
   function masaAnak(fokus) {
     var x = mula(); if (!x) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
     if (FOKUS.indexOf(fokus) < 0) { return { ok: false, ralat: 'Fokus tidak sah.' }; }
     var e = semakMasa(x.p, x.k); if (e) { return { ok: false, ralat: e }; }
     var M = CONFIG.MASA, n = 0; x.k.masaBulan = idx(x.p); x.k.masaFokus = fokus; tambahH(x.k, M.harmoni);
     x.k.anak.forEach(function (a) {
-      var u = umurAnak(x.p, a); if (u < M.umurMin) { return; }
-      if (fokus === 'politik' && u >= CONFIG.BIMBING.umurMin) { a.minat = clamp(a.minat + M.minat, 0, 100); n++; }
-      if (fokus === 'pelajaran' && u < CONFIG.KERJAYA_UMUR) { a.didik = clamp((a.didik || 0) + M.didik, 0, 100); n++; }
-      if (fokus === 'perniagaan' && u >= 12 && !a.kerjaya) { a.laluan.perniagaan += 1; n++; }
-      if (fokus === 'masyarakat' && u >= 12 && !a.kerjaya) { a.laluan.masyarakat += 1; n++; }
+      if (!terkesan(x.p, a, fokus)) { return; } n++;
+      if (fokus === 'politik') { a.minat = clamp(a.minat + M.minat, 0, 100); }
+      else if (fokus === 'pelajaran') { a.didik = clamp((a.didik || 0) + M.didik, 0, 100); }
+      else { a.laluan[fokus] += 1; }
     });
     var h = simpanK(x, { ap: -M.ap }, { tindakan: 'masa_anak', nama: 'Masa bersama anak', peringkat: 'ahli' });
     return h.ok ? { ok: true, mesej: 'Masa bersama anak (' + LABEL_FOKUS[fokus] + '): ' + n + ' anak terkesan. Keharmonian +' + M.harmoni + '.' } : { ok: false, ralat: h.ralat };
@@ -1194,7 +1199,7 @@
   return { NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
-    /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, setGaya: setGaya, lantikPegawai: lantikPegawai,
+    /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,
     berhentiPegawai: berhentiPegawai, sokongAnak: sokongAnak, jawabPeristiwa: jawabPeristiwa, tambahHarmoni: tambahHarmoni, belanja: belanja, pendapatanPasangan: pendapatanPasangan, kesediaan: kesediaan, warisTerkuat: warisTerkuat, musimKempen: musimKempen,
     /* v14.77 */ LABEL_MENANTU: LABEL_MENANTU, calonMenantu: calonMenantu, jodohkan: jodohkan, serahKerusi: serahKerusi, keputusanPRUAnak: keputusanPRUAnak, jawatanAhli: function (a) { var d0 = jawatanAras(a); return d0 ? d0.jawatan : null; }, bakiTransisi: bakiTransisi, transisiSayap: transisiSayap, pasanganSertai: pasanganSertai,
     tubuhYayasan: tubuhYayasan, beliRumah: beliRumah, isytiharHarta: isytiharHarta, simpanAmanah: simpanAmanah, keluarAmanah: keluarAmanah, wawancara: wawancara, kempenDigital: kempenDigital, risikoCuti: risikoCuti,

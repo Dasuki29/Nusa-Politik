@@ -1198,6 +1198,8 @@ html, body { overflow-x: clip; }
 .kl-calon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
 .kl-calon > div { border: 2px solid var(--border); border-radius: var(--radius); padding: 7px; font-size: .8rem; min-width: 0; } .kl-calon > div small { display: block; } .kl-calon > div .btn { margin-top: 6px; }
 .kl-fokus .btn, .kl-gaya .btn { display: block; text-align: left; white-space: normal; height: auto; padding: 6px 8px; } .kl-fokus .btn small, .kl-gaya .btn small { display: block; font-weight: 400; font-size: .72rem; }
+.kl-fokus { align-items: stretch; } .kl-fokus .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px; } .kl-fokus .btn small { font-size: .76rem; line-height: 1.35; }   /* v16.21 */
+@media (max-width: 600px) { .kl-fokus { grid-template-columns: 1fr; } }
 .kl-gaya { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .kl-u { color: #0a6b33; } .kl-r { color: #b3261e; }
 html[data-skema="gelap"] .kl-u { color: #5fd38d; } html[data-skema="gelap"] .kl-r { color: #ff8a7a; } html[data-skema="gelap"] .kl-ev .kl-u, html[data-skema="gelap"] .kl-ring .kl-u { color: #0a6b33; } html[data-skema="gelap"] .kl-ev .kl-r { color: #b3261e; }

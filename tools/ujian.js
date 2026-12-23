@@ -6163,6 +6163,18 @@ ujian('v16.19: kerja lebih masa: +5/+8/+12, 3 kali sebulan, had 80, AP penuh, pe
   sama(g.MyPolitikIncumbent.senaraiTindakan(S.loadPlayer()).filter((x) => x.id === 'rehat_keluarga')[0].stres.stress, -15);
 });
 
+ujian('v16.21: gerakan: Kekuatan termasuk cawangan baharu, kekal / sementara, naik sebenar; anak terkesan', () => {
+  const G = g.MyPolitikGerakan, K = g.MyPolitikKeluarga; P.daftar({}); P.tetap({ myr: 1e6, ap: 20, jawatanList: [{ kod: 'x', jawatan: 'Naib Presiden', peringkat: 'pusat', pangkat: 10, kumpulan: 'utama' }] });
+  const q = (kod) => G.senarai(S.loadPlayer()).negeri.filter((x) => x.kod === kod)[0];
+  G.senarai(S.loadPlayer()).negeri.forEach((n) => { sama(G.naik(n, 'cawangan'), n.lemah ? 3 : 2, n.kod); });
+  const a = q('selangor'); betul(G.jalankan('selangor', 'komuniti').ok); betul(G.jalankan('selangor', 'cawangan').ok); const b = q('selangor'), m = a.lemah ? 3 : 2;
+  sama(b.kekal, m); sama(b.sementara, m); sama(b.jumlah, a.jumlah + 2 * m); betul(new RegExp('Kekuatan \\+' + m).test(S.loadPlayer().log[0].nama), S.loadPlayer().log[0].nama);
+  const th = S.loadPlayer().tahun, k = K.getK ? K.getK(S.loadPlayer()) : {}, an = (id, u) => ({ id, nama: 'A' + id, j: 'L', lahir: th - u, minat: 10, aras: 0, sifat: 'rajin', didik: 10, laluan: { perniagaan: 0, masyarakat: 0 } });
+  P.tetap({ keluarga: Object.assign(k, { anak: [an('a', 3), an('b', 8), an('c', 14), an('d', 25)] }) });
+  sama(['politik', 'pelajaran', 'perniagaan', 'masyarakat'].map((f) => K.bilTerkesan(S.loadPlayer(), f)).join(), '2,2,2,2');
+  const r = K.masaAnak('perniagaan'); betul(r.ok, r.ralat); betul(/2 anak/.test(r.mesej), r.mesej);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
