@@ -16,10 +16,10 @@
       var sn = G.senarai(p); if (!sn.negeri.length) { return ''; }
       var C = G.CONFIG, h = '<section class="card gk-kad"><h2 class="card__title" style="margin:0 0 4px">📣 Gerakan Parti Negeri</h2>';
       if (!sn.akses) { return h + '<p class="note">Naikkan Kekuatan Parti di negeri yang lemah. Perlu jawatan Ketua Bahagian (negeri sendiri) atau jawatan Pusat (semua negeri).</p></section>'; }
-      h += '<p class="note">' + (sn.akses === 'semua' ? 'Jawatan Pusat: semua negeri.' : 'Ketua Bahagian: negeri sendiri sahaja.') + ' Klik negeri untuk program. Kekuatan sudah termasuk Gerakan.</p>';
+      h += '<p class="note">' + (sn.akses === 'semua' ? 'Jawatan Pusat: semua negeri.' : 'Ketua Bahagian: negeri sendiri sahaja.') + ' Klik negeri untuk program. Asas + Gerakan = Jumlah Kekuatan Parti.</p>';
       var sel = sn.negeri.filter(function (n) { return n.kod === pilih; })[0] || sn.negeri.filter(function (n) { return n.kod === sn.rumah; })[0] || sn.negeri[0];
-      h += '<table class="gk-jad"><thead><tr><th>Negeri</th><th>Kekuatan</th><th>Gerakan</th><th>Status</th></tr></thead><tbody>' + sn.negeri.map(function (n) {
-        return '<tr data-gk-negeri="' + esc(n.kod) + '" class="' + (n === sel ? 'is-on' : '') + (n.boleh ? '' : ' is-kunci') + '"><td>' + esc(n.nama) + (n.kod === sn.rumah ? ' ★' : '') + '</td><td>' + n.jumlah + '</td><td' + (n.gerakan ? ' class="gk-plus"' : '') + '>' + (n.gerakan ? '+' + n.gerakan : '0') + '</td><td><span class="gk-st ' + KLAS[n.status] + '">' + n.status + '</span></td></tr>';
+      h += '<table class="gk-jad"><thead><tr><th>Negeri</th><th>Asas</th><th>Gerakan</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>' + sn.negeri.map(function (n) {
+        return '<tr data-gk-negeri="' + esc(n.kod) + '" class="' + (n === sel ? 'is-on' : '') + (n.boleh ? '' : ' is-kunci') + '"><td>' + esc(n.nama) + (n.kod === sn.rumah ? ' ★' : '') + '</td><td>' + n.asas + '</td><td' + (n.gerakan ? ' class="gk-plus"' : '') + '>' + (n.gerakan ? '+' + n.gerakan : '0') + '</td><td><b>' + n.jumlah + '</b></td><td><span class="gk-st ' + KLAS[n.status] + '">' + n.status + '</span></td></tr>';
       }).join('') + '</tbody></table>';
       h += '<div class="gk-pilih"><h3>' + esc(sel.nama) + '</h3><div class="jm-meter__t"><span>Kekuatan Parti</span><b>' + sel.asas + ' + ' + sel.gerakan + ' = ' + sel.jumlah + ' / 100</b></div>' +
         '<div class="prkl-bar gk-bar"><i style="width:' + sel.asas + '%"></i><u style="left:' + sel.asas + '%;width:' + sel.gerakan + '%"></u></div>' +

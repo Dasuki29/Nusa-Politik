@@ -269,12 +269,12 @@
   /* ---------- Soal Jawab Lisan (kepada EXCO) ---------- */
   function janaSoalan(p, o) {
     var dw = DW(), r = rng(o), kat = dw.kategoriPemain(p), pool = dw.SOALAN.filter(function (q) { return q.kategori === null || kat.indexOf(q.kategori) >= 0; });
-    var q = pool[Math.floor(r() * pool.length)], yb = ['YB Pembangkang (PN)', 'YB Pembangkang (PH)'][Math.floor(r() * 2)];
+    var q = pool[Math.floor(r() * pool.length)], W0 = modul('MyPolitikWakil', 'wakil.js'), yb = W0 ? W0.ybLawan(p, true, r) : 'YB Pembangkang';
     return { id: q.id, soal: q.soal, isu: q.isu, yb: yb, bulan: p.bulan, tahun: p.tahun };
   }
   function soalanSemasa(p) {
     var q = getSidang(p).soalan; if (!q) { return null; }
-    return { id: q.id, soal: q.soal, isu: q.isu, yb: q.yb, jawapan: Object.keys(JAWAPAN).map(function (k) { var j = JAWAPAN[k]; return { id: k, nama: j.nama, ikon: j.ikon, teks: j.teks.replace('{isu}', q.isu), kesan: j.kesan || null, rawak: j.rawak || null }; }) };
+    var W1 = modul('MyPolitikWakil', 'wakil.js'); return { id: q.id, soal: q.soal, isu: q.isu, yb: W1 ? W1.betulYB(p, true, q.yb) : q.yb, jawapan: Object.keys(JAWAPAN).map(function (k) { var j = JAWAPAN[k]; return { id: k, nama: j.nama, ikon: j.ikon, teks: j.teks.replace('{isu}', q.isu), kesan: j.kesan || null, rawak: j.rawak || null }; }) };
   }
   function jawabSoalan(jid, o) {
     var p = S().loadPlayer(), d = getSidang(p), q = d.soalan, r = rng(o), j = JAWAPAN[jid];

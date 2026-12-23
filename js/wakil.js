@@ -29,6 +29,15 @@
   function PN(p) { return /^(PAS|BERSATU)$/.test(kodG(p)); }
   function PH(p) { return /^(PKR|DAP|AMANAH)$/.test(kodG(p)); }
   function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'BERSAMA' ? 'BERSAMA' : p.parti === 'MUDA' ? 'MUDA' : kodG(p) === 'PSENDIRI' ? (p.partiSendiri && p.partiSendiri.gs ? p.partiSendiri.gs.sk : 'PSENDIRI') : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
+  /** v16.25 (maklum balas baris 114): label YB pembangkang yang menyoal pemain kerajaan. Tolak gabungan sendiri dan rakan dalam kerajaan; [] = tidak pasti. */
+  function gabunganLawan(p, dun) {
+    var g = labelGab(p), kn = (p && p.kerusiNasional) || {}, P = PR(), n = (P && P.getPRU ? P.getPRU(p).nasional : null) || {}, rakan = dun ? [] : [].concat(kn.gabungan || [], n.gabungan || []);
+    var sendiri = g === 'Perpaduan' ? (dun ? (SW(p.parti) ? [] : ['BN', 'PH']) : ['BN', 'PH']) : /^(BN|PH|PN)$/.test(g) ? [g] : p.partiSendiri && p.partiSendiri.gs ? [] : null; if (!sendiri) { return []; }
+    return (dun && SW(p.parti) ? ['PH', 'PN'] : ['PN', 'PH', 'BN']).filter(function (x) { return sendiri.indexOf(x) < 0 && rakan.indexOf(x) < 0; });
+  }
+  function ybLawan(p, dun, r) { var l = gabunganLawan(p, dun); return 'YB Pembangkang' + (l.length ? ' (' + l[Math.floor(r() * l.length)] + ')' : ''); }
+  /** Soalan yang sudah tersimpan dengan label salah (sebelum v16.25) dibetulkan semasa dipaparkan. */
+  function betulYB(p, dun, yb) { var m = /\((\w+)\)/.exec(String(yb || '')), l = gabunganLawan(p, dun); return m && l.indexOf(m[1]) < 0 ? 'YB Pembangkang' + (l.length ? ' (' + l[0] + ')' : '') : yb; }
 
   /* ---------- kesesuaian blok dengan kawasan ---------- */
   var SARAWAK = /^(PBB|PRS|SUPP|PDP|PSB)$/, SABAH = /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PBRS)$/;
@@ -156,5 +165,5 @@
   /** Kawasan Parlimen milik blok (untuk PRK di kawasan lain): kecuali kerusi pemain dan menteri jika boleh. */
   function milikBlok(p, blok) { var w = wakil(p); if (!w) { return null; } var l = w.kerusi.filter(function (z) { return z.blok === blok && !z.anda; }), t = l.filter(function (z) { return !z.jawatan.length; }); return (t.length ? t : l).map(function (z) { return z.kod; }); }
 
-  return { padan: padan, labelGab: labelGab, namaBlok: namaBlok, cariKod: cariKod, susun: susun, wakil: wakil, milikBlok: milikBlok, benih: benih };
+  return { padan: padan, labelGab: labelGab, gabunganLawan: gabunganLawan, ybLawan: ybLawan, betulYB: betulYB, namaBlok: namaBlok, cariKod: cariKod, susun: susun, wakil: wakil, milikBlok: milikBlok, benih: benih };
 });

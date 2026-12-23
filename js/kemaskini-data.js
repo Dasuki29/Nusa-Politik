@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.25', t: '2026-12-23', r: ['Empat pembetulan daripada laporan pemain', 'Four fixes from player reports'], f: [
+      ['Soalan di Dewan tidak lagi datang daripada pembangkang gabungan anda sendiri.', 'Questions in the House no longer come from an opposition MP of your own coalition.'],
+      ['Jadual Gerakan Parti Negeri kini menunjukkan Asas, Gerakan dan Jumlah.', 'The State Party Drive table now shows Basic, Drive and Total.'],
+      ['Gelaran Tengku pada nama anak kini sama bagi semua, iaitu ikut bapa.', 'The Tengku title is now the same for all children: it follows the father.'],
+      ['Menteri, Timbalan Menteri dan EXCO Hal Ehwal Agama kini orang Islam.', 'Religious Affairs ministers, deputies and EXCO members are now Muslim.']] },
     { v: 'v16.24', t: '2026-12-23', r: ['Senator boleh menjadi menteri', 'Senators can become ministers'], b: [
       { i: '🎯', w: 5, p: 1, ke: 'profil:jawatan', t: ['Senator boleh menjadi menteri', 'Senators can become ministers'], d: ['PM menilai Senator setiap Julai. Anda juga boleh melobi sekali setahun.', 'The PM reviews Senators every July. You can also lobby once a year.'] },
       { i: '📜', w: 5, p: 1, ke: 'profil:jawatan', t: ['Tawaran selepas kalah PRU', 'An offer after losing an election'], d: ['Pemimpin kanan dan ahli lama boleh ditawarkan Senator dan jawatan Kabinet.', 'Senior leaders and long-time members can be offered a Senate and Cabinet post.'] },

@@ -71,6 +71,16 @@
     return n.replace(/^Datin( Paduka)? /, "Dato' ");                // menteri wanita memegang gelaran sendiri (bukan gelaran isteri)
   }
   function bulat(n) { return Math.round(n); }
+  /** v16.25 (maklum balas baris 120): portfolio Hal Ehwal Agama (Menteri dan Timbalan) dipegang orang Islam. rng berasingan supaya nama jawatan lain tidak berubah. */
+  function portfolioAgama(nm) { return /Hal Ehwal Agama/.test(String(nm || '')); }
+  function orangIslam(n) { return /\s(bin|binti|bt|bte)\s/i.test(String(n || '')); }
+  function namaIslam(p, garam, gelar) { var r = rngUntuk(p, 'agama|' + garam), d = D(), n = ''; for (var i = 0; i < 12; i++) { n = d && d.janaNama ? d.janaNama(r, 'L', gelar ? 'dato' : null, { tahun: thnNama, etnik: 'melayu' }) : 'Pemimpin NPC'; if (orangIslam(n)) { break; } } return n; }
+  function betulAgama(p, l) {
+    return l ? l.map(function (r) {
+      if (!portfolioAgama(r.portfolio)) { return r; } var m = r.menteri && !orangIslam(r.menteri), t = r.timbalan && !orangIslam(r.timbalan); if (!m && !t) { return r; }
+      var x = Object.assign({}, r), g = kunciPenggal(p); if (m) { x.menteri = namaIslam(p, 'm|' + g, true); delete x.jawatanParti; } if (t) { x.timbalan = namaIslam(p, 't|' + g, false); } return x;
+    }) : l;
+  }
 
   function ORG() { return modul('MyPolitikOrganisasi', 'organisasi.js'); }
   function antara(r, a, b) { return bulat(a + r() * (b - a)); }
@@ -211,8 +221,8 @@
   function senarai(p) {
     if (!dalamKerajaan(p)) { return null; }
     var j = p.jemaah;
-    if (adalahPM(p) && j && j.umum && j.kunci === kunciPenggal(p) && j.senarai) { return j.senarai; }
-    return binaSenarai(p, kunciPenggal(p), null);
+    if (adalahPM(p) && j && j.umum && j.kunci === kunciPenggal(p) && j.senarai) { return betulAgama(p, j.senarai); }
+    return betulAgama(p, binaSenarai(p, kunciPenggal(p), null));
   }
 
   function umumkan(pilih) {
@@ -225,6 +235,8 @@
     if (!n.tpm) { return { ok: false, ralat: 'Pilih Timbalan Perdana Menteri.' }; }
     if (!n.lengkap) { return { ok: false, ralat: 'Pilih menteri bagi semua ' + CONFIG.UTAMA.length + ' portfolio utama.' }; }
     if (n.teknokrat > CONFIG.TEKNOKRAT_MAKS) { return { ok: false, ralat: 'Maksimum ' + CONFIG.TEKNOKRAT_MAKS + ' teknokrat (Senator baharu).' }; }
+    var salahA = Object.keys(n.pilih.m).some(function (nm) { var c = portfolioAgama(nm) && n.pilih.m[nm] ? cariCalon(kolam(p), n.pilih.m[nm]) : null; return c && !orangIslam(c.nama); });
+    if (salahA) { return { ok: false, ralat: 'Portfolio Hal Ehwal Agama perlu dipegang orang Islam.' }; }
     var kl = kolam(p), pilihan = { 'Timbalan Perdana Menteri': n.tpm }, lama = p.jemaah || {};
     Object.keys(n.pilih.m).forEach(function (nm) { var c = cariCalon(kl, n.pilih.m[nm]); if (c) { pilihan[nm] = c; } });
     var kunci = kunciPenggal(p), j = { kunci: kunci, umum: true, rombak: false, tahunRombak: lama.tahunRombak || 0, pilih: { tpm: n.pilih.tpm, m: n.pilih.m },
@@ -275,6 +287,6 @@
     return { peristiwa: ev };
   }
 
-  return { CONFIG: CONFIG, JENIS_LABEL: JENIS_LABEL, adalahPM: adalahPM, dalamKerajaan: dalamKerajaan, perluBentuk: perluBentuk, calon: calon, nilai: nilai, kolam: kolam, calonTPM: calonTPM, senaraiPortfolio: senaraiPortfolio,
+  return { portfolioAgama: portfolioAgama, orangIslam: orangIslam, CONFIG: CONFIG, JENIS_LABEL: JENIS_LABEL, adalahPM: adalahPM, dalamKerajaan: dalamKerajaan, perluBentuk: perluBentuk, calon: calon, nilai: nilai, kolam: kolam, calonTPM: calonTPM, senaraiPortfolio: senaraiPortfolio,
     senarai: senarai, umumkan: umumkan, bolehRombak: bolehRombak, rombak: rombak, prosesBulan: prosesBulan };
 });

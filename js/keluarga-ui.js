@@ -93,6 +93,7 @@
         if (k.bekas.length) { h += '<p class="note"><span>Bekas pasangan:</span> ' + nm(k.bekas.map(function (b) { return b.nama; }).join(', ')) + '</p>'; }
       }
       h += '<h3 class="kl-h">🧒 <span>Anak</span> (' + k.anak.length + ')</h3>';
+      if (k.pasangan && K.notaGelaran) { var ngl = K.notaGelaran(p); if (ngl) { h += '<p class="note">' + esc(ngl) + '</p>'; } }   // v16.25
       if (k.anak.length) {
         k.anak.forEach(function (a) {
           var tg = tag(String(a.umur)) + (SIFAT[a.sifat] ? tag(SIFAT[a.sifat]) : '') + (a.kerjaya ? tag(KERJAYA[a.kerjaya]) : a.tahap && TAHAP[a.tahap] ? tag(TAHAP[a.tahap]) : '') + (a.pegawai ? tag('🎖️ Pegawai Khas') : '') + (a.wakil ? tag('🏛️ ADUN ' + a.wakil.kerusi) : '') + (a.calonPRU ? tag('🔁 Calon DUN ' + a.calonPRU.kerusi) : '') + (a.tadah ? tag('⚠️ Parti lawan') : '');

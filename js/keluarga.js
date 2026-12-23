@@ -192,11 +192,20 @@
     if (!p || !k.anak.length || (k.kaum || kaumKeluarga(p)) !== 'melayu' || !KRm()) { return; }
     var bapa = bapaPenuh(p, k);
     k.anak.forEach(function (a) {
-      var b = String(a.nama || '').split(/\s+(bin|binti)\s+/); if (b.length < 3 || b[2] !== bapa) { return; }
+      var b = String(a.nama || '').split(/\s+(bin|binti)\s+/); if (b.length < 3) { return; }
+      if (b[2] !== bapa) {   // v16.25 (maklum balas baris 117): nama bapa membawa gelaran keturunan yang bukan miliknya (atau tertinggal): samakan semua anak
+        if (KRm().buangGelaran(b[2]) !== KRm().buangGelaran(bapa)) { return; }
+        a.nama = awalAnak(p, k, a.j === 'P' ? 'P' : 'L', b[0]) + ' ' + b[1] + ' ' + bapa; return;
+      }
       var baru = awalAnak(p, k, a.j === 'P' ? 'P' : 'L', b[0]); if (baru !== b[0] && KRm().buangGelaran(baru) === KRm().buangGelaran(b[0])) { a.nama = baru + ' ' + b[1] + ' ' + b[2]; }
     });
   }
   function awalAnak(p, k, j, n) { var KR = KRm(); if (!KR) { return n; } var g = KR.gelaranAnak(p, k, j), b = KR.buangGelaran(n); return g ? g + ' ' + b : b; }
+  /** v16.25: penerangan apabila pasangan (ibu) kerabat tetapi pemain (bapa) bukan. '' = tidak perlu. */
+  function notaGelaran(p) {
+    var KR = KRm(), k = getK(p), pas = k.pasangan; if (!KR || !pas || !pas.kerabat || jantinaPemain(p) !== 'L' || KR.gelaranBapa(p, k)) { return ''; }
+    return KR.CONFIG.MEGAT.indexOf(KR.namaNegeri(pas.kerabat)) >= 0 ? 'Gelaran keturunan ikut bapa. Ibu kerabat ' + pas.kerabat + ': anak bergelar Megat atau Puteri.' : 'Gelaran keturunan ikut bapa. Anak tidak mewarisi gelaran ' + KR.gelaranNegeri(pas.kerabat, 'P') + ' daripada ibu.';
+  }
   function namaAnak(r, j, p, k) {
     var kaum = k.kaum || kaumKeluarga(p), n = janaNama(r, j, kaum, 0), bapa = bapaPenuh(p, k);
     if (kaum === 'melayu') { return awalAnak(p, k, j, n.split(/\s+(bin|binti)\s+/)[0]) + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
@@ -1196,7 +1205,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,

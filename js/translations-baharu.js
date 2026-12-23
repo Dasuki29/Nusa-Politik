@@ -8,6 +8,13 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.25 */
+  ["Waktu Pertanyaan: YB Pembangkang mengemukakan soalan kepada anda di DUN.", "Question Time: an Opposition YB puts a question to you in the State Assembly."], ["Waktu Pertanyaan: YB Pembangkang ({p}) mengemukakan soalan kepada anda di DUN.", "Question Time: Opposition YB ({p}) puts a question to you in the State Assembly."],
+  ["YB Pembangkang", "Opposition YB"], ["YB Pembangkang ({a})", "Opposition YB ({a})"],
+  ["Waktu Pertanyaan Menteri: YB Pembangkang mengemukakan soalan kepada anda.", "Minister's Question Time: an Opposition YB puts a question to you."],
+  ["Gelaran keturunan ikut bapa. Anak tidak mewarisi gelaran {a} daripada ibu.", "Hereditary titles follow the father. Your children do not inherit the title {a} from their mother."],
+  ["Gelaran keturunan ikut bapa. Ibu kerabat {a}: anak bergelar Megat atau Puteri.", "Hereditary titles follow the father. With a mother from the {a} royal family, children are styled Megat or Puteri."],
+  ["Portfolio Hal Ehwal Agama perlu dipegang orang Islam.", "The Religious Affairs portfolio must be held by a Muslim."],
   /* v16.24 */
   ["🎯 Kabinet", "🎯 Cabinet"],
   ["🗳️ Sidang", "🗳️ Sitting"],
@@ -6673,9 +6680,9 @@
   /* v16.22 */
   ["Apa yang baharu", "What's new"],
   /* v16.21 */
-  ["Jawatan Pusat: semua negeri. Klik negeri untuk program. Kekuatan sudah termasuk Gerakan.", "National post: all states. Click a state for programmes. Strength already includes Drive."],
-  ["Ketua Bahagian: negeri sendiri sahaja. Klik negeri untuk program. Kekuatan sudah termasuk Gerakan.", "Division Chief: own state only. Click a state for programmes. Strength already includes Drive."],
-  ["Klik negeri untuk program. Kekuatan sudah termasuk Gerakan.", "Click a state for programmes. Strength already includes Drive."],
+  ["Jawatan Pusat: semua negeri. Klik negeri untuk program. Asas + Gerakan = Jumlah Kekuatan Parti.", "National post: all states. Click a state for programmes. Basic + Drive = total Party Strength."],
+  ["Ketua Bahagian: negeri sendiri sahaja. Klik negeri untuk program. Asas + Gerakan = Jumlah Kekuatan Parti.", "Division Chief: own state only. Click a state for programmes. Basic + Drive = total Party Strength."],
+  ["Klik negeri untuk program. Asas + Gerakan = Jumlah Kekuatan Parti.", "Click a state for programmes. Basic + Drive = total Party Strength."],
   ["Gerakan kekal +{n}", "Permanent drive +{n}"],
   ["Gerakan sementara +{n}", "Temporary drive +{n}"],
   ["Jelajah Negeri: {x} (Kekuatan +{n})", "State Tour: {x} (Strength +{n})"],

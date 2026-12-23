@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.25 — Pembetulan pepijat (maklum balas baris 114, 115, 117, 120)
+
+- **Waktu Pertanyaan** (114): label YB pembangkang dahulu dipilih rawak antara PN dan PH. Kini gabungan pemain dan rakan dalam kerajaan dikecualikan (Dewan Rakyat dan DUN); soalan yang sudah tersimpan turut dibetulkan.
+- **Gerakan Parti Negeri** (115): kiraan sudah betul, tetapi lajur Kekuatan ialah jumlah dan mengelirukan. Jadual kini Asas, Gerakan, Jumlah, Status.
+- **Gelaran keturunan anak** (117): nama anak yang membawa gelaran bapa yang bukan kerabat disamakan dengan adik-beradik lain. Kad Keluarga menerangkan bahawa gelaran ikut bapa (ibu kerabat Perak / Kedah: Megat / Puteri).
+- **Hal Ehwal Agama** (120): Menteri, Timbalan Menteri dan EXCO Agama dipegang orang Islam, termasuk pilihan PM dan senarai yang sudah tersimpan.
+
 ## v16.24 — Senator ke Kabinet dan tab Dewan Negara baharu (maklum balas baris 111, mockup v16-senator-menteri dipersetujui)
 
 - **Tab Dewan Negara**: sub-tab Sidang, Tugas, Kabinet dan Yang di-Pertua; RUU yang perlu diundi di atas; carta 70 kerusi (2D dan 3D) dengan kerusi pemain ditanda. Senator yang juga Menteri / ADUN mendapat butang tukar dewan, bukan lagi dua panel bertindan.

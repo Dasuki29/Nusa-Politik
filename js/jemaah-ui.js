@@ -38,10 +38,11 @@
     return h;
   }
   function labelCalon(c) { return (c.jenis === 'anda' ? c.jawatan + ': ' : '') + c.nama + ' · K' + c.kecekapan + ' · S' + c.kesetiaan + (c.pencabar ? ' · Pencabar' : ''); }
-  function pilihan(k, nilaiKini, auto) {
+  function pilihan(k, nilaiKini, auto, nm) {
+    var agama = J.portfolioAgama(nm);   // v16.25
     var kump = [['anda', k.parti], ['rakan', k.rakan], ['borneo', k.borneo]];
     return '<option value="">' + (auto ? 'Automatik' : '— Pilih —') + '</option>' + kump.map(function (g) {
-      return '<optgroup label="' + esc(J.JENIS_LABEL[g[0]]) + '">' + g[1].map(function (c) { return '<option value="' + esc(c.id) + '"' + (nilaiKini === c.id ? ' selected' : '') + '>' + esc(labelCalon(c)) + '</option>'; }).join('') + '</optgroup>';
+      return '<optgroup label="' + esc(J.JENIS_LABEL[g[0]]) + '">' + g[1].filter(function (c) { return !agama || J.orangIslam(c.nama); }).map(function (c) { return '<option value="' + esc(c.id) + '"' + (nilaiKini === c.id ? ' selected' : '') + '>' + esc(labelCalon(c)) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
   }
   function notaTPM(c, n) {
@@ -65,7 +66,7 @@
       return '<label class="jm-port"><span>' + esc(nm) + '</span><select data-jm-port="' + esc(nm) + '">' + pilihan(k, pilih.m[nm], false) + '</select></label>';
     }).join('') + '</fieldset>';
     h += '<details class="jm-slot jm-lain"><summary>Portfolio lain (' + lain.length + ' · pilihan)</summary>' + lain.map(function (nm) {
-      return '<label class="jm-port"><span>' + esc(nm) + '</span><select data-jm-port="' + esc(nm) + '">' + pilihan(k, pilih.m[nm], true) + '</select></label>';
+      return '<label class="jm-port"><span>' + esc(nm) + '</span><select data-jm-port="' + esc(nm) + '">' + pilihan(k, pilih.m[nm], true, nm) + '</select></label>';
     }).join('') + '</details>';
     h += '<div data-jm-semak>' + htmlSemak(p) + '</div></div><div class="jm-imbangan" data-jm-meter>' + htmlMeter(p) + '</div></div>' +
       '<button type="button" class="btn btn--primary btn--block" data-jm="umum">📜 Umumkan Jemaah Menteri</button></section>';

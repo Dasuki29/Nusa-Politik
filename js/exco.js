@@ -67,12 +67,15 @@
     var n = d.janaNama(rng, j, rng() < 0.4 ? 'dato' : null, { etnik: et });
     return { nama: n.replace(/^Datin( Paduka)? /, "Dato' "), wanita: j === 'P' };
   }
+  /** v16.25: EXCO Agama Islam dipegang orang Islam (rng berasingan). */
+  function orangIslam(n) { return /\s(bin|binti|bt|bte)\s/i.test(String(n || '')); }
+  function namaIslam(p, garam, wanita) { var r = rngUntuk(p, 'agama|' + garam), d = D(), n = ''; for (var i = 0; i < 12; i++) { n = d && d.janaNama ? d.janaNama(r, wanita ? 'P' : 'L', null, { etnik: 'melayu' }) : 'ADUN NPC'; if (orangIslam(n)) { break; } } return n; }
   function garamCalon(p) { var e = p.exco || {}; return kunciPenggal(p) + '|' + (e.tahunRombak || 0); }
   /** Calon: 3 bagi setiap portfolio (parti sendiri x2, rakan x1 jika ada rakan; jika tiada rakan, 3 parti sendiri). */
   function calon(p) {
     var rng = rngUntuk(p, 'calon|' + garamCalon(p)), rk = rakanParti(p), port = portfolio(p), dipakai = {}, bilPencabar = 0;
     function satu(i, jenis, k) {
-      var n; do { n = nama(rng, jenis); } while (dipakai[n.nama]); dipakai[n.nama] = 1;
+      var n; do { n = nama(rng, jenis); } while (dipakai[n.nama]); if (port[i].id === 'exco_agama' && !orangIslam(n.nama)) { n = { nama: namaIslam(p, garamCalon(p) + '|' + k, n.wanita), wanita: n.wanita }; } dipakai[n.nama] = 1;
       var x = { id: port[i].id + ':' + k, nama: n.nama, wanita: n.wanita, jenis: jenis, parti: jenis === 'rakan' ? rk[Math.floor(rng() * rk.length)] : p.parti,
         dun: 'N.' + ('0' + antara(rng, 1, 45)).slice(-2), kecekapan: antara(rng, 50, 88), kesetiaan: antara(rng, jenis === 'rakan' ? 40 : 50, jenis === 'rakan' ? 72 : 88),
         integriti: antara(rng, 30, 90), pencabar: false, kanan: false };
@@ -179,10 +182,10 @@
   /** Senarai EXCO untuk paparan: MB (pemain) -> senarai dilantik; pemain EXCO / ADUN kerajaan -> senarai NPC berbenih, portfolio pemain = Anda. */
   function senarai(p) {
     if (!p) { return []; }
-    if (adalahKetua(p) && p.exco && p.exco.umum && p.exco.kunci === kunciPenggal(p)) { return p.exco.senarai; }
+    if (adalahKetua(p) && p.exco && p.exco.umum && p.exco.kunci === kunciPenggal(p)) { return p.exco.senarai.map(function (x) { return x.id === 'exco_agama' && !orangIslam(x.nama) ? Object.assign({}, x, { nama: namaIslam(p, garamCalon(p) + '|s', x.wanita) }) : x; }); }
     var K = KB(), kn = K && K.kepimpinanNegeri ? K.kepimpinanNegeri(p) : {}, rng = rngUntuk(p, 'npc|' + negeri(p) + '|' + ((p.pru && p.pru.tahunPRN) || p.tahun)), rk = rakanParti(p);
     return portfolio(p).map(function (d) {
-      var jenis = rk.length && rng() < 0.3 ? 'rakan' : 'anda', n = nama(rng, jenis), anda = kn.portfolioId === d.id;
+      var jenis = rk.length && rng() < 0.3 ? 'rakan' : 'anda', n = nama(rng, jenis), anda = kn.portfolioId === d.id; if (d.id === 'exco_agama' && !orangIslam(n.nama)) { n.nama = namaIslam(p, 'npc', n.wanita); }
       return { id: d.id, portfolio: d.nama, ikon: d.ikon, nama: anda ? (p.nama || 'Anda') : n.nama, parti: jenis === 'rakan' ? rk[Math.floor(rng() * rk.length)] : p.parti, jenis: jenis, wanita: n.wanita, anda: anda };
     });
   }

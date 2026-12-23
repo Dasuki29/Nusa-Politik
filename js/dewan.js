@@ -114,7 +114,7 @@
     defensif:   { nama: 'Defensif',   ikon: '🛡️', teks: 'Pertahankan keputusan dengan angka dan rekod kementerian.', rawak: { p: 0.5, jaya: { stress: 6, rating: 2 }, gagal: { stress: 6, rating: -8 } } },
     agresif:    { nama: 'Agresif',    ikon: '🔥', teks: 'Serang balik rekod pembangkang semasa memerintah.', kesan: { stress: 9, ip: 30, rep: -3, kestabilan: -3 } }
   };
-  var YB = ['YB Pembangkang (PN)', 'YB Pembangkang (PH)', 'YB Pembangkang (PN)', 'YB Pembangkang (PH)'];
+  function WK() { return modul('MyPolitikWakil', 'wakil.js'); }
 
   /* ---------- Keadaan ---------- */
   function dasar() { return { undi: null, tp: null, soalan: null, laras: 0, sesi: 0, bajetTahun: 0, tpTerakhir: -999, sejarah: [] }; }
@@ -387,14 +387,14 @@
   /* ---------- Soal Jawab Lisan ---------- */
   function janaSoalan(p, o) {
     var r = rng(o), kat = kategoriPemain(p), pool = SOALAN.filter(function (q) { return q.kategori === null || kat.indexOf(q.kategori) >= 0; });
-    var q = pool[Math.floor(r() * pool.length)], yb = YB[Math.floor(r() * YB.length)];
+    var q = pool[Math.floor(r() * pool.length)], W0 = WK(), yb = W0 ? W0.ybLawan(p, false, r) : 'YB Pembangkang';
     return { id: q.id, soal: q.soal, isu: q.isu, yb: yb, bulan: p.bulan, tahun: p.tahun };
   }
   /** v14.62: Defensif berjaya ikut KPI Portfolio (30-85%); berjaya = Tadbir Urus +8. */
   function defensif(p) { var C = CONFIG.DEFENSIF, x = JAWAPAN.defensif.rawak, rt = rating(p); return { p: clamp((rt == null ? 50 : rt) / 100, C.min, C.maks), jaya: Object.assign({}, x.jaya, { rating: C.jaya }), gagal: x.gagal }; }
   function soalanSemasa(p) {
     var d = getDewan(p), q = d.soalan; if (!q) { return null; }
-    return { id: q.id, soal: q.soal, isu: q.isu, yb: q.yb, jawapan: Object.keys(JAWAPAN).map(function (k) {
+    return { id: q.id, soal: q.soal, isu: q.isu, yb: WK() ? WK().betulYB(p, false, q.yb) : q.yb, jawapan: Object.keys(JAWAPAN).map(function (k) {
       var j = JAWAPAN[k];
       return { id: k, nama: j.nama, ikon: j.ikon, teks: j.teks.replace('{isu}', q.isu), kesan: j.kesan || null, rawak: k === 'defensif' ? defensif(p) : (j.rawak || null) };   // v14.62
     }) };

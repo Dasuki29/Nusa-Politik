@@ -6235,6 +6235,31 @@ ujian('v16.24: Senator ke Kabinet: tawaran selepas PRU (jawatan / pengalaman), r
   betul(KB.kolamSenator(L(), 'MENTERI_PENUH').some((d) => /Agama/.test(d.nama))); betul(!KB.kolamSenator(Object.assign({}, L(), { parti: 'MCA' }), 'MENTERI_PENUH').some((d) => /Agama/.test(d.nama)));
 });
 
+ujian('v16.25: maklum balas 114-120: label YB pembangkang, Tengku ikut bapa, portfolio agama dipegang orang Islam', () => {
+  const W = g.MyPolitikWakil, D = g.MyPolitikDewan, K = g.MyPolitikKeluarga, KR = g.MyPolitikKerabat, J = g.MyPolitikJemaah, X = g.MyPolitikExco, L = () => S.loadPlayer(), P0 = (k, x) => Object.assign({}, L(), { parti: k, kerusiNasional: null, pru: null }, x || {});
+  P.daftar({ umur: 45 });
+  /* 114: gabungan sendiri dan rakan kerajaan tidak menjadi "pembangkang" */
+  sama(W.gabunganLawan(P0('PAS')).join(), 'PH,BN'); sama(W.gabunganLawan(P0('UMNO')).join(), 'PN,PH'); sama(W.gabunganLawan(P0('PKR')).join(), 'PN,BN'); sama(W.gabunganLawan(P0('PBB')).join(), 'PN'); sama(W.gabunganLawan(P0('PBB'), true).join(), 'PH,PN');
+  sama(W.gabunganLawan(P0('PKR', { kerusiNasional: { gabungan: ['BN'] } })).join(), 'PN', 'rakan kerajaan dikecualikan'); sama(W.ybLawan(P0('BERSAMA'), false, () => 0), 'YB Pembangkang');
+  for (let i = 0; i < 20; i++) { betul(!/\(PN\)/.test(W.ybLawan(P0('PAS'), i % 2 === 0, Math.random)), 'PAS'); }
+  sama(W.betulYB(P0('PAS'), false, 'YB Pembangkang (PN)'), 'YB Pembangkang (PH)', 'soalan lama dibetulkan'); sama(W.betulYB(P0('PAS'), false, 'YB Pembangkang (BN)'), 'YB Pembangkang (BN)');
+  P.tetap({ parti: 'PAS', dewan: { soalan: { id: 'q_rakyat', soal: 'x', isu: 'y', yb: 'YB Pembangkang (PN)', bulan: 1, tahun: 2031 } } }); sama(D.soalanSemasa(L()).yb, 'YB Pembangkang (PH)');
+  /* 117: bapa bukan kerabat, ibu Tengku: tiada anak bergelar Tengku, nama bapa tidak berubah */
+  const nm = 'Muhammad Haziq bin Bakri', an = (id, n) => ({ id: id, nama: n, j: 'P', lahir: 2028, minat: 15, sayap: null, aras: 0, bimbing: 0, sifat: 'rajin' }), kel = (ng, l) => Object.assign({}, L().keluarga, { kaum: 'melayu', pasangan: { nama: 'Tengku Nadia binti Tengku Omar', j: 'P', lahir: 2000, tahun: 2027, latar: 'guru', kerabat: ng }, anak: l });
+  P.tetap({ parti: 'UMNO', nama: nm, tahun: 2038, kerabat: { jenis: 'kahwin', negeri: 'Selangor', istana: 40, mula: true } });
+  P.tetap({ keluarga: kel('Selangor', [an('a1', 'Tengku Aina binti Tengku Muhammad Haziq'), an('a2', 'Natasha Alisya binti Muhammad Haziq')]) });
+  sama(K.getK(L()).anak.map((a) => a.nama).join('|'), 'Aina binti Muhammad Haziq|Natasha Alisya binti Muhammad Haziq'); betul(/Anak tidak mewarisi gelaran Tengku/.test(K.notaGelaran(L())), K.notaGelaran(L()));
+  P.tetap({ keluarga: kel('Perak', [an('a1', 'Raja Aina binti Raja Muhammad Haziq')]) }); sama(K.getK(L()).anak[0].nama, 'Puteri Aina binti Muhammad Haziq', 'ibu kerabat Perak'); betul(/Megat atau Puteri/.test(K.notaGelaran(L())));
+  P.tetap({ kerabat: { jenis: 'keturunan', negeri: 'Selangor', istana: 60, mula: true }, keluarga: kel('Selangor', [an('a1', 'Aina binti Muhammad Haziq')]) }); sama(K.getK(L()).anak[0].nama, 'Tengku Aina binti Tengku Muhammad Haziq', 'bapa kerabat'); sama(K.notaGelaran(L()), '');
+  /* 120: Menteri dan Timbalan Menteri Agama; EXCO Agama */
+  let bil = 0; ['UMNO', 'PAS', 'DAP', 'PKR', 'MCA', 'PBB'].forEach((pt) => { for (let i = 0; i < 25; i++) {
+    const q = P0(pt, { id: 'ag' + i, kabinet: { hasGovernmentRole: true, roleLevel: 'TIMBALAN_MENTERI', portfolioName: 'Timbalan Menteri Kewangan', sejarah: [] }, kerusiNasional: { tahun: 2031, parti: 70, rakan: 60, kerajaan: true } }), l = J.senarai(q); if (!l) { continue; }
+    const r = l.filter((x) => J.portfolioAgama(x.portfolio))[0]; bil++; betul(J.orangIslam(r.menteri) && J.orangIslam(r.timbalan), pt + ': ' + r.menteri + ' / ' + r.timbalan); sama(JSON.stringify(J.senarai(q)), JSON.stringify(l), 'tetap');
+  } }); betul(bil >= 100, 'bil ' + bil);
+  betul(!J.orangIslam('Ng Huat Soon') && !J.orangIslam('Saravanan a/l Raju') && J.orangIslam("Dato' Ahmad bin Ali"));
+  for (let i = 0; i < 25; i++) { const e = X.senarai(P0('PKR', { id: 'ex' + i, negeri: 'Selangor' })).filter((x) => x.id === 'exco_agama')[0]; if (e) { betul(J.orangIslam(e.nama), 'EXCO ' + e.nama); } }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
