@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/bersama.js`, `js/bersama-ui.js`, `js/bersama-data.js`, `data/bersama-semenanjung.csv`, `tools/build-bersama.js` (v16.15) | Parti BERSAMA: tiada cawangan / bahagian / sayap (`STRUKTUR.BERSAMA.tanpaStruktur`), Mata Kancil, pangkat, penilaian calon, undi digital semua ahli |
 | `js/gabungan-sendiri.js`, `js/gabungan-sendiri-ui.js` (v16.13, v16.14) | Parti sendiri menyertai BN / PH / PN (permohonan, kuota, hubungan, tuntut kerusi, keluar) atau mengetuai gabungan sendiri (Perpaduan, tuntutan, penentu kerajaan). `wakilKod(p)` = kod parti untuk logik gabungan |
 | `js/reputasi-ui.js` (v16.12) | Kotak Reputasi dalam kad atas dan modal butiran (paparan sahaja) |
 | `js/parti-sendiri.js`, `js/parti-sendiri-ui.js` (v16.11) | Parti yang ditubuhkan pemain (kod dalaman `PSENDIRI`, `p.partiSendiri`): borang, ROS, Kekuatan, Bahagian, pakatan kerusi, enjin PRU dan pemilihan parti |
@@ -333,6 +334,7 @@ node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk k
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
+node tools/ujian-bersama.js         # pelayar: BERSAMA: daftar, tugasan Kancil, temu duga, pemilihan, struktur (EN=1) v16.15
 node tools/ujian-gabungan-ketua.js  # pelayar: tubuh gabungan, tuntutan, penentu kerajaan, bubar (EN=1) v16.14
 node tools/ujian-gabungan-sendiri.js # pelayar: sertai gabungan, kad ahli, tuntut kerusi, keluar (EN=1) v16.13
 node tools/ujian-reputasi.js        # pelayar: kotak Reputasi, butiran, gelap (EN=1) v16.12

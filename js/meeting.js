@@ -326,6 +326,9 @@
       bahagian: [{ kod: 'ps_calon', tajuk: 'Calon muda dan bersih untuk PRU', penerangan: 'Bahagian mahu calon baharu yang dikenali penduduk setempat.', populariti: 66, nilai: 3 }],
       pau: [{ kod: 'ps_hala', tajuk: 'Hala tuju parti lima tahun akan datang', penerangan: 'Perwakilan membahaskan dasar utama dan sasaran kerusi parti.', populariti: 66, nilai: 3 }]
     },
+    BERSAMA: {   // v16.15 (ANDAIAN)
+      pau: [{ kod: 'bs_kos', tajuk: 'Turunkan kos sara hidup di bandar', penerangan: 'Ahli muda mahu gaji, sewa rumah dan pengangkutan awam menjadi keutamaan parti.', populariti: 68, nilai: 3 }, { kod: 'bs_calon', tajuk: 'Tujuh daripada sepuluh calon bawah 50 tahun', penerangan: 'Konvensyen menilai sasaran calon muda dan lebih ramai calon wanita.', populariti: 66, nilai: 3 }, { kod: 'bs_urus', tajuk: 'Isytihar harta semua wakil rakyat', penerangan: 'Ahli mahu semua calon dan wakil rakyat parti mengisytiharkan harta.', populariti: 70, nilai: 3 }]
+    },
     PSM: {   // v14.96 (ANDAIAN)
       cawangan: [{ kod: 'psm_gaji', tajuk: 'Gaji minimum dan hak pekerja kilang', penerangan: 'Pekerja di kawasan ini mahu gaji minimum dikuatkuasakan dan kesatuan sekerja dihormati.', populariti: 68, nilai: 3 }],
       bahagian: [{ kod: 'psm_rumah', tajuk: 'Perumahan untuk peneroka bandar dan pekerja ladang', penerangan: 'Penduduk yang diusir mahu rumah ganti dan pampasan yang adil.', populariti: 66, nilai: 3 }],
@@ -440,7 +443,7 @@
     PPP: ['Politik Berbilang Kaum', 'Keadilan Sosial untuk Rakyat Bandar'],
     PBRS: ['Hak Orang Asal Sabah', 'Pembangunan Pedalaman dan MA63'],
     PAS: ['Islam Memimpin', 'Kepimpinan Ulamak', 'Malaysia Sejahtera'],
-    BERJASA: ['Malaysia Bermaruah dan Berhikmat', 'Gandingan Profesional, Ulama dan Orang Muda'], PSENDIRI: ['Parti Baharu, Harapan Baharu', 'Dari Akar Umbi ke Parlimen'], PSM: ['Rakyat Didahulukan, Bukan Keuntungan Korporat', 'Membina Kuasa Ketiga'], WARISAN: ['Bangsa Kita, Warisan Kita, Masa Depan Kita'],
+    BERJASA: ['Malaysia Bermaruah dan Berhikmat', 'Gandingan Profesional, Ulama dan Orang Muda'], PSENDIRI: ['Parti Baharu, Harapan Baharu', 'Dari Akar Umbi ke Parlimen'], BERSAMA: ['Politik Baharu untuk Semua', 'Calon Muda, Data Terbuka'], PSM: ['Rakyat Didahulukan, Bukan Keuntungan Korporat', 'Membina Kuasa Ketiga'], WARISAN: ['Bangsa Kita, Warisan Kita, Masa Depan Kita'],
     GAGASAN: ['Sabah Maju Jaya', 'Parti Tempatan untuk Sabah'], PBS: ['Hak Anak Negeri Sabah', 'Perpaduan Masyarakat Sabah'], UPKO: ['Suara Kadazandusun Murut', 'Sabah Berautonomi'],
     LDP: ['Ekonomi Terbuka Sabah', 'Liberal dan Demokratik'], PHRS: ['Sabah untuk Rakyat Sabah'], PCS: ['Demi Autonomi dan Kedaulatan Sabah'],
     PBB: ['Sarawak Maju dan Sejahtera', 'Hak Sarawak di bawah MA63'],
@@ -535,6 +538,7 @@
 
   /** Siapa boleh hadir. Bahagian dan PAU: perwakilan TAHUN INI atau pemegang jawatan ex-officio. */
   function bolehHadir(p, peringkat) {
+    if (mz(p, 'tanpaStruktur')) { return peringkat === 'pau' ? { ok: true } : { ok: false, sebab: 'BERSAMA tiada cawangan, bahagian atau sayap.' }; }   // v16.15
     if (peringkat === 'cawangan') { return { ok: true }; }
     if (adalahSayap(peringkat)) {                                         // v6.1: mesyuarat sayap
       if (!sayapPemain(p)) { return { ok: false, sebab: 'Mesyuarat sayap hanya untuk laluan sayap (Pemuda, Puteri atau Wanita). Laluan anda ialah Utama / Induk.' }; }
@@ -625,14 +629,14 @@
   /** v13.60: bilangan hadir Mesyuarat Bahagian / Perhimpunan Agung dikira daripada kuota wakil sebenar parti (bukan 125 / 1,500 tetap). */
   function hadirKira(p, peringkat) {
     var Eg = typeof globalThis !== 'undefined' ? globalThis.MyPolitikElection : null; if (!Eg || !Eg.kuotaBahagian) { return null; }
-    var kodM = /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti || '') ? 'MyPolitikGRS' : { BERJASA: 'MyPolitikBERJASA', PSM: 'MyPolitikPSM', PSENDIRI: 'MyPolitikPartiSendiri', WARISAN: 'MyPolitikWarisan', MCA: 'MyPolitikMCA', MIC: 'MyPolitikMIC', PPP: 'MyPolitikPPP', PBRS: 'MyPolitikPBRS', UMNO: 'MyPolitikUMNO', PAS: 'MyPolitikPAS', PKR: 'MyPolitikPKR', DAP: 'MyPolitikDAP', BERSATU: 'MyPolitikBersatu', AMANAH: 'MyPolitikAmanah' }[p.parti || 'UMNO'];
+    var kodM = /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti || '') ? 'MyPolitikGRS' : { BERJASA: 'MyPolitikBERJASA', PSM: 'MyPolitikPSM', BERSAMA: 'MyPolitikBersama', PSENDIRI: 'MyPolitikPartiSendiri', WARISAN: 'MyPolitikWarisan', MCA: 'MyPolitikMCA', MIC: 'MyPolitikMIC', PPP: 'MyPolitikPPP', PBRS: 'MyPolitikPBRS', UMNO: 'MyPolitikUMNO', PAS: 'MyPolitikPAS', PKR: 'MyPolitikPKR', DAP: 'MyPolitikDAP', BERSATU: 'MyPolitikBersatu', AMANAH: 'MyPolitikAmanah' }[p.parti || 'UMNO'];
     var pas = p.parti === 'PAS';                                                   // v13.61: PAS Fasal 18(4): + Yang Dipertua Kawasan, 100 wakil Dewan, JK Pusat dan Majlis Syura; 19(4)(e): 45 wakil Dewan di Kawasan
     var M = kodM && typeof globalThis !== 'undefined' ? globalThis[kodM] : null, rp = null;
     if (M && M.ringkasPusat) { try { rp = M.ringkasPusat(p); } catch (e) { rp = null; } }
     if (!rp && mz(p, 'bilBahagian')) { rp = { bilBahagian: mz(p, 'bilBahagian') }; }   // v13.64: parti Sarawak tanpa modul Pusat (PBB 82, PRS 34, SUPP 20, PDP 15 DUN)
     var nB = rp && rp.bilBahagian; if (!nB) { return null; }
     var St = globalThis.MyPolitikStruktur, had = St && St.hadPA ? St.hadPA(p) : null;
-    if ((kodM === 'MyPolitikBERJASA' || kodM === 'MyPolitikPSM' || kodM === 'MyPolitikPartiSendiri' || kodM === 'MyPolitikWarisan') && rp && rp.pengundi && (peringkat === 'pau' || peringkat === 'sayap_pau')) { return peringkat === 'pau' ? rp.pengundi : Math.max(30, Math.round(rp.pengundi / 4)); }   // v13.68: BERJASA / Warisan: perwakilan modul parti
+    if ((kodM === 'MyPolitikBERJASA' || kodM === 'MyPolitikPSM' || kodM === 'MyPolitikBersama' || kodM === 'MyPolitikPartiSendiri' || kodM === 'MyPolitikWarisan') && rp && rp.pengundi && (peringkat === 'pau' || peringkat === 'sayap_pau')) { return peringkat === 'pau' ? rp.pengundi : Math.max(30, Math.round(rp.pengundi / 4)); }   // v13.68: BERJASA / Warisan: perwakilan modul parti
     if (kodM === 'MyPolitikGRS' && rp && rp.pengundi && (peringkat === 'pau' || peringkat === 'sayap_pau')) { return peringkat === 'pau' ? rp.pengundi : Math.max(30, Math.round(rp.pengundi / 4)); }   // v13.66: GRS: perwakilan modul GRS
     if (p.parti === 'BERSATU' && rp && rp.pengundi && (peringkat === 'pau' || peringkat === 'sayap_pau')) { return peringkat === 'pau' ? rp.pengundi : Math.max(40, Math.round(rp.pengundi / 5)); }   // v13.89: Fasal 12.4
     if (p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH') {      // v13.62: PH: PKR semua anggota Cabang (≈10% hadir, ANDAIAN); DAP ahli JPKP; Amanah 14.3; Pusat = perwakilan modul parti
@@ -917,7 +921,7 @@
     var sy = sayapPemain(p);
     return {
       tahun: p.tahun, pemilihan: pemilihanAktif(p),
-      peringkat: URUTAN.filter(function (k) { return !adalahSayap(k) || !!sy; }).map(function (k) {
+      peringkat: URUTAN.filter(function (k) { return mz(p, 'tanpaStruktur') ? k === 'pau' : !adalahSayap(k) || !!sy; }).map(function (k) {
         var st = statusPeringkat(p, ms, k), m = ms[k], agenda = m ? m.agenda : null;
         return {
           kod: k, nama: PERINGKAT[k].nama, jenisUsul: PERINGKAT[k].jenisUsul,

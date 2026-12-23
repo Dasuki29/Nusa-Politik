@@ -15,7 +15,7 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   betul(!/Lagu Rasmi/.test(t), 'kad Lagu Rasmi dibuang dari indeks');
   betul(await pg.evaluate(() => document.querySelector('.brand').innerText.trim()) === 'Nusa Politik', 'jenama pengepala = Nusa Politik sahaja');
   betul(await pg.evaluate(() => [].every.call(document.querySelectorAll('img[data-netral]'), (i) => /logo-nusa\.svg$/.test(i.getAttribute('src')))), 'logo neutral Nusa Politik');
-  betul(await pg.evaluate(() => document.querySelectorAll('#s-parti option').length) === 23, 'pilihan parti 23 pilihan (v14.96: PSM) dalam Maklumat anda');
+  betul(await pg.evaluate(() => document.querySelectorAll('#s-parti option').length) === 24, 'pilihan parti 24 pilihan (v16.15: BERSAMA) dalam Maklumat anda');
   betul(await pg.evaluate(() => !!document.querySelector('fieldset.form-section #s-parti')) && await pg.evaluate(() => document.querySelector('#s-parti').closest('fieldset').innerText.toLowerCase().indexOf('maklumat anda') >= 0), 's-parti di dalam Maklumat anda');
   betul(/mana-mana parti politik/.test(t) && !/cawangan rasmi UMNO/.test(t), 'nota cawangan neutral');
   betul(await pg.evaluate(() => !!document.querySelector('#avatar-grid [data-kod=puteri]')), 'UMNO: Puteri ada (avatar)');
@@ -69,7 +69,7 @@ let gagal = 0; const betul = (c, m) => { console.log((c ? '  ✓ ' : '  ✗ ') +
   const hero = await p3.evaluate(() => ({ gaya: document.getElementById('menu').getAttribute('style'), lazy: document.querySelectorAll('.poster__parti img[loading="lazy"]').length, semua: document.querySelectorAll('.poster__parti img').length,
     sub: [].map.call(document.querySelectorAll('.gab__teks small'), (x) => x.textContent).join('|'), fon: document.querySelectorAll('link[rel="preload"][as="font"][href$=".woff2"]').length }));
   betul(!hero.gaya && hero.lazy === hero.semua && hero.semua > 20 && hero.fon === 2, 'v14.99: #menu tanpa gaya sebaris, logo panel loading=lazy, preload 2 fon woff2 (' + JSON.stringify(hero) + ')');
-  betul(/PAS · BERSATU/.test(hero.sub) && /Warisan · PSM/.test(hero.sub), 'v14.99: subtajuk PN & Lain-lain lengkap');
+  betul(/PAS · BERSATU/.test(hero.sub) && /Warisan · BERSAMA · PSM/.test(hero.sub), 'v14.99: subtajuk PN & Lain-lain lengkap');
   await p3.click('[data-gab="PN"]'); await p3.waitForTimeout(200); await p3.keyboard.press('Escape'); await p3.waitForTimeout(200);
   betul(await p3.evaluate(() => document.getElementById('gab-pn').hidden && document.activeElement.getAttribute('data-gab') === 'PN'), 'v14.99: Escape menutup panel gabungan, fokus pulang ke butang');
   await p3.click('[data-menu="baharu"]'); await p3.waitForTimeout(1500);

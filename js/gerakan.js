@@ -50,7 +50,7 @@
     if (SARAWAK.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sarawak'; }); }
     if (SABAH.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sabah'; }); }
     if (p.parti === 'PSENDIRI') { return semua.filter(function (n) { return n.kod !== 'sarawak'; }); }   // v16.11
-    if (p.parti === 'BERJASA' || p.parti === 'PSM') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
+    if (p.parti === 'BERJASA' || p.parti === 'PSM' || p.parti === 'BERSAMA') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
     return semua;
   }
   function asas(p, kod) { var m = MP(); return m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50; }

@@ -48,7 +48,7 @@
     selangor: 'Selangor', terengganu: 'Terengganu', sabah: 'Sabah', sarawak: 'Sarawak', 'wilayah persekutuan': 'Wilayah Persekutuan' };
   var TIADA_UMNO = ['sarawak'];                                    // UMNO tiada cawangan/bahagian di Sarawak: tiada lantikan Pengerusi/Ketua Negeri
   /* v14.29: negeri tanpa cawangan/bahagian parti (ikut data parti): Presiden / Ketua Sayap Pusat tidak melantik Pengerusi atau Ketua Sayap di negeri itu */
-  var TIADA_PARTI = { UMNO: ['sarawak'], PAS: ['sabah', 'sarawak'], BERJASA: ['sabah', 'sarawak'], PSM: ['sabah', 'sarawak'], PSENDIRI: ['sarawak'], PPP: ['kedah', 'kelantan', 'pahang', 'perlis', 'terengganu', 'sabah', 'sarawak'],
+  var TIADA_PARTI = { UMNO: ['sarawak'], PAS: ['sabah', 'sarawak'], BERJASA: ['sabah', 'sarawak'], PSM: ['sabah', 'sarawak'], BERSAMA: ['sabah', 'sarawak'], PSENDIRI: ['sarawak'], PPP: ['kedah', 'kelantan', 'pahang', 'perlis', 'terengganu', 'sabah', 'sarawak'],
     MCA: ['sarawak'], MIC: ['sarawak'], AMANAH: ['sarawak'], BERSATU: ['sarawak'], WARISAN: ['sarawak'], PKR: [], DAP: [],
     GAGASAN: ['johor', 'kedah', 'kelantan', 'melaka', 'negeri sembilan', 'pahang', 'pulau pinang', 'perak', 'perlis', 'selangor', 'terengganu', 'sarawak'] };
   function tiadaDi(p) { return TIADA_PARTI[(p && p.parti) || 'UMNO'] || TIADA_UMNO; }
@@ -668,7 +668,7 @@
   }
 
   /* v11.2: tiada Badan Perhubungan negeri untuk parti Sarawak (PBB, PRS, SUPP, PDP); parti itu sendiri bertaraf negeri. */
-  function partiSW(p) { return !!p && /^(PBB|PRS|SUPP|PDP|PSB)$/.test(p.parti || ''); }
+  function partiSW(p) { return !!p && /^(PBB|PRS|SUPP|PDP|PSB|BERSAMA)$/.test(p.parti || ''); }   // v16.15: BERSAMA tiada Badan Perhubungan
   var CTX_INDUK = { id: 'induk', kunci: 'negeriBP', sayap: false, aktif: function (p) { return !partiSW(p) && !serantau(p); }, kodKB: function () { return 'ketua_bahagian'; }, kodPemberi: function () { return 'presiden'; } };
   var CTX_SAYAP = { id: 'sayap', kunci: 'negeriSayap', sayap: true, aktif: function (p) { return !!p && !partiSW(p) && !serantau(p) && NAMA_SAYAP[p.sayap] !== undefined; },
     kodKB: function (p) { return 'sayap_bahagian_' + p.sayap; }, kodPemberi: function (p) { return 'sayap_pusat_' + p.sayap; } };

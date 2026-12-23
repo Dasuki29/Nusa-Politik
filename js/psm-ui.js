@@ -15,7 +15,7 @@
     try {
       if (!M.adalah(p)) { return ''; }
       var C = M.CONFIG, k = M.keadaan(p), kw = M.kawasan(p), h = '<section class="card bj-kad psm-kad">';
-      h += '<div class="bj-ban"><img src="assets/images/logo-psm.svg" alt="" width="40" height="40"><div><b>✊ PSM: Parti Kecil</b><small>Tanpa gabungan (Lain-lain) · undi parti ±' + k.undi + '%</small></div></div>';
+      h += '<div class="bj-ban"><img src="assets/images/logo-psm.png" alt="" width="40" height="40"><div><b>✊ PSM: Parti Kecil</b><small>Tanpa gabungan (Lain-lain) · undi parti ±' + k.undi + '%</small></div></div>';
       if (kw.parlimen) { h += '<p class="note">Kawasan <span data-i18n-skip>' + esc(kw.parlimen.n) + '</span> · India ' + kw.parlimen.i + '% · anggaran ' + Number(kw.parlimen.a || 0).toLocaleString('en') + ' ahli dalam ' + kw.parlimen.b + ' Cawangan.</p>'; }
       h += '<div class="jm-meter__t"><span>Kekuatan Parti</span><b>' + Math.round(k.kekuatan) + '/100</b></div><div class="prkl-bar bj-bar psm-bar"><i style="width:' + Math.round(k.kekuatan) + '%"></i></div>';
       h += '<small class="note">Naik melalui Kempen isu rakyat, Khidmat rakyat dan kemenangan kerusi. Menentukan undi parti (' + C.KEKUATAN.undiMin + '% hingga ' + C.KEKUATAN.undiMaks + '%) dan kekuatan calon PSM (ofset undi kerusi ' + (k.ofset > 0 ? '+' : '') + k.ofset + ').</small>';

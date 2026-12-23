@@ -16,7 +16,7 @@
   'use strict';
   /** v10.0: parti Sarawak (PBB mod penuh; PRS dan lain-lain mod ringan) guna enjin Sarawak yang sama. */
   function esSW(k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }
-  function tanpaPuteri(k) { return esSW(k) || k === 'MCA' || k === 'PBRS' || k === 'PAS' || k === 'PKR' || k === 'DAP' || k === 'PSM' || /^(PBS|UPKO|LDP|PHRS|PCS)$/.test(k); }                      // v13.1: MCA juga tiada sayap Puteri
+  function tanpaPuteri(k) { return esSW(k) || k === 'MCA' || k === 'PBRS' || k === 'PAS' || k === 'PKR' || k === 'DAP' || k === 'PSM' || k === 'BERSAMA' || /^(PBS|UPKO|LDP|PHRS|PCS)$/.test(k); }                      // v13.1: MCA juga tiada sayap Puteri
   if (!document.getElementById('reg-form')) { return; }      // halaman lain (dashboard.html): lihat pengawal dashboard di bawah
 
   var D = window.MyPolitikData, S = window.MyPolitikSave;
@@ -160,7 +160,7 @@
   });
   /** v13.2: MCA dibuka di semua kawasan Semenanjung; beritahu awal jika kerusi Parlimen Bahagian ini di luar kuota kerusi MCA. */
   function notaKuotaMCA() {
-    var hp = $('h-parti'); if (!hp || (state.parti !== 'MCA' && state.parti !== 'MIC' && state.parti !== 'PPP' && state.parti !== 'PBRS' && state.parti !== 'PAS' && state.parti !== 'PKR' && state.parti !== 'DAP' && state.parti !== 'AMANAH' && state.parti !== 'BERSATU' && state.parti !== 'BERJASA' && state.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(state.parti))) { return; }
+    var hp = $('h-parti'); if (!hp || (state.parti !== 'MCA' && state.parti !== 'MIC' && state.parti !== 'PPP' && state.parti !== 'PBRS' && state.parti !== 'PAS' && state.parti !== 'PKR' && state.parti !== 'DAP' && state.parti !== 'AMANAH' && state.parti !== 'BERSATU' && state.parti !== 'BERJASA' && state.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(state.parti))) { return; }
     if (state.parti === 'PBRS') { hp.textContent = HINT_PBRS; var bS = state.bahagian, xS = bS && window.MyPolitikPBRSData ? window.MyPolitikPBRSData.parlimen['P.' + String(parseInt(bS.kod, 10)).padStart(3, '0')] : null; if (xS) { var nS = document.createElement('strong'); nS.style.display = 'block'; nS.style.marginTop = '4px'; nS.textContent = xS.q ? '✅ Bahagian ini dalam kuota kerusi Parlimen PBRS (Pensiangan).' : '⛔ Kerusi Parlimen Bahagian ini di luar kuota PBRS; kerusi DUN dipertandingkan dalam PRN Sabah ikut kuota BN.'; hp.appendChild(nS); } return; }      // v13.9
     if (state.parti === 'BERSATU') { hp.textContent = HINT_BERSATU; var bB = state.bahagian, xB = bB && window.MyPolitikBersatuData ? window.MyPolitikBersatuData.parlimen['P.' + String(parseInt(bB.kod, 10)).padStart(3, '0')] : null; if (xB) { var nB = document.createElement('strong'); nB.style.display = 'block'; nB.style.marginTop = '4px'; nB.textContent = 'Bahagian ' + xB.n + ': Bumiputera ' + xB.m + '% · ' + (xB.r <= 60 ? 'dalam kuota BERSATU dalam PN' : 'di luar kuota BERSATU dalam PN (kerusi rakan PN)'); hp.appendChild(nB); } return; }   // v13.89
     if (state.parti === 'AMANAH') { hp.textContent = HINT_AMANAH; var bA = state.bahagian, xA = bA && window.MyPolitikAmanahData ? window.MyPolitikAmanahData.parlimen['P.' + String(parseInt(bA.kod, 10)).padStart(3, '0')] : null; if (xA) { var nA = document.createElement('strong'); nA.style.display = 'block'; nA.style.marginTop = '4px'; nA.textContent = 'Kawasan ' + xA.n + ': Bumiputera ' + xA.m + '%, kedudukan ' + xA.r + ' / ' + Object.keys(window.MyPolitikAmanahData.parlimen).length + (dlmKuota('AMANAH', bA, xA.r <= 32) ? ' (dalam kuota Amanah dalam PH).' : ' (kerusi Parlimen untuk rakan PH).'); hp.appendChild(nA); } return; }      // v13.56
@@ -169,6 +169,7 @@
     if (state.parti === 'PAS') { hp.textContent = HINT_PAS; var bA = state.bahagian, xA = bA && window.MyPolitikPASData ? window.MyPolitikPASData.parlimen['P.' + String(parseInt(bA.kod, 10)).padStart(3, '0')] : null; if (xA) { var nA = document.createElement('strong'); nA.style.display = 'block'; nA.style.marginTop = '4px'; nA.textContent = xA.r <= 70 ? '✅ Kawasan ini dalam kuota kerusi Parlimen PAS dalam PN (pengundi Bumiputera ' + xA.m + '%).' : '⛔ Kawasan ini di luar kuota kerusi Parlimen PAS dalam PN (pengundi Bumiputera ' + xA.m + '%): kerusi ini biasanya untuk rakan PN.'; hp.appendChild(nA); } return; }   // v13.31
     if (state.parti === 'WARISAN') { hp.textContent = HINT_WARISAN; var bW = state.bahagian, xW = bW && window.MyPolitikWarisanData ? window.MyPolitikWarisanData.parlimen['P.' + String(parseInt(bW.kod, 10)).padStart(3, '0')] : null; if (xW) { var nW = document.createElement('strong'); nW.style.display = 'block'; nW.style.marginTop = '4px'; nW.textContent = xW.ng === '12' || xW.n === 'Labuan' ? 'Kawasan Sabah: kubu Warisan, bertanding tanpa kuota gabungan.' : 'Kawasan Semenanjung: Warisan sedang berkembang; calon sangat sukar menang.'; hp.appendChild(nW); } return; }      // v13.55
     if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(state.parti)) { hp.textContent = HINT_GRS[state.parti]; var bG = state.bahagian, GD = window.MyPolitikGRSData, xG = bG && GD ? GD.parlimen['P.' + String(parseInt(bG.kod, 10)).padStart(3, '0')] : null; if (xG) { var kG = 'P.' + String(parseInt(bG.kod, 10)).padStart(3, '0'), nG = document.createElement('strong'); nG.style.display = 'block'; nG.style.marginTop = '4px'; nG.textContent = GD.parti[state.parti].qPL.indexOf(kG) >= 0 ? 'Kerusi Parlimen ' + xG.n + ' dalam kuota ' + state.parti + ' dalam GRS.' : 'Kerusi Parlimen ' + xG.n + ' di luar kuota ' + state.parti + ' dalam GRS (semak kuota DUN dalam kad GRS selepas mendaftar).'; hp.appendChild(nG); } return; }      // v13.54
+    if (state.parti === 'BERSAMA') { hp.textContent = HINT_BERSAMA; var bB = state.bahagian, xB = bB && window.MyPolitikBersamaData ? window.MyPolitikBersamaData.parlimen['P.' + String(parseInt(bB.kod, 10)).padStart(3, '0')] : null; if (xB) { var nB = document.createElement('strong'); nB.style.display = 'block'; nB.style.marginTop = '4px'; nB.textContent = 'Kawasan ' + xB.n + ': indeks bandar ' + xB.u + '/100, anggaran ' + xB.a + ' ahli. BERSAMA lebih kuat di bandar.'; hp.appendChild(nB); } return; }   // v16.15
     if (state.parti === 'PSM') { hp.textContent = HINT_PSM; var bP = state.bahagian, xP = bP && window.MyPolitikPSMData ? window.MyPolitikPSMData.parlimen['P.' + String(parseInt(bP.kod, 10)).padStart(3, '0')] : null; if (xP) { var nP = document.createElement('strong'); nP.style.display = 'block'; nP.style.marginTop = '4px'; nP.textContent = 'Kawasan ' + xP.n + ': India ' + xP.i + '%. PSM tiada gabungan: bertanding solo atau melalui pakatan pilihan raya.'; hp.appendChild(nP); } return; }      // v14.96
     if (state.parti === 'BERJASA') { hp.textContent = HINT_BERJASA; var bJ = state.bahagian, xJ = bJ && window.MyPolitikBERJASAData ? window.MyPolitikBERJASAData.parlimen['P.' + String(parseInt(bJ.kod, 10)).padStart(3, '0')] : null; if (xJ) { var nJ = document.createElement('strong'); nJ.style.display = 'block'; nJ.style.marginTop = '4px'; nJ.textContent = 'Kawasan ' + xJ.n + ': Bumiputera ' + xJ.m + '%. BERJASA tiada gabungan: bertanding solo atau melalui pakatan pilihan raya.'; hp.appendChild(nJ); } return; }      // v13.53
     if (state.parti === 'PPP') { hp.textContent = HINT_PPP; var bP = state.bahagian, xP = bP && window.MyPolitikPPPData ? window.MyPolitikPPPData.parlimen['P.' + String(parseInt(bP.kod, 10)).padStart(3, '0')] : null; if (xP) { var nP = document.createElement('strong'); nP.style.display = 'block'; nP.style.marginTop = '4px'; nP.textContent = 'Kawasan campuran: Bumiputera ' + xP.m + '%, Cina ' + xP.c + '%, India ' + xP.i + '%. PPP tiada kerusi tetap di sini; dapatkan kerusi melalui Tuntut Kerusi BN.'; hp.appendChild(nP); } return; }      // v13.8
@@ -286,6 +287,7 @@
   /** Kemas kini kelayakan setiap laluan mengikut jantina dan umur; cadangkan laluan lalai. */
   function kemaskiniSayap() {
     if (!SYP || !$('sayap-grid')) { return; }
+    var fsY = $('sayap-grid').closest('fieldset'); if (fsY) { fsY.hidden = state.parti === 'BERSAMA'; } if (state.parti === 'BERSAMA') { pilihSayap('utama', true); return; }   // v16.15: tiada sayap
     var j = el.form.querySelector('input[name="jantina"]:checked'), u = parseInt(el.umur.value, 10);
     var ok = !!j && isFinite(u) && u >= 18 && u <= 100, kel = ok ? SYP.kelayakan(j.value, u, state.parti) : SYP.kelayakan('', 0, state.parti);
     Array.prototype.forEach.call(document.querySelectorAll('#sayap-grid .sy'), function (l) {
@@ -323,7 +325,7 @@
 
   async function muatData() {
     if (esSW(state.parti)) { return muatDataPBB(); }
-    if (state.parti === 'MCA' || state.parti === 'MIC' || state.parti === 'PPP' || state.parti === 'PBRS' || state.parti === 'PAS' || state.parti === 'PKR' || state.parti === 'DAP' || state.parti === 'AMANAH' || state.parti === 'BERSATU' || state.parti === 'BERJASA' || state.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(state.parti)) { return muatDataMCA(state.parti); }                 // v13.1; v13.3: MIC guna pemuat yang sama
+    if (state.parti === 'MCA' || state.parti === 'MIC' || state.parti === 'PPP' || state.parti === 'PBRS' || state.parti === 'PAS' || state.parti === 'PKR' || state.parti === 'DAP' || state.parti === 'AMANAH' || state.parti === 'BERSATU' || state.parti === 'BERJASA' || state.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(state.parti)) { return muatDataMCA(state.parti); }                 // v13.1; v13.3: MIC guna pemuat yang sama
     var parti0 = state.parti;                                       // v10.5: abaikan hasil lambat jika parti sudah ditukar
     kosongkanSemua('Memuatkan data...');
     el.submit.disabled = true;
@@ -387,6 +389,7 @@
     PHRS: 'PHRS (mod ringan, parti kecil GRS): Parti Harapan Rakyat Sabah, berpangkalan di Tawau. Kawasan operasi ialah 4 kawasan Parlimen pantai timur; Cawangan ialah Daerah Mengundi. Tiada kerusi tetap: bina Kekuatan Parti dan runding kuota GRS sebelum pilihan raya. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.',
     PCS: 'PCS (mod ringan, parti kecil GRS): Parti Cinta Sabah. Kawasan operasi ialah 4 kawasan Parlimen pantai barat selatan; Cawangan ialah Daerah Mengundi. Tiada kerusi tetap: bina Kekuatan Parti dan runding kuota GRS sebelum pilihan raya. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.'
   };
+  var HINT_BERSAMA = 'BERSAMA (mod ringan, tanpa gabungan): Parti Bersama Malaysia. Tiada cawangan, bahagian atau sayap: semua ahli diurus melalui aplikasi Kancil. Naik pangkat dengan mengumpul Mata Kancil, lulus penilaian calon, dan semua ahli mengundi pemimpin secara digital. Bertanding solo. Kawasan operasi dalam permainan ialah semua kawasan Parlimen Semenanjung. Simulasi, bukan data rasmi parti.';   // v16.15
   var HINT_PSM = 'PSM (mod ringan, tanpa gabungan): Parti Sosialis Malaysia, ditubuhkan 1998 dan didaftarkan 2008. Kawasan operasi ialah semua kawasan Parlimen Semenanjung; Cawangan ialah kawasan DUN. Sayap Pemuda Sosialis dan Wanita Sosialis. Mekanik Parti Kecil: bina Kekuatan Parti melalui kempen isu rakyat, runding pakatan (Kongres Nasional meluluskan) dan jadi penentu kerajaan. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.';   // v14.96
   var HINT_BERJASA = 'BERJASA (mod ringan, tanpa gabungan): parti Islam yang ditubuhkan pada 1977. Kawasan operasi ialah kawasan Parlimen Semenanjung dengan Bumiputera 50% ke atas; Cawangan ialah Daerah Mengundi. Sayap Wanita BERJASA dan ANGKASA (had umur 40). Mekanik Parti Kecil: bina Kekuatan Parti, runding pakatan pilihan raya dan jadi penentu kerajaan. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.';
   var HINT_PPP = 'PPP (mod ringan, komponen BN): parti berbilang kaum. Kawasan operasi ialah 39 kawasan Parlimen Semenanjung yang campuran (tiada kaum melebihi 60%); Cawangan ialah Daerah Mengundi (27 hingga 120 ahli). PPP tiada kerusi tetap dalam BN: bina Pengaruh dalam BN dan tuntut kerusi sebelum PRU. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.';
@@ -403,8 +406,8 @@
     var fd = el.dun && el.dun.closest ? el.dun.closest('.field') : null; if (fd) { fd.hidden = pbb; }
     var tb = $('t-bahagian'), tc = $('t-cawangan'), hp = $('h-parti');
     if (tb) { tb.textContent = pbb ? 'Bahagian (DUN)' : 'Bahagian (Parlimen)'; }
-    if (tc) { tc.textContent = pbb || state.parti === 'MCA' || state.parti === 'MIC' || state.parti === 'PPP' || state.parti === 'PBRS' || state.parti === 'PAS' || state.parti === 'PKR' || state.parti === 'DAP' || state.parti === 'AMANAH' || state.parti === 'BERSATU' || state.parti === 'BERJASA' || state.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(state.parti) ? 'Cawangan (Daerah Mengundi)' : 'Cawangan (Lokaliti)'; }
-    if (hp) { hp.hidden = !pbb && state.parti !== 'MCA' && state.parti !== 'MIC' && state.parti !== 'PPP' && state.parti !== 'PBRS' && state.parti !== 'PAS' && state.parti !== 'PKR' && state.parti !== 'DAP' && state.parti !== 'AMANAH' && state.parti !== 'BERSATU' && state.parti !== 'BERJASA' && state.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(state.parti); }
+    if (tc) { tc.textContent = pbb || state.parti === 'MCA' || state.parti === 'MIC' || state.parti === 'PPP' || state.parti === 'PBRS' || state.parti === 'PAS' || state.parti === 'PKR' || state.parti === 'DAP' || state.parti === 'AMANAH' || state.parti === 'BERSATU' || state.parti === 'BERJASA' || state.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(state.parti) ? 'Cawangan (Daerah Mengundi)' : 'Cawangan (Lokaliti)'; }
+    if (hp) { hp.hidden = !pbb && state.parti !== 'MCA' && state.parti !== 'MIC' && state.parti !== 'PPP' && state.parti !== 'PBRS' && state.parti !== 'PAS' && state.parti !== 'PKR' && state.parti !== 'DAP' && state.parti !== 'AMANAH' && state.parti !== 'BERSATU' && state.parti !== 'BERJASA' && state.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(state.parti); }
     var fb = $('f-blok'); if (fb) { fb.hidden = state.parti !== 'PBB'; }
     var fk = $('f-komPBS'); if (fk) { fk.hidden = state.parti !== 'PBS'; }   // v13.65
     var fpb = $('f-pas-bidang'), fpj = $('f-pas-jenis'); if (fpb) { fpb.hidden = state.parti !== 'PAS'; } if (fpj) { fpj.hidden = state.parti !== 'PAS'; }   // v13.32: PAS Fasa 2
@@ -419,6 +422,7 @@
     if (hp && state.parti === 'BERSATU') { hp.textContent = HINT_BERSATU; }
     var fbj = $('f-bersatu-jenis'); if (fbj) { fbj.hidden = state.parti !== 'BERSATU'; }   // v13.89: Ahli Biasa / Ahli Bersekutu (Fasal 7)
     if (hp && state.parti === 'BERJASA') { hp.textContent = HINT_BERJASA; }
+    if (hp && state.parti === 'BERSAMA') { hp.textContent = HINT_BERSAMA; }   // v16.15
     if (hp && state.parti === 'PSM') { hp.textContent = HINT_PSM; }   // v14.96
     if (hp && HINT_GRS[state.parti]) { hp.textContent = HINT_GRS[state.parti]; }
     if (hp && state.parti === 'WARISAN') { hp.textContent = HINT_WARISAN; }
@@ -444,6 +448,9 @@
     var ak = cari('akar_umbi') || cari('pasca_pau'), c = cari('cawangan'), bh = cari('bahagian'), pa = cari('pau'), hp = document.querySelectorAll('.howto p');
     /* v15.01: perenggan dibina semula (nod baharu) supaya penjenamaan parti dan terjemahan EN berjalan seperti legenda (nod lama EN tidak dijenamakan semula) */
     var sp = function (k, t) { return '<span class="howto__bln" data-jenama-skip data-takwim="' + k + '">' + t + '</span>'; };
+    if (hp.length === 3 && ak && !c && pa) {                                  // v16.15: BERSAMA: tiada musim Cawangan / Bahagian
+      [sp('akar', 'Bulan ' + julatBulan(ak) + ':') + ' kumpul Mata Kancil melalui tugasan aplikasi.', 'Naik pangkat ikut Mata Kancil: Sukarelawan, Pasukan Tugas, kemudian Bakal Calon.', 'Tahun undi digital: semua ahli memilih pemimpin dalam Konvensyen <span data-jenama-skip data-takwim="pau">bulan ' + pa.mula + '</span>.'].forEach(function (h, i) { hp[i].innerHTML = h; });
+    }
     if (hp.length === 3 && ak && c && bh && pa) {
       var h1 = sp('akar', 'Bulan ' + julatBulan(ak) + ':') + ' turun ke akar umbi, kumpul IP dan sokongan ahli.',
         h2 = sp('musim', 'Bulan ' + julatBulan({ mula: c.mula, tamat: Math.max(c.tamat, bh.tamat) }) + ':') + ' pemilihan Cawangan dan Bahagian, termasuk Sayap.',
@@ -507,7 +514,7 @@
   }
   /* ---------- v13.1: MCA (Semenanjung). Bahagian = kawasan Parlimen, DUN, Cawangan = Daerah Mengundi; data tempatan data/mca-semenanjung.csv ---------- */
   /* v14.98: data kawasan parti (js/*-data.js, ~420 KB) dimuat hanya apabila parti dipilih, bukan semasa halaman dibuka. */
-  var SKRIP_PARTI = { MCA: ['js/mca-data.js'], MIC: ['js/mic-data.js'], PPP: ['js/ppp-data.js'], BERJASA: ['js/berjasa-data.js'], PSM: ['js/psm-data.js'], WARISAN: ['js/warisan-data.js'],
+  var SKRIP_PARTI = { MCA: ['js/mca-data.js'], MIC: ['js/mic-data.js'], PPP: ['js/ppp-data.js'], BERJASA: ['js/berjasa-data.js'], PSM: ['js/psm-data.js'], BERSAMA: ['js/bersama-data.js'], WARISAN: ['js/warisan-data.js'],
     AMANAH: ['js/amanah-data.js', 'js/ph-sarawak.js'], BERSATU: ['js/bersatu-data.js'], PBRS: ['js/pbrs-data.js'], PAS: ['js/pas-data.js'], PKR: ['js/pkr-data.js', 'js/ph-sarawak.js'], DAP: ['js/dap-data.js', 'js/ph-sarawak.js'],
     GAGASAN: ['js/grs-data.js'], PBS: ['js/grs-data.js'], UPKO: ['js/grs-data.js'], LDP: ['js/grs-data.js'], PHRS: ['js/grs-data.js'], PCS: ['js/grs-data.js'] };
   var skripDimuat = {};
@@ -521,7 +528,7 @@
   function muatSkripParti(kodP) { return Promise.all((SKRIP_PARTI[kodP] || []).map(muatSkrip)); }
   window.NusaMuatSkripParti = muatSkripParti;
   async function muatDataMCA(kodP) {
-    kodP = kodP === 'MIC' || kodP === 'PPP' || kodP === 'PBRS' || kodP === 'PAS' || kodP === 'PKR' || kodP === 'DAP' || kodP === 'AMANAH' || kodP === 'BERSATU' || kodP === 'BERJASA' || kodP === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(kodP) ? kodP : 'MCA';
+    kodP = kodP === 'MIC' || kodP === 'PPP' || kodP === 'PBRS' || kodP === 'PAS' || kodP === 'PKR' || kodP === 'DAP' || kodP === 'AMANAH' || kodP === 'BERSATU' || kodP === 'BERJASA' || kodP === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(kodP) ? kodP : 'MCA';
     kosongkanSemua('Memuatkan data...');
     el.submit.disabled = true; el.retry.hidden = true; state.tab = null;
     setStatus('loading', 'Memuatkan data ' + kodP + '...');
@@ -550,7 +557,7 @@
     } catch (ePM) { /* abaikan */ }
   }
 
-  el.retry.addEventListener('click', function () { if (esSW(state.parti)) { muatDataPBB(); } else if (state.parti === 'MCA' || state.parti === 'MIC' || state.parti === 'PPP' || state.parti === 'PBRS' || state.parti === 'PAS' || state.parti === 'PKR' || state.parti === 'DAP' || state.parti === 'AMANAH' || state.parti === 'BERSATU' || state.parti === 'BERJASA' || state.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(state.parti)) { muatDataMCA(state.parti); } else if (state.tab && el.negeri.value) { pilihNegeriTab(); } else { muatData(); } });
+  el.retry.addEventListener('click', function () { if (esSW(state.parti)) { muatDataPBB(); } else if (state.parti === 'MCA' || state.parti === 'MIC' || state.parti === 'PPP' || state.parti === 'PBRS' || state.parti === 'PAS' || state.parti === 'PKR' || state.parti === 'DAP' || state.parti === 'AMANAH' || state.parti === 'BERSATU' || state.parti === 'BERJASA' || state.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(state.parti)) { muatDataMCA(state.parti); } else if (state.tab && el.negeri.value) { pilihNegeriTab(); } else { muatData(); } });
 
   /* ---------- Padam ralat sebaik pengguna membetulkan medan ---------- */
   el.nama.addEventListener('input', function () { if (el.nama.value.trim().length >= 3) { setError('nama'); } });
@@ -687,8 +694,9 @@
    ========================================================================== */
 (function () {
   'use strict';
+  function tanpaStr(p) { return !!(p && p.parti === 'BERSAMA'); }   // v16.15: parti tanpa cawangan / bahagian / sayap
   function esSW(k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }
-  function tanpaPuteri(k) { return esSW(k) || k === 'MCA' || k === 'PBRS' || k === 'PAS' || k === 'PKR' || k === 'DAP' || k === 'PSM' || /^(PBS|UPKO|LDP|PHRS|PCS)$/.test(k); }                      // v13.1: MCA juga tiada sayap Puteri
+  function tanpaPuteri(k) { return esSW(k) || k === 'MCA' || k === 'PBRS' || k === 'PAS' || k === 'PKR' || k === 'DAP' || k === 'PSM' || k === 'BERSAMA' || /^(PBS|UPKO|LDP|PHRS|PCS)$/.test(k); }                      // v13.1: MCA juga tiada sayap Puteri
   if (!document.getElementById('btn-tahun')) { return; }
 
   var W = window, S = W.MyPolitikSave, D = W.MyPolitikData, O = W.MyPolitikOrdinaryMember,
@@ -948,7 +956,7 @@
         ' title="' + esc(j.nama + (j.acara.length ? ': ' + j.acara.join(', ') : '')) + '"><b>' + j.bulan + '</b>' + esc(j.pendek) + '</li>';
     }).join('');
     $('t-info').textContent = 'Setiap bulan baharu: AP bertambah ' + K.apTetapan(S.loadPlayer()).bulanan + ' (baki dibawa, had ' + K.apTetapan(S.loadPlayer()).maks + ') dan pendapatan bulanan (kerjaya, tolak kos operasi jawatan) ditambah ke dana.' +
-      (tk.bonusAkarUmbi ? ' Bonus +' + Math.round(tk.bonusAkarUmbi * 100) + '% IP dan sokongan bagi tindakan sehingga bulan 3.' : '');
+      (tk.bonusAkarUmbi ? ' Bonus +' + Math.round(tk.bonusAkarUmbi * 100) + '% IP dan sokongan bagi tindakan sehingga bulan ' + (tanpaStr(S.loadPlayer()) ? '6' : '3') + '.' : '');
     btn.disabled = false;
     btn.innerHTML = tk.tahunBaharuSeterusnya
       ? 'Teruskan ke Bulan 1, ' + tk.tahunSeterusnya + ' &rarr;'
@@ -1126,7 +1134,7 @@
     var gAset = ui('NusaKomuniti_UI') + ui('NusaGLC_UI') + ui('NusaSampingan_UI');
     var gMedia = (W.MyPolitikSosialUI ? W.MyPolitikSosialUI.kad(p) : '') + PB.media + ui('NusaMedia_UI') + ui('NusaIntegriti_UI');   // v14.95: Media Sosial
     var gGerak = ui('NusaGerakan_UI');
-    var gParti = (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kad(p) : '') + kadMisi(p) + kadSayap(p) + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kad(p) : '') + (W.MyPolitikBadanUI ? W.MyPolitikBadanUI.kad(p) : '') + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
+    var gParti = (W.MyPolitikBersamaUI ? W.MyPolitikBersamaUI.kadTindakan(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kad(p) : '') + kadMisi(p) + kadSayap(p) + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kad(p) : '') + (W.MyPolitikBadanUI ? W.MyPolitikBadanUI.kad(p) : '') + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
     var gKawasan = gKaw + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');   // v14.92: Dana Rizab
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */
     h += PB.banner + bannerDisiplin(p) + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kadROS(p) : '') + (PB.segera || '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
@@ -1213,7 +1221,7 @@
     var h = '<section class="card etika"><h2 class="card__title" style="margin:0 0 4px">Tataetika &amp; Tempoh Keahlian</h2>';
     h += '<p class="note">Kempen bersih membina <b>Modal Sosial</b> (kekuatan undi +' + r.bonusUndi + ') dan menurunkan risiko dilapor. Politik wang, fitnah dan ugutan melanggar Tataetika Ahli UMNO dan boleh dihukum Lembaga Disiplin (Fasal 20.10): amaran, gantung, dilarang bertanding atau dipecat.</p>';
     h += bar(r.modal, 'baik', 'Modal Sosial') + bar(r.risiko, r.risiko >= 45 ? 'bahaya' : r.risiko >= 20 ? 'amaran' : 'baik', 'Risiko Disiplin (' + r.labelRisiko + ')');
-    h += '<div class="kv"><span>Tempoh keahlian</span><b class="' + (r.cukup3Tahun ? 'text-gold' : '') + '">' + Math.floor(r.bulanKeahlian / 12) + ' tahun ' + (r.bulanKeahlian % 12) + ' bulan' + (r.cukup3Tahun ? '' : (esSW(p.parti) || p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'BERJASA' || p.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(p.parti) ? ' (perlu 3 tahun untuk Bahagian)' : ' (perlu 3 tahun untuk Bahagian, Fasal 15.5)')) + '</b></div>';
+    h += '<div class="kv"><span>Tempoh keahlian</span><b class="' + (r.cukup3Tahun ? 'text-gold' : '') + '">' + Math.floor(r.bulanKeahlian / 12) + ' tahun ' + (r.bulanKeahlian % 12) + ' bulan' + (r.cukup3Tahun || tanpaStr(p) ? '' : (esSW(p.parti) || p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'BERJASA' || p.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(p.parti) ? ' (perlu 3 tahun untuk Bahagian)' : ' (perlu 3 tahun untuk Bahagian, Fasal 15.5)')) + '</b></div>';
     h += '<div class="kv"><span>Rekod disiplin</span><b>' + r.salah + ' hukuman' + (r.amaran ? ' · ' + r.amaran + ' amaran' : '') + '</b></div>';
     if (r.rekod && r.rekod.length) {
       h += '<details class="note" style="margin-top:6px"><summary>Sejarah disiplin</summary><ul style="margin:6px 0 0;padding-left:18px">' +
@@ -1454,6 +1462,7 @@
     if (statusAhli(p).pecat) { return h + '<p class="empty">Bukan ahli parti: tiada jawatan atau mandat perwakilan.</p></section>'; }   // v14.32
     if (lk) { h += '<div class="letak-kad">' + buangBalut(lk) + '</div>'; }
     else { h += senarai.length ? '<div class="btn-group" style="flex-wrap:wrap;margin-bottom:10px">' + senarai.map(function (j) { return '<span class="badge-office badge-office--' + kelasLencana(j.jawatan) + '">' + esc(j.jawatan) + ' &middot; ' + esc(j.label) + '</span>'; }).join('') + '</div>' : '<p class="empty">Belum memegang sebarang jawatan.</p>'; }
+    if (tanpaStr(p)) { return h + '<p class="note">Pangkat Kancil naik melalui Mata Kancil. Semua ahli boleh hadir Konvensyen dan mengundi; tiada perwakilan.</p></section>'; }   // v16.15
     h += '<h3 class="letak-h">Mandat perwakilan</h3>' + mandat('Perwakilan Cawangan ke Bahagian', pc) + mandat('Perwakilan Bahagian ke PAU', pb);
     h += '<details class="pf-info"><summary>ⓘ Peraturan jawatan</summary><p class="note">Anda boleh memegang jawatan di <b>peringkat berbeza</b> serentak (Cawangan + Bahagian + Pusat), tetapi hanya <b>satu jawatan bagi setiap peringkat</b>. Setiap jawatan menambah Stress bulanan; terlalu banyak jawatan mencetus cemburu dan sabotaj akar umbi. ' +
       (J.sayapPemain(p) ? 'Laluan anda: <b>Sayap ' + esc(J.NAMA_SAYAP[J.sayapPemain(p)]) + '</b>.' : 'Laluan anda: <b>Utama / Induk</b>, jadi jawatan sayap tidak dibuka.') + '</p><p class="note">Mandat perwakilan hanya sah untuk tahun berjalan. Setiap tahun baharu, bertanding semula di Cawangan (bulan 4-5).</p></details>';
@@ -1495,7 +1504,7 @@
     var hm = W.MyPolitikHarta && W.MyPolitikHarta.menunggu(p), nb = W.NusaPencapaian_UI ? W.NusaPencapaian_UI.bilBaru() : 0;
     var sJawatan = lipatKad('pf-jawatan', kadJawatanGabung(p), { buka: true }) + lipatKad('pf-dun', kadDUN(p), { buka: true }) + lipatKad('pf-parlimen', kadParlimenPBB(p)) + lipatKad('pf-blok', kadBlokPBB(p), { buka: true }) + lipatKad('pf-gps', kadGPS(p), { buka: true }) + (W.MyPolitikSenatUI && !statusAhli(p).pecat ? lipatKad('pf-senat', W.MyPolitikSenatUI.kad(p), { buka: true }) : '') +   // v14.21: Senator Dewan Negara
       (W.NusaPRU_UI && W.NusaPRU_UI.kadProfil ? W.NusaPRU_UI.kadProfil(p) : '');
-    var sParti = (W.MyPolitikPopularitiUI ? lipatKad('pf-populariti', W.MyPolitikPopularitiUI.kad(p), { buka: true }) : '') + lipatKad('pf-ringan', kadRingan(p), { buka: true }) + (W.MyPolitikMCAUI ? lipatKad('pf-mca', W.MyPolitikMCAUI.kad(p), { buka: true }) : '') + (W.MyPolitikMICUI ? lipatKad('pf-mic', W.MyPolitikMICUI.kad(p), { buka: true }) : '') + (W.MyPolitikSabahBNUI ? lipatKad('pf-sbn', W.MyPolitikSabahBNUI.kad(p), { buka: true }) : '') + (W.MyPolitikPPPUI ? lipatKad('pf-ppp', W.MyPolitikPPPUI.kad(p), { buka: true }) : '') + (W.MyPolitikBERJASAUI ? lipatKad('pf-berjasa', W.MyPolitikBERJASAUI.kad(p), { buka: true }) : '') + (W.MyPolitikPartiSendiriUI ? lipatKad('pf-sendiri', W.MyPolitikPartiSendiriUI.kad(p), { buka: true }) : '') + (W.MyPolitikPSMUI ? lipatKad('pf-psm', W.MyPolitikPSMUI.kad(p), { buka: true }) : '') + (W.MyPolitikGRSUI ? lipatKad('pf-grs', W.MyPolitikGRSUI.kad(p), { buka: true }) : '') + (W.MyPolitikWarisanUI ? lipatKad('pf-warisan', W.MyPolitikWarisanUI.kad(p), { buka: true }) : '') + (W.MyPolitikAmanahUI ? lipatKad('pf-amanah', W.MyPolitikAmanahUI.kad(p), { buka: true }) : '') + (W.MyPolitikBersatuUI ? lipatKad('pf-bersatu', W.MyPolitikBersatuUI.kad(p), { buka: true }) : '') + (W.MyPolitikPBRSUI ? lipatKad('pf-pbrs', W.MyPolitikPBRSUI.kad(p), { buka: true }) : '') + (W.MyPolitikPASUI ? lipatKad('pf-pas', W.MyPolitikPASUI.kad(p), { buka: true }) : '') + (W.MyPolitikDHPPUI ? lipatKad('pf-dhpp', W.MyPolitikDHPPUI.kad(p), { buka: false }) : '') + (W.MyPolitikPKRUI ? lipatKad('pf-pkr', W.MyPolitikPKRUI.kad(p), { buka: true }) : '') + (W.MyPolitikDAPUI ? lipatKad('pf-dap', W.MyPolitikDAPUI.kad(p), { buka: true }) : '') + (W.MyPolitikUMNOUI ? lipatKad('pf-umno', W.MyPolitikUMNOUI.kad(p), { buka: true }) : '') +
+    var sParti = (W.MyPolitikPopularitiUI ? lipatKad('pf-populariti', W.MyPolitikPopularitiUI.kad(p), { buka: true }) : '') + lipatKad('pf-ringan', kadRingan(p), { buka: true }) + (W.MyPolitikMCAUI ? lipatKad('pf-mca', W.MyPolitikMCAUI.kad(p), { buka: true }) : '') + (W.MyPolitikMICUI ? lipatKad('pf-mic', W.MyPolitikMICUI.kad(p), { buka: true }) : '') + (W.MyPolitikSabahBNUI ? lipatKad('pf-sbn', W.MyPolitikSabahBNUI.kad(p), { buka: true }) : '') + (W.MyPolitikPPPUI ? lipatKad('pf-ppp', W.MyPolitikPPPUI.kad(p), { buka: true }) : '') + (W.MyPolitikBERJASAUI ? lipatKad('pf-berjasa', W.MyPolitikBERJASAUI.kad(p), { buka: true }) : '') + (W.MyPolitikPartiSendiriUI ? lipatKad('pf-sendiri', W.MyPolitikPartiSendiriUI.kad(p), { buka: true }) : '') + (W.MyPolitikBersamaUI ? lipatKad('pf-bersama', W.MyPolitikBersamaUI.kad(p), { buka: true, tajuk: '📱 BERSAMA' }) : '') + (W.MyPolitikPSMUI ? lipatKad('pf-psm', W.MyPolitikPSMUI.kad(p), { buka: true }) : '') + (W.MyPolitikGRSUI ? lipatKad('pf-grs', W.MyPolitikGRSUI.kad(p), { buka: true }) : '') + (W.MyPolitikWarisanUI ? lipatKad('pf-warisan', W.MyPolitikWarisanUI.kad(p), { buka: true }) : '') + (W.MyPolitikAmanahUI ? lipatKad('pf-amanah', W.MyPolitikAmanahUI.kad(p), { buka: true }) : '') + (W.MyPolitikBersatuUI ? lipatKad('pf-bersatu', W.MyPolitikBersatuUI.kad(p), { buka: true }) : '') + (W.MyPolitikPBRSUI ? lipatKad('pf-pbrs', W.MyPolitikPBRSUI.kad(p), { buka: true }) : '') + (W.MyPolitikPASUI ? lipatKad('pf-pas', W.MyPolitikPASUI.kad(p), { buka: true }) : '') + (W.MyPolitikDHPPUI ? lipatKad('pf-dhpp', W.MyPolitikDHPPUI.kad(p), { buka: false }) : '') + (W.MyPolitikPKRUI ? lipatKad('pf-pkr', W.MyPolitikPKRUI.kad(p), { buka: true }) : '') + (W.MyPolitikDAPUI ? lipatKad('pf-dap', W.MyPolitikDAPUI.kad(p), { buka: true }) : '') + (W.MyPolitikUMNOUI ? lipatKad('pf-umno', W.MyPolitikUMNOUI.kad(p), { buka: true }) : '') +
       lipatKad('pf-etika', kadEtika(p), { buka: true });
     var saP = statusAhli(p);                                                            // v14.32: bukan ahli / digantung
     if (saP.pecat) { sParti = '<div class="banner banner--pecat pf-bukan-ahli" role="status">' + bannerPecat(p, saP) + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
@@ -1528,7 +1537,7 @@
       (f.fasa === 'pemilihan' ? '' : '. Pertandingan jawatan seterusnya pada ' + f.pemilihanBerikutnya + '.') + '</div>';
     h += PUIh(p, 'pemilihan') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
     if (f.fasa !== 'pemilihan') {
-      h += '<div class="banner"><strong>Pertandingan jawatan ditutup</strong>Tahun pentadbiran: hanya pemilihan perwakilan tahunan yang dibuka. Pertandingan jawatan dan kempen dibuka semula pada tahun ' + f.pemilihanBerikutnya + '.</div>';
+      h += '<div class="banner"><strong>Pertandingan jawatan ditutup</strong>' + (tanpaStr(p) ? 'Tahun pentadbiran: kumpul Mata Kancil di Tindakan › Parti.' : 'Tahun pentadbiran: hanya pemilihan perwakilan tahunan yang dibuka.') + ' Pertandingan jawatan dan kempen dibuka semula pada tahun ' + f.pemilihanBerikutnya + '.</div>';
     }
 
     var daftar = st.pertandingan.filter(function (e) { return e.didaftar && !e.selesai; });
@@ -1539,7 +1548,7 @@
       var baris = st.pertandingan.filter(function (e) { return e.peringkat === lv; });
       var dapP = lv !== 'pusat' ? null : (W.MyPolitikDAPUI && W.MyPolitikDAPUI.pusat ? W.MyPolitikDAPUI.pusat(p) : null) || (W.MyPolitikAmanahUI && W.MyPolitikAmanahUI.pusat ? W.MyPolitikAmanahUI.pusat(p) : null);   // v14.68: langkah JTP DAP; v14.69: langkah JPN Amanah
       if (!baris.length && !(dapP && dapP.papar)) { return; }   // v14.69: keputusan Mesyuarat JPN (bulan 1) tanpa baris pertandingan
-      var cLv = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">' + tajukPeringkat(p, lv)[0] + '</h2><p class="note"><span>' + tajukPeringkat(p, lv)[1] + '</span><span>. Hanya satu jawatan bagi setiap peringkat boleh dipegang (jika kedua-dua jawatan utama dan sayap dimenangi, yang lebih tinggi dikekalkan); perwakilan dipertandingkan bersama.</span></p>';
+      var cLv = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">' + tajukPeringkat(p, lv)[0] + '</h2><p class="note"><span>' + tajukPeringkat(p, lv)[1] + '</span>' + (tanpaStr(p) ? '<span>. Semua ahli mengundi secara digital.</span></p>' : '<span>. Hanya satu jawatan bagi setiap peringkat boleh dipegang (jika kedua-dua jawatan utama dan sayap dimenangi, yang lebih tinggi dikekalkan); perwakilan dipertandingkan bersama.</span></p>');
       if (dapP) { cLv += dapP.atas; }
       baris.forEach(function (e) { cLv += barisPertandingan(e); });
       if (dapP) { cLv += dapP.bawah; }
@@ -1633,7 +1642,8 @@
   function panelMesyuarat(p) {
     if (!M) { return '<div class="card"><p class="empty">Modul mesyuarat tidak dimuatkan.</p></div>'; }
     var k = M.getKeadaanMesyuarat(p), h = '';
-    h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Mesyuarat berlangsung mengikut urutan: Cawangan, Bahagian, kemudian Perhimpunan Agung (PAU). Jika anda dalam laluan ' + (esSW(p.parti) ? 'Pemuda atau Wanita' : 'Pemuda, Puteri atau Wanita') + ', setiap peringkat didahului mesyuarat sayap anda; mesyuarat utama terkunci sehingga mesyuarat sayap selesai, dan sayap membawa satu usul ke mesyuarat utama. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi. Setiap pilihan mempengaruhi IP dan Reputasi.</div>';
+    if (tanpaStr(p)) { h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Tiada mesyuarat bagi peringkat lain: semua ahli hadir Konvensyen BERSAMA pada bulan 7. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi.</div>'; }
+    else h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Mesyuarat berlangsung mengikut urutan: Cawangan, Bahagian, kemudian Perhimpunan Agung (PAU). Jika anda dalam laluan ' + (esSW(p.parti) ? 'Pemuda atau Wanita' : 'Pemuda, Puteri atau Wanita') + ', setiap peringkat didahului mesyuarat sayap anda; mesyuarat utama terkunci sehingga mesyuarat sayap selesai, dan sayap membawa satu usul ke mesyuarat utama. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi. Setiap pilihan mempengaruhi IP dan Reputasi.</div>';
     if (W.MyPolitikMesyuarat2UI) { h += W.MyPolitikMesyuarat2UI.atas(p); }   // v14.79: draf usul, AJK bulanan, resolusi, usul tidak percaya, minit
     var sp = M.getStatusPerwakilan(p);
     function kadPerw(nama, st) {
@@ -1643,7 +1653,7 @@
     }
     var aktifMes = k.peringkat.some(function (lv) { return lv.status === 'boleh_mula' || lv.status === 'sedang'; });                  // v8.30: hanya mesyuarat aktif dibuka
     var cPerw = '<section class="card perw"><h2 class="card__title" style="margin:0">Kelayakan Perwakilan</h2>' + kadPerw('Mesyuarat Perwakilan Bahagian', sp.bahagian) + kadPerw('Perhimpunan Agung (PAU)', sp.pau) + '</section>';
-    h += lipatKad('mes-perw', cPerw, { buka: aktifMes });
+    if (!(W.MyPolitikBersama && W.MyPolitikBersama.adalah(p))) { h += lipatKad('mes-perw', cPerw, { buka: aktifMes }); }   // v16.15: BERSAMA: semua ahli hadir
     var hLain = '';
     k.peringkat.forEach(function (lv) {
       var cs = STATUS_MES[lv.status] || [lv.status, ''];
@@ -1731,7 +1741,7 @@
         renderKrisisSW();
         pt.status = 'siap'; return;
       }
-      if (!pt.data && pPBB && (pPBB.parti === 'MCA' || pPBB.parti === 'MIC' || pPBB.parti === 'PPP' || pPBB.parti === 'PBRS' || pPBB.parti === 'PAS' || pPBB.parti === 'PKR' || pPBB.parti === 'DAP' || pPBB.parti === 'AMANAH' || pPBB.parti === 'BERSATU' || pPBB.parti === 'BERJASA' || pPBB.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI)$/.test(pPBB.parti)) && W.MyPolitikParti) {   // v13.1: MCA: data Cawangan (DM) MCA, bukan Sheet UMNO; v13.3: MIC
+      if (!pt.data && pPBB && (pPBB.parti === 'MCA' || pPBB.parti === 'MIC' || pPBB.parti === 'PPP' || pPBB.parti === 'PBRS' || pPBB.parti === 'PAS' || pPBB.parti === 'PKR' || pPBB.parti === 'DAP' || pPBB.parti === 'AMANAH' || pPBB.parti === 'BERSATU' || pPBB.parti === 'BERJASA' || pPBB.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(pPBB.parti)) && W.MyPolitikParti) {   // v13.1: MCA: data Cawangan (DM) MCA, bukan Sheet UMNO; v13.3: MIC
         var rM = await fetch(W.MyPolitikParti.info(pPBB.parti).data, { cache: 'no-cache' }); if (!rM.ok) { throw new Error('HTTP ' + rM.status); }
         pt.data = D.rowsToHierarchy(D.teksKeBaris(await rM.text()));
       }
@@ -2203,6 +2213,7 @@
       return h;
     }
     function isi() {
+      if (tanpaStr(p)) { return '<p class="note">Semua ahli berada terus di bawah Pusat dan mengundi secara digital. Tiada jawatankuasa peringkat lain.</p>' + blok(st.induk.pusat) + '<p class="note">Nama pemimpin lain ialah watak simulasi (bukan individu sebenar).</p>'; }   // v16.15
       var h = '<div class="org-tabs" role="tablist">' + [['induk', 'Induk'], ['pemuda', 'Pemuda'], ['puteri', 'Puteri'], ['wanita', 'Wanita'], ['putera', 'Putera']].filter(function (t) { return !(tanpaPuteri(p.parti) && t[0] === 'puteri') && !(t[0] === 'putera' && p.parti !== 'MIC' && p.parti !== 'PPP'); }).map(function (t) {
         return '<button type="button" class="org-tab" role="tab" data-org="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + (st.laluan === t[0] || (t[0] === 'induk' && st.laluan === 'utama') ? ' ★' : '') + '</button>'; }).join('') + '</div>';
       if (tab === 'induk') {

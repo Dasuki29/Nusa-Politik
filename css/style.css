@@ -1583,3 +1583,28 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 /* v16.14 Gabungan sendiri */
 .pse-hp svg.pse-logo { background: none; } .gs-b { display: flex; height: 34px; border: 2.5px solid var(--border); border-radius: 9px; overflow: hidden; margin: 10px 0 7px; } .gs-b i { font-style: normal; color: #fff; font-weight: 800; font-size: .86rem; display: grid; place-items: center; border-left: 2px solid #111; min-width: 22px; } .gs-b i:first-child { border-left: 0; }
 .gs-l { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; font-weight: 700; margin-bottom: 10px; } .gs-l u { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #111; border-radius: 3px; margin-right: 5px; }
+/* v16.15: BERSAMA (aplikasi Kancil) */
+.bsm-kump { display: grid; gap: 14px; margin-bottom: 14px; }
+.card.bsm { overflow: hidden; }
+.card.bsm:not(.bsm-isi) { padding: 0; }
+.card.bsm > .bsm-isi, .card.bsm.bsm-isi { padding: 14px 16px; }
+.bsm-kep { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: #14296b; color: #fff; }
+.bsm-kep b { display: block; font-size: 1.15rem; color: #fff; }
+.bsm-kep small { display: block; color: #e6ebff; font-size: .82rem; }
+.bsm-log { flex: none; width: 52px; height: 52px; border-radius: 10px; border: 2px solid #ffd43b; object-fit: cover; }
+.bsm-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(127,127,127,.45); }
+.bsm-kv b { text-align: right; font-variant-numeric: tabular-nums; }
+.bsm-naik { color: #0f7a3d; } .bsm-turun { color: #c0152f; }
+.bsm-bar { height: 12px; border: 2px solid currentColor; border-radius: 99px; overflow: hidden; margin: 8px 0; background: #fff; }
+.bsm-bar i { display: block; height: 100%; background: #14296b; } .bsm-bar.is-nilai i { background: #a84300; }
+.bsm-tg { display: block; width: 100%; text-align: left; margin-top: 10px; padding: 10px 12px; min-height: 48px; border: 2px solid var(--ink, #111); border-radius: 10px; background: #fff; color: #111; font: inherit; cursor: pointer; }
+.bsm-tg__a { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; } .bsm-tg__a > span { flex: none; font-size: .85rem; }
+.bsm-tg small { color: #444; } .bsm-tg small.bsm-ral { display: block; color: #a01025; }
+.bsm-tg:disabled { background: #ececec; cursor: not-allowed; } .bsm-tg:not(:disabled):hover { background: #fff3b8; }
+.bsm-tangga { list-style: none; margin: 8px 0; padding: 0; }
+.bsm-tangga li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(127,127,127,.45); } .bsm-tangga li:last-child { border-bottom: 0; }
+.bsm-tangga li > div { flex: 1; min-width: 0; } .bsm-tangga b, .bsm-tangga small { display: block; }
+.bsm-no { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #777; font-weight: 800; font-size: .85rem; }
+.bsm-tangga .is-ok .bsm-no { background: #0f7a3d; border-color: #111; color: #fff; } .bsm-tangga .is-kini .bsm-no { background: #ffd43b; border-color: #111; color: #111; }
+.bsm-ps { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .bsm-ps .is-pilih { background: #14296b; color: #ffd43b; }
+.bsm-ok { border: 2px solid #111; border-radius: 10px; background: #fff0a8; color: #111; padding: 10px 12px; margin: 8px 0; } .bsm-ok b, .bsm-ok small { display: block; }

@@ -159,7 +159,7 @@
     var umur = umurSemasa(p), top = p.jawatanTertinggi || jawatanTertinggiSemasa(p) || { jawatan: 'Ahli Biasa', pangkat: 0 };
     var semasa = jawatanTertinggiSemasa(p), pr = rekodPilihanRaya(p);
     if (semasa && semasa.pangkat > (top.pangkat || 0)) { top = semasa; }
-    if (RW && RW.puncakParti && (RW.puncakParti.s || 0) > (top.pangkat || 0)) { top = { jawatan: RW.puncakParti.n.replace(/ (UMNO|MCA|MIC|PAS|PKR|DAP|AMANAH|BERSATU|GERAKAN|PBB|PRS|SUPP|PDP|PSB|PBRS|PPP|BERJASA|PSM|PSENDIRI)$/, ''), pangkat: RW.puncakParti.s };   // v14.41: jawatan yang dipegang < 1 tahun tidak tercicir
+    if (RW && RW.puncakParti && (RW.puncakParti.s || 0) > (top.pangkat || 0)) { top = { jawatan: RW.puncakParti.n.replace(/ (UMNO|MCA|MIC|PAS|PKR|DAP|AMANAH|BERSATU|GERAKAN|PBB|PRS|SUPP|PDP|PSB|PBRS|PPP|BERJASA|PSM|PSENDIRI|BERSAMA)$/, ''), pangkat: RW.puncakParti.s };   // v14.41: jawatan yang dipegang < 1 tahun tidak tercicir
     }
     var w = null, et = null, ET = Et(), WK = W();
     try { w = WK && WK.tentukan ? WK.tentukan(p) : null; } catch (e) { w = null; }

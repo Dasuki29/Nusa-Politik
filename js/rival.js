@@ -45,6 +45,7 @@
   /** v14.50: pencabar ikut jawatan tertinggi pemain (maks 2: peringkat utama + sayap). */
   function peringkatPemain(p) {
     var js = Array.isArray(p.jawatanList) ? p.jawatanList : [], ada = function (pr) { return js.some(function (j) { return j && j.peringkat === pr; }); };
+    if (p.parti === 'BERSAMA') { return ada('pusat') ? ['pusat'] : []; }   // v16.15: tiada jawatan cawangan / bahagian untuk dicabar
     var l = [ada('pusat') ? 'pusat' : ada('bahagian') ? 'bahagian' : 'cawangan'];
     if (p.sayap && p.sayap !== 'utama' && l[0] !== 'pusat') { l.push('sayap'); }
     return l;
@@ -209,6 +210,7 @@
   }
   function htmlKad(p) {
     if (!p || !S()) { return ''; }
+    if (p.parti === 'BERSAMA' && !peringkatPemain(p).length) { return ''; }   // v16.15
     var r = p.rival && p.rival.senaraiPencabar ? p.rival : null, c = cfg(p);
     var h = '<section class="card pp-rival" aria-label="Pencabar Utama"><h2 class="stats-panel__title">⚠️ Pencabar Utama <small>· Bulan ' + esc(p.bulan) + ' · ' + esc(c.label) + ' (dikunci)</small></h2>';
     if (!r) { return h + '<p class="note">Pencabar mula muncul apabila bulan bertukar. ' + esc(c.lalaiAI) + '.</p></section>'; }

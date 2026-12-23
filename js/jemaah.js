@@ -179,13 +179,22 @@
       duplikat: dup.map(function (id) { var c = cariCalon(k, id); return c ? c.nama : id; }), pilih: pl, teknokrat: tekno };
   }
 
+  /** v16.15 (maklum balas baris 105): bahagian kerusi kerajaan milik parti pemain. kecil = parti kecil dalam kerajaan: PM daripada rakan, menteri ikut bilangan kerusi. */
+  function bahagianParti(p) {
+    var kn = p && p.kerusiNasional, a = kn ? Number(kn.parti) || 0 : 0, r = kn ? Number(kn.rakan) || 0 : 0, PR = modul('MyPolitikPRU', 'pru.js'), n = PR && PR.getPRU ? PR.getPRU(p).nasional : null;
+    if (!kn || !kn.kerajaan || a + r <= 0) { return { kecil: false, had: 999 }; }
+    var kecil = a / (a + r) < 0.34; return { kecil: kecil, pmRakan: kecil || !!(n && n.rakanPM), bahagi: a / (a + r), had: kecil ? Math.max(0, a - 1) : 999 };
+  }
   /** Senarai penuh Jemaah Menteri (29 portfolio + PM/TPM). pilihan: { 'Timbalan Perdana Menteri': calon, portfolio: calon } (jika ada). */
   function binaSenarai(p, garam, pilihan) {
     var rng = rngUntuk(p, 'senarai|' + garam), k = kab(p), port = senaraiPortfolio(), out = [];
     pilihan = pilihan || {};
-    function jenisRawak() { var r = rng(); return r < 0.6 ? 'anda' : r < 0.85 ? 'rakan' : 'borneo'; }
-    var pm = k.roleLevel === 'PERDANA_MENTERI', tpm = k.roleLevel === 'TIMBALAN_PM';
-    out.push({ portfolio: 'Perdana Menteri', menteri: pm ? null : nama(rng, 'anda', true), jenis: 'anda', anda: pm });
+    var pm = k.roleLevel === 'PERDANA_MENTERI', tpm = k.roleLevel === 'TIMBALAN_PM', bp = pm ? { kecil: false, had: 999 } : bahagianParti(p), baki = bp.had, jpm = pm || !bp.pmRakan ? 'anda' : 'rakan';
+    function jenisRawak() {
+      var r = rng(); if (!bp.kecil) { return r < 0.6 ? 'anda' : r < 0.85 ? 'rakan' : 'borneo'; }
+      var a = Math.min(0.34, bp.bahagi * 1.3); if (r < a && baki > 0) { baki--; return 'anda'; } return r < a + (1 - a) * 0.72 ? 'rakan' : 'borneo';
+    }
+    out.push({ portfolio: 'Perdana Menteri', menteri: pm ? null : nama(rng, jpm, true), jenis: jpm, anda: pm });
     var jt = rng() < 0.5 ? 'borneo' : 'rakan', ct = pilihan['Timbalan Perdana Menteri'], nt = nama(rng, jt, true);
     out.push({ portfolio: 'Timbalan Perdana Menteri', menteri: tpm ? null : ct ? ct.nama : nt, jenis: tpm ? 'anda' : ct ? ct.jenis : jt, jawatanParti: ct && ct.jenis === 'anda' ? ct.jawatan : undefined, anda: tpm });
     port.forEach(function (nm) {

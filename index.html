@@ -1612,6 +1612,31 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 /* v16.14 Gabungan sendiri */
 .pse-hp svg.pse-logo { background: none; } .gs-b { display: flex; height: 34px; border: 2.5px solid var(--border); border-radius: 9px; overflow: hidden; margin: 10px 0 7px; } .gs-b i { font-style: normal; color: #fff; font-weight: 800; font-size: .86rem; display: grid; place-items: center; border-left: 2px solid #111; min-width: 22px; } .gs-b i:first-child { border-left: 0; }
 .gs-l { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .84rem; font-weight: 700; margin-bottom: 10px; } .gs-l u { display: inline-block; width: 12px; height: 12px; border: 1.5px solid #111; border-radius: 3px; margin-right: 5px; }
+/* v16.15: BERSAMA (aplikasi Kancil) */
+.bsm-kump { display: grid; gap: 14px; margin-bottom: 14px; }
+.card.bsm { overflow: hidden; }
+.card.bsm:not(.bsm-isi) { padding: 0; }
+.card.bsm > .bsm-isi, .card.bsm.bsm-isi { padding: 14px 16px; }
+.bsm-kep { display: flex; gap: 12px; align-items: center; padding: 14px 16px; background: #14296b; color: #fff; }
+.bsm-kep b { display: block; font-size: 1.15rem; color: #fff; }
+.bsm-kep small { display: block; color: #e6ebff; font-size: .82rem; }
+.bsm-log { flex: none; width: 52px; height: 52px; border-radius: 10px; border: 2px solid #ffd43b; object-fit: cover; }
+.bsm-kv { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed rgba(127,127,127,.45); }
+.bsm-kv b { text-align: right; font-variant-numeric: tabular-nums; }
+.bsm-naik { color: #0f7a3d; } .bsm-turun { color: #c0152f; }
+.bsm-bar { height: 12px; border: 2px solid currentColor; border-radius: 99px; overflow: hidden; margin: 8px 0; background: #fff; }
+.bsm-bar i { display: block; height: 100%; background: #14296b; } .bsm-bar.is-nilai i { background: #a84300; }
+.bsm-tg { display: block; width: 100%; text-align: left; margin-top: 10px; padding: 10px 12px; min-height: 48px; border: 2px solid var(--ink, #111); border-radius: 10px; background: #fff; color: #111; font: inherit; cursor: pointer; }
+.bsm-tg__a { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; } .bsm-tg__a > span { flex: none; font-size: .85rem; }
+.bsm-tg small { color: #444; } .bsm-tg small.bsm-ral { display: block; color: #a01025; }
+.bsm-tg:disabled { background: #ececec; cursor: not-allowed; } .bsm-tg:not(:disabled):hover { background: #fff3b8; }
+.bsm-tangga { list-style: none; margin: 8px 0; padding: 0; }
+.bsm-tangga li { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px dashed rgba(127,127,127,.45); } .bsm-tangga li:last-child { border-bottom: 0; }
+.bsm-tangga li > div { flex: 1; min-width: 0; } .bsm-tangga b, .bsm-tangga small { display: block; }
+.bsm-no { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 2px solid #777; font-weight: 800; font-size: .85rem; }
+.bsm-tangga .is-ok .bsm-no { background: #0f7a3d; border-color: #111; color: #fff; } .bsm-tangga .is-kini .bsm-no { background: #ffd43b; border-color: #111; color: #111; }
+.bsm-ps { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .bsm-ps .is-pilih { background: #14296b; color: #ffd43b; }
+.bsm-ok { border: 2px solid #111; border-radius: 10px; background: #fff0a8; color: #111; padding: 10px 12px; margin: 8px 0; } .bsm-ok b, .bsm-ok small { display: block; }
 
 /* ==========================================================================
    Nusa Politik — responsive.css
@@ -1794,7 +1819,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PN" aria-expanded="false" aria-controls="gab-pn"><img class="logo-latar-pn" src="assets/images/logo-pn.svg" alt="" width="36" height="36"><span class="gab__teks"><b>PN</b><small>Perikatan Nasional · PAS · BERSATU</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="GPS" aria-expanded="false" aria-controls="gab-gps"><img src="assets/images/logo-gps.png" alt="" width="36" height="36"><span class="gab__teks"><b>GPS</b><small>Gabungan Parti Sarawak · 4 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="GRS" aria-expanded="false" aria-controls="gab-grs"><img class="logo-putih" src="assets/images/logo-grs.png" alt="" width="36" height="36"><span class="gab__teks"><b>GRS</b><small>Gabungan Rakyat Sabah · 6 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
-          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="LAIN" aria-expanded="false" aria-controls="gab-lain"><img class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="36" height="36"><span class="gab__teks"><b>Lain-lain</b><small>Parti tanpa gabungan · BERJASA · Warisan · PSM</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
+          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="LAIN" aria-expanded="false" aria-controls="gab-lain"><img class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="36" height="36"><span class="gab__teks"><b>Lain-lain</b><small>Parti tanpa gabungan · BERJASA · Warisan · BERSAMA · PSM</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
         </div>
         <div class="gab__panel" id="gab-bn" data-gab-panel="BN" hidden>
           <h4>Parti dalam Barisan Nasional · Semenanjung &amp; Sabah</h4>
@@ -1827,8 +1852,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
         </div>
         <div class="gab__panel" id="gab-lain" data-gab-panel="LAIN" hidden>
           <h4>Parti tanpa gabungan</h4>
-          <div class="poster__parti" role="group" aria-label="Parti tanpa gabungan"><button type="button" class="poster__chip" data-menu="parti" data-parti="BERJASA"><img loading="lazy" class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="22" height="22">BERJASA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="WARISAN"><img loading="lazy" class="logo-putih" src="assets/images/logo-warisan.png" alt="" width="22" height="22">Warisan</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PSM"><img loading="lazy" class="logo-muat" src="assets/images/logo-psm.svg" alt="" width="22" height="22">PSM</button></div>
-          <p class="gab__kaki">BERJASA dan PSM (Semenanjung) serta Warisan (Sabah, Labuan dan Semenanjung) mod ringan.</p>
+          <div class="poster__parti" role="group" aria-label="Parti tanpa gabungan"><button type="button" class="poster__chip" data-menu="parti" data-parti="BERJASA"><img loading="lazy" class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="22" height="22">BERJASA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="WARISAN"><img loading="lazy" class="logo-putih" src="assets/images/logo-warisan.png" alt="" width="22" height="22">Warisan</button><button type="button" class="poster__chip" data-menu="parti" data-parti="BERSAMA"><img loading="lazy" class="logo-muat" src="assets/images/logo-bersama.png" alt="" width="22" height="22">BERSAMA</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PSM"><img loading="lazy" class="logo-muat" src="assets/images/logo-psm.png" alt="" width="22" height="22">PSM</button></div>
+          <p class="gab__kaki">BERJASA, BERSAMA dan PSM (Semenanjung) serta Warisan (Sabah, Labuan dan Semenanjung) mod ringan.</p>
         </div>
         <p class="poster__nota" data-gab-nota>Pilih gabungan untuk melihat partinya.</p>
       </div>
@@ -2018,6 +2043,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
                   <option value="AMANAH">Amanah (seluruh Malaysia kecuali Sarawak, PH, mod penuh)</option>
                   <option value="WARISAN">Warisan (Sabah, Labuan &amp; Semenanjung, tanpa gabungan, mod ringan)</option>
                   <option value="BERJASA">BERJASA (Semenanjung, tanpa gabungan, mod ringan)</option>
+                  <option value="BERSAMA">BERSAMA (Semenanjung, tanpa gabungan, mod ringan)</option>
                   <option value="PSM">PSM (Semenanjung, tanpa gabungan, mod ringan)</option>
                 </select>
                 <p class="field__hint nota-kecil nota-redup" id="h-parti" hidden>Parti Sarawak: Bahagian = DUN, Cawangan = Daerah Mengundi. Bilangan ahli ialah anggaran permainan. Simulasi, bukan data rasmi parti.</p>

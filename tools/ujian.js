@@ -6057,6 +6057,35 @@ ujian('v16.14 Gabungan sendiri: syarat, nama, pendaftaran, tuntutan, rakan kelua
   sama(['ps_gs_tubuh|Gabungan Mekar Rakyat ditubuhkan', 'ps_gs_bubar|Gabungan Mekar Rakyat dibubarkan', 'ps_gs_pecah|ASB keluar daripada MEKAR'].map((z) => { const q = z.split('|'); return g.MyPolitikBerita.tafsir({ tindakan: q[0], nama: q[1] }, L()).k; }).join(), 'ps_gs_tubuh,ps_gs_bubar,ps_gs_pecah'); P.benih(null);
 });
 
+ujian('v16.15 Jemaah Menteri: parti kecil dalam kerajaan tidak memegang jawatan PM (maklum balas pemain)', () => {
+  const J = g.MyPolitikJemaah, L = () => S.loadPlayer(); P.daftar({ nama: 'Ahmad Uji bin Karim' });
+  const kira = (parti, rakan) => { P.tetap({ kerusiNasional: { kerajaan: true, parti, rakan, pembangkang: 222 - parti - rakan, jumlah: 222 } }); const pr = PRU.getPRU(L()); pr.status = { jenis: 'MP', kerusi: 'Uji', kerajaan: true, sejakTahun: 2026, sejakBulan: 1 }; P.tetap({ pru: pr, kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Dalam Negeri' }) }); const s = J.senarai(L()); return { pm: s[0].jenis, anda: s.filter((x, i) => i > 1 && x.jenis === 'anda').length }; };
+  const a = kira(4, 130), b = kira(80, 60); sama(a.pm, 'rakan', 'PM daripada rakan'); betul(a.anda <= 3, 'menteri ikut kerusi: ' + a.anda); sama(b.pm, 'anda'); betul(b.anda > 5);
+});
+
+ujian('v16.15 BERSAMA: data, Mata Kancil, penilaian calon, tiada cawangan / bahagian / sayap, undi digital, ofset bandar, 222 kerusi', () => {
+  const B = g.MyPolitikBersama, D = g.MyPolitikData, PT = g.MyPolitikParti, DT = g.MyPolitikBersamaData, J = g.MyPolitikJawatan, L = () => S.loadPlayer(), fs = require('fs'), path = require('path');
+  const h = D.rowsToHierarchy(D.teksKeBaris(fs.readFileSync(path.join(__dirname, '..', 'data', 'bersama-semenanjung.csv'), 'utf8'))); betul(!h.negeri.some((n) => /Sabah|Sarawak/.test(n.nama)), 'Semenanjung sahaja');
+  sama(Object.keys(DT.parlimen).reduce((t, k) => t + DT.parlimen[k].a, 0), 29200, 'jumlah ahli'); betul(DT.parlimen['P.121'].u > 90 && DT.parlimen['P.004'].u < 50, 'indeks bandar');
+  const daftar = (kod, umur) => { P.kosongkan(); P.benih(7); S.savePlayer(S.buildPlayerProfile({ parti: 'BERSAMA', nama: 'Ahmad Uji', sayap: 'pemuda', demografik: D.tentukanDemografi('Lelaki', umur || 30, 'BERSAMA'), cawangan: { negeri: 'Selangor', bahagian: 'Petaling Jaya', dun: 'Taman Medan', nama: 'Taman Medan', kod: { parlimen: kod, dun: '33' } } })); P.tetap({ ap: 20, myr: 50000, ip: 700, dun: 'Taman Medan', kod: { parlimen: kod, dun: '33' } }); };
+  daftar('105'); sama(L().parti, 'BERSAMA'); sama(L().sayap, 'utama', 'tiada sayap'); sama(B.kekuatan(L()), 12);
+  /* tugasan dan pangkat */
+  let r = B.buatTugas('data'); betul(r.ok, r.ralat); sama(B.keadaan(L()).mata, 20); betul(!B.buatTugas('data').ok, 'sekali sebulan'); betul(B.buatTugas('khidmat').ok); r = B.buatTugas('jelajah'); betul(r.ok && r.naik); sama(B.keadaan(L()).mata, 105); sama(B.kekuatan(L()), 13); sama(L().ap, 16); sama(L().jawatan, 'AJK Cawangan'); sama(PT.keUntuk('AJK Cawangan', 'BERSAMA'), 'Sukarelawan');
+  const mata = (n) => { P.tetap({ bersama: Object.assign(B.keadaan(L()), { mata: n }) }); B.prosesBulan(); }; betul(!B.pilihPasukan('data').ok); mata(300); sama(J.getJawatan(L()).length, 1); sama(L().jawatan, 'Ketua Cawangan'); betul(B.pilihPasukan('data').ok); sama(B.mataTugas(L(), B.CONFIG.TUGAS[0]), 30);
+  sama(['Ketua Cawangan', 'Ketua Bahagian', 'Cawangan', 'Perhimpunan Agung UMNO (PAU) bulan 9', 'Majlis Kerja Tertinggi (MKT)'].map((x) => PT.keUntuk(x, 'BERSAMA')).join('|'), 'Pasukan Tugas|Bakal Calon|Kumpulan Kancil|Konvensyen BERSAMA bulan 7|Majlis Pimpinan');
+  /* penilaian calon */
+  betul(/Bakal Calon/.test(PRU.kelayakan(L()).PARLIMEN.sebab.join())); betul(!B.temuduga().ok); mata(640); sama(L().jawatan, 'Ketua Bahagian'); betul(/temu duga/.test(PRU.kelayakan(L()).PARLIMEN.sebab.join())); r = B.temuduga({ rng: () => 0.99 }); betul(r.ok && r.lulus, r.mesej); betul(!B.temuduga().ok, 'jeda 3 bulan');
+  const z = B.penilaian(L()); sama(z.baris.reduce((a, x) => a + x[1], 0), z.jumlah); sama(z.baris.length, 5, 'bonus bawah 50'); const kl = PRU.kelayakan(L()); betul(kl.PARLIMEN.boleh, kl.PARLIMEN.sebab.join()); sama(kl.PARLIMEN.peluang, 100); betul(kl.DUN.boleh, kl.DUN.sebab.join());
+  /* struktur, pemilihan */
+  mata(990); P.tetap({ tahun: 2029, bulan: 7 }); betul(E.adalahTahunPemilihan(2029) && !E.adalahTahunPemilihan(2028) && E.adalahTahunPemilihan(2032)); let sp = E.senaraiPertandingan(L()); betul(sp.length === 4 && sp.every((x) => x.peringkat === 'pusat'), 'Pusat sahaja: ' + sp.map((x) => x.kod)); betul(sp.every((x) => !x.terbuka) && /1,000 Mata Kancil/.test(sp[0].sebab), sp[0].sebab);
+  mata(1000); sp = E.senaraiPertandingan(L()); sama(sp.filter((x) => x.terbuka).map((x) => x.kod).join(), 'ahli_mkt'); sama(M.getKeadaanMesyuarat(L()).peringkat.map((x) => x.kod + x.status).join(), 'pauboleh_mula', 'semua ahli hadir'); betul(E.daftarBertanding('ahli_mkt').ok); const kp = E.jalankanPemilihanPeringkat('pau')[0]; betul(kp.keputusan.pemilih > 10000, 'undi semua ahli: ' + kp.keputusan.pemilih);
+  P.tetap({ tahun: 2029, bulan: 7, jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', sayap: null, pangkat: 12, tahun: 2029 }], jawatan: 'Presiden' }); B.prosesBulan(); sama(L().jawatan, 'Presiden'); sama(L().jawatanList.length, 2, 'pangkat Kancil dan jawatan Pusat kekal');
+  /* undi */
+  const o1 = B.ofset(L()); betul(B.ofsetBandar(L()) === 5); daftar('004'); betul(B.ofsetBandar(L()) < 0); betul(B.lawan(L()).join() === 'PN,BN'); daftar('105', 55); sama(B.penilaian(L()).baris.length, 4); betul(o1 < 0);
+  sama(g.MyPolitikRundingan.gabPemain(L()), null); [12, 60, 100].forEach((k) => { P.tetap({ bersama: Object.assign(B.keadaan(L()), { kekuatan: k }) }); for (let i = 0; i < 30; i++) { P.tetap({ tahun: 2030 + i }); const n = PRU.janaNasionalUji(L()); sama(n.parti + n.rakan + n.pembangkang, 222); betul(k > 12 || n.parti <= 2, 'parti kecil: ' + n.parti); } });
+  P.tetap({ tahun: 2030, bulan: 1 }); P.tetap({ rival: null }); sama(g.MyPolitikNegeri.htmlKad(L()), ''); sama(g.MyPolitikRival.htmlKad(L()), '');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

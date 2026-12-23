@@ -420,11 +420,11 @@
       [/\bANGKASA\b/g, 'Pemuda']].concat(BULAN_BERJASA_S) };
   /* v14.96 (maklum balas baris 82): PSM (Parti Sosialis Malaysia) = parti tanpa gabungan (kumpulan "Lain-lain"), MOD RINGAN (enjin Parti Kecil seperti BERJASA; js/psm.js).
      ANDAIAN: Cawangan (kawasan DUN) -> Kawasan (Parlimen) -> Pusat; Pengerusi Cawangan / Kawasan / Nasional; Jawatankuasa Pusat; Kongres Nasional bulan 7;
-     sayap Pemuda Sosialis dan Wanita Sosialis; takwim Cawangan 3, Kawasan 5, Kongres 7 (data/psm-semenanjung.csv, tools/build-psm.js). Tiada fail logo: lencana teks. */
+     sayap Pemuda Sosialis dan Wanita Sosialis; takwim Cawangan 3, Kawasan 5, Kongres 7 (data/psm-semenanjung.csv, tools/build-psm.js). Logo daripada pengguna (v16.15). */
   var BULAN_PSM = BULAN_PPP.concat([[/\b([Bb])ulan 9\b(?![-–\d])(?! \(September\))/g, '$1ulan 7'], [/\b([Mm])onths? 9\b(?![-–\d])(?! \(September\))/g, '$1onth 7'],
     [/\b([Bb])ulan 10[-–]12\b/g, '$1ulan 8-12'], [/\b([Bb])ulan 10 hingga 12\b/g, '$1ulan 8 hingga 12'], [/\b([Mm])onths 10[-–]12\b/g, '$1onths 8-12'], [/\b([Mm])onths 10 to 12\b/g, '$1onths 8 to 12']]);
   var BULAN_PSM_S = [[/\b([Bb])ulan 8-12\b/g, '$1ulan 10-12'], [/\b([Bb])ulan 8 hingga 12\b/g, '$1ulan 10 hingga 12'], [/\b([Bb])ulan 7\b(?![-–\d])(?! \(Julai\))/g, '$1ulan 9']].concat(BULAN_PPP_S);
-  SENARAI.PSM = { kod: 'PSM', nama: 'PSM', penuh: 'Parti Sosialis Malaysia', logo: 'assets/images/logo-psm.svg', sayap: ['pemuda', 'wanita'], negeriTetap: null, data: 'data/psm-semenanjung.csv', bahagianJenis: 'Parlimen', psm: true, berjasa: true, gabungan: null,
+  SENARAI.PSM = { kod: 'PSM', nama: 'PSM', penuh: 'Parti Sosialis Malaysia', logo: 'assets/images/logo-psm.png', sayap: ['pemuda', 'wanita'], negeriTetap: null, data: 'data/psm-semenanjung.csv', bahagianJenis: 'Parlimen', psm: true, berjasa: true, gabungan: null,
     istilah: [[/Majlis Kerja Tertinggi \(MKT\)/g, 'Jawatankuasa Pusat (JK Pusat)'], [/Majlis Kerja Tertinggi/g, 'Jawatankuasa Pusat'], [/\bMKT\b/g, 'JK Pusat'], [/Supreme Council \(MKT\)/g, 'Central Committee (JK Pusat)'], [/Supreme Council/g, 'Central Committee'],
       [/Perhimpunan Agung PSM \(PAU\)/g, 'Kongres Nasional PSM'], [/Perhimpunan Agung UMNO \(PAU\)/g, 'Kongres Nasional PSM'], [/Perhimpunan Agung \(PAU\)/g, 'Kongres Nasional PSM'], [/Perhimpunan Agung PSM/g, 'Kongres Nasional PSM'],
       [/PSM General Assembly \(PAU\)/g, 'PSM National Congress'], [/General Assembly \(PAU\)/g, 'PSM National Congress'], [/PSM General Assembly/g, 'PSM National Congress'], [/Post-PAU/g, 'Post-Congress'], [/\bPAU\b/g, 'Kongres Nasional'],
@@ -440,6 +440,23 @@
       [/Timbalan Pengerusi Cawangan/g, 'Timbalan Ketua Cawangan'], [/Pengerusi Cawangan/g, 'Ketua Cawangan'], [/pengerusi cawangan/g, 'ketua cawangan'],
       [/(peringkat|Peringkat) kawasan/g, '$1 bahagian'], [/(?<!Peruntukan |Zon |Kaum |Lobi |Butiran |di )Kawasan(?! (campuran|operasi|anda|Pemain))/g, 'Bahagian'], [/\bAreas\b/g, 'Divisions'], [/\bArea\b/g, 'Division'],
       [/Pemuda Sosialis/g, 'Pemuda'], [/Wanita Sosialis/g, 'Wanita']].concat(BULAN_PSM_S) };
+  /* v16.15 (maklum balas baris 88 dan 92): BERSAMA = parti tanpa gabungan, tanpa cawangan / bahagian / sayap (js/bersama.js). Pangkat Kancil memakai kod jawatan katalog,
+     jadi istilah ditukar di sini: AJK Cawangan = Sukarelawan, Ketua Cawangan = Pasukan Tugas, Ketua Bahagian = Bakal Calon, Cawangan = Kumpulan Kancil. Logo daripada pengguna. */
+  var BULAN_BS = [[/\b([Bb])ulan 9\b(?![-–\d])(?! \(September\))/g, '$1ulan 7'], [/\b([Mm])onths? 9\b(?![-–\d])(?! \(September\))/g, '$1onth 7']], BULAN_BS_S = [[/\b([Bb])ulan 7\b(?![-–\d])(?! \(Julai\))/g, '$1ulan 9']];
+  SENARAI.BERSAMA = { kod: 'BERSAMA', nama: 'BERSAMA', penuh: 'Parti Bersama Malaysia', logo: 'assets/images/logo-bersama.png', sayap: [], negeriTetap: null, data: 'data/bersama-semenanjung.csv', bahagianJenis: 'Parlimen', psm: true, berjasa: true, gabungan: null,
+    istilah: [[/Ahli Majlis Kerja Tertinggi/g, 'Ahli Majlis Pimpinan'], [/Majlis Kerja Tertinggi \(MKT\)/g, 'Majlis Pimpinan'], [/Majlis Kerja Tertinggi/g, 'Majlis Pimpinan'], [/\bMKT Member/g, 'Leadership Council Member'], [/the MKT\b/g, 'the Leadership Council'], [/\bPAU (Delegate|delegate)/g, 'BERSAMA Convention $1'], [/\bMKT\b/g, 'Majlis Pimpinan'], [/Supreme Council \(MKT\)/g, 'Leadership Council'], [/Supreme Council/g, 'Leadership Council'],
+      [/Perhimpunan Agung (BERSAMA|UMNO) \(PAU\)/g, 'Konvensyen BERSAMA'], [/Perhimpunan Agung \(PAU\)/g, 'Konvensyen BERSAMA'], [/Perhimpunan Agung BERSAMA/g, 'Konvensyen BERSAMA'],
+      [/(BERSAMA )?General Assembly \(PAU\)/g, 'BERSAMA Convention'], [/BERSAMA General Assembly/g, 'BERSAMA Convention'], [/Post-PAU/g, 'Post-Convention'], [/\bPAU\b/g, 'Konvensyen BERSAMA'],
+      [/ di WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' di Kuala Lumpur'], [/ at WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' in Kuala Lumpur'],
+      [/\bTimbalan Ketua Bahagian\b/g, 'Timbalan Penyelaras Kawasan'], [/\bNaib Ketua Bahagian\b/g, 'Naib Penyelaras Kawasan'], [/\bKetua Bahagian\b/g, 'Bakal Calon'], [/\bketua bahagian\b/g, 'bakal calon'], [/\bDivision Chief\b/g, 'Prospective Candidate'],
+      [/\bTimbalan Ketua Cawangan\b/g, 'Timbalan Penyelaras Kancil'], [/\bKetua Cawangan\b/g, 'Pasukan Tugas'], [/\bketua cawangan\b/g, 'pasukan tugas'], [/\bAJK Cawangan\b/g, 'Sukarelawan'], [/\bBranch Chief\b/g, 'Task Team'], [/\bBranch AJK\b/g, 'Volunteer'],
+      [/\bCawangan\b/g, 'Kumpulan Kancil'], [/\bcawangan\b/g, 'kumpulan Kancil'], [/\bBranches\b/g, 'Kancil Groups'], [/\bBranch\b/g, 'Kancil Group'], [/\bbranches\b/g, 'Kancil groups'], [/\bbranch\b/g, 'Kancil group'],
+      [/(\d) bahagian\b/g, '$1 kawasan'], [/Bahagian/g, 'Kawasan'], [/(peringkat|Peringkat) bahagian/g, '$1 kawasan'], [/\bDivisions\b/g, 'Areas'], [/\bDivision\b/g, 'Area'], [/\bdivisions\b/g, 'areas'], [/\bdivision\b/g, 'area']].concat(BULAN_BS),
+    istilahSongsang: [[/Majlis Pimpinan/g, 'MKT'], [/Leadership Council/g, 'Supreme Council'], [/Konvensyen BERSAMA/g, 'Perhimpunan Agung BERSAMA (PAU)'], [/BERSAMA Convention/g, 'BERSAMA General Assembly (PAU)'],
+      [/ di Kuala Lumpur\b/g, " di WTC Kuala Lumpur (Menara Dato' Onn)"], [/ in Kuala Lumpur\b/g, " at WTC Kuala Lumpur (Menara Dato' Onn)"],
+      [/Timbalan Penyelaras Kawasan/g, 'Timbalan Ketua Bahagian'], [/Naib Penyelaras Kawasan/g, 'Naib Ketua Bahagian'], [/Bakal Calon/g, 'Ketua Bahagian'], [/bakal calon/g, 'ketua bahagian'],
+      [/Timbalan Penyelaras Kancil/g, 'Timbalan Ketua Cawangan'], [/Pasukan Tugas/g, 'Ketua Cawangan'], [/pasukan tugas/g, 'ketua cawangan'], [/\bSukarelawan\b/g, 'AJK Cawangan'], [/Kumpulan Kancil/g, 'Cawangan'], [/kumpulan Kancil/g, 'cawangan'],
+      [/(\d) kawasan\b/g, '$1 bahagian'], [/(peringkat|Peringkat) kawasan/g, '$1 bahagian'], [/(?<!Peruntukan |Zon |Kaum |Lobi |Butiran |di )Kawasan(?! (campuran|operasi|anda|Pemain))/g, 'Bahagian'], [/\bAreas\b/g, 'Divisions'], [/\bArea\b/g, 'Division']].concat(BULAN_BS_S) };
   /* v13.54: GRS (Gabungan Rakyat Sabah), enam parti MOD RINGAN (enjin yang sama seperti PBRS; js/grs.js). Istilah seperti PBRS: Majlis Tertinggi (MT),
      Perhimpunan Agung <parti>, Kota Kinabalu. Gagasan Rakyat: sayap Pemuda, Wanita dan Beliawanis (Puteri); Bahagian ikut 25 kawasan Parlimen Sabah + Labuan
      (pindaan perlembagaan 17 Mei 2026). ANDAIAN: kawasan operasi parti lain, kuota kerusi GRS dan takwim 3/5/9 (data/grs-*.csv, tools/build-grs.js). Logo daripada pengguna. */
@@ -537,13 +554,13 @@
   }
   /** v11.1: calon songsangan alternatif (PAU / Perhimpunan Agung UMNO / (PAU) tidak boleh dibezakan; bulan mungkin asli). */
   function dariAlt(s) {
-    var k = kini(); if ((k !== 'PBB' && k !== 'MCA' && k !== 'MIC' && k !== 'PPP' && k !== 'PBRS' && k !== 'PAS' && k !== 'PKR' && k !== 'DAP' && k !== 'AMANAH' && k !== 'BERSATU' && k !== 'BERJASA' && k !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|PRS|PDP|SUPP)$/.test(k)) || s == null) { return []; }
+    var k = kini(); if ((k !== 'PBB' && k !== 'MCA' && k !== 'MIC' && k !== 'PPP' && k !== 'PBRS' && k !== 'PAS' && k !== 'PKR' && k !== 'DAP' && k !== 'AMANAH' && k !== 'BERSATU' && k !== 'BERJASA' && k !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|PRS|PDP|SUPP)$/.test(k)) || s == null) { return []; }
     var i = info(k), a = String(s), out = [], d = dari(a);
     var tanpaBulan = terap(a, i.istilahSongsang.filter(function (x) { return !/ulan/.test(x[0].source); })).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + i.nama + '\\b', 'g'), 'UMNO');
     var calon = k === 'DAP' || k === 'MCA' || k === 'MIC' || k === 'PPP' || k === 'PBRS' ? [a, d, tanpaBulan] : [d, tanpaBulan];   // v13.93: DAP: kunci kamus DAP sendiri didahulukan
-    if (k === 'BERJASA' || k === 'PSM' || k === 'AMANAH' || k === 'BERSATU') { calon.push(a); }
+    if (k === 'BERJASA' || k === 'PSM' || k === 'BERSAMA' || k === 'AMANAH' || k === 'BERSATU') { calon.push(a); }
     if (k === 'PPP') { calon.push(terap(a, i.istilahSongsang)); }   // v13.57: istilah Pengerusi PPP disongsang, nama parti kekal (kunci kamus lama "perlembagaan PPP ...")   // v13.53: teks khas BERJASA (kunci kamus asal, cth "Kawasan ...", "Muktamar BERJASA")
-    if (k === 'PAS' || k === 'PSENDIRI' || k === 'BERJASA' || k === 'PSM' || k === 'AMANAH' || k === 'BERSATU') { calon.push(terap(a, i.istilahSongsang.filter(function (x) { return !/Kawasan\(|\(\?<!/.test(x[0].source); })).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + k + '\\b', 'g'), 'UMNO')); }   // v13.31: "Kawasan" asal (Peruntukan Kawasan dll.)
+    if (k === 'PAS' || k === 'PSENDIRI' || k === 'BERJASA' || k === 'PSM' || k === 'BERSAMA' || k === 'AMANAH' || k === 'BERSATU') { calon.push(terap(a, i.istilahSongsang.filter(function (x) { return !/Kawasan\(|\(\?<!/.test(x[0].source); })).split(i.penuh).join(SENARAI.UMNO.penuh).replace(new RegExp('\\b' + k + '\\b', 'g'), 'UMNO')); }   // v13.31: "Kawasan" asal (Peruntukan Kawasan dll.)
     if (k === 'DAP' || k === 'PKR' || k === 'AMANAH' || k === 'BERSATU') { [d, tanpaBulan].forEach(function (x) { ['20.13', '20.10a', '20.10b', '20.10c', '20.10d', '20.12.2'].forEach(function (f0) { var y = x.replace(/Fasal 20\.(10|12|5)\b/, 'Fasal ' + f0); if (y !== x) { calon.push(y); } }); }); }   // v13.38: rujukan disiplin dipetakan banyak-ke-satu
     calon.forEach(function (x) {
       [x, x.replace('Perhimpunan Agung UMNO (PAU)', 'Perhimpunan Agung UMNO'), x.replace('Perhimpunan Agung UMNO (PAU)', 'PAU'), x.replace('Perhimpunan Agung UMNO (PAU)', 'Perhimpunan Agung (PAU)')].forEach(function (y) { if (out.indexOf(y) < 0) { out.push(y); } });

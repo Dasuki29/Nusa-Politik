@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.15 — Parti BERSAMA; pembetulan Perdana Menteri (maklum balas baris 88 dan 92, mockup v16-parti-baharu dipersetujui)
+
+- **Pembetulan**: parti kecil dalam kerajaan (bawah 34% kerusi kerajaan) tidak lagi mendapat NPC Perdana Menteri daripada partinya sendiri. PM datang daripada parti rakan dan bilangan menteri parti pemain ikut bilangan kerusi.
+- **BERSAMA** (Parti Bersama Malaysia) dalam menu Lain-lain. Tiada cawangan, bahagian, sayap, perwakilan atau Badan Perhubungan.
+- **Aplikasi Kancil** (Tindakan › Parti): tiga tugasan sebulan memberi Mata Kancil (+20, +30, +55). Pangkat: Sukarelawan 100, Pasukan Tugas 300 (pilih Data, Dasar atau Kempen: +10 mata bagi tugasan pasukan), Bakal Calon 600.
+- **Penilaian calon**: Mata Kancil 40, Integriti 20, pengenalan di kawasan 20, temu duga dasar 20, bawah 50 tahun +5. Lulus 65: pencalonan pasti. 80 ke atas: undi +2.
+- **Undi digital semua ahli** pada bulan 7 setiap 3 tahun dari 2029: Majlis Pimpinan (1,000 mata), Naib Presiden, Timbalan Presiden, Presiden.
+- PRU solo: bandar sehingga +5, luar bandar sehingga -5, Undi Belia +4, tiada pakatan kerusi. Kekuatan bermula 12.
+- ANDAIAN: kawasan operasi Semenanjung, agihan 29,200 ahli, tangga mata, tarikh pemilihan dan semua angka. Logo BERSAMA dan PSM daripada pengguna (lencana huruf PSM diganti).
+
 ## v16.14 — Parti sendiri: tubuh gabungan sendiri (Peringkat 2b, mockup v16-gabungan dipersetujui)
 
 - **Tindakan › Parti › Hala tuju PRU › Tubuh gabungan sendiri** (Kekuatan 65, IP 300, RM 40,000, 4 AP): pilih nama, singkatan, warna dan 2 atau 3 parti rakan rekaan (NELAYAN, PROGRES, PEKERJA, ASB). ROS mengambil 3 bulan; pemain menjadi Pengerusi.
