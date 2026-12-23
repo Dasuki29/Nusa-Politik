@@ -6139,6 +6139,16 @@ ujian('v16.17 PEJUANG: komponen PN, kuota Jerlun, minta kerusi (mini game), keru
   mula('005', 'Jerlun', 'Perempuan', 25); sama(L().sayap, 'puteri', 'Pejuanita Muda');
 });
 
+ujian('v16.18: pendidikan: tempoh dipaparkan ikut tempoh sebenar (jarak jauh, viva)', () => {
+  const PD = g.MyPolitikPendidikan; P.daftar({});
+  P.tetap({ myr: 100000, ap: 20, pendidikan: { tahap: 'diploma' } });
+  const r = PD.sambung({ bidang: 'undang', inst: 'uiam', mod: 'jauh' }); betul(r.ok, r.ralat);
+  const b = PD.ringkasan(S.loadPlayer()).belajar; sama(b.kod, 'ijazah'); sama(b.jumlah, 54, 'jarak jauh = 36 x 1.5');
+  for (let i = 0; i < 200; i++) { const x = PD.ringkasan(S.loadPlayer()).belajar; if (!x) { break; } betul(x.bulan < x.jumlah, 'tidak melebihi tempoh: ' + x.bulan + '/' + x.jumlah); PD.prosesBulan(); }
+  sama(PD.getPendidikan(S.loadPlayer()).tahap, 'ijazah', 'tamat');
+  P.tetap({ pendidikan: { tahap: 'sarjana', belajar: { ke: 'phd', bulan: 5 } } }); sama(PD.ringkasan(S.loadPlayer()).belajar.jumlah, 36, 'simpanan lama tanpa jumlah');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

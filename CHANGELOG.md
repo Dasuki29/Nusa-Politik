@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v16.18 — Pembetulan tempoh pengajian
+
+- **Pembetulan** (Profil › Pendidikan): bar pengajian memaparkan tempoh asas (cth. "38 / 36 bulan", 106%) walaupun tempoh sebenar lebih panjang kerana jarak jauh (×1.5), peristiwa pengajian atau viva. Kini tempoh sebenar dipaparkan (cth. "38 / 54 bulan", 70%). Kiraan tamat pengajian tidak berubah.
+
 ## v16.17 — Parti PEJUANG (maklum balas baris 88 dan 92, mockup v16-parti-baharu dipersetujui)
 
 - **PEJUANG** (Parti Pejuang Tanah Air) dalam menu PN, mod ringan. Sayap Pejuang Muda, Pejuanita dan Pejuanita Muda. Cawangan bulan 6, Bahagian bulan 8, Perhimpunan Agung November; pemilihan setiap 3 tahun dari 2027.
