@@ -6149,6 +6149,20 @@ ujian('v16.18: pendidikan: tempoh dipaparkan ikut tempoh sebenar (jarak jauh, vi
   P.tetap({ pendidikan: { tahap: 'sarjana', belajar: { ke: 'phd', bulan: 5 } } }); sama(PD.ringkasan(S.loadPlayer()).belajar.jumlah, 36, 'simpanan lama tanpa jumlah');
 });
 
+ujian('v16.19: kerja lebih masa: +5/+8/+12, 3 kali sebulan, had 80, AP penuh, penjara, kesukaran', () => {
+  const T = g.MyPolitikStres; P.daftar({}); P.tetap({ ap: 3, stress: 20, tahun: 2026, bulan: 2 });
+  let r = T.kerjaLebih(); betul(r.ok, r.ralat); let p = S.loadPlayer(); sama(p.ap, 4); sama(p.stress, 25);
+  T.kerjaLebih(); p = S.loadPlayer(); sama(p.ap, 5); sama(p.stress, 33);
+  T.kerjaLebih(); p = S.loadPlayer(); sama(p.ap, 6); sama(p.stress, 45);
+  sama(T.semakLebih(p).kod, 'had'); betul(!T.kerjaLebih().ok); sama(S.loadPlayer().ap, 6, 'tidak berubah');
+  P.tetap({ bulan: 3 }); sama(T.semakLebih(S.loadPlayer()).kali, 0, 'bulan baharu'); betul(T.semakLebih(S.loadPlayer()).boleh);
+  P.tetap({ bulan: 3, stress: 75 }); betul(T.semakLebih(S.loadPlayer()).boleh, 'tepat 80 masih boleh');
+  P.tetap({ stress: 76 }); sama(T.semakLebih(S.loadPlayer()).kod, 'letih'); betul(!T.kerjaLebih().ok);
+  P.tetap({ stress: 10, ap: g.MyPolitikCalendar.apTetapan(S.loadPlayer()).maks }); sama(T.semakLebih(S.loadPlayer()).kod, 'penuh');
+  P.tetap({ ap: 2, settings: { difficultyLevel: 'HARDCORE' } }); sama(T.semakLebih(S.loadPlayer()).senarai.join(), '7,11,17', 'Hardcore x1.4');
+  sama(g.MyPolitikIncumbent.senaraiTindakan(S.loadPlayer()).filter((x) => x.id === 'rehat_keluarga')[0].stres.stress, -15);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

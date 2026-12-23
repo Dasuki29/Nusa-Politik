@@ -40,7 +40,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   if (process.env.SHOT) { await (await pg.$('#modal.is-open')).screenshot({ path: process.env.SHOT.replace('.png', '-modal.png') }); }
   await pg.click('#modal.is-open [data-pilih="kerajaan"]'); await tanya; await pg.waitForTimeout(400);
   semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().pru.status.kerajaan === true), 'pilih mesra kerajaan');
-  await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(400); await pg.evaluate(() => { try { NusaUI.subProfil('jawatan', true); } catch (e) { /* abai */ } }); await pg.waitForTimeout(400);
+  await pg.click('[data-tab="profil"]:visible'); await pg.waitForTimeout(400); await pg.evaluate(() => { try { NusaUI.subProfil('jawatan', true); } catch (e) { /* abai */ } }); await pg.waitForTimeout(400);
   const kadB = await pg.$('[data-bebas="tukar"]'); semak(!!kadB, 'kad Wakil Rakyat Bebas dengan butang tukar');
   const teks = await pg.evaluate(() => document.body.innerText); semak(/mesra kerajaan|government-friendly/i.test(teks), 'lencana mesra kerajaan');
   if (kadB) { const vis = await kadB.isVisible(); semak(vis, "kad Bebas kelihatan dalam Profil"); await pg.evaluate(() => document.querySelector('[data-bebas="tukar"]').click()); await pg.waitForTimeout(400); semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().pru.status.sikap === 'pembangkang'), 'tukar ke pembangkang'); }

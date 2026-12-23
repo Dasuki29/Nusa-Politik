@@ -1121,7 +1121,7 @@
      Semua sub-tab dirender (yang tidak aktif disembunyikan) supaya pautan dan ujian sedia ada kekal. */
   var SUB_TINDAKAN = ['utama', 'kawasan', 'kerajaan', 'parti', 'media'];
   function subTindakan(id) { if (id) { simpanLipat('_subTindakan', id); state.subTindakan = id; render(); } return state.subTindakan || bacaLipat()._subTindakan || 'utama'; }
-  function fxCip(t) { return t ? String(t).split(/,\s+/).map(function (x) { return '<span class="badge badge--gold">' + esc(x) + '</span>'; }).join(' ') : ''; }
+  function fxCip(t) { return t ? String(t).split(/,\s+/).map(function (x) { return '<span class="badge badge--gold' + (/^-\d+ AP$/.test(x) ? ' fx-ap' : '') + '">' + esc(x) + '</span>'; }).join(' ') : ''; }
   /** Tindakan disyorkan: tekanan tinggi = rehat; jika tidak, tindakan yang menaikkan sokongan paling lemah. */
   function syorTindakan(p, senarai) {
     var ok = senarai.filter(function (t) { return t.boleh; }); if (!ok.length) { return null; }
@@ -1170,13 +1170,14 @@
     }).join('') + '</div>';
     /* Utama: tindakan teras (grid padat) */
     var syor = syorTindakan(p, senarai);
-    var u = (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + '<section class="card"><h2 class="card__title" style="margin:0 0 4px">' + (peg ? 'Tindakan Pemegang Jawatan' : 'Tindakan Akar Umbi') + '</h2>' +
+    var u = (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + (W.NusaLebihUI ? W.NusaLebihUI.kad(p) : '') + '<section class="card tn-utama"><h2 class="card__title" style="margin:0 0 4px">' + (peg ? 'Tindakan Pemegang Jawatan' : 'Tindakan Akar Umbi') + '</h2>' +
       '<p class="note">' + (peg ? 'Jawatan semasa: <b>' + esc(p.jawatan) + '</b>. Jaga sokongan akar umbi dan perwakilan.' : 'Bina pengaruh di peringkat cawangan untuk membuka kelayakan bertanding.') + '</p><div class="choice-list tn-grid">';
     senarai.forEach(function (t) {
-      u += '<button type="button" class="choice' + (t.id === syor ? ' is-syor' : '') + '" data-act="tindakan" data-id="' + esc(t.id) + '" data-fk="t:' + esc(t.id) + '"' + (t.boleh ? '' : ' disabled') + '>' +
-        (t.id === syor ? '<span class="tn-syor">★ disyorkan</span>' : '') + '<span class="choice__title">' + esc(t.nama) + '</span><span class="choice__desc">' + esc(t.penerangan) + '</span>' +
-        '<span class="choice__fx">' + fxCip(t.ringkas) + '</span>' +
-        (t.boleh ? '' : '<span class="choice__desc" style="color:var(--danger)">🔒 ' + esc(t.sebab) + '</span>') + '</button>';
+      var apT = t.kos && t.kos.ap ? t.kos.ap + ' AP' : 'Buat';                                // v16.19: butang AP tersendiri pada telefon (css/telefon.css, js/telefon.js)
+      u += '<div class="tn-kad' + (t.id === syor ? ' is-syor' : '') + '"><button type="button" class="choice' + (t.id === syor ? ' is-syor' : '') + '" data-act="tindakan" data-id="' + esc(t.id) + '" data-fk="t:' + esc(t.id) + '"' + (t.boleh ? '' : ' disabled') + '>' +
+        (t.id === syor ? '<span class="tn-syor">★ disyorkan</span>' : '') + '<span class="choice__title">' + esc(t.nama) + '</span><span class="choice__desc choice__desc--t">' + esc(t.penerangan) + '</span>' +
+        '<span class="choice__fx">' + fxCip(t.ringkas) + (t.stres ? ['Stress ' + (t.stres.stress > 0 ? '+' : '') + t.stres.stress].concat(t.stres.kesihatan ? ['Kesihatan +' + t.stres.kesihatan] : []).map(function (x) { return '<span class="badge badge--gold fx-tel">' + x + '</span>'; }).join('') : '') + '</span>' +
+        (t.boleh ? '' : '<span class="choice__desc" style="color:var(--danger)">🔒 ' + esc(t.sebab) + '</span>') + '</button><button type="button" class="tn-apc" aria-label="' + esc(t.nama) + ', ' + apT + '"' + (t.boleh ? '' : ' disabled') + '>' + apT + '</button></div>';
     });
     u += '</div>' + (state.mesej.tindakan ? '<p class="result" style="margin-top:12px">' + esc(state.mesej.tindakan) + '</p>' : '') + '</section>';
     var KB = W.MyPolitikKabinet;
@@ -2327,6 +2328,7 @@
     else if (act === 'ke-sub') { var ks = (t.getAttribute('data-v') || '').split(':'); setTab(ks[0]); if (ks[0] === 'profil') { subProfil(ks[1]); } else if (ks[0] === 'tindakan') { subTindakan(ks[1]); } }   // v14.32
     else if (act === 'tn-sub') { subTindakan(t.getAttribute('data-v')); }
     else if (act === 'prk-bebas' || act === 'prk-tidak') { var rPk = W.MyPolitikLompat.pilihPRK(act === 'prk-bebas' ? 'bebas' : 'tidak'); toast(rPk.ok ? rPk.mesej : rPk.ralat, rPk.ok ? 'ok' : 'ralat'); render(); }   // v14.66
+    else if (act === 'lebih-masa') { if (W.NusaLebihUI) { W.NusaLebihUI.buka(); } }   // v16.19
     else if (act === 'pf-keluarga') { setTab('profil'); subProfil('keluarga'); }   // v14.64: Percutian dipindah ke Keluarga
     else if (act === 'pf-sub') { subProfil(t.getAttribute('data-v')); }   // v14.20: sub-tab Profil   // v14.19: sub-tab Tindakan
     else if (act === 'ulang-peta') { muatPeta(true); }
@@ -2625,7 +2627,7 @@
     var k = U.keadaan(S.loadPlayer());
     b.hidden = !!((LAT && LAT.aktif()) || k.hardcore);
     b.disabled = !k.boleh;
-    b.textContent = '↩️ Undo (' + k.baki + '/' + k.had + ')';
+    b.innerHTML = '<span class="tf-l" data-i18n-skip>↩️ ' + k.baki + '</span><span class="ud-p">↩️ Undo (' + k.baki + '/' + k.had + ')</span>';
     b.title = k.boleh ? 'Batalkan: ' + k.label : k.sebab;
     b.setAttribute('aria-label', b.title);
   }

@@ -137,6 +137,7 @@
         id: d.id, nama: d.nama, penerangan: d.penerangan,
         kos: { ap: Math.abs(Math.min(0, d.kesan.ap || 0)), myr: Math.abs(Math.min(0, kp.myr || 0)) },
         kesan: salin(d.kesan),
+        stres: d.stres ? salin(d.stres) : null,
         ringkas: S.ringkasPerubahan({ ip: kp.ip || 0, myr: kp.myr || 0, ap: kp.ap || 0, kesetiaan: kp.kesetiaan || {} }),
         boleh: s.boleh, sebab: s.sebab
       };

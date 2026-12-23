@@ -34,7 +34,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => { const S = MyPolitikSave; S.applyEffects({}, { kiraTindakan: false, patch: { ap: 10,
     keluarga: { kaum: 'melayu', pasangan: { nama: 'Najwa binti Jamal', j: 'P', lahir: 2041, tahun: 2060, latar: 'peniaga' }, harmoni: 74,
       anak: [{ id: 'a1', nama: 'Nur Farhana binti Tengku Roslan Redzuan', j: 'P', lahir: S.loadPlayer().tahun - 2 }, { id: 'a2', nama: 'Muhammad Ikhwan bin Tengku Roslan Redzuan', j: 'L', lahir: S.loadPlayer().tahun }] } } }); NusaUI.render(); });
-  await pg.click('[data-tab="profil"]'); await pg.waitForTimeout(400);
+  await pg.click('[data-tab="profil"]:visible'); await pg.waitForTimeout(400);
   await pg.evaluate(() => { try { NusaUI.subProfil('keluarga', true); } catch (e) { /* abaikan */ } }); await pg.waitForTimeout(500);
   const kad = await pg.textContent('.kl-kad').catch(() => '');
   semak(/Tengku Nur Farhana binti Tengku Roslan Redzuan/.test(kad) && /Tengku Muhammad Ikhwan bin Tengku Roslan Redzuan/.test(kad), 'anak mewarisi "Tengku" (' + (kad.match(/[A-Z][a-z]+ [A-Za-z ]+ bin(ti)? Tengku Roslan Redzuan/g) || []).join(' | ') + ')');

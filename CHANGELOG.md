@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.19 — Kerja lebih masa dan paparan telefon ringkas (maklum balas 23/12, mockup v16-ap-telefon dipersetujui)
+
+- **Kerja lebih masa** (Tindakan › Utama, semua peranti): +1 AP setiap kali, sehingga 3 kali sebulan. Harga Stress +5, +8, +12 (ikut pengali kesukaran: Mudah ×0.75, Hardcore ×1.4). Kesan ditunjukkan sebelum disahkan. Ditutup jika Stress akan melepasi 80, AP sudah penuh atau pemain dipenjara. AP bulanan asas dan had simpanan tidak berubah. Tidak boleh di-undo.
+- **Telefon (≤600px)**: profil menjadi jalur ringkas yang melekat di atas (AP, IP, Dana, Reputasi, Stress); ketik untuk kawasan, umur, kesihatan dan takwim. Butang bulan seterusnya sentiasa di atas navigasi bawah. Tab atas yang berulang disorok.
+- **Telefon**: notifikasi dan muzik pindah ke bar atas; bahasa, bantuan (?), Reset, lagu dan kelantangan muzik dalam ☰ Menu.
+- **Telefon**: kad tindakan ringkas. Ketik kad untuk penerangan; butang AP melakukan tindakan. Tindakan yang disyorkan di tempat pertama.
+- **Telefon**: bar atas kini benar-benar melekat semasa skrol (`overflow-x: hidden` pada body mematikan `position: sticky`).
+- Tutorial dan Latihan menyorot butang yang betul pada telefon. Komputer dan tablet: susun atur tidak berubah.
+- ANDAIAN: angka 5 / 8 / 12, had 3 kali dan had Stress 80.
+
 ## v16.18 — Pembetulan tempoh pengajian
 
 - **Pembetulan** (Profil › Pendidikan): bar pengajian memaparkan tempoh asas (cth. "38 / 36 bulan", 106%) walaupun tempoh sebenar lebih panjang kerana jarak jauh (×1.5), peristiwa pengajian atau viva. Kini tempoh sebenar dipaparkan (cth. "38 / 54 bulan", 70%). Kiraan tamat pengajian tidak berubah.

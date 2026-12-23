@@ -239,6 +239,7 @@
     .krisis-sw__btn { min-height: 36px; padding: 4px 10px; border-radius: 8px; border: 1px solid #FF5468; background: var(--card, #fff); color: inherit; font: 700 .8rem inherit; font-family: inherit; cursor: pointer; }
     #r-tahun { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   </style>
+  <link rel="stylesheet" href="css/telefon.css">
 </head>
 <body class="has-bottom-nav">
   <a class="sr-only" href="#kandungan">Langkau ke kandungan</a>
@@ -252,7 +253,7 @@
     <div class="header-actions">
       <button type="button" class="btn btn--ghost btn--sm lang-switch" data-lang-switch id="btn-lang" aria-pressed="false" aria-label="Tukar bahasa / Switch language" title="Bahasa / Language"><span data-lang="BM" class="is-on">BM</span><span class="lang-switch__sep" aria-hidden="true"> | </span><span data-lang="EN">EN</span></button>
       <button type="button" class="btn btn--ghost btn--sm" id="btn-skema" data-skema-btn title="Tukar ke paparan gelap" aria-label="Tukar ke paparan gelap">🌙</button>
-      <button type="button" class="btn btn--ghost btn--sm" id="btn-menu" title="Menu: rupa, struktur, perlembagaan, simpanan &amp; tukar watak" aria-label="Menu" aria-haspopup="dialog">🏠<span class="plb-btn-teks"> Menu</span><span class="titik-simpan" id="titik-simpan" hidden></span></button>
+      <button type="button" class="btn btn--ghost btn--sm" id="btn-menu" title="Menu: rupa, struktur, perlembagaan, simpanan &amp; tukar watak" aria-label="Menu" aria-haspopup="dialog"><span class="mn-i">🏠</span><span class="tf-l" aria-hidden="true">☰</span><span class="plb-btn-teks"> Menu</span><span class="titik-simpan" id="titik-simpan" hidden></span></button>
       <button type="button" class="btn btn--ghost btn--sm lagu-btn" id="btn-lagu" aria-expanded="false" aria-controls="kad-lagu"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Lagu</span></button>
       <button type="button" class="btn btn--ghost btn--sm" id="btn-bersara" title="Bersara awal dan lihat rumusan kerjaya" aria-label="Bersara"><span aria-hidden="true">🏁</span><span class="btn__text">Bersara</span></button>
       <button type="button" class="btn btn--danger btn--sm" id="btn-reset" title="Reset permainan" aria-label="Reset"><span aria-hidden="true">🔄</span><span class="btn__text">Reset</span></button>
@@ -282,13 +283,13 @@
         <div class="avatar" id="p-avatar" role="img" aria-label="Avatar pemain">?</div>
         <div class="dash-profile__info">
           <h1 class="profile-card__name" id="p-nama">Pemain</h1>
-          <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="row dp-lencana" style="gap:8px;align-items:center;flex-wrap:wrap">
             <span class="badge-office badge-office--ahli" id="p-jawatan">Ahli Biasa</span>
             <span class="badge-office badge-office--bahagian" id="p-perwakilan" hidden></span>
             <span id="p-jawatan-lain" hidden></span>
             <span class="year-pill" id="p-tahun" data-fasa="">2026</span>
           </div>
-          <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="badge-sayap" id="p-sayap" tabindex="0" hidden></span></div>
+          <div class="row dp-sayap" style="gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px"><span class="badge-sayap" id="p-sayap" tabindex="0" hidden></span></div>
           <ul class="dash-loc" aria-label="Lokasi">
             <li><b>Negeri</b><span id="p-negeri">–</span></li>
             <li><b>Bahagian</b><span id="p-bahagian">–</span></li>
@@ -299,11 +300,12 @@
         </div>
       </div>
 
+      <button type="button" class="tf-tog" id="tf-tog" aria-expanded="false" aria-label="Butiran profil"></button>
       <div class="res-bar" role="group" aria-label="Sumber">
-        <div class="stat"><div class="stat__label">Pengaruh (IP)</div><div class="stat__value stat__value--gold" id="r-ip">0</div></div>
-        <div class="stat"><div class="stat__label">Dana (MYR)</div><div class="stat__value" id="r-myr">0</div></div>
-        <div class="stat"><div class="stat__label">Mata Tindakan (AP)</div><div class="stat__value stat__value--red" id="r-ap">0</div><div id="r-ap-amaran" role="status" style="font-size:.72rem;font-weight:700;color:#B3122B;margin-top:2px" hidden></div></div>
-        <button type="button" class="stat stat--rep" data-rep-buka><span class="stat__label">Reputasi</span><span class="rep-v"><b class="stat__value" id="r-rep" data-i18n-skip>50</b><small><span id="r-rep-t">Biasa</span> ›</small></span></button>
+        <div class="stat"><span class="tf-l" aria-hidden="true">IP</span><div class="stat__label">Pengaruh (IP)</div><div class="stat__value stat__value--gold" id="r-ip">0</div></div>
+        <div class="stat"><span class="tf-l" aria-hidden="true">Dana</span><div class="stat__label">Dana (MYR)</div><div class="stat__value" id="r-myr">0</div></div>
+        <div class="stat"><span class="tf-l" aria-hidden="true">AP</span><div class="stat__label">Mata Tindakan (AP)</div><div class="stat__value stat__value--red" id="r-ap">0</div><div id="r-ap-amaran" role="status" style="font-size:.72rem;font-weight:700;color:#B3122B;margin-top:2px" hidden></div></div>
+        <button type="button" class="stat stat--rep" data-rep-buka aria-label="Reputasi"><span class="tf-l" aria-hidden="true">Rep.</span><span class="stat__label">Reputasi</span><span class="rep-v"><b class="stat__value" id="r-rep" data-i18n-skip>50</b><small><span id="r-rep-t">Biasa</span> ›</small></span></button>
         <div class="stat stat--tahun"><div class="stat__label">Status Tahun</div><div class="stat__value" id="r-tahun" style="font-size:1.1rem">2026</div><div class="stat__label" id="r-tahun-sub" style="margin-top:2px;text-transform:none;letter-spacing:0"></div></div>
       </div>
 
@@ -330,8 +332,8 @@
 
       <div class="dash-time">
         <div class="grow" id="t-info" aria-live="polite"></div>
-        <button type="button" class="btn btn--ghost" id="btn-undo" disabled hidden>↩️ Undo (3/3)</button>
-        <button type="button" class="btn btn--gold" id="btn-tahun">Teruskan ke Bulan Seterusnya &rarr;</button>
+        <div class="dash-bulan"><button type="button" class="btn btn--ghost" id="btn-undo" disabled hidden>↩️ Undo (3/3)</button>
+        <button type="button" class="btn btn--gold" id="btn-tahun">Teruskan ke Bulan Seterusnya &rarr;</button></div>
       </div>
     </section>
 
@@ -402,6 +404,13 @@
         <button type="button" class="modal__close" id="menu-tutup" aria-label="Tutup">&times;</button>
       </div>
       <div class="modal__body">
+        <div class="menu-tel">
+          <button type="button" class="btn btn--ghost lang-switch" data-lang-switch aria-label="Tukar bahasa / Switch language">🌐 <span data-lang="BM" class="is-on">BM</span><span class="lang-switch__sep" aria-hidden="true"> | </span><span data-lang="EN">EN</span></button>
+          <button type="button" class="btn btn--ghost" id="tel-bantuan">❓ <span>Bantuan</span></button>
+          <button type="button" class="btn btn--ghost" id="tel-lagu" style="grid-column:1/-1">🎵 <span>Lagu rasmi parti</span></button>
+          <button type="button" class="btn btn--ghost" id="tel-reset" style="grid-column:1/-1">🔄 <span>Reset permainan</span></button>
+          <label><span>Kelantangan muzik</span><input type="range" id="tel-vol" min="0" max="100" value="50"></label>
+        </div>
         <div class="menu-grid">
           <button type="button" class="btn btn--ghost" id="btn-tema" title="Tukar rupa paparan">🎨 Rupa / Kecerahan</button>
           <button type="button" class="btn btn--ghost" id="btn-struktur" title="Struktur organisasi Induk dan Sayap">🏛️ Struktur</button>
@@ -596,6 +605,8 @@
   <script src="js/bersama.js"></script>
   <script src="js/psm.js"></script>
   <script src="js/pejuang-ui.js"></script>
+  <script src="js/lebih-ui.js"></script>
+  <script src="js/telefon.js"></script>
   <script src="js/muda-ui.js"></script>
   <script src="js/bersama-ui.js"></script>
   <script src="js/psm-ui.js"></script>

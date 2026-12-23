@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/telefon.js`, `css/telefon.css`, `js/lebih-ui.js` (v16.19) | Paparan telefon ringkas (≤600px) dan kerja lebih masa (+1 AP dibayar dengan Stress; enjin dalam `js/stress.js` CONFIG.LEBIH) |
 | `js/pejuang.js`, `js/pejuang-ui.js`, `js/pejuang-data.js`, `data/pejuang-semenanjung.csv`, `tools/build-pejuang.js` (v16.17) | Parti PEJUANG: komponen kecil PN (kod wakil `PAS`), kuota Jerlun + kerusi hasil Rundingan Kerusi, kerusi nasional diasingkan daripada PN |
 | `js/muda.js`, `js/muda-ui.js`, `js/muda-data.js`, `data/muda-semenanjung.csv`, `tools/build-muda.js` (v16.16) | Parti MUDA: tiada cawangan / sayap, pemilihan dua peringkat (25 ahli JKEP, kemudian JKEP memilih Presiden), janji kepada tiga kumpulan, Sekolah Politik, Blok Progresif |
 | `js/bersama.js`, `js/bersama-ui.js`, `js/bersama-data.js`, `data/bersama-semenanjung.csv`, `tools/build-bersama.js` (v16.15) | Parti BERSAMA: tiada cawangan / bahagian / sayap (`STRUKTUR.BERSAMA.tanpaStruktur`), Mata Kancil, pangkat, penilaian calon, undi digital semua ahli |
@@ -336,6 +337,7 @@ node tools/semak-terjemahan.js   # semakan kamus terjemahan (--kemaskini untuk k
 node tools/ujian-prk81.js        # pelayar: PRK v14.81 (penamaan, hari mengundi, kiraan langsung, penyata, EN)
 node tools/ujian-bebas.js            # pelayar: wakil Bebas pilih kedudukan, lencana, kad Profil, tukar (EN=1 untuk semakan BM bocor) v15.17
 node tools/ujian-runding.js          # pelayar: mini game Rundingan Kerusi dari modal PRK (EN=1 untuk semakan BM bocor) v15.22
+node tools/ujian-telefon.js         # pelayar: paparan telefon, kerja lebih masa, tutorial telefon (EN=1) v16.19
 node tools/ujian-pejuang.js         # pelayar: PEJUANG: daftar, kuota, minta kerusi, sayap, struktur (EN=1) v16.17
 node tools/ujian-muda.js            # pelayar: MUDA: daftar, tindakan khas, undian JKEP, janji, struktur (EN=1) v16.16
 node tools/ujian-bersama.js         # pelayar: BERSAMA: daftar, tugasan Kancil, temu duga, pemilihan, struktur (EN=1) v16.15
