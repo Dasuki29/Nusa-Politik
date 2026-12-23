@@ -131,6 +131,8 @@
   };
   /* v16.15: kalendar BERSAMA (ANDAIAN): tiada mesyuarat cawangan / bahagian; Konvensyen BERSAMA bulan 7. */
   CONFIG.BERSAMA = { FASA: [bulanPBB(F0[0], 1, 6), bulanPBB(F0[3], 7, 7), bulanPBB(F0[4], 8, 12)], TETINGKAP: { pau: tt('pau', 7, 7) }, ppp: true };
+  /* v16.16: kalendar MUDA (ANDAIAN): tiada Cawangan; Bahagian bulan 5, Perhimpunan Agung MUDA bulan 7. */
+  CONFIG.MUDA = { FASA: [bulanPBB(F0[0], 1, 4), bulanPBB(F0[2], 5, 5), antaraBulan(6, 6), bulanPBB(F0[3], 7, 7), bulanPBB(F0[4], 8, 12)], TETINGKAP: { bahagian: tt('bahagian', 5, 5), pau: tt('pau', 7, 7) }, ppp: true };
   /* v13.34: kalendar PKR (Perlembagaan PKR): Kongres Nasional Tahunan sebelum akhir Jun (Fasal 18.1); Mesyuarat Agung Tahunan Cabang sebelum Kongres (Fasal 34.1).
      ANDAIAN takwim: Ranting bulan 3, Cabang bulan 4, Kongres Nasional bulan 5 (pemilihan 2025: Cabang April-Mei, Kongres 23 Mei). */
   CONFIG.PKR = {
@@ -165,7 +167,7 @@
   function takwimKhas(k) { var c2 = Math.max(k.c, Math.min(k.b - 1, k.c + 1)); return { FASA: fasaUMNO(k.c, c2, k.b, k.a), TETINGKAP: tetingkapUMNO(k.c, c2, k.b, k.a), khas: true }; }
   /** v14.99: takwim tetap bagi kod parti (tanpa musim khas UMNO); null = takwim UMNO lalai. */
   function takwimParti(k) {
-    if (k === 'PBB') { return CONFIG.PBB; } if (k === 'MCA') { return CONFIG.MCA; } if (k === 'MIC') { return CONFIG.MIC; } if (k === 'PPP') { return CONFIG.PPP; } if (k === 'PBRS') { return CONFIG.PBRS; } if (k === 'PAS') { return CONFIG.PAS; } if (k === 'BERSATU') { return CONFIG.BERSATU; } if (k === 'PKR') { return CONFIG.PKR; } if (k === 'DAP') { return CONFIG.DAP; } if (k === 'BERJASA') { return CONFIG.BERJASA; } if (k === 'PSM') { return CONFIG.PSM; } if (k === 'BERSAMA') { return CONFIG.BERSAMA; } if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(k)) { return CONFIG.PPP; }   /* v16.11: parti sendiri juga 3/5/9 */   /* v13.54: GRS (ANDAIAN takwim 3/5/9) */ if (k === 'AMANAH') { return CONFIG.AMANAH; }
+    if (k === 'PBB') { return CONFIG.PBB; } if (k === 'MCA') { return CONFIG.MCA; } if (k === 'MIC') { return CONFIG.MIC; } if (k === 'PPP') { return CONFIG.PPP; } if (k === 'PBRS') { return CONFIG.PBRS; } if (k === 'PAS') { return CONFIG.PAS; } if (k === 'BERSATU') { return CONFIG.BERSATU; } if (k === 'PKR') { return CONFIG.PKR; } if (k === 'DAP') { return CONFIG.DAP; } if (k === 'BERJASA') { return CONFIG.BERJASA; } if (k === 'PSM') { return CONFIG.PSM; } if (k === 'BERSAMA') { return CONFIG.BERSAMA; } if (k === 'MUDA') { return CONFIG.MUDA; } if (/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA)$/.test(k)) { return CONFIG.PPP; }   /* v16.11: parti sendiri juga 3/5/9 */   /* v13.54: GRS (ANDAIAN takwim 3/5/9) */ if (k === 'AMANAH') { return CONFIG.AMANAH; }
     return null;
   }
   /** Set takwim aktif mengikut parti pemain (PBB atau lalai UMNO). */
@@ -341,6 +343,10 @@
       else if (bulan === 4) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 4 (' + nb + '): Mesyuarat & Pemilihan Bahagian dan Sayap dibuka. Hanya bulan ini.' }); }
       else if (bulan === 5) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 5 (' + nb + '): Perhimpunan Agung UMNO (PAU) dan Pemilihan Pusat. Hanya bulan ini.' }); }
       else if (bulan === 6) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 6 (Jun): Pasca-PAU. Kembali ke akar umbi dan laksana tanggungjawab jawatan anda.' }); }
+    } else if (takwimSet() === CONFIG.MUDA) {                                          // v16.16
+      if (bulan === 1) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 1 (' + nb + ' ' + tahun + '): ' + f.tajuk + '. ' + f.ringkas + '. Bonus +' + Math.round(CONFIG.BONUS_AKAR_UMBI * 100) + '% IP dan sokongan bagi tindakan sehingga bulan 4.' }); }
+      else if (bulan === 5) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 5 (Mei): Mesyuarat Bahagian MUDA dibuka kepada semua ahli. Hanya bulan ini.' }); }
+      else if (bulan === 7) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 7 (Julai): ' + (muat('MyPolitikElection', 'election.js') && muat('MyPolitikElection', 'election.js').adalahTahunPemilihan(tahun) ? 'Perhimpunan Agung MUDA memilih 25 ahli JKEP. Hanya bulan ini.' : 'Perhimpunan Agung MUDA. Hanya bulan ini.') }); }
     } else if (takwimSet() === CONFIG.BERSAMA) {                                       // v16.15
       if (bulan === 1) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 1 (' + nb + ' ' + tahun + '): ' + f.tajuk + '. ' + f.ringkas + '. Bonus +' + Math.round(CONFIG.BONUS_AKAR_UMBI * 100) + '% IP dan sokongan bagi tindakan sehingga bulan 6.' }); }
       else if (bulan === 7) { out.push({ jenis: 'fasa_bulan', mesej: 'Bulan 7 (Julai): ' + (muat('MyPolitikElection', 'election.js') && muat('MyPolitikElection', 'election.js').adalahTahunPemilihan(tahun) ? 'Konvensyen BERSAMA dan undi digital semua ahli. Hanya bulan ini.' : 'Konvensyen BERSAMA. Hanya bulan ini.') }); }
@@ -536,6 +542,8 @@
     if (BJm && BJm.prosesBulan) { peristiwa = peristiwa.concat(BJm.prosesBulan().peristiwa || []); }
     var PSd = muat('MyPolitikPartiSendiri', 'parti-sendiri.js');                                // v16.11: parti pemain sendiri (ROS, Kekuatan)
     if (PSd && PSd.prosesBulan) { peristiwa = peristiwa.concat(PSd.prosesBulan().peristiwa || []); }
+    var MUm = muat('MyPolitikMuda', 'muda.js');                                                // v16.16: MUDA
+    if (MUm && MUm.prosesBulan) { peristiwa = peristiwa.concat(MUm.prosesBulan().peristiwa || []); }
     var BSm = muat('MyPolitikBersama', 'bersama.js');                                          // v16.15: BERSAMA
     if (BSm && BSm.prosesBulan) { peristiwa = peristiwa.concat(BSm.prosesBulan().peristiwa || []); }
     var PSMm = muat('MyPolitikPSM', 'psm.js');                                                 // v14.96: PSM (Parti Kecil)

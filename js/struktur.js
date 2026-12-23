@@ -82,6 +82,7 @@
   var PERLU_AMANAH_K = { kod: ['ajk_bahagian', 'naib_ketua_bahagian', 'timbalan_ketua_bahagian', 'ketua_bahagian'], sebab: 'Pimpinan Kawasan dipilih oleh 15 AJK dan 3 ketua sayap daripada kalangan AJK: menangi AJK Kawasan dahulu' };
   var TUTUP_SAYAP_AMANAH = 'Ketua AWAN, Pemuda Amanah dan WARDA Cawangan dilantik oleh Ketua Cawangan; tiada Naib atau AJK sayap Cawangan dipilih';
 
+  var TIADA_MU = 'MUDA tiada cawangan atau sayap.', JKEP_MU = 'Dipilih oleh 25 ahli JKEP selepas Perhimpunan Agung (Tindakan › Parti).';   // v16.16
   var TIADA_BS = 'BERSAMA tiada cawangan, bahagian atau sayap: pangkat naik melalui Mata Kancil.';   // v16.15
   var STRUKTUR = {
     MCA: {
@@ -213,6 +214,13 @@
       sumber: 'Perlembagaan parti anda',
       jawatan: { ajk_cawangan: { kerusi: 7 }, ajk_bahagian: { kerusi: 9 }, naib_presiden: { kerusi: 3 }, ahli_mkt: { kerusi: 15 } }
     },
+    MUDA: {   // v16.16: ahli terus dalam Bahagian; 125 perwakilan memilih 25 JKEP; JKEP memilih Presiden (js/muda.js)
+      sumber: 'Laporan berita 2026 (ANDAIAN)', kitaran: { mula: 2029, tahun: 3 }, hadirSemuaBahagian: true, sayapTiada: true, wakilBahagian: function () { return 5; },
+      tanpaWakilCawangan: 'MUDA tiada cawangan: semua ahli hadir Mesyuarat Bahagian.',
+      jawatan: { 'sayap_*': { tutup: TIADA_MU }, ajk_cawangan: { tutup: TIADA_MU }, naib_ketua_cawangan: { tutup: TIADA_MU }, ketua_cawangan: { tutup: TIADA_MU },
+        ajk_bahagian: { kerusi: 9, pangkatMin: 0, pemilih: 30 }, naib_ketua_bahagian: { tutup: 'Bahagian MUDA memilih Ketua, Timbalan Ketua dan AJK sahaja (andaian permainan).' }, timbalan_ketua_bahagian: { pemilih: 30 }, ketua_bahagian: { pemilih: 30 },
+        ahli_mkt: { kerusi: 25, pangkatMin: 4 }, naib_presiden: { tutup: JKEP_MU }, timbalan_presiden: { tutup: JKEP_MU }, presiden: { tutup: JKEP_MU } }
+    },
     BERSAMA: {   // v16.15: tiada cawangan, bahagian atau sayap; semua ahli mengundi secara digital (js/bersama.js)
       sumber: 'Laporan berita 2026 (ANDAIAN)', kitaran: { mula: 2029, tahun: 3 }, tanpaStruktur: true, sayapTiada: true,
       tanpaWakilCawangan: 'BERSAMA tiada perwakilan: semua ahli hadir dan mengundi secara digital.',
@@ -269,7 +277,7 @@
 
   /* v14.3: audit menyeluruh Fasa 2: tiada G10 / G2 UMNO bagi parti lain. Sayap Bahagian memilih 5 Perwakilan ke perhimpunan sayap sendiri (ANDAIAN 5).
      PKR: semua anggota Cabang hadir Mesyuarat Agung Tahunan Cabang (Fasal 33.2), jadi tiada wakil sayap; wakil Kongres AMK / Wanita kekal (wakilDewanPA). */
-  ['BERJASA', 'PSM', 'BERSAMA', 'PSENDIRI', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
+  ['BERJASA', 'PSM', 'BERSAMA', 'MUDA', 'PSENDIRI', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
   if (STRUKTUR.PKR) { STRUKTUR.PKR.tanpaG10 = true; }
   function untuk(p) { var k = p && p.parti; return k && STRUKTUR[k] ? STRUKTUR[k] : null; }
   /** Entri jadual bagi jawatan d (atau kod) untuk parti pemain; padanan tepat, kemudian corak 'awalan_*'. */

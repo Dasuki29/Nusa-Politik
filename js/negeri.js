@@ -48,7 +48,7 @@
     selangor: 'Selangor', terengganu: 'Terengganu', sabah: 'Sabah', sarawak: 'Sarawak', 'wilayah persekutuan': 'Wilayah Persekutuan' };
   var TIADA_UMNO = ['sarawak'];                                    // UMNO tiada cawangan/bahagian di Sarawak: tiada lantikan Pengerusi/Ketua Negeri
   /* v14.29: negeri tanpa cawangan/bahagian parti (ikut data parti): Presiden / Ketua Sayap Pusat tidak melantik Pengerusi atau Ketua Sayap di negeri itu */
-  var TIADA_PARTI = { UMNO: ['sarawak'], PAS: ['sabah', 'sarawak'], BERJASA: ['sabah', 'sarawak'], PSM: ['sabah', 'sarawak'], BERSAMA: ['sabah', 'sarawak'], PSENDIRI: ['sarawak'], PPP: ['kedah', 'kelantan', 'pahang', 'perlis', 'terengganu', 'sabah', 'sarawak'],
+  var TIADA_PARTI = { UMNO: ['sarawak'], PAS: ['sabah', 'sarawak'], BERJASA: ['sabah', 'sarawak'], PSM: ['sabah', 'sarawak'], BERSAMA: ['sabah', 'sarawak'], MUDA: ['sabah', 'sarawak'], PSENDIRI: ['sarawak'], PPP: ['kedah', 'kelantan', 'pahang', 'perlis', 'terengganu', 'sabah', 'sarawak'],
     MCA: ['sarawak'], MIC: ['sarawak'], AMANAH: ['sarawak'], BERSATU: ['sarawak'], WARISAN: ['sarawak'], PKR: [], DAP: [],
     GAGASAN: ['johor', 'kedah', 'kelantan', 'melaka', 'negeri sembilan', 'pahang', 'pulau pinang', 'perak', 'perlis', 'selangor', 'terengganu', 'sarawak'] };
   function tiadaDi(p) { return TIADA_PARTI[(p && p.parti) || 'UMNO'] || TIADA_UMNO; }

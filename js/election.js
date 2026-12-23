@@ -111,8 +111,8 @@
   function mcaP(p0) {
     if (!S || !S.loadPlayer) { return null; }
     var p = p0 || null; if (!p) { try { p = S.loadPlayer(); } catch (e2) { p = null; } }
-    if (!p || (p.parti !== 'MCA' && p.parti !== 'MIC' && p.parti !== 'PPP' && p.parti !== 'PBRS' && p.parti !== 'PAS' && p.parti !== 'PKR' && p.parti !== 'DAP' && p.parti !== 'AMANAH' && p.parti !== 'BERSATU' && p.parti !== 'BERJASA' && p.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(p.parti))) { return null; }
-    var M = p.parti === 'MIC' ? modKhas('MyPolitikMIC', 'mic.js') : p.parti === 'PPP' ? modKhas('MyPolitikPPP', 'ppp.js') : p.parti === 'PBRS' ? modKhas('MyPolitikPBRS', 'pbrs.js') : p.parti === 'PAS' ? modKhas('MyPolitikPAS', 'pas.js') : p.parti === 'PKR' ? modKhas('MyPolitikPKR', 'pkr.js') : p.parti === 'DAP' ? modKhas('MyPolitikDAP', 'dap.js') : p.parti === 'BERSATU' ? modKhas('MyPolitikBersatu', 'bersatu.js') : p.parti === 'AMANAH' ? modKhas('MyPolitikAmanah', 'amanah.js') : p.parti === 'PSM' ? modKhas('MyPolitikPSM', 'psm.js') : p.parti === 'BERSAMA' ? modKhas('MyPolitikBersama', 'bersama.js') : p.parti === 'PSENDIRI' ? modKhas('MyPolitikPartiSendiri', 'parti-sendiri.js') : p.parti === 'BERJASA' ? modKhas('MyPolitikBERJASA', 'berjasa.js') : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? modKhas('MyPolitikGRS', 'grs.js') : p.parti === 'WARISAN' ? modKhas('MyPolitikWarisan', 'warisan.js') : modKhas('MyPolitikMCA', 'mca.js');      // v13.8: PPP
+    if (!p || (p.parti !== 'MCA' && p.parti !== 'MIC' && p.parti !== 'PPP' && p.parti !== 'PBRS' && p.parti !== 'PAS' && p.parti !== 'PKR' && p.parti !== 'DAP' && p.parti !== 'AMANAH' && p.parti !== 'BERSATU' && p.parti !== 'BERJASA' && p.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA)$/.test(p.parti))) { return null; }
+    var M = p.parti === 'MIC' ? modKhas('MyPolitikMIC', 'mic.js') : p.parti === 'PPP' ? modKhas('MyPolitikPPP', 'ppp.js') : p.parti === 'PBRS' ? modKhas('MyPolitikPBRS', 'pbrs.js') : p.parti === 'PAS' ? modKhas('MyPolitikPAS', 'pas.js') : p.parti === 'PKR' ? modKhas('MyPolitikPKR', 'pkr.js') : p.parti === 'DAP' ? modKhas('MyPolitikDAP', 'dap.js') : p.parti === 'BERSATU' ? modKhas('MyPolitikBersatu', 'bersatu.js') : p.parti === 'AMANAH' ? modKhas('MyPolitikAmanah', 'amanah.js') : p.parti === 'PSM' ? modKhas('MyPolitikPSM', 'psm.js') : p.parti === 'BERSAMA' ? modKhas('MyPolitikBersama', 'bersama.js') : p.parti === 'MUDA' ? modKhas('MyPolitikMuda', 'muda.js') : p.parti === 'PSENDIRI' ? modKhas('MyPolitikPartiSendiri', 'parti-sendiri.js') : p.parti === 'BERJASA' ? modKhas('MyPolitikBERJASA', 'berjasa.js') : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? modKhas('MyPolitikGRS', 'grs.js') : p.parti === 'WARISAN' ? modKhas('MyPolitikWarisan', 'warisan.js') : modKhas('MyPolitikMCA', 'mca.js');      // v13.8: PPP
     return M && M.adalah(p) ? { M: M, p: p } : null;
   }
   /* v13.5: UMNO (js/umno.js): kitaran 3 tahun dengan penangguhan selepas PRU (Fasal 10.16); 'baharu' = peraturan Fasa B (Pusat diundi di Bahagian). */
@@ -265,6 +265,7 @@
     var Et = etika();
     var StT0 = modKhas('MyPolitikStruktur', 'struktur.js'), tanpaS = !!(StT0 && StT0.mesyuarat && StT0.mesyuarat(p, 'tanpaStruktur'));   // v16.15: BERSAMA: jawatan Pusat sahaja
     function tambah(e) {
+      if (p.parti === 'MUDA' && /cawangan|^sayap/.test(e.peringkat)) { return; }   // v16.16: tiada Cawangan dan sayap
       if (tanpaS && (e.jenis === 'perwakilan' || e.peringkat !== 'pusat')) { return; }
       if (p.tyt && p.tyt.aktif && e.terbuka) { e.terbuka = false; e.sebab = 'Yang di-Pertua Negeri tidak boleh bertanding dalam pemilihan parti.'; }
       if (p.duta && p.duta.aktif && e.terbuka) { e.terbuka = false; e.sebab = 'Duta Malaysia tidak boleh bertanding dalam pemilihan parti.'; }   // v14.6
@@ -464,7 +465,7 @@
     if (Et) { v += Et.bonusUndi(p); }                                // Modal Sosial (kempen bersih)
     if (p && p.parti === 'PKR') { var PKu = modKhas('MyPolitikPKR', 'pkr.js'); if (PKu && PKu.bonusUndi) { v += PKu.bonusUndi(p, pr); } }
     if (p && p.parti === 'DAP') { var DAu = modKhas('MyPolitikDAP', 'dap.js'); if (DAu && DAu.bonusJTP) { v += DAu.bonusJTP(p, d); } }   // v13.37: kuota wanita JTP (Fasal VIII.16)   // v13.36: Semangat Reformasi (Cabang & Pusat)
-    if (pr === 'pusat' && p && (p.parti === 'MCA' || p.parti === 'MIC' || p.parti === 'PPP' || p.parti === 'PBRS' || p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'BERJASA' || p.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(p.parti))) { var mc = mcaP(p); if (mc) { v += mc.M.bonusPusat(p, d); } }      // v13.1: sokongan perwakilan Bahagian & lantikan
+    if (pr === 'pusat' && p && (p.parti === 'MCA' || p.parti === 'MIC' || p.parti === 'PPP' || p.parti === 'PBRS' || p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'BERJASA' || p.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA)$/.test(p.parti))) { var mc = mcaP(p); if (mc) { v += mc.M.bonusPusat(p, d); } }      // v13.1: sokongan perwakilan Bahagian & lantikan
     var um = umnoP(p, true); if (um) { if (pr === 'pusat' && !(d && d.kumpulan === 'sayap')) { v += um.M.bonusPusat(p); } v += um.M.bonusSayap(p, d); }      // v13.5: sokongan perwakilan Bahagian UMNO, lantikan dan pelapis muda
     return clamp(v, 0, 100);
   }
@@ -507,7 +508,7 @@
     if (peringkat === 'bahagian') {
       return kuotaCawangan(p) * ((opts && opts.bilCawangan) || CONFIG.ANGGARAN_CAWANGAN_PER_BAHAGIAN);
     }
-    var mc = p && (p.parti === 'MCA' || p.parti === 'MIC' || p.parti === 'PPP' || p.parti === 'PBRS' || p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'BERJASA' || p.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA)$/.test(p.parti)) ? mcaP(p) : null; if (mc) { return mc.M.ringkasPusat(p).pengundi; }
+    var mc = p && (p.parti === 'MCA' || p.parti === 'MIC' || p.parti === 'PPP' || p.parti === 'PBRS' || p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'BERJASA' || p.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA)$/.test(p.parti)) ? mcaP(p) : null; if (mc) { return mc.M.ringkasPusat(p).pengundi; }
     if (peringkat === 'pusat' && umnoP(p, true)) { return umnoP(p, true).M.ringkasPusat(p).pengundi; }      // v13.5: perwakilan Mesyuarat Perwakilan Bahagian di 191 Bahagian (Fasal 9.3)      // v13.3: MIC: pegawai Cawangan seluruh negara (Perkara 58.2, 59A)      // v13.1: MCA: perwakilan Bahagian seluruh negara (Perkara 21)
     return CONFIG.PEMILIH_PUSAT;
   }
@@ -1048,6 +1049,9 @@
     // v14.5 (maklum balas baris 54): DAP: Kongres akan ditangguh bulan ini, jangan umum "tahun pemilihan" (jawatan kekal)
     if (fokus.fasa === 'pemilihan' && mcT && mcT.M.akanTangguh && mcT.M.akanTangguh(mcT.p, baru)) {
       peristiwa.push({ jenis: 'tahun_pentadbiran', mesej: 'Tahun ' + baru + ' sepatutnya tahun Kongres, tetapi PRU dijangka dalam 24 bulan: pemilihan ditangguh dan jawatan semasa kekal.' });
+    } else if (p.parti === 'MUDA') {                                             // v16.16
+      peristiwa.push(fokus.fasa === 'pemilihan' ? { jenis: 'pemilihan_dibuka', mesej: 'Tahun ' + baru + ' ialah tahun pemilihan MUDA. Bahagian memilih jawatan pada bulan 5, perwakilan memilih 25 ahli JKEP pada bulan 7, kemudian JKEP memilih Presiden.' }
+        : { jenis: 'tahun_pentadbiran', mesej: 'Tahun ' + baru + ' ialah tahun pentadbiran. Pemilihan MUDA seterusnya pada ' + tahunPemilihanSeterusnya(baru) + '.' });
     } else if (p.parti === 'BERSAMA') {                                          // v16.15
       peristiwa.push(fokus.fasa === 'pemilihan' ? { jenis: 'pemilihan_dibuka', mesej: 'Tahun ' + baru + ' ialah tahun undi digital BERSAMA. Semua ahli memilih Majlis Pimpinan dan Presiden pada bulan 7.' }
         : { jenis: 'tahun_pentadbiran', mesej: 'Tahun ' + baru + ' ialah tahun pentadbiran. Undi digital BERSAMA seterusnya pada ' + tahunPemilihanSeterusnya(baru) + '. Teruskan kumpul Mata Kancil.' });

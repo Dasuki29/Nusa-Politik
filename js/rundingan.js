@@ -41,7 +41,7 @@
   };
   /** Gabungan pemain: 'BN' (UMNO dan komponen), 'PN' (PAS), 'PH' (PKR, v13.34) atau null (parti Sarawak: tiada rundingan). */
   function kodG(p) { var G = root.MyPolitikGabunganSendiri || null; if (!G && typeof require === 'function') { try { G = require('./gabungan-sendiri.js'); } catch (e) { G = null; } } return G ? G.wakilKod(p) : p && p.parti; }   // v16.13: parti sendiri dalam gabungan
-  function gabPemain(p) { if (!p || SW(p.parti) || kodG(p) === 'PSENDIRI' || p.parti === 'BERSAMA') { return null; } return kodG(p) === 'PAS' || p.parti === 'BERSATU' ? 'PN' : kodG(p) === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' ? 'PH' : 'BN'; }
+  function gabPemain(p) { if (!p || SW(p.parti) || kodG(p) === 'PSENDIRI' || p.parti === 'BERSAMA' || p.parti === 'MUDA') { return null; } return kodG(p) === 'PAS' || p.parti === 'BERSATU' ? 'PN' : kodG(p) === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' ? 'PH' : 'BN'; }
   function antara(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
 
   /** Senarai calon rakan bagi keputusan kerusi { parti, rakan, bebas, pembangkang, tahun, bulan }. */

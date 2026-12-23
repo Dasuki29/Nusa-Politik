@@ -95,7 +95,7 @@
     return { peristiwa: ev };
   }
   function prosesBulan() {
-    var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!p || p.tamat || p.parti === 'BERSAMA' || !tahunPemilihan(p)) { return { peristiwa: ev }; }
+    var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!p || p.tamat || p.parti === 'BERSAMA' || p.parti === 'MUDA' || !tahunPemilihan(p)) { return { peristiwa: ev }; }
     PERINGKAT.forEach(function (pr) {
       if (Number(p.bulan) > bulanTamat(pr)) { var q = Sv.loadPlayer(); if (!(q.npc && q.npc.putaran && q.npc.putaran[q.tahun + '|' + pr])) { ev = ev.concat(putar(q, pr).peristiwa); } }
     });

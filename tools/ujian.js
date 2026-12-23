@@ -6086,6 +6086,34 @@ ujian('v16.15 BERSAMA: data, Mata Kancil, penilaian calon, tiada cawangan / baha
   P.tetap({ tahun: 2030, bulan: 1 }); P.tetap({ rival: null }); sama(g.MyPolitikNegeri.htmlKad(L()), ''); sama(g.MyPolitikRival.htmlKad(L()), '');
 });
 
+ujian('v16.16 MUDA: tiada cawangan / sayap, kekosongan AJK, JKEP dua peringkat, janji, Blok Progresif, 222 kerusi', () => {
+  const U = g.MyPolitikMuda, D = g.MyPolitikData, PT = g.MyPolitikParti, J = g.MyPolitikJawatan, DT = g.MyPolitikMudaData, L = () => S.loadPlayer();
+  betul(!Object.keys(DT.parlimen).some((k) => +k.slice(2) > 165 && +k.slice(2) < 223), 'Semenanjung sahaja');
+  const mula = (kod) => { P.kosongkan(); P.benih(7); S.savePlayer(S.buildPlayerProfile({ parti: 'MUDA', nama: 'Ahmad Uji', sayap: 'pemuda', demografik: D.tentukanDemografi('Lelaki', 30, 'MUDA'), cawangan: { negeri: 'Selangor', bahagian: 'Petaling Jaya', dun: 'Taman Medan', nama: 'Taman Medan', kod: { parlimen: kod, dun: '33' } } })); P.tetap({ ap: 20, myr: 50000, ip: 700, dun: 'Taman Medan', kod: { parlimen: kod, dun: '33' } }); };
+  mula('105'); sama(L().parti, 'MUDA'); sama(L().sayap, 'utama'); sama(U.kekuatan(L()), 6);
+  sama(['Ahli MKT', 'Majlis Kerja Tertinggi (MKT)', 'Cawangan', 'Perhimpunan Agung UMNO (PAU) bulan 9'].map((x) => PT.keUntuk(x, 'MUDA')).join('|'), 'Ahli JKEP|JKEP|Kumpulan Ahli|Perhimpunan Agung MUDA bulan 7');
+  /* tindakan khas */
+  const o0 = U.ofset(L()); betul(U.sekolah().ok); sama(U.kekuatan(L()), 7); sama(U.keadaan(L()).belia, 42); sama(L().ap, 18); betul(!U.sekolah().ok, 'sekali sebulan'); betul(U.bahagiKerusi().ok); betul(!U.bahagiKerusi().ok, 'sekali setiap PRU'); betul(U.ofset(L()) >= o0 + 3, 'Blok +3');
+  /* kekosongan membuka laluan calon */
+  P.tetap({ tahun: 2027, bulan: 3 }); betul(!PRU.kelayakan(L()).PARLIMEN.boleh); P.tetap({ ip: 100 }); betul(!U.isiKosong().ok, 'IP'); P.tetap({ ip: 700 }); betul(U.isiKosong().ok); sama(L().jawatan, 'AJK Bahagian'); betul(!U.isiKosong().ok); const kl = PRU.kelayakan(L()); betul(kl.PARLIMEN.boleh, kl.PARLIMEN.sebab.join()); betul(kl.DUN.boleh, kl.DUN.sebab.join());
+  /* mesyuarat dan pertandingan */
+  sama(M.getKeadaanMesyuarat(L()).peringkat.map((x) => x.kod).join(), 'bahagian,pau'); betul(E.adalahTahunPemilihan(2029) && !E.adalahTahunPemilihan(2027)); P.tetap({ tahun: 2029, bulan: 5 });
+  sama(E.senaraiPertandingan(L()).map((x) => x.kod).sort().join(), 'ahli_mkt,ajk_bahagian,ketua_bahagian,perwakilan_bahagian,timbalan_ketua_bahagian', 'pertandingan');
+  P.tetap({ jawatanList: [], jawatan: 'Ahli Biasa', pangkatUtamaLalu: 0 }); betul(E.senaraiPertandingan(L()).find((x) => x.kod === 'ajk_bahagian').terbuka, 'ahli biasa boleh bertanding AJK Bahagian'); P.tetap(J.terapkan(L(), J.cariDef('ajk_bahagian'), true));
+  /* peringkat 1 */
+  P.tetap({ bulan: 7 }); sama(U.statusJKEP(L()).status, 'peringkat1'); betul(!U.undiJKEP('presiden', []).ok); betul(E.senaraiPertandingan(L()).find((x) => x.kod === 'ahli_mkt').terbuka); betul(E.daftarBertanding('ahli_mkt').ok); const kp = E.jalankanPemilihanPeringkat('pau')[0]; sama(kp.keputusan.pemilih, 125, 'perwakilan'); sama(kp.keputusan.kerusi, 25);
+  /* peringkat 2 */
+  const jkep = () => { P.tetap({ tahun: 2029, bulan: 7, ap: 20, ip: 700, jawatanList: [], jawatan: 'Ahli Biasa', muda: Object.assign(U.keadaan(L()), { jkep: null, hutang: [] }) }); P.tetap(J.terapkan(L(), J.cariDef('ahli_mkt'), true)); };
+  jkep(); sama(U.statusJKEP(L()).status, 'buka'); const a0 = U.anggaran(L(), 'presiden', []); betul(a0 >= 1 && a0 <= 10); sama(U.anggaran(L(), 'presiden', ['wilayah', 'selatan']), a0 + 11); betul(!U.undiJKEP('presiden', ['wilayah', 'selatan', 'utara'], { rng: () => 0.5 }).ok, 'had dua janji');
+  let r = U.undiJKEP('presiden', [], { rng: () => 0.5 }); betul(r.ok && !r.menang, 'tanpa janji kalah: ' + r.undi); sama(L().jawatan, 'Ahli MKT'); betul(!U.undiJKEP('presiden', ['wilayah'], {}).ok, 'sekali sahaja');
+  jkep(); P.tetap({ ip: 350 }); betul(!U.undiJKEP('presiden', ['wilayah', 'selatan']).ok, 'IP Presiden'); P.tetap({ ip: 700 }); r = U.undiJKEP('presiden', ['wilayah', 'selatan'], { rng: () => 0.5 }); betul(r.menang && r.undi === a0 + 11, r.ralat); sama(L().jawatan, 'Presiden'); sama(L().jawatanList.filter((j) => j.peringkat === 'pusat').length, 1); sama(U.keadaan(L()).hutang.length, 2);
+  /* janji */
+  betul(U.tunai('selatan').ok); sama(L().ap, 19); sama(U.keadaan(L()).hutang.map((h) => h.jawatan).join(), 'Timbalan Presiden'); const k1 = U.kekuatan(L()); P.tetap({ bulan: 10 }); U.prosesBulan(); sama(U.keadaan(L()).hutang.length, 1, 'masih dalam tempoh'); P.tetap({ bulan: 11 }); betul(/menentang/.test(U.prosesBulan().peristiwa.map((x) => x.mesej).join())); sama(U.kekuatan(L()), k1 - 2);
+  P.tetap({ tahun: 2032, bulan: 7 }); betul(U.kumpulan(L(), 'presiden')[0].musuh && !U.kumpulan(L(), 'presiden')[1].musuh, 'kumpulan menentang pada pemilihan seterusnya'); betul(E.senaraiPertandingan(L()).find((x) => x.kod === 'ahli_mkt').terbuka, 'Presiden bertanding semula JKEP'); sama(U.kumpulan(L(), 'timbalan_presiden')[0].mahu, 'Setiausaha Agung');
+  /* PRU */
+  sama(g.MyPolitikRundingan.gabPemain(L()), null); betul(U.ofsetBandar(L()) === 4); [6, 50, 100].forEach((k) => { P.tetap({ muda: Object.assign(U.keadaan(L()), { kekuatan: k }) }); for (let i = 0; i < 30; i++) { P.tetap({ tahun: 2030 + i }); const n = PRU.janaNasionalUji(L()); sama(n.parti + n.rakan + n.pembangkang, 222); betul(k > 6 || n.parti <= 1, 'parti kecil: ' + n.parti); } }); mula('004'); betul(U.ofsetBandar(L()) < 0);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

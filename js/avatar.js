@@ -412,6 +412,7 @@
   var KHAS = {
     BERSATU: { gaya: 'melayu', u: '#D7262E', g: '#8E1219', c: '#F2787D', wn: 'merah', latar: ['#2B2B30', '#0E0E12'] },
     BERJASA: { gaya: 'melayu', u: '#7A2A5E', g: '#4A1438', c: '#B76A9A', wn: 'ungu', kopiah: true, latar: ['#2E8B6E', '#0E3B2E'] },
+    MUDA: { gaya: 'moden', u: '#1B1B1B', g: '#000000', c: '#FFCF00', wn: 'hitam', latar: ['#FFCF00', '#1B1B1B'] },   // v16.16
     BERSAMA: { gaya: 'moden', u: '#1D3A8F', g: '#10225A', c: '#F5C518', wn: 'biru', latar: ['#F5C518', '#1D3A8F'] },   // v16.15
     PSM: { gaya: 'moden', u: '#C8102E', g: '#7A0A1C', c: '#F2787D', wn: 'merah', latar: ['#C8102E', '#5A0812'] },   // v14.96
     PBB: { gaya: 'melayu', u: '#2F6E3E', g: '#1A4325', c: '#E8C234', wn: 'hijau', w2: true, latar: ['#C8102E', '#6A0816'] },

@@ -1608,3 +1608,9 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .bsm-tangga .is-ok .bsm-no { background: #0f7a3d; border-color: #111; color: #fff; } .bsm-tangga .is-kini .bsm-no { background: #ffd43b; border-color: #111; color: #111; }
 .bsm-ps { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; } .bsm-ps .is-pilih { background: #14296b; color: #ffd43b; }
 .bsm-ok { border: 2px solid #111; border-radius: 10px; background: #fff0a8; color: #111; padding: 10px 12px; margin: 8px 0; } .bsm-ok b, .bsm-ok small { display: block; }
+/* v16.16: MUDA */
+.mud .bsm-kep { background: #1b1b1b; } .mud .bsm-bar i { background: #1b1b1b; } .mud .bsm-ps .is-pilih { background: #1b1b1b; color: #ffcf00; }
+.mud-pk { border-left: 4px solid #1b1b1b; padding: 4px 0 4px 12px; margin: 10px 0; } .mud-pk b, .mud-pk small { display: block; } .mud-pk.is-ok { border-color: #0f7a3d; } .mud-pk.is-ok b { color: #0f7a3d; }
+.mud-pk.is-ok b span { display: inline; }
+.mud-undi { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; margin: 12px 0 4px; max-width: 420px; } .mud-undi i { aspect-ratio: 1; border: 2px solid #1b1b1b; border-radius: 50%; background: #fff; } .mud-undi .is-isi { background: #1b1b1b; }
+.bsm-tg.is-janji { background: #fff0a8; border-width: 3px; } .mud-undi-btn { width: 100%; margin-top: 12px; min-height: 48px; }

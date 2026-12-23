@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v16.16 — Parti MUDA (maklum balas baris 88 dan 92, mockup v16-parti-baharu dipersetujui)
+
+- **MUDA** (Ikatan Demokratik Malaysia) dalam menu Lain-lain. Tiada cawangan atau sayap: ahli terus dalam Bahagian, dan semua ahli hadir Mesyuarat Bahagian.
+- **Pemilihan pusat dua peringkat** (2029, setiap 3 tahun): 125 perwakilan memilih 25 ahli JKEP pada bulan 7, kemudian JKEP memilih Presiden (bulan 7 hingga 9, Tindakan › Parti). Perlu 13 undi; paling banyak dua janji kepada Kumpulan Wilayah (6), Selatan (5) atau Utara (4).
+- Pemain juga boleh memilih untuk bertanding Timbalan Presiden atau Naib Presiden dalam JKEP (tambahan kepada mockup).
+- **Janji** mesti ditunaikan dalam 3 bulan (1 AP setiap satu). Jika tidak: Kekuatan -2, akar umbi -5, dan kumpulan itu menentang pada undian JKEP seterusnya.
+- **Tindakan khas**: Sekolah Politik (2 AP: Kekuatan +1, Sokongan Belia +2), Bahagi kerusi Blok Progresif (2 AP: undi +3, sekali setiap PRU), Isi kekosongan AJK Bahagian (2 AP, IP 140; tambahan kepada mockup supaya ahli baharu boleh menjadi calon sebelum 2029).
+- PRU solo: Kekuatan bermula 6, bandar sehingga +4, luar bandar sehingga -4, Sokongan Belia sehingga +4.
+- Struktur Organisasi: teks "(anda)" kini diterjemah dalam EN.
+- ANDAIAN: kawasan operasi Semenanjung, 25,000 ahli, takwim bulan 5 dan 7, tiga kumpulan JKEP dan semua angka. Logo parti daripada pengguna.
+
 ## v16.15 — Parti BERSAMA; pembetulan Perdana Menteri (maklum balas baris 88 dan 92, mockup v16-parti-baharu dipersetujui)
 
 - **Pembetulan**: parti kecil dalam kerajaan (bawah 34% kerusi kerajaan) tidak lagi mendapat NPC Perdana Menteri daripada partinya sendiri. PM datang daripada parti rakan dan bilangan menteri parti pemain ikut bilangan kerusi.

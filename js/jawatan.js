@@ -224,6 +224,7 @@
       return { terbuka: false, sebab: 'Anda sudah memenangi ' + sudahTahunIni.jawatan + ' pada pemilihan ' + p.tahun + '. Hanya satu jawatan bagi setiap peringkat dalam satu pemilihan; jawatan lebih tinggi dibuka pada pemilihan seterusnya.' };
     }
     var perluAhli = d.keahlian || (p && p.parti === 'MCA' ? 36 : 0) || (p && p.parti === 'MIC' && d.kod === 'ketua_cawangan' ? 36 : 0);           // v13.3: MIC Perkara 21.2 (3 tahun untuk Pengerusi Cawangan)           // v13.1: MCA: semua pemilihan parti perlu 3 tahun keahlian (Perkara 120)
+    if (p && p.parti === 'MUDA') { perluAhli = 0; }                             // v16.16: tiada syarat tempoh keahlian (ANDAIAN)
     if (Et && perluAhli) {                                     // Fasal 15.5: ahli sekurang-kurangnya 3 tahun
       var kh = Et.semakKeahlian(p, perluAhli, d.fasal);
       if (!kh.sah) { return { terbuka: false, sebab: kh.sebab, tunggu: kh.baki }; }
