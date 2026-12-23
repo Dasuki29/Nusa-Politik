@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Nusa Politik — js/kemaskini-data.js   (v16.22)
+   Catatan kemas kini untuk PEMAIN (bahasa mudah, BM dan EN). Paparan: js/kemaskini-ui.js.
+   SETIAP versi baharu WAJIB menambah satu catatan di atas senarai (diuji dalam tools/ujian.js).
+     v: versi (sama dengan sw.js) · t: tarikh YYYY-MM-DD · r: [ringkasan BM, EN]
+     b: perkara baharu  [{ i: ikon, t: [tajuk], d: [penerangan], ke: destinasi butang Lihat, p: 1 = permintaan pemain,
+                           w: kepentingan 1-5 (tiga tertinggi dibuka dalam tetingkap), tel: 1 = telefon sahaja }]
+     f: pembetulan      [[BM, EN]]
+   Versi yang hanya mengandungi f tidak memunculkan tetingkap (label merah di menu sahaja).
+   ke: 'tab:sub' (tindakan:utama, profil:kerjaya ...), 'dewan' atau 'reputasi'.
+   ========================================================================== */
+(function (root, factory) {
+  'use strict';
+  var api = factory();
+  if (typeof module === 'object' && module.exports) { module.exports = api; }
+  root.NusaKemasKiniData = api;
+})(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
+  'use strict';
+  return [
+    { v: 'v16.22', t: '2026-12-23', r: ['Catatan kemas kini dalam permainan', 'Update notes inside the game'], b: [
+      { i: '📣', w: 2, p: 1, t: ['Apa yang baharu', 'What\'s new'], d: ['Lihat perubahan setiap versi di sini. Buka semula bila-bila masa dari Menu.', 'See what changed in each version here. Reopen it any time from the Menu.'] }] },
+    { v: 'v16.21', t: '2026-12-23', r: ['Kekuatan negeri dan aktiviti anak lebih jelas', 'Clearer state strength and children\'s activities'], f: [
+      ['Kekuatan parti di setiap negeri kini termasuk cawangan baharu yang anda buka.', 'Party strength in each state now includes the new branches you open.'],
+      ['Kegunaan setiap aktiviti bersama anak kini diterangkan.', 'Each activity with your children now explains what it does.']] },
+    { v: 'v16.20', t: '2026-12-23', r: ['Notifikasi tidak lagi bertindan pada telefon', 'Notifications no longer pile up on phones'], b: [
+      { i: '🔔', w: 2, tel: 1, t: ['Notifikasi tidak lagi bertindan', 'Notifications no longer pile up'], d: ['Paling banyak dua serentak. Mesej lain disimpan dalam loceng.', 'Two at most at a time. Other messages are kept in the bell.'] }] },
+    { v: 'v16.19', t: '2026-12-23', r: ['Kerja lebih masa dan paparan telefon ringkas', 'Overtime and a simpler phone view'], b: [
+      { i: '📱', w: 5, p: 1, tel: 1, ke: 'tindakan:utama', t: ['Paparan telefon lebih ringkas', 'Simpler phone view'], d: ['Ketik kad untuk baca penerangan. Tekan butang merah AP untuk melakukannya.', 'Tap a card to read about it. Press the red AP button to do it.'] },
+      { i: '🌙', w: 5, p: 1, ke: 'tindakan:utama', t: ['Kerja lebih masa', 'Work overtime'], d: ['Tambah AP sehingga 3 kali sebulan. Harganya Stress.', 'Gain extra AP up to 3 times a month. The price is Stress.'] }] },
+    { v: 'v16.18', t: '2026-12-23', r: ['Tempoh pengajian jarak jauh dibetulkan', 'Distance learning duration fixed'], f: [
+      ['Tempoh pengajian jarak jauh kini tepat, contohnya 38 / 54 bulan.', 'Distance learning now shows the right duration, such as 38 / 54 months.']] },
+    { v: 'v16.17', t: '2026-12-23', r: ['Parti PEJUANG', 'PEJUANG party'], b: [
+      { i: '🗳️', w: 4, p: 1, t: ['Parti baharu: PEJUANG', 'New party: PEJUANG'], d: ['Parti kecil dalam PN. Kuatkan parti, kemudian runding kerusi tambahan.', 'A small party in PN. Build it up, then negotiate for more seats.'] }], f: [
+      ['Musim Cawangan bagi Amanah dan BERSATU kini memaparkan bulan yang betul.', 'The Branch season for Amanah and BERSATU now shows the right month.']] },
+    { v: 'v16.16', t: '2026-12-23', r: ['Parti MUDA', 'MUDA party'], b: [
+      { i: '🗳️', w: 4, p: 1, t: ['Parti baharu: MUDA', 'New party: MUDA'], d: ['Presiden dipilih dalam dua peringkat. Kumpul 13 undi melalui janji kepada kumpulan wilayah.', 'The President is chosen in two rounds. Gather 13 votes through pledges to regional groups.'] }] },
+    { v: 'v16.15', t: '2026-12-23', r: ['Parti BERSAMA', 'BERSAMA party'], b: [
+      { i: '🗳️', w: 4, p: 1, t: ['Parti baharu: BERSAMA', 'New party: BERSAMA'], d: ['Naik pangkat melalui tugasan aplikasi Kancil. Semua ahli mengundi secara digital.', 'Rise through tasks in the Kancil app. Every member votes digitally.'] }], f: [
+      ['Parti kecil dalam kerajaan tidak lagi mendapat Perdana Menteri secara tiba-tiba.', 'Small parties in government no longer end up with the Prime Minister unexpectedly.']] },
+    { v: 'v16.14', t: '2026-12-23', r: ['Tubuh gabungan sendiri', 'Form your own coalition'], b: [
+      { i: '🤝', w: 3, t: ['Tubuh gabungan sendiri', 'Form your own coalition'], d: ['Jika parti sendiri cukup kuat, ajak 2 atau 3 rakan dan bertanding sebagai blok baharu.', 'When your own party is strong enough, invite 2 or 3 partners and run as a new bloc.'] }] },
+    { v: 'v16.13', t: '2026-12-23', r: ['Parti sendiri boleh sertai gabungan', 'Your own party can join a coalition'], b: [
+      { i: '🧩', w: 2, t: ['Sertai gabungan', 'Join a coalition'], d: ['Parti sendiri kini boleh memohon masuk BN, PH atau PN.', 'Your own party can now apply to join BN, PH or PN.'] }] },
+    { v: 'v16.12', t: '2026-12-23', r: ['Kotak Reputasi', 'Reputation box'], b: [
+      { i: '⭐', w: 2, ke: 'reputasi', t: ['Kotak Reputasi', 'Reputation box'], d: ['Tekan Reputasi di atas untuk melihat kesannya dan cara menaikkannya.', 'Press Reputation at the top to see its effects and how to raise it.'] }] },
+    { v: 'v16.11', t: '2026-12-22', r: ['Tubuh parti sendiri', 'Start your own party'], b: [
+      { i: '🏛️', w: 5, p: 1, ke: 'profil:kerjaya', t: ['Tubuh parti sendiri', 'Start your own party'], d: ['Reka nama, logo dan dasar, cari penaja, kemudian tunggu kelulusan ROS.', 'Design the name, logo and policies, find sponsors, then wait for ROS approval.'] }] },
+    { v: 'v16.10', t: '2026-12-22', r: ['Berita dalam permainan', 'In-game news'], b: [
+      { i: '📰', w: 4, p: 1, ke: 'tindakan:utama', t: ['Akhbar bulanan', 'Monthly newspapers'], d: ['Tiga akhbar rekaan melaporkan kejadian dalam kerjaya anda dari sudut berbeza.', 'Three fictional newspapers report on your career from different angles.'] }] },
+    { v: 'v16.09', t: '2026-12-22', r: ['Kerusi menteri dan 222 Ahli Parlimen', 'Ministers\' seats and all 222 MPs'], b: [
+      { i: '🪑', w: 3, p: 1, t: ['Lihat 222 Ahli Parlimen', 'See all 222 MPs'], d: ['Cari kerusi, undi dan majoriti setiap Ahli Parlimen, termasuk menteri.', 'Look up the seat, votes and majority of every MP, ministers included.'] }], f: [
+      ['Nama menteri kini kekal sepanjang penggal.', 'Ministers\' names now stay the same for the whole term.']] },
+    { v: 'v16.08', t: '2026-12-22', r: ['Prestasi Negeri dan Projek Mega', 'State Performance and Mega Projects'], b: [
+      { i: '🏗️', w: 4, p: 1, ke: 'tindakan:kerajaan', t: ['Prestasi Negeri dan Projek Mega', 'State Performance and Mega Projects'], d: ['EXCO dan Menteri Besar boleh membina projek besar dan menaikkan kedudukan negeri.', 'EXCO members and Menteri Besar can build major projects and lift the state\'s ranking.'] }] },
+    { v: 'v16.07', t: '2026-12-22', r: ['Ikon tab gaya komik', 'Comic-style tab icons'], b: [
+      { i: '🎨', w: 1, t: ['Ikon tab baharu', 'New tab icons'], d: ['Ikon gaya komik yang sama pada semua peranti.', 'Comic-style icons that look the same on every device.'] }] },
+    { v: 'v16.06', t: '2026-12-22', r: ['Istiadat gelaran 3D', '3D title ceremony'], b: [
+      { i: '🎖️', w: 3, p: 1, t: ['Istiadat gelaran 3D', '3D title ceremony'], d: ['Naik ke pentas setiap kali anda dikurniakan gelaran seperti Datuk atau Tan Sri.', 'Walk on stage whenever you receive a title such as Datuk or Tan Sri.'] }] },
+    { v: 'v16.05', t: '2026-12-22', r: ['Gelaran lebih jelas', 'Clearer titles'], f: [
+      ['Kad Gelaran kini menyatakan syarat yang belum cukup.', 'The Titles card now shows which conditions you have not met yet.'],
+      ['Anda boleh memilih untuk memaparkan gelaran persekutuan sahaja pada nama.', 'You can choose to show only your federal title in your name.']] },
+    { v: 'v16.04', t: '2026-12-22', r: ['Ceramah Perdana 3D', '3D major rally'], b: [
+      { i: '🎤', w: 3, t: ['Ceramah Perdana 3D', '3D major rally'], d: ['Berucap di pentas semasa kempen PRU dan lihat reaksi hadirin.', 'Speak on stage during the general election campaign and watch the crowd react.'] }] },
+    { v: 'v16.03', t: '2026-12-22', r: ['Pejabat Anda 3D', 'Your Office in 3D'], b: [
+      { i: '🏢', w: 3, ke: 'profil:ringkasan', t: ['Pejabat Anda 3D', 'Your Office in 3D'], d: ['Bilik anda membesar apabila jawatan naik. Ketik barang untuk pintasan.', 'Your room grows as you rise. Tap objects for shortcuts.'] }] },
+    { v: 'v16.02', t: '2026-12-22', r: ['Malam pengiraan undi 3D', '3D election night'], b: [
+      { i: '📺', w: 3, t: ['Malam pengiraan undi 3D', '3D election night'], d: ['Tonton 222 kerusi diumumkan satu demi satu selepas PRU.', 'Watch 222 seats called one by one after a general election.'] }] },
+    { v: 'v16.01', t: '2026-12-22', r: ['Avatar PKR baharu', 'New PKR avatars'], b: [
+      { i: '👕', w: 1, t: ['Avatar PKR baharu', 'New PKR avatars'], d: ['Baju korporat rasmi parti bagi enam avatar.', 'Official party corporate wear for six avatars.'] }] },
+    { v: 'v16.00', t: '2026-12-22', r: ['Dewan 3D', '3D Parliament'], b: [
+      { i: '🏟️', w: 3, ke: 'dewan', t: ['Dewan 3D', '3D Parliament'], d: ['Lihat Dewan Rakyat dan DUN dalam 3D, termasuk belah bahagi.', 'See the Dewan Rakyat and state assemblies in 3D, including divisions.'] }] }
+  ];
+});

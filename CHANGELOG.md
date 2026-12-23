@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.22 — Apa yang baharu (maklum balas baris 104, mockup v16-apa-baharu dipersetujui)
+
+- **Apa yang baharu**: tetingkap sekali selepas kemas kini, dalam bahasa mudah (BM dan EN). Tiga perkara paling penting dibuka, yang lain dilipat; versi yang terlepas digabungkan. Butang Lihat membawa pemain ke tempatnya. Perkara daripada maklum balas ditanda "Permintaan pemain".
+- Menu › Apa yang baharu: senarai semua versi dari v16.00 dengan tapisan Baharu / Dibetulkan. Label merah sehingga dibaca.
+- Versi yang hanya mengandungi pembetulan tidak memunculkan tetingkap. Pemain baharu tidak melihatnya. Menunggu acara, tutorial dan tetingkap lain ditutup dahulu. Boleh dimatikan.
+- Catatan pemain disimpan dalam `js/kemaskini-data.js`; ujian unit gagal jika versi baharu tiada catatan.
+- ANDAIAN: pemain sedia ada tanpa rekod melihat perubahan sejak v16.17.
+
 ## v16.21 — Gerakan negeri dan masa bersama anak lebih jelas (maklum balas baris 107 hingga 109)
 
 - **Pembetulan** (Tindakan › Parti › Gerakan Parti Negeri): lajur Kekuatan hanya memaparkan nilai asas, jadi Buka Cawangan Baharu nampak tidak memberi kesan. Kini Kekuatan termasuk Gerakan, dan bonus kekal serta sementara dipaparkan berasingan. Bonus sebenar tidak berubah.

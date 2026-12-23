@@ -130,3 +130,28 @@
 .lm-sk i:nth-child(1) { background: #159A50; } .lm-sk i:nth-child(2) { background: #F2B705; } .lm-sk i:nth-child(3) { background: #EE7A1A; } .lm-sk i:nth-child(4) { background: #C4161C; }
 .lm-sk u { position: absolute; top: -7px; width: 6px; height: 24px; margin-left: -3px; background: var(--text); border: 1px solid var(--bg-elev-1); }
 .lm-skl { position: relative; height: 22px; font-size: .74rem; color: var(--text-muted); } .lm-skl span { position: absolute; top: 5px; transform: translateX(-50%); } .lm-skl span:first-child { transform: none; }
+
+/* Apa yang baharu (js/kemaskini-ui.js, v16.22; semua peranti) */
+html[data-tema] .modal.km { overflow: hidden; padding-top: 0; }
+.modal.km::before { display: none; }
+.km-kp { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 14px 13px 18px; background: #111; color: #fff; border-bottom: 6px solid #E4002B; }
+.km-kp > div { flex: 1; min-width: 0; } .km-kp small { display: block; font-size: .82rem; font-weight: 600; color: #FFE45C; }
+.km-kp h2 { margin: 3px 0 0; font: 400 1.85rem/1.1 'Anton', 'Arial Narrow', Impact, sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; font-weight: 400 !important; font-synthesis: none; }
+.km-cop { flex: none; padding: 2px 9px; border: 3px solid #FFE45C; border-radius: 8px; font: 400 1.15rem 'Anton', 'Arial Narrow', Impact, sans-serif; color: #FFE45C; transform: rotate(-5deg); }
+.km-x { flex: none; width: 40px; height: 40px; border: 0; background: none; color: #fff; font-size: 1.7rem; line-height: 1; cursor: pointer; } .km-x:focus-visible { outline: 3px solid #FFE45C; }
+.modal__body.km-isi { flex: 1; padding: 4px 18px 14px; }
+.km-r { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto; gap: 11px; align-items: start; padding: 11px 0; border-bottom: 2px solid rgba(128, 128, 128, .35); }
+.km-i { width: 42px; height: 42px; display: grid; place-items: center; font-size: 1.3rem; border: 2px solid #111; border-radius: 10px; background: #FFE45C; }
+.km-r b { display: block; font-size: .98rem; line-height: 1.3; color: var(--text); } .modal__body .km-r p { margin: 0; font-size: .86rem; line-height: 1.4; }
+.km-r em { display: inline-block; margin-top: 4px; font-style: normal; font-weight: 700; font-size: .76rem; color: #1F5597; } html[data-skema="gelap"] .km-r em { color: #8FC1FF; }
+.km-lg { border-bottom: 2px solid rgba(128, 128, 128, .35); } .km-lg > summary { padding: 12px 0; font-weight: 700; color: var(--text); cursor: pointer; } .km-lg .km-r:last-child { border-bottom: 0; }
+.modal__body.km-isi ul { font-size: .86rem; margin-bottom: 10px; }
+.km-semua { display: block; margin: 12px auto 0; padding: 6px; border: 0; background: none; color: var(--text); font: 700 .86rem var(--font-body); text-decoration: underline; cursor: pointer; }
+.km-kk { flex: none; padding: 12px 18px 16px; border-top: 3px solid var(--garis, var(--border)); } .km-kk .btn { width: 100%; }
+.km-kk label { display: flex; align-items: center; gap: 9px; margin-top: 12px; font-size: .88rem; color: var(--text); } .km-kk input { width: 20px; height: 20px; accent-color: #159A50; }
+.km-tb { display: flex; gap: 8px; margin: 10px 0 11px; } .km-tb button { padding: 7px 12px; border: 2px solid var(--garis, #111); border-radius: 9px; background: var(--bg-elev-1); color: var(--text); font: 700 .87rem var(--font-body); cursor: pointer; } .km-tb button[aria-pressed="true"] { background: #D0021B; color: #fff; }
+.km-v { margin-bottom: 8px; padding: 0 13px; border: 2px solid var(--garis, #111); border-radius: 11px; background: var(--bg-elev-1); } .km-v > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 0; cursor: pointer; list-style: none; } .km-v > summary::-webkit-details-marker { display: none; }
+.km-v > summary::after { content: "\25BE"; color: var(--text); } .km-v[open] > summary::after { content: "\25B4"; } .km-v summary b { color: var(--text); } .km-v summary small { color: var(--text-muted); } .km-rk { display: block; font-size: .85rem; color: var(--text-muted); }
+.km-v .km-r { border-top: 2px solid rgba(128, 128, 128, .35); border-bottom: 0; } .modal__body .km-f { margin: 8px 0 4px; font-weight: 700; font-size: .86rem; color: var(--text); }
+.km-menu { display: flex; align-items: center; gap: 6px; } .km-menu b { margin-left: auto; padding: 1px 9px; border-radius: 99px; background: #D0021B; color: #fff; font-size: .78rem; } .km-menu b[hidden] { display: none; }
+@media (max-width: 600px) { html[data-tema] .modal.km { max-height: 88dvh; border-top-left-radius: 20px; border-top-right-radius: 20px; } }

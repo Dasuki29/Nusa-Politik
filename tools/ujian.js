@@ -6175,6 +6175,17 @@ ujian('v16.21: gerakan: Kekuatan termasuk cawangan baharu, kekal / sementara, na
   const r = K.masaAnak('perniagaan'); betul(r.ok, r.ralat); betul(/2 anak/.test(r.mesej), r.mesej);
 });
 
+ujian('v16.22: catatan kemas kini pemain: versi semasa ada, BM dan EN lengkap, urutan dan destinasi sah', () => {
+  const fs = require('fs'), path = require('path'), D = require('../js/kemaskini-data.js');
+  const v = (fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').match(/VERSI = 'nusa-(v[\d.]+)'/) || [])[1]; sama(D[0].v, v, 'tambah catatan untuk ' + v + ' dalam js/kemaskini-data.js');
+  const n = (x) => { const m = /^v(\d+)\.(\d+)$/.exec(x); return m[1] * 1000 + Number(m[2]); }, dua = (x, k) => betul(Array.isArray(x) && x.length === 2 && x[0] && x[1] && x.every((y) => y.length <= 120), k + ': ' + JSON.stringify(x));
+  D.forEach((x, i) => {
+    if (i) { sama(n(D[i - 1].v), n(x.v) + 1, 'tiada versi tertinggal: ' + x.v); betul(D[i - 1].t >= x.t, 'tarikh ' + x.v); }
+    betul(/^\d{4}-\d\d-\d\d$/.test(x.t), 'tarikh ' + x.v); dua(x.r, x.v); betul((x.b && x.b.length) || (x.f && x.f.length), 'kosong ' + x.v); (x.f || []).forEach((y) => dua(y, x.v));
+    (x.b || []).forEach((y) => { dua(y.t, x.v); dua(y.d, x.v); betul(y.i && y.w >= 1 && y.w <= 5, 'ikon / w ' + x.v); betul(!y.ke || /^(tindakan:(utama|kawasan|kerajaan|parti|media)|profil:\w+|dewan|reputasi)$/.test(y.ke), 'ke ' + y.ke); });
+  });
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

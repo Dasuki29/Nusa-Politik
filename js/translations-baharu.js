@@ -6549,6 +6549,8 @@
   ["Krisis konsular: {a} rakyat Malaysia ditahan di Amerika Syarikat. Pilih tindakan di tab Kedutaan.", "Consular crisis: {a} Malaysians are detained in the United States. Choose an action in the Embassy tab."],
   ["🔕 Senyapkan pop-up", "🔕 Mute pop-ups"],
   ["🔔 Aktifkan pop-up semula", "🔔 Turn pop-ups back on"],
+  /* v16.22 */
+  ["Apa yang baharu", "What's new"],
   /* v16.21 */
   ["Jawatan Pusat: semua negeri. Klik negeri untuk program. Kekuatan sudah termasuk Gerakan.", "National post: all states. Click a state for programmes. Strength already includes Drive."],
   ["Ketua Bahagian: negeri sendiri sahaja. Klik negeri untuk program. Kekuatan sudah termasuk Gerakan.", "Division Chief: own state only. Click a state for programmes. Strength already includes Drive."],
