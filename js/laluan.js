@@ -83,7 +83,7 @@
     var jn = jawatanNegeri(p); if (jn.length) { tambah(jn[0], C.negeri); }
     if (pegang(p, 'ketua_bahagian')) { tambah('Ketua Bahagian', C.bahagian); }
     var pg = Math.max(1, penggalADUN(p)); tambah(pg + ' penggal ADUN', Math.min(C.penggalMaks, pg * C.penggal));
-    if (kabSejarah(p, /EXCO|Menteri Negeri|Menteri Kanan|EXCO_NEGERI/)) { tambah('Bekas EXCO', C.exco); }
+    if (kabSejarah(p, /EXCO|Menteri Negeri|Menteri Kanan|Timbalan Premier|EXCO_NEGERI/)) { tambah('Bekas EXCO', C.exco); }
     var dekat = b ? Number(b.dekat) || 15 : 15, lr = clamp(Math.round((dekat - 30) * 0.15 + ((Number(p.reputasi) || 50) - 50) * 0.15 + (skorIntegriti(p) - 60) * 0.1), -C.laras, C.laras);
     tambah('Kedekatan Presiden · Reputasi · Integriti', lr);
     if (l.lobiMB === kunciPRU(p)) { tambah('Lobi Presiden', C.lobi.skor); }

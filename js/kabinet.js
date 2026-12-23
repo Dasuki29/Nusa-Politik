@@ -85,7 +85,13 @@
       { id: 'sw_utiliti', tahap: 'EXCO_NEGERI', nama: 'Menteri Utiliti dan Telekomunikasi Sarawak', ip: 120, myr: 2000, asas: 0.65, risiko: 'sederhana', kategori: 'infra', ikon: '💡', tindakan: 'exco_kerjaraya' },
       { id: 'sw_pelancongan', tahap: 'EXCO_NEGERI', nama: 'Menteri Pelancongan, Industri Kreatif dan Seni Persembahan Sarawak', ip: 120, myr: 2000, asas: 0.65, risiko: 'sederhana', kategori: 'infra', ikon: '🎭', tindakan: 'exco_pelancongan' },
       { id: 'sw_wanita', tahap: 'EXCO_NEGERI', nama: 'Menteri Wanita, Kanak-kanak dan Pembangunan Kesejahteraan Komuniti Sarawak', ip: 100, myr: 1500, asas: 0.75, risiko: 'rendah', kategori: 'kesihatan', ikon: '🤝', tindakan: 'exco_kebajikan' },
-      { id: 'sw_pendidikan', tahap: 'EXCO_NEGERI', nama: 'Menteri Pendidikan, Inovasi dan Pembangunan Bakat Sarawak', ip: 130, myr: 2200, asas: 0.62, risiko: 'sederhana', kategori: 'pendidikan', ikon: '🎓', tindakan: 'exco_pendidikan' }
+      { id: 'sw_pendidikan', tahap: 'EXCO_NEGERI', nama: 'Menteri Pendidikan, Inovasi dan Pembangunan Bakat Sarawak', ip: 130, myr: 2200, asas: 0.62, risiko: 'sederhana', kategori: 'pendidikan', ikon: '🎓', tindakan: 'exco_pendidikan' },
+      /* v16.29 (maklum balas baris 121): Timbalan Menteri negeri. Tahap dan elaun sama dengan EXCO_NEGERI; tidak dikira sebagai Menteri untuk gelaran Dato Sri. */
+      { id: 'sw_tm_infra', timbalan: true, tahap: 'EXCO_NEGERI', nama: 'Timbalan Menteri Pembangunan Infrastruktur Sarawak', ip: 80, myr: 1200, asas: 0.8, risiko: 'rendah', kategori: 'infra', ikon: '🏗️', tindakan: 'exco_kerjaraya' },
+      { id: 'sw_tm_perumahan', timbalan: true, tahap: 'EXCO_NEGERI', nama: 'Timbalan Menteri Kesihatan Awam dan Perumahan Sarawak', ip: 80, myr: 1200, asas: 0.8, risiko: 'rendah', kategori: 'kesihatan', ikon: '🏥', tindakan: 'exco_kebajikan' },
+      { id: 'sw_tm_pertanian', timbalan: true, tahap: 'EXCO_NEGERI', nama: 'Timbalan Menteri Industri Makanan dan Komoditi Sarawak', ip: 70, myr: 1000, asas: 0.82, risiko: 'rendah', kategori: 'ekonomi', ikon: '🌾', tindakan: 'exco_luarbandar' },
+      { id: 'sw_tm_pendidikan', timbalan: true, tahap: 'EXCO_NEGERI', nama: 'Timbalan Menteri Pendidikan dan Inovasi Sarawak', ip: 80, myr: 1200, asas: 0.8, risiko: 'rendah', kategori: 'pendidikan', ikon: '🎓', tindakan: 'exco_pendidikan' },
+      { id: 'sw_tm_belia', timbalan: true, tahap: 'EXCO_NEGERI', nama: 'Timbalan Menteri Belia dan Sukan Sarawak', ip: 70, myr: 1000, asas: 0.82, risiko: 'rendah', kategori: 'pendidikan', ikon: '⚽', tindakan: 'exco_belia' }
     ],
     /* v13.81: Kabinet Negeri Sabah (anggota bergelar Menteri), ikut susunan kabinet 2 Dis 2025. ANDAIAN: IP, kos dan peluang ialah nilai permainan.
        'tindakan' = set tindakan Pejabat EXCO yang dikongsi (TINDAKAN_EXCO). */
@@ -247,7 +253,7 @@
     var kl = p && p.kabinet && p.kabinet.lobi, SNl = kl && kl.sumber === 'SENAT' ? modul('MyPolitikSenat', 'senat.js') : null, sn = SNl ? SNl.kesanLobi(p) : 0;   // v14.22: Senator tiada kerusi; v16.24: ikut prestasi Senat (-10% hingga +10%)
     var BDl = modul('MyPolitikBadan', 'badan.js'), ea = BDl && BDl.bonusLantikan ? BDl.bonusLantikan(p) : 0;   // v15.04: Executive Apprentice (KULN)
     var PNl = modul('MyPolitikPrestasi', 'prestasi.js'), pnL = PNl ? PNl.bonusLobi(p, def) : 0;   // v16.08: indeks Prestasi Negeri
-    var MJl = modul('MyPolitikMeja', 'meja.js'), wk = MJl ? MJl.bonusLobi(p, def) : 0;   // v16.26: wakil runding berjaya
+    var MJl = modul('MyPolitikMeja', 'meja.js'), wk = (MJl ? MJl.bonusLobi(p, def) : 0) + ((modul('MyPolitikPegawai', 'pegawai.js') || { bonusLobi: function () { return 0; } }).bonusLobi(p));   // v16.26: wakil runding berjaya
     return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn + ea + pnL + wk, 0.1, 0.95);
   }
   /** v7.42: Parlimen: hanya portfolio dengan IP perlu <= IP pemain; paling HAMPIR dengan IP pemain dahulu, maks HAD_PILIHAN (rawak tetap bagi IP sama). */
@@ -275,7 +281,7 @@
       var sebab = [], kosMyr = S().kosSebenar ? S().kosSebenar(p, d.myr) : d.myr;     // v8.0: kos ikut tahap kesukaran
       if ((Number(p.ip) || 0) < d.ip) { sebab.push('IP tidak cukup (perlu ' + d.ip + ')'); }
       if ((Number(p.myr) || 0) < kosMyr) { sebab.push('Dana tidak cukup (perlu RM ' + kosMyr.toLocaleString('ms-MY') + ')'); }
-      return { id: d.id, nama: d.nama, tahap: d.tahap, tahapNama: namaTahap(p, d.tahap), ip: d.ip, myr: kosMyr, peluang: Math.round(peluang(p, d) * 100),
+      return { id: d.id, nama: d.nama, tahap: d.tahap, tahapNama: d.timbalan ? 'Timbalan Menteri Negeri' : namaTahap(p, d.tahap), ip: d.ip, myr: kosMyr, peluang: Math.round(peluang(p, d) * 100),
         elaun: TAHAP[d.tahap].elaun, risiko: d.risiko, boleh: !sebab.length, sebab: sebab.join('; '), ikon: d.ikon || '', kurangIP: Math.max(0, d.ip - (Number(p.ip) || 0)) };   // v13.69: bar IP
     });
   }
@@ -420,7 +426,7 @@
     if (!sy.boleh) { return { ok: false, ralat: sy.sebab }; }
     var m = maklumatMB(p), PR = modul('MyPolitikPRU', 'pru.js'), LLm = modul('MyPolitikLaluan', 'laluan.js'), cal = LLm && LLm.pencalonanMB ? LLm.pencalonanMB(p, o) : { lulus: true };
     if (!cal.lulus) {                                                                 // v14.84: tidak dicalonkan Presiden / tidak diperkenan Istana: EXCO Kanan (tiada penalti gabungan)
-      var knC = SW(p.parti) ? 'Menteri Kanan' : 'EXCO Kanan', rsC = lantikDi(p, k, 'EXCO_NEGERI', knC, 'lantik_exco_kanan');
+      var knC = SW(p.parti) ? 'Timbalan Premier' : 'EXCO Kanan', rsC = lantikDi(p, k, 'EXCO_NEGERI', knC, 'lantik_exco_kanan');
       return { ok: !!(rsC && rsC.ok), dilantik: false, sebab: cal.sebab, mesej: cal.mesej + ' Anda ditawarkan ' + knC + '.' };
     }
     var lulus = m.sendiri || r() < peluangMB(p);
@@ -430,14 +436,14 @@
     }
     if (PR && PR.getPRU) { var pru = PR.getPRU(p); pru.hubunganGabungan = clamp((Number(pru.hubunganGabungan) || 50) - 10, 0, 100); S().applyEffects({}, { kiraTindakan: false, patch: { pru: pru } }); }
     p = S().loadPlayer(); k = getKabinet(p);
-    var kn = SW(p.parti) ? 'Menteri Kanan' : 'EXCO Kanan', rs = lantikDi(p, k, 'EXCO_NEGERI', kn, 'lantik_exco_kanan');
+    var kn = SW(p.parti) ? 'Timbalan Premier' : 'EXCO Kanan', rs = lantikDi(p, k, 'EXCO_NEGERI', kn, 'lantik_exco_kanan');
     return { ok: !!(rs && rs.ok), dilantik: false, mesej: 'Rakan gabungan menolak tuntutan ' + m.label + '. Hubungan gabungan -10 dan anda ditawarkan ' + kn + '.' };
   }
   /** Terima terus EXCO Kanan tanpa menuntut (tiada risiko). */
   function terimaExcoKanan() {
     var p = S().loadPlayer(), k = getKabinet(p), sy = syaratMB(p);
     if (!sy.boleh) { return { ok: false, ralat: sy.sebab }; }
-    var kn = SW(p.parti) ? 'Menteri Kanan' : 'EXCO Kanan', res = lantikDi(p, k, 'EXCO_NEGERI', kn, 'lantik_exco_kanan');
+    var kn = SW(p.parti) ? 'Timbalan Premier' : 'EXCO Kanan', res = lantikDi(p, k, 'EXCO_NEGERI', kn, 'lantik_exco_kanan');
     return { ok: !!(res && res.ok), mesej: 'Dilantik sebagai ' + kn + '. Elaun bulanan bermula.' };
   }
   function lepaskanLobi() {

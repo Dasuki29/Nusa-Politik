@@ -189,7 +189,7 @@
 
   /** Nama pendek untuk tajuk: tanpa gelaran dan nama bapa. */
   function pendek(n) {
-    var s = String(n || '').trim(), s0 = s, i; for (i = 0; i < 4; i++) { s = s.replace(/^(YB|YAB|Tun|Toh Puan|Tan Sri|Puan Sri|Pehin Sri|Datuk Patinggi|Datuk Amar|Datin Paduka|Datuk Seri|Dato' Sri|Dato' Seri|Dato' Paduka|Datuk|Dato'|Datin|Haji|Hajah|Dr\.?|Ir\.?|Ts\.?|Prof\.?|Ustaz|Ustazah)\s+/i, ''); }
+    var s = String(n || '').trim(), s0 = s, i; for (i = 0; i < 4; i++) { s = s.replace(/^(YB|YAB|Tun|Toh Puan|Tan Sri|Puan Sri|Pehin Sri|Datuk Patinggi|Datuk Amar|Dato Sri|Datin Paduka|Datuk Seri|Dato' Sri|Dato' Seri|Dato' Paduka|Datuk|Dato'|Datin|Haji|Hajah|Dr\.?|Ir\.?|Ts\.?|Prof\.?|Ustaz|Ustazah)\s+/i, ''); }
     s = s.split(/\s+(?:bin|binti|bt\.?|b\.|a\/l|a\/p|anak)\s+/i)[0].trim(); return s || s0;
   }
   function pihakKerajaan(p) {

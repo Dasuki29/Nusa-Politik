@@ -66,16 +66,17 @@
     h += '<li' + (r.tansri ? '' : ' style="opacity:.55"') + '>' + (r.tansri ? '✅' : '🔒') + ' <b>Tan Sri</b> · Naib Presiden / Presiden / Timbalan PM / PM, Integriti ≥ 70, ' + TP + ' gelaran tahap Datuk' + (r.tansri ? ' · <i>dikurniakan</i>' : (r.bulanTan ? ' · ' + Math.min(r.bulanTan, r.bulanLayak) + '/' + r.bulanLayak + ' bulan' : '') + kurangD()) + '</li>' + sebab(r.tansri, r.sekatTan);
     var T = GL.CONFIG.TUN, N = GL.CONFIG.NEGERI;                                                         // v13.13: Tun dan gelaran negeri
     h += '<li' + (r.tun ? '' : ' style="opacity:.55"') + '>' + (r.tun ? '✅' : '🔒') + ' <b>Tun</b> · bekas / penyandang Perdana Menteri ' + T.bulanPM + ' bulan, Integriti ≥ ' + T.integriti + ', tiada hukuman disiplin · atau dilantik Yang di-Pertua Negeri' + (r.tun ? ' · <i>dikurniakan</i>' : (r.bulanPM ? ' · PM ' + Math.min(r.bulanPM, T.bulanPM) + '/' + T.bulanPM + ' bulan' : '')) + '</li></ul>';
-    var syarat = r.sarawak ? { t1: 'ADUN / Menteri Negeri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t2: 'Menteri Kanan / Premier ' + N.amar + ' bulan, ' + TP + ' gelaran tahap Datuk', t3: 'Premier ' + N.patinggi + ' bulan', t4: 'Premier ' + N.pehin + ' bulan (jumlah)' }
+    var syarat = r.sarawak ? { t1: 'ADUN / Menteri Negeri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, ts: 'Menteri Sarawak ' + N.sri + ' bulan, Integriti ≥ ' + N.int1, t2: 'Timbalan Premier / Premier / Timbalan PM ' + N.amar + ' bulan, ' + TP + ' gelaran tahap Datuk', t3: 'Premier ' + N.patinggi + ' bulan', t4: 'Premier ' + N.pehin + ' bulan (jumlah)' }
       : r.wp ? { t1: 'Ahli Parlimen kerusi Wilayah Persekutuan ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t3: 'Menteri / Timbalan Menteri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int2, t4: 'Perdana Menteri / Timbalan PM ' + N.bulan + ' bulan, Integriti ≥ ' + N.int4 }
       : { t1: 'ADUN / EXCO ' + N.bulan + ' bulan, Integriti ≥ ' + N.int1, t2: 'EXCO / MB ' + N.bulan + ' bulan, Integriti ≥ ' + N.int3, t3: 'MB / Ketua Menteri ' + N.bulan + ' bulan, Integriti ≥ ' + N.int2 + ', ' + TP + ' gelaran tahap Datuk', t4: 'MB / Ketua Menteri ' + N.mb4 + ' bulan, Integriti ≥ ' + N.int4 + ', tiada hukuman disiplin' };
-    var had = r.sarawak ? { t1: N.bulan, t2: N.amar, t3: N.patinggi, t4: N.pehin } : { t1: N.bulan, t2: N.bulan, t3: N.bulan, t4: r.wp ? N.bulan : N.mb4 };
+    var had = r.sarawak ? { t1: N.bulan, ts: N.sri, t2: N.amar, t3: N.patinggi, t4: N.pehin } : { t1: N.bulan, t2: N.bulan, t3: N.bulan, t4: r.wp ? N.bulan : N.mb4 };
     h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🏵️ Gelaran Negeri ' + esc(r.negeriNama) + '</h3><ul style="list-style:none;padding:0;margin:6px 0">';   // v14.55: tangga gelaran sebenar negeri
     r.negeri.forEach(function (x) {
       h += '<li' + (x.diperoleh ? '' : ' style="opacity:.55"') + '>' + (x.diperoleh ? '✅' : '🔒') + ' <b data-i18n-skip>' + esc(x.nama) + '</b> <small data-i18n-skip>' + esc(x.darjah) + '</small> · ' + esc(syarat[x.kod] || '') +
         (x.diperoleh ? ' · <i>' + (x.diperoleh.kehormat ? 'kehormat' : 'dikurniakan') + '</i>' : (x.bulan ? ' · ' + Math.min(x.bulan, x.sekat ? x.sekat.perlu : had[x.kod]) + '/' + (x.sekat ? x.sekat.perlu : had[x.kod]) + ' bulan' : '')) + '</li>' + sebab(x.diperoleh, x.sekat);
     });
     h += '</ul>';
+    var tl = !!(p.gelaran && p.gelaran.tolak); h += '<div class="prkl-act"><div><b>' + (tl ? '🚫 Menolak gelaran baharu' : '🎖️ Menerima gelaran baharu') + '</b><small>Gelaran sedia ada tidak berubah.</small></div><button type="button" class="btn btn--sm" data-gelaran-tolak="' + (tl ? 0 : 1) + '">' + (tl ? 'Terima semula' : 'Tolak gelaran') + '</button></div>';   // v16.29
     if (r.semuaNegeri.length) {                                                                          // v14.55: semua gelaran negeri + Gelaran Utama
       h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🗺️ Gelaran Saya</h3><ul style="list-style:none;padding:0;margin:6px 0">';
       r.semuaNegeri.forEach(function (x) { h += '<li>✅ <b data-i18n-skip>' + esc(x.nama) + '</b> <small data-i18n-skip>' + esc(x.darjah) + '</small> · ' + esc(x.negeri) + (x.kehormat ? ' · <i>kehormat</i>' : '') + '</li>'; });
@@ -106,6 +107,9 @@
     W.setTimeout(function () { var k = W.document.getElementById('kad-gelaran'), x = k; while (x && x.parentElement) { if (x.tagName === 'DETAILS') { x.open = true; } x = x.parentElement; } if (k) { k.scrollIntoView({ block: 'start' }); } }, 120);
   });
   (function () { var g = W.document.createElement('style'); g.textContent = '.gl-sebab{margin:2px 0 6px 26px;padding:5px 9px;font-size:.84rem;border-left:4px solid var(--warning,#d98b06);background:var(--bg-elev-1,#fffdf0)}#kad-gelaran{scroll-margin-top:84px}'; W.document.head.appendChild(g); })();
+  W.document.addEventListener('click', function (ev) {                                          // v16.29: tolak gelaran baharu
+    var gt = ev.target.closest ? ev.target.closest('[data-gelaran-tolak]') : null; if (!gt || !GL || !GL.setTolak) { return; } var r = GL.setTolak(gt.getAttribute('data-gelaran-tolak') === '1'); toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); if (r.ok) { segarkan(); }
+  });
   W.document.addEventListener('click', function (ev) {                                          // v14.55: pilih Gelaran Utama
     var gu = ev.target.closest ? ev.target.closest('[data-gelaran-utama]') : null;
     if (!gu || !GL || !GL.pilihUtama) { return; }

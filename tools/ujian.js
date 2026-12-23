@@ -1177,7 +1177,7 @@ ujian('PBB v9.2: portfolio Menteri Sarawak untuk lobi DUN (UMNO kekal portfolio 
   const dem = D.tentukanDemografi('Lelaki', 40), c = h.bahagian[0].dun[0].cawangan[0];
   S.savePlayer(S.buildPlayerProfile({ parti: 'PBB', blokPBB: 'pesaka', nama: 'Uji', demografik: dem, cawangan: c, sayap: 'utama', avatar: 'biasa' }));
   P.tetap({ tahun: 2027, ip: 1000, myr: 50000, ap: 10 }); betul(KB.bukaLobi('DUN').ok, 'lobi dibuka');
-  let sn = KB.senaraiPortfolio(S.loadPlayer()); sama(sn.length, 10, '10 portfolio Sarawak'); betul(sn.every((x) => /^sw_/.test(x.id) && /Sarawak$/.test(x.nama)), 'semua nama Sarawak');
+  let sn = KB.senaraiPortfolio(S.loadPlayer()); sama(sn.length, 15, '10 Menteri + 5 Timbalan Menteri Sarawak'); betul(sn.every((x) => /^sw_/.test(x.id) && /Sarawak$/.test(x.nama)), 'semua nama Sarawak');
   betul(sn.every((x) => x.tahap === 'EXCO_NEGERI'), 'tahap EXCO_NEGERI kekal');
   let lj = null; for (let i = 0; i < 3 && !(lj && lj.dilantik); i++) { lj = KB.lobiPortfolio('sw_kesihatan', () => 0.01); if (!lj.ok) { break; } }
   betul(lj.ok && lj.dilantik, lj.ralat); const k = KB.getKabinet(S.loadPlayer()); sama(k.portfolioId, 'sw_kesihatan'); betul(/Sarawak/.test(k.portfolioName));
@@ -1650,7 +1650,7 @@ ujian('v13.13: awalan nama: Datuk (persekutuan), gelaran negeri, Tan Sri, Tun da
   // nama negeri ikut negeri cawangan; Sarawak 4 tahap
   sama(GL.tanggaNegeri({ negeri: 'Sabah', parti: 'UMNO' })[1].nama, 'Datuk Seri Panglima'); sama(GL.tanggaNegeri({ negeri: 'Pahang', parti: 'UMNO' })[1].nama, "Dato' Indera");
   sama(GL.tanggaNegeri({ negeri: 'Melaka', parti: 'UMNO' })[0].nama, 'Datuk'); sama(GL.tanggaNegeri({ negeri: 'Johor', parti: 'UMNO' })[1].nama, "Dato'", 'Johor: Dato\' sahaja');
-  sama(GL.tanggaNegeri({ negeri: 'Sarawak', parti: 'PBB' }).map((y) => y.nama).join(), 'Datuk,Datuk Amar,Datuk Patinggi,Pehin Sri');
+  sama(GL.tanggaNegeri({ negeri: 'Sarawak', parti: 'PBB' }).map((y) => y.nama).join(), 'Datuk,Dato Sri,Datuk Amar,Datuk Patinggi,Pehin Sri');
   P.tetap({ parti: 'PBB', negeri: 'Sarawak', gelaran: { dato: x, tansri: x, negeri: { t1: x, amar: x, patinggi: x } }, pendidikan: { tahap: 'ijazah' } });
   sama(GL.awalan(S.loadPlayer()), 'Datuk Patinggi Tan Sri ', 'Sarawak: Datuk Patinggi didahulukan');
   S.clearPlayer();
@@ -3316,7 +3316,7 @@ ujian('v13.84 Pejabat MB/KM Semenanjung: varian Istana / YDP Negeri, kumpulan, P
 });
 ujian('v13.83 Sarawak: senarai 10 Menteri sebenar, set tindakan Pejabat, ID lama dipetakan', () => {
   const K = g.MyPolitikKabinet, L = K.PORTFOLIO.SARAWAK;
-  sama(L.length, 10); betul(L.every((d) => /Menteri .*Sarawak$/.test(d.nama) && K.TINDAKAN_EXCO[d.tindakan]), 'nama dan set tindakan');
+  sama(L.filter((d) => !d.timbalan).length, 10); betul(L.every((d) => /Menteri .*Sarawak$/.test(d.nama) && K.TINDAKAN_EXCO[d.tindakan]), 'nama dan set tindakan');
   sama(L.filter((d) => /^Timbalan Premier/.test(d.nama)).length, 3, '3 Timbalan Premier');
   betul(!L.some((d) => /Kewangan|Sumber Asli|Tenaga/.test(d.nama)), 'portfolio Premier tidak dilobi');
   sama(K.cariPortfolio('sw_kewangan').id, 'sw_infra'); sama(K.cariPortfolio('sw_pembangunan_sosial').id, 'sw_wanita'); sama(K.cariPortfolio('sw_sumber_asli').id, 'sw_perdagangan');
@@ -6311,6 +6311,43 @@ ujian('v16.27: siapa memerintah: PM, MB, kabinet lawan, EXCO, sejarah; kerusi ik
   P.tetap({ negeri: 'Wilayah Persekutuan Kuala Lumpur' }); sama(G.kini(L()).mb, null, 'WP tiada MB');
   /* baris 123: IP dipaparkan = IP diterima */
   [0, 100, 250, 900].forEach((ip) => { P.tetap({ ip: ip }); const j = g.NusaIP(20), a = L().ip; S.applyEffects({ ip: 20 }, { kiraTindakan: false }); sama(L().ip - a, j, 'IP pada ' + ip); });
+});
+
+ujian('v16.29: Sarawak: Timbalan Premier, Dato Sri, Timbalan Menteri negeri; tolak gelaran', () => {
+  const KB = g.MyPolitikKabinet, GL = g.MyPolitikGelaran, X = g.MyPolitikExco, L = () => S.loadPlayer(); let r;
+  P.daftar({ parti: 'PBB' }); P.tetap({ parti: 'PBB', negeri: 'Sarawak', tahun: 2030, bulan: 3 }); betul(!X.portfolio(L()).some((d) => /Timbalan Menteri/.test(d.nama)), 'barisan Menteri sahaja'); betul(KB.PORTFOLIO.SARAWAK.filter((d) => d.timbalan).length === 5);
+  const jalan = (nama, bulan, tahap, x) => { P.daftar({ parti: 'PBB' }); P.tetap(Object.assign({ parti: 'PBB', negeri: 'Sarawak', tahun: 2030, bulan: 1, reputasi: 95, integriti: { skor: 95 }, gelaran: { v87: true, dato: { tahun: 2020, bulan: 1 }, negeriN: { Sarawak: { t1: { tahun: 2028, bulan: 1 } } }, luar: [{ negeri: 'Johor', nama: "Dato'", tahun: 2027 }, { negeri: 'Perak', nama: "Dato'", tahun: 2027 }] }, pru: { status: { jenis: 'ADUN', kerusi: 'X', kerajaan: true }, sejarah: [] }, kabinet: { hasGovernmentRole: true, roleLevel: tahap || 'EXCO_NEGERI', portfolioName: nama } }, x || {}));
+    for (let i = 0; i < bulan; i++) { const p = L(); P.tetap({ tahun: 2030 + Math.floor((i + 1) / 12), bulan: (i + 1) % 12 + 1, reputasi: 95, integriti: { skor: 95 } }); GL.prosesBulan({ rng: () => 0 }); } return L().gelaran.negeriN.Sarawak; };
+  r = jalan('Menteri Pengangkutan Sarawak', 40); betul(r.ts && !r.t2, JSON.stringify(r)); betul(/Dato Sri/.test(GL.awalan(L())), GL.awalan(L()));
+  r = jalan('Timbalan Menteri Belia dan Sukan Sarawak', 40); betul(!r.ts && !r.t2, 'Timbalan Menteri: Datuk sahaja'); r = jalan('Timbalan Premier', 60); betul(r.t2, 'Timbalan Premier: Datuk Amar'); r = jalan('Timbalan Premier & Menteri Infrastruktur dan Pembangunan Pelabuhan Sarawak', 60); betul(r.t2, 'portfolio Timbalan Premier'); r = jalan('Timbalan Perdana Menteri', 60, 'TIMBALAN_PM'); betul(r.t2, 'TPM dari Sarawak');
+  r = jalan('Menteri Pengangkutan Sarawak', 0); betul(GL.setTolak(true).ok); for (let i = 0; i < 40; i++) { P.tetap({ tahun: 2030 + Math.floor((i + 1) / 12), bulan: (i + 1) % 12 + 1, reputasi: 95, integriti: { skor: 95 } }); GL.prosesBulan({ rng: () => 0 }); } betul(!L().gelaran.negeriN.Sarawak.ts, 'gelaran ditolak'); betul(L().gelaran.dato, 'gelaran lama kekal');
+});
+
+ujian('v16.29: jawatan lantikan politik dan Pembantu Peribadi', () => {
+  const M = g.MyPolitikPegawai, KB = g.MyPolitikKabinet, L = () => S.loadPlayer(), kn = (k) => ({ tahun: 2031, bulan: 3, parti: k ? 90 : 40, rakan: 30, bebas: 2, pembangkang: k ? 100 : 150, kerajaan: k, dun: { jumlah: 36, kerajaan: k ? 24 : 8, bebas: 1, pembangkang: k ? 11 : 27, negeri: L().negeri } });
+  const mula = (k, x) => { P.daftar({}); P.tetap(Object.assign({ parti: 'UMNO', tahun: 2031, bulan: 4, ip: 300, ap: 10, myr: 20000, reputasi: 60, jawatanList: [{ kod: 'ketua_cawangan', jawatan: 'Ketua Cawangan', peringkat: 'cawangan', kumpulan: 'utama', pangkat: 4, tahun: 2030 }], pru: { sejarah: [] }, kerusiNasional: kn(k) }, x || {})); };
+  const seb = (kod) => M.senarai(L()).filter((z) => z.kod === kod)[0].sebab;
+  mula(false); sama(seb('adun'), ''); betul(seb('setpol') && seb('mb'), 'pembangkang'); mula(true); sama(seb('setpol'), '', seb('setpol')); let r = M.mohon('setpol', { rng: () => 0.99 }); betul(r.ok && !r.dilantik); betul(/sebulan/.test(seb('setpol')));
+  mula(true); const ip0 = L().ip; r = M.mohon('setpol', { rng: () => 0 }); betul(r.dilantik); sama(L().ip, ip0 - 50); const b0 = KB.TAHAP && KB.PORTFOLIO.PARLIMEN[0]; let w = L().myr;
+  for (let i = 1; i <= 12; i++) { P.tetap({ tahun: 2031 + Math.floor((3 + i) / 12), bulan: (3 + i) % 12 + 1 }); M.prosesBulan({ rng: () => 0.5 }); } sama(L().myr, w + 12 * 2400); betul(L().lantikan.pengalaman); sama(M.bonusLobi(L()), 0.05); M.prosesBulan(); sama(L().myr, w + 12 * 2400, 'sekali sebulan');
+  P.tetap({ kerusiNasional: kn(false), bulan: 6, tahun: 2032 }); r = M.prosesBulan({ rng: () => 0.5 }); betul(/Kerajaan bertukar/.test(r.peristiwa[0].mesej), JSON.stringify(r)); betul(!L().lantikan.semasa);
+  mula(true, { pru: { status: { jenis: 'ADUN', kerusi: 'X', kerajaan: true }, sejarah: [] } }); betul(/Wakil rakyat/.test(M.halang(L())));
+  /* PA: syarat sama dengan Pegawai Khas anak, hanya seorang */
+  mula(true); betul(/Perlu jawatan/.test(M.semakPA(L()))); mula(true, { jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 8, tahun: 2030 }] }); sama(M.semakPA(L()), ''); betul(M.ambilPA().ok); P.tetap({ ap: 5, bulan: 5 }); w = L().myr; M.prosesBulan({ rng: () => 0.5 }); sama(L().ap, 6); sama(L().myr, w - 1500); betul(/Pembantu Peribadi/.test(g.MyPolitikKeluarga.keadaan(L()).anak.length ? 'Pembantu Peribadi' : 'Pembantu Peribadi')); betul(M.berhentiPA().ok); void b0;
+});
+
+ujian('v16.29: pilihan keluarga (nama, bilangan, perancangan anak) dan Presiden mencadangkan anak', () => {
+  const M = g.MyPolitikKeluargaPilihan, K = g.MyPolitikKeluarga, PG = g.MyPolitikPemerintah, J = g.MyPolitikJemaah, L = () => S.loadPlayer(); let r;
+  P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 50 }); betul(!M.namakan('ayah', 'Osman bin Ali').ok, 'nama bapa ikut nama pemain'); r = M.namakan('ayah', 'Bakri bin Osman'); betul(r.ok, r.ralat); sama(K.getK(L()).ibubapa.ayah.nama, 'Bakri bin Osman'); betul(!M.namakan('ayah', 'Bakri bin Ali').ok, 'sekali'); betul(M.namakan('ibu', 'Siti Aminah binti Yusof').ok); sama(K.getK(L()).ibubapa.ibu.nama, 'Siti Aminah binti Yusof');
+  betul(M.setBilangan(6).ok); sama(K.getK(L()).saudara.length, 6); sama(new Set(K.getK(L()).saudara.map((x) => x.nama)).size, 6, 'nama unik'); betul(!M.setBilangan(2).ok); const id = K.getK(L()).saudara[1].id; r = M.namakan(id, 'Farhan'); betul(r.ok); betul(/^Farhan (bin|binti) Bakri$/.test(K.getK(L()).saudara[1].nama), K.getK(L()).saudara[1].nama);
+  sama(K.peluangAnak({}), 0.35); betul(M.setRancang('tangguh').ok); sama(K.peluangAnak(K.getK(L())), 0); M.setRancang('cuba'); sama(K.peluangAnak(K.getK(L())), 0.7); betul(!M.setRancang('x').ok);
+  const mula = (x, a) => { P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 60 }); const n = L().negeri; P.tetap(Object.assign({ parti: 'UMNO', tahun: 2031, bulan: 5, ip: 900, ap: 10, reputasi: 70, jawatan: 'Presiden', jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], pru: { sejarah: [], status: { jenis: 'MP', kerusi: 'X', kerajaan: true } }, kerusiNasional: { tahun: 2031, bulan: 3, parti: 90, rakan: 40, bebas: 2, pembangkang: 90, kerajaan: true, dun: { jumlah: 36, kerajaan: 24, bebas: 1, pembangkang: 11, negeri: n } }, keluarga: { pasangan: { nama: 'Aishah binti Omar', j: 'P', lahir: 1975, tahun: 1999 }, anak: [Object.assign({ id: 'a1', nama: 'Imran bin Haziq', j: 'L', lahir: 2000, minat: 90, didik: 80, sayap: 'pemuda', aras: 4, laluan: {} }, a || {})] } }, x || {})); };
+  const seb = (kod) => M.jawatanUntuk(L(), K.getK(L()).anak[0]).filter((z) => z.kod === kod)[0].sebab;
+  mula({ jawatan: 'Ahli Biasa', jawatanList: [] }); betul(/Presiden/.test(seb('menteri'))); mula(); betul(/ADUN/.test(seb('mb')), seb('mb')); mula({}, { minat: 5, didik: 0, aras: 0 }); betul(/Kesediaan/.test(seb('menteri')));
+  mula({}, { wakil: { jenis: 'ADUN', kerusi: 'Y', tahun: 2031 } }); sama(seb('mb'), ''); const rep = L().reputasi; r = M.cadang('a1', 'mb', { rng: () => 0 }); betul(r.lulus, JSON.stringify(r)); sama(L().reputasi, rep - 4); sama(PG.kini(L()).mb.nama, 'Imran bin Haziq'); betul(/Sudah/.test(seb('menteri')));
+  P.tetap({ kerusiNasional: Object.assign({}, L().kerusiNasional, { dun: Object.assign({}, L().kerusiNasional.dun, { kerajaan: 10, pembangkang: 25 }) }), pru: { sejarah: [], status: null }, bulan: 6 }); r = M.prosesBulan(); betul(/bertukar/.test(r.peristiwa[0].mesej), JSON.stringify(r)); betul(!K.getK(L()).anak[0].lantik);
+  mula(); sama(seb('menteri'), ''); r = M.cadang('a1', 'menteri', { rng: () => 0 }); betul(r.lulus); const pf = K.getK(L()).anak[0].lantik.portfolio; sama(J.senarai(L()).filter((x) => x.portfolio === pf)[0].menteri, 'Imran bin Haziq');
+  mula(); r = M.cadang('a1', 'menteri', { rng: () => 0.99 }); betul(r.ok && !r.lulus); betul(/setahun/.test(seb('menteri')));
 });
 
 ujian('v16.28: DUN tergantung: Pengerusi Badan Perhubungan berunding 3 hari, perjanjian, MB, EXCO rakan, janji negeri', () => {

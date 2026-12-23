@@ -53,9 +53,11 @@
       if (baru) { if (lama) { x.sejarah.push({ jwt: jwt, nama: lama.nama, gab: lama.gab, dari: lama.sejak, hingga: th, anda: !!lama.anda, negeri: lama.negeri || '' }); } x[jwt] = baru; }
     }
     var f = kuasa(p, false), s = wilayah(p) ? null : kuasa(p, true), JM = J(), l = f && f.kami && lv !== 'PERDANA_MENTERI' && JM ? JM.senarai(p) : null, np = l && l[0] && l[0].menteri;
-    tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (wilayah(p)) { x.mb = null; } else { tetap('mb', s, lv === 'MENTERI_BESAR', null); }
+    tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (wilayah(p)) { x.mb = null; } else { tetap('mb', s, lv === 'MENTERI_BESAR', s && s.kami ? namaAnakMB(p) : null); }
     x.sejarah = x.sejarah.slice(-MAKS_SEJARAH); return { rekod: x, pusat: f, negeri: s };
   }
+  /** v16.29: anak pemain yang dilantik MB / KM atas cadangan Presiden (js/keluarga-pilihan.js). */
+  function namaAnakMB(p) { var a = p.keluarga && Array.isArray(p.keluarga.anak) ? p.keluarga.anak.filter(function (z) { return z.lantik && z.lantik.kod === 'mb'; })[0] : null; return a ? a.nama : null; }
   function labelMula(p) { var n = ng(p).toLowerCase(); return /sarawak/.test(n) ? 'GPS' : /sabah/.test(n) ? 'GRS' : /kelantan|terengganu|kedah|perlis/.test(n) ? 'PN' : /johor|pahang|melaka|perak/.test(n) ? 'BN' : 'PH'; }
   /** Kabinet apabila gabungan lawan memerintah: [{ portfolio, menteri, timbalan }]. */
   function kabinetLawan(p, k) {

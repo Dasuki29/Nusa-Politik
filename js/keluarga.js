@@ -52,7 +52,7 @@
 
   var CONFIG = {
     KAHWIN: { umurMin: 21, umurMaks: 60, ap: 2, myr: 30000, reputasi: 2 },
-    ANAK: { peluang: 0.35, maks: 5, ibuMaks: 45 },
+    ANAK: { peluang: 0.35, cuba: 0.7, maks: 5, ibuMaks: 45 },
     BIMBING: { ap: 1, minat: 5, umurMin: 10 },
     DAFTAR: { umur: 18, minat: 30 },
     NAIK: { asas: 0.25, nepotisme: 0.30, pangkatTinggi: 8, reputasi: -3 },
@@ -353,6 +353,8 @@
   }
   function jawatanAras(a) { var J0 = J(), kod = kodAras(a), d = kod && J0 && J0.cariDef ? J0.cariDef(kod) : null; return d; }
 
+  /** v16.29 (maklum balas baris 112): perancangan anak. k.rancang: '' (semula jadi 35%) | 'cuba' (70%) | 'tangguh' (0%). */
+  function peluangAnak(k) { return k.rancang === 'tangguh' ? 0 : k.rancang === 'cuba' ? CONFIG.ANAK.cuba : CONFIG.ANAK.peluang; }
   /* ---------- Bulanan (calendar.js): proses tahunan pada Januari ---------- */
   /** v14.45: anak hanya boleh naik jawatan pada tahun pemilihan parti (ikut kitaran parti pemain, cth. 3 tahun). */
   function E() { return modul('MyPolitikElection', 'election.js'); }
@@ -369,7 +371,7 @@
     if (p.keluarga && k.tahunProses !== p.tahun && parseInt(p.bulan, 10) === 1) {
       k.tahunProses = p.tahun; ubah = true;
       var ibu = k.pasangan ? (jantinaPemain(p) === 'P' ? umurPemain(p) : p.tahun - k.pasangan.lahir) : 99;
-      if (k.pasangan && k.anak.length < CONFIG.ANAK.maks && ibu <= CONFIG.ANAK.ibuMaks && r() < CONFIG.ANAK.peluang) {
+      if (k.pasangan && k.anak.length < CONFIG.ANAK.maks && ibu <= CONFIG.ANAK.ibuMaks && r() < peluangAnak(k)) {
         var j = r() < 0.5 ? 'L' : 'P', a = { id: 'a' + p.tahun + k.anak.length, nama: namaAnak(r, j, p, k), j: j, lahir: p.tahun, minat: 10 + Math.floor(r() * 21), sayap: null, aras: 0, bimbing: 0, sifat: CONFIG.SIFAT[Math.floor(r() * CONFIG.SIFAT.length)], didik: 10, laluan: { perniagaan: 0, masyarakat: 0 } };
         k.anak.push(a); ev.push({ jenis: 'keluarga', mesej: '👶 Tahniah! Anak ' + (j === 'L' ? 'lelaki' : 'perempuan') + ' anda, ' + a.nama + ', dilahirkan. Tukar nama di Profil › Keluarga (✏️ Nama).' });   // v14.89
       }
@@ -577,6 +579,7 @@
     if (a.pegawai) { return 'Sudah menjadi Pegawai Khas.'; }
     if (umurAnak(p, a) < CONFIG.PEGAWAI.umur) { return 'Umur minimum ' + CONFIG.PEGAWAI.umur + ' tahun.'; }
     if (!bolehPegawaiAsas(p)) { return 'Perlu jawatan kerajaan atau Ketua Bahagian ke atas.'; }
+    if (p.lantikan && p.lantikan.pa) { return 'Anda sudah ada Pembantu Peribadi. Pilih seorang sahaja.'; }   // v16.29
     if (k.anak.some(function (x) { return x.pegawai; })) { return 'Hanya seorang anak boleh menjadi Pegawai Khas.'; }
     return null;
   }
@@ -633,7 +636,7 @@
   /** Percutian keluarga (stress.js) menambah Keharmonian. */
   function tambahHarmoni(n) { var x = mula(); if (!x || !berkeluarga(x.k)) { return; } tambahH(x.k, n); simpanK(x, {}); }
   /** Kesediaan waris 0-100. */
-  function kesediaan(p, a) { var d = jawatanAras(a); return clamp(Math.round(0.5 * a.minat + 0.2 * (a.didik || 0) + (a.aras || 0) * 8 + (a.kerjaya === 'politik' ? 10 : 0) + (umurAnak(p, a) >= CONFIG.WARIS.umur ? 5 : 0) + (a.wakil ? 15 : 0) + (a.tadah ? -20 : 0) + (d ? 0 : 0)), 0, 100); }   // v14.77: wakil rakyat / berpaling tadah
+  function kesediaan(p, a) { var d = jawatanAras(a); return clamp(Math.round(0.5 * a.minat + 0.2 * (a.didik || 0) + (a.aras || 0) * 8 + (a.kerjaya === 'politik' ? 10 : 0) + (umurAnak(p, a) >= CONFIG.WARIS.umur ? 5 : 0) + (a.wakil ? 15 : 0) + (a.lantik ? 10 : 0) + (a.tadah ? -20 : 0) + (d ? 0 : 0)), 0, 100); }   // v14.77: wakil rakyat / berpaling tadah
   function warisTerkuat(p, k) { k = k || getK(p); var b = null; k.anak.forEach(function (a) { var s0 = kesediaan(p, a); if (!b || s0 > b.skor) { b = { id: a.id, nama: a.nama, skor: s0 }; } }); return b; }
 
   /* ---------- Anak Tokoh ---------- */
@@ -1205,7 +1208,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,

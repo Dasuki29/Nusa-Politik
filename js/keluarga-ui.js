@@ -206,7 +206,7 @@
     var nilai = awal || '';
     for (var i = 0; i < 12; i++) {
       var isi = '<label class="kl-nama"><span>' + esc(label) + '</span><input type="text" id="kl-nama-input" maxlength="40" autocomplete="off" data-i18n-skip value="' + esc(nilai) + '"></label>' +
-        '<ul class="acara__pil"><li><button type="button" class="acara__opsi" data-pilih="simpan"><b>💾 Simpan</b></button></li><li><button type="button" class="acara__opsi" data-pilih="rawak"><b>🎲 Rawak</b></button></li></ul>';
+        '<ul class="acara__pil"><li><button type="button" class="acara__opsi" data-pilih="simpan"><b>💾 Simpan</b></button></li>' + (rawak ? '<li><button type="button" class="acara__opsi" data-pilih="rawak"><b>🎲 Rawak</b></button></li>' : '') + '</ul>';
       var pend = function (ev) { if (ev.target && ev.target.id === 'kl-nama-input') { nilai = ev.target.value; } };
       W.document.addEventListener('input', pend);
       var v = await md({ tajuk: tajuk, isi: isi, butang: [] });
@@ -271,5 +271,5 @@
   /** Mesej selepas muat semula (waris baharu). */
   try { var m = W.sessionStorage.getItem('nusa_dinasti_mesej'); if (m) { W.sessionStorage.removeItem('nusa_dinasti_mesej'); W.setTimeout(function () { if (UI().toast) { UI().toast(m, 'ok'); } }, 600); } } catch (e) { /* abaikan */ }
 
-  W.MyPolitikKeluargaUI = { kad: kad, pokok: pokok, legasi: legasi, pasangLegasi: pasangLegasi };
+  W.MyPolitikKeluargaUI = { kad: kad, pokok: pokok, legasi: legasi, pasangLegasi: pasangLegasi, mintaNama: mintaNama };
 })(window);

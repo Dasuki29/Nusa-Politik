@@ -222,11 +222,16 @@
     });
     return out;
   }
+  /** v16.29: anak pemain yang dilantik Menteri (js/keluarga-pilihan.js) menggantikan nama NPC portfolio itu. */
+  function anakMenteri(p, l) {
+    var a = l && p.keluarga && Array.isArray(p.keluarga.anak) ? p.keluarga.anak.filter(function (z) { return z.lantik && z.lantik.kod === 'menteri'; })[0] : null; if (!a) { return l; }
+    return l.map(function (r) { if (r.portfolio !== a.lantik.portfolio || r.anda || r.jenis === 'anda' && r.menteri === p.nama) { return r; } var x = Object.assign({}, r, { menteri: a.nama }); delete x.jawatanParti; return x; });
+  }
   function senarai(p) {
     if (!dalamKerajaan(p) && !gabunganMemerintah(p)) { return null; }
     var j = p.jemaah;
-    if (adalahPM(p) && j && j.umum && j.kunci === kunciPenggal(p) && j.senarai) { return betulAgama(p, j.senarai); }
-    return betulAgama(p, binaSenarai(p, kunciPenggal(p), null));
+    if (adalahPM(p) && j && j.umum && j.kunci === kunciPenggal(p) && j.senarai) { return anakMenteri(p, betulAgama(p, j.senarai)); }
+    return anakMenteri(p, betulAgama(p, binaSenarai(p, kunciPenggal(p), null)));
   }
 
   function umumkan(pilih) {

@@ -17,6 +17,13 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.29', t: '2026-12-24', r: ['Lantikan politik, pilihan keluarga dan gelaran Sarawak', 'Political appointments, family options and Sarawak titles'], b: [
+      { i: '🗂️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['Jawatan lantikan politik', 'Political appointments'], d: ['Jadi Pegawai Khas atau Setiausaha Politik sebelum anda menjadi wakil rakyat.', 'Become a Special Officer or Political Secretary before you are elected.'] },
+      { i: '🧑‍💼', w: 3, p: 1, ke: 'tindakan:kerajaan', t: ['Pembantu Peribadi', 'Personal Assistant'], d: ['AP +1 sebulan dengan gaji RM 1,500. Untuk Ketua Bahagian ke atas.', 'AP +1 a month for a RM 1,500 salary. For Division Chiefs and above.'] },
+      { i: '👪', w: 5, p: 1, ke: 'profil:keluarga', t: ['Pilihan keluarga', 'Family options'], d: ['Tetapkan nama ibu bapa dan adik-beradik, dan rancang bila mahu anak.', 'Set the names of parents and siblings, and plan when to have children.'] },
+      { i: '🏛️', w: 4, p: 1, ke: 'profil:keluarga', t: ['Cadangkan anak', 'Nominate your child'], d: ['Presiden boleh mencadangkan anak sebagai MB, Menteri atau Pengerusi negeri.', 'A President can nominate a child as Menteri Besar, Minister or state chairman.'] },
+      { i: '🎖️', w: 3, p: 1, t: ['Gelaran Sarawak dan tolak gelaran', 'Sarawak titles and declining titles'], d: ['Dato Sri, Timbalan Premier dan Timbalan Menteri ditambah. Gelaran baharu boleh ditolak.', 'Dato Sri, Deputy Premier and Deputy Ministers added. New titles can be declined.'] }], f: [
+      ['Timbalan Premier Sarawak kini dikira untuk gelaran Datuk Amar.', 'Sarawak Deputy Premiers now count towards the Datuk Amar title.']] },
     { v: 'v16.28', t: '2026-12-24', r: ['Rundingan membentuk kerajaan negeri', 'State government coalition talks'], b: [
       { i: '🏛️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['DUN tergantung', 'Hung State Assembly'], d: ['Pengerusi Badan Perhubungan Negeri ada 3 hari untuk mencari rakan dan membentuk kerajaan negeri.', 'The State Liaison Committee Chairman has 3 days to find partners and form the state government.'] },
       { i: '📜', w: 3, p: 1, t: ['Kerusi EXCO dan janji negeri', 'EXCO seats and state promises'], d: ['Tawaran anda mesti ditunaikan selepas kerajaan dibentuk.', 'Your offers must be honoured after the government is formed.'] }], f: [] },

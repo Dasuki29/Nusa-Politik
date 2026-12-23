@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.29 — Lantikan politik, pilihan keluarga, gelaran Sarawak (maklum balas baris 96, 112, 118, 121)
+
+- **Jawatan lantikan politik** (118): Pegawai Khas ADUN, Pegawai Khas MB / KM, Pegawai Khas Menteri, Setiausaha Politik Menteri. Untuk ahli di bawah Naib Presiden yang belum menjadi wakil rakyat. 24 bulan, gaji RM 900 hingga RM 2,400. Tamat apabila kerajaan bertukar atau anda menang kerusi. Pengalaman 12 bulan: lobi portfolio +5%.
+- **Pembantu Peribadi** (112): AP +1 sebulan, gaji RM 1,500. Syarat sama dengan Pegawai Khas anak, dan hanya seorang daripada dua.
+- **Pilihan keluarga** (112): nama bapa, ibu dan adik-beradik (sekali setiap seorang), bilangan adik-beradik 0 hingga 6 (sekali), perancangan anak (semula jadi 35%, mahu anak 70%, tangguh 0%). Waris dinasti mengekalkan keluarga sebenar.
+- **Tolak gelaran** (112): butang dalam kad Gelaran. Gelaran sedia ada kekal.
+- **Cadangkan anak** (96): Presiden, sekali setahun: MB / KM (anak ADUN), Menteri, atau Pengerusi Badan Perhubungan Negeri. Reputasi -4 jika berjaya.
+- **Sarawak** (121): Menteri Kanan ditukar kepada Timbalan Premier; Dato Sri (PNBS) untuk Menteri 24 bulan; Datuk Amar untuk Timbalan Premier, Premier dan Timbalan PM dari Sarawak (tiga portfolio Timbalan Premier sebelum ini tidak dikira); lima portfolio Timbalan Menteri negeri.
+- ANDAIAN: semua angka ialah angka permainan. Timbalan Menteri negeri menerima elaun yang sama dengan Menteri negeri.
+
 ## v16.28 — Rundingan kerajaan negeri (maklum balas baris 102, bahagian negeri)
 
 - **DUN tergantung**: Pengerusi Badan Perhubungan Negeri berunding 3 hari apabila gabungan sendiri kurang majoriti dan tiada blok lawan bermajoriti. Tawaran: kerusi EXCO (maks 2 setiap rakan) dan janji negeri; tiada jawatan Timbalan PM. Hanya semenanjung; Sabah dan Sarawak menggunakan anggaran PRN sendiri.

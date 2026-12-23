@@ -891,7 +891,7 @@
   }
   /** Nama panggilan mesra (teks dialog sahaja): Pak Man, Kak Som, Abang Li, Ah Seng. umurPemain: untuk Pak / Abang. */
   function panggilan(nama, jantina, umurNPC, umurPemain) {
-    var n = String(nama || '').replace(/^(Tun|Tan Sri|Puan Sri|Toh Puan|Pehin Sri|Datuk Patinggi|Datuk Amar|Datin Paduka|Datuk Seri|Dato' Sri|Dato' Seri|Datuk|Dato'|Datin|Dr\.|Ir\.|Ustaz|Ustazah)\s+/g, '').replace(/^(Dr\.|Ir\.|Ustaz|Ustazah)\s+/, '');
+    var n = String(nama || '').replace(/^(Tun|Tan Sri|Puan Sri|Toh Puan|Pehin Sri|Datuk Patinggi|Datuk Amar|Dato Sri|Datin Paduka|Datuk Seri|Dato' Sri|Dato' Seri|Datuk|Dato'|Datin|Dr\.|Ir\.|Ustaz|Ustazah)\s+/g, '').replace(/^(Dr\.|Ir\.|Ustaz|Ustazah)\s+/, '');
     var tua = isFinite(Number(umurNPC)) && isFinite(Number(umurPemain)) ? Number(umurNPC) - Number(umurPemain) : 0;
     if (/\sa\/[lp]\s/.test(n) || /\sanak\s/.test(n)) { var f = n.split(/\s+/)[0]; return (jantina === 'P' ? (tua > 12 ? 'Aunty ' : 'Kak ') : (tua > 12 ? 'Uncle ' : 'Abang ')) + f; }
     if (!/\s(bin|binti)\s/.test(n)) { var w = n.split(/\s+/), suku = w[w.length - 1]; return (tua > 12 ? (jantina === 'P' ? 'Aunty ' : 'Uncle ') : 'Ah ') + suku; }

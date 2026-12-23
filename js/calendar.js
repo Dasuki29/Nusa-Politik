@@ -712,6 +712,7 @@
     if (GKm && GKm.prosesBulan) { peristiwa = peristiwa.concat(GKm.prosesBulan().peristiwa || []); }
     var MJm = muat('MyPolitikMeja', 'meja.js');                             // v16.26: janji gabungan
     if (MJm && MJm.prosesBulan) { peristiwa = peristiwa.concat(MJm.prosesBulan().peristiwa || []); }
+    ['MyPolitikPegawai|pegawai.js', 'MyPolitikKeluargaPilihan|keluarga-pilihan.js'].forEach(function (z) { var q = z.split('|'), M = muat(q[0], q[1]); if (M && M.prosesBulan) { peristiwa = peristiwa.concat(M.prosesBulan().peristiwa || []); } });   // v16.29
     var PGm = muat('MyPolitikPemerintah', 'pemerintah.js');                      // v16.27: rekod PM dan MB
     if (PGm) { PGm.prosesBulan(); }
     var SKm = muat('MyPolitikSokong', 'sokong.js');                                           // v14.8: sokong calon pertandingan lain

@@ -54,7 +54,7 @@
   /** Senarai portfolio EXCO bagi negeri pemain (tanpa portfolio MB). */
   function portfolio(p) {
     var K = KB(); if (!K || !K.PORTFOLIO) { return []; }
-    var L = K.SW(p.parti) ? K.PORTFOLIO.SARAWAK : K.SB(p) ? K.PORTFOLIO.SABAH : K.PORTFOLIO.DUN;
+    var L = K.SW(p.parti) ? K.PORTFOLIO.SARAWAK.filter(function (d) { return !d.timbalan; }) : K.SB(p) ? K.PORTFOLIO.SABAH : K.PORTFOLIO.DUN;
     return (L || []).filter(function (d) { return d.id !== 'exco_agama' || !K.bolehAgama || K.bolehAgama(p); }).map(function (d) { return { id: d.id, nama: String(d.nama), ikon: d.ikon || '' }; });
   }
   /** Kunci penggal: lantikan MB terakhir (tahun-bulan) + negeri. */
