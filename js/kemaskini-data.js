@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.28', t: '2026-12-24', r: ['Rundingan membentuk kerajaan negeri', 'State government coalition talks'], b: [
+      { i: '🏛️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['DUN tergantung', 'Hung State Assembly'], d: ['Pengerusi Badan Perhubungan Negeri ada 3 hari untuk mencari rakan dan membentuk kerajaan negeri.', 'The State Liaison Committee Chairman has 3 days to find partners and form the state government.'] },
+      { i: '📜', w: 3, p: 1, t: ['Kerusi EXCO dan janji negeri', 'EXCO seats and state promises'], d: ['Tawaran anda mesti ditunaikan selepas kerajaan dibentuk.', 'Your offers must be honoured after the government is formed.'] }], f: [] },
     { v: 'v16.27', t: '2026-12-24', r: ['Istiadat angkat sumpah 3D', '3D swearing-in ceremony'], b: [
       { i: '👑', w: 5, t: ['Istiadat angkat sumpah 3D', '3D swearing-in ceremony'], d: ['Dimainkan selepas kerajaan dibentuk. Jika bukan ketua, anda duduk menyaksikannya.', 'It plays after a government is formed. If you are not the leader, you watch from your seat.'] },
       { i: '🏛️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['Siapa memerintah', 'Who is in power'], d: ['Lihat PM, Menteri Besar, kabinet, EXCO dan pemimpin terdahulu, walaupun anda pembangkang.', 'See the PM, Menteri Besar, Cabinet, EXCO and former leaders, even in opposition.'] },

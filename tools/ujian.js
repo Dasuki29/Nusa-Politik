@@ -6313,6 +6313,26 @@ ujian('v16.27: siapa memerintah: PM, MB, kabinet lawan, EXCO, sejarah; kerusi ik
   [0, 100, 250, 900].forEach((ip) => { P.tetap({ ip: ip }); const j = g.NusaIP(20), a = L().ip; S.applyEffects({ ip: 20 }, { kiraTindakan: false }); sama(L().ip - a, j, 'IP pada ' + ip); });
 });
 
+ujian('v16.28: DUN tergantung: Pengerusi Badan Perhubungan berunding 3 hari, perjanjian, MB, EXCO rakan, janji negeri', () => {
+  const M = g.MyPolitikMeja, PR = g.MyPolitikPRU, A = g.NusaPaparan, KB = g.MyPolitikKabinet, X = g.MyPolitikExco, PG = g.MyPolitikPemerintah, NG = g.MyPolitikNegeri, L = () => S.loadPlayer(), asal = NG.status;
+  try {
+    NG.status = (p) => Object.assign({}, asal(p), { sayaPengerusi: true, bp: Object.assign({}, asal(p).bp, { pengerusi: { nama: p.nama, pemain: true } }) });
+    const mula = (kr, x) => { P.daftar({}); const n = L().negeri; P.tetap(Object.assign({ tahun: 2031, bulan: 3, parti: 'UMNO', jawatan: 'Ketua Bahagian', reputasi: 60, ap: 10, myr: 90000, pru: { status: { jenis: 'ADUN', kerusi: 'Indera Kayangan', kerajaan: false }, hubunganGabungan: 60, sejarah: [] }, kerusiNasional: { tahun: 2031, bulan: 3, parti: 40, rakan: 30, bebas: 2, pembangkang: 150, kerajaan: false, dun: { jumlah: 36, kerajaan: kr, bebas: 3, pembangkang: 33 - kr, negeri: n, pecah: { PH: 16 - Math.floor(kr / 2), PN: 17 - Math.ceil(kr / 2) } } } }, x || {})); };
+    mula(20); sama(M.calonNegeri(L()).length, 0, 'majoriti sendiri: tiada rundingan'); mula(14); betul(M.adaNegeri(L())); NG.status = asal; sama(M.adaNegeri(L()), false, 'bukan Pengerusi'); NG.status = (p) => Object.assign({}, asal(p), { sayaPengerusi: true, bp: Object.assign({}, asal(p).bp, { pengerusi: { nama: p.nama, pemain: true } }) });
+    let r = M.mulaNegeri(); betul(r.ok, r.ralat); sama(r.meja.had, 3); sama(r.meja.maj, 19); betul(M.semak(r.meja, 'PH', 'tpm') !== ''); betul(!M.sahkanNegeri().ok);
+    r = M.tawar('negeri', 'PH', 'menteri'); betul(r.ok, r.ralat); r = M.tawar('negeri', 'PH', 'janji'); betul(r.ok); if (!r.setuju) { r = M.tawar('negeri', 'PH', 'desak', { rng: () => 0 }); } betul(r.setuju, JSON.stringify(r.meja.r.PH));
+    const pw0 = L().kesetiaan.perwakilan; r = M.sahkanNegeri(); betul(r.ok && r.buka, JSON.stringify(r)); betul(L().kesetiaan.perwakilan < pw0); let d = L().kerusiNasional.dun; betul(d.kerajaan >= 19); sama(d.kerajaan + d.bebas + d.pembangkang, 36); let v = A.kerusiGabungan(L()).dun; sama(v.BN + v.PH + v.PN + v.LAIN, 36); sama(v.PH, 0);
+    betul(PR.semuaStatus(L())[0].kerajaan, 'ADUN kini kerajaan'); const m = KB.maklumatMB(L()); betul(m.boleh, m.sebab); sama(m.peluang, 100); sama(PG.kuasa(L(), true).rakan.join(), 'PH'); sama(L().janjiGabungan[0].negeri, L().negeri); betul(M.janji(L())[0].nama === M.CONFIG.DASAR_NEGERI.PH); sama(M.adaNegeri(L()), false);
+    betul(KB.tuntutMB({ rng: () => 0.99 }).dilantik, 'MB'); sama(X.nilai(L(), X.lalai(L())).kuotaRakan, 3, 'EXCO dijanjikan'); 
+    /* janji negeri luput: Reputasi, tanpa kestabilan gabungan persekutuan */
+    P.tetap({ tahun: 2033, bulan: 4, reputasi: 60 }); const ev = M.prosesBulan().peristiwa; betul(ev.length === 1 && /Reputasi -3/.test(ev[0].mesej), JSON.stringify(ev)); sama(L().reputasi, 57);
+    /* rakan lebih besar: jawatan MB miliknya, EXCO masih boleh */
+    mula(8); M.mulaNegeri(); const k = M.mejaNegeri(L()).r.PN.besar ? 'PN' : 'PH'; r = M.tawar('negeri', k, 'desak', { rng: () => 0 }); betul(r.setuju); r = M.sahkanNegeri(); betul(r.ok && r.mbRakan, JSON.stringify(r)); betul(/rakan gabungan yang lebih besar/.test(KB.maklumatMB(L()).sebab)); sama(PG.kuasa(L(), true).gab, k);
+    /* gagal */
+    mula(14); M.mulaNegeri(); M.tawar('negeri', 'PH', 'desak', { rng: () => 0.99 }); betul(M.gagalNegeri().guna); sama(PR.getPRU(L()).hubunganGabungan, 55); sama(M.adaNegeri(L()), false); betul(PR.semuaStatus(L())[0].kerajaan === false);
+  } finally { NG.status = asal; }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

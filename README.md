@@ -169,6 +169,7 @@ Modul utama dalam `js/`:
 | `js/senat.js`, `js/senat-ui.js` (v14.21, v16.24) | Dewan Negara: Senator, sub-tab, carta 70 kerusi, Yang di-Pertua, laluan ke Kabinet (rombakan Julai, lobi tahunan, tawaran selepas PRU) |
 | `js/pemerintah.js`, `js/pemerintah-ui.js` (v16.27) | Siapa memerintah: PM, MB, kabinet, EXCO, sejarah; carta kepimpinan parti |
 | `js/sumpah-3d.js`, `tools/dewan3d/sumpah.mjs` (v16.27) | Istiadat angkat sumpah 3D |
+| `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
 | `js/telefon.js`, `css/telefon.css`, `js/lebih-ui.js` (v16.19) | Paparan telefon ringkas (≤600px) dan kerja lebih masa (+1 AP dibayar dengan Stress; enjin dalam `js/stress.js` CONFIG.LEBIH) |

@@ -698,6 +698,8 @@
   function adaRundingan(n) { var R = RGm(); return !!(n && n.status === 'PEMBANGKANG' && R && R.calon(S.loadPlayer()).length); }
   /** v16.27: istiadat angkat sumpah 3D (js/sumpah-3d.js), sekali setiap pilihan raya. */
   async function sumpah() { if (W.NusaSumpah3D) { try { await W.NusaSumpah3D.semak(); } catch (e) { /* paparan sahaja */ } } }
+  /** v16.28: DUN tergantung: Pengerusi Badan Perhubungan Negeri berunding 3 hari (js/meja.js). Pulangan: true jika lobi kerajaan negeri dibuka. */
+  async function negeriTergantung() { if (!W.NusaMejaUI || !W.NusaMejaUI.negeri) { return false; } var r = await W.NusaMejaUI.negeri(); segarkan(); return !!(r && r.buka); }
   async function nasional() {
     var p = S.loadPlayer(), n = PRU.nasionalTertunggak(p);
     if (!n) { return; }
@@ -736,6 +738,7 @@
     if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
     segarkan();
     await modal({ tajuk: r.hasil === 'PM' ? '👑 Perdana Menteri Malaysia' : r.hasil === 'TPM' ? '🤝 Timbalan Perdana Menteri' : r.hasil === 'KABINET' ? '🗂️ Kabinet' : r.hasil === 'MB' ? '🏛️ ' + (mbP ? mbP.label : 'Menteri Besar') : '🪧 Pembangkang', isi: '<p>' + esc(r.mesej) + '</p>' + (r.hasil === 'PM' || r.hasil === 'TPM' ? '<p style="font-size:.85rem">Elaun bulanan, isu kementerian dan risiko rombakan berjalan seperti jawatan kabinet lain.</p>' : '') });
+    if (await negeriTergantung()) { r.bukaLobi = true; }                          // v16.28
     if (r.bukaLobi) { var mbN = KB && KB.maklumatMB ? KB.maklumatMB(S.loadPlayer()) : null; if (mbN && mbN.boleh) { await menteriBesar(); } else { await lobi(); } }   // v13.21: MB dahulu jika layak (pilihan Lobi portfolio biasa kekal)
     segarkan();
     await sumpah();                                                             // v16.27
@@ -752,7 +755,7 @@
     var buka = a.keputusan.kabinetBuka;
     PRU.tutupKeputusan(); segarkan();
     if (PRU.nasionalTertunggak(S.loadPlayer())) { await nasional(); }
-    else { var hw = W.NusaMejaUI ? await W.NusaMejaUI.wakil() : null; if (hw && hw.buka) { buka = true; } }   // v16.26: wakil runding (Timbalan / Naib Presiden)
+    else { var hw = W.NusaMejaUI ? await W.NusaMejaUI.wakil() : null; if (hw && hw.buka) { buka = true; } if (await negeriTergantung()) { buka = true; } }   // v16.26: wakil runding (Timbalan / Naib Presiden)
     if (PRU.nasionalTertunggak(S.loadPlayer())) { segarkan(); }
     else if (buka && W.MyPolitikLaluanUI && await W.MyPolitikLaluanUI.kompromi()) { segarkan(); }   // v14.84: calon kompromi PM (Presiden bukan Ahli Parlimen)
     else if (buka) { var mbk = KB && KB.maklumatMB ? KB.maklumatMB(S.loadPlayer()) : null; if (mbk && mbk.boleh) { await menteriBesar(); } else { await lobi(); } }
@@ -849,7 +852,7 @@
     var isi = m.sendiri
       ? '<p>Parti anda menang <b>' + m.parti + '</b> daripada ' + m.jumlah + ' kerusi DUN (majoriti ' + m.ambang + '). Anda boleh mengangkat sumpah sebagai <b>' + esc(m.label) + '</b>.</p>'
       : !m.jumlah ? '<p>Rakan gabungan turut menuntut jawatan itu. Peluang menuntut ' + esc(m.label) + ': ± <b>' + m.peluang + '%</b>.</p><p style="font-size:.82rem">Gagal: hubungan gabungan -10 dan anda ditawarkan ' + (SW(p.parti) ? 'Menteri Kanan' : 'EXCO Kanan') + '.</p>'
-      : '<p>Parti anda <b>' + m.parti + '</b> kerusi + rakan gabungan <b>' + m.rakan + '</b> = <b>' + m.gabungan + '</b> daripada ' + m.jumlah + ' (majoriti ' + m.ambang + '). Bahagian kerusi parti dalam gabungan: <b>' + m.kongsi + '%</b>. Peluang menuntut ' + esc(m.label) + ': ± <b>' + m.peluang + '%</b>.</p><p style="font-size:.82rem">Gagal: hubungan gabungan -10 dan anda ditawarkan EXCO Kanan.</p>';
+      : '<p>Parti anda <b>' + m.parti + '</b> kerusi + rakan gabungan <b>' + m.rakan + '</b> = <b>' + m.gabungan + '</b> daripada ' + m.jumlah + ' (majoriti ' + m.ambang + '). Bahagian kerusi parti dalam gabungan: <b>' + m.kongsi + '%</b>. ' + (m.janji ? '<span>Jawatan ini sudah dipersetujui dalam perjanjian gabungan.</span></p>' : 'Peluang menuntut ' + esc(m.label) + ': ± <b>' + m.peluang + '%</b>.</p><p style="font-size:.82rem">Gagal: hubungan gabungan -10 dan anda ditawarkan EXCO Kanan.</p>');
     var LUI = W.MyPolitikLaluanUI, cm = m.calon; if (LUI && cm) { isi += LUI.htmlCalonMB(cm); }   // v14.84: calon pilihan Presiden
     var kL = KB.ringkasan(p), laluan = !!(kL.lobi && kL.lobi.sumber === 'PARLIMEN');   // v13.40: Pilih Laluan Kerajaan (MP + ADUN + Pengerusi Badan Perhubungan)
     var id = await modal({ tajuk: laluan ? '🏛️ Pilih Laluan Kerajaan' : '👔 ' + esc(m.label) + ' ' + esc(m.negeri),
@@ -1054,5 +1057,5 @@
     else if (a === 'exco-tab') { var tid = t.getAttribute('data-id'), kems = W.MyPolitikKementerian ? W.MyPolitikKementerian.senarai().map(function (mk) { return mk.def.kunci; }) : []; tabEXCO = ['pejabat', 'mof', 'kdn', 'mindef', 'kkdw', 'pm', 'tpm', 'kln'].concat(kems).indexOf(tid) >= 0 ? tid : 'ringkasan'; segarkan(); } else if (a === 'exco-tindak') { tindakEXCO(t.getAttribute('data-id')); }   // v13.69
   });
 
-  W.NusaPRU_UI = {  nasional: nasional, musim: musim, kad: kad, bahagianTindakan: bahagianTindakan, kadProfil: kadProfil, lencana: lencana, selepasBulan: selepasBulan, alir: alir, kejutan: kejutan, keputusan: keputusan, lobi: lobi, acara: acara, selesai: selesai };
+  W.NusaPRU_UI = {  nasional: nasional, musim: musim, kad: kad, bahagianTindakan: bahagianTindakan, kadProfil: kadProfil, lencana: lencana, selepasBulan: selepasBulan, alir: alir, kejutan: kejutan, keputusan: keputusan, lobi: lobi, menteriBesar: menteriBesar, acara: acara, selesai: selesai };
 })(window);

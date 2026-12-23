@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.28 — Rundingan kerajaan negeri (maklum balas baris 102, bahagian negeri)
+
+- **DUN tergantung**: Pengerusi Badan Perhubungan Negeri berunding 3 hari apabila gabungan sendiri kurang majoriti dan tiada blok lawan bermajoriti. Tawaran: kerusi EXCO (maks 2 setiap rakan) dan janji negeri; tiada jawatan Timbalan PM. Hanya semenanjung; Sabah dan Sarawak menggunakan anggaran PRN sendiri.
+- Berjaya: IP +10 (sebelum redaman), Reputasi +2, ADUN menjadi kerajaan, jawatan MB / KM pasti ditawarkan kepada Pengerusi yang juga ADUN. Rakan yang lebih besar memegang jawatan MB / KM; pemain masih boleh melobi EXCO.
+- Kerusi EXCO yang dijanjikan ditambah kepada kuota rakan dalam barisan EXCO. Janji negeri tidak ditunaikan dalam 24 bulan: Reputasi -3, hubungan gabungan -8.
+- Banner di tab Tindakan jika rundingan belum selesai. "Siapa memerintah" memaparkan rakan kerajaan negeri.
+
 ## v16.27 — Istiadat angkat sumpah 3D, siapa memerintah (maklum balas baris 90, 116, 119, 122, 123)
 
 - **Istiadat angkat sumpah 3D** selepas PRU / PRN, sekali setiap pilihan raya: ketua kerajaan (PM, MB, KM, Premier), beramai-ramai (Timbalan PM, Menteri, EXCO), atau menyaksikan (wakil rakyat kerajaan). Dewan dan panji ikut negeri; singgahsana kosong (tiada watak Agong, Sultan atau Tuan Yang Terutama). Langkau, dan dimatikan bersama animasi istiadat gelaran. Enjin `tools/dewan3d/sumpah.mjs`.

@@ -46,7 +46,11 @@
   function adalahExco(p) { var k = p ? kab(p) : null; return !!(k && k.hasGovernmentRole && k.roleLevel === 'EXCO_NEGERI'); }
   function negeri(p) { return String((p && p.negeri) || '').toLowerCase(); }
   function beraja(p) { var K = KB(); return BERAJA.indexOf(negeri(p)) >= 0 && !(K && (K.SW(p.parti) || K.SB(p))); }
-  function rakanParti(p) { return (RAKAN[p && p.parti] || []).slice(); }
+  var RAKAN_NG = { PH: ['PKR', 'DAP', 'AMANAH'], PN: ['PAS', 'BERSATU'], BN: ['UMNO', 'MCA'] };
+  function pjNegeri(p) { var M = modul('MyPolitikMeja', 'meja.js'); return M && M.perjanjianNegeri ? M.perjanjianNegeri(p) : null; }   // v16.28
+  function rakanParti(p) { var l = (RAKAN[p && p.parti] || []).slice(), pj = pjNegeri(p); if (pj) { pj.rakan.forEach(function (k) { (RAKAN_NG[k] || []).forEach(function (x) { if (x !== p.parti && l.indexOf(x) < 0) { l.push(x); } }); }); } return l; }
+  /** v16.28: kerusi EXCO yang dijanjikan kepada rakan rundingan ditambah kepada kuota rakan. */
+  function kuotaRakan(p) { var pj = pjNegeri(p); return CONFIG.KUOTA_RAKAN + (pj ? Math.min(3, pj.exco || 0) : 0); }
   /** Senarai portfolio EXCO bagi negeri pemain (tanpa portfolio MB). */
   function portfolio(p) {
     var K = KB(); if (!K || !K.PORTFOLIO) { return []; }
@@ -103,7 +107,7 @@
         if (!terbaik) { break; } pl[terbaik.s.id] = terbaik.c.id; ada++;
       }
     }
-    if (rakanParti(p).length) { penuhi(function (c) { return c.jenis === 'rakan'; }, CONFIG.KUOTA_RAKAN); }
+    if (rakanParti(p).length) { penuhi(function (c) { return c.jenis === 'rakan'; }, kuotaRakan(p)); }
     penuhi(function (c) { return c.wanita; }, CONFIG.KUOTA_WANITA);
     return pl;
   }
@@ -116,7 +120,7 @@
     var kananTertinggal = Math.min(CONFIG.KANAN_MAKS, kanan.filter(function (x) { return dipilih.indexOf(x) < 0; }).length);
     return { slot: sl, pilih: pl, dipilih: dipilih, kecekapan: cek, kesetiaan: set, tadbir: Math.round(CONFIG.TADBIR_ASAS + cek * CONFIG.TADBIR_FAKTOR),
       stabilBulanan: set >= CONFIG.SETIA_TINGGI ? CONFIG.STABIL.tinggi : set >= CONFIG.SETIA_SEDERHANA ? CONFIG.STABIL.sederhana : CONFIG.STABIL.rendah,
-      rakan: rakan, adaRakan: adaRakan, penaltiRakan: adaRakan ? Math.max(0, CONFIG.KUOTA_RAKAN - rakan) * CONFIG.PENALTI_RAKAN : 0,
+      rakan: rakan, adaRakan: adaRakan, kuotaRakan: kuotaRakan(p), penaltiRakan: adaRakan ? Math.max(0, kuotaRakan(p) - rakan) * CONFIG.PENALTI_RAKAN : 0,
       wanita: wanita, penaltiWanita: wanita < CONFIG.KUOTA_WANITA ? CONFIG.PENALTI_WANITA : 0, pencabar: dipilih.filter(function (c) { return c.pencabar; }).length,
       kananTertinggal: kananTertinggal, beraja: beraja(p), risikoIstana: beraja(p) ? dipilih.filter(function (c) { return c.integriti < CONFIG.INTEGRITI_ISTANA; }).length : 0 };
   }

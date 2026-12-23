@@ -9,6 +9,9 @@
      - Seorang rakan turut didekati gabungan lawan: persetujuannya turun 5 setiap hari yang dia tidak dirunding.
      - Timbalan / Naib Presiden: dilantik wakil runding (2 hari, paling banyak dua rakan, tanpa tawaran Timbalan PM). Hasil hanya menambah kerusi.
      - Janji gabungan: 3 langkah (1 AP, RM 5,000). Tidak ditunaikan: kestabilan gabungan -15, hubungan gabungan -8.
+     - v16.28 Kerajaan negeri: DUN tergantung (gabungan sendiri kurang separuh DUN + 1, tiada blok lawan bermajoriti), Pengerusi Badan Perhubungan Negeri,
+       3 hari. Tawaran: kerusi EXCO (maks 2 setiap rakan) dan janji negeri; tiada jawatan Timbalan PM. Rakan lebih besar memegang jawatan MB / KM.
+       Sabah, Sarawak dan Wilayah Persekutuan: tidak terlibat (anggaran PRN sendiri / tiada DUN).
    State: p.pru.nasional.meja (Presiden), p.pru.wakil { kunci, status, meja, jaya } , p.janjiGabungan [{ kod, tahun, mula, tamat, maju }]
    ANDAIAN: semua angka ialah angka permainan.
    ========================================================================== */
@@ -33,18 +36,21 @@
     GAGAL_HUBUNGAN: -5,
     WAKIL: { hari: 2, rakan: 2, pangkat: 10, ip: 15, lobi: 0.10, maksKerusi: 32 },
     JANJI: { langkah: 3, ap: 1, myr: 5000, kestabilan: -15, hubungan: -8, siap: { hubungan: 5, reputasi: 1 } },
+    NEGERI: { hari: 3, mula: 0.6, exco: 2, ip: 10, reputasi: 2, janjiReputasi: -3 },
+    DASAR_NEGERI: { PH: 'Pakej tadbir urus negeri', PN: 'Dana masjid dan sekolah agama negeri', BN: 'Dana jalan luar bandar negeri', BEBAS: 'Peruntukan kawasan ADUN Bebas' },
     DASAR: { GPS: 'Peruntukan luar bandar Sarawak', GRS: 'Dana pembangunan Sabah', BEBAS: 'Peruntukan kawasan Ahli Parlimen Bebas', PH: 'Pakej reformasi institusi', PN: 'Dana pembangunan Pantai Timur', BN: 'Dana ekonomi luar bandar' } };
 
   function tawaranDiberi(m) { return Object.keys(m.r).some(function (k) { return m.r[k].tpm && !m.r[k].keluar; }); }
   /** Bina meja daripada calon rakan (js/rundingan.js). */
-  function bina(calon, sendiri, hari) {
-    var m = { hari: 1, had: hari, guna: 0, sendiri: sendiri, r: {}, dekat: null, lawan: null }, lawan = null, dekat = null;
+  function bina(calon, sendiri, hari, ng) {
+    var mula = ng ? CONFIG.NEGERI.mula : CONFIG.MULA, m = { hari: 1, had: hari, guna: 0, sendiri: sendiri, r: {}, dekat: null, lawan: null }, lawan = null, dekat = null;
     calon.forEach(function (x) {
       var besar = x.slot !== 'BEBAS' && x.n > sendiri;
-      m.r[x.kod] = { kod: x.kod, nama: x.nama, slot: x.slot, n: x.n, akarUmbi: x.akarUmbi || 0, sebab: x.sebab || '', besar: besar, s: x.kesediaan ? clamp(Math.round(x.kesediaan * CONFIG.MULA) + (besar ? CONFIG.BESAR : 0), CONFIG.MIN, CONFIG.SETUJU - 1) : 0, menteri: 0, hujah: 0, tpm: false, janji: false, setuju: false, keluar: false };
+      m.r[x.kod] = { kod: x.kod, nama: x.nama, slot: x.slot, n: x.n, akarUmbi: x.akarUmbi || 0, sebab: x.sebab || '', besar: besar, s: x.kesediaan ? clamp(Math.round(x.kesediaan * mula) + (besar ? CONFIG.BESAR : 0), CONFIG.MIN, CONFIG.SETUJU - 1) : 0, menteri: 0, hujah: 0, tpm: false, janji: false, setuju: false, keluar: false };
       if (/^(PH|PN|BN)$/.test(x.kod) && (!lawan || x.n > lawan.n)) { lawan = x; }
       if (x.slot !== 'BEBAS' && !x.akarUmbi && x.kesediaan && (!dekat || x.n > dekat.n)) { dekat = x; }
     });
+    if (ng) { m.maj = ng.maj; m.jum = ng.jum; m.negeri = ng.negeri; return m; }
     if (lawan && dekat && lawan.kod !== dekat.kod) { m.lawan = lawan.kod; m.dekat = dekat.kod; }
     return m;
   }
@@ -95,8 +101,8 @@
   function semak(m, kod, jenis) {
     var x = m && m.r[kod], T = CONFIG.TAWARAN; if (!x) { return 'Rakan tidak dijumpai.'; }
     if (m.hari > m.had) { return 'Tempoh rundingan sudah tamat.'; } if (x.setuju) { return 'Rakan ini sudah bersetuju.'; } if (x.keluar) { return 'Rakan ini sudah keluar daripada rundingan.'; } if (!x.s) { return x.sebab || 'Rakan ini tidak boleh dirunding.'; }
-    if (jenis === 'tpm') { if (m.wakil) { return 'Hanya Presiden boleh menawarkan jawatan ini.'; } if (x.besar || x.slot === 'BEBAS') { return 'Tidak sesuai untuk rakan ini.'; } return tawaranDiberi(m) ? 'Jawatan ini sudah ditawarkan.' : ''; }
-    if (jenis === 'menteri') { return x.menteri >= T.menteri.maks ? 'Paling banyak ' + T.menteri.maks + ' jawatan.' : ''; }
+    if (jenis === 'tpm') { if (m.negeri) { return 'Tawaran tidak sah.'; } if (m.wakil) { return 'Hanya Presiden boleh menawarkan jawatan ini.'; } if (x.besar || x.slot === 'BEBAS') { return 'Tidak sesuai untuk rakan ini.'; } return tawaranDiberi(m) ? 'Jawatan ini sudah ditawarkan.' : ''; }
+    if (jenis === 'menteri') { var mk = m.negeri ? CONFIG.NEGERI.exco : T.menteri.maks; return x.menteri >= mk ? 'Paling banyak ' + mk + ' jawatan.' : ''; }
     if (jenis === 'janji') { return x.janji ? 'Sudah dijanjikan.' : ''; }
     return T[jenis] ? '' : 'Tawaran tidak sah.';
   }
@@ -108,7 +114,7 @@
   function peluangDesak(x) { var D = CONFIG.TAWARAN.desak; return clamp(x.s / D.bahagi, D.min, D.maks); }
   /** Buat satu tawaran (satu hari). siapa = 'presiden' | 'wakil'. */
   function tawar(siapa, kod, jenis, o) {
-    var p = S().loadPlayer(), w = siapa === 'wakil' ? wakil(p) : null, m0 = siapa === 'wakil' ? (w && w.status === 'runding' ? w.meja : null) : mejaPresiden(p); if (!m0) { return { ok: false, ralat: 'Tiada rundingan kerajaan.' }; }
+    var p = S().loadPlayer(), w = siapa === 'wakil' ? wakil(p) : null, m0 = siapa === 'negeri' ? mejaNegeri(p) : siapa === 'wakil' ? (w && w.status === 'runding' ? w.meja : null) : mejaPresiden(p); if (!m0) { return { ok: false, ralat: 'Tiada rundingan kerajaan.' }; }
     var e = semak(m0, kod, jenis); if (e) { return { ok: false, ralat: e }; }
     var m = salin(m0), x = m.r[kod], T = CONFIG.TAWARAN, r = rng(o), v = nilaiTawaran(x, jenis), n = v[0], putus = false;
     if (jenis === 'tpm') { x.tpm = true; } else if (jenis === 'menteri') { x.menteri++; } else if (jenis === 'janji') { x.janji = true; }
@@ -117,19 +123,19 @@
     if (putus) { x.keluar = true; x.s = 0; x.tpm = false; x.menteri = 0; x.janji = false; } else { x.s = clamp(x.s + n, 0, 100); if (x.s >= CONFIG.SETUJU) { x.setuju = true; } }
     var d = m.dekat && m.dekat !== kod ? m.r[m.dekat] : null, turun = 0; if (d && !d.setuju && !d.keluar) { turun = Math.min(CONFIG.SUSUT, d.s - CONFIG.MIN); d.s -= turun; }
     m.hari++; m.guna++;
-    var pru = salin(PR().getPRU(p)); if (siapa === 'wakil') { pru.wakil.meja = m; } else { pru.nasional.meja = m; }
+    var pru = salin(PR().getPRU(p)); if (siapa === 'negeri') { pru.mejaNegeri.meja = m; } else if (siapa === 'wakil') { pru.wakil.meja = m; } else { pru.nasional.meja = m; }
     var h = S().applyEffects({}, { kiraTindakan: false, patch: { pru: pru } }); if (!h.ok) { return { ok: false, ralat: h.ralat }; }
     var nm = kod === 'BEBAS' ? 'Calon bebas' : kod;
     return { ok: true, setuju: x.setuju, keluar: putus, n: n, meja: m, mesej: putus ? nm + ' keluar daripada rundingan.' : x.setuju ? nm + ' bersetuju menyertai kerajaan.' : nm + ': persetujuan +' + n + ' (' + x.s + ' / ' + CONFIG.SETUJU + ').', turun: turun > 0 ? m.dekat : null };
   }
   /** Keputusan meja: boleh disahkan? masih ada hari? masih mungkin? */
-  function status(m) { var j = jumlah(m), baki = Math.max(0, m.had - m.hari + 1), ada = Object.keys(m.r).some(function (k) { var x = m.r[k]; return x.s && !x.setuju && !x.keluar; }); return { jumlah: j, cukup: j >= CONFIG.MAJORITI, baki: baki, terus: baki > 0 && ada, harga: harga(m) }; }
+  function status(m) { var j = jumlah(m), baki = Math.max(0, m.had - m.hari + 1), ada = Object.keys(m.r).some(function (k) { var x = m.r[k]; return x.s && !x.setuju && !x.keluar; }); return { jumlah: j, cukup: j >= (m.maj || CONFIG.MAJORITI), baki: baki, terus: baki > 0 && ada, harga: harga(m) }; }
 
   function sahkanPresiden() {
     var p = S().loadPlayer(), m = mejaPresiden(p); if (!m) { return { ok: false, ralat: 'Tiada rundingan kerajaan.' }; }
     var st = status(m); if (!st.cukup) { return { ok: false, ralat: 'Jumlah kerusi ' + st.jumlah + ' belum mencapai ' + CONFIG.MAJORITI + '.' }; }
     var h = PR().terimaGabungan(setuju(m), st.harga); if (!h.ok) { return h; }
-    if (st.harga.janji.length) { p = S().loadPlayer(); S().applyEffects({}, { kiraTindakan: false, patch: { janjiGabungan: st.harga.janji.map(function (k) { return { kod: k, tahun: p.tahun, bulan: p.bulan, mula: idx(p), tamat: idx(p) + CONFIG.TAWARAN.janji.bulan, maju: 0 }; }) } }); }
+    if (st.harga.janji.length) { p = S().loadPlayer(); S().applyEffects({}, { kiraTindakan: false, patch: { janjiGabungan: (Array.isArray(p.janjiGabungan) ? p.janjiGabungan : []).filter(function (x) { return x.negeri; }).concat(st.harga.janji.map(function (k) { return { kod: k, tahun: p.tahun, bulan: p.bulan, mula: idx(p), tamat: idx(p) + CONFIG.TAWARAN.janji.bulan, maju: 0 }; })) } }); }
     return h;
   }
   function gagalPresiden() {
@@ -160,10 +166,57 @@
   /** Bonus lobi portfolio (js/kabinet.js): wakil runding yang berjaya, penggal itu sahaja. */
   function bonusLobi(p, def) { var w = p && p.pru && p.pru.wakil, kn = p && p.kerusiNasional; return w && w.lobi && kn && w.kunci === kn.tahun + '-' + kn.bulan && def && !/^EXCO/.test(def.tahap || '') ? CONFIG.WAKIL.lobi : 0; }
 
+  /* ---------- Kerajaan negeri (v16.28) ---------- */
+  function ketuaNegeri(p) { var N = modul('MyPolitikNegeri', 'negeri.js'); try { if (N && N.serantau && N.serantau(p)) { return false; } return !!(N && N.status && N.status(p).sayaPengerusi); } catch (e) { return false; } }
+  function kunciDun(p) { var kn = p && p.kerusiNasional; return kn && kn.dun ? kn.tahun + '-' + kn.bulan : ''; }
+  function rekodNegeri(p) { var x = p && p.pru && p.pru.mejaNegeri; return x && x.kunci === kunciDun(p) && x.negeri === p.kerusiNasional.dun.negeri ? x : null; }
+  /** Calon rakan di DUN: [{ kod, slot, nama, n, kesediaan, akarUmbi }] apabila DUN tergantung, bulan pilihan raya itu sahaja; [] jika tiada. */
+  function calonNegeri(p) {
+    var P = PR(), R = RG(), A = modul('NusaPaparan', 'paparan.js'), pru = P && P.getPRU ? P.getPRU(p) : null, kn = p && p.kerusiNasional, d = kn && kn.dun, g = R && R.gabPemain ? R.gabPemain(p) : null, x = rekodNegeri(p);
+    if (!p || p.tamat || !pru || pru.aktif || !d || !g || !A || kunciDun(p) !== p.tahun + '-' + p.bulan || (P.nasionalTertunggak && P.nasionalTertunggak(p)) || (x && x.selesai) || /sabah|sarawak|wilayah|kuala lumpur|putrajaya|labuan/i.test(String(d.negeri || '')) || String(d.negeri || '').toLowerCase() !== String(p.negeri || '').toLowerCase()) { return []; }
+    var maj = Math.floor(d.jumlah / 2) + 1, v = A.kerusiGabungan(p).dun; if (!v || d.kerajaan < 1 || d.kerajaan >= maj || v.PH >= maj || v.PN >= maj || !ketuaNegeri(p)) { return []; }
+    var KS = R.CONFIG.KESEDIAAN[g], TR = R.CONFIG.TRADISI[g] || {}, kod = g === 'PH' ? { PH: 'BN', PN: 'PN' } : { PH: 'PH', PN: g === 'PN' ? 'BN' : 'PN' }, adj = ((Number(pru.hubunganGabungan) || 50) - 50) * R.CONFIG.ADJ.hubungan + ((Number(p.reputasi) || 50) - 50) * R.CONFIG.ADJ.reputasi;
+    var PS = g === 'PN' ? modul('MyPolitikPAS', 'pas.js') : null, restu = PS && PS.restu ? PS.restu(p) : null, had = R.CONFIG.PAS;
+    return [{ kod: kod.PH, slot: 'PH', n: v.PH }, { kod: kod.PN, slot: 'PN', n: v.PN }, { kod: 'BEBAS', slot: 'BEBAS', n: v.LAIN }].filter(function (z) { return z.n > 0; }).map(function (z) {
+      var k = clamp(Math.round(KS[z.kod] + adj), 5, 95), sebab = '', perlu = z.kod === 'PH' ? had.restuPH : had.restu; if (restu !== null && restu < perlu) { k = 0; sebab = 'Perlu Restu Majlis Syura sekurang-kurangnya ' + perlu + '.'; }
+      return { kod: z.kod, slot: z.slot, nama: R.CONFIG.NAMA[z.kod], n: z.n, kesediaan: k, akarUmbi: TR[z.kod] || 0, sebab: sebab };
+    });
+  }
+  function adaNegeri(p) { var x = rekodNegeri(p); return !!(x && !x.selesai && x.meja && !(PR().nasionalTertunggak && PR().nasionalTertunggak(p))) || calonNegeri(p).length > 0; }
+  function mejaNegeri(p) { var x = rekodNegeri(p); return x && !x.selesai ? x.meja || null : null; }
+  function mulaNegeri() {
+    var p = S().loadPlayer(), m = mejaNegeri(p); if (m) { return { ok: true, meja: m }; } var c = calonNegeri(p), d = p && p.kerusiNasional && p.kerusiNasional.dun; if (!c.length) { return { ok: false, ralat: 'Tiada rundingan kerajaan negeri.' }; }
+    var pru = salin(PR().getPRU(p)); pru.mejaNegeri = { kunci: kunciDun(p), negeri: d.negeri, meja: bina(c, d.kerajaan, CONFIG.NEGERI.hari, { maj: Math.floor(d.jumlah / 2) + 1, jum: d.jumlah, negeri: d.negeri }) };
+    var h = S().applyEffects({}, { kiraTindakan: false, patch: { pru: pru } }); return h.ok ? { ok: true, meja: pru.mejaNegeri.meja } : { ok: false, ralat: h.ralat };
+  }
+  function sahkanNegeri() {
+    var p = S().loadPlayer(), m = mejaNegeri(p); if (!m) { return { ok: false, ralat: 'Tiada rundingan kerajaan negeri.' }; } var st = status(m), ya = setuju(m), hg = st.harga, N = CONFIG.NEGERI;
+    if (!st.cukup) { return { ok: false, ralat: 'Jumlah kerusi ' + st.jumlah + ' belum mencapai ' + m.maj + '.' }; }
+    var v = modul('NusaPaparan', 'paparan.js').kerusiGabungan(p).dun, kn = salin(p.kerusiNasional), d = kn.dun, pc = { PH: v.PH, PN: v.PN }, pru = salin(PR().getPRU(p)), besar = ya.filter(function (x) { return x.besar; }).sort(function (a, b) { return b.n - a.n; })[0], kes = { ip: N.ip, reputasi: N.reputasi };
+    ya.forEach(function (x) { d.kerajaan += x.n; if (x.slot === 'BEBAS') { d.bebas = Math.max(0, d.bebas - x.n); } else { pc[x.slot] = Math.max(0, pc[x.slot] - x.n); } });
+    d.pecah = pc; d.ubah = { PH: 0, PN: 0 }; d.pembangkang = d.jumlah - d.kerajaan - d.bebas;
+    pru.mejaNegeri = { kunci: kunciDun(p), negeri: d.negeri, selesai: true, jaya: true, mbRakan: besar ? besar.kod : null, asal: m.sendiri, rakan: ya.map(function (x) { return x.kod; }), exco: hg.menteri, janji: hg.janji }; var adun = false;
+    [pru.status, pru.statusKedua].forEach(function (x) { if (x && x.jenis === 'ADUN' && !x.bebas && !(x.lain && !x.negeriSama)) { x.kerajaan = true; adun = true; } });
+    if (hg.perwakilan) { kes.kesetiaan = { perwakilan: hg.perwakilan }; } if (hg.akarUmbi) { kes.kesetiaan = Object.assign(kes.kesetiaan || {}, { akarUmbi: hg.akarUmbi }); }
+    var patch = { pru: pru, kerusiNasional: kn }; if (hg.janji.length) { patch.janjiGabungan = (Array.isArray(p.janjiGabungan) ? p.janjiGabungan : []).filter(function (x) { return !x.negeri; }).concat(hg.janji.map(function (k) { return { kod: k, negeri: d.negeri, tahun: kn.tahun, bulan: kn.bulan, mula: idx(p), tamat: idx(p) + CONFIG.TAWARAN.janji.bulan, maju: 0 }; })); }
+    var h = S().applyEffects(kes, { kiraTindakan: false, patch: patch, log: { tindakan: 'pru_negeri', nama: 'Kerajaan negeri ' + d.negeri + ': bersama ' + pru.mejaNegeri.rakan.join(' + '), peringkat: 'ahli' } }); if (!h.ok) { return { ok: false, ralat: h.ralat }; }
+    var K = modul('MyPolitikKabinet', 'kabinet.js'), kb = K ? K.getKabinet(S().loadPlayer()) : null, buka = false; if (adun && kb && !kb.hasGovernmentRole) { buka = !!kb.lobi || !!(K.bukaLobi('DUN') || {}).ok; }
+    var lb = K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar', ay = ['Gabungan anda membentuk kerajaan negeri ' + d.negeri + ' dengan ' + st.jumlah + ' kerusi.', 'Rakan baharu: ' + pru.mejaNegeri.rakan.map(function (k) { return k === 'BEBAS' ? 'Bebas' : k; }).join(', ') + '.']; if (besar) { ay.push('Rakan lebih besar memegang jawatan ' + lb + '.'); }
+    return { ok: true, berjaya: true, buka: buka, jumlah: st.jumlah, mbRakan: !!besar, ayat: ay, mesej: ay.join(' ') };
+  }
+  function gagalNegeri() {
+    var p = S().loadPlayer(), m = mejaNegeri(p); if (!m) { return { ok: false, ralat: 'Tiada rundingan kerajaan negeri.' }; } var pru = salin(PR().getPRU(p)), guna = m.guna > 0; pru.mejaNegeri = { kunci: kunciDun(p), negeri: m.negeri, selesai: true, jaya: false }; if (guna) { pru.hubunganGabungan = clamp((Number(pru.hubunganGabungan) || 50) + CONFIG.GAGAL_HUBUNGAN, 0, 100); }
+    var h = S().applyEffects({}, { kiraTindakan: false, patch: { pru: pru }, log: { tindakan: 'pru_negeri', nama: guna ? 'Rundingan kerajaan negeri gagal' : 'Memilih menjadi pembangkang negeri', peringkat: 'ahli' } });
+    return h.ok ? { ok: true, guna: guna, mesej: guna ? 'Rundingan tamat tanpa majoriti. Pihak lain membentuk kerajaan negeri. Hubungan gabungan ' + CONFIG.GAGAL_HUBUNGAN + '.' : 'Anda memilih menjadi pembangkang di DUN.' } : { ok: false, ralat: h.ralat };
+  }
+  /** Perjanjian kerajaan negeri yang berkuat kuasa: { mbRakan, asal, rakan, exco, janji } atau null (js/kabinet.js, js/pemerintah.js, js/exco.js). */
+  function perjanjianNegeri(p) { var x = rekodNegeri(p); return x && x.selesai && x.jaya ? x : null; }
+  function namaJanji(x) { return (x.negeri ? CONFIG.DASAR_NEGERI : CONFIG.DASAR)[x.kod] || x.kod; }
+
   /* ---------- Janji gabungan ---------- */
   function janji(p) {
     var l = p && Array.isArray(p.janjiGabungan) ? p.janjiGabungan : [], kos = p && S().kosSebenar ? S().kosSebenar(p, CONFIG.JANJI.myr) : CONFIG.JANJI.myr;
-    return l.map(function (x, i) { return { i: i, kod: x.kod, nama: CONFIG.DASAR[x.kod] || x.kod, maju: x.maju, langkah: CONFIG.JANJI.langkah, baki: x.tamat - idx(p), kos: kos, sebab: (Number(p.ap) || 0) < CONFIG.JANJI.ap ? 'AP tidak mencukupi.' : (Number(p.myr) || 0) < kos ? 'Dana tidak mencukupi.' : '' }; });
+    return l.map(function (x, i) { return { i: i, kod: x.kod, negeri: x.negeri || '', nama: namaJanji(x), maju: x.maju, langkah: CONFIG.JANJI.langkah, baki: x.tamat - idx(p), kos: kos, sebab: (Number(p.ap) || 0) < CONFIG.JANJI.ap ? 'AP tidak mencukupi.' : (Number(p.myr) || 0) < kos ? 'Dana tidak mencukupi.' : '' }; });
   }
   function majuJanji(i) {
     var p = S().loadPlayer(), x = janji(p)[i], J = CONFIG.JANJI; if (!x) { return { ok: false, ralat: 'Janji tidak dijumpai.' }; } if (x.sebab) { return { ok: false, ralat: x.sebab }; }
@@ -176,19 +229,21 @@
   function prosesBulan() {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!p || p.tamat || !Array.isArray(p.janjiGabungan) || !p.janjiGabungan.length) { return { peristiwa: ev }; }
     var P = PR(), pru = P.getPRU(p), kn = p.kerusiNasional || {}, J = CONFIG.JANJI, kini = idx(p); if (P.nasionalTertunggak(p)) { return { peristiwa: ev }; }
-    var sah = kn.kerajaan && !(pru.nasional && pru.nasional.hasil === 'PEMBANGKANG' && pru.nasional.tahun === kn.tahun), l = p.janjiGabungan.filter(function (x) { return sah && x.tahun === kn.tahun && x.bulan === kn.bulan; });
+    var sah = kn.kerajaan && !(pru.nasional && pru.nasional.hasil === 'PEMBANGKANG' && pru.nasional.tahun === kn.tahun), dn = kn.dun, sahN = !!(dn && dn.kerajaan >= Math.floor(dn.jumlah / 2) + 1), l = p.janjiGabungan.filter(function (x) { return (x.negeri ? sahN && dn.negeri === x.negeri : sah) && x.tahun === kn.tahun && x.bulan === kn.bulan; });
     var luput = l.filter(function (x) { return x.tamat <= kini; }), baki = l.filter(function (x) { return x.tamat > kini; }), patch = { janjiGabungan: baki };
     if (luput.length) {
-      var DW = modul('MyPolitikDewan', 'dewan.js'), d = DW && DW.getDewan ? salin(DW.getDewan(p)) : null; if (d) { d.laras = clamp((Number(d.laras) || 0) + J.kestabilan * luput.length, -60, 60); patch.dewan = d; }
+      var pusat = luput.filter(function (x) { return !x.negeri; }), nLuput = luput.length - pusat.length;
+      var DW = modul('MyPolitikDewan', 'dewan.js'), d = DW && DW.getDewan ? salin(DW.getDewan(p)) : null; if (d && pusat.length) { d.laras = clamp((Number(d.laras) || 0) + J.kestabilan * pusat.length, -60, 60); patch.dewan = d; }
       var pr = salin(pru); pr.hubunganGabungan = clamp((Number(pr.hubunganGabungan) || 50) + J.hubungan * luput.length, 0, 100); patch.pru = pr;
-      luput.forEach(function (x) { ev.push({ jenis: 'janji_gabungan', mesej: '💔 Janji kepada ' + (x.kod === 'BEBAS' ? 'Ahli Parlimen Bebas' : x.kod) + ' tidak ditunaikan: ' + CONFIG.DASAR[x.kod] + '. Kestabilan gabungan ' + J.kestabilan + ', hubungan gabungan ' + J.hubungan + '.' }); });
+      luput.forEach(function (x) { ev.push({ jenis: 'janji_gabungan', mesej: '💔 Janji kepada ' + (x.kod === 'BEBAS' ? (x.negeri ? 'ADUN Bebas' : 'Ahli Parlimen Bebas') : x.kod) + ' tidak ditunaikan: ' + namaJanji(x) + '. ' + (x.negeri ? 'Reputasi ' + CONFIG.NEGERI.janjiReputasi : 'Kestabilan gabungan ' + J.kestabilan) + ', hubungan gabungan ' + J.hubungan + '.' }); });
     }
-    if (luput.length || baki.length !== p.janjiGabungan.length) { Sv.applyEffects({}, { kiraTindakan: false, patch: patch }); }
+    if (luput.length || baki.length !== p.janjiGabungan.length) { Sv.applyEffects(nLuput ? { reputasi: CONFIG.NEGERI.janjiReputasi * nLuput } : {}, { kiraTindakan: false, patch: patch }); }
     return { peristiwa: ev };
   }
   /** Perjanjian gabungan yang berkuat kuasa (js/jemaah.js): { tpm, menteri } atau null. */
   function perjanjian(p) { var n = p && p.pru && p.pru.nasional, kn = p && p.kerusiNasional; return n && n.perjanjian && n.selesai && n.hasil !== 'PEMBANGKANG' && kn && kn.tahun === n.tahun && kn.bulan === n.bulan ? n.perjanjian : null; }
 
   return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, bina: bina, jumlah: jumlah, harga: harga, status: status, semak: semak, nilaiTawaran: nilaiTawaran, peluangDesak: peluangDesak, mejaPresiden: mejaPresiden, mulaPresiden: mulaPresiden, tawar: tawar, sahkanPresiden: sahkanPresiden, gagalPresiden: gagalPresiden,
-    wakil: wakil, mulaWakil: mulaWakil, tamatWakil: tamatWakil, bonusLobi: bonusLobi, janji: janji, majuJanji: majuJanji, prosesBulan: prosesBulan, perjanjian: perjanjian };
+    wakil: wakil, mulaWakil: mulaWakil, tamatWakil: tamatWakil, bonusLobi: bonusLobi, janji: janji, majuJanji: majuJanji, prosesBulan: prosesBulan, perjanjian: perjanjian,
+    calonNegeri: calonNegeri, adaNegeri: adaNegeri, mejaNegeri: mejaNegeri, mulaNegeri: mulaNegeri, sahkanNegeri: sahkanNegeri, gagalNegeri: gagalNegeri, perjanjianNegeri: perjanjianNegeri };
 });
