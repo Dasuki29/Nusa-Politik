@@ -21,8 +21,9 @@
     var n = J.nilai(p, pilih), C = J.CONFIG;
     var h = meter('Kecekapan', n.kecekapan + '/100', n.kecekapan, 'Penarafan Tadbir Urus awal ' + n.tadbir) +
       meter('Kesetiaan kepada anda', n.kesetiaan + '/100', n.kesetiaan, 'Tekanan Politik setiap bulan ' + (n.tekananBulanan > 0 ? '+' : '') + n.tekananBulanan) +
-      meter('Kuota rakan gabungan', n.rakan + '/' + C.KUOTA_RAKAN, n.rakan / C.KUOTA_RAKAN * 100, n.rakan >= C.KUOTA_RAKAN ? 'Kuota dipenuhi' : 'Kurang ' + (C.KUOTA_RAKAN - n.rakan) + ': Hubungan Gabungan -' + (C.KUOTA_RAKAN - n.rakan) * C.PENALTI_RAKAN) +
+      meter('Kuota rakan gabungan', n.rakan + '/' + n.kuotaRakan, n.rakan / n.kuotaRakan * 100, n.rakan >= n.kuotaRakan ? 'Kuota dipenuhi' : 'Kurang ' + (n.kuotaRakan - n.rakan) + ': Hubungan Gabungan -' + (n.kuotaRakan - n.rakan) * C.PENALTI_RAKAN) +
       meter('Wakil Sabah dan Sarawak', n.borneo + '/' + C.KUOTA_BORNEO, n.borneo / C.KUOTA_BORNEO * 100, n.borneo >= C.KUOTA_BORNEO ? 'Wakil Borneo mencukupi' : 'Hubungan Gabungan -' + C.PENALTI_BORNEO);
+    if (n.janjiTPM) { h += '<p class="note">' + (n.mungkir ? '⚠️ ' : '🤝 ') + '<span>' + esc('Perjanjian gabungan: jawatan Timbalan PM dijanjikan kepada ' + n.janjiTPM + '.') + '</span>' + (n.mungkir ? ' <span>' + esc('Mungkir janji: Hubungan Gabungan -' + C.MUNGKIR_TPM + '.') + '</span>' : '') + '</p>'; }   // v16.26
     return h;
   }
   /** v13.46: semakan struktur parti (di bawah senarai portfolio). */

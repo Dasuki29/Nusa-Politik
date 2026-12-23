@@ -247,7 +247,8 @@
     var kl = p && p.kabinet && p.kabinet.lobi, SNl = kl && kl.sumber === 'SENAT' ? modul('MyPolitikSenat', 'senat.js') : null, sn = SNl ? SNl.kesanLobi(p) : 0;   // v14.22: Senator tiada kerusi; v16.24: ikut prestasi Senat (-10% hingga +10%)
     var BDl = modul('MyPolitikBadan', 'badan.js'), ea = BDl && BDl.bonusLantikan ? BDl.bonusLantikan(p) : 0;   // v15.04: Executive Apprentice (KULN)
     var PNl = modul('MyPolitikPrestasi', 'prestasi.js'), pnL = PNl ? PNl.bonusLobi(p, def) : 0;   // v16.08: indeks Prestasi Negeri
-    return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn + ea + pnL, 0.1, 0.95);
+    var MJl = modul('MyPolitikMeja', 'meja.js'), wk = MJl ? MJl.bonusLobi(p, def) : 0;   // v16.26: wakil runding berjaya
+    return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn + ea + pnL + wk, 0.1, 0.95);
   }
   /** v7.42: Parlimen: hanya portfolio dengan IP perlu <= IP pemain; paling HAMPIR dengan IP pemain dahulu, maks HAD_PILIHAN (rawak tetap bagi IP sama). */
   /** v9.2: kolam portfolio mengikut sumber; pemain PBB melobi portfolio Sarawak untuk kerusi DUN. */

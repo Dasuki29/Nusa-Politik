@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.26 — Rundingan membentuk kerajaan (maklum balas baris 102, mockup v16-runding-kerajaan dipersetujui)
+
+- **Meja rundingan** (Presiden, gabungan kurang 112 kerusi): 5 hari, sehari satu rakan dan satu tawaran. Persetujuan bermula pada separuh Kesediaan; 70 = setuju. Menggantikan kotak tanda dan lambungan nasib.
+- Tawaran: Timbalan PM +25 (perwakilan -6, seorang rakan), Menteri +10 (perwakilan -2, maksimum 3), janji dasar +15, hujah +8 hingga +14 (separuh setiap kali diulang), desak (peluang ikut persetujuan semasa; gagal = rakan keluar). Lawan tradisi: tawaran 60% berkesan. Rakan yang didekati gabungan lawan turun 5 setiap hari.
+- **Perjanjian**: PM, Timbalan PM, bilangan Menteri dan janji dasar dipaparkan sebelum disahkan. PM pasti jika parti anda memegang sekurang-kurangnya separuh kerusi gabungan sendiri; parti kecil ikut peluang biasa. PM pemain yang memungkiri janji Timbalan PM: Hubungan Gabungan -15.
+- **Wakil runding**: Timbalan / Naib Presiden, 2 hari, sehingga dua rakan. Boleh menyelamatkan kerajaan yang hampir gagal atau menambah majoriti. Berjaya: IP +15, peluang lobi Kabinet +10%.
+- **Janji gabungan** (Tindakan › Kerajaan): 3 langkah, 1 AP dan RM 5,000 setiap satu. Tidak ditunaikan dalam 24 bulan: kestabilan gabungan -15, hubungan gabungan -8.
+- Restu Majlis Syura (PAS) kekal. Memilih pembangkang tanpa berunding tiada penalti.
+- ANDAIAN: semua angka ialah angka permainan. Parlimen sahaja; negeri menyusul.
+
 ## v16.25 — Pembetulan pepijat (maklum balas baris 114, 115, 117, 120)
 
 - **Waktu Pertanyaan** (114): label YB pembangkang dahulu dipilih rawak antara PN dan PH. Kini gabungan pemain dan rakan dalam kerajaan dikecualikan (Dewan Rakyat dan DUN); soalan yang sudah tersimpan turut dibetulkan.

@@ -41,7 +41,7 @@
 
   var CONFIG = {
     UTAMA: ['Menteri Kewangan', 'Menteri Dalam Negeri', 'Menteri Pertahanan', 'Menteri Pendidikan', 'Menteri Kesihatan', 'Menteri Luar Negeri', 'Menteri Ekonomi', 'Menteri Kerja Raya'],
-    KUOTA_RAKAN: 3, KUOTA_BORNEO: 2, PENALTI_RAKAN: 10, PENALTI_BORNEO: 5,
+    MUNGKIR_TPM: 15, KUOTA_RAKAN: 3, KUOTA_BORNEO: 2, PENALTI_RAKAN: 10, PENALTI_BORNEO: 5,
     TADBIR_ASAS: 40, TADBIR_FAKTOR: 0.3,
     TEKANAN: { tinggi: -2, sederhana: 0, rendah: 2 }, SETIA_TINGGI: 60, SETIA_SEDERHANA: 45,
     PENCABAR_KURANG: 0.15, ROMBAK_AP: 3, BIL_PENCABAR: 2,
@@ -171,7 +171,7 @@
     var semua = dipilih.concat(lain, tpm ? [tpm] : []), n = semua.length || 1;
     var cek = bulat(semua.reduce(function (a, c) { return a + c.kecekapan; }, 0) / n), set = bulat(semua.reduce(function (a, c) { return a + c.kesetiaan; }, 0) / n);
     var tp = k.parti.filter(function (x) { return x.kat === 'tp'; })[0] || null, tpTPM = !!(tp && tpm && tpm.id === tp.id);
-    var tpLangkau = !!(tp && tpm && !tpTPM && !pl.lama);
+    var MJ0 = modul('MyPolitikMeja', 'meja.js'), pj0 = MJ0 ? MJ0.perjanjian(p) : null, tpLangkau = !!(tp && tpm && !tpTPM && !pl.lama) && !(pj0 && pj0.tpm);   // v16.26: TPM dijanjikan kepada rakan
     var pemimpin = k.parti.filter(function (x) { return x.kat === 'np' || x.kat === 'sayap'; }), tertinggal = pemimpin.filter(function (x) { return ids.indexOf(x.id) < 0; });
     var npDalam = k.parti.filter(function (x) { return x.kat === 'np' && ids.indexOf(x.id) >= 0; }).length, npJumlah = k.parti.filter(function (x) { return x.kat === 'np'; }).length;
     var adjSetia = pl.lama ? 0 : (tpTPM ? CONFIG.TPM_TRADISI : tpLangkau ? -CONFIG.TPM_LANGKAU : 0) - tertinggal.length * CONFIG.PEMIMPIN_TERTINGGAL;
@@ -179,10 +179,11 @@
     var tekno = semua.filter(function (c) { return c.jenis === 'teknokrat'; }).length;   // v14.22
     var rakan = dipilih.filter(function (c) { return c.jenis === 'rakan' || c.jenis === 'borneo'; }).length, borneo = dipilih.filter(function (c) { return c.jenis === 'borneo'; }).length + (tpm && tpm.jenis === 'borneo' ? 1 : 0);
     var tekanan = set >= CONFIG.SETIA_TINGGI ? CONFIG.TEKANAN.tinggi : set >= CONFIG.SETIA_SEDERHANA ? CONFIG.TEKANAN.sederhana : CONFIG.TEKANAN.rendah;
-    var penaltiHub = Math.max(0, CONFIG.KUOTA_RAKAN - rakan) * CONFIG.PENALTI_RAKAN + (borneo < CONFIG.KUOTA_BORNEO ? CONFIG.PENALTI_BORNEO : 0);
+    var MJ = modul('MyPolitikMeja', 'meja.js'), pj = MJ ? MJ.perjanjian(p) : null, kuotaR = Math.min(6, Math.max(CONFIG.KUOTA_RAKAN, pj ? pj.menteri : 0)), katT = pj && pj.tpm ? (/^(GPS|GRS)$/.test(pj.tpm) ? 'ketua_borneo' : 'ketua_rakan') : null, mungkir = !!(katT && tpm && tpm.kat !== katT);   // v16.26: perjanjian gabungan
+    var penaltiHub = (mungkir ? CONFIG.MUNGKIR_TPM : 0) + Math.max(0, kuotaR - rakan) * CONFIG.PENALTI_RAKAN + (borneo < CONFIG.KUOTA_BORNEO ? CONFIG.PENALTI_BORNEO : 0);
     var bonusHub = tpm && tpm.kat === 'ketua_rakan' ? CONFIG.TPM_HUB_RAKAN : tpm && tpm.kat === 'ketua_borneo' ? CONFIG.TPM_HUB_BORNEO : 0;
     var pencabarTiada = k.parti.filter(function (x) { return x.pencabar && ids.indexOf(x.id) < 0; });
-    return { lengkap: dipilih.length === CONFIG.UTAMA.length && !!tpm && !dup.length, bil: dipilih.length, bilLain: lain.length, kecekapan: semua.length ? cek : 0, kesetiaan: semua.length ? set : 0, rakan: rakan, borneo: borneo,
+    return { lengkap: dipilih.length === CONFIG.UTAMA.length && !!tpm && !dup.length, kuotaRakan: kuotaR, janjiTPM: pj && pj.tpm || null, mungkir: mungkir, bil: dipilih.length, bilLain: lain.length, kecekapan: semua.length ? cek : 0, kesetiaan: semua.length ? set : 0, rakan: rakan, borneo: borneo,
       tadbir: bulat(CONFIG.TADBIR_ASAS + (semua.length ? cek : 0) * CONFIG.TADBIR_FAKTOR), tekananBulanan: tekanan, penaltiHubungan: penaltiHub, bonusHubungan: bonusHub,
       pencabar: semua.filter(function (c) { return c.pencabar; }).length, tpm: tpm, tp: tp, tpTPM: tpTPM, tpLangkau: tpLangkau, npDalam: npDalam, npJumlah: npJumlah,
       tertinggal: tertinggal.map(function (x) { return x.jawatan; }), pencabarTiada: pencabarTiada.map(function (x) { return x.jawatan; }),

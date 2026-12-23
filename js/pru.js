@@ -803,6 +803,7 @@
     if (tarik) { S().applyEffects({ reputasi: -3 }, { kiraTindakan: false, log: { tindakan: 'pru_tarik', nama: 'Menarik diri selepas dicalonkan', peringkat: 'ahli' } }); }
     if (bantu) { var pb = S().loadPlayer(), ks = Object.assign({}, pb.kesetiaan || {}); ks.akarUmbi = Math.min(100, (Number(ks.akarUmbi) || 0) + 3); S().applyEffects({ reputasi: CONFIG.SENARAI.bantu.reputasi }, { kiraTindakan: false, patch: { kesetiaan: ks }, log: { tindakan: 'pru_bantu', nama: 'Bantu kempen calon parti', peringkat: 'ahli' } }); }
     var nas = null;
+    if (!adalahPresiden(p) && !tanpaNasional(p, pru)) { var pW = S().loadPlayer(), prW = getPRU(pW); prW.wakilBuka = p.tahun + '-' + p.bulan; simpanPRU(prW, {}, {}); }   // v16.26
     if (adalahPresiden(p) && !tanpaNasional(p, pru)) { var p2 = S().loadPlayer(), pr2 = getPRU(p2); pr2.nasional = janaNasional(p2, pr2, a, null, false); simpanPRU(pr2, {}, {}); nas = true; }   // v7.22
     return { ok: true, tarik: tarik, bantu: bantu, nasional: nas, mesej: bantu ? 'Anda membantu kempen calon parti. Reputasi +1, sokongan akar umbi +3.' : tarik ? 'Anda menarik diri daripada pilihan raya. Reputasi -3 kerana menarik diri selepas dicalonkan.' : 'Anda tidak bertanding pada pilihan raya kali ini. Fokus pada jawatan parti.', hasil: jadi };
   }
@@ -1440,6 +1441,7 @@
     }
     pru.sejarah = (pru.sejarah || []).concat(rekods).slice(-10);
     if (!a.tanpaBertanding) { pru.penyata = { tenggat: idx(p) + CONFIG.V78.PENYATA.bulan, belanja: Number(a.belanja) || 0, had: hadBelanja(a), kerusi: a.kerusi ? a.kerusi.nama : '', siap: false }; }   // v14.78: penyata 31 hari
+    pru.wakilBuka = !adalahPresiden(p) && !tanpaNasional(p, pru) && !a.bebas ? p.tahun + '-' + p.bulan : null;   // v16.26: tugasan wakil runding (js/meja.js)
     k.siasatMsg = siasatMsg; k.kabinetBuka = kabinetBuka;
     a.fasa = 'keputusan'; a.keputusan = k; a.campaignFunds = 0; a.finalDigunakan = a.finalDigunakan || {};
     var menangP = k.menang && !g1.petisyen;
@@ -1540,13 +1542,30 @@
       ag.push('Baki ' + h.jumlah + ' kerusi, kurang daripada ' + RG.CONFIG.MAJORITI + '.'); ag.push('Parti anda menjadi pembangkang; hubungan gabungan ' + RG.CONFIG.GAGAL_HUBUNGAN + '.');
       return { ok: true, berjaya: false, tolak: h.tolak.map(function (x) { return x.kod; }), jumlah: h.jumlah, ayat: ag, mesej: ag.join(' ') };
     }
+    return jayaGabungan(pru, n, ka, h, null);
+  }
+  /** v16.26: gabungan dibentuk melalui meja rundingan (js/meja.js). setuju = rakan yang bersetuju; pj = { tpm, menteri, janji, perwakilan, akarUmbi }. */
+  function terimaGabungan(setuju, pj) {
+    var p = S().loadPlayer(), pru = getPRU(p), n = pru.nasional, A = modul('NusaPaparan', 'paparan.js'); if (!n || n.selesai || n.status !== 'PEMBANGKANG') { return { ok: false, ralat: 'Tiada rundingan gabungan.' }; }
+    var ka = A.anggarKerusi(p, { tahun: n.tahun, bulan: n.bulan }, {}), h = { setuju: setuju, tolak: [], tambah: 0, akarUmbi: pj.akarUmbi, ubah: { PH: 0, PN: 0 }, ambilBebas: 0 };
+    setuju.forEach(function (x) { h.tambah += x.n; if (x.slot === 'BEBAS') { h.ambilBebas += x.n; } else { h.ubah[x.slot] -= x.n; } }); h.jumlah = ka.parti + ka.rakan + h.tambah;
+    if (h.jumlah < CONFIG.NASIONAL.MAJORITI) { return { ok: false, ralat: 'Jumlah kerusi ' + h.jumlah + ' belum mencapai ' + CONFIG.NASIONAL.MAJORITI + '.' }; }
+    return jayaGabungan(pru, n, ka, h, pj);
+  }
+  function jayaGabungan(pru, n, ka, h, pj) {
+    var kes = {};
     var sendiri = ka.parti + ka.rakan, terbesar = h.setuju.reduce(function (a, x) { return x.slot === 'BEBAS' ? a : Math.max(a, x.n); }, 0);
     n.rakan += h.tambah; n.pembangkang = n.jumlah - n.parti - n.rakan; n.status = 'GABUNGAN';
     n.gabungan = h.setuju.map(function (x) { return x.kod; }); n.ubah = { PH: h.ubah.PH, PN: h.ubah.PN }; n.ambilBebas = h.ambilBebas;
     n.rakanPM = terbesar > sendiri;                                                    // rakan lebih besar memegang jawatan Perdana Menteri
     if (n.rakanPM) { n.bolehPM = false; n.peluangPM = 0; }
     else if (n.bolehPM) { n.peluangPM = pru.pmPenyandang ? 100 : Math.round(clamp(0.65 + (sendiri / (sendiri + h.tambah) - 0.5) * 1.5, 0.5, 0.97) * 100); n.penyandang = !!pru.pmPenyandang; }   // v13.44: PM penyandang parti terbesar kekal
+    if (pj) {                                                                          // v16.26: PM ditetapkan dalam perjanjian; parti kecil dalam gabungan sendiri ikut formula biasa
+      var kgs = ka.parti / Math.max(1, sendiri); if (n.bolehPM) { n.peluangPM = kgs >= 0.5 ? 100 : Math.round(clamp(0.4 + (kgs - 0.5) * 1.2, 0.1, 0.9) * 100); }
+      n.perjanjian = { tpm: n.rakanPM ? null : pj.tpm, menteri: pj.menteri, janji: pj.janji }; delete n.meja;
+    }
     if (h.akarUmbi) { kes.kesetiaan = { akarUmbi: h.akarUmbi }; }
+    if (pj && pj.perwakilan) { kes.kesetiaan = Object.assign(kes.kesetiaan || {}, { perwakilan: pj.perwakilan }); }
     pru.nasional = n;
     simpanPRU(pru, kes, { log: { tindakan: 'pru_gabungan', nama: 'Gabungan kerajaan: ' + n.gabungan.join(' + '), peringkat: 'ahli' } });
     var ay = ['Kerajaan gabungan dibentuk dengan ' + n.gabungan.join(', ') + ' (' + h.jumlah + ' kerusi).'];
@@ -1571,9 +1590,11 @@
       if (n.status === 'PEMBANGKANG') { return { ok: false, ralat: 'Parti anda tidak membentuk kerajaan.' }; }
       var lulus = n.status === 'MAJORITI' || r() * 100 < n.peluangPM;
       if (lulus) { K.lantikKanan('PERDANA_MENTERI'); hasil = 'PM'; mesej = 'Anda dilantik sebagai Perdana Menteri.'; kes.reputasi = 3; }
+      else if (n.perjanjian && n.perjanjian.tpm) { pru.hubunganGabungan = clamp(pru.hubunganGabungan + CONFIG.NASIONAL.GAGAL_PM_HUBUNGAN, 0, 100); K.bukaLobi('PARLIMEN'); buka = true; hasil = 'KABINET'; mesej = 'Rakan gabungan enggan melepaskan jawatan Perdana Menteri, dan jawatan Timbalan PM sudah dijanjikan kepada ' + n.perjanjian.tpm + '. Lobi portfolio kabinet dibuka.'; }
       else { pru.hubunganGabungan = clamp(pru.hubunganGabungan + CONFIG.NASIONAL.GAGAL_PM_HUBUNGAN, 0, 100); K.lantikKanan('TIMBALAN_PM'); hasil = 'TPM'; mesej = 'Rakan gabungan enggan melepaskan jawatan Perdana Menteri walaupun peluang anda ' + n.peluangPM + '%. Hubungan gabungan ' + CONFIG.NASIONAL.GAGAL_PM_HUBUNGAN + '. Anda menerima jawatan Timbalan Perdana Menteri.'; }
     } else if (pilihan === 'TPM') {
       if (n.status === 'PEMBANGKANG') { return { ok: false, ralat: 'Parti anda tidak membentuk kerajaan.' }; }
+      if (n.perjanjian && n.perjanjian.tpm) { return { ok: false, ralat: 'Jawatan Timbalan PM sudah dijanjikan kepada ' + n.perjanjian.tpm + '.' }; }
       K.lantikKanan('TIMBALAN_PM'); hasil = 'TPM'; mesej = 'Anda menerima jawatan Timbalan Perdana Menteri.';
     } else if (pilihan === 'KABINET') {
       if (n.status === 'PEMBANGKANG') { return { ok: false, ralat: 'Parti anda tidak membentuk kerajaan.' }; }
@@ -1672,7 +1693,7 @@
     janaNasionalUji: function (p) { return janaNasional(p, getPRU(p), null, null, true); },      // v13.11: untuk ujian
     kekuatanKerusi: kekuatanKerusi, getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, lawanUtama: lawanUtama, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
     pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, janaNasional: janaNasional, mbPresiden: mbPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
-    musim: function (p) { return musimPBB(p); }, baikiStatusSarawak: baikiStatusSarawak, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
+    musim: function (p) { return musimPBB(p); }, baikiStatusSarawak: baikiStatusSarawak, terimaGabungan: terimaGabungan, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
     janjiStatus: janjiStatus, majukanJanji: majukanJanji, pecahan: pecahan, hitungKeputusan: hitungKeputusan,
     /* v14.78 */ kiraSemulaUji: kiraSemula, kiraSemula: kiraSemula, janaKiraan: janaKiraan, potongKhas: potongKhas, tambahKhas: tambahKhas, labelKekuatan: labelKekuatan, penamaan: penamaan, debat: debat, jemputTokoh: jemputTokoh, lawatKem: lawatKem, balikMengundi: balikMengundi, arahanMengundi: arahanMengundi, infoMengundi: infoMengundi, serahPenyata: serahPenyata, ucapan: ucapan, turnout: turnout, adaPACA: adaPACA
   };

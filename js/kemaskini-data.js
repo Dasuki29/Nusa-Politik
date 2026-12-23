@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.26', t: '2026-12-24', r: ['Berunding untuk membentuk kerajaan', 'Negotiate to form the government'], b: [
+      { i: '🤝', w: 5, p: 1, ke: 'tindakan:utama', t: ['Berunding membentuk kerajaan', 'Negotiate to form the government'], d: ['Presiden ada 5 hari selepas PRU untuk memikat rakan. Setiap tawaran ada harganya.', 'A party President has 5 days after the election to win partners. Every offer has a price.'] },
+      { i: '🎖️', w: 4, p: 1, ke: 'tindakan:utama', t: ['Jadi wakil runding', 'Become a negotiator'], d: ['Timbalan dan Naib Presiden boleh ditugaskan mendapatkan rakan gabungan.', 'Deputy and Vice Presidents can be asked to win over coalition partners.'] },
+      { i: '📜', w: 3, ke: 'tindakan:kerajaan', t: ['Janji gabungan', 'Coalition promises'], d: ['Janji dasar perlu ditunaikan dalam 24 bulan, atau gabungan menjadi goyah.', 'Policy promises must be delivered within 24 months, or the coalition weakens.'] }] },
     { v: 'v16.25', t: '2026-12-23', r: ['Empat pembetulan daripada laporan pemain', 'Four fixes from player reports'], f: [
       ['Soalan di Dewan tidak lagi datang daripada pembangkang gabungan anda sendiri.', 'Questions in the House no longer come from an opposition MP of your own coalition.'],
       ['Jadual Gerakan Parti Negeri kini menunjukkan Asas, Gerakan dan Jumlah.', 'The State Party Drive table now shows Basic, Drive and Total.'],

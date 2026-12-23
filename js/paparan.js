@@ -304,7 +304,8 @@
     /* v13.33: pemain bukan Presiden: NPC Presiden parti membentuk gabungan jika gabungan sendiri kurang majoriti (js/rundingan.js). */
     var presidenP = p && (/^Presiden$/i.test(String(p.jawatan || '')) || (Array.isArray(p.jawatanList) ? p.jawatanList : []).some(function (j) { return /^Presiden$/i.test(String(j && j.jawatan || '')); }));
     var RG = !Ngab && !kerajaan && !presidenP && !adalahBERJASA(p) && !(N && N.tahun === rekod.tahun && N.bulan === rekod.bulan) ? (root.MyPolitikRundingan || (typeof require === 'function' ? (function () { try { return require('./rundingan.js'); } catch (e) { return null; } })() : null)) : null;
-    var hN = RG && RG.npc ? RG.npc(p, o) : null;
+    var hP = RG && RG.npcPenuh ? RG.npcPenuh(p, o) : null, hN = hP && hP.hasil.berjaya ? hP.hasil : null;
+    if (hP) { o.rundingNPC = { rakan: o.rakan, bebas: o.bebas, pembangkang: o.pembangkang, setuju: hP.hasil.setuju.map(function (x) { return x.kod; }) }; }   // v16.26: keadaan sebelum rundingan (js/meja.js)
     if (hN) {
       o.rakan += hN.tambah; o.bebas = Math.max(0, o.bebas - hN.ambilBebas); o.pembangkang = J - o.parti - o.rakan - o.bebas;
       o.ubah = { PH: hN.ubah.PH, PN: hN.ubah.PN }; o.pecahTetap = false; o.kerajaan = true; o.gabungan = hN.setuju.map(function (x) { return x.kod; }); o.npcGabungan = true;

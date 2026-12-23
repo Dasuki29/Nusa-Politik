@@ -66,7 +66,7 @@
   /** Calon rakan bagi pemain Presiden (keputusan nasional menunggu). */
   function calon(p) {
     var PR = modul('MyPolitikPRU', 'pru.js'), n = PR && PR.nasionalTertunggak ? PR.nasionalTertunggak(p) : null, A = PAP();
-    if (!n || n.tanpaRunding || n.status !== 'PEMBANGKANG' || !A || !gabPemain(p)) { return []; }
+    if (!n || n.tanpaRunding || n.mejaGagal || n.status !== 'PEMBANGKANG' || !A || !gabPemain(p)) { return []; }
     var ka = A.anggarKerusi(p, { tahun: n.tahun, bulan: n.bulan }, {});
     return calonDari(p, ka, n.hubungan);
   }
@@ -82,14 +82,16 @@
     return { berjaya: j >= CONFIG.MAJORITI && setuju.length > 0, setuju: setuju, tolak: tolak, jumlah: j, akarUmbi: au, ubah: u, ambilBebas: bb, tambah: j - gabung };
   }
   /** Pilihan automatik NPC (pemain bukan Presiden): rakan paling bersedia sehingga >= 112. Pulang hasil nilai() atau null. */
-  function npc(p, ka) {
+  function npc(p, ka) { var x = npcPenuh(p, ka); return x && x.hasil.berjaya ? x.hasil : null; }
+  /** v16.26: hasil NPC termasuk apabila gagal (js/meja.js: wakil runding). */
+  function npcPenuh(p, ka) {
     if (!gabPemain(p) || !ka || ka.kerajaan) { return null; }
     var senarai = calonDari(p, ka, p.pru && p.pru.hubunganGabungan).filter(function (x) { return x.kesediaan > 0; }).sort(function (a, b) { return b.kesediaan - a.kesediaan || b.n - a.n; });
     var pilih = [], j = ka.parti + ka.rakan;
     senarai.forEach(function (x) { if (j < CONFIG.MAJORITI) { pilih.push(x); j += x.n; } });
     if (j < CONFIG.MAJORITI) { return null; }
     var r = S().rngBerbenih(hash((p.id || '') + '|npc-gabungan|' + ka.tahun + '|' + ka.bulan)), h = nilai(p, ka, pilih, r);
-    return h.berjaya ? h : null;
+    return { hasil: h };
   }
-  return { CONFIG: CONFIG, gabPemain: gabPemain, calonDari: calonDari, calon: calon, peluangSemua: peluangSemua, nilai: nilai, npc: npc };
+  return { CONFIG: CONFIG, gabPemain: gabPemain, calonDari: calonDari, calon: calon, peluangSemua: peluangSemua, nilai: nilai, npc: npc, npcPenuh: npcPenuh };
 });
