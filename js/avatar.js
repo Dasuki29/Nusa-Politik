@@ -412,6 +412,7 @@
   var KHAS = {
     BERSATU: { gaya: 'melayu', u: '#D7262E', g: '#8E1219', c: '#F2787D', wn: 'merah', latar: ['#2B2B30', '#0E0E12'] },
     BERJASA: { gaya: 'melayu', u: '#7A2A5E', g: '#4A1438', c: '#B76A9A', wn: 'ungu', kopiah: true, latar: ['#2E8B6E', '#0E3B2E'] },
+    PEJUANG: { gaya: 'melayu', u: '#005A78', g: '#003547', c: '#FFFFFF', wn: 'biru', latar: ['#E8F1F5', '#005A78'] },   // v16.17
     MUDA: { gaya: 'moden', u: '#1B1B1B', g: '#000000', c: '#FFCF00', wn: 'hitam', latar: ['#FFCF00', '#1B1B1B'] },   // v16.16
     BERSAMA: { gaya: 'moden', u: '#1D3A8F', g: '#10225A', c: '#F5C518', wn: 'biru', latar: ['#F5C518', '#1D3A8F'] },   // v16.15
     PSM: { gaya: 'moden', u: '#C8102E', g: '#7A0A1C', c: '#F2787D', wn: 'merah', latar: ['#C8102E', '#5A0812'] },   // v14.96
@@ -500,7 +501,7 @@
      Kekalkan jantina, peringkat umur, ton kulit dan pilihan tudung pemain; gaya Melayu (songkok) jika parti asal bergaya Melayu.
      TYT: pakaian istiadat hitam bersulam emas, selempang kuning, bintang kebesaran, latar emas.
      Duta: sut gelap, tali leher biru perak, pin Jalur Gemilang, latar biru diplomatik. */
-  var PARTI_MELAYU = { UMNO: 1, PAS: 1, AMANAH: 1, BERSATU: 1, BERJASA: 1, PBB: 1 };
+  var PARTI_MELAYU = { UMNO: 1, PAS: 1, AMANAH: 1, BERSATU: 1, PEJUANG: 1, BERJASA: 1, PBB: 1 };
   function pinBendera(x, y) {
     var s = '<g transform="translate(' + x + ' ' + y + ')"><rect x="-4" y="-2.6" width="8" height="5.2" fill="#fff" stroke="#999" stroke-width=".3"/>';
     for (var i = 0; i < 4; i++) { s += '<rect x="-4" y="' + (-2.6 + i * 1.3) + '" width="8" height=".65" fill="#CC0001"/>'; }

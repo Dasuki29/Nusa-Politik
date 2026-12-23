@@ -214,6 +214,10 @@
       sumber: 'Perlembagaan parti anda',
       jawatan: { ajk_cawangan: { kerusi: 7 }, ajk_bahagian: { kerusi: 9 }, naib_presiden: { kerusi: 3 }, ahli_mkt: { kerusi: 15 } }
     },
+    PEJUANG: {   // v16.17 (ANDAIAN): komponen kecil PN
+      sumber: 'Laporan berita 2026 (ANDAIAN)', kitaran: { mula: 2027, tahun: 3 },
+      jawatan: { ajk_cawangan: { kerusi: 7 }, ajk_bahagian: { kerusi: 9 }, naib_ketua_bahagian: { kerusi: 1 }, naib_presiden: { kerusi: 3 }, ahli_mkt: { kerusi: 20 } }
+    },
     MUDA: {   // v16.16: ahli terus dalam Bahagian; 125 perwakilan memilih 25 JKEP; JKEP memilih Presiden (js/muda.js)
       sumber: 'Laporan berita 2026 (ANDAIAN)', kitaran: { mula: 2029, tahun: 3 }, hadirSemuaBahagian: true, sayapTiada: true, wakilBahagian: function () { return 5; },
       tanpaWakilCawangan: 'MUDA tiada cawangan: semua ahli hadir Mesyuarat Bahagian.',
@@ -277,7 +281,7 @@
 
   /* v14.3: audit menyeluruh Fasa 2: tiada G10 / G2 UMNO bagi parti lain. Sayap Bahagian memilih 5 Perwakilan ke perhimpunan sayap sendiri (ANDAIAN 5).
      PKR: semua anggota Cabang hadir Mesyuarat Agung Tahunan Cabang (Fasal 33.2), jadi tiada wakil sayap; wakil Kongres AMK / Wanita kekal (wakilDewanPA). */
-  ['BERJASA', 'PSM', 'BERSAMA', 'MUDA', 'PSENDIRI', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
+  ['BERJASA', 'PSM', 'BERSAMA', 'MUDA', 'PEJUANG', 'PSENDIRI', 'BERSATU', 'WARISAN', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'PBB', 'PRS', 'SUPP', 'PDP'].forEach(function (k) { if (STRUKTUR[k]) { STRUKTUR[k].tanpaG10 = true; STRUKTUR[k].g2Kerusi = 5; } });
   if (STRUKTUR.PKR) { STRUKTUR.PKR.tanpaG10 = true; }
   function untuk(p) { var k = p && p.parti; return k && STRUKTUR[k] ? STRUKTUR[k] : null; }
   /** Entri jadual bagi jawatan d (atau kod) untuk parti pemain; padanan tepat, kemudian corak 'awalan_*'. */

@@ -72,7 +72,7 @@
   /** Kekuatan tuntutan rakan: lebih tinggi = rundingan bermula lebih rendah. */
   function tuntutan(p, kx) {
     var K = KP(); if (!kx.s || !kx.rakan || !K) { return { nilai: 50, label: 'Sederhana', mula: 30, ket: '' }; }
-    var sr = K.serasi(kx.rakan, kx.s), ss = K.serasi(p.parti, kx.s), beza = sr - ss, mula = clamp(Math.round(40 - sr / 3 + (ss - 50) / 5), 10, 45);
+    var sr = K.serasi(kx.rakan, kx.s), ss = K.serasi(p.parti, kx.s), beza = sr - ss, PJt = p.parti === 'PEJUANG' ? modul('MyPolitikPejuang', 'pejuang.js') : null, mula = clamp(Math.round(40 - sr / 3 + (ss - 50) / 5 + (PJt ? PJt.kekuatan(p) * PJt.CONFIG.RUNDING_SKALA : 0)), 10, 45);
     var s = kx.s, ket = kx.rakan === 'DAP' || kx.rakan === 'MCA' || kx.rakan === 'GERAKAN' ? 'pengundi Cina ' + Math.round(s.cina) + '%' : kx.rakan === 'MIC' ? 'pengundi India ' + Math.round(s.india) + '%' : 'pengundi Bumiputera ' + Math.round(s.bumi) + '%';
     return { nilai: Math.round(beza), label: mula <= 20 ? 'Tinggi' : mula <= 32 ? 'Sederhana' : 'Rendah', mula: mula, ket: ket };
   }
@@ -97,6 +97,7 @@
     if (!kx.gab) { return { boleh: false, sebab: 'Parti anda tidak berada dalam gabungan BN / PH / PN.', kx: kx }; }
     if (!kx.rakan) { return { boleh: false, sebab: 'Data kerusi tidak tersedia.', kx: kx }; }
     if (!k) { return { boleh: false, sebab: 'Tiada pilihan raya aktif.', kx: kx }; }
+    var PJ = p.parti === 'PEJUANG' && sumber !== 'prk' ? modul('MyPolitikPejuang', 'pejuang.js') : null, eJ = PJ && !dapat(p, jenis) ? PJ.semakMinta(p) : ''; if (eJ) { return { boleh: false, sebab: eJ, kx: kx }; }   // v16.17
     if (dapat(p, jenis)) { return { boleh: false, sebab: 'Kerusi ini sudah menjadi kuota parti anda.', kx: kx, sudah: true }; }
     if (r.guna[k + ':' + jenis]) { return { boleh: false, sebab: 'Rundingan bagi kerusi ini sudah dibuat.', kx: kx }; }
     if ((Number(p.ap) || 0) < CONFIG.AP) { return { boleh: false, sebab: 'AP tidak mencukupi (' + CONFIG.AP + ' AP).', kx: kx }; }

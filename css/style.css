@@ -1614,3 +1614,6 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .mud-pk.is-ok b span { display: inline; }
 .mud-undi { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; margin: 12px 0 4px; max-width: 420px; } .mud-undi i { aspect-ratio: 1; border: 2px solid #1b1b1b; border-radius: 50%; background: #fff; } .mud-undi .is-isi { background: #1b1b1b; }
 .bsm-tg.is-janji { background: #fff0a8; border-width: 3px; } .mud-undi-btn { width: 100%; margin-top: 12px; min-height: 48px; }
+/* v16.17: PEJUANG */
+.pjg .bsm-kep { background: #005a78; } .pjg .bsm-bar i { background: #005a78; } .pjg .bsm-log { border-color: #fff; background: #fff; }
+.pjg-kuota { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .pjg-cip { border: 2px solid #111; border-radius: 99px; padding: 5px 12px; font-weight: 700; background: #fff; color: #111; } .pjg-cip.is-belum { border-style: dashed; font-weight: 500; }

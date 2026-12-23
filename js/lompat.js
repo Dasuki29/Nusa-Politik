@@ -43,7 +43,7 @@
   function SW(k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }
 
   var CONFIG = { JEDA_TAHUN: 5, MAKS: 2, REP_MIN: 20, IP_KEKAL: 0.5, REPUTASI: -10, KATAK_BULAN: 24, AKAR_UMBI: 30, PRK_BULAN: 1 };
-  var SENARAI = ['UMNO', 'MCA', 'MIC', 'PPP', 'PBRS', 'PAS', 'PKR', 'DAP', 'PBB', 'PRS', 'SUPP', 'PDP', 'BERJASA', 'PSM', 'BERSAMA', 'MUDA', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'WARISAN', 'AMANAH', 'BERSATU'];
+  var SENARAI = ['UMNO', 'MCA', 'MIC', 'PPP', 'PBRS', 'PAS', 'PKR', 'DAP', 'PBB', 'PRS', 'SUPP', 'PDP', 'BERJASA', 'PSM', 'BERSAMA', 'MUDA', 'PEJUANG', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'WARISAN', 'AMANAH', 'BERSATU'];
   var KEKAL = ['nama', 'berita', 'kerabat', 'tahun', 'bulan', 'myr', 'ap', 'stress', 'kesihatan', 'settings', 'pendidikan', 'careerBackground', 'harta', 'log', 'dicipta', 'gelaran', 'jawatanTertinggi', 'tamat',
     // v14.54 (audit Lompat Parti): rekod peribadi yang sebelum ini hilang apabila lompat parti
     'kw', 'pendapatan', 'keluarga', 'dinasti', 'riwayat', 'sprm', 'rehat', 'sampingan', 'komuniti', 'senat', 'duta', 'media'];
@@ -55,11 +55,11 @@
     if (kod === 'PKR' || kod === 'DAP') { return true; }
     if (kod === 'AMANAH' || kod === 'BERSATU') { return !swk; }   // v13.89: BERSATU: Semenanjung, Sabah dan WP   // v13.56: Amanah: Semenanjung, Sabah dan Labuan
     if (kod === 'PBRS' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(kod)) { return sbh; }   // v13.54: GRS
-    if (kod === 'PPP' || kod === 'PAS' || kod === 'BERJASA' || kod === 'PSM' || kod === 'BERSAMA' || kod === 'MUDA') { return !swk && !sbh; }
+    if (kod === 'PPP' || kod === 'PAS' || kod === 'BERJASA' || kod === 'PSM' || kod === 'BERSAMA' || kod === 'MUDA' || kod === 'PEJUANG') { return !swk && !sbh; }
     if (kod === 'WARISAN') { return !swk; }   // v13.55: Sabah, Labuan dan Semenanjung
     return !swk;                                                          // UMNO, MCA, MIC: Semenanjung dan Sabah
   }
-  function gabParti(kod) { return SW(kod) ? 'GPS' : kod === 'PAS' || kod === 'BERSATU' ? 'PN' : kod === 'PKR' || kod === 'DAP' || kod === 'AMANAH' ? 'PH' : kod === 'BERJASA' || kod === 'PSM' || kod === 'BERSAMA' || kod === 'MUDA' || kod === 'WARISAN' || kod === 'PSENDIRI' ? 'LAIN' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(kod) ? 'GRS' : 'BN'; }
+  function gabParti(kod) { return SW(kod) ? 'GPS' : kod === 'PAS' || kod === 'BERSATU' || kod === 'PEJUANG' ? 'PN' : kod === 'PKR' || kod === 'DAP' || kod === 'AMANAH' ? 'PH' : kod === 'BERJASA' || kod === 'PSM' || kod === 'BERSAMA' || kod === 'MUDA' || kod === 'WARISAN' || kod === 'PSENDIRI' ? 'LAIN' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(kod) ? 'GRS' : 'BN'; }
   function nama(kod) { var P = PT(); var i = P && P.info ? P.info(kod) : null; return (i && (i.nama || i.singkatan)) || kod; }
   function getL(p) { var l = p && p.lompat && typeof p.lompat === 'object' ? salin(p.lompat) : {}; l.kali = l.kali || 0; l.sejarah = Array.isArray(l.sejarah) ? l.sejarah : []; l.prk = Array.isArray(l.prk) ? l.prk : []; l.katakSehingga = l.katakSehingga || 0; return l; }
   function dipecat(p) { return !!(p && p.etika && p.etika.status === 'dipecat'); }

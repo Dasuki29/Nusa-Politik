@@ -1643,6 +1643,9 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .mud-pk.is-ok b span { display: inline; }
 .mud-undi { display: grid; grid-template-columns: repeat(13, 1fr); gap: 5px; margin: 12px 0 4px; max-width: 420px; } .mud-undi i { aspect-ratio: 1; border: 2px solid #1b1b1b; border-radius: 50%; background: #fff; } .mud-undi .is-isi { background: #1b1b1b; }
 .bsm-tg.is-janji { background: #fff0a8; border-width: 3px; } .mud-undi-btn { width: 100%; margin-top: 12px; min-height: 48px; }
+/* v16.17: PEJUANG */
+.pjg .bsm-kep { background: #005a78; } .pjg .bsm-bar i { background: #005a78; } .pjg .bsm-log { border-color: #fff; background: #fff; }
+.pjg-kuota { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; } .pjg-cip { border: 2px solid #111; border-radius: 99px; padding: 5px 12px; font-weight: 700; background: #fff; color: #111; } .pjg-cip.is-belum { border-style: dashed; font-weight: 500; }
 
 /* ==========================================================================
    Nusa Politik — responsive.css
@@ -1822,7 +1825,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
         <div class="gab" role="group" aria-label="Pilih gabungan untuk permainan baharu">
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="BN" aria-expanded="false" aria-controls="gab-bn"><img src="assets/images/logo-bn.png" alt="" width="36" height="36"><span class="gab__teks"><b>BN</b><small>Barisan Nasional · 5 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PH" aria-expanded="false" aria-controls="gab-ph"><img class="logo-latar-ph" src="assets/images/logo-ph.jpg" alt="" width="36" height="36"><span class="gab__teks"><b>PH</b><small>Pakatan Harapan · PKR · DAP · Amanah</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
-          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PN" aria-expanded="false" aria-controls="gab-pn"><img class="logo-latar-pn" src="assets/images/logo-pn.svg" alt="" width="36" height="36"><span class="gab__teks"><b>PN</b><small>Perikatan Nasional · PAS · BERSATU</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
+          <button type="button" class="gab__btn" data-menu="gabungan" data-gab="PN" aria-expanded="false" aria-controls="gab-pn"><img class="logo-latar-pn" src="assets/images/logo-pn.svg" alt="" width="36" height="36"><span class="gab__teks"><b>PN</b><small>Perikatan Nasional · PAS · BERSATU · PEJUANG</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="GPS" aria-expanded="false" aria-controls="gab-gps"><img src="assets/images/logo-gps.png" alt="" width="36" height="36"><span class="gab__teks"><b>GPS</b><small>Gabungan Parti Sarawak · 4 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="GRS" aria-expanded="false" aria-controls="gab-grs"><img class="logo-putih" src="assets/images/logo-grs.png" alt="" width="36" height="36"><span class="gab__teks"><b>GRS</b><small>Gabungan Rakyat Sabah · 6 parti</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
           <button type="button" class="gab__btn" data-menu="gabungan" data-gab="LAIN" aria-expanded="false" aria-controls="gab-lain"><img class="logo-putih" src="assets/images/logo-berjasa.png" alt="" width="36" height="36"><span class="gab__teks"><b>Lain-lain</b><small>Parti tanpa gabungan · BERJASA · Warisan · BERSAMA · MUDA · PSM</small></span><span class="gab__panah" aria-hidden="true">▾</span></button>
@@ -1841,8 +1844,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
         </div>
         <div class="gab__panel" id="gab-pn" data-gab-panel="PN" hidden>
           <h4>Parti dalam Perikatan Nasional · Semenanjung &amp; Sabah</h4>
-          <div class="poster__parti" role="group" aria-label="Parti PN"><button type="button" class="poster__chip" data-menu="parti" data-parti="PAS"><img loading="lazy" class="logo-isi" src="assets/images/logo-pas.svg" alt="" width="22" height="22">PAS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="BERSATU"><img loading="lazy" class="logo-muat" src="assets/images/logo-bersatu.png" alt="" width="22" height="22">BERSATU</button></div>
-          <p class="gab__kaki">PAS dan BERSATU mod penuh (Perlembagaan PAS Pindaan 2025; Perlembagaan BERSATU).</p>
+          <div class="poster__parti" role="group" aria-label="Parti PN"><button type="button" class="poster__chip" data-menu="parti" data-parti="PAS"><img loading="lazy" class="logo-isi" src="assets/images/logo-pas.svg" alt="" width="22" height="22">PAS</button><button type="button" class="poster__chip" data-menu="parti" data-parti="BERSATU"><img loading="lazy" class="logo-muat" src="assets/images/logo-bersatu.png" alt="" width="22" height="22">BERSATU</button><button type="button" class="poster__chip" data-menu="parti" data-parti="PEJUANG"><img loading="lazy" class="logo-muat" src="assets/images/logo-pejuang.png" alt="" width="22" height="22">PEJUANG</button></div>
+          <p class="gab__kaki">PAS dan BERSATU mod penuh (Perlembagaan PAS Pindaan 2025; Perlembagaan BERSATU). PEJUANG mod ringan (Semenanjung).</p>
           <p class="gab__kaki gab__rakan-t"><b>Rakan PN</b> (NPC):</p>
           <div class="poster__parti gab__rakan" role="list" aria-label="Rakan PN"><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" class="logo-muat" src="assets/images/logo-gerakan.png" alt="" width="22" height="22">Gerakan</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" class="logo-muat" src="assets/images/logo-mipp.jpg" alt="" width="22" height="22">MIPP</span><span class="poster__chip poster__chip--rakan" role="listitem"><img loading="lazy" class="logo-muat" src="assets/images/logo-wawasan.jpg" alt="" width="22" height="22">Wawasan</span></div>
         </div>
@@ -2034,6 +2037,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
                   <option value="PBRS">PBRS (Sabah, BN, mod ringan)</option>
                   <option value="PAS">PAS (Semenanjung, PN, mod penuh)</option>
                   <option value="BERSATU">BERSATU (seluruh Malaysia kecuali Sarawak, PN, mod penuh)</option>
+                  <option value="PEJUANG">PEJUANG (Semenanjung, PN, mod ringan)</option>
                   <option value="PKR">PKR (seluruh Malaysia, PH, mod penuh)</option>
                   <option value="DAP">DAP (seluruh Malaysia, PH, mod penuh)</option>
                   <option value="PBB">PBB (Sarawak, GPS, mod penuh)</option>

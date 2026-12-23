@@ -35,7 +35,7 @@
       beralah: { id: 'beralah', ikon: '🤲', nama: 'Beralah', arah: -1, hubungan: 10 } } }
   };
   var NAMA_PARTI = { GERAKAN: 'Gerakan' };
-  function gabunganParti(kod) { var g = null; Object.keys(CONFIG.GABUNGAN).forEach(function (k) { if (CONFIG.GABUNGAN[k].ahli.indexOf(kod) >= 0 && kod !== 'GERAKAN') { g = k; } }); return g; }
+  function gabunganParti(kod) { if (kod === 'PEJUANG') { return 'PN'; } var g = null; Object.keys(CONFIG.GABUNGAN).forEach(function (k) { if (CONFIG.GABUNGAN[k].ahli.indexOf(kod) >= 0 && kod !== 'GERAKAN') { g = k; } }); return g; }
   /** Keserasian kerusi dengan parti (lebih tinggi = lebih serasi). */
   function serasi(kod, s) {
     if (kod === 'MCA' || kod === 'DAP' || kod === 'GERAKAN') { return s.cina; }
@@ -92,6 +92,7 @@
   }
   function agih0(p) {
     var gab = gabunganParti(p.parti), a = gab ? agihAsas(gab) : null; if (!a) { return null; }
+    if (p.parti === 'PEJUANG') { Object.keys(a).forEach(function (z) { a[z] = a[z].filter(function (k) { return k !== 'P.005'; }); }); a.PEJUANG = ['P.005']; }   // v16.17: Jerlun
     var r = rundinganSemasa(p), d = dataSegera(); if (!r || !r.arah || !a[p.parti]) { return { gab: gab, agih: a, pindah: 0 }; }
     var sendiri = p.parti, n = Math.max(1, Math.round(a[sendiri].length * CONFIG.RUNDING.kadar)), pindah = 0;
     if (r.arah > 0) {
@@ -125,6 +126,7 @@
   function pegang(p, kod) { var J = JW(); return !!(J && J.pegang && J.pegang(p, kod)); }
   function semakRunding(p) {
     var gab = gabunganParti(p && p.parti), R = CONFIG.RUNDING; if (!gab) { return { boleh: false, sebab: 'Parti anda tidak berada dalam gabungan BN / PH / PN.' }; }
+    if (p.parti === 'PEJUANG') { return { boleh: false, sebab: 'Parti kecil dalam PN: minta kerusi di Tindakan › Parti.' }; }   // v16.17
     var pemimpin = pegang(p, 'presiden') || pegang(p, 'timbalan_presiden') || /^(Presiden|Timbalan Presiden)$/i.test(String(p.jawatan || ''));
     var k = kitarPRU(p), baki = (k.tahun * 12 + k.bulan) - idx(p);
     if (!pemimpin) { return { boleh: false, sebab: 'Hanya Presiden atau Timbalan Presiden boleh berunding.', baki: baki }; }

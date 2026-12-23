@@ -24,7 +24,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.goto(base + '/index.html'); await pg.waitForTimeout(1200);
   await pg.click('[data-gab="PN"]'); await pg.waitForTimeout(300);
   const cip = await pg.$$eval('#gab-pn .poster__chip[data-parti]', (l) => l.map((x) => x.getAttribute('data-parti')).join(','));
-  semak(cip === 'PAS,BERSATU', 'cip PN: ' + cip); semak(!/Bersatu/.test(await pg.textContent('#gab-pn .gab__rakan')), 'BERSATU bukan lagi NPC');
+  semak(cip === 'PAS,BERSATU,PEJUANG', 'cip PN: ' + cip); semak(!/Bersatu/.test(await pg.textContent('#gab-pn .gab__rakan')), 'BERSATU bukan lagi NPC');
   await pg.click('#gab-pn .poster__chip[data-parti="BERSATU"]'); await pg.waitForTimeout(2500);
   semak(await pg.$eval('#s-parti', (x) => x.value) === 'BERSATU', 'cip BERSATU terus ke pendaftaran');
   semak(/Perlembagaan BERSATU/.test(await pg.textContent('#h-parti')), 'nota BERSATU');

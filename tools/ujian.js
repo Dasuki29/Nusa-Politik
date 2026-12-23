@@ -6114,6 +6114,31 @@ ujian('v16.16 MUDA: tiada cawangan / sayap, kekosongan AJK, JKEP dua peringkat, 
   sama(g.MyPolitikRundingan.gabPemain(L()), null); betul(U.ofsetBandar(L()) === 4); [6, 50, 100].forEach((k) => { P.tetap({ muda: Object.assign(U.keadaan(L()), { kekuatan: k }) }); for (let i = 0; i < 30; i++) { P.tetap({ tahun: 2030 + i }); const n = PRU.janaNasionalUji(L()); sama(n.parti + n.rakan + n.pembangkang, 222); betul(k > 6 || n.parti <= 1, 'parti kecil: ' + n.parti); } }); mula('004'); betul(U.ofsetBandar(L()) < 0);
 });
 
+ujian('v16.17 PEJUANG: komponen PN, kuota Jerlun, minta kerusi (mini game), kerusi diasingkan daripada PN, PM parti utama, 222 kerusi', () => {
+  const J = g.MyPolitikPejuang, D = g.MyPolitikData, PT = g.MyPolitikParti, RD = g.MyPolitikRunding, KP = g.MyPolitikKerusiParti, L = () => S.loadPlayer(), W = g.MyPolitikGabunganSendiri;
+  const mula = (kod, bhg, jan, umur) => { P.kosongkan(); P.benih(7); S.savePlayer(S.buildPlayerProfile({ parti: 'PEJUANG', nama: 'Ahmad Uji', sayap: jan === 'Perempuan' ? 'puteri' : 'pemuda', demografik: D.tentukanDemografi(jan || 'Lelaki', umur || 30, 'PEJUANG'), cawangan: { negeri: 'Kedah', bahagian: bhg, dun: 'Kota Siputeh', nama: 'Kota Siputeh', kod: { parlimen: kod, dun: '3' } } })); P.tetap({ ap: 20, myr: 90000, ip: 700, reputasi: 60, negeri: 'Kedah', bahagian: bhg, dun: 'Kota Siputeh', kod: { parlimen: kod, dun: '3' }, jawatan: 'Ketua Bahagian', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', sayap: null, pangkat: 7, tahun: 2027 }] }); };
+  mula('005', 'Jerlun'); sama(L().parti, 'PEJUANG'); sama(L().sayap, 'pemuda'); sama(W.wakilKod(L()), 'PAS'); sama(KP.gabunganParti('PEJUANG'), 'PN'); sama(J.kekuatan(L()), 5);
+  sama(['Ketua Pemuda Bahagian', 'Ketua Puteri', 'Ketua Wanita', 'Perhimpunan Agung UMNO (PAU)', 'Ahli MKT'].map((x) => PT.keUntuk(x, 'PEJUANG')).join('|'), 'Ketua Pejuang Muda Bahagian|Ketua Pejuanita Muda|Ketua Pejuanita|Perhimpunan Agung PEJUANG|Ahli MPT');
+  sama(J.kuota(L()).join(), 'P.005'); sama(J.had(L()), 2); sama(J.belum(L()), 1); let kl = PRU.kelayakan(L()); betul(kl.PARLIMEN.boleh, kl.PARLIMEN.sebab.join()); betul(kl.DUN.boleh, kl.DUN.sebab.join()); { const z = RD.semak(L(), 'pru', 'PARLIMEN'); betul(/sudah dalam kuota/.test(z.sebab), JSON.stringify([z.sebab, z.boleh, z.kx.kod, z.kx.rakan, L().bahagian])); }
+  /* tindakan */
+  betul(J.negeri().ok); sama(J.kekuatan(L()), 7); betul(!J.negeri().ok, 'sekali setahun'); betul(J.bantu().ok); sama(J.hubungan(L()), 54); betul(!J.bantu().ok, 'sekali sebulan'); sama(L().ap, 17); J.prosesBulan(); sama(J.hubungan(L()), 53, 'susut 1');
+  /* minta kerusi di luar kuota */
+  mula('004', 'Langkawi'); betul(PRU.kelayakan(L()).PARLIMEN.sebab.some((x) => RD.sebabKuota(x))); const s0 = RD.semak(L(), 'pru', 'PARLIMEN'); betul(s0.boleh, s0.sebab); betul(/^(PAS|BERSATU)$/.test(s0.kx.rakan), 'rakan PN: ' + s0.kx.rakan);
+  const m5 = RD.tuntutan(L(), s0.kx).mula; P.tetap({ pejuang: { kekuatan: 60 } }); betul(RD.tuntutan(L(), s0.kx).mula > m5, 'peluang naik ikut Kekuatan'); sama(J.had(L()), 5); P.tetap({ pejuang: { kekuatan: 5 } });
+  betul(RD.mula('pru', 'PARLIMEN').ok); sama(L().ap, 18); let r = null; for (let i = 0; i < 5; i++) { const kd = RD.ringkasan(L()).aktif; if (!kd) { break; } const c = kd.kad.filter((x) => x.boleh && x.id !== 'desak' && x.id !== 'tukar').sort((a, b) => (b.id === 'jentera') - (a.id === 'jentera') || (b.id === 'dun') - (a.id === 'dun'))[0]; r = RD.main(c.id); }
+  P.tetap({ rundingMini: Object.assign({}, L().rundingMini, { menang: [{ jenis: 'PARLIMEN', kerusi: 'Langkawi', kod: 'P.004', kunci: 'pru:' + PRU.getPRU(L()).tahunPRU + '-' + (PRU.getPRU(L()).bulanPRU || 1), rakan: 'PAS' }], aktif: null }) });
+  sama(J.kuota(L()).join(), 'P.005,P.004'); sama(J.belum(L()), 0); kl = PRU.kelayakan(L()); betul(kl.PARLIMEN.boleh, kl.PARLIMEN.sebab.join()); betul(kl.DUN.boleh, 'DUN di bawah kerusi kuota'); P.tetap({ bahagian: 'Kangar', kod: { parlimen: '002', dun: '9' } }); betul(/sudah dipersetujui/.test(RD.semak(L(), 'pru', 'PARLIMEN').sebab), 'kuota penuh');
+  betul(!KP.semakRunding(L()).boleh); sama(KP.ringkasan(L()).parlimen, 2, 'kad Kerusi Parti');
+  /* takwim */
+  betul(E.adalahTahunPemilihan(2027) && !E.adalahTahunPemilihan(2028) && E.adalahTahunPemilihan(2030)); P.tetap({ tahun: 2027, bulan: 11 }); sama(M.getKeadaanMesyuarat(L()).peringkat.filter((x) => x.kod === 'pau')[0].tetingkap.mula, 11);
+  /* kerusi nasional */
+  mula('005', 'Jerlun'); let menang = 0; for (let i = 0; i < 80; i++) { P.tetap({ tahun: 2028 + i, pejuang: { kekuatan: i % 2 ? 100 : 5 } }); const n = PRU.janaNasionalUji(L()); sama(n.parti + n.rakan + n.pembangkang, 222); betul(n.parti <= J.had(L()) && n.rakan >= 20, n.parti + '/' + n.rakan); if (n.status !== 'PEMBANGKANG') { menang++; betul(!n.bolehPM && n.partiKecil && n.peluangPM === 0, 'PM parti utama PN'); } } betul(menang > 0, 'PN kadang-kadang menang');
+  const k = g.NusaPaparan.kerusiGabungan(Object.assign({}, L(), { kerusiNasional: { tahun: 2028, bulan: 3, parti: 1, rakan: 120, pembangkang: 95, bebas: 6, kerajaan: true } })); betul(k.kerajaanBN && k.BN === 121, 'blok PN = PEJUANG + rakan'); sama(g.NusaPaparan.labelBN ? g.NusaPaparan.labelBN(L()).pendek : 'PN', 'PN');
+  /* v16.17: bulan 6 sebenar tidak ditukar kepada bulan 8 */
+  [['PEJUANG', 6], ['BERSATU', 6], ['AMANAH', 6]].forEach(([k, b]) => { P.tetap({ parti: k, tahun: 2027, bulan: 3 }); const lb = g.MyPolitikCalendar.getTetingkap('cawangan', 3).label; sama(lb, 'Bulan 6 (Jun)', k); sama(PT.keUntuk(lb, k), lb); sama(PT.keUntuk('Bulan 6', k), 'Bulan 8'); });
+  mula('005', 'Jerlun', 'Perempuan', 25); sama(L().sayap, 'puteri', 'Pejuanita Muda');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

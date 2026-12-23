@@ -36,7 +36,7 @@
   };
   var JENIS_LABEL = { anda: 'Parti anda', rakan: 'Rakan gabungan' };
   /* Rakan gabungan dalam kerajaan negeri (ANDAIAN: komposisi gabungan semasa). */
-  var RAKAN = { UMNO: ['MCA', 'MIC'], MCA: ['UMNO', 'MIC'], MIC: ['UMNO', 'MCA'], PPP: ['UMNO', 'MCA'], PAS: ['BERSATU'], BERSATU: ['PAS'], PKR: ['DAP', 'AMANAH'], DAP: ['PKR', 'AMANAH'],
+  var RAKAN = { UMNO: ['MCA', 'MIC'], MCA: ['UMNO', 'MIC'], MIC: ['UMNO', 'MCA'], PPP: ['UMNO', 'MCA'], PAS: ['BERSATU'], BERSATU: ['PAS'], PEJUANG: ['PAS', 'BERSATU'], PKR: ['DAP', 'AMANAH'], DAP: ['PKR', 'AMANAH'],
     AMANAH: ['PKR', 'DAP'], PBB: ['PRS', 'SUPP', 'PDP'], PRS: ['PBB', 'SUPP', 'PDP'], SUPP: ['PBB', 'PRS', 'PDP'], PDP: ['PBB', 'PRS', 'SUPP'], GAGASAN: ['PBS', 'UPKO'], PBS: ['GAGASAN', 'UPKO'],
     UPKO: ['GAGASAN', 'PBS'], LDP: ['GAGASAN', 'PBS'], PHRS: ['GAGASAN', 'PBS'], PCS: ['GAGASAN', 'PBS'], PBRS: ['UMNO', 'GAGASAN'], WARISAN: [] };
   var BERAJA = ['johor', 'kedah', 'kelantan', 'negeri sembilan', 'pahang', 'perak', 'perlis', 'selangor', 'terengganu'];

@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.17 — Parti PEJUANG (maklum balas baris 88 dan 92, mockup v16-parti-baharu dipersetujui)
+
+- **PEJUANG** (Parti Pejuang Tanah Air) dalam menu PN, mod ringan. Sayap Pejuang Muda, Pejuanita dan Pejuanita Muda. Cawangan bulan 6, Bahagian bulan 8, Perhimpunan Agung November; pemilihan setiap 3 tahun dari 2027.
+- **Kuota PN** (Tindakan › Parti): bermula dengan Jerlun dan 1 kerusi belum dipersetujui; tambah satu bagi setiap 20 Kekuatan. **Minta kerusi daripada PN** (2 AP) membuka mini game Rundingan Kerusi untuk kerusi pemain; permulaan rundingan naik ikut Kekuatan.
+- **Persidangan Tahunan Negeri** (2 AP: Kekuatan +2, sekali setahun), **Bantu kempen calon PN** (1 AP: Hubungan PN +4; hubungan melebihi 50 susut 1 sebulan).
+- **PRU**: kerusi PEJUANG dikira berasingan daripada kerusi PN lain. Jika PN menang: lobi Menteri dan Timbalan dibuka, Perdana Menteri daripada parti utama PN.
+- **Pembetulan** (Amanah, BERSATU, PEJUANG): label musim Cawangan memaparkan "Bulan 8" walaupun musimnya bulan 6; kini "Bulan 6 (Jun)".
+- **Pembetulan EN**: Struktur Organisasi: penerangan sayap dan bilangan ahli mengikut kumpulan kini diterjemah.
+- ANDAIAN: kawasan operasi Semenanjung, 20,000 ahli, Jerlun sebagai kerusi tetap, tahun pemilihan, nama Majlis Pimpinan Tertinggi dan semua angka. Logo parti daripada pengguna.
+
 ## v16.16 — Parti MUDA (maklum balas baris 88 dan 92, mockup v16-parti-baharu dipersetujui)
 
 - **MUDA** (Ikatan Demokratik Malaysia) dalam menu Lain-lain. Tiada cawangan atau sayap: ahli terus dalam Bahagian, dan semua ahli hadir Mesyuarat Bahagian.

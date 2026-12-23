@@ -212,7 +212,7 @@
     if (!p || !S()) { return ''; }
     if (p.parti === 'BERSAMA' && !peringkatPemain(p).length) { return ''; }   // v16.15
     var r = p.rival && p.rival.senaraiPencabar ? p.rival : null, c = cfg(p);
-    var h = '<section class="card pp-rival" aria-label="Pencabar Utama"><h2 class="stats-panel__title">⚠️ Pencabar Utama <small>· Bulan ' + esc(p.bulan) + ' · ' + esc(c.label) + ' (dikunci)</small></h2>';
+    var h = '<section class="card pp-rival" aria-label="Pencabar Utama"><h2 class="stats-panel__title">⚠️ Pencabar Utama <small>· Bulan ' + esc(root.MyPolitikCalendar && root.MyPolitikCalendar.bulanTeks ? root.MyPolitikCalendar.bulanTeks(p.bulan) : p.bulan) + ' · ' + esc(c.label) + ' (dikunci)</small></h2>';
     if (!r) { return h + '<p class="note">Pencabar mula muncul apabila bulan bertukar. ' + esc(c.lalaiAI) + '.</p></section>'; }
     Object.keys(r.senaraiPencabar).forEach(function (lv) {
       var pen = r.senaraiPencabar[lv], a = peratusAnda(p, pen, lv), b = 100 - a, an = ancaman(pen, p, lv), kelas = an === 'TINGGI' ? 'b' : an === 'SEDERHANA' ? 'k' : 'o';

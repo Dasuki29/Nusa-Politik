@@ -49,7 +49,7 @@
   /** Gabungan parti pemain sekarang: 'BN' | 'PH' | 'PN' | null. */
   function gab(p) { var g = p && p.parti === 'PSENDIRI' ? X(p).gab : null; return g && CONFIG.GAB[g.kod] ? g.kod : null; }
   /** Kod parti untuk logik yang bergantung pada gabungan (PSENDIRI dalam PH dilayan seperti PKR, dan seterusnya). */
-  function wakilKod(p) { var g = gab(p); return g ? CONFIG.GAB[g].wakil : p && p.parti; }
+  function wakilKod(p) { if (p && p.parti === 'PEJUANG') { return 'PAS'; } var g = gab(p); return g ? CONFIG.GAB[g].wakil : p && p.parti; }
   function hubungan(p) { var pr = p && p.pru, h = pr ? Number(pr.hubunganGabungan) : NaN; return isFinite(h) ? h : 50; }
   /** Gabungan dalam kerajaan persekutuan sekarang? null = belum diketahui (sebelum PRU pertama). */
   function kerajaan(p, g) {
@@ -108,7 +108,7 @@
     for (var i = 0; i < n; i++) { if (r() < w) { j++; } } return j;
   }
   /** Asingkan kerusi parti pemain daripada jumlah gabungan: { parti, rakan }. */
-  function asing(p, parti, rakan, pop, t, b, adaMP) { var n = Math.min(parti, menangLain(p, pop, t, b) + (adaMP ? 1 : 0)); return { parti: n, rakan: rakan + parti - n }; }
+  function asing(p, parti, rakan, pop, t, b, adaMP) { if (p && p.parti === 'PEJUANG') { return modul('MyPolitikPejuang', 'pejuang.js').asing(p, parti, rakan, t, b, adaMP); } var n = Math.min(parti, menangLain(p, pop, t, b) + (adaMP ? 1 : 0)); return { parti: n, rakan: rakan + parti - n }; }
 
   /** Tukar perspektif kerusi nasional apabila parti masuk (ke = 'BN'|'PH'|'PN') atau keluar (ke = null). Pulang patch { kerusiNasional, kerusiSejarah } atau {}. */
   function tukarBlok(p, ke) {

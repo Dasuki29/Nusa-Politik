@@ -254,7 +254,7 @@
       rakan = Math.min(J - parti, Math.round(J * (0.14 + rng() * 0.12)));
       var PASm = modGab(p);                                                                              // v13.34: PAS (PN) atau PKR (PH)
       if (PASm) { var kp = PASm.kerusiParlimen(pop, rng); parti = kp.parti; rakan = kp.rakan; }   // v13.31: PN (PAS + rakan) bermula lebih lemah di peringkat persekutuan
-      if (p && p.parti === 'PSENDIRI' && kodG(p) !== 'PSENDIRI') { var aG = root.MyPolitikGabunganSendiri || require('./gabungan-sendiri.js'), sG = aG.asing(p, parti, rakan, pop, rekod.tahun, rekod.bulan, false); parti = sG.parti; rakan = sG.rakan; }   // v16.13: kerusi parti sendiri diasingkan daripada gabungan
+      if (p && (p.parti === 'PEJUANG' || (p.parti === 'PSENDIRI' && kodG(p) !== 'PSENDIRI'))) { var aG = root.MyPolitikGabunganSendiri || require('./gabungan-sendiri.js'), sG = aG.asing(p, parti, rakan, pop, rekod.tahun, rekod.bulan, false); parti = sG.parti; rakan = sG.rakan; }   // v16.13: kerusi parti sendiri diasingkan daripada gabungan
       if (p && GRSk(p.parti)) {                                                          // v13.54: GRS = rakan Kerajaan Perpaduan (andaian 5-8 kerusi Parlimen)
         parti = 5 + Math.floor(rng() * 4); rakan = Math.min(J - parti, CONFIG.MAJORITI - parti + 8 + Math.floor(rng() * 30));
       }
@@ -304,7 +304,7 @@
      Slot paparan: BN = gabungan parti pemain; PH / PN = dua gabungan lain (pemain PN: slot PN = BN; pemain PH: slot PH = BN).
      ANDAIAN: hanya BN, PH dan PN; jika parti lama berada dalam kerajaan berbilang gabungan dan parti baharu di luarnya,
      seluruh blok kerajaan dipaparkan di bawah label gabungan parti lama. */
-  function gabKod(kod) { return /^(PAS|BERSATU)$/.test(kod) ? 'PN' : /^(PKR|DAP|AMANAH)$/.test(kod) ? 'PH' : /^(UMNO|MCA|MIC|PPP)$/.test(kod) ? 'BN' : null; }
+  function gabKod(kod) { return /^(PAS|BERSATU|PEJUANG)$/.test(kod) ? 'PN' : /^(PKR|DAP|AMANAH)$/.test(kod) ? 'PH' : /^(UMNO|MCA|MIC|PPP)$/.test(kod) ? 'BN' : null; }
   function slotGab(G) { return { BN: G, PH: G === 'PH' ? 'BN' : 'PH', PN: G === 'PN' ? 'BN' : 'PN' }; }
   function tukarLompat(p, r) {
     var L = p.lompatKerusi, go = L && gabKod(L.dari), gn = gabKod(p.parti);
