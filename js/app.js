@@ -1802,7 +1802,7 @@
     var id = state.tab, el = $('panel-' + id);
     if (id === 'peta') { renderKrisisSW(); return; }
     var fk = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-fk') : null;
-    el.innerHTML = id === 'tindakan' ? panelTindakan(p) : id === 'pemilihan' ? panelPemilihan(p) : id === 'pilihanraya' ? PUIh(p, 'pilihanraya') : id === 'dewan' ? ((W.MyPolitikSenatUI ? W.MyPolitikSenatUI.panel(p) : '') + (W.NusaDewan_UI && ((W.MyPolitikDewan && W.MyPolitikDewan.aktif(p)) || (W.MyPolitikDUN && W.MyPolitikDUN.aktif(p)) || !(W.MyPolitikSenat && W.MyPolitikSenat.aktif(p))) ? W.NusaDewan_UI.panel(p) : '')) : id === 'istana' ? (W.MyPolitikTYTUI ? W.MyPolitikTYTUI.panel(p) : '') : id === 'kedutaan' ? (W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.panel(p) : '') : id === 'profil' ? panelProfil(p) : panelMesyuarat(p);
+    el.innerHTML = id === 'tindakan' ? panelTindakan(p) : id === 'pemilihan' ? panelPemilihan(p) : id === 'pilihanraya' ? PUIh(p, 'pilihanraya') : id === 'dewan' ? (W.MyPolitikSenatUI && W.MyPolitikSenat.aktif(p) ? W.MyPolitikSenatUI.panel(p) : W.NusaDewan_UI ? W.NusaDewan_UI.panel(p) : '') : id === 'istana' ? (W.MyPolitikTYTUI ? W.MyPolitikTYTUI.panel(p) : '') : id === 'kedutaan' ? (W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.panel(p) : '') : id === 'profil' ? panelProfil(p) : panelMesyuarat(p);
     if (fk) { var f = el.querySelector('[data-fk="' + fk.replace(/"/g, '\\"') + '"]'); if (f && !f.disabled) { f.focus({ preventScroll: true }); } }
   }
 

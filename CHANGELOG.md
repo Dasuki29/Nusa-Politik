@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.24 — Senator ke Kabinet dan tab Dewan Negara baharu (maklum balas baris 111, mockup v16-senator-menteri dipersetujui)
+
+- **Tab Dewan Negara**: sub-tab Sidang, Tugas, Kabinet dan Yang di-Pertua; RUU yang perlu diundi di atas; carta 70 kerusi (2D dan 3D) dengan kerusi pemain ditanda. Senator yang juga Menteri / ADUN mendapat butang tukar dewan, bukan lagi dua panel bertindan.
+- **Rombakan Kabinet setiap Julai**: parti dalam kerajaan persekutuan, 6 bulan berkhidmat, Hubungan Kerajaan 70+, Pengaruh Senat 55+. Peluang 8% + 0.5% setiap mata Hubungan melebihi 70 + 0.3% setiap mata Pengaruh melebihi 55 + 8% jawatan tinggi, had 30%. Tolak: Hubungan Kerajaan -5.
+- **Lobi portfolio Senator**: sekali setahun (dahulu sekali sepenggal); kesan prestasi Senat -10% hingga +10% (dahulu tetap -10%).
+- **Tawaran selepas PRU** (kalah atau tidak bertanding): laluan baharu Pengalaman lama (ahli 15 tahun+, Reputasi 55+, pernah wakil rakyat atau Ketua Bahagian): 25% + 1% setahun, had 40%. Jawatan tinggi kekal 50 / 80 / 100%. Pemain memilih satu daripada tiga portfolio; surat menerangkan sebab dipilih. Syarat dan peluang dipaparkan dalam Profil.
+- Timbalan Presiden ke atas ditawarkan Menteri; yang lain Timbalan Menteri. Ketua Sayap Pusat 50% (Ketua Wanita dahulu 80%).
+- Dibetulkan: tawaran dikira sekali sahaja bagi setiap PRU; portfolio agama tidak lagi ditawarkan kepada parti yang tidak layak; jawatan Menteri tamat bersama penggal Senator MIC Sabah.
+- ANDAIAN: semua peluang dan ambang ialah nilai permainan.
+
 ## v16.23 — Tiga projek mega setahun (maklum balas baris 103, mockup v16-projek-mega dipersetujui)
 
 - **Projek Mega**: ketua kerajaan negeri (MB / Ketua Menteri / Premier) mendapat 3 kelulusan setahun dan boleh menjalankan 3 projek serentak. Kelulusan dibuka semula setiap Januari. EXCO kekal satu projek pada satu masa.

@@ -35,7 +35,7 @@
   }
   function info(a) {
     var p = el && el.querySelector('.d3-info'); if (!p) { return; }
-    p.innerHTML = a ? '<i style="background:' + esc(a.warnaB) + '"></i>' + (a.me ? '⭐ <span>Kerusi anda</span>: <b data-i18n-skip>' + esc(a.nama) + '</b> · ' : '') + '<b>' + esc(a.blok) + '</b> · <span>' + (a.kj ? 'Kerajaan' : 'Pembangkang') + '</span>' : '<span>Seret untuk memusing. Ketik kerusi untuk melihat partinya.</span>';
+    p.innerHTML = a ? '<i style="background:' + esc(a.warnaB) + '"></i>' + (a.me ? '⭐ <span>Kerusi anda</span>: <b data-i18n-skip>' + esc(a.nama) + '</b> · ' : '') + '<b>' + esc(a.blok) + '</b>' + (data && data.ringkas ? '' : ' · <span>' + (a.kj ? 'Kerajaan' : 'Pembangkang') + '</span>') : '<span>Seret untuk memusing. Ketik kerusi untuk melihat partinya.</span>';
   }
   function pandang(v) { if (!en) { return; } en.ke(v); tandaV(v); }
   function tandaV(v) { Array.prototype.forEach.call(el.querySelectorAll('[data-d3v]'), function (b) { var on = b.getAttribute('data-d3v') === v; b.classList.toggle('btn--primary', on); b.classList.toggle('btn--ghost', !on); b.setAttribute('aria-pressed', String(on)); }); }
@@ -46,7 +46,7 @@
       if (!el) { binaEl(E); }
       bekas.innerHTML = ''; bekas.appendChild(el);
       en.latar(getComputedStyle(D.documentElement).getPropertyValue('--bg').trim() || '#FFE45C');
-      el.querySelector('[data-d3v="anda"]').hidden = !d.anda; info(null); en.batalUndi(); en.data(d); en.saiz(); return true;
+      el.querySelector('[data-d3v="anda"]').hidden = !d.anda; el.querySelector('[data-d3v="speaker"]').textContent = d.ketua || 'Speaker'; info(null); en.batalUndi(); en.data(d); en.saiz(); return true;
     });
   }
   function gagal() { undur('Paparan 3D tidak dapat dimuat. Semak sambungan internet; carta 2D digunakan.'); }

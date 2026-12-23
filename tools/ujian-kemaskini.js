@@ -43,6 +43,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await set({ nusa_versi_lihat: null }); await muat(); semak(await ada(), 'pemain sedia ada melihat tetingkap'); await sk('ringkas');
   const r = await pg.evaluate(() => ({ n: document.querySelectorAll('.km-isi > .km-r').length, t: document.querySelector('.km').textContent, l: document.documentElement.scrollWidth, h: document.querySelector('.km').getBoundingClientRect().height, lihat: document.querySelectorAll('[data-km^="ke:"]').length }));
   semak(r.n === await pg.evaluate(() => { const n = NusaKemasKini.himpun('v16.17').baharu.length; return n <= 4 ? n : 3; }) && r.l <= 390 && r.h < 760 && r.lihat >= 2, 'tetingkap ' + JSON.stringify([r.n, r.l, r.h, r.lihat])); semak(/38 \/ 54/.test(r.t) && !/PEJUANG/.test(r.t), 'kandungan sejak v16.17'); semak(await ls('nusa_versi_lihat') === KINI, 'ditanda dibaca');
+  await pg.evaluate(() => document.querySelectorAll('#km-win details').forEach((d) => { d.open = true; }));   // v16.24: catatan lama mungkin dilipat
   await pg.click('[data-km="ke:tindakan:utama"]'); await pg.waitForTimeout(500); semak(!(await ada()) && await pg.evaluate(() => !document.getElementById('panel-tindakan').hidden && !document.body.classList.contains('modal-open')), 'Lihat membawa ke Tindakan');
   await muat(); semak(!(await ada()), 'muncul sekali sahaja');
   // lama tidak bermain

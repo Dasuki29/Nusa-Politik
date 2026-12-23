@@ -146,7 +146,7 @@
   function tiga() { return W.NusaDewan3D && W.NusaDewan3D.aktif() ? W.NusaDewan3D : null; }
   function togol3D() { return W.NusaDewan3D ? W.NusaDewan3D.togol() : ''; }
   function carta(b, jumlah, ambang, opt, d) {
-    var x = { jumlah: jumlah, blok: b.map(function (z) { return { nama: z.nama, warna: z.warna, n: z.n }; }), kj: d.kj, anda: d.anda || null }; if (!d.lepas) { data3D = x; }
+    var x = { jumlah: jumlah, blok: b.map(function (z) { return { nama: z.nama, warna: z.warna, n: z.n }; }), kj: d.kj, anda: d.anda || null, ketua: d.ketua || '', ringkas: !!d.ringkas }; if (!d.lepas) { data3D = x; }
     return tiga() ? tiga().tempat(x) : lukis(b, jumlah, ambang, opt);
   }
   function hemisikal(k, L, p, dun) {
@@ -209,10 +209,11 @@
     return { jumlah: k.jumlah, gab: gab, kerajaan: k.kerajaanBN !== false && !(bb && bb.sikap !== 'kerajaan'), kj: k.kerajaanBN === false ? k.jumlah - k1.BN : k1.BN, blok: blokHemi(k1, { gab: gab }, p, false).map(function (x) { return { kod: x.kod, nama: x.nama, n: x.n, anda: !!x.anda, warna: warnaH(x.kod, p) }; }) };
   }
   /* ---------- Panel ---------- */
+  var tanpaTukar = false;                                                           // v16.24: Senator: butang tukar dewan dilukis oleh js/senat-ui.js
   function panel(p) {
     try {
       var r = pilih(p).ringkasan(p), L = r.label || { dewan: 'Dewan Rakyat', usul: 'RUU', ketua: 'kerajaan', gab: labelGab(p) };
-      var sw = kedua(p) ? '<div class="dw-tukar" role="group" aria-label="Pilih dewan"><button type="button" class="btn btn--sm ' + (D === D0 ? 'btn--primary' : 'btn--ghost') + '" data-dewan="tukar" data-id="RAKYAT">🏛️ Dewan Rakyat</button> <button type="button" class="btn btn--sm ' + (D === N ? 'btn--primary' : 'btn--ghost') + '" data-dewan="tukar" data-id="DUN">🏢 DUN' + (p.negeri ? ' ' + esc(p.negeri) : '') + '</button></div>' : '';
+      var sw = kedua(p) && !tanpaTukar ? '<div class="dw-tukar" role="group" aria-label="Pilih dewan"><button type="button" class="btn btn--sm ' + (D === D0 ? 'btn--primary' : 'btn--ghost') + '" data-dewan="tukar" data-id="RAKYAT">🏛️ Dewan Rakyat</button> <button type="button" class="btn btn--sm ' + (D === N ? 'btn--primary' : 'btn--ghost') + '" data-dewan="tukar" data-id="DUN">🏢 DUN' + (p.negeri ? ' ' + esc(p.negeri) : '') + '</button></div>' : '';
       if (!r.aktif) { return '<div class="banner"><strong>Dewan Rakyat</strong>Tab ini terbuka apabila anda menjadi Ahli Parlimen, Menteri, ADUN atau EXCO Negeri.</div>'; }
       var k = r.kerusi, h = sw;
       if (!k) { return h + '<section class="card"><h2 class="card__title" style="margin:0 0 4px">🏛️ ' + esc(L.dewan) + (L.negeri ? ' · ' + esc(L.negeri) : '') + '</h2><p class="note">Belum ada keputusan PRU untuk dipaparkan.</p></section>'; }
@@ -346,6 +347,16 @@
     else if (a === 'tukar') { pilihan = id === 'DUN' ? 'DUN' : 'RAKYAT'; segarkan(); } else if (a === 'tp') { tindakTP(id); } else if (a === 'soalan') { soalan(); }
   });
 
+  /** v16.24: carta Dewan Negara (70 kerusi): d = { jumlah, kerajaan, ambang, dalam (pemain dalam blok kerajaan), kunci }. */
+  function cartaSenat(d) {
+    var lain = d.jumlah - d.kerajaan, b = [{ warna: '#1F4E9E', nama: 'Kerajaan', n: d.kerajaan }, { warna: '#9AA0AB', nama: 'Lain-lain', n: lain }].filter(function (x) { return x.n > 0; });
+    var i = d.dalam && d.kerajaan > 0 || !lain ? hash(d.kunci) % Math.max(1, d.kerajaan) : d.kerajaan + hash(d.kunci) % lain;
+    return '<div class="dw-hemi" role="img" aria-label="Dewan Negara">' + togol3D() + carta(b, d.jumlah, d.ambang, { sasar: i, namaAnda: 'Kerusi anda' }, { kj: d.kerajaan, lepas: true, ringkas: true, ketua: 'Yang di-Pertua', anda: { i: i, nama: 'Dewan Negara', kj: i < d.kerajaan } }) +
+      '<p class="dw-hemi-sub"><b>Kerajaan ' + d.kerajaan + ' · Lain-lain ' + lain + '</b></p>' + legenda(b, false) + '<p class="note dw-hemi-sub"><span>Majoriti ' + d.ambang + '.</span> <span>⭐ Titik bertepi kuning ialah kerusi anda.</span></p></div>';
+  }
+  /** v16.24: dewan yang tersedia selain Senat: [{ id, mendesak }]; panel tanpa butang tukar sendiri. */
+  function senaraiDewan(p) { return [['RAKYAT', D0], ['DUN', N]].filter(function (x) { return x[1] && x[1].aktif(p); }).map(function (x) { var m = false; try { m = !!(x[1].tpSemasa(p) || x[1].soalanSemasa(p)); } catch (e) { m = false; } return { id: x[0], mendesak: m }; }); }
+  function panelTerus(p, id) { pilihan = id === 'DUN' ? 'DUN' : 'RAKYAT'; tanpaTukar = true; try { return panel(p); } finally { tanpaTukar = false; } }
   function guna(p) { return pilih(p); }
-  W.NusaDewan_UI = { warna: warnaH, blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
+  W.NusaDewan_UI = { cartaSenat: cartaSenat, senaraiDewan: senaraiDewan, panelTerus: panelTerus, warna: warnaH, blokNasional: blokNasional, guna: guna, panel: panel, selepasBulan: selepasBulan, soalan: soalan };
 })(window);

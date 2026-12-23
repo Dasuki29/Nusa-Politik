@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.24', t: '2026-12-23', r: ['Senator boleh menjadi menteri', 'Senators can become ministers'], b: [
+      { i: '🎯', w: 5, p: 1, ke: 'profil:jawatan', t: ['Senator boleh menjadi menteri', 'Senators can become ministers'], d: ['PM menilai Senator setiap Julai. Anda juga boleh melobi sekali setahun.', 'The PM reviews Senators every July. You can also lobby once a year.'] },
+      { i: '📜', w: 5, p: 1, ke: 'profil:jawatan', t: ['Tawaran selepas kalah PRU', 'An offer after losing an election'], d: ['Pemimpin kanan dan ahli lama boleh ditawarkan Senator dan jawatan Kabinet.', 'Senior leaders and long-time members can be offered a Senate and Cabinet post.'] },
+      { i: '🏛️', w: 4, p: 1, t: ['Tab Dewan Negara baharu', 'New Senate tab'], d: ['Senator kini ada sub-tab, carta 70 kerusi dan paparan 3D seperti Dewan Rakyat.', 'Senators now get sub-tabs, a 70-seat chart and a 3D view, just like the Dewan Rakyat.'] }] },
     { v: 'v16.23', t: '2026-12-23', r: ['Tiga projek mega setahun', 'Three mega projects a year'], b: [
       { i: '🏗️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['Tiga projek mega setahun', 'Three mega projects a year'], d: ['Menteri Besar, Ketua Menteri dan Premier boleh menjalankan tiga projek serentak.', 'A Menteri Besar, Chief Minister or Premier can run three projects at the same time.'] }], f: [
       ['Bank kini memaklumkan apabila ansuran pinjaman diambil daripada akaun simpanan.', 'The bank now tells you when a loan instalment is taken from your savings.']] },

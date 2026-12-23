@@ -166,6 +166,7 @@ Modul utama dalam `js/`:
 | `mca.js`, `mca-ui.js`, `mca-data.js` | Peraturan khas MCA (kuota BN, kitaran pemilihan, Pusat, lantikan) dan data kawasan (`node tools/build-mca.js`) |
 | `dewan.js`, `dun.js` | Sidang Dewan Rakyat dan Dewan Undangan Negeri |
 | `i18n.js`, `translations*.js`, `tutorial-en.js` | Dwibahasa BM / EN |
+| `js/senat.js`, `js/senat-ui.js` (v14.21, v16.24) | Dewan Negara: Senator, sub-tab, carta 70 kerusi, Yang di-Pertua, laluan ke Kabinet (rombakan Julai, lobi tahunan, tawaran selepas PRU) |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
 | `js/telefon.js`, `css/telefon.css`, `js/lebih-ui.js` (v16.19) | Paparan telefon ringkas (≤600px) dan kerja lebih masa (+1 AP dibayar dengan Stress; enjin dalam `js/stress.js` CONFIG.LEBIH) |
 | `js/pejuang.js`, `js/pejuang-ui.js`, `js/pejuang-data.js`, `data/pejuang-semenanjung.csv`, `tools/build-pejuang.js` (v16.17) | Parti PEJUANG: komponen kecil PN (kod wakil `PAS`), kuota Jerlun + kerusi hasil Rundingan Kerusi, kerusi nasional diasingkan daripada PN |
