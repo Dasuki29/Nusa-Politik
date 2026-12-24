@@ -8,6 +8,15 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.35 */
+  ["isteri", "wife"],
+  ["suami", "husband"],
+  ["anak anda", "your child"],
+  ["(isteri)", "(wife)"],
+  ["(suami)", "(husband)"],
+  ["(abang)", "(elder brother)"],
+  ["(kakak)", "(elder sister)"],
+  ["(adik)", "(younger sibling)"],
   /* v16.34 */
   ["Bulan", "Month"],
   ["Perlu", "Needs"],

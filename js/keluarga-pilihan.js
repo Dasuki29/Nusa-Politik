@@ -59,7 +59,7 @@
     var L = K(), k = p && p.keluarga ? L.getK(p) : null, o = []; if (!k) { return o; } function tambah(h, x, j) { if (x && x.nama && j && !x.meninggal) { o.push({ hubungan: h, nama: x.nama, jawatan: j }); } }
     if (k.pasangan && k.pasangan.sayap) { tambah(k.pasangan.j === 'L' ? 'Suami' : 'Isteri', k.pasangan, L.jawatanAhli(k.pasangan) || 'Ahli'); }
     (k.anak || []).forEach(function (a) { if (a.sayap && !a.tadah) { tambah(a.j === 'L' ? 'Anak lelaki' : 'Anak perempuan', a, a.lantik ? a.lantik.nama : L.jawatanAhli(a) || 'Ahli'); } });
-    var ARAS = ['Ahli', 'AJK Cawangan', 'AJK Bahagian', 'Ketua Bahagian']; (k.saudara || []).forEach(function (x) { if (x.kerjaya === 'politik' && (!x.parti || x.parti === p.parti)) { tambah(x.tua ? (x.j === 'L' ? 'Abang' : 'Kakak') : 'Adik', x, ARAS[Math.min(3, x.aras || 0)]); } });
+    var ARAS = ['Ahli', 'AJK Cawangan', 'Ketua Cawangan', 'AJK Bahagian']; (k.saudara || []).forEach(function (x) { if (x.kerjaya === 'politik' && (!x.parti || x.parti === p.parti)) { tambah(x.tua ? (x.j === 'L' ? 'Abang' : 'Kakak') : 'Adik', x, ARAS[Math.min(3, x.aras || 0)]); } });
     return o;
   }
 

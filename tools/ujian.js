@@ -6469,6 +6469,16 @@ ujian('v16.34 Parti GPS di Parlimen: kuota 31 kerusi, blok, tuntutan, jawatan pe
   P.daftar({}); sama(G.keadaan(L()), null, 'bukan GPS'); S.clearPlayer();
 });
 
+ujian('v16.35 baris 129: satu kerusi sejenis sahaja; baris 131: keluarga dalam Struktur Organisasi', () => {
+  P.daftar({ jantina: 'L', umur: 50 }); const s = (j, t) => ({ jenis: j, kerusi: 'Tamparuli', sejakTahun: t, sejakBulan: 3, kerajaan: true });
+  P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: s('ADUN', 2035), statusKedua: s('ADUN', 2036) }) }); let st = PRU.semuaStatus(S.loadPlayer()); sama(st.length, 1); sama(st[0].sejakTahun, 2036);
+  P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: s('MP', 2035), statusKedua: s('ADUN', 2036) }) }); sama(PRU.semuaStatus(S.loadPlayer()).length, 2);
+  P.tetap({ negeri: 'Sabah', pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { jadualPBB: true, jenisPBB: 'PRU' }) }); const kr = { nama: 'Tamparuli', kod: 'N.14', negeri: 'Sabah', negeriSama: true }; betul(PRU.peluangKerusi(S.loadPlayer(), 'DUN', kr).sebab.some((x) => /PRN Sabah/.test(x)), 'DUN Sabah tidak dalam PRU');
+  const K = g.MyPolitikKeluarga, OG = g.MyPolitikOrganisasi; P.daftar({ jantina: 'L', umur: 50 }); const k = JSON.parse(JSON.stringify(K.getK(S.loadPlayer())));
+  k.pasangan = { nama: 'Siti binti Ahmad', j: 'P', lahir: 1980, sayap: 'wanita', aras: 1 }; k.saudara = [{ id: 's1', nama: 'Zaki bin Omar', j: 'L', lahir: 1970, tua: true, kerjaya: 'politik', aras: 2, hub: 60 }, { id: 's2', nama: 'Lina binti Omar', j: 'P', lahir: 1985, tua: false, kerjaya: 'guru', aras: 0, hub: 60 }]; P.tetap({ keluarga: k });
+  const l = K.jawatanKeluarga(S.loadPlayer()); sama(l.map((x) => x.hub).sort().join(), 'abang,isteri'); const z = OG.getStruktur(S.loadPlayer()); sama(z.induk.cawangan.ketua.nama, 'Zaki bin Omar'); sama(z.induk.cawangan.ketua.hub, 'abang'); betul(JSON.stringify(z.sayap.wanita).indexOf('Siti binti Ahmad') > 0); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

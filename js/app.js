@@ -2222,7 +2222,7 @@
     var OG = W.MyPolitikOrganisasi, p = S.loadPlayer();
     if (!OG || !p) { return; }
     var st = OG.getStruktur(p), tab = st.laluan === 'utama' ? 'induk' : st.laluan;
-    function baris(x) { return '<div class="org-baris' + (x.pemain ? ' is-anda' : '') + '"><span>' + esc(x.jawatan) + '</span><span>' + esc(x.nama) + (x.pemain ? ' <span>(anda)</span>' : x.anak ? ' (anak anda)' : '') + (!x.pemain && !x.anak && x.tag ? (x.tag.baru ? ' <span class="tag org-baru">🆕 ' + x.tag.baru + '</span>' : ' <small class="org-sejak">· sejak ' + x.tag.sejak + '</small>') : '') + '</span></div>'; }   // v14.94: putaran sayap   // v14.86
+    function baris(x) { return '<div class="org-baris' + (x.pemain ? ' is-anda' : '') + '"><span>' + esc(x.jawatan) + '</span><span>' + esc(x.nama) + (x.pemain ? ' <span>(anda)</span>' : x.hub ? ' <span>(' + ({ anak: 'anak anda' }[x.hub] || x.hub) + ')</span>' : '') + (!x.pemain && !x.hub && x.tag ? (x.tag.baru ? ' <span class="tag org-baru">🆕 ' + x.tag.baru + '</span>' : ' <small class="org-sejak">· sejak ' + x.tag.sejak + '</small>') : '') + '</span></div>'; }   // v14.94: putaran sayap   // v14.86
     function blok(o) {
       if (o.senarai) {                                              // v10.6: struktur Pusat PBB (Majlis Tertinggi, Wanita, Pemuda)
         var hs = '<div class="org-peringkat"><h3>' + esc(o.label) + '</h3>';

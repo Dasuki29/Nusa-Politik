@@ -139,11 +139,11 @@
   /** v14.86: anak pemain yang memegang jawatan sayap (js/keluarga.js: a.sayap + a.aras) menggantikan nama NPC slot itu. */
   function anakDalamSlot(p, peringkat, sayap, out) {
     var K = root.MyPolitikKeluarga || (typeof require === 'function' ? (function () { try { return require('./keluarga.js'); } catch (e) { return null; } })() : null);
-    if (!p || !p.keluarga || !K || !K.jawatanAnak) { return; }
-    (K.jawatanAnak(p) || []).forEach(function (x) {
-      var sl = slotDariKod(x.kod); if (!sl || sl.peringkat !== peringkat || sl.sayap !== sayap) { return; }
-      var t = sl.slot === 'ajk' ? out.ajk.filter(function (a) { return !a.pemain && !a.anak; })[0] : out[sl.slot];
-      if (t && !t.pemain) { t.nama = x.nama; t.anak = true; }
+    if (!p || !p.keluarga || !K || !K.jawatanKeluarga) { return; }
+    (K.jawatanKeluarga(p) || []).forEach(function (x) {
+      var sl = slotDariKod(x.kod); if (!sl || sl.peringkat !== peringkat || sl.sayap !== (sayap || null)) { return; }
+      var t = sl.slot === 'ajk' ? out.ajk.filter(function (a) { return !a.pemain && !a.hub; })[0] : out[sl.slot];
+      if (t && !t.pemain && !t.hub) { t.nama = x.nama; t.hub = x.hub; if (x.hub === 'anak') { t.anak = true; } t.tag = null; }
     });
   }
   function binaSatu(p, peringkat, sayap) {
@@ -190,7 +190,7 @@
     var laluan = SY && p ? SY.kod(p) : 'utama';
     var info = p && p.cawanganInfo ? p.cawanganInfo : null, kg = info && info.kumpulan ? info.kumpulan : (D && D.pecahanKumpulan && info ? D.pecahanKumpulan(info) : null);
     var hasil = { laluan: laluan, induk: {}, sayap: {}, ahli: kg ? { induk: kg.induk, pemuda: kg.pemuda, puteri: kg.puteri, wanita: kg.wanita, langsung: !!kg.langsung } : null };   // v6.3: ahli Cawangan ikut kumpulan
-    PERINGKAT.forEach(function (k) { hasil.induk[k] = binaSatu(p, k, null); });
+    PERINGKAT.forEach(function (k) { hasil.induk[k] = binaSatu(p, k, null); anakDalamSlot(p, k, null, hasil.induk[k]); });   // v16.35: pasangan dan adik-beradik (paparan sahaja)
     Object.keys(NAMA_SAYAP).filter(function (w) { return w !== 'putera' || (p && (p.parti === 'MIC' || p.parti === 'PPP')); }).forEach(function (w) {      // v13.3: Putera untuk MIC sahaja
       var info = SY && SY.ISU ? SY.ISU[w] : { golongan: '', isu: [] };
       hasil.sayap[w] = { kod: w, nama: NAMA_SAYAP[w], penerangan: PENERANGAN[w], golongan: info.golongan, isu: info.isu.slice(), milikAnda: laluan === w, peringkat: {} };

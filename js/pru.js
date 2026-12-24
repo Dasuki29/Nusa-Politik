@@ -452,6 +452,7 @@
   function getPRU(p) {
     var b = dasar(), x = p && p.pru && typeof p.pru === 'object' ? p.pru : {};
     for (var k in b) { if (x[k] === undefined) { x[k] = b[k]; } }
+    if (x.status && x.statusKedua && x.status.jenis === x.statusKedua.jenis) { var tr = function (s) { return (Number(s.sejakTahun) || 0) * 12 + (Number(s.sejakBulan) || 0); }; if (tr(x.statusKedua) > tr(x.status)) { x.status = x.statusKedua; } x.statusKedua = null; }   // v16.35 (baris 129): baiki simpanan dengan dua kerusi sejenis
     if (p && SW(p.parti) && !x.jadualPBB && !x.sejarah.length && !x.aktif && sarawak()) {          // v8.33: PRN Sarawak (jadual sendiri)
       var j = sarawak().jadual(p); x.tahunPRU = j.tahun; x.bulanPRU = j.bulan; x.jadualPBB = true; x.jenisPBB = 'PRN';
     }
@@ -659,7 +660,8 @@
   function peluangKerusi(p, jenis, kerusi) {
     var kr = normKerusi(kerusi);
     if (!kr || (jenis !== 'DUN' && jenis !== 'PARLIMEN')) { return { boleh: false, sebab: ['Kerusi tidak sah.'], peluang: 0 }; }
-    var kl = kelayakan(p, true)[jenis], C = CONFIG.KERUSI_LAIN, pru = getPRU(p), t = tahapKerusi(kr);
+    var kl = kelayakan(p, true)[jenis], C = CONFIG.KERUSI_LAIN, pru = getPRU(p), t = tahapKerusi(kr), ms = kr.sendiri || !kr.negeriSama ? null : musimPBB(p, pru);
+    if (ms && ms !== (jenis === 'DUN' ? 'PRN' : 'PRU')) { kl = { boleh: false, sebab: kl.sebab.concat([p.parti + (jenis === 'DUN' ? ' bertanding kerusi DUN dalam ' + namaPRN(p) + ' (bukan PRU)' : ' bertanding kerusi Parlimen dalam PRU (bukan ' + namaPRN(p) + ')')]), peluang: kl.peluang }; }   // v16.35 (baris 129)
     var penalti = kr.sendiri ? 0 : (kr.negeriSama ? C.PENALTI_SAMA : C.PENALTI_LAIN), pm = pernahMenang(pru, jenis, kr.nama);
     return { boleh: kl.boleh, sebab: kl.sebab, peluang: Math.max(5, kl.peluang - penalti), penalti: penalti, tahap: t, tahapNama: C.TAHAP[t].nama,
       sokongan: kr.sendiri || pm ? 0 : C.SOKONGAN, kos: kr.sendiri ? 1 : C.KOS, pernahMenang: pm, minPeruntukan: Math.round(CONFIG[jenis].minPeruntukan * (kr.sendiri ? 1 : C.KOS)) };
@@ -1431,7 +1433,7 @@
       if (n === 0) { pru.status = st; } else { pru.statusKedua = st; }
       if (w.kerajaan && !kabinetBuka) { kabinetBuka = true; lobiJenis = w.jenis; }
     });
-    kekal.forEach(function (s) { if (!pru.status) { pru.status = s; } else if (!pru.statusKedua) { pru.statusKedua = s; } });
+    kekal.forEach(function (s) { if ([pru.status, pru.statusKedua].some(function (x) { return x && x.jenis === s.jenis; })) { return; } if (!pru.status) { pru.status = s; } else if (!pru.statusKedua) { pru.statusKedua = s; } });   // v16.35 (baris 129): satu kerusi bagi setiap jenis
     if (wins.length) {
       pru.manifesto = { ids: a.manifestoChoice.slice(), sejakIdx: idx(p), kemajuan: {}, dinilai: false };
       a.manifestoChoice.forEach(function (id) { pru.manifesto.kemajuan[id] = 0; });

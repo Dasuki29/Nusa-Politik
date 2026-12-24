@@ -327,6 +327,13 @@
   /** v14.86: jawatan sayap anak (untuk Struktur, js/organisasi.js): [{ kod, nama }]. */
   function kodAras(a) { return !a || !a.sayap || !a.aras ? null : a.sayap === 'utama' ? INDUK[Math.min(a.aras, INDUK.length - 1)] : ARAS[a.aras] + a.sayap; }   // v15.14
   function jawatanAnak(p) { var k = p && p.keluarga ? getK(p) : null; return k ? (k.anak || []).filter(function (a) { return !a.meninggal && kodAras(a); }).map(function (a) { return { kod: kodAras(a), nama: a.nama }; }) : []; }
+  /** v16.35 (maklum balas baris 131): semua ahli keluarga yang memegang jawatan dalam parti pemain: [{ kod, nama, hub }]. */
+  function jawatanKeluarga(p) {
+    var k = p && p.keluarga ? getK(p) : null; if (!k) { return []; } var o = jawatanAnak(p).map(function (x) { x.hub = 'anak'; return x; }), s = k.pasangan;
+    if (s && !s.meninggal && s.sayap && kodAras(s)) { o.push({ kod: kodAras(s), nama: s.nama, hub: s.j === 'L' ? 'suami' : 'isteri' }); }
+    (k.saudara || []).forEach(function (x) { var kd = [null, 'ajk_cawangan', 'ketua_cawangan', 'ajk_bahagian'][Math.min(3, x.aras || 0)]; if (!x.meninggal && x.kerjaya === 'politik' && kd && (!x.parti || x.parti === p.parti)) { o.push({ kod: kd, nama: x.nama, hub: x.tua ? (x.j === 'L' ? 'abang' : 'kakak') : 'adik' }); } });
+    return o;
+  }
   /** v15.14: Puteri -> Wanita, Pemuda -> Induk, Putera -> Pemuda (ikut kelayakan sayap.js) pada tahun had umur; jawatan dipetakan, bekas jawatan disimpan. */
   function transisiSayap(p, k, ev) {
     var Y = SY(); if (!Y || !Y.kelayakan || !Y.cadangan) { return; }
@@ -1208,7 +1215,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, calonPasangan: calonPasangan, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,
