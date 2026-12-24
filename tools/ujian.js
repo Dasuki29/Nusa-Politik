@@ -6446,6 +6446,29 @@ ujian('v16.33 Krisis Negara: amaran, mesyuarat, kejutan, tamat, pemulihan, peran
   const B = g.NusaBerita || g.MyPolitikBerita; if (B && B.tafsir) { sama(B.tafsir({ tindakan: 'krisis_neg_mula', nama: 'Krisis bermula: Banjir besar | Johor' }, L()).k, 'krisis_neg'); } S.clearPlayer();
 });
 
+ujian('v16.34 Parti GPS di Parlimen: kuota 31 kerusi, blok, tuntutan, jawatan persekutuan, Majlis Tertinggi', () => {
+  const G = g.MyPolitikGPSParlimen, SW = g.MyPolitikSarawak, D = g.MyPolitikData, fs = require('fs'), path = require('path'), L = () => S.loadPlayer(), nol = () => 0, satu = () => 0.99; let r;
+  const duns = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'pbb-dun.json'), 'utf8')), hr = {}; ['prs', 'supp', 'pdp'].forEach((k) => { hr[k] = D.rowsToHierarchy(D.teksKeBaris(fs.readFileSync(path.join(__dirname, '..', 'data', k + '-sarawak.csv'), 'utf8'))); });
+  const semuaPL = {}; Object.keys(duns).forEach((k) => { semuaPL[duns[k].pl ? duns[k].pl.kod : duns[k].kodParlimen] = 1; }); sama(Object.keys(semuaPL).length, 31); const c = {}; Object.keys(semuaPL).forEach((k) => { const o = G.pemilik(k); c[o] = (c[o] || 0) + 1; }); sama(JSON.stringify([c.PBB, c.SUPP, c.PRS, c.PDP]), '[14,7,6,4]');
+  const daftar = (parti, milik, lain) => { const h = hr[parti.toLowerCase()], b = h.bahagian.find((x) => { const i = duns[parseInt(x.kod, 10)]; return i && (G.pemilik(i.pl ? i.pl.kod : i.kodParlimen) === parti) === milik; }); S.savePlayer(S.buildPlayerProfile({ parti, nama: 'Uji', demografik: D.tentukanDemografi('Lelaki', 45), cawangan: b.dun ? b.dun[0].cawangan[0] : b.cawangan[0], sayap: 'utama', avatar: 'biasa', dunInfo: duns[parseInt(b.kod, 10)] })); P.tetap(Object.assign({ ap: 30, myr: 50000, ip: 2000, reputasi: 70, jawatan: 'Ketua Bahagian', jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2026 }] }, lain || {})); };
+  const pru = (o) => { const x = PRU.getPRU(L()); P.tetap({ tahun: 2028, bulan: 2, pru: Object.assign({}, x, { jenisPBB: 'PRU', jadualPBB: true, tahunPRU: 2028, bulanPRU: 9, aktif: null }, o || {}) }); };
+  /* kuota */
+  daftar('PRS', true); pru(); betul(G.dalamKuota(L())); sama(G.sebabKuota(L()), ''); r = G.runding('tukar'); betul(!r.ok);
+  daftar('PRS', false); pru(); betul(!G.dalamKuota(L())); betul(/GPS lain/.test(G.sebabKuota(L()))); betul(PRU.kelayakan(L()).PARLIMEN.sebab.some((x) => /GPS lain/.test(x))); r = G.runding('tuntut', { rng: nol }); betul(r.ok && r.jaya, r.ralat); betul(G.dalamKuota(L())); betul(!PRU.kelayakan(L()).PARLIMEN.sebab.some((x) => /GPS lain/.test(x))); betul(!G.runding('kekal').ok, 'sekali setiap PRU'); sama(L().ap, 27);
+  daftar('SUPP', false); pru(); r = G.runding('tukar', { rng: satu }); betul(r.ok && !r.jaya); betul(!G.dalamKuota(L())); pru({ status: { jenis: 'MP', kerusi: 'X', kerajaan: true } }); betul(G.dalamKuota(L()), 'penyandang');
+  pru({ jenisPBB: 'PRN' }); betul(!G.statusRunding(L()).boleh, 'musim PRN');
+  /* blok dan tuntutan */
+  daftar('PDP', true); pru(); sama(G.blok(L()).jumlah, 23); sama(G.kuasa(L()), 48); betul(!G.tuntut('jalan', 'desak').ok, 'bukan MP'); pru({ status: { jenis: 'MP', kerusi: 'X', kerajaan: true } });
+  r = G.tuntut('jalan', 'desak', { rng: nol }); betul(r.ok && r.jaya, r.ralat); sama(L().gpsPL.hub, 56); betul(!G.tuntut('ma63', 'jumpa').ok, 'sekali sebulan'); P.tetap({ bulan: 3 }); betul(G.tuntut('jalan', 'jumpa', { rng: nol }).ok); P.tetap({ bulan: 4 }); r = G.tuntut('jalan', 'jumpa', { rng: nol }); betul(/ditunaikan/.test(r.mesej)); P.tetap({ bulan: 5 }); betul(!G.tuntut('jalan', 'desak').ok);
+  /* jawatan */
+  let j = G.jawatan(L()); sama(j.tahap, 'TIMBALAN_MENTERI'); sama(Math.round(j.peluang * 100), 30); betul(G.urus('sokong').ok && G.urus('lobi').ok); sama(Math.round(G.jawatan(L()).peluang * 100), 55); r = G.urus('mohon', { rng: satu }); betul(r.ok && !r.jaya); betul(!G.urus('mohon').ok, 'jeda'); P.tetap({ bulan: 12 }); r = G.urus('mohon', { rng: nol }); betul(r.ok && r.jaya, r.ralat); sama(L().kabinet.roleLevel, 'TIMBALAN_MENTERI'); betul(!G.jawatan(L()).boleh);
+  /* Presiden dan Majlis */
+  daftar('PRS', true, { jawatan: 'Presiden', jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2027 }] }); pru({ status: { jenis: 'MP', kerusi: 'X', kerajaan: true } }); sama(G.majlis(L()), null); sama(G.jawatan(L()).tahap, 'MENTERI_PENUH'); r = G.prosesBulan({ rng: nol }); betul(r.peristiwa.some((e) => e.jenis === 'gps_majlis')); let m = G.majlis(L()); sama(m.perlu, 12); const p0 = m.peluang.tarik; betul(G.pujuk('PBB').ok); betul(!G.pujuk('PBB').ok); betul(G.majlis(L()).peluang.tarik > p0);
+  r = G.undi('tarik', { rng: nol }); betul(r.ok && r.jaya); sama(Object.values(L().gpsPL.tuntut).join(), '1,1,1'); sama(G.majlis(L()), null); betul(!G.undi('kekal').ok);
+  P.tetap({ gpsPL: Object.assign({}, L().gpsPL, { undi: { idx: 2028 * 12 + 1, pujuk: {} } }) }); G.prosesBulan({ rng: satu }); sama(G.majlis(L()), null, 'luput');
+  P.daftar({}); sama(G.keadaan(L()), null, 'bukan GPS'); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

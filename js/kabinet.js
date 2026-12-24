@@ -511,6 +511,12 @@
     var res = simpan(k, {}, { log: { tindakan: 'kabinet_senator', nama: 'Dilantik (Senator): ' + d.nama, peringkat: 'ahli' } });
     return res.ok ? { ok: true, portfolio: d.nama, tahap: d.tahap } : { ok: false, ralat: res.ralat };
   }
+  /** v16.34: lantikan tengah penggal daripada bahagian GPS (js/gps-parlimen.js). */
+  function lantikBlok(tahap, o) {
+    var p = S().loadPlayer(), k = getKabinet(p), pool = kolamSenator(p, tahap); if (k.hasGovernmentRole) { return { ok: false, ralat: 'Sudah memegang jawatan kerajaan.' }; } if (!pool.length) { return { ok: false, ralat: 'Tiada portfolio.' }; }
+    var d = pool[Math.floor(rng(o)() * pool.length)]; k.governanceRating = CONFIG.RATING_AWAL; k.tekananPolitik = CONFIG.TEKANAN_AWAL; k.senatorMenteri = false;
+    var r = lantikDi(p, k, d.tahap, d.nama, 'lantik_kanan'); return r && r.ok ? { ok: true, portfolio: d.nama, tahap: d.tahap } : { ok: false, ralat: r && r.ralat };
+  }
   function lucutJawatan(sebab) {
     var p = S() && S().loadPlayer();
     if (!p) { return null; }
@@ -804,7 +810,7 @@
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
     kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },
-    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
+    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
     laras: laras, tamatPenggal: tamatPenggal, lucutJawatan: lucutJawatan, prosesBulan: prosesBulan, acaraSemasa: acaraSemasa, jawabAcara: jawabAcara, ringkasan: ringkasan
   };
 });

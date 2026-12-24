@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.34 — Parti GPS di Parlimen (maklum balas baris 110, mockup v16-gps-parlimen dipersetujui)
+
+- Kad **GPS di Parlimen** (Tindakan › Kerajaan) untuk PBB, PRS, SUPP dan PDP: Kuota, Blok, Jawatan.
+- **Kuota** (PRU15): PBB 14, SUPP 7, PRS 6, PDP 4. PRS, SUPP dan PDP perlu berunding jika kerusi mereka milik parti GPS lain (12 bulan sebelum PRU, 3 AP). Penyandang tidak terjejas.
+- **Blok**: Hubungan dengan PM, Kuasa tawar-menawar, tiga tuntutan (tiga peringkat setiap satu). Satu tindakan sebulan.
+- **Jawatan**: Menteri 5 dan Timbalan Menteri 6 dibahagi ikut parti; peluang 20% hingga 70%, mohon sekali setiap 6 bulan.
+- **Majlis Tertinggi GPS**: undi berkala untuk Presiden PRS, SUPP dan PDP (kekal, bersyarat, ancam tarik sokongan).
+- ANDAIAN: bilangan menteri, peluang dan pilihan kerusi setiap parti dipermudahkan. GPS sentiasa dalam kerajaan persekutuan.
+
 ## v16.33 — Krisis Negara (maklum balas baris 106 bahagian 7, mockup v16-krisis-negara dipersetujui)
 
 - Sembilan krisis dalam lima kategori. Fasa: amaran awal, Mesyuarat Kabinet, tindakan bulanan (dua langkah, 2 AP), pemulihan. Kad di tab Tindakan dan sub-tab baharu Pejabat PM › Krisis.

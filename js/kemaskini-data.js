@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.34', t: '2026-12-24', r: ['Parti GPS di Parlimen', 'GPS parties in Parliament'], b: [
+      { i: '🪑', w: 4, p: 1, t: ['Kuota 31 kerusi Parlimen', 'Quota for 31 parliamentary seats'], d: ['PRS, SUPP dan PDP berunding kerusi sebelum PRU: kekal, tuntut atau tukar.', 'PRS, SUPP and PDP negotiate seats before the GE: keep, claim or swap.'] },
+      { i: '📜', w: 4, p: 1, t: ['Tuntutan Sarawak', 'Sarawak\'s demands'], d: ['Ahli Parlimen GPS mendesak jalan pedalaman, hospital dan hak MA63.', 'GPS MPs press for rural roads, hospitals and MA63 rights.'] },
+      { i: '🗂️', w: 3, t: ['Jawatan persekutuan GPS', 'Federal posts for GPS'], d: ['Mohon jawatan Menteri atau Timbalan Menteri daripada bahagian parti anda.', 'Apply for a Minister or Deputy Minister post from your party\'s share.'] },
+      { i: '🤝', w: 3, t: ['Undi Majlis Tertinggi GPS', 'GPS Supreme Council votes'], d: ['Presiden PRS, SUPP dan PDP menentukan sokongan kepada PM.', 'PRS, SUPP and PDP Presidents decide on support for the PM.'] }], f: [] },
     { v: 'v16.33', t: '2026-12-24', r: ['Krisis Negara', 'National crises'], b: [
       { i: '🚨', w: 4, t: ['Krisis Negara', 'National crises'], d: ['Banjir, wabak, serangan siber dan enam lagi. PM memanggil Kabinet dan memilih dua langkah sebulan.', 'Floods, outbreaks, cyber attacks and six more. The PM calls the Cabinet and picks two measures a month.'] },
       { i: '🌧️', w: 3, t: ['Amaran awal', 'Early warnings'], d: ['Bersedia awal lebih murah daripada mengurus krisis kemudian.', 'Preparing early costs less than handling the crisis later.'] },
