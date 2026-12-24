@@ -54,9 +54,10 @@
       var P = W.MyPolitikPRU, E = W.MyPolitikElection, pr = P && P.getPRU ? P.getPRU(p) : null, BL = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], t = parseInt(p.tahun, 10), b = parseInt(p.bulan, 10), o = [], y;
       if (E && E.adalahTahunPemilihan) { for (y = t; y < t + 6; y++) { if (E.adalahTahunPemilihan(y)) { o.push({ i: y === t ? t * 12 + b : y * 12 + 1, a: y === t ? 'Tahun ini' : 'Januari', y: y === t ? '' : y, t: 'Pemilihan parti' }); break; } } }
       if (pr && !pr.aktif && pr.tahunPRU) { o.push({ i: pr.tahunPRU * 12 + (Number(pr.bulanPRU) || 1), a: BL[(Number(pr.bulanPRU) || 1) - 1], y: pr.tahunPRU, t: pr.jenisPBB === 'PRN' ? 'Pilihan raya negeri' : 'Pilihan raya umum' }); }
-      var th = b <= 4 ? [4, 'Mesyuarat Cawangan'] : b <= 6 ? [6, 'Mesyuarat Bahagian'] : b <= 9 ? [9, 'Perhimpunan Agung'] : null; if (th && !/^(BERSAMA|MUDA)$/.test(p.parti)) { o.push({ i: t * 12 + th[0], a: BL[th[0] - 1], y: t, t: th[1] }); }
+      var MT = W.MyPolitikMeeting, ms = MT && MT.getKeadaanMesyuarat ? MT.getKeadaanMesyuarat(p).peringkat.filter(function (x) { return !x.sayap && x.tetingkap && x.tetingkap.mula && x.tetingkap.tamat >= b && x.status !== 'selesai'; }).sort(function (x, z) { return x.tetingkap.mula - z.tetingkap.mula; })[0] : null;   // takwim dan istilah ikut parti
+      if (ms) { o.push({ i: t * 12 + Math.max(b, ms.tetingkap.mula), a: BL[Math.max(b, ms.tetingkap.mula) - 1], y: t, t: ms.nama }); }
       o.sort(function (x, z) { return x.i - z.i; });
-      e.innerHTML = '<h2 class="stats-panel__title">Akan datang</h2><ul class="ss-d">' + o.map(function (x) { return '<li><b>' + x.t + '</b><small><span>' + x.a + '</span>' + (x.y ? ' <span data-i18n-skip>' + x.y + '</span>' : '') + '</small></li>'; }).join('') + '</ul>'; e.hidden = !o.length;
+      e.innerHTML = '<h2 class="stats-panel__title">Akan datang</h2><ul class="ss-d">' + o.map(function (x) { return '<li><b>' + x.t + '</b><small>' + x.a + (x.y ? ' ' + x.y : '') + '</small></li>'; }).join('') + '</ul>'; e.hidden = !o.length;
     } catch (x) { e.hidden = true; }
   }
 

@@ -91,8 +91,8 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => scrollTo(0, 700)); a = await P(); await pg.click('#btn-tahun'); await pg.waitForTimeout(700);
   for (let i = 0; i < 5 && (await P()).bulan === a.bulan; i++) { const g = await pg.$('#modal.is-open .btn--gold, #modal.is-open .btn--primary'); if (g) { await g.click(); } await pg.waitForTimeout(700); }
   semak((await P()).bulan !== a.bulan, 'bulan maju');
-  // 9. Skrin lebar: susun atur lama kekal
-  await pg.setViewportSize({ width: 1200, height: 900 }); await pg.waitForTimeout(500);
+  // 9. Tablet (601 hingga 899px): susun atur lama kekal
+  await pg.setViewportSize({ width: 800, height: 900 }); await pg.waitForTimeout(500);
   semak(await nampak('main > .tabs') && await nampak('.takwim') && !(await nampak('.tn-apc')) && !(await nampak('#tf-tog')) && await nampak('#btn-lang'), 'skrin lebar'); semak(await pg.evaluate(() => document.getElementById('pp-loceng').parentNode === document.body && document.getElementById('mpa-bar').parentNode === document.body), 'butang terapung kembali'); await sk('lebar');
   semak(!ralat.length, 'ralat JS: ' + ralat.join(' | ')); await br.close(); srv.close();
   if (gagal.length) { console.error('GAGAL:\n- ' + gagal.join('\n- ')); process.exit(1); } console.log('Ujian telefon lulus.');
