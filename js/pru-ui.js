@@ -71,9 +71,10 @@
       '<div class="progress progress--sm' + (bahaya ? ' progress--danger' : '') + '" role="progressbar" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + nilai + '"><div class="progress__bar" style="width:' + nilai + '%"></div></div></div>';
   }
   function pecahHtml(pk) {
+    /* v16.51 (baris 169, 171): nama parti lawan tidak dijenamakan semula (dahulu UMNO bertukar menjadi parti pemain) */
     /* v15.09: label + peratus sebaris (dahulu display:grid meletakkan peratus pada baris kedua yang terpotong); segmen sempit: peratus sahaja */
-    return '<div class="pru-pecah">' + pk.map(function (x) { var lbl = x.nama.replace(/ \((?!Bebas)[^)]+\)$/, ''); return '<div class="' + x.ke + '" style="width:' + Math.max(10, x.nilai) + '%" title="' + esc(x.nama + ' ' + Math.round(x.nilai) + '%') + '">' + (x.nilai >= 20 ? '<span>' + esc(lbl) + '</span> ' : '') + '<b>' + Math.round(x.nilai) + '%</b></div>'; }).join('') + '</div>' +
-      '<div class="pru-pecah-ket">' + pk.map(function (x) { return '<span class="' + x.ke + '"><i></i>' + esc(x.nama) + ' <b>' + Math.round(x.nilai) + '%</b></span>'; }).join('') + '</div>';
+    return '<div class="pru-pecah">' + pk.map(function (x) { var lbl = x.nama.replace(/ \((?!Bebas)[^)]+\)$/, ''); return '<div class="' + x.ke + '"' + (x.ke === 'anda' ? '' : ' data-jenama-skip') + ' style="width:' + Math.max(10, x.nilai) + '%" title="' + esc(x.nama + ' ' + Math.round(x.nilai) + '%') + '">' + (x.nilai >= 20 ? '<span>' + esc(lbl) + '</span> ' : '') + '<b>' + Math.round(x.nilai) + '%</b></div>'; }).join('') + '</div>' +
+      '<div class="pru-pecah-ket">' + pk.map(function (x) { return '<span class="' + x.ke + '"' + (x.ke === 'anda' ? '' : ' data-jenama-skip') + '><i></i>' + esc(x.nama) + ' <b>' + Math.round(x.nilai) + '%</b></span>'; }).join('') + '</div>';
   }
   function fx(r) { return r ? '<span class="badge badge--gold">' + esc(r) + '</span>' : ''; }
 
@@ -903,7 +904,7 @@
     var kenal = (a.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + esc(a.nama);
     if (a.fasa === 'kempen') {
       var ck = PK.keadaanKempen(p), h = '<section class="card pru-kempen"><h2 class="card__title" style="margin:0 0 4px">⚡ Kempen Kilat PRK · ' + kenal + '</h2>';
-      h += '<p class="note">Hari <b>' + ck.hariSemasa + '/7</b> · sentimen nasional <b>' + (ck.sentimen > 0 ? '+' : '') + ck.sentimen + '</b> · lawan: ' + esc(a.lawan) + (a.pertahan ? ' · kerusi dipertahankan' : ' · kerusi lawan') + '</p><div class="pru-hari" aria-hidden="true">';
+      h += '<p class="note">Hari <b>' + ck.hariSemasa + '/7</b> · sentimen nasional <b>' + (ck.sentimen > 0 ? '+' : '') + ck.sentimen + '</b> · lawan: <span data-jenama-skip>' + esc(a.lawan) + '</span>' + (a.pertahan ? ' · kerusi dipertahankan' : ' · kerusi lawan') + '</p><div class="pru-hari" aria-hidden="true">';
       for (var i = 0; i < 7; i++) { h += '<i class="' + (i < ck.hariSemasa ? 'd' : i === ck.hariSemasa ? 'n' : '') + '"></i>'; }
       h += '</div>' + pecahHtml(ck.pecahan) + bar('Sokongan pengundi', a.voterSupport, a.voterSupport < 30) + bar('Dana kempen', Math.min(100, a.campaignFunds / 150), a.campaignFunds < 2500, 'RM ' + fmt(a.campaignFunds)) + bar('Tenaga jentera', a.jentera, a.jentera < 35) + bar('Stress', p.stress || 0, (p.stress || 0) >= 60);
       h += panelPRK81(p, a);   // v14.81

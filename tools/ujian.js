@@ -6790,6 +6790,32 @@ ujian('v16.50 baris 162-163: had penggal Presiden berturut-turut dibuka semula; 
   P.kosongkan(); P.daftar({}); const p = L(); p.projekKawasan = { aktif: null, siap: [{ id: 'dewan', jenis: 'DUN', kerusi: 'Bukit Indah', tahun: p.tahun, bulan: p.bulan }] }; p.log = [{ tahun: p.tahun, bulan: p.bulan, tindakan: 'kawasan_projek_siap', nama: 'Projek kawasan siap: Dewan serbaguna', peringkat: 'bulan' }]; const e = B.susun(p); betul(e); const tx = B.teks(e.u, e, 'suara', 'BM'); betul(/Dewan serbaguna/.test(tx.tajuk) && /Bukit Indah/.test(tx.tajuk), tx.tajuk);
 });
 
+ujian('v16.51 baris 160: pencen jawatan awam: 36 bulan, umur 50, 1/144, had 60%, terhenti semasa berjawatan, waris, simpanan lama', () => {
+  const M = g.MyPolitikPencen, L = () => S.loadPlayer(), kb = (r) => ({ hasGovernmentRole: !!r, roleLevel: r || 'NONE', portfolioName: r || '' });
+  sama(M.kira(35, 22827), 0); sama(M.kira(36, 22827), 5707); sama(M.kira(36, 14907), 3727); sama(M.kira(36, 16000), 4000); sama(M.kira(200, 22827), 13696); sama(M.kira(200, 16000), 9600);
+  P.kosongkan(); P.daftar({ umur: 45 }); sama(M.semasa(L()).length, 0); P.tetap({ kabinet: kb('PERDANA_MENTERI') }); sama(M.semasa(L())[0].kod, 'PERDANA_MENTERI');
+  let ev = []; for (let i = 0; i < 36; i++) { P.tetap({ tahun: 2030 + Math.floor(i / 12), bulan: i % 12 + 1 }); ev = ev.concat(M.prosesBulan().peristiwa); } M.prosesBulan(); sama(L().pencen.khid.PERDANA_MENTERI.b, 36, 'sekali sebulan'); sama(ev.length, 1);
+  sama(M.ringkasan(L()).dibayar, 0, 'terhenti'); betul(/Terhenti/.test(M.ringkasan(L()).sebab)); P.tetap({ kabinet: kb(), tahun: 2027, bulan: 1 }); betul(/umur 50/.test(M.ringkasan(L()).sebab)); P.tetap({ tahun: 2040, myr: 1000 }); const r = M.ringkasan(L()); sama(r.sebab, ''); betul(r.dibayar > 5000);
+  ev = M.prosesBulan().peristiwa; sama(ev.length, 1); sama(L().myr, 1000 + r.jumlah); betul(g.MyPolitikPendapatan.penyata(L()).kumpulan.some((k) => k.item.some((i) => i.nama === 'Pencen jawatan awam' && i.jumlah === r.jumlah)));
+  const w = M.warisi(L()); sama(w.waris.jumlah, Math.round(r.jumlah / 2)); sama(w.waris.baki, 120); P.kosongkan(); P.daftar({}); P.tetap({ pencen: w, myr: 0 }); M.prosesBulan(); sama(L().myr, w.waris.jumlah); sama(L().pencen.waris.baki, 119);
+  P.kosongkan(); P.daftar({}); P.tetap({ tahun: 2034, bulan: 1, pru: Object.assign(g.MyPolitikPRU.getPRU(L()), { sejarah: [{ jenis: 'PARLIMEN', hasil: 'menang', tahun: 2028, bulan: 1 }, { jenis: 'PARLIMEN', hasil: 'kalah', tahun: 2032, bulan: 1 }] }) }); sama(M.get(L()).khid.MP.b, 48, 'anggaran simpanan lama');
+});
+
+ujian('v16.52 baris 158 (peringkat 2): tangga kerjaya, naik pangkat, tukar syarikat, jemputan parti, calon terus, bonus lobi', () => {
+  const M = g.MyPolitikProfesional, LM = g.MyPolitikLompat, L = () => S.loadPlayer(), R = (v) => ({ rng: () => v }), x = () => M.get(L()), ubah = (f) => { const y = x(); f(y); P.tetap({ pro: y, ap: 5 }); };
+  P.kosongkan(); P.daftar({ nama: 'Haziq bin Bakri', umur: 24 }); let p = L(); g.MyPolitikKhidmat.mulakan(p); M.mulakan(p, 'profesional'); S.savePlayer(p); betul(M.pilihIjazah('ekonomi', 'uum').ok); P.tetap({ ap: 5 }); betul(M.mohonKerja('bank', 'swasta', R(0)).jaya);
+  let t = M.tangga(L()); sama(t.aras, 0); sama(t.senarai.length, 5); betul(/Bank/.test(t.syarikat)); sama(t.senarai[1].gaji, 9500); sama(t.senarai[3].gaji, 45000); betul(!M.naikPangkat().ok); betul(!M.tukarSyarikat().ok, 'belum setahun');
+  ubah((y) => { y.pengalaman = 48; y.kenalan = 80; y.kerja.prestasi = 80; y.kerja.bulan = 48; }); let r = M.naikPangkat(R(0.99)); betul(r.ok && !r.jaya); betul(!M.naikPangkat(R(0)).ok, 'tunggu'); ubah((y) => { delete y.kerja.cubaLagi; }); betul(M.naikPangkat(R(0)).jaya); sama(x().kerja.gaji, 9500); sama(M.gelaran(L()), 'Pengurus');
+  ubah((y) => { y.pengalaman = 150; y.kerja.prestasi = 90; }); betul(/setahun/.test(M.tangga(L()).naik.sebab)); ubah((y) => { y.kerja.arasBulan = 12; }); betul(M.naikPangkat(R(0)).jaya); ubah((y) => { y.kerja.arasBulan = 12; y.kerja.prestasi = 90; }); betul(/Syarat/.test(M.tangga(L()).naik.sebab), 'perlu Sarjana'); ubah((y) => { y.akademik.push({ tahap: 'sarjana', kursus: 'ekonomi', uni: 'uum', pngk: 3.5, tahun: 2030 }); }); betul(M.naikPangkat(R(0)).jaya); sama(M.gelaran(L()), 'Ketua Pegawai Eksekutif'); sama(M.bersih(45000), 11000); sama(M.pendapatan(L()).jumlah, 11000);
+  const s0 = M.tangga(L()).syarikat, g0 = x().kerja.gaji; r = M.tukarSyarikat(); betul(r.ok, r.ralat); betul(M.tangga(L()).syarikat !== s0); sama(x().kerja.gaji, g0 * 1.2); sama(x().kerja.aras, 3); sama(x().kerja.prestasi, 45); P.tetap({ ap: 5 }); betul(!M.tukarSyarikat().ok);
+  M.KERJA.forEach((j) => ['awam', 'swasta'].forEach((s) => { for (let a = 0; a < 5; a++) { betul(M.namaAras(j.id, s, a), j.id + s + a); } }));
+  const Q = () => { let i = 0; return { rng: () => (i++ ? 0 : 0.5) }; };
+  sama(M.jemputan(L()), null); M.prosesGiliran(Q()); let j = M.jemputan(L()); betul(j && LM.pilihan(L()).some((z) => z.kod === j.ke && z.boleh)); betul(M.tolakJemputan().ok); M.prosesGiliran(Q()); sama(M.jemputan(L()), null, 'tunggu setahun'); ubah((y) => { y.jemputTunggu = 0; }); M.prosesGiliran(Q());
+  P.tetap({ reputasi: 50 }); betul(/65/.test(M.jemputan(L()).sebabCalon)); betul(!M.terimaJemputan('calon').ok); P.tetap({ reputasi: 70 }); r = M.terimaJemputan('calon'); betul(r.ok, r.ralat); betul(M.aktif(L()), 'kerjaya belum tamat sehingga borang dihantar'); const lama = L(), baru = JSON.parse(JSON.stringify(lama)); delete baru.pro; delete baru.mulaBebas; delete baru.lompatTertunda; baru.parti = lama.lompatTertunda.ke; const n = LM.gabung(lama, baru);
+  betul(n.pro && !n.pro.aktif && n.pro.kerja); sama(n.reputasi, 80); sama(n.kesetiaan.akarUmbi, 20); betul(!LM.katak(n)); S.savePlayer(n); betul(M.calonTerus(L())); const kl = g.MyPolitikPRU.kelayakan(L()); betul(!kl.PARLIMEN.sebab.some((z) => /Perlu IP|Ketua Cawangan/.test(z)), kl.PARLIMEN.sebab.join()); sama(M.bonusLobi(L(), { kategori: 'ekonomi' }), 0.12); sama(M.bonusLobi(L(), { kategori: 'kesihatan' }), 0);
+  sama(M.bonusLobi({ pro: { aktif: false, pengalaman: 150, riwayat: [{ id: 'it', sektor: 'swasta', aras: 3 }] } }, { kategori: 'ekonomi' }), 0.1); P.kosongkan(); P.daftar({}); betul(!M.calonTerus(L())); sama(M.bonusLobi(L(), { kategori: 'ekonomi' }), 0);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

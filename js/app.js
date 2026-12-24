@@ -651,7 +651,7 @@
     var keLp = LOMPAT.lompatTertunda.ke, namaLp = PT && PT.info ? (PT.info(keLp).nama || keLp) : keLp;
     var umurLp = (parseInt(LOMPAT.demografik && LOMPAT.demografik.umur, 10) || 30) + Math.max(0, (parseInt(LOMPAT.tahun, 10) || 2026) - 2026);
     var banLp = document.createElement('div'); banLp.className = 'info lompat-banner';
-    banLp.innerHTML = '<p><b>🔀 Lompat ke ' + namaLp + '</b></p><p>Pilih cawangan baharu anda. Nama, jantina, umur, Dana, harta, gelaran dan trofi kekal.</p><button type="button" class="btn btn--ghost btn--sm" id="lp-batal">Batal lompat parti</button>';
+    var jpLp = !!LOMPAT.lompatTertunda.jemput; banLp.innerHTML = '<p><b>' + (jpLp ? '🤝 Sertai ' : '🔀 Lompat ke ') + namaLp + '</b></p><p>Pilih cawangan baharu anda. Nama, jantina, umur, Dana, harta, gelaran dan trofi kekal.</p><button type="button" class="btn btn--ghost btn--sm" id="lp-batal">' + (jpLp ? 'Batal' : 'Batal lompat parti') + '</button>';
     el.form.insertBefore(banLp, el.form.firstChild); setTimeout(function () { try { banLp.scrollIntoView({ block: 'start' }); } catch (eS) { /* abaikan */ } }, 300);
     $('lp-batal').addEventListener('click', function () { window.MyPolitikLompat.batal(); window.location.assign(DASHBOARD_URL); });
     el.nama.value = LOMPAT.nama; el.nama.readOnly = true;
@@ -1393,7 +1393,7 @@
       '<div class="kv"><span>Melayu/Melanau</span><b>' + m.melayu + '%</b></div><div class="kv"><span>Dayak (Iban, Bidayuh, Orang Ulu)</span><b>' + m.dayak + '%</b></div>' +
       '<div class="kv"><span>Cina</span><b>' + m.cina + '%</b></div>' +
       '<div class="kv"><span>Tahap kerusi</span><b><span class="status-chip ' + kelas + '">' + esc(m.tahapNama) + '</span> <span>(' + (m.ofset > 0 ? '+' : '') + m.ofset + ' sokongan asas)</span></b></div>' +
-      '<div class="kv"><span>Lawan utama (label simulasi)</span><b>' + esc(m.lawan.join(', ')) + '</b></div>' +
+      '<div class="kv"><span>Lawan utama (label simulasi)</span><b data-jenama-skip>' + esc(m.lawan.join(', ')) + '</b></div>' +
       '<p class="note" style="font-size:.78rem">Kekuatan kerusi ialah andaian permainan berdasarkan komposisi etnik pemilih (kerusi majoriti Cina lebih sukar, kerusi Bumiputera lebih selamat), bukan ramalan atau data keputusan sebenar.</p></section>';
     return h;
   }
@@ -1410,7 +1410,7 @@
       '<div class="kv"><span>Melayu/Melanau</span><b>' + m.melayu + '%</b></div><div class="kv"><span>Dayak (Iban, Bidayuh, Orang Ulu)</span><b>' + m.dayak + '%</b></div>' +
       '<div class="kv"><span>Cina</span><b>' + m.cina + '%</b></div>' +
       '<div class="kv"><span>Tahap kerusi</span><b><span class="status-chip ' + kelas + '">' + esc(m.tahapNama) + '</span> <span>(' + (m.ofset > 0 ? '+' : '') + m.ofset + ' sokongan asas)</span></b></div>' +
-      '<div class="kv"><span>Lawan utama (label simulasi)</span><b>' + esc(m.lawan.join(', ')) + '</b></div>' +
+      '<div class="kv"><span>Lawan utama (label simulasi)</span><b data-jenama-skip>' + esc(m.lawan.join(', ')) + '</b></div>' +
       (pr ? '<div class="kv"><span>Pilihan raya seterusnya</span><b>' + (pr.jenisPBB === 'PRU' ? '<span>PRU (kerusi Parlimen)</span>' : '<span>PRN Sarawak (kerusi DUN)</span>') + ' · ' + pr.tahunPRU + '</b></div>' : '') +
       '<p class="note" style="font-size:.78rem">PBB bertanding kerusi DUN dalam PRN dan kerusi Parlimen dalam PRU, dua pilihan raya berasingan (andaian jadual: PRN 2027, PRU 2028, kemudian setiap 5 tahun). Kerusi Parlimen anda ialah Parlimen yang mengandungi DUN anda. Kekuatan kerusi ialah andaian permainan, bukan data keputusan sebenar.</p></section>';
     return h;
@@ -1885,6 +1885,12 @@
       if (p && !p.tamat && state.tab !== 'mesyuarat' && M) {
         var ms = M.getKeadaanMesyuarat(p).peringkat.filter(function (x) { return x.status === 'boleh_mula' || x.status === 'sedang'; })[0];
         if (ms) { o.push('<div><span aria-hidden="true">🏛️</span><p><b>' + esc(ms.nama) + '</b><small><span>' + (ms.status === 'sedang' ? 'Sedang berlangsung' : 'Sudah dibuka') + '</span>' + (ms.tetingkap && ms.tetingkap.tamat ? ' · <span>tamat ' + bt(ms.tetingkap.tamat) + '</span>' : '') + '</small></p><button type="button" class="btn btn--sm btn--gold" data-ingat="mesyuarat">Buka</button></div>'); }
+      }
+      if (p && !p.tamat && state.tab !== 'dewan') {                                                              // v16.51 (baris 164): usul, undi percaya atau soalan di Dewan
+        [['MyPolitikDewan', 'Dewan Rakyat'], ['MyPolitikDUN', 'Dewan Undangan Negeri']].forEach(function (z) {
+          var DW = W[z[0]]; if (!DW || !DW.aktif(p)) { return; } var tj = DW.tpSemasa(p) ? 'Usul undi percaya menunggu anda' : DW.undiSemasa(p) ? 'Rang undang-undang sedang dibahas' : DW.soalanSemasa(p) ? 'Soalan menunggu jawapan anda' : (DW.CONFIG.SESI || []).indexOf(parseInt(p.bulan, 10)) >= 0 ? 'Sidang dibuka bulan ini' : '';
+          if (tj) { o.push('<div><span aria-hidden="true">🏛️</span><p><b>' + z[1] + '</b><small><span>' + tj + '</span></small></p><button type="button" class="btn btn--sm btn--gold" data-ingat="dewan">Pergi</button></div>'); }
+        });
       }
       if (p && !p.tamat && state.tab !== 'pemilihan' && E && adalahTahunPemilihan(p.tahun)) {
         var pt = E.getStatusModul(p).pertandingan, ada = {}; pt.forEach(function (x) { if (x.didaftar || x.selesai) { ada[x.peringkat] = 1; } });

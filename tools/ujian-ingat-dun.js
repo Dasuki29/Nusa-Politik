@@ -31,7 +31,7 @@ function data() {
     semak(await pg.evaluate((s) => { const x = document.querySelector(s); return x.scrollWidth <= x.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }, sel), 'susun atur: ' + n);
   };
   const st = (f, a) => pg.evaluate(f, a), klik = async (x) => { await st((q) => { document.querySelector(q).click(); }, x); await pg.waitForTimeout(350); };
-  await st(() => NusaUI.gotoTab('tindakan')); await pg.waitForTimeout(400); semak((await pg.$$('#ingat-mes [data-ingat]')).length === 2, 'dua peringatan: ' + await st(() => document.querySelector('#ingat-mes').textContent)); await L('ingat', '#ingat-mes');
+  await st(() => NusaUI.gotoTab('tindakan')); await pg.waitForTimeout(400); semak((await pg.$$('#ingat-mes [data-ingat]')).length === 3 && !!(await pg.$('[data-ingat="dewan"]')), 'tiga peringatan: ' + await st(() => document.querySelector('#ingat-mes').textContent)); await L('ingat', '#ingat-mes');
   await klik('[data-ingat="mesyuarat"]'); semak(await st(() => !document.querySelector('#panel-mesyuarat').hidden && !document.querySelector('#ingat-mes [data-ingat="mesyuarat"]')), 'ke tab Mesyuarat');
   semak(await st(() => { const b = document.querySelector('#panel-mesyuarat [data-act="mula"]'), k = [...document.querySelectorAll('#panel-mesyuarat section.card')]; return b && k[0].contains(b); }), 'mesyuarat dibuka berada paling atas');
   await klik('[data-ingat="pemilihan"]'); semak(await st(() => !document.querySelector('#panel-pemilihan').hidden), 'ke tab Pemilihan');

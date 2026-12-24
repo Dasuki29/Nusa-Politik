@@ -575,9 +575,11 @@
       var RDk = modul('MyPolitikRunding', 'runding.js'); if (RDk && !lain && RDk.dapat(p, jenis)) { sebab = sebab.filter(function (z) { return !RDk.sebabKuota(z); }); }   // v15.22: rundingan kerusi berjaya
       var tc = jenis === 'PARLIMEN' ? tahapCalon(p) : { tahap: 'ketua', kurang: 0 };   // v14.74: bukan lagi syarat mutlak Ketua Bahagian
       if (tc.tahap === 'tiada') { sebab.push('Perlu sekurang-kurangnya Ketua Cawangan atau AJK Bahagian untuk masuk senarai calon Parlimen'); }
+      var PFc = modul('MyPolitikProfesional', 'profesional.js'), ct = !!(PFc && !lain && PFc.calonTerus(p)); if (ct) { sebab = sebab.filter(function (z) { return !/^Perlu (IP|pegang jawatan|sekurang-kurangnya Ketua Cawangan)/.test(z); }); }   // v16.52: calon terus atas jemputan parti
       var ratio = ip / c.ipMin;
       var adjPAS = (p.parti === 'PAS' || p.parti === 'PKR' || p.parti === 'DAP' || p.parti === 'AMANAH' || p.parti === 'BERSATU') && MCk && MCk.adjCalon ? MCk.adjCalon(p) : 0;   // v13.32: Restu Majlis Syura (Fasal 39(9)(f)); v13.36: Semangat Reformasi PKR
       var peluang = clamp(0.45 + (ratio - 1) * 0.25 + ((Number(p.reputasi) || 50) - 50) * 0.004 + (jenis === 'DUN' ? 0.1 : 0) + adjPAS - tc.kurang / 100, CONFIG.TERIMA_MIN, CONFIG.TERIMA_MAKS);
+      if (ct && !sebab.length) { peluang = 1; }
       if (p.parti === 'BERSAMA' && !lain && !sebab.length) { peluang = 1; }   // v16.15: lulus penilaian calon = pencalonan pasti
       if (p.parti === 'PSENDIRI' && !lain && adalahPresiden(p)) { peluang = 1; }   // v16.11: Presiden pengasas menamakan calon partinya sendiri
       return { boleh: sebab.length === 0, sebab: sebab, ipMin: c.ipMin, minPeruntukan: c.minPeruntukan, peluang: Math.round(peluang * 100), kurangTahap: tc.kurang, tahap: tc.label || '' };

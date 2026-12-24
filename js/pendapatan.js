@@ -84,6 +84,7 @@
     cuba(function () { var KM = modul('MyPolitikKomuniti', 'komuniti.js'); if (KM) { tambah('gaji', 'Elaun jawatan komuniti', KM.jangkaanBulanan(p)); } });
     cuba(function () { var PGw = modul('MyPolitikPegawai', 'pegawai.js'), lt = PGw ? PGw.get(p) : null; if (lt && lt.semasa && !PGw.halang(p)) { tambah('gaji', 'Gaji jawatan lantikan', PGw.def(lt.semasa.kod).gaji); } if (lt && lt.pa) { tambah('kos', 'Gaji Pembantu Peribadi', -PGw.CONFIG.PA.gaji); } });   // v16.29
     cuba(function () { var GL = modul('MyPolitikGLC', 'glc.js'); var gg = GL && GL.gajiSemasa(p); if (gg) { tambah('gaji', 'Gaji jawatan GLC', gg.kasar); potong(gg); } });
+    cuba(function () { var PN = modul('MyPolitikPencen', 'pencen.js'), b = PN && PN.bayaran(p); if (b && b.sendiri) { tambah('gaji', 'Pencen jawatan awam', b.sendiri); } if (b && b.waris) { tambah('gaji', 'Pencen terbitan keluarga', b.waris); } });   // v16.51
     /* 3. kerjaya & sampingan (kewangan.js) */
     var KW = modul('MyPolitikKewangan', 'kewangan.js'), kw = KW && KW.getKW ? cuba(function () { return KW.getKW(p); }) : null, P = KW ? KW.CONFIG.PENDAPATAN : null;
     if (kw && P) {

@@ -1,5 +1,20 @@
 # Catatan Perubahan
 
+## v16.52 — Tangga kerjaya sehingga CEO dan jemputan parti (baris 158, peringkat 2)
+
+- `js/profesional.js`: `tangga`, `naikPangkat`, `tukarSyarikat` (lima aras, sektor awam dan swasta), syarikat rekaan, `bersih` (40% bagi RM 10,000 pertama, 20% selebihnya).
+- Jemputan parti: `jemputan`, `terimaJemputan('biasa'|'calon')`, `tolakJemputan`; kerjaya hanya tamat selepas borang cawangan dihantar (`lompat.gabung`), tanpa penalti lompat parti.
+- Calon terus: pencalonan dijamin dalam pilihan raya pertama (`pru.kelayakan`); kuota kerusi parti masih terpakai.
+- `kabinet.peluang`: bonus kerjaya sepadan +12%, bekas CEO +10% bagi portfolio ekonomi.
+- ANDAIAN: gaji, syarat dan peluang ialah angka permainan.
+
+## v16.51 — Pencen jawatan awam dan nama parti lawan (baris 160, 164, 169, 171)
+
+- Modul baharu `js/pencen.js`: 36 bulan minimum, umur 50, 1/144 x bulan x gaji terakhir, had 60%, terhenti semasa memegang jawatan awam, pencen terbitan 50% selama 120 bulan kepada waris.
+- Kad Pencen dalam Harta > Pendapatan dan baris dalam penyata pendapatan. Simpanan lama: tempoh dianggar daripada rekod pilihan raya.
+- Pepijat: penjenamaan automatik menukar "UMNO" sebagai lawan kepada parti pemain. Nama lawan kini `data-jenama-skip`.
+- Jalur peringatan sidang Dewan Rakyat dan DUN.
+
 ## v16.50 — Akhbar pada menu Tindakan, had penggal Presiden bermula semula (maklum balas baris 162, 163)
 ### Dibetulkan
 - Kad Berita dipaparkan pada menu Tindakan telefon (dahulu hanya dalam sub-tab Utama selepas susun atur v16.35).

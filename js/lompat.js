@@ -109,18 +109,19 @@
 
   /** Gabung profil lama (parti asal) dengan profil baharu daripada borang pendaftaran (cawangan parti baharu). */
   function gabung(lama, baru) {
-    var n = salin(baru), t = lama.lompatTertunda || { ke: baru.parti }, dp = dipecat(lama), mula = idx(lama);
+    var n = salin(baru), t = lama.lompatTertunda || { ke: baru.parti }, dp = dipecat(lama), mula = idx(lama), PFj = t.jemput ? modul('MyPolitikProfesional', 'profesional.js') : null, bk = PFj && lama.pro ? PFj.bekal(lama) : null;   // v16.52: jemputan parti: tiada penalti lompat
     KEKAL.forEach(function (k) { if (lama[k] !== undefined) { n[k] = salin(lama[k]); } });
     delete n.tamat;
     if (n.media && typeof n.media === 'object') {                         // v14.54: Imej Awam kekal dengan penalti; sidang / kitaran berita bermula semula
-      if (!dp) { n.media.persepsi = clamp((Number(n.media.persepsi) || 0) + IMEJ_LOMPAT, 0, 100); }
+      if (!dp && !bk) { n.media.persepsi = clamp((Number(n.media.persepsi) || 0) + IMEJ_LOMPAT, 0, 100); }
       n.media.sidang = null; n.media.berita = null;
     }
     n.demografik = Object.assign({}, baru.demografik, { umur: lama.demografik ? lama.demografik.umur : baru.demografik.umur });   // umur permulaan watak
     n.avatar = baru.avatar || lama.avatar;
-    n.ip = Math.round((Number(lama.ip) || 0) * CONFIG.IP_KEKAL);
-    n.reputasi = clamp((Number(lama.reputasi) || 50) + (dp ? 0 : CONFIG.REPUTASI), 0, 100);
-    n.kesetiaan = Object.assign({}, baru.kesetiaan, { akarUmbi: CONFIG.AKAR_UMBI });
+    n.ip = bk ? (Number(lama.ip) || 0) + bk.ip : Math.round((Number(lama.ip) || 0) * CONFIG.IP_KEKAL);
+    n.reputasi = clamp((Number(lama.reputasi) || 50) + (bk ? bk.reputasi : dp ? 0 : CONFIG.REPUTASI), 0, 100);
+    n.kesetiaan = Object.assign({}, baru.kesetiaan, { akarUmbi: CONFIG.AKAR_UMBI - (t.jemput === 'calon' ? PFj.CONFIG.JEMPUT.akar : 0) });
+    if (bk) { n.pro = bk.x; if (t.jemput === 'calon') { n.pro.calonSejak = mula; } }
     n.keahlian = { sejakTahun: parseInt(lama.tahun, 10), sejakBulan: parseInt(lama.bulan, 10) || 1 };
     n.kabinet = { sejarah: (lama.kabinet && Array.isArray(lama.kabinet.sejarah)) ? salin(lama.kabinet.sejarah) : [] };
     if (n.keluarga && typeof n.keluarga === 'object') {                     // v15.15: keluarga berpindah bersama; jawatan sayap parti lama tamat, sayap dinilai semula ikut parti baharu
@@ -148,7 +149,7 @@
     if (lama.kerusiNasional) { n.lompatKerusi = { dari: lama.parti || 'UMNO', id: lama.id || '', k: salin(lama.kerusiNasional) }; }   // v13.85: kerusi kekal, ditukar perspektif di dashboard (paparan.js)
     var l = getL(lama);
     if (!lama.mulaBebas) { l.kali += 1; } l.sejarah = l.sejarah.concat([{ dari: lama.mulaBebas ? 'Bebas' : lama.parti || 'UMNO', ke: n.parti, tahun: parseInt(lama.tahun, 10), bulan: parseInt(lama.bulan, 10) || 1, dipecat: !!dp }]);   // v15.20: dipecat -> sertai parti baharu
-    if (!dp) { l.katakSehingga = mula + CONFIG.KATAK_BULAN; }
+    if (!dp && !bk) { l.katakSehingga = mula + CONFIG.KATAK_BULAN; }
     l.prk = kos.length ? kos.slice(0, 1) : l.prk.filter(function (x) { return x.terhenti; }).map(function (x) { return { jenis: x.jenis, nama: x.nama, i: x.i, terhenti: true, sertai: true }; });   // kerusi pertama: PRK pemain (tiket parti baharu); v14.66: PRK selepas keahlian terhenti dibawa
     n.lompat = l;
     if (lama.partiSendiri && lama.partiSendiri.status === 'aktif') { n.partiSendiri = Object.assign(salin(lama.partiSendiri), { status: 'bekas' }); }   // v16.11: nama parti sendiri kekal dalam rekod

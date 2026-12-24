@@ -1386,6 +1386,11 @@ html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .lg-parti span { display: flex; align-items: center; justify-content: center; color: #fff; padding: 2px 4px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 /* v14.42 Penyata Pendapatan */
 .pn-grp { font-weight: 800; font-size: .74rem; margin: 10px 0 2px; text-transform: uppercase; letter-spacing: .03em; }
+.pcn-r { display: grid; grid-template-columns: 26px 1fr auto; gap: 9px; align-items: center; padding: 7px 0; border-bottom: 1px dashed rgba(127,127,127,.4); }   /* v16.51: pencen */
+.pcn-r small { display: block; font-size: .78rem; opacity: .8; }
+.pcn-r i { display: block; height: 8px; margin-top: 4px; border: 2px solid var(--border, #111); border-radius: 6px; overflow: hidden; background: rgba(127,127,127,.18); }
+.pcn-r u { display: block; height: 100%; background: #F2B705; }
+.pcn-r strong { white-space: nowrap; }
 .pn-ln { display: flex; justify-content: space-between; gap: 8px; font-size: .8rem; padding: 3px 0; border-bottom: 1px dashed rgba(0,0,0,.18); }
 .pn-ln small { display: block; font-size: .68rem; opacity: .75; }
 .pn-ln b { white-space: nowrap; }
@@ -1657,7 +1662,7 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .pg-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; margin: 8px 0 10px; } .pg-l { border: 2px solid var(--border); border-radius: 11px; padding: 8px 11px; } .pg-l h3 { margin: 0 0 3px; font-size: .95rem; } .pg-l > div { padding: 4px 0; border-top: 1.5px dashed var(--border); } .pg-l small { display: block; font-size: .76rem; color: var(--text-muted); } .pg-l b { font-size: .88rem; } .pg-l .is-anda { background: #FFF3B0; color: #111; margin: 0 -11px; padding: 4px 11px; }
 
 /* v16.41: borang Mula sebagai calon Bebas: medan parti disembunyikan */
-.mula-bebas #f-blok, .mula-bebas #h-parti, .mula-bebas #h-ahli, .mula-bebas .field:has(> #s-ahli), .mula-bebas fieldset:has(#sayap-grid) { display: none !important; }
+.mula-pro .field:has(> #s-pendidikan), .mula-pro fieldset:has(input[name="kerjaya"]), .mula-bebas #f-blok, .mula-bebas #h-parti, .mula-bebas #h-ahli, .mula-bebas .field:has(> #s-ahli), .mula-bebas fieldset:has(#sayap-grid) { display: none !important; }
 /* v16.42: Projek Kawasan */
 .pk-bar { height: 12px; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; margin: 2px 0 8px; background: var(--bg); }
 .pk-bar i { display: block; height: 100%; background: var(--gold); }

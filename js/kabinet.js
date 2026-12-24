@@ -254,6 +254,7 @@
     var BDl = modul('MyPolitikBadan', 'badan.js'), ea = BDl && BDl.bonusLantikan ? BDl.bonusLantikan(p) : 0;   // v15.04: Executive Apprentice (KULN)
     var PNl = modul('MyPolitikPrestasi', 'prestasi.js'), pnL = PNl ? PNl.bonusLobi(p, def) : 0;   // v16.08: indeks Prestasi Negeri
     var MJl = modul('MyPolitikMeja', 'meja.js'), wk = (MJl ? MJl.bonusLobi(p, def) : 0) + ((modul('MyPolitikPegawai', 'pegawai.js') || { bonusLobi: function () { return 0; } }).bonusLobi(p));   // v16.26: wakil runding berjaya
+    var PFl = modul('MyPolitikProfesional', 'profesional.js'); if (PFl) { wk += PFl.bonusLobi(p, def); }   // v16.52: kerjaya sebelum politik
     return clamp(def.asas + ((Number(p.ip) || 0) - def.ip) / (def.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003 + bp + kem + sn + ea + pnL + wk, 0.1, 0.95);
   }
   /** v7.42: Parlimen: hanya portfolio dengan IP perlu <= IP pemain; paling HAMPIR dengan IP pemain dahulu, maks HAD_PILIHAN (rawak tetap bagi IP sama). */

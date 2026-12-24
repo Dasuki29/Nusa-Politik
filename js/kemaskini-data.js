@@ -17,6 +17,16 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.52', t:'2026-12-25', r:['Tangga kerjaya sehingga CEO dan jemputan parti','Career ladder up to CEO, and party invitations'], b:[
+      { i:'🪜', w:1, p:'cadangan', t:['Naik pangkat sehingga CEO','Get promoted all the way to CEO'], d:['Lima aras: eksekutif, Pengurus, Pengarah, CEO dan Ahli Lembaga Pengarah. Penjawat awam ada tangga sendiri.','Five levels: executive, Manager, Director, CEO and Board Member. Civil servants have their own ladder.'], ke:'tindakan:utama' },
+      { i:'🔁', w:2, t:['Tukar syarikat','Change company'], d:['Gaji naik sehingga 20%, tetapi prestasi kerja bermula semula.','Your salary rises by up to 20%, but work performance starts again.'], ke:'tindakan:utama' },
+      { i:'🤝', w:3, t:['Jemputan parti','Party invitations'], d:['Sertai sebagai ahli biasa, atau terus menjadi calon jika Reputasi 65. Calon terus kehilangan 10 Akar Umbi.','Join as an ordinary member, or stand right away with Reputation 65. Doing so costs 10 Grassroots.'], ke:'tindakan:utama' },
+      { i:'💼', w:5, t:['Kerjaya membantu portfolio','Your career helps with portfolios'], d:['Pengalaman dalam bidang sepadan menambah 12% peluang portfolio. Bekas CEO mendapat 10% untuk ekonomi.','Matching experience adds 12% to portfolio odds. Former CEOs get 10% for economic posts.'] }
+    ], f:[['Senarai kerja dan pendapatan memaparkan nama jawatan sebenar anda','The job list and income statement show your actual post']] },
+    { v:'v16.51', t:'2026-12-25', r:['Pencen jawatan awam dan nama lawan yang betul','Public office pensions and correct opponent names'], b:[
+      { i:'🏅', w:1, p:'cadangan', t:['Pencen wakil rakyat dan menteri','Pensions for representatives and ministers'], d:['Layak selepas 36 bulan, dibayar mulai umur 50 selepas anda tidak lagi berjawatan. Maksimum 60% gaji.','Eligible after 36 months, paid from age 50 once you leave office. Maximum 60% of salary.'], ke:'profil:peribadi' },
+      { i:'🏛️', w:2, p:'cadangan', t:['Peringatan sidang Dewan','House sitting reminders'], d:['Jalur peringatan muncul apabila Dewan Rakyat atau DUN bersidang, ada usul atau soalan untuk anda.','A reminder appears when Parliament or the State Assembly sits, or has a motion or question for you.'], ke:'dewan' }
+    ], f:[['Nama parti lawan tidak lagi bertukar menjadi parti anda sendiri semasa pilihan raya','Opponent party names no longer change to your own party during elections']] },
     { v:'v16.50', t:'2026-12-24', r:['Akhbar kembali di atas menu Tindakan; had penggal Presiden parti sendiri boleh bermula semula','The newspaper is back above the Actions menu; own-party presidential term limits can reset'], b:[
       { i:'🗞️', w:1, p:'cadangan', t:['Akhbar mudah dicari','Newspaper easy to find'], d:['Berita bulan lalu muncul di atas menu Tindakan. Projek kawasan yang siap kini masuk akhbar.','Last month\'s news sits above the Actions menu. Finished local projects now make the paper.'], ke:'tindakan:utama' }
     ], f:[['Had 3 penggal Presiden parti sendiri kini dikira berturut-turut dan dibuka semula selepas satu penggal.','The 3-term limit in your own party now counts terms in a row and reopens after one term.']] },
