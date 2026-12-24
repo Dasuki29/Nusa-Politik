@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.35 — Susun atur lebih kemas (maklum balas baris 124, 129, 131, mockup v16-susun-atur dipersetujui)
+
+- **Komputer** (900px ke atas): lajur watak melekat di kiri (butang Butiran untuk maklumat penuh), tab dan kandungan di tengah, status dan "Akan datang" di kanan. Butang notifikasi dan muzik di bar atas.
+- **Telefon**: tab Tindakan bermula dengan "Perlu perhatian" dan menu kumpulan. Kad dalam setiap kumpulan menjadi baris yang boleh dibuka; keadaan diingati sepanjang sesi.
+- **Gaya**: latar krim tanpa corak, satu gaya kad, tajuk tanpa huruf besar penuh, Ringkasan Profil sebagai senarai. Kod dalam `css/susun.css` dan `js/susun.js`.
+- **Dua jawatan ADUN** (129): kerusi DUN lain di Sabah / Sarawak boleh dipohon semasa PRU, lalu status lama kekal di sebelah status baharu. Kini disekat, dan simpanan dengan dua kerusi sejenis dibaiki (kerusi terbaharu dikekalkan).
+- **Keluarga dalam Struktur** (131): pasangan, anak dan adik-beradik ditunjukkan pada jawatan mereka. Jawatan adik-beradik dalam carta v16.30 turut dibetulkan (Ketua Cawangan, bukan AJK Bahagian).
+- Ujian automatik melihat semua kad terbuka; tingkah laku sebenar diuji dalam `tools/ujian-susun.js` (`__UJI_SUSUN__`).
+
 ## v16.34 — Parti GPS di Parlimen (maklum balas baris 110, mockup v16-gps-parlimen dipersetujui)
 
 - Kad **GPS di Parlimen** (Tindakan › Kerajaan) untuk PBB, PRS, SUPP dan PDP: Kuota, Blok, Jawatan.

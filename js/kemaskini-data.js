@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.35', t: '2026-12-24', r: ['Susun atur lebih kemas', 'A tidier layout'], b: [
+      { i: '🖥️', w: 4, t: ['Komputer: semua dalam satu skrin', 'Computer: everything on one screen'], d: ['Watak dan butang bulan kekal di kiri. Tindakan terus kelihatan di tengah.', 'Your character and the month button stay on the left. Actions show right away.'] },
+      { i: '📱', w: 4, t: ['Telefon: menu Tindakan baharu', 'Phone: new Actions menu'], d: ['Perkara mendesak di atas, selebihnya dalam kumpulan. Ketik Tindakan sekali lagi untuk kembali ke menu.', 'Urgent items first, the rest in groups. Tap Actions again to return to the menu.'] },
+      { i: '🎨', w: 3, t: ['Gaya lebih tenang', 'A calmer look'], d: ['Satu gaya kad, latar lembut dan Profil dalam bentuk senarai.', 'One card style, a soft background and Profile as a list.'] },
+      { i: '👪', w: 2, p: 1, t: ['Keluarga dalam Struktur Organisasi', 'Family in the Organisation Structure'], d: ['Nama pasangan, anak dan adik-beradik ditanda (isteri), (abang) dan sebagainya.', 'Your spouse, children and siblings are marked, such as (wife) or (elder brother).'] }], f: [
+      ['Pemain Sabah tidak lagi memegang dua jawatan ADUN serentak. Simpanan lama dibaiki sendiri.', 'Sabah players no longer hold two assemblyman posts at once. Old saves fix themselves.']] },
     { v: 'v16.34', t: '2026-12-24', r: ['Parti GPS di Parlimen', 'GPS parties in Parliament'], b: [
       { i: '🪑', w: 4, p: 1, t: ['Kuota 31 kerusi Parlimen', 'Quota for 31 parliamentary seats'], d: ['PRS, SUPP dan PDP berunding kerusi sebelum PRU: kekal, tuntut atau tukar.', 'PRS, SUPP and PDP negotiate seats before the GE: keep, claim or swap.'] },
       { i: '📜', w: 4, p: 1, t: ['Tuntutan Sarawak', 'Sarawak\'s demands'], d: ['Ahli Parlimen GPS mendesak jalan pedalaman, hospital dan hak MA63.', 'GPS MPs press for rural roads, hospitals and MA63 rights.'] },

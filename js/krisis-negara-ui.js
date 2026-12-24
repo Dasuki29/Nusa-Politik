@@ -58,7 +58,8 @@
     try {
       if (!p || !p.krisisNegara || !(p.krisisNegara.aktif || p.krisisNegara.pulih)) { return ''; }
       var r = K.keadaan(p), a = r.aktif; if (!r.pulih && (!a || !a.peranan || (a.peranan !== 'pm' && a.fasa === 'amaran'))) { return ''; }
-      return '<section class="card isu-kad kn-kad"><p class="isu-label">🚨 Krisis Negara</p><div class="kn">' + (r.pm ? pm(r) : lain(r)) + '</div></section>';
+      var kt = r.pulih && !a ? 'Pilih pemulihan' : a.peranan !== 'pm' ? 'Lihat peranan anda' : a.fasa === 'amaran' ? 'Amaran awal' : a.kejutan ? 'Ada kejutan' : a.sudahMesy ? 'Kabinet sudah bermesyuarat' : 'Panggil Mesyuarat Kabinet';
+      return '<section class="card isu-kad kn-kad" data-ss-t="' + esc((a || r.pulih).krisis.nama) + '" data-ss-k="' + kt + '"><p class="isu-label">🚨 Krisis Negara</p><div class="kn">' + (r.pm ? pm(r) : lain(r)) + '</div></section>';
     } catch (e) { return ''; }
   }
   /** Sub-tab Pejabat PM. */

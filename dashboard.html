@@ -240,6 +240,7 @@
     #r-tahun { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
   </style>
   <link rel="stylesheet" href="css/telefon.css">
+  <link rel="stylesheet" href="css/susun.css">
 </head>
 <body class="has-bottom-nav">
   <a class="sr-only" href="#kandungan">Langkau ke kandungan</a>
@@ -300,7 +301,7 @@
         </div>
       </div>
 
-      <button type="button" class="tf-tog" id="tf-tog" aria-expanded="false" aria-label="Butiran profil"></button>
+      <button type="button" class="tf-tog" id="tf-tog" aria-expanded="false" aria-label="Butiran profil"><span class="tf-d">Butiran</span></button>
       <div class="res-bar" role="group" aria-label="Sumber">
         <div class="stat"><span class="tf-l" aria-hidden="true">IP</span><div class="stat__label">Pengaruh (IP)</div><div class="stat__value stat__value--gold" id="r-ip">0</div></div>
         <div class="stat"><span class="tf-l" aria-hidden="true">Dana</span><div class="stat__label">Dana (MYR)</div><div class="stat__value" id="r-myr">0</div></div>
@@ -366,6 +367,7 @@
       </div>
 
       <aside class="dashboard-layout__side side-stack" aria-label="Status pemain">
+        <section class="card stats-panel" id="ss-datang" aria-label="Akan datang" hidden></section>
         <section class="card stats-panel">
           <h2 class="stats-panel__title">Sokongan &amp; Reputasi</h2>
           <div class="loy" id="s-kesetiaan"></div>
@@ -608,6 +610,7 @@
   <script src="js/pejuang-ui.js"></script>
   <script src="js/lebih-ui.js"></script>
   <script src="js/telefon.js"></script>
+  <script src="js/susun.js"></script>
   <script src="js/kemaskini-data.js"></script>
   <script src="js/kemaskini-ui.js"></script>
   <script src="js/muda-ui.js"></script>

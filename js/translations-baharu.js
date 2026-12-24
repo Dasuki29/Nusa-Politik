@@ -9,6 +9,14 @@
   if (!T || !T.tambah) { return; }
   T.tambah([
   /* v16.35 */
+  ["Semua tindakan", "All actions"],
+  ["Butiran", "Details"],
+  ["Pilihan raya umum", "General election"],
+  ["Pilihan raya negeri", "State election"],
+  ["Lihat peranan anda", "See your role"],
+  ["Ada kejutan", "A shock has hit"],
+  ["Kabinet sudah bermesyuarat", "The Cabinet has met"],
+  ["Panggil Mesyuarat Kabinet", "Call a Cabinet meeting"],
   ["isteri", "wife"],
   ["suami", "husband"],
   ["anak anda", "your child"],

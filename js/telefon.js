@@ -8,13 +8,13 @@
    ========================================================================== */
 (function (W) {
   'use strict';
-  var D = W.document, mq = W.matchMedia ? W.matchMedia('(max-width: 600px)') : null;
+  var D = W.document, mq = W.matchMedia ? W.matchMedia('(max-width: 600px)') : null, mqL = W.matchMedia ? W.matchMedia('(min-width: 900px)') : null;
   function $(id) { return D.getElementById(id); }
   function aktif() { return !!(mq && mq.matches); }
   function profil() { return D.querySelector('.dash-profile'); }
 
   function susun() {
-    var kepala = D.querySelector('.app-header .header-actions'), menu = $('btn-menu'), a = aktif();
+    var kepala = D.querySelector('.app-header .header-actions'), menu = $('btn-menu'), a = aktif() || !!(mqL && mqL.matches);   // v16.35: komputer juga (butang terapung menutup lajur watak)
     if (!kepala || !menu) { return; }
     ['pp-loceng', 'mpa-bar'].forEach(function (id) {
       var b = $(id); if (!b) { return; }
@@ -66,6 +66,7 @@
     var rs = $('tel-reset'), r0 = $('btn-reset'); if (rs && r0) { rs.addEventListener('click', function () { if (x) { x.click(); } r0.click(); }); }
     if (v) { var asal = D.querySelector('.mpa-vol'); if (asal) { v.value = asal.value; } v.addEventListener('input', function () { if (asal) { asal.value = v.value; } if (A && A.setVolume) { A.setVolume(v.value / 100); } }); }
     if (mq) { var u = function () { susun(); if (!aktif()) { togol(false); } }; if (mq.addEventListener) { mq.addEventListener('change', u); } else if (mq.addListener) { mq.addListener(u); } }
+    if (mqL && mqL.addEventListener) { mqL.addEventListener('change', susun); }
     if (W.MutationObserver) { var mo = new W.MutationObserver(susun); mo.observe(D.body, { childList: true }); }   // loceng dan bar muzik dibina oleh modul lain
   }
   W.NusaTelefon = { aktif: aktif, sasar: sasar, togol: togol, susun: susun };
