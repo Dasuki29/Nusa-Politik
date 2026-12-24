@@ -305,7 +305,7 @@
           var rep = n.reputasi + (ii.rep || 0) + (bl.topik ? V.buku : 0);
           d.tahap = n.kod; d.ijazah = d.ijazah.concat([{ tahap: n.kod, bidang: bi.kod, inst: ii.kod, topik: bl.topik || undefined }]); d.belajar = null; d.peristiwa = null; kes.reputasi = rep; rekod(d, p, 'Tamat ' + n.nama + ' (' + bi.nama + ', ' + ii.nama + ')');
           var pk = ii.parti && ii.parti[p.parti]; if (pk) { var ksT = Object.assign({}, p.kesetiaan || {}); ksT.ajk = Math.min(100, (Number(ksT.ajk) || 0) + pk); kes.__ks = ksT; }
-          ev.push({ jenis: 'pendidikan_tamat', mesej: 'Tahniah! Anda menamatkan ' + n.nama + ' ' + bi.nama + ' di ' + ii.nama + '. Reputasi +' + rep + '.' + (bl.topik ? ' Tesis "' + bl.topik + '" diterbitkan sebagai buku.' : '') + (n.kod === 'phd' ? ' Anda kini bergelar Dr.' : '') + (pk ? ' Rangkaian alumni dalam parti: sokongan AJK +' + pk + '.' : '') });
+          ev.push({ jenis: 'pendidikan_tamat', grad: { tahap: n.kod, kursus: bi.nama, uni: ii.nama, pngk: null, reputasi: rep }, mesej: 'Tahniah! Anda menamatkan ' + n.nama + ' ' + bi.nama + ' di ' + ii.nama + '. Reputasi +' + rep + '.' + (bl.topik ? ' Tesis "' + bl.topik + '" diterbitkan sebagai buku.' : '') + (n.kod === 'phd' ? ' Anda kini bergelar Dr.' : '') + (pk ? ' Rangkaian alumni dalam parti: sokongan AJK +' + pk + '.' : '') });
         }
       }
     }

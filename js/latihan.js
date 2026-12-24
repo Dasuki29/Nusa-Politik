@@ -206,6 +206,7 @@
 
   function cariSasaran(l) {
     var d = doc(); if (!d || !l.sasaran) { return null; }
+    if (l.sasaran === '#btn-bersara') { var bB = d.getElementById('btn-bersara'); if (bB) { bB.classList.add('tf-tunjuk'); } }   // v16.53: butang disembunyikan pada komputer
     var e = root.NusaTelefon ? root.NusaTelefon.sasar(l.sasaran) : null; if (!e) { try { e = d.querySelector(l.sasaran); } catch (x) { e = null; } }
     if (!e) { return null; }
     var r = e.getBoundingClientRect();

@@ -257,7 +257,7 @@
   function awalan(p) {
     var d = getGelaran(p), P = PD(), dr = P && P.dr ? (P.dr(p) ? 'Dr.' : '') : '', fed = '', u = null, neg = '', bah;
     fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = d.utama === 'FED' && fed ? null : gelaranUtama(p, d); neg = u ? u.nama : '';   // v16.05: 'FED' = gelaran persekutuan sahaja; v14.87: kekal walaupun digantung / dipecat parti
-    if (fed === 'Tun') { bah = ['Tun', dr]; }
+    if (fed === 'Tun') { bah = ['Tun', u && u.negeri === 'Sarawak' && u.kod === 't4' ? neg : '', dr]; }   // v16.53: Tun Pehin Sri
     else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
     var KR = modul('MyPolitikKerabat', 'kerabat.js'), kt = KR && KR.gelaranPemain ? KR.gelaranPemain(p) : ''; if (kt) { bah.push(kt); }   // v14.93: keturunan selepas gelaran kurniaan
@@ -325,6 +325,8 @@
       istiadat: infoIstiadat(p, d, ng, rk), luar: (d.luar || []).slice(), bulanLuarF: d.bulanLuarF || 0, bulanLuarP: d.bulanLuarP || 0, tahapDatuk: kiraDatuk(d), tahapDatukPerlu: CONFIG.TAHAP_DATUK };
   }
 
+  /** v16.53 (baris 168): Pehin Sri dikurniakan bersama watikah Yang di-Pertua Negeri Sarawak. Pulang objek gelaran baharu atau null jika sudah ada. */
+  function kurniaTYT(p, g) { var d = getGelaran(Object.assign({}, p, { gelaran: g })), rk = rekNegeri(d, 'Sarawak'); if (rk.t4) { return null; } rk.t4 = { tahun: p.tahun, bulan: p.bulan }; rekod(d, p, 'Dikurniakan Pehin Sri bersama watikah Yang di-Pertua Negeri Sarawak'); return d; }
   function prosesBulan(o) {
     var ev = [], p = S() && S().loadPlayer(), rngL = (o && o.rng) || Math.random;
     if (!p || p.tamat) { return { peristiwa: ev }; }
@@ -377,8 +379,8 @@
           if (['MENTERI_PENUH', 'TIMBALAN_MENTERI', 'TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(tahap) >= 0) { rk.b3 += 1; ubah = true; }
           if (['TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(tahap) >= 0) { rk.b4 += 1; }
         } else {
-          if (adun || exco) { rk.b1 += 1; ubah = true; }
-          if (sw ? kanan || tahap === 'TIMBALAN_PM' : exco) { rk.b2 += 1; ubah = true; } if (sw && exco && !timbN) { rk.bs = (Number(rk.bs) || 0) + 1; }
+          if (adun || exco || (sw && mp)) { rk.b1 += 1; ubah = true; }   // v16.53 (baris 168): Ahli Parlimen Sarawak juga dikira
+          if (sw ? kanan || tahap === 'TIMBALAN_PM' : exco) { rk.b2 += 1; ubah = true; } if (sw && ((exco && !timbN) || ['MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'].indexOf(tahap) >= 0)) { rk.bs = (Number(rk.bs) || 0) + 1; }
           if (mb) { rk.b3 += 1; rk.b4 += 1; }
         }
         var luarNg = (d.luar || []).some(function (x) { return namaNegeri(x.negeri) === ngK; });
@@ -457,5 +459,5 @@
     return t === 'tan' ? 'Tan Sri ' : "Dato' ";
   }
 
-  return { bulanIstiadat: bulanIstiadat, peluangIstiadat: peluangIstiadat, TANGGA: TANGGA, gelaranNegeriSemua: gelaranNegeriSemua, gelaranUtama: function (p) { return gelaranUtama(p, getGelaran(p)); }, gelaranPasangan: gelaranPasangan, pilihUtama: pilihUtama, setTolak: setTolak, senaraiUlama: senaraiUlama, setUlama: setUlama, NEGERI_LUAR: NEGERI_LUAR, pilihNegeriLuar: pilihNegeriLuar, CONFIG: CONFIG, NPC: NPC, awalanNPC: awalanNPC, getGelaran: getGelaran, awalan: awalan, tanggaNegeri: tanggaNegeri, ringkasan: ringkasan, prosesBulan: prosesBulan };
+  return { bulanIstiadat: bulanIstiadat, peluangIstiadat: peluangIstiadat, TANGGA: TANGGA, gelaranNegeriSemua: gelaranNegeriSemua, gelaranUtama: function (p) { return gelaranUtama(p, getGelaran(p)); }, gelaranPasangan: gelaranPasangan, pilihUtama: pilihUtama, setTolak: setTolak, senaraiUlama: senaraiUlama, setUlama: setUlama, NEGERI_LUAR: NEGERI_LUAR, pilihNegeriLuar: pilihNegeriLuar, CONFIG: CONFIG, NPC: NPC, awalanNPC: awalanNPC, getGelaran: getGelaran, awalan: awalan, tanggaNegeri: tanggaNegeri, kurniaTYT: kurniaTYT, ringkasan: ringkasan, prosesBulan: prosesBulan };
 });

@@ -807,6 +807,7 @@
     for (var i = 0; i < (senarai || []).length; i++) {
       var e = senarai[i];
       if (!e || !e.mesej) { continue; }
+      if (e.grad && W.NusaGelaran3D && await W.NusaGelaran3D.konvo(e.grad)) { continue; }   // v16.53: majlis konvokesyen 3D
       if (e.kurnia && W.NusaGelaran3D && await W.NusaGelaran3D.main(e.kurnia)) { continue; }                   // v16.06: istiadat kurniaan 3D (gagal / dimatikan: notis biasa)
       if (penting[e.jenis]) { await modal({ tajuk: penting[e.jenis], isi: '<p>' + esc(e.mesej) + '</p>' }); }
       else { toast(e.mesej); }
@@ -857,7 +858,7 @@
   }
   function namaPartiP(p) { var PTn = W.MyPolitikParti && W.MyPolitikParti.jenama ? W.MyPolitikParti.jenama(p.parti) : null; return (PTn && PTn.pendek) || p.parti || 'parti'; }
   function bannerPecat(p, sa) {
-    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { return '<strong>🎓 <span>Sebelum politik</span></strong><span>Bina pengajian dan kerjaya dahulu. Satu giliran ialah tiga bulan.</span>'; }   // v16.49
+    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { return '<strong>🎓 <span>Sebelum politik</span></strong><span>Bina pengajian dan kerjaya dahulu.</span>'; }   // v16.49
     if (p.mulaBebas && !(W.MyPolitikPartiSendiri && W.MyPolitikPartiSendiri.menunggu(p))) {   // v16.41 (baris 137)
       return '<strong>🧍 <span>Ahli Politik Bebas</span></strong><span>Anda tidak berparti. Bina nama di Pejabat Khidmat, kemudian bertanding di kawasan anda.</span><span class="ban-btns"><button type="button" class="btn btn--gold btn--sm" data-act="ke-sub" data-v="tindakan:kawasan">🏠 <span>Pejabat Khidmat</span></button><button type="button" class="btn btn--sm" data-act="ke-sub" data-v="profil:kerjaya">🚩 <span>Sertai parti</span></button></span>';
     }
@@ -984,7 +985,7 @@
     $('t-info').textContent = 'Setiap bulan baharu: AP bertambah ' + K.apTetapan(S.loadPlayer()).bulanan + ' (baki dibawa, had ' + K.apTetapan(S.loadPlayer()).maks + ') dan pendapatan bulanan (kerjaya, tolak kos operasi jawatan) ditambah ke dana.' +
       (tk.bonusAkarUmbi ? ' Bonus +' + Math.round(tk.bonusAkarUmbi * 100) + '% IP dan sokongan bagi tindakan sehingga bulan ' + (tanpaStr(S.loadPlayer()) ? '6' : '3') + '.' : '');
     btn.disabled = false;
-    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(S.loadPlayer())) { btn.innerHTML = '<span>Teruskan 3 bulan</span> &rarr;'; $('t-info').textContent = 'Satu giliran ialah tiga bulan. Anda menerima 5 AP setiap giliran.'; return; }   // v16.49
+    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(S.loadPlayer())) { var tpP = W.MyPolitikProfesional.tempo(S.loadPlayer().pro); btn.innerHTML = '<span>Teruskan ' + tpP.bulan + ' bulan</span> &rarr;'; $('t-info').textContent = tpP.siswa ? 'Satu giliran ialah dua bulan. Anda menerima 6 AP setiap giliran.' : 'Satu giliran ialah tiga bulan. Anda menerima 5 AP setiap giliran.'; return; }   // v16.49
     btn.innerHTML = tk.tahunBaharuSeterusnya
       ? 'Teruskan ke Bulan 1, ' + tk.tahunSeterusnya + ' &rarr;'
       : 'Teruskan ke Bulan ' + tk.bulanSeterusnya + ' (' + K.namaBulan(tk.bulanSeterusnya) + ') &rarr;';

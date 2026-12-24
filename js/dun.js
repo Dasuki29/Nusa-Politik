@@ -221,7 +221,22 @@
       return { id: id, nama: a.nama, huraian: a.huraian, boleh: !sebab, sebab: sebab };
     }) };
   }
-  function bubarDUN(o) { var P = PRU(); return P && P.isytihar ? P.isytihar('krisis', o) : null; }
+  function bubarDUN(o) { var P = PRU(); return P && P.isytihar ? P.isytihar('prn', o) : null; }
+  /* v16.53 (baris 167): ADUN pembangkang mengemukakan usul tidak percaya terhadap Menteri Besar; lulus = PRN di negeri ini sahaja */
+  var USUL = { ap: 3, ip: 60, myr: 15000, jeda: 12, asas: 0.45, margin: 0.05, gagal: -4, lulus: 3 };
+  function usulKeadaan(p) {
+    var d = getSidang(p), k = kerusi(p), P = PRU(), pr = P ? P.getPRU(p) : null; if (!statusADUN(p) || !k || k.kerajaanBN) { return null; } var perlu = k.ambang, lawan = k.jumlah - k.BN, kami = k.BN, st = pr && [pr.status, pr.statusKedua].filter(function (z) { return z && z.jenis === 'ADUN'; })[0]; if (st && (st.lain && !st.negeriSama)) { return null; }
+    var kurang = Math.max(1, perlu - kami - Math.round((k.LAIN || 0) * 0.7)), pel = clamp(USUL.asas - kurang / k.jumlah * 1.6 + ((Number(p.reputasi) || 50) - 50) * 0.004 + Math.min(0.1, (Number(p.ip) || 0) / 10000), 0.05, 0.6);
+    var sebab = (pr && pr.aktif) || (p.prk && p.prk.aktif) ? 'Pilihan raya sedang berjalan.' : d.usulIdx && idx(p) - d.usulIdx < USUL.jeda ? 'Usul hanya sekali setahun.' : (Number(p.ap) || 0) < USUL.ap ? 'AP tidak mencukupi.' : (Number(p.ip) || 0) < USUL.ip ? 'IP tidak mencukupi.' : !cukup(p, USUL.myr) ? 'Dana tidak mencukupi.' : '';
+    return { kami: kami, lawan: lawan, perlu: perlu, kurang: kurang, peluang: Math.round(pel * 100), sebab: sebab, kos: USUL, negeri: String(p.negeri || '') };
+  }
+  function kemukaUsul(o) {
+    var p = S().loadPlayer(), u = usulKeadaan(p), r = rng(o); if (!u) { return { ok: false, ralat: 'Hanya ADUN pembangkang.' }; } if (u.sebab) { return { ok: false, ralat: u.sebab }; }
+    var d = getSidang(p), ya = r() * 100 < u.peluang, sokong = ya ? u.perlu + Math.floor(r() * 2) : Math.max(u.kami, u.perlu - 1 - Math.floor(r() * 3)); d.usulIdx = idx(p); if (ya) { d.laras = 0; } sejarahTambah(d, { jenis: 'tp', lulus: !ya, sokong: sokong, tahun: p.tahun, bulan: p.bulan });
+    var res = simpan(d, { ap: -USUL.ap, ip: -USUL.ip, myr: -USUL.myr, reputasi: ya ? USUL.lulus : USUL.gagal }, { log: { tindakan: 'dun_usul', nama: 'Usul tidak percaya di DUN: ' + (ya ? 'lulus' : 'gagal') + ' (' + sokong + ')', peringkat: 'ahli' } }); if (!res.ok) { return { ok: false, ralat: res.ralat }; }
+    if (!ya) { return { ok: true, lulus: false, mesej: 'Usul GAGAL: ' + sokong + ' undi sokong, perlu ' + u.perlu + '. Reputasi ' + USUL.gagal + '.' }; }
+    var snap = bubarDUN(o); return { ok: true, lulus: true, snap: true, mesej: 'Usul LULUS dengan ' + sokong + ' undi. Kerajaan negeri tumbang dan PRN diadakan di negeri ini sahaja.', peristiwa: snap && snap.peristiwa ? snap.peristiwa : [] };
+  }
   function selesaikanTP(o) {
     var p = S().loadPlayer(), d = getSidang(p), t = d.tp, k = kerusi(p);
     if (!t) { return { ok: false, ralat: 'Tiada usul undi tidak percaya.' }; }
@@ -325,7 +340,7 @@
   return {
     CONFIG: CONFIG, LOBI: LOBI, TP_TINDAK: TP_TINDAK, ENAKMEN: enakmenSenarai,
     setRng: function (f) { rngLalai = f || Math.random; },
-    getDewan: getSidang, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, senaraiBentang: senaraiBentang,
+    usulKeadaan: usulKeadaan, kemukaUsul: kemukaUsul, getDewan: getSidang, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, senaraiBentang: senaraiBentang,
     mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
     tpSemasa: tpSemasa, tindakTP: tindakTP, selesaikanTP: selesaikanTP, bolehPicuTP: bolehPicuTP,
     soalanSemasa: soalanSemasa, jawabSoalan: jawabSoalan, prosesBulan: prosesBulan, ringkasan: ringkasan

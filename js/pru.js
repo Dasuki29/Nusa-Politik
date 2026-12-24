@@ -384,16 +384,21 @@
   function diSWPH(p) { var X = swph(); return !!(p && X && X.adalah && !diSabah(p) && X.adalah(p)); }
   /** v14.38: modul PRN negeri bagi pemain bukan parti Sarawak (js/sabah.js atau js/ph-sarawak.js), atau null. */
   function prnNeg(p) { return diSabah(p) ? sabah() : diSWPH(p) ? swph() : null; }
-  function bermusim(p) { return !!p && (SW(p.parti) || !!prnNeg(p)); }
+  function bermusim(p) { return !!p && (SW(p.parti) || !!prnNeg(p) || !!(p.pru && p.pru.prnSatu)); }
+  /** v16.53 (baris 167): PRN mengejut bagi satu negeri sahaja selepas DUN dibubarkan: pru.prnSatu = { negeri, tahun, bulan, mulaIdx, krisisSudah, jenis } (jadual asal dipulihkan selepas tamat). */
   /** v13.9: tiada keputusan nasional: parti serantau (Sarawak, PBRS) atau PRN Sabah. */
   function GRSk(k) { return k === 'GAGASAN' || k === 'PBS' || k === 'UPKO' || k === 'LDP' || k === 'PHRS' || k === 'PCS'; }   // v13.54: parti GRS (serantau)
-  function tanpaNasional(p, pru) { return SW(p.parti) || p.parti === 'PBRS' || GRSk(p.parti) || (!!prnNeg(p) && musimPBB(p, pru) === 'PRN'); }
-  function namaPRN(p) { return SW(p && p.parti) || diSWPH(p) ? 'PRN Sarawak' : 'PRN Sabah'; }
-  function musimPBB(p, pru) { if (!p || !bermusim(p)) { return null; } var x = pru || getPRU(p); return x.jenisPBB === 'PRU' ? 'PRU' : 'PRN'; }
+  function tanpaNasional(p, pru) { return !!(pru && pru.prnSatu) || SW(p.parti) || p.parti === 'PBRS' || GRSk(p.parti) || (!!prnNeg(p) && musimPBB(p, pru) === 'PRN'); }
+  function namaPRN(p) { if (p && p.pru && p.pru.prnSatu) { return 'PRN ' + p.pru.prnSatu.negeri; } return SW(p && p.parti) || diSWPH(p) ? 'PRN Sarawak' : 'PRN Sabah'; }
+  function musimPBB(p, pru) { if (p && (pru || getPRU(p)).prnSatu) { return 'PRN'; } if (!p || !bermusim(p)) { return null; } var x = pru || getPRU(p); return x.jenisPBB === 'PRU' ? 'PRU' : 'PRN'; }
   /** v9.4: PBB: status kerusi jenis lain (cth ADUN semasa PRU) kekal; selebihnya digantikan keputusan baharu. */
   function statusKekal(p, pru) { var m = musimPBB(p, pru); if (!m) { return []; } var lawanJenis = m === 'PRU' ? 'MP' : 'ADUN'; return semuaStatus(p).filter(function (s) { return s.jenis !== lawanJenis; }); }
   /** v9.4: tetapkan jadual musim seterusnya selepas pilihan raya tamat. */
   function jadualSeterusnya(p, pru, tahun) {
+    if (pru.prnSatu) {                                                    // v16.53: PRN satu negeri: Parlimen dan jadual asal kekal
+      var q = pru.prnSatu; pru.riwayat = (Array.isArray(pru.riwayat) ? pru.riwayat : []).concat([{ tahun: parseInt(p.tahun, 10), bulan: parseInt(p.bulan, 10), jenis: 'PRN' }]).slice(-12);
+      pru.tahunPRU = q.tahun; pru.bulanPRU = q.bulan; pru.mulaIdx = q.mulaIdx; pru.krisisSudah = q.krisisSudah; if (q.jenis) { pru.jenisPBB = q.jenis; } delete pru.prnSatu; return;
+    }
     var m = musimPBB(p, pru), SWj = m ? (SW(p.parti) ? sarawak() : prnNeg(p)) : null;
     pru.riwayat = (Array.isArray(pru.riwayat) ? pru.riwayat : []).concat([{ tahun: parseInt(p.tahun, 10), bulan: parseInt(p.bulan, 10), jenis: m || 'PRU' }]).slice(-12);   // v13.1: tarikh PRU/PRN (kitaran pemilihan MCA)
     if (SWj && SWj.jadualBerikut) { var j = SWj.jadualBerikut(p, m); pru.tahunPRU = j.tahun; pru.bulanPRU = j.bulan; pru.jenisPBB = j.jenis; }
@@ -666,6 +671,7 @@
     var kr = normKerusi(kerusi);
     if (!kr || (jenis !== 'DUN' && jenis !== 'PARLIMEN')) { return { boleh: false, sebab: ['Kerusi tidak sah.'], peluang: 0 }; }
     var kl = kelayakan(p, true)[jenis], C = CONFIG.KERUSI_LAIN, pru = getPRU(p), t = tahapKerusi(kr), ms = kr.sendiri || !kr.negeriSama ? null : musimPBB(p, pru);
+    if (pru.prnSatu && (!kr.negeriSama && !kr.sendiri)) { kl = { boleh: false, sebab: kl.sebab.concat(['Hanya kerusi DUN ' + pru.prnSatu.negeri + ' dipertandingkan']), peluang: kl.peluang }; }
     if (ms && ms !== (jenis === 'DUN' ? 'PRN' : 'PRU')) { kl = { boleh: false, sebab: kl.sebab.concat([p.parti + (jenis === 'DUN' ? ' bertanding kerusi DUN dalam ' + namaPRN(p) + ' (bukan PRU)' : ' bertanding kerusi Parlimen dalam PRU (bukan ' + namaPRN(p) + ')')]), peluang: kl.peluang }; }   // v16.35 (baris 129)
     var penalti = kr.sendiri ? 0 : (kr.negeriSama ? C.PENALTI_SAMA : C.PENALTI_LAIN), pm = pernahMenang(pru, jenis, kr.nama);
     return { boleh: kl.boleh, sebab: kl.sebab, peluang: Math.max(5, kl.peluang - penalti), penalti: penalti, tahap: t, tahapNama: C.TAHAP[t].nama,
@@ -682,6 +688,7 @@
      ------------------------------------------------------------------------ */
   function isytihar(sebab, o) {
     var p = S().loadPlayer(), pru = getPRU(p), K = modul('MyPolitikKabinet', 'kabinet.js'), r = rng(o);
+    var satu = sebab === 'prn'; if (satu) { sebab = 'krisis'; if (musimPBB(p, pru) !== 'PRN' && p.dun) { pru.prnSatu = { negeri: String(p.negeri || ''), tahun: pru.tahunPRU, bulan: pru.bulanPRU, mulaIdx: pru.mulaIdx, krisisSudah: !!pru.krisisSudah, jenis: pru.jenisPBB || null }; p.pru = Object.assign({}, p.pru || {}, { prnSatu: pru.prnSatu }); } }   // v16.53
     var profil = pru.profil || profilKawasan(p), mPBB = musimPBB(p, pru);
     if (mPBB && sarawak()) { var mk = mPBB === 'PRU' ? sarawak().maklumatParlimen(p) : sarawak().maklumat(p); if (mk) { profil = mk.profil; } }   // v9.4
     var isu = ISU_TEMPATAN[Math.floor(r() * ISU_TEMPATAN.length)];
@@ -703,7 +710,7 @@
     }       // Parlimen / Dewan dibubarkan: peranan kerajaan tamat
     p = S().loadPlayer();
     var kes = simpanPRU(pru, {}, { log: { tindakan: 'pru_isytihar', nama: 'Pilihan raya diisytiharkan (' + (sebab === 'pm' ? 'Parlimen dibubarkan PM' : sebab === 'krisis' ? 'Krisis Pembubaran Dewan' : 'tamat penggal') + ')', peringkat: 'bulan' } });
-    var ev = [{ jenis: 'pru_isytihar', mesej: sebab === 'pm' ? 'Parlimen dibubarkan atas nasihat anda. Mandat dipulangkan kepada rakyat; hari mengundi dalam 14 hari.' : sebab === 'krisis' ? 'Krisis politik memaksa pembubaran Dewan. Pilihan raya dalam 14 hari!' : 'Penggal tamat. Pilihan raya diisytiharkan; hari mengundi dalam 14 hari.' }];
+    var ev = [{ jenis: 'pru_isytihar', mesej: pru.prnSatu ? 'DUN ' + pru.prnSatu.negeri + ' dibubarkan. PRN diadakan di negeri ini sahaja dalam 14 hari; Parlimen kekal.' : sebab === 'pm' ? 'Parlimen dibubarkan atas nasihat anda. Mandat dipulangkan kepada rakyat; hari mengundi dalam 14 hari.' : sebab === 'krisis' ? 'Krisis politik memaksa pembubaran Dewan. Pilihan raya dalam 14 hari!' : 'Penggal tamat. Pilihan raya diisytiharkan; hari mengundi dalam 14 hari.' }];
     if (tamatKab && tamatKab.mesej) { ev.push({ jenis: 'kabinet', mesej: tamatKab.mesej }); }
     return { ok: !!(kes && kes.ok), peristiwa: ev };
   }
@@ -714,7 +721,7 @@
     if (!p || p.tamat) { return { peristiwa: [] }; }
     var pru = getPRU(p), ev = [], now = idx(p), r = rng(o);
     var sj = pru.sejarah && pru.sejarah[pru.sejarah.length - 1];                // v7.49: baiki simpanan lama: status ADUN/MP yang kekal selepas tidak bertanding
-    if (pru.status && !bermusim(p) && sj && sj.hasil === 'tidak_bertanding' && (sj.tahun * 12 + sj.bulan) >= ((Number(pru.status.sejakTahun) || 0) * 12 + (Number(pru.status.sejakBulan) || 0)) && !pru.aktif) { pru.status = null; pru.statusKedua = null; simpanPRU(pru, {}, {}); p = S().loadPlayer(); pru = getPRU(p); }
+    if (pru.status && !bermusim(p) && sj && !sj.prn && sj.hasil === 'tidak_bertanding' && (sj.tahun * 12 + sj.bulan) >= ((Number(pru.status.sejakTahun) || 0) * 12 + (Number(pru.status.sejakBulan) || 0)) && !pru.aktif) { pru.status = null; pru.statusKedua = null; simpanPRU(pru, {}, {}); p = S().loadPlayer(); pru = getPRU(p); }
     var ev2 = prosesJanji(p, pru, o);
     if (ev2.length) { ev = ev.concat(ev2); p = S().loadPlayer(); pru = getPRU(p); }
     var ev3 = bulan78(p, pru, r); if (ev3.length) { ev = ev.concat(ev3); p = S().loadPlayer(); pru = getPRU(p); }   // v14.78: penyata & petisyen
@@ -808,15 +815,15 @@
     if (!a) { return { ok: false, ralat: 'Tiada pilihan raya aktif.' }; }
     if (a.fasa === 'kempen' || a.fasa === 'keputusan') { return { ok: false, ralat: 'Kempen sudah bermula.' }; }
     var tarik = a.candidateType !== 'NONE' && a.fasa !== 'isytihar';        // v7.18: menarik diri selepas dicalonkan menjejas reputasi
-    var kk0 = statusKekal(p, pru);
+    var kk0 = statusKekal(p, pru), tnas = tanpaNasional(p, pru);
     pru.status = null; pru.statusKedua = null;                                                      // v7.49: tidak bertanding/menarik diri = penggal lama tamat; status ADUN/MP dilucutkan
     kk0.forEach(function (s) { if (!pru.status) { pru.status = s; } else { pru.statusKedua = s; } });   // v9.4: PBB kekal status jenis lain
     var jadi = tamatMusim(pru, p, { jenis: a.candidateType === 'NONE' ? 'NONE' : a.candidateType, hasil: 'tidak_bertanding', kerusi: a.kerusi ? a.kerusi.nama : '' });
     if (tarik) { S().applyEffects({ reputasi: -3 }, { kiraTindakan: false, log: { tindakan: 'pru_tarik', nama: 'Menarik diri selepas dicalonkan', peringkat: 'ahli' } }); }
     if (bantu) { var pb = S().loadPlayer(), ks = Object.assign({}, pb.kesetiaan || {}); ks.akarUmbi = Math.min(100, (Number(ks.akarUmbi) || 0) + 3); S().applyEffects({ reputasi: CONFIG.SENARAI.bantu.reputasi }, { kiraTindakan: false, patch: { kesetiaan: ks }, log: { tindakan: 'pru_bantu', nama: 'Bantu kempen calon parti', peringkat: 'ahli' } }); }
     var nas = null;
-    if (!adalahPresiden(p) && !tanpaNasional(p, pru)) { var pW = S().loadPlayer(), prW = getPRU(pW); prW.wakilBuka = p.tahun + '-' + p.bulan; simpanPRU(prW, {}, {}); }   // v16.26
-    if (adalahPresiden(p) && !tanpaNasional(p, pru)) { var p2 = S().loadPlayer(), pr2 = getPRU(p2); pr2.nasional = janaNasional(p2, pr2, a, null, false); simpanPRU(pr2, {}, {}); nas = true; }   // v7.22
+    if (!adalahPresiden(p) && !tnas) { var pW = S().loadPlayer(), prW = getPRU(pW); prW.wakilBuka = p.tahun + '-' + p.bulan; simpanPRU(prW, {}, {}); }   // v16.26
+    if (adalahPresiden(p) && !tnas) { var p2 = S().loadPlayer(), pr2 = getPRU(p2); pr2.nasional = janaNasional(p2, pr2, a, null, false); simpanPRU(pr2, {}, {}); nas = true; }   // v7.22
     return { ok: true, tarik: tarik, bantu: bantu, nasional: nas, mesej: bantu ? 'Anda membantu kempen calon parti. Reputasi +1, sokongan akar umbi +3.' : tarik ? 'Anda menarik diri daripada pilihan raya. Reputasi -3 kerana menarik diri selepas dicalonkan.' : 'Anda tidak bertanding pada pilihan raya kali ini. Fokus pada jawatan parti.', hasil: jadi };
   }
 
@@ -1344,7 +1351,7 @@
   }
 
   function tamatMusim(pru, p, rekod) {
-    rekod.tahun = p.tahun; rekod.bulan = p.bulan;
+    rekod.tahun = p.tahun; rekod.bulan = p.bulan; if (pru.prnSatu) { rekod.prn = true; }
     pru.sejarah = (pru.sejarah || []).concat([rekod]).slice(-10);
     var tahun = (parseInt(p.tahun, 10) || pru.tahunPRU);
     jadualSeterusnya(p, pru, tahun);
@@ -1404,6 +1411,7 @@
        sama dengan kad Kerusi Parlimen / DUN. Sebelum ini kedua-duanya rawak berasingan, jadi pemain boleh menjadi pembangkang walaupun parti majoriti. */
     var PPk = modul('NusaPaparan', 'paparan.js'), kerusiAnggar = null;
     try { if (PPk && PPk.anggarKerusi) { kerusiAnggar = PPk.anggarKerusi(p, { tahun: p.tahun, bulan: p.bulan }, { negeri: a.kerusi && a.kerusi.lain && a.kerusi.negeri && a.candidateType === 'DUN' ? a.kerusi.negeri : null, pop: a.partiPopulariti }); } } catch (eK) { kerusiAnggar = null; }
+    if (pru.prnSatu && kerusiAnggar && PPk.gabungPRN) { kerusiAnggar = PPk.gabungPRN(p.kerusiNasional, kerusiAnggar); }   // v16.53: hanya kerusi DUN berubah
     function kerajaanDariKerusi(jenis, sekunder) {
       if (!kerusiAnggar) { return null; }
       if (jenis === 'PARLIMEN') { return !!kerusiAnggar.kerajaan; }
@@ -1422,7 +1430,7 @@
       siasatMsg = (hangus ? 'Deposit RM ' + a.bebas.deposit.toLocaleString('ms-MY') + ' hangus (undi kurang daripada 1/8).' : 'Deposit RM ' + a.bebas.deposit.toLocaleString('ms-MY') + ' dipulangkan.') + (siasatMsg ? ' ' + siasatMsg : '');
     }
     function rekodDari(kk, jenis, kerusi, g) {
-      return { jenis: jenis, kerusi: kerusi ? kerusi.nama : '', hasil: kk.menang && !g.petisyen ? 'menang' : (kk.menang ? 'batal' : 'kalah'), anda: kk.anda, penjuru3: kk.penjuru3, majoriti: kk.majoriti, tahun: p.tahun, bulan: p.bulan, bebas: a.bebas ? true : undefined };
+      return { jenis: jenis, kerusi: kerusi ? kerusi.nama : '', hasil: kk.menang && !g.petisyen ? 'menang' : (kk.menang ? 'batal' : 'kalah'), anda: kk.anda, penjuru3: kk.penjuru3, majoriti: kk.majoriti, tahun: p.tahun, bulan: p.bulan, bebas: a.bebas ? true : undefined, prn: pru.prnSatu ? true : undefined };
     }
     if (k.menang && !g1.petisyen) { wins.push({ jenis: a.candidateType, kerusi: a.kerusi ? a.kerusi.nama : '', kerajaan: g1.kerajaan }); }
     k.rekod = rekodDari(k, a.candidateType, a.kerusi, g1); rekods.push(k.rekod);

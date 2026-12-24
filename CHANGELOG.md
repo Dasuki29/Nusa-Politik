@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.53 — Politik kampus, konvokesyen 3D, PRN satu negeri, urusan Istana (baris 165-168, 170, 172-174)
+
+- Modul baharu `js/kampus.js` dan `js/kampus-ui.js`: persatuan, MPP (empat jawatan), wakil mahasiswa kebangsaan, politik luar dengan mata disiplin, 14 peristiwa, empat pencapaian, enam peringkat. Sarjana Muda sahaja.
+- `js/profesional.js`: `tempo` (Sarjana Muda: 2 bulan, 3 giliran satu semester, 6 AP). Parti yang disokong semasa belajar diutamakan dalam jemputan.
+- Konvokesyen 3D: `NusaGelaran3D.konvo`, `tools/dewan3d/gelaran.mjs` (m.graduan); juga untuk pengajian separuh masa. Enjin ?v=9.
+- PRN satu negeri: `pru.prnSatu`, `isytihar('prn')`; Parlimen, status MP dan jadual PRU kekal. `dun.usulKeadaan` / `kemukaUsul` untuk ADUN pembangkang.
+- TYT: 14 urusan Istana bulanan; acara rakyat terkandas untuk Duta sahaja. Pehin Sri bersama watikah TYT Sarawak; Ahli Parlimen Sarawak dikira untuk Datuk dan Menteri persekutuan untuk Dato Sri.
+- Komputer: panel sisi dilipat, Bersara dan Reset dalam Menu, butang bantuan di kanan.
+- ANDAIAN: syarat MPP, mata disiplin dan peluang usul ialah angka permainan.
+
 ## v16.52 — Tangga kerjaya sehingga CEO dan jemputan parti (baris 158, peringkat 2)
 
 - `js/profesional.js`: `tangga`, `naikPangkat`, `tukarSyarikat` (lima aras, sektor awam dan swasta), syarikat rekaan, `bersih` (40% bagi RM 10,000 pertama, 20% selebihnya).

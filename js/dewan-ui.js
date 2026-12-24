@@ -246,6 +246,11 @@
       h += '<p class="note" style="font-size:.78rem">Simulasi: angka kerusi dianggar daripada keputusan PRU dalam permainan.</p></section></details>';
       if (D === D0 && W.MyPolitikPembangkangUI) { h += W.MyPolitikPembangkangUI.kad(p); }   // v13.50: Ketua Pembangkang / MP pembangkang
 
+      var uk = D === N && N.usulKeadaan ? N.usulKeadaan(p) : null; if (uk) {   // v16.53 (baris 167)
+        h += '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚠️ <span>Usul tidak percaya</span></h2><p class="note"><span>Jatuhkan kerajaan negeri di Dewan. Jika usul lulus, PRN diadakan di negeri ini sahaja dan Parlimen kekal.</span></p>' +
+          '<div class="kv"><span>Undi pihak anda</span><b>' + uk.kami + '</b></div><div class="kv"><span>Undi diperlukan</span><b>' + uk.perlu + '</b></div><div class="kv"><span>Peluang lulus</span><b>' + uk.peluang + '%</b></div><p class="note"><span>' + uk.kos.ap + ' AP</span> · <span>IP −' + uk.kos.ip + '</span> · <span>RM ' + uk.kos.myr.toLocaleString('en') + '</span> · <span>Gagal: Reputasi ' + uk.kos.gagal + '</span></p>' + (uk.sebab ? '<p class="note">🔒 <span>' + esc(uk.sebab) + '</span></p>' : '') +
+          '<button type="button" class="btn btn--primary btn--block" data-dewan="usul"' + (uk.sebab ? ' disabled' : '') + '>⚠️ Kemukakan usul</button></section>';
+      }
       if (!r.undi && r.bolehBentang && r.kerajaan && !r.tp) { h += kadBentang(r.bentang, L); }   // v14.62: MP biasa tidak lagi melihat nota "hanya Menteri" 
       if (r.sejarah.length) {
         h += '<section class="card"><h2 class="card__title" style="margin:0 0 4px">📜 Rekod Dewan</h2><ul class="dw-sej">' + r.sejarah.slice().reverse().map(function (x) {
@@ -311,8 +316,12 @@
     if (!ok) { return; }
     var r = D.tarikBalik(); toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan();
   }
+  async function usul() {
+    if (!(await tanya('Kemukakan usul tidak percaya?', '<p>Usul hanya boleh dikemukakan sekali setahun.</p>', 'Kemukakan'))) { return; } var r = N.kemukaUsul(); if (!r.ok) { toast(r.ralat, 'ralat'); return; }
+    if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } await modal({ tajuk: r.lulus ? '🚨 Kerajaan negeri tumbang' : '❌ Usul gagal', isi: '<p>' + esc(r.mesej) + '</p>' }); if (r.lulus && W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); } segarkan();
+  }
   async function tindakTP(id) {
-    if (id === 'bubar') { var ok = await tanya('Bubar Parlimen?', '<p>Anda menasihatkan pembubaran Parlimen. Pilihan Raya Mengejut akan diisytiharkan.</p>', 'Bubar'); if (!ok) { return; } }
+    if (id === 'bubar') { var ok = await tanya(D === N ? 'Bubar DUN?' : 'Bubar Parlimen?', D === N ? '<p>Anda menasihatkan pembubaran DUN. PRN diadakan di negeri ini sahaja.</p>' : '<p>Anda menasihatkan pembubaran Parlimen. Pilihan Raya Mengejut akan diisytiharkan.</p>', 'Bubar'); if (!ok) { return; } }
     var r = D.tindakTP(id);
     if (!r.ok) { toast(r.ralat, 'ralat'); return; }
     if (r.tamat) {
@@ -356,7 +365,7 @@
     if (t.getAttribute('data-dewan') === 'hemi-sejarah') { lihat = t.getAttribute('data-id') || null; segarkan(); return; }
     if (t.getAttribute('data-dewan') === 'hemi-langkau') { var hm = t.closest('.dw-hemi'); if (hm) { hm.classList.add('dw-hemi--siap'); } t.remove(); return; }
     var a = t.getAttribute('data-dewan'), id = t.getAttribute('data-id'); pilih(S.loadPlayer());
-    if (a === 'bentang') { bentang(id); } else if (a === 'lobi') { lobi(id); } else if (a === 'undi') { mulaUndi(); } else if (a === 'tarik') { tarik(); }
+    if (a === 'bentang') { bentang(id); } else if (a === 'lobi') { lobi(id); } else if (a === 'undi') { mulaUndi(); } else if (a === 'tarik') { tarik(); } else if (a === 'usul') { usul(); }
     else if (a === 'tukar') { pilihan = id === 'DUN' ? 'DUN' : 'RAKYAT'; segarkan(); } else if (a === 'tp') { tindakTP(id); } else if (a === 'soalan') { soalan(); }
   });
 

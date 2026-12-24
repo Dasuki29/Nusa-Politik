@@ -393,6 +393,7 @@ node tools/ujian-tukar-gabungan.js      # tukar gabungan (v16.47)
 node tools/ujian-siaran3d.js        # debat TV dan sidang ASEAN 3D (v16.48)
 node tools/ujian-profesional.js     # pengajian dan kerjaya (v16.49; PRO=1, EN=1)
 node tools/ujian-pencen.js        # pencen, nama lawan, peringatan Dewan (EN=1, SKRIN=awalan)
+node tools/ujian-istana-prn.js    # urusan Istana, PRN satu negeri, panel sisi (EN=1, SKRIN=awalan)
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

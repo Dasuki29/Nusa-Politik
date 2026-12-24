@@ -340,6 +340,8 @@
     return k;
   }
   /** Jana & simpan anggaran bagi PRU terakhir jika belum ada (idempotent). Pulang p.kerusiNasional atau null. */
+  /** v16.53 (baris 167): PRN satu negeri: kerusi Parlimen lama kekal, hanya kerusi DUN diganti. */
+  function gabungPRN(lama, baru) { if (!lama || typeof lama.parti !== 'number') { return baru; } return Object.assign({}, lama, { tahun: baru.tahun, bulan: baru.bulan, tahunPL: lama.tahunPL || lama.tahun, dun: baru.dun || lama.dun }); }
   function kemaskiniKerusi(p) {
     if (!p || !S()) { return null; }
     var r = kunciRekod(p); if (!r) { return null; }
@@ -347,7 +349,7 @@
     if (k && k.tahun === r.tahun && k.bulan === r.bulan) { return k; }
     var baru = p.lompatKerusi ? tukarLompat(p, r) : null;                                // v13.85: lompat parti: kerusi sama, perspektif parti baharu
     if (baru) { var hl = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: baru, lompatKerusi: null } }); return hl && hl.ok ? baru : null; }
-    baru = anggarKerusi(p, r);
+    baru = anggarKerusi(p, r); if (r.prn) { baru = gabungPRN(k, baru); }
     var h = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: baru } });
     return h && h.ok ? baru : null;
   }
@@ -442,7 +444,7 @@
     var gabung = k.parti + k.rakan, pp = pecahPembangkang(p, k, k.pembangkang, k.kerajaan, 'parlimen');
     var lbP = labelBN(p, false); if (Array.isArray(k.gabungan) && k.gabungan.length) { lbP = { nama: lbP.nama + ' + ' + k.gabungan.join(' + '), pendek: lbP.pendek + '+', warna: lbP.warna }; }   // v13.33
     var np = { BN: gabung, PH: pp.PH, PN: pp.PN, LAIN: k.bebas }, seg = segGabungan(np, lbP, lawanGab(p));
-    var h = '<h4>Kerusi Parlimen <small>PRU ' + esc(k.tahun) + ' · anggaran</small></h4>' + bar(seg, CONFIG.MAJORITI) + legend(seg) +
+    var h = '<h4>Kerusi Parlimen <small>PRU ' + esc(k.tahunPL || k.tahun) + ' · anggaran</small></h4>' + bar(seg, CONFIG.MAJORITI) + legend(seg) +
       '<p class="pp-nota">' + ayatKerajaan('Kerajaan persekutuan', np, CONFIG.MAJORITI, lbP, lawanGab(p)) + fbnNota(p) + ' Garis putus = majoriti.</p>';
     if (root.NusaWakilUI) { h += '<button type="button" class="btn btn--sm btn--block" data-wk="buka">🗺️ <span>Lihat 222 Ahli Parlimen</span></button>'; }   // v16.09
     if (k.dun) {
@@ -502,5 +504,5 @@
   }
   if (dok()) { if (dok().readyState === 'loading') { dok().addEventListener('DOMContentLoaded', function () { try { mula(); } catch (e) { /* abaikan */ } }); } else { try { mula(); } catch (e) { /* abaikan */ } } }
 
-  return { CONFIG: CONFIG, toast: toast, toastImpak: toastImpak, chipDaripada: chipDaripada, render: render, anggarKerusi: anggarKerusi, kemaskiniKerusi: kemaskiniKerusi, htmlKerusi: htmlKerusi, kerusiGabungan: kerusiGabungan, lawanGab: lawanGab, labelBN: labelBN, pecahPembangkang: pecahPembangkang, htmlSentimen: htmlSentimen, bukaLog: bukaLog, tutupLog: tutupLog, senyap: senyap, setSenyap: setSenyap, mula: mula };
+  return { CONFIG: CONFIG, toast: toast, toastImpak: toastImpak, chipDaripada: chipDaripada, render: render, anggarKerusi: anggarKerusi, gabungPRN: gabungPRN, kemaskiniKerusi: kemaskiniKerusi, htmlKerusi: htmlKerusi, kerusiGabungan: kerusiGabungan, lawanGab: lawanGab, labelBN: labelBN, pecahPembangkang: pecahPembangkang, htmlSentimen: htmlSentimen, bukaLog: bukaLog, tutupLog: tutupLog, senyap: senyap, setSenyap: setSenyap, mula: mula };
 });
