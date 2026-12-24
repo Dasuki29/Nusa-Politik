@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## [v16.46] - 2026-12-24
+### Ditambah
+- 17 keluhan rakyat baharu (`kaw` bandar/luar bandar, `bila` bulan); keluhan tidak berulang dalam empat keluhan terakhir.
+- 24 usul mesyuarat baharu (cawangan, bahagian, pusat) dan enam bentuk pindaan (`PINDAAN_JENIS`).
+- Tiga calon pasangan: lebih muda, sebaya, lebih tua (minimum 21 tahun).
+- Poligami bagi lelaki Islam yang sudah berkahwin: permohonan kepada Mahkamah Syariah, kos, kesan Keharmonian, Reputasi dan Imej Awam.
+### Diubah
+- Lantikan GLC lama dipindahkan ke kadar gaji baharu.
+
 ## v16.45 — Pembetulan sub-tab Tindakan di komputer (maklum balas baris 159)
 
 - `css/susun.css`: grid kad menindih atribut `hidden`, jadi Kawasan, Kerajaan, Parti dan Media muncul serentak di bawah sub-tab yang dipilih.

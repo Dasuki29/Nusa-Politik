@@ -1087,7 +1087,7 @@ ujian('glc: sektor melaraskan ganjaran dan risiko; jawatan lama (spn/lpm/apn) di
   sama(s('pendidikan_ahli').reputasi, 1); sama(s('teknologi_ahli').ipBulan, 4); sama(s('sdm_pengarah').akarUmbi, 1); sama(s('pengangkutan_pengarah').gaji, 2400);
   sama(GL.SYARIKAT.length, 6);
   P.tetap({ glc: { lobi: null, jawatan: { id: 'lpm_ahli', nama: 'Ahli Lembaga, Lembaga Pelabuhan Maritim', tahap: 'ahli', mula: 1, tamat: 9999999, gaji: 1500, ip: 3 }, konflik: 0, audit: 0, akhir: '', sejarah: [] } });
-  const j = GL.getGLC(S.loadPlayer()).jawatan; sama(j.id, 'pengangkutan_ahli'); betul(/Nusa Pengangkutan Awam/.test(j.nama), j.nama); sama(j.gaji, 1500, 'gaji lama dihormati');
+  const j = GL.getGLC(S.loadPlayer()).jawatan; sama(j.id, 'pengangkutan_ahli'); betul(/Nusa Pengangkutan Awam/.test(j.nama), j.nama); sama(j.gaji, 3300, 'v16.46: lantikan lama ikut kadar baharu (2,750 x1.2)');
 });
 ujian('parti PBB: sayap (tiada Puteri), profil parti dan penukaran teks', () => {
   const SY = g.MyPolitikSayap, PT = g.MyPolitikParti, D = g.MyPolitikData, fs = require('fs'), path = require('path');
@@ -4652,7 +4652,7 @@ ujian('v14.64 Keluarga: subtab, pasangan berlatar, Keharmonian, belanja rumah ta
   P.tetap({ keluarga: { kaum: 'melayu', pasangan: { nama: 'Noraini binti Hashim', j: 'P', lahir: 2002, tahun: 2026 }, anak: [{ id: 'x1', nama: 'Amir bin Ahmad Kamal', j: 'L', lahir: 2016, minat: 40, sayap: null, aras: 0, bimbing: 0 }], tahunProses: 2030 } });
   let k = K.getK(S.loadPlayer()); betul(C.LATAR[k.pasangan.latar], 'latar'); betul(C.SIFAT.indexOf(k.anak[0].sifat) >= 0, 'sifat'); betul(k.anak[0].didik > 0, 'didik'); sama(k.harmoni, 70);
   // calon pasangan: dua latar berbeza; kahwin pilih calon kedua
-  P.tetap({ keluarga: null }); let c = K.calonPasangan(S.loadPlayer()); sama(c.length, 2); betul(c[0].latar !== c[1].latar);
+  P.tetap({ keluarga: null }); let c = K.calonPasangan(S.loadPlayer()); sama(c.length, 3); betul(c[0].latar !== c[1].latar);
   let r = K.kahwin({ pilih: 1 }); betul(r.ok, r.ralat); k = K.getK(S.loadPlayer()); sama(k.pasangan.nama, c[1].nama); sama(k.pasangan.latar, c[1].latar);
   // bulanan: belanja + pendapatan pasangan, AP habis = Keharmonian −2, sekali sebulan
   k.pasangan.latar = 'peniaga'; k.gaya = 'selesa'; P.tetap({ keluarga: k, myr: 50000, bulan: 4 }); const bl = K.belanja(S.loadPlayer());
@@ -6696,6 +6696,23 @@ ujian('v16.44 baris 144-148: pentas dunia, pelabur, kedudukan, projek negara, re
   /* MB */
   jadi('MENTERI_BESAR', { negeri: 'Johor', parti: 'UMNO' }); M.prosesBulan(R(0.5)); betul(L().lpm.penggal.MB); betul(!M.mulaProjek('ai', 'buka').ok, 'MB tiada projek negara'); P.tetap({ tahun: 2031, bulan: 7 }); M.prosesBulan(R(0.5)); const q = M.semasa(L()); sama(q.jwt, 'MB'); sama(q.negeri, 'Johor'); betul(q.k0 >= 1 && q.k1 <= 13);
   const C = g.MyPolitikCalendar.majuBulan(); betul(C.ok, C.ralat);
+});
+
+ujian('v16.46 baris 156: keluhan ikut kawasan dan musim, tidak berulang; usul baharu; enam bentuk pindaan', () => {
+  const KW = g.MyPolitikKawasan, M2 = g.MyPolitikMesyuarat2, L = () => S.loadPlayer(); betul(KW.KELUHAN.length >= 23); sama(new Set(KW.KELUHAN.map((x) => x.kod)).size, KW.KELUHAN.length); betul(KW.KELUHAN.every((x) => x.kos <= 1600 && x.tajuk && x.penerangan && x.tahap >= 1 && x.tahap <= 3));
+  P.kosongkan(); P.daftar({}); P.tetap({ pru: Object.assign({}, PRU.getPRU(L()), { status: { jenis: 'MP', kerusi: 'X', kerajaan: true, sejakTahun: 2026, sejakBulan: 1 } }) }); const lihat = new Set(), prof = PRU.profilKawasan(L());
+  for (let i = 0; i < 60; i++) { P.tetap({ tahun: 2027 + Math.floor(i / 12), bulan: i % 12 + 1, kawasan: Object.assign({}, KW.getKawasan(L()), { keluhan: [] }) }); KW.prosesBulan(); L().kawasan.keluhan.forEach((x) => { const d = KW.KELUHAN.filter((z) => z.kod === x.kod)[0]; lihat.add(x.kod); betul(!d.bila || d.bila.includes(i % 12 + 1), 'musim ' + x.kod); betul(!d.kaw || d.kaw === prof, 'kawasan ' + x.kod); }); }
+  betul(lihat.size >= 12, 'pelbagai: ' + lihat.size);
+  const J = M2.CONFIG.PINDAAN_JENIS; sama(J.length, 6); const jn = new Set(); for (let i = 0; i < 80; i++) { jn.add(M2.jenisPindaan({ id: 'cawangan-20' + i + '-x' }).id); } sama(jn.size, 6); sama(M2.jenisPindaan({ id: 'a' }).id, M2.jenisPindaan({ id: 'a' }).id);
+});
+
+ujian('v16.46 baris 157: calon muda, sebaya, tua; poligami: syarat, lulus, tolak, cerai, belanja', () => {
+  const K = g.MyPolitikKeluarga, L = () => S.loadPlayer(), R = (v) => ({ rng: () => v }), mula = (x) => { P.kosongkan(); P.daftar(Object.assign({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 40 }, x)); P.tetap({ ap: 30, myr: 400000, reputasi: 70 }); };
+  mula(); const u = K.umurPemain(L()); let c = K.calonPasangan(L()); sama(c.length, 3); betul(c[0].umur < u - 1 && Math.abs(c[1].umur - u) <= 1 && c[2].umur > u + 1, c.map((z) => z.umur).join()); mula({ umur: 21 }); betul(K.calonPasangan(L()).every((z) => z.umur >= 21));
+  mula(); betul(!K.bolehPoligami(L()), 'belum berkahwin'); betul(K.kahwin({ pilih: 2 }).ok); sama(K.getK(L()).pasangan.lahir, L().tahun - c[2].umur); const k = K.getK(L()); k.harmoni = 50; P.tetap({ keluarga: k }); betul(!K.mohonPoligami(0, R(0)).ok, 'harmoni'); k.harmoni = 80; P.tetap({ keluarga: k });
+  const m0 = L(), b0 = K.belanja(m0).jumlah; let r = K.mohonPoligami(0, R(0.99)); betul(r.ok && !r.lulus); betul(!K.getK(L()).pasangan2); betul(!K.mohonPoligami(0, R(0)).ok, 'tunggu 12 bulan'); betul(L().reputasi < m0.reputasi);
+  const k2 = K.getK(L()); k2.poliTunggu = 0; k2.harmoni = 80; P.tetap({ keluarga: k2, ap: 20, myr: 400000 }); r = K.mohonPoligami(1, R(0)); betul(r.ok && r.lulus, r.ralat); betul(K.getK(L()).pasangan2); sama(K.getK(L()).harmoni, 55); betul(K.belanja(L()).jumlah > b0); betul(!K.mohonPoligami(1, R(0)).ok, 'maksimum dua');
+  mula({ jantina: 'P', nama: 'Aisyah binti Kamal' }); P.tetap({ keluarga: { pasangan: { nama: 'Ali bin Abu', j: 'L', lahir: 1985, tahun: 2020 }, anak: [], harmoni: 90 } }); betul(!K.bolehPoligami(L()), 'lelaki sahaja'); mula({ nama: 'Tan Wei Ming' }); P.tetap({ keluarga: { kaum: 'cina', pasangan: { nama: 'Lim Mei', j: 'P', lahir: 1985, tahun: 2020 }, anak: [], harmoni: 90 } }); betul(!K.bolehPoligami(L()), 'orang Islam sahaja');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

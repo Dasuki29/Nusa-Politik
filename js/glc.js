@@ -62,6 +62,7 @@
     var g = p && p.glc && typeof p.glc === 'object' ? p.glc : {}, o = dasar();
     o.lobi = g.lobi && typeof g.lobi === 'object' ? { jenis: g.lobi.jenis === 'kalah' ? 'kalah' : 'kerajaan', baki: Math.max(0, Number(g.lobi.baki) || 0) } : null;
     o.jawatan = g.jawatan && typeof g.jawatan === 'object' && cari(g.jawatan.id) ? Object.assign({}, g.jawatan, { id: idBaharu(g.jawatan.id), nama: cari(g.jawatan.id).nama }) : null;   // v8.29: ID / nama lama dipetakan ke sektor
+    if (o.jawatan && !o.jawatan.kasar) { o.jawatan.gaji = ganjaranJawatan(cari(o.jawatan.id)).gaji; o.jawatan.kasar = true; }   // v16.46 (baris 157): lantikan lama ikut kadar baharu
     o.konflik = clamp(Math.round(Number(g.konflik) || 0), 0, 100); o.audit = clamp(Math.round(Number(g.audit) || 0), 0, 100);
     o.akhir = String(g.akhir || ''); o.sejarah = Array.isArray(g.sejarah) ? g.sejarah.slice(-10) : [];
     return o;
@@ -174,7 +175,7 @@
     return { peristiwa: ev };
   }
 
-  /** v16.42: gaji baharu tertakluk kepada caruman parti dan cukai; lantikan lama (tanpa `kasar`) kekal dibayar penuh. */
+  /** v16.42: gaji baharu tertakluk kepada caruman parti dan cukai. */
   function gajiSemasa(p) {
     var j = getGLC(p).jawatan, G = modul('MyPolitikGaji', 'gaji.js'); if (!j || kerajaan(p)) { return null; }
     var n = Number(j.gaji) || 0; return j.kasar && G ? G.tambahan(p, n) : { kasar: n, caruman: 0, cukai: 0, bersih: n };

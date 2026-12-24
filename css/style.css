@@ -1195,7 +1195,8 @@ html, body { overflow-x: clip; }
 .kl-h { margin: 12px 0 2px; font-size: .95rem; }
 .kl-tag { display: inline-block; font-size: .7rem; font-weight: 700; border: 1.5px solid var(--border); border-radius: 999px; padding: 0 6px; margin: 1px 2px 0 0; background: #fff; color: #111; }
 .kl-ev { border: 2px solid var(--border); border-radius: var(--radius); background: #FFF6CC; color: #111; padding: 8px 10px; margin: 8px 0; }
-.kl-calon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 6px; }
+.kl-calon { display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 6px; margin-top: 6px; }
+.kl-poli { border: 2px solid var(--border); border-radius: var(--radius); padding: 8px 10px; margin: 8px 0; } .kl-poli > summary { cursor: pointer; }
 .kl-calon > div { border: 2px solid var(--border); border-radius: var(--radius); padding: 7px; font-size: .8rem; min-width: 0; } .kl-calon > div small { display: block; } .kl-calon > div .btn { margin-top: 6px; }
 .kl-fokus .btn, .kl-gaya .btn { display: block; text-align: left; white-space: normal; height: auto; padding: 6px 8px; } .kl-fokus .btn small, .kl-gaya .btn small { display: block; font-weight: 400; font-size: .72rem; }
 .kl-fokus { align-items: stretch; } .kl-fokus .btn { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px; } .kl-fokus .btn small { font-size: .76rem; line-height: 1.35; }   /* v16.21 */

@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.46', t:'2026-12-24', r:['Lebih banyak keluhan rakyat, usul dan bentuk pindaan; calon pasangan muda, sebaya atau tua; gaji GLC lama dinaikkan','More public complaints, motions and amendment types; younger, same-age or older partners; old GLC pay raised'], b:[
+      { i:'📣', w:'emas', p:'cadangan', t:['Keluhan dan usul lebih pelbagai','More varied complaints and motions'], d:['17 keluhan baharu ikut bandar, luar bandar dan musim, serta 24 usul mesyuarat baharu.','17 new complaints by city, rural area and season, plus 24 new meeting motions.'], ke:'tindakan:kawasan' },
+      { i:'📝', w:'biru', p:'cadangan', t:['Enam bentuk pindaan','Six amendment types'], d:['Penentang kini boleh meminta percubaan, audit, pelaksanaan berperingkat, perluasan dan lain-lain.','Opponents can now ask for a pilot, an audit, phasing in, a wider scope and more.'], ke:'tindakan:parti' },
+      { i:'💍', w:'merah', p:'cadangan', t:['Pilihan umur pasangan dan poligami','Partner age choices and polygamy'], d:['Tiga calon: lebih muda, sebaya, lebih tua. Poligami perlu kebenaran mahkamah dan menjejaskan imej.','Three candidates: younger, same age, older. Polygamy needs court permission and hurts your image.'], ke:'profil:keluarga' }
+    ], f:[['Lantikan GLC lama kini dibayar mengikut kadar baharu.','Old GLC appointments are now paid at the new rates.']] },
     { v:'v16.45', t:'2026-12-24', r:['Pembetulan paparan komputer.','Computer layout fix.'], b:[], f:[['Tab Tindakan di komputer tidak lagi memaparkan semua sub-tab serentak.','The Actions tab on a computer no longer shows every sub-tab at once.']] },
     { v:'v16.44', t:'2026-12-24', r:['Legasi PM dan MB: pentas dunia, pelabur asing, projek negara, kedudukan ASEAN dan rekod penggal.','PM and MB legacy: world stage, foreign investors, national projects, ASEAN ranking and term records.'], b:[
       { i:'🌏', w:5, p:1, t:['Pentas dunia untuk PM','A world stage for the PM'], d:['Sidang ASEAN, OIC, PBB, lawatan rasmi dan rundingan pelabur asing dalam Pejabat PM.','ASEAN, OIC and UN meetings, official visits and foreign investor talks in the PM Office.'], ke:'tindakan:kerajaan' },

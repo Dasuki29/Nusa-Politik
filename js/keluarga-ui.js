@@ -78,6 +78,11 @@
       if (k.pasangan) {
         var gp = k.pasangan.j === 'P' && W.MyPolitikGelaran && W.MyPolitikGelaran.gelaranPasangan ? (W.MyPolitikGelaran.gelaranPasangan(p) + ' ').replace(/^ $/, '') : '';
         h += baris('<b>' + nm(gp + k.pasangan.nama) + '</b> ' + (k.latar ? tag(k.latar.ikon + ' ' + k.latar.nama) : '') + '<small>' + esc(k.umurPasangan + ' tahun · berkahwin ' + k.pasangan.tahun) + '</small><small>' + latarTeks(k.latarKod) + '</small>', K.getK(p).pasangan && !K.getK(p).pasangan.namaDitukar ? btnS('namaPasangan', '✏️ Nama') : '');   // v14.89
+        if (k.pasangan2) { h += baris('<b>' + nm(k.pasangan2.nama) + '</b> ' + tag('Isteri kedua') + '<small>' + esc((p.tahun - k.pasangan2.lahir) + ' tahun · berkahwin ' + k.pasangan2.tahun) + '</small><small>' + latarTeks(k.pasangan2.latar) + '</small>', ''); }   // v16.46
+        else if (k.poligami) {
+          var PG = C.POLIGAMI, g0 = k.poligami; h += '<details class="kl-poli"><summary><b>⚖️ Poligami (kebenaran Mahkamah Syariah)</b></summary><p class="note"><span>' + PG.ap + ' AP</span> · <span>' + rm(PG.myr) + '</span> · <span>Keharmonian ' + PG.harmoniMin + ' ke atas</span> · <span>Peluang diluluskan ' + g0.peluang + '%</span></p><p class="note"><span>Lulus: Keharmonian ' + PG.lulus.harmoni + ', Reputasi ' + PG.lulus.reputasi + ', Imej Awam −' + PG.lulus.imej + '.</span> <span>Ditolak: Keharmonian ' + PG.tolak.harmoni + ', Reputasi ' + PG.tolak.reputasi + ', Imej Awam −' + PG.tolak.imej + '.</span></p>' + (g0.sebab ? '<p class="note">🔒 <span>' + esc(g0.sebab) + '</span></p>' : '') + '<div class="kl-calon">' +
+            g0.calon.map(function (c, i) { var L = C.LATAR[c.latar]; return '<div><b>' + nm(c.nama) + '</b><br>' + tag(L.ikon + ' ' + L.nama) + '<small>' + esc(c.umur + ' tahun') + '</small>' + btnS('poligami:' + i, 'Mohon', g0.sebab || null) + '</div>'; }).join('') + '</div></details>';
+        }
         h += baris('<b>🍽️ Makan malam berdua</b><small>' + kesanTeks({ ap: -C.MAKAN.ap, myr: -C.MAKAN.myr, harmoni: C.MAKAN.harmoni }) + ' · <span>sekali sebulan</span></small>', btnS('makan', 'Laksana', k.makan));
         var psg = K.getK(p).pasangan || {};
         var psgB = psg.sayap ? K.bakiTransisi(p, psg) : 0, psgKe = psgB && W.MyPolitikSayap && W.MyPolitikSayap.cadangan ? W.MyPolitikSayap.cadangan(psg.j, (p.tahun - psg.lahir) + psgB, p.parti) : null;   // v15.14
@@ -87,8 +92,8 @@
         h += baris('<b>📣 Ajak pasangan berkempen</b><small><span>musim pemilihan parti / kempen PRU</span> · <span class="kl-u">Kekuatan kempen +' + (k.latarKod === 'aktivis' ? C.LATAR.aktivis.kempen : C.KEMPEN_PASANGAN.mata) + '</span> · ' + kesanTeks({ harmoni: C.KEMPEN_PASANGAN.harmoni }) + '</small>', btnS('kempen', 'Laksana', k.kempenPasangan));
       } else {
         var s0 = k.kahwin;
-        h += '<p class="note">Berkahwin: umur ' + C.KAHWIN.umurMin + ' hingga ' + C.KAHWIN.umurMaks + ', ' + C.KAHWIN.ap + ' AP, ' + rm(C.KAHWIN.myr) + ', Reputasi +' + C.KAHWIN.reputasi + '. Pilih seorang daripada dua calon.</p><div class="kl-calon">';
-        k.calon.forEach(function (c, i) { var L = C.LATAR[c.latar]; h += '<div><b>' + nm(c.nama) + '</b><br>' + tag(L.ikon + ' ' + L.nama) + '<small>' + esc(c.umur + ' tahun') + '</small><small>' + latarTeks(c.latar) + '</small>' + btnS('kahwin:' + i, '💍 Kahwin', s0.boleh ? null : s0.sebab, 'btn--gold') + ' ' + btnS('namaCalon:' + i, '✏️ Nama') + '</div>'; });   // v14.89
+        h += '<p class="note">Berkahwin: umur ' + C.KAHWIN.umurMin + ' hingga ' + C.KAHWIN.umurMaks + ', ' + C.KAHWIN.ap + ' AP, ' + rm(C.KAHWIN.myr) + ', Reputasi +' + C.KAHWIN.reputasi + '. Pilih seorang daripada tiga calon.</p><div class="kl-calon">';
+        k.calon.forEach(function (c, i) { var L = C.LATAR[c.latar]; h += '<div><b>' + nm(c.nama) + '</b><br>' + tag(L.ikon + ' ' + L.nama) + '<small><span>' + esc(c.umur + ' tahun') + '</span> · <span>' + ({ muda: 'Lebih muda', tua: 'Lebih tua', sebaya: 'Sebaya' })[c.jarak] + '</span></small><small>' + latarTeks(c.latar) + '</small>' + btnS('kahwin:' + i, '💍 Kahwin', s0.boleh ? null : s0.sebab, 'btn--gold') + ' ' + btnS('namaCalon:' + i, '✏️ Nama') + '</div>'; });   // v14.89
         h += '</div>';
         if (k.bekas.length) { h += '<p class="note"><span>Bekas pasangan:</span> ' + nm(k.bekas.map(function (b) { return b.nama; }).join(', ')) + '</p>'; }
       }
@@ -234,11 +239,12 @@
       return '<li><button type="button" class="acara__opsi" data-pilih="' + m.jenis + '"><b>' + esc(K.LABEL_MENANTU[m.jenis]) + ': <span data-i18n-skip>' + esc(m.nama) + '</span></b><small>' + (m.besan ? '<span>Anak kepada</span> <span data-i18n-skip>' + esc(m.besan) + '</span> (' + esc(m.jawatanBesan) + ') · ' : '') + '<span>' + esc(ef[m.jenis]) + '</span></small></button></li>'; }).join('') + '</ul>';
     UI().modal({ tajuk: '💒 Calon menantu', isi: isi, butang: [{ label: 'Tutup', nilai: false }] }).then(function (v) { if (v) { lapor(K.jodohkan(id, v)); } });
   }
-  W.document.addEventListener('click', function (ev) {
+  W.document.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-kl]') : null; if (!b || b.disabled) { return; }
     var a = b.getAttribute('data-kl');
     if (a === 'namaPasangan' || a.indexOf('namaCalon:') === 0 || a.indexOf('namaAnak:') === 0) { namaUI(a); return; }   // v14.89
-    if (a.indexOf('kahwin') === 0) { lapor(K.kahwin({ pilih: a === 'kahwin:1' ? 1 : 0 })); return; }
+    if (a.indexOf('kahwin') === 0) { lapor(K.kahwin({ pilih: Number(a.split(':')[1]) || 0 })); return; }
+    if (a.indexOf('poligami:') === 0) { var sah = UI().modal ? await UI().modal({ tajuk: 'Mohon kebenaran berpoligami?', isi: '<p>Permohonan dinilai oleh Mahkamah Syariah. Keharmonian dan Reputasi terjejas walaupun ditolak.</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'Mohon', nilai: true, kelas: 'btn--gold' }] }) : true; if (sah) { lapor(K.mohonPoligami(Number(a.split(':')[1]) || 0)); } return; }
     if (a === 'makan') { lapor(K.makanMalam()); return; }
     if (a === 'kempen') { lapor(K.kempenPasangan()); return; }
     if (a.indexOf('masa:') === 0) { lapor(K.masaAnak(a.slice(5))); return; }
