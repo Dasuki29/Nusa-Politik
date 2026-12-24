@@ -697,8 +697,8 @@
       if (!(kbN && kbN.hasGovernmentRole && ((mPBB === 'PRU' && tahapNeg) || (mPBB === 'PRN' && !tahapNeg)))) { tamatKab = K.tamatPenggal(); }
     }       // Parlimen / Dewan dibubarkan: peranan kerajaan tamat
     p = S().loadPlayer();
-    var kes = simpanPRU(pru, {}, { log: { tindakan: 'pru_isytihar', nama: 'Pilihan raya diisytiharkan (' + (sebab === 'krisis' ? 'Krisis Pembubaran Dewan' : 'tamat penggal') + ')', peringkat: 'bulan' } });
-    var ev = [{ jenis: 'pru_isytihar', mesej: sebab === 'krisis' ? 'Krisis politik memaksa pembubaran Dewan. Pilihan raya dalam 14 hari!' : 'Penggal tamat. Pilihan raya diisytiharkan; hari mengundi dalam 14 hari.' }];
+    var kes = simpanPRU(pru, {}, { log: { tindakan: 'pru_isytihar', nama: 'Pilihan raya diisytiharkan (' + (sebab === 'pm' ? 'Parlimen dibubarkan PM' : sebab === 'krisis' ? 'Krisis Pembubaran Dewan' : 'tamat penggal') + ')', peringkat: 'bulan' } });
+    var ev = [{ jenis: 'pru_isytihar', mesej: sebab === 'pm' ? 'Parlimen dibubarkan atas nasihat anda. Mandat dipulangkan kepada rakyat; hari mengundi dalam 14 hari.' : sebab === 'krisis' ? 'Krisis politik memaksa pembubaran Dewan. Pilihan raya dalam 14 hari!' : 'Penggal tamat. Pilihan raya diisytiharkan; hari mengundi dalam 14 hari.' }];
     if (tamatKab && tamatKab.mesej) { ev.push({ jenis: 'kabinet', mesej: tamatKab.mesej }); }
     return { ok: !!(kes && kes.ok), peristiwa: ev };
   }

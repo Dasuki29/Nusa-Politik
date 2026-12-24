@@ -705,6 +705,8 @@
     var VTm = muat('MyPolitikVeteran', 'veteran.js');                                          // v15.03: Veteran UMNO (pemilihan Bahagian / Konvensyen, kesan bulanan)
     if (VTm && VTm.prosesBulan) { peristiwa = peristiwa.concat(VTm.prosesBulan().peristiwa || []); }
     var GPLm = muat('MyPolitikGPSParlimen', 'gps-parlimen.js');                               // v16.34: parti GPS di Parlimen
+    var KPTm = muat('MyPolitikKewanganParti', 'kewangan-parti.js'); if (KPTm) { peristiwa = peristiwa.concat(KPTm.prosesBulan().peristiwa || []); }   // v16.37: dana parti
+    var TKm = muat('MyPolitikTukarKerajaan', 'tukar-kerajaan.js'); if (TKm) { peristiwa = peristiwa.concat(TKm.prosesBulan().peristiwa || []); }   // v16.38
     if (GPLm) { peristiwa = peristiwa.concat(GPLm.prosesBulan().peristiwa || []); }
     var PTRm = muat('MyPolitikPutaran', 'putaran.js');                                         // v14.94: putaran pemimpin sayap (NPC)
     if (PTRm && PTRm.prosesBulan) { peristiwa = peristiwa.concat(PTRm.prosesBulan().peristiwa || []); }

@@ -36,7 +36,8 @@
     x.guna = x.guna || {}; x.bulan = x.bulan || null; x.tindakanBulan = Number(x.tindakanBulan) || 0;
     return x;
   }
-  function asasDinamik(p) { return clamp(CONFIG.ASAS + ((Number(p && p.reputasi) || 50) - 50) * CONFIG.REP, CONFIG.MIN, CONFIG.MAKS); }
+  function KPt() { return modul('MyPolitikKewanganParti', 'kewangan-parti.js'); }   // v16.37
+  function asasDinamik(p) { return clamp((KPt() ? KPt().ofsetPop(p) : 0) + CONFIG.ASAS + ((Number(p && p.reputasi) || 50) - 50) * CONFIG.REP, CONFIG.MIN, CONFIG.MAKS); }
   function simpan(x, kesan, log) { return S().applyEffects(kesan || {}, { kiraTindakan: !!log, patch: { popParti: x }, log: log }); }
   function pangkat(p) { var J = modul('MyPolitikJawatan', 'jawatan.js'); return J && J.pangkatTertinggi ? (Number(J.pangkatTertinggi(p, 'utama')) || 0) : 0; }
   function partiMemerintah(p) { var k = p && p.kerusiNasional; return !!(k && k.kerajaan); }
@@ -46,7 +47,7 @@
   /** Nilai populariti parti untuk PRU (dipanggil js/pru.js partiPopulariti). */
   function untukPRU(p, rng) {
     var x = getPP(p), r = rng || Math.random;
-    return clamp(Math.round(x.nilai + ((Number(p.reputasi) || 50) - 50) * CONFIG.REP + (r() * 2 - 1) * CONFIG.PRU_RAWAK), CONFIG.MIN, CONFIG.MAKS);
+    return clamp((KPt() ? KPt().bonusPRU(p) : 0) + Math.round(x.nilai + ((Number(p.reputasi) || 50) - 50) * CONFIG.REP + (r() * 2 - 1) * CONFIG.PRU_RAWAK), CONFIG.MIN, CONFIG.MAKS);
   }
   function semak(p, id) {
     var t = CONFIG.TINDAKAN[id], x = getPP(p); if (!t) { return 'Tindakan tidak sah.'; }

@@ -513,7 +513,9 @@
   }
   /** v16.34: lantikan tengah penggal daripada bahagian GPS (js/gps-parlimen.js). */
   function lantikBlok(tahap, o) {
-    var p = S().loadPlayer(), k = getKabinet(p), pool = kolamSenator(p, tahap); if (k.hasGovernmentRole) { return { ok: false, ralat: 'Sudah memegang jawatan kerajaan.' }; } if (!pool.length) { return { ok: false, ralat: 'Tiada portfolio.' }; }
+    var p = S().loadPlayer(), k = getKabinet(p), pool = kolamSenator(p, tahap); if (k.hasGovernmentRole) { return { ok: false, ralat: 'Sudah memegang jawatan kerajaan.' }; }
+    if (tahap === 'TIMBALAN_PM') { var rt = lantikDi(p, k, tahap, TAHAP.TIMBALAN_PM.nama, 'lantik_tpm'); return rt && rt.ok ? { ok: true, portfolio: TAHAP.TIMBALAN_PM.nama, tahap: tahap } : { ok: false, ralat: rt && rt.ralat }; }
+    if (!pool.length) { return { ok: false, ralat: 'Tiada portfolio.' }; }
     var d = pool[Math.floor(rng(o)() * pool.length)]; k.governanceRating = CONFIG.RATING_AWAL; k.tekananPolitik = CONFIG.TEKANAN_AWAL; k.senatorMenteri = false;
     var r = lantikDi(p, k, d.tahap, d.nama, 'lantik_kanan'); return r && r.ok ? { ok: true, portfolio: d.nama, tahap: d.tahap } : { ok: false, ralat: r && r.ralat };
   }
@@ -668,7 +670,7 @@
   function statusMP(p) { var PR = modul('MyPolitikPRU', 'pru.js'); if (!PR || !PR.getPRU) { return null; } var pr = PR.getPRU(p); return [pr.status, pr.statusKedua].filter(function (x) { return x && x.jenis === 'MP'; })[0] || null; }
   /** PM dari parti sendiri? Hanya parti teraju gabungan; rakan gabungan yang lebih besar memegang PM (ANDAIAN). */
   function pmPartiSendiri(p) {
-    var teraju = { UMNO: 1, PKR: 1, PAS: 1, PBB: 1 }; if (!p || !teraju[p.parti]) { return false; }
+    var teraju = { UMNO: 1, PKR: 1, PAS: 1 }; if (!p || !teraju[p.parti]) { return false; }
     var kn = p.kerusiNasional || {}, PR = modul('MyPolitikPRU', 'pru.js'), n = PR && PR.getPRU ? PR.getPRU(p).nasional : null;
     if (n && n.rakanPM) { return false; }
     var u = kn.ubah || {}, tambah = Math.max(-(Number(u.PH) || 0), -(Number(u.PN) || 0), 0);
@@ -678,7 +680,7 @@
     var k = getKabinet(p), J = modul('MyPolitikJawatan', 'jawatan.js'), sebab = '';
     if (k.hasGovernmentRole) { sebab = 'Sudah memegang jawatan kerajaan.'; }
     else if (!k.lobi || k.lobi.sumber !== 'PARLIMEN') { sebab = 'Lobi kerajaan persekutuan tidak dibuka.'; }
-    else if (!J || !J.pegang(p, 'timbalan_presiden')) { sebab = 'Hanya Timbalan Presiden parti.'; }
+    else if (p.parti === 'PBB' ? !J || J.pangkatTertinggi(p) < 10.5 : !J || !J.pegang(p, 'timbalan_presiden')) { sebab = p.parti === 'PBB' ? 'Perlu Naib Presiden Kanan atau lebih.' : 'Hanya Timbalan Presiden parti.'; }   // v16.36 (baris 133)
     else if (!statusMP(p)) { sebab = 'Anda mesti Ahli Parlimen.'; }
     else if (k.tpmCuba) { sebab = 'Lobi Timbalan Perdana Menteri sudah dicuba bagi pembentukan kerajaan ini.'; }
     return { boleh: !sebab, sebab: sebab };

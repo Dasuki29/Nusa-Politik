@@ -41,6 +41,19 @@
     return "Dato' Sri " + d.janaNama(r, j, null, { etnik: et, polos: true, umur: 50 + Math.floor(r() * 14), tahun: parseInt(p.tahun, 10) });
   }
   function labelKetua(p) { var K = KB(); return K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar'; }
+  /** v16.36 (baris 135): pemimpin sebelum permainan bermula (rekaan): 3 PM, 3 ketua kerajaan negeri, 3 Presiden parti. */
+  function awal(p, jwt, sehingga) {
+    var r = S().rngBerbenih(String(p.id || '') + '|pemimpinAwal|' + jwt + '|' + (jwt === 'pm' ? '' : jwt === 'mb' ? ng(p) : p.parti)), t = sehingga, o = [], g = jwt === 'pm' ? ['PN', 'BN', 'BN'] : jwt === 'mb' ? [labelMula(p), labelMula(p), 'BN'] : [p.parti, p.parti, p.parti];
+    if (jwt === 'mb' && /sarawak|sabah/i.test(ng(p))) { g[2] = 'BN'; }
+    for (var i = 0; i < 3; i++) { var n = 3 + Math.floor(r() * 6); o.push({ jwt: jwt, nama: nama(p, 'awal|' + jwt + '|' + i + '|' + (jwt === 'pm' ? '' : jwt === 'mb' ? ng(p) : p.parti), g[i]), gab: g[i], dari: t - n, hingga: t, anda: false, negeri: jwt === 'mb' ? ng(p) : '', awal: true }); t -= n; }
+    return o.reverse();
+  }
+  function presidenKini(p) { var O = modul('MyPolitikOrganisasi', 'organisasi.js'), P = PR(); try { if (P && P.adalahPresiden && P.adalahPresiden(p)) { return { nama: p.nama, anda: true }; } var k = O.getStruktur(p).induk.pusat.ketua; return k && k.nama ? { nama: k.nama, anda: false } : null; } catch (e) { return null; } }
+  /** Senarai pemimpin satu jawatan, terkini dahulu: rekod permainan + pemimpin awal. */
+  function senaraiPemimpin(p, k, jwt) {
+    var rk = k.rekod, sj = rk.sejarah.filter(function (x) { return x.jwt === jwt && (jwt !== 'mb' || x.negeri === ng(p)) && (jwt !== 'presiden' || x.gab === p.parti); }), kini1 = rk[jwt], pertama = sj.length ? sj[0].dari : kini1 ? kini1.sejak : parseInt(p.tahun, 10), l = (p.parti === 'PSENDIRI' && jwt === 'presiden' ? [] : awal(p, jwt, pertama)).concat(sj);
+    if (kini1) { l.push({ jwt: jwt, nama: kini1.anda ? p.nama : kini1.nama, gab: kini1.gab, dari: kini1.sejak, hingga: null, anda: !!kini1.anda }); } return l.reverse();
+  }
   /** Kira pemerintah semasa berdasarkan rekod lama (tulen: tidak menyimpan). */
   function kira(p) {
     var x = p.pemerintah && typeof p.pemerintah === 'object' ? salin(p.pemerintah) : { sejarah: [] }, K = KB(), kb = K ? K.getKabinet(p) : {}, lv = kb.hasGovernmentRole ? kb.roleLevel : '', kn = p.kerusiNasional || {}, kunci = kn.tahun ? kn.tahun + '-' + kn.bulan : 'mula', th = parseInt(p.tahun, 10);
@@ -54,6 +67,7 @@
     }
     var f = kuasa(p, false), s = wilayah(p) ? null : kuasa(p, true), JM = J(), l = f && f.kami && lv !== 'PERDANA_MENTERI' && JM ? JM.senarai(p) : null, np = l && l[0] && l[0].menteri;
     tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (wilayah(p)) { x.mb = null; } else { tetap('mb', s, lv === 'MENTERI_BESAR', s && s.kami ? namaAnakMB(p) : null); }
+    var pq = presidenKini(p), lp = x.presiden; if (pq && (!lp || lp.gab !== p.parti || !!lp.anda !== pq.anda || (!pq.anda && lp.nama !== pq.nama))) { if (lp) { x.sejarah.push({ jwt: 'presiden', nama: lp.nama, gab: lp.gab, dari: lp.sejak, hingga: th, anda: !!lp.anda, negeri: '' }); } x.presiden = { nama: pq.nama, anda: pq.anda, gab: p.parti, sejak: th }; }   // v16.36
     x.sejarah = x.sejarah.slice(-MAKS_SEJARAH); return { rekod: x, pusat: f, negeri: s };
   }
   /** v16.29: anak pemain yang dilantik MB / KM atas cadangan Presiden (js/keluarga-pilihan.js). */
@@ -77,5 +91,5 @@
     var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p || p.tamat) { return { peristiwa: [] }; } var P = PR(); if (P && P.nasionalTertunggak && P.nasionalTertunggak(p)) { return { peristiwa: [] }; }
     var k = kira(p).rekod; if (JSON.stringify(k) !== JSON.stringify(p.pemerintah || null)) { Sv.applyEffects({}, { kiraTindakan: false, patch: { pemerintah: k } }); } return { peristiwa: [] };
   }
-  return { kini: kini, kira: kira, kuasa: kuasa, kabinetLawan: kabinetLawan, exco: exco, prosesBulan: prosesBulan };
+  return { kini: kini, kira: kira, kuasa: kuasa, kabinetLawan: kabinetLawan, exco: exco, senaraiPemimpin: senaraiPemimpin, prosesBulan: prosesBulan };
 });

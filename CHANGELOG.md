@@ -1,5 +1,33 @@
 # Catatan Perubahan
 
+## v16.38 — Tukar kerajaan di tengah penggal (maklum balas baris 130, mockup v16-tukar-kerajaan dipersetujui)
+
+- Kad **Tarik sokongan** (Tindakan › Kerajaan) untuk Presiden parti yang menjadi Ahli Parlimen kerajaan di bawah PM daripada gabungan lain.
+- **Syarat**: parti terbesar dalam gabungan sendiri, penggal 12 bulan, tiada pilihan raya dalam 6 bulan, sekali setiap penggal.
+- **Rundingan senyap**: tiga pusingan (2 AP, satu blok setiap pusingan). Risiko bocor 15%, 35%, 55%; bocor = dipecat daripada Kabinet, Reputasi −6, Hubungan −25.
+- **Istana**: peluang 22% pada 112 akuan, +10% bagi setiap akuan lebihan (maksimum 92%).
+- **Berjaya**: PM, Kestabilan Kabinet 45, Populariti −6, Akar Umbi −5, janji dalam 3 bulan, gelaran "kerajaan pintu belakang" 12 bulan, istiadat angkat sumpah.
+- **Gagal**: Reputasi −12, Perwakilan −10, jawatan hilang, Hubungan −25; kemudian PM kekal 60%, Parlimen dibubarkan 25%, berdamai 15%.
+- ANDAIAN: rundingan yang dibatalkan tetap menggunakan peluang penggal itu; rundingan yang dibiarkan ada risiko bocor 10% sebulan.
+
+## v16.37 — Kewangan Parti (maklum balas baris 125, mockup v16-kewangan-parti dipersetujui)
+
+- Kad **Kewangan Parti** (Tindakan › Parti): Penyata, Sumber, Barangan, Belanja, Bendahari. Presiden mengurus, Naib Presiden ke atas melihat sahaja. Termasuk parti sendiri.
+- **Sumber**: yuran seumur hidup / tahunan / percuma (tukar sekali setahun); satu derma sebulan (orang ramai, syarikat diisytihar, tanpa resit Risiko SPRM +15).
+- **Barangan**: satu tempahan sebulan, hasil masuk bulan depan ikut Permintaan.
+- **Belanja**: satu program sebulan (1 AP); Dana calon sekali setiap PRU (Populariti PRU +3). Bajet tahunan: dalam bajet Perwakilan +1, melebihi −3.
+- **Audit Disember**: derma tanpa resit perlu dijawab (dedahkan, sembunyikan 40% terbongkar, salahkan Bendahari). Tidak dijawab dalam sebulan = disembunyikan.
+- **Kekuatan parti** (mula 50) mengubah Populariti parti sehingga ±4. Parti sendiri menggunakan Kekuatan sedia ada.
+- ANDAIAN: parti sederhana 0.5x dan parti kecil 0.15x jumlah parti besar. Presiden NPC mengurus dana secara seimbang.
+
+## v16.36 — Bubar Parlimen, sejarah pemimpin, TPM untuk PBB (maklum balas baris 132 hingga 135)
+
+- **Laluan anak** (132): Laluan Peniaga dan Laluan Aktivis dipaparkan pada setiap anak.
+- **TPM untuk PBB** (133): Naib Presiden Kanan ke atas boleh melobi selepas PRU, atau memohon melalui GPS di Parlimen › Jawatan (300 IP, RM 20,000; separuh hilang jika gagal; sekali setiap 6 bulan). PM tidak lagi dikira daripada PBB.
+- **Bubar Parlimen** (134): Pejabat PM › Kuasa. Syarat: 12 bulan selepas PRU, tiada darurat, perkenan Istana. Jika ditolak: Reputasi −2 dan tunggu 6 bulan. Di Sabah dan Sarawak, pembubaran sentiasa memulakan PRU, bukan PRN.
+- **Sejarah pemimpin** (135): PM, ketua kerajaan negeri dan Presiden parti. Pertukaran Presiden direkod mulai versi ini; tiga pemimpin sebelum rekod pertama dijana (rekaan).
+- ANDAIAN: peluang TPM bagi PBB 15% asas (+15% bagi Timbalan Presiden ke atas); tempoh pemimpin awal 3 hingga 8 tahun.
+
 ## v16.35 — Susun atur lebih kemas (maklum balas baris 124, 129, 131, mockup v16-susun-atur dipersetujui)
 
 - **Komputer** (900px ke atas): lajur watak melekat di kiri (butang Butiran untuk maklumat penuh), tab dan kandungan di tengah, status dan "Akan datang" di kanan. Butang notifikasi dan muzik di bar atas.

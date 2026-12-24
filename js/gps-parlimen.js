@@ -33,7 +33,7 @@
     RUNDING: { ap: 3, bulan: 12, tukar: 0.4, gagalHub: -8, jayaPengaruh: 4 },
     HUB: 60, KUASA_ASAS: 25, PERINGKAT: 3, DESAK: { ap: 2, hub: -4, asas: 0.1 }, JUMPA: { ap: 1, myr: 1000, hub: 1 },
     SIAP: { jalan: { akarUmbi: 6, ip: 25, reputasi: 2 }, hospital: { akarUmbi: 6, ip: 25, reputasi: 2 }, ma63: { akarUmbi: 4, ip: 40, reputasi: 4 } },
-    JAWATAN: { PBB: [3, 2], SUPP: [1, 1], PRS: [1, 2], PDP: [0, 1] }, MOHON: { jeda: 6, asas: 0.2, reputasi: 0.1, naib: 0.15, sokong: 0.15, lobi: 0.1, sokongAP: 1, lobiAP: 2, lobiMYR: 1500 },
+    JAWATAN: { PBB: [3, 2], SUPP: [1, 1], PRS: [1, 2], PDP: [0, 1] }, MOHON: { jeda: 6, asas: 0.2, reputasi: 0.1, naib: 0.15, sokong: 0.15, lobi: 0.1, sokongAP: 1, lobiAP: 2, lobiMYR: 1500 }, TPM: { pangkat: 10.5, asas: 0.15, atas: 0.15, ip: 300, myr: 20000 },
     UNDI: { peluang: 0.08, jeda: 12, kekalHub: 6, syarat: 0.35, tarik: 0.05, pujuk: 0.12, pujukAP: 1, gagalHub: -10 }
   };
   var TUNTUT = { jalan: { ikon: '🛣️', nama: 'Jalan pedalaman' }, hospital: { ikon: '🏥', nama: 'Hospital dan klinik desa' }, ma63: { ikon: '⚖️', nama: 'Hak MA63' } };
@@ -104,13 +104,20 @@
     var st = ambil(p), k = KB().getKabinet(p), M = CONFIG.MOHON, q = CONFIG.JAWATAN[p.parti], pk = JW() ? JW().pangkatTertinggi(p) : 0, naib = pk >= 10 || presiden(p), pres = presiden(p), tahap = pres && q[0] ? 'MENTERI_PENUH' : 'TIMBALAN_MENTERI';
     var r = clamp(M.asas + ((Number(p.reputasi) || 0) >= 60 ? M.reputasi : 0) + (naib ? M.naib : 0) + (st.sokongPres || pres ? M.sokong : 0) + (st.lobi ? M.lobi : 0), 0.05, 0.9), baki = M.jeda - (idx(p) - st.mohonIdx);
     return { menteri: q[0], tm: q[1], jumlah: [5, 6], pegang: k.hasGovernmentRole ? k.portfolioName : '', tahap: tahap, peluang: r, mp: mp(p), reputasi: (Number(p.reputasi) || 0) >= 60, naib: naib, presiden: pres, sokong: st.sokongPres || pres, lobi: st.lobi, tunggu: Math.max(0, baki),
-      boleh: mp(p) && !k.hasGovernmentRole && !k.lobi && baki <= 0 };
+      boleh: mp(p) && !k.hasGovernmentRole && !k.lobi && baki <= 0,
+      tpm: p.parti === 'PBB' ? { layak: pk >= CONFIG.TPM.pangkat || pres, peluang: clamp(CONFIG.TPM.asas + ((Number(p.reputasi) || 0) >= 60 ? M.reputasi : 0) + (pk >= 11 || pres ? CONFIG.TPM.atas : 0) + (st.sokongPres || pres ? 0.1 : 0) + (st.lobi ? M.lobi : 0) + (st.hub - 50) / 400, 0.05, 0.75) } : null };   // v16.36 (baris 133)
   }
   function urus(cara, o) {
     var p = S().loadPlayer(), st = ambil(p), M = CONFIG.MOHON; if (!gps(p)) { return { ok: false, ralat: 'Hanya untuk parti GPS.' }; } var J = jawatan(p), e;
     if (!J.boleh) { return { ok: false, ralat: J.pegang ? 'Sudah memegang jawatan kerajaan.' : !J.mp ? 'Hanya Ahli Parlimen GPS.' : 'Tunggu ' + J.tunggu + ' bulan lagi.' }; }
     if (cara === 'sokong') { if (J.sokong) { return { ok: false, ralat: 'Sudah mendapat sokongan.' }; } e = cukup(p, M.sokongAP); if (e) { return { ok: false, ralat: e }; } st.sokongPres = true; return jawab(simpan(st, { ap: -M.sokongAP }), 'Presiden parti menyokong nama anda. Peluang +15%.'); }
     if (cara === 'lobi') { if (J.lobi) { return { ok: false, ralat: 'Sudah melobi.' }; } e = cukup(p, M.lobiAP, M.lobiMYR); if (e) { return { ok: false, ralat: e }; } st.lobi = true; return jawab(simpan(st, { ap: -M.lobiAP, myr: -M.lobiMYR }), 'Pengerusi GPS mendengar hujah anda. Peluang +10%.'); }
+    if (cara === 'tpm') {
+      if (!J.tpm || !J.tpm.layak) { return { ok: false, ralat: 'Perlu Naib Presiden Kanan atau lebih.' }; } if ((Number(p.ip) || 0) < CONFIG.TPM.ip) { return { ok: false, ralat: 'IP tidak mencukupi.' }; } e = cukup(p, 0, CONFIG.TPM.myr); if (e) { return { ok: false, ralat: e }; }
+      var yT = rng(o, p, 'tpm')() < J.tpm.peluang; st.mohonIdx = idx(p); st.sokongPres = false; st.lobi = false; var rT = simpan(st, { ip: yT ? -CONFIG.TPM.ip : -CONFIG.TPM.ip / 2, myr: yT ? -CONFIG.TPM.myr : -CONFIG.TPM.myr / 2 }); if (!rT || !rT.ok) { return jawab(rT); }
+      if (!yT) { return { ok: true, jaya: false, mesej: 'PM memilih nama lain sebagai Timbalan PM. Separuh kos hilang.' }; }
+      var LT = KB().lantikBlok('TIMBALAN_PM', o); return LT.ok ? { ok: true, jaya: true, mesej: 'Tahniah! Anda dilantik: ' + LT.portfolio + '.' } : { ok: false, ralat: LT.ralat };
+    }
     if (cara !== 'mohon') { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     var ya = rng(o, p, 'mohon')() < J.peluang; st.mohonIdx = idx(p); st.sokongPres = false; st.lobi = false; var r = simpan(st, {}); if (!r || !r.ok) { return jawab(r); }
     if (!ya) { return { ok: true, jaya: false, mesej: 'PM memilih nama lain. Cuba lagi selepas 6 bulan.' }; }

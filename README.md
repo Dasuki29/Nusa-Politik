@@ -175,6 +175,8 @@ Modul utama dalam `js/`:
 | `js/krisis-negara.js`, `js/krisis-negara-ui.js` | Krisis Negara: enjin dan paparan (v16.33) |
 | `js/gps-parlimen.js`, `js/gps-parlimen-ui.js` | Parti GPS di Parlimen: kuota, blok, jawatan, Majlis Tertinggi (v16.34) |
 | `css/susun.css`, `js/susun.js` | Susun atur kemas: lajur komputer, menu Tindakan telefon, baris kad (v16.35) |
+| `js/kewangan-parti.js`, `js/kewangan-parti-ui.js` | Kewangan Parti: yuran, derma, barangan, program, audit (v16.37) |
+| `js/tukar-kerajaan.js`, `js/tukar-kerajaan-ui.js` | Tukar kerajaan di tengah penggal: rundingan senyap, Istana, akibat (v16.38) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -371,6 +373,9 @@ node tools/ujian-mini3d.js           # pelayar: enam mini game 3D Pemilihan dan 
 node tools/ujian-krisis-negara.js    # pelayar: Krisis Negara: PM, Pejabat PM dan peranan lain (EN=1, SKRIN=awalan) v16.33
 node tools/ujian-gps-parlimen.js     # pelayar: GPS di Parlimen (PARTI=SUPP|PDP, EN=1, SKRIN=awalan) v16.34
 node tools/ujian-susun.js            # pelayar: susun atur komputer, telefon dan skema gelap (EN=1, SKRIN=awalan) v16.35
+node tools/ujian-bubar-sejarah.js    # pelayar: bubar Parlimen, sejarah pemimpin, laluan anak (EN=1, SKRIN=awalan) v16.36
+node tools/ujian-kewangan-parti.js   # pelayar: Kewangan Parti (EN=1, SKRIN=awalan) v16.37
+node tools/ujian-tukar-kerajaan.js   # pelayar: tukar kerajaan di tengah penggal (EN=1, SKRIN=awalan) v16.38
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

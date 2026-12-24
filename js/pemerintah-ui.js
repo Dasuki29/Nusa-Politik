@@ -20,7 +20,8 @@
       else if (!k.pusat.kami) { h += det('kab', '🗂️ Kabinet persekutuan', jadual(G.kabinetLawan(p, k.k))); }
       else { h += '<p class="note">Senarai kabinet penuh ada dalam kad Jemaah Menteri di bawah.</p>'; }
       var XU = W.MyPolitikExco, papar = XU && (XU.adalahKetua(p) || XU.adalahExco(p)), ex = k.mb && !papar ? G.exco(p, k.k) : []; if (ex.length) { h += det('ex', '<span>📋 Barisan EXCO</span>&nbsp;' + nm(p.negeri || ''), jadual(ex)); }
-      if (k.sejarah.length) { h += det('sj', '🕰️ Pemimpin terdahulu', '<ol class="pg-s">' + k.sejarah.slice().reverse().map(function (x) { return '<li><b>' + x.dari + '–' + x.hingga + '</b> <span>' + (x.jwt === 'pm' ? 'Perdana Menteri' : esc(k.labelMB) + ' ' + nm(x.negeri)) + '</span>: ' + nm(x.nama) + (x.anda ? ' <span class="badge">Anda</span>' : '') + ' <small>(' + esc(x.gab) + ')</small></li>'; }).join('') + '</ol>'); }
+      var SJ = [['pm', '👑', 'Perdana Menteri']].concat(k.mb ? [['mb', '🏞️', k.labelMB + ' ' + (p.negeri || '')]] : []).concat([['presiden', '🚩', 'Presiden parti']]);
+      h += det('sj', '🕰️ Sejarah pemimpin', SJ.map(function (z) { var l = G.senaraiPemimpin(p, k.k, z[0]); return '<h3 class="pg-sh">' + z[1] + ' <span>' + esc(z[2]) + '</span></h3><ol class="pg-s">' + l.map(function (x) { return '<li><b>' + x.dari + '–' + (x.hingga || '<span>kini</span>') + '</b> ' + nm(x.nama) + (x.anda ? ' <span class="badge">Anda</span>' : '') + (z[0] === 'presiden' ? '' : ' <small>(<span>' + esc(x.gab) + '</span>)</small>') + '</li>'; }).join('') + '</ol>'; }).join(''));
       return h + '<p class="note" style="font-size:.76rem">Nama pemimpin lain ialah watak rekaan.</p></section>';
     } catch (e) { return ''; }
   }
