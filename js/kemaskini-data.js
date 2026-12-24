@@ -17,6 +17,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.45', t:'2026-12-24', r:['Pembetulan paparan komputer.','Computer layout fix.'], b:[], f:[['Tab Tindakan di komputer tidak lagi memaparkan semua sub-tab serentak.','The Actions tab on a computer no longer shows every sub-tab at once.']] },
     { v:'v16.44', t:'2026-12-24', r:['Legasi PM dan MB: pentas dunia, pelabur asing, projek negara, kedudukan ASEAN dan rekod penggal.','PM and MB legacy: world stage, foreign investors, national projects, ASEAN ranking and term records.'], b:[
       { i:'🌏', w:5, p:1, t:['Pentas dunia untuk PM','A world stage for the PM'], d:['Sidang ASEAN, OIC, PBB, lawatan rasmi dan rundingan pelabur asing dalam Pejabat PM.','ASEAN, OIC and UN meetings, official visits and foreign investor talks in the PM Office.'], ke:'tindakan:kerajaan' },
       { i:'🏗️', w:5, p:1, t:['Projek mega baharu','New mega projects'], d:['Lapan projek negara untuk PM dan lima projek negeri tambahan untuk MB dan EXCO.','Eight national projects for the PM and five more state projects for the MB and EXCO.'], ke:'tindakan:kerajaan' },

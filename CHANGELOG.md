@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v16.45 — Pembetulan sub-tab Tindakan di komputer (maklum balas baris 159)
+
+- `css/susun.css`: grid kad menindih atribut `hidden`, jadi Kawasan, Kerajaan, Parti dan Media muncul serentak di bawah sub-tab yang dipilih.
+
 ## v16.44 — Legasi PM dan MB (maklum balas baris 144 hingga 148, mockup v16-legasi-pm dipersetujui)
 
 - `js/legasi-pm.js`, `js/legasi-pm-ui.js`: tiga sub-tab baharu Pejabat PM (Dunia, Projek, Legasi); Rekod dalam kad Prestasi Negeri untuk MB; rekod dalam Rumusan Kerjaya.
