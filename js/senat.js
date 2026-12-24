@@ -486,7 +486,7 @@
       boleh: { bahas: a.bahas !== kini && (Number(p.ap) || 0) >= CONFIG.TUGAS.bahas.ap, soalan: a.soalan !== kini && (Number(p.ap) || 0) >= CONFIG.TUGAS.soalan.ap, jk: a.jk !== kini && (Number(p.ap) || 0) >= CONFIG.TUGAS.jk.ap }, sejarah: s.sejarah };
   }
 
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getSN: getSN, aktif: aktif, syarat: syarat, laluan: laluan, mohon: mohon, undi: undi, tugas: tugas,
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getSN: getSN, baharu: baharu, aktif: aktif, syarat: syarat, laluan: laluan, mohon: mohon, undi: undi, tugas: tugas,
     letakUntukBertanding: letakUntukBertanding, terimaLanjut: terimaLanjut, prosesBulan: prosesBulan, keadaan: keadaan, label: label,
     komposisi: komposisi, tambahKerajaan: tambahKerajaan, tangguhRUU: tangguhRUU, menteriSenat: menteriSenat, jawabTawaran: jawabTawaran, semakLobi: semakLobi, bukaLobi: bukaLobi, tugasMenteri: tugasMenteri, semakTawaran: semakTawaran, semakRombak: semakRombak, kesanLobi: kesanLobi, agihKuota: agihKuota, keadaanPM: keadaanPM,
     calonkan: calonkan, semakCalon: semakCalon, tugasYDP: tugasYDP, putusUsul: putusUsul, mulaSelepas: mulaSelepas, namaJawatan: namaJawatan, kerajaanPusat: kerajaanPusat, penggalDigunakan: function (p) { return penggalDigunakan(getSN(p)); } };

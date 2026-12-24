@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.39', t:'2026-12-24', r:['Waris kini mengekalkan jawatan yang sudah dipegangnya.','Heirs now keep the posts they already hold.'],
+      b:[{ i:'👪', w:4, p:1, t:['Waris kekal ADUN atau MB','Heirs stay ADUN or MB'], d:['Anak yang sudah menjadi ADUN, MB atau Menteri kekal dalam jawatan itu apabila anda bersara dan bermain sebagai dia.','A child who is already an ADUN, MB or Minister keeps that post when you retire and play as them.'] },
+         { i:'🌏', w:2, t:['Dunia politik diteruskan','The political world carries on'], d:['Kerusi Parlimen, jadual PRU, sejarah pemimpin dan dana parti tidak lagi bermula semula.','Parliament seats, the election schedule, past leaders and party funds no longer restart.'] }], f:[] },
     { v:'v16.38', t:'2026-12-24', r:['Presiden parti boleh menarik sokongan dan menukar kerajaan di tengah penggal.','Party Presidents can withdraw support and change the government mid-term.'],
       b:[{ i:'🔀', w:5, p:1, t:['Tukar kerajaan','Change the government'], d:['Berunding secara senyap, kumpul 112 akuan, kemudian menghadap Istana. Sekali sahaja setiap penggal.','Hold secret talks, gather 112 declarations, then go to the Palace. Only once each term.'], ke:'tindakan:kerajaan' },
          { i:'👑', w:3, t:['Berjaya: anda jadi PM','Succeed: you become PM'], d:['Tunaikan janji kepada rakan dalam 3 bulan. Populariti turun dan kerajaan bermula kurang stabil.','Keep promises to partners within 3 months. Popularity drops and the government starts less stable.'] },

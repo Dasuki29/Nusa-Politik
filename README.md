@@ -376,6 +376,7 @@ node tools/ujian-susun.js            # pelayar: susun atur komputer, telefon dan
 node tools/ujian-bubar-sejarah.js    # pelayar: bubar Parlimen, sejarah pemimpin, laluan anak (EN=1, SKRIN=awalan) v16.36
 node tools/ujian-kewangan-parti.js   # pelayar: Kewangan Parti (EN=1, SKRIN=awalan) v16.37
 node tools/ujian-tukar-kerajaan.js   # pelayar: tukar kerajaan di tengah penggal (EN=1, SKRIN=awalan) v16.38
+node tools/ujian-waris-jawatan.js   # pelayar: waris mengekalkan jawatan (EN=1, SKRIN=awalan) v16.39
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

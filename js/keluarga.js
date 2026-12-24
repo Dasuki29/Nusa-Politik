@@ -656,7 +656,7 @@
     if (!p || !p.tamat) { return []; }
     var k = getK(p); try { transisiSayap(p, k, []); } catch (eT) { /* abai */ }   // v15.20: simpanan lama: jawatan sayap ikut had umur (bukan Ketua Puteri pada umur 72)
     var out = k.anak.filter(function (a) { return umurAnak(p, a) >= CONFIG.WARIS.umur; }).map(function (a) {
-      return { id: a.id, nama: a.nama, j: a.j, umur: umurAnak(p, a), minat: a.minat, sayap: a.sayap, aras: a.aras || 0, sayapTahun: a.sayapTahun, jawatan: (jawatanAras(a) || {}).jawatan || null, hubungan: 'anak', kesediaan: kesediaan(p, a) };
+      return { id: a.id, nama: a.nama, j: a.j, umur: umurAnak(p, a), minat: a.minat, sayap: a.sayap, aras: a.aras || 0, sayapTahun: a.sayapTahun, jawatan: (jawatanAras(a) || {}).jawatan || null, hubungan: 'anak', kesediaan: kesediaan(p, a), wakil: a.wakil && a.wakil.jenis === 'ADUN' ? a.wakil.kerusi : null, lantik: a.lantik ? { kod: a.lantik.kod, nama: a.lantik.nama } : null };   // v16.39 (baris 136)
     });
     if (out.length) { return out; }
     k.anak.forEach(function (a) { (a.cucu || []).forEach(function (c0, ci) { var u = umurAnak(p, c0); if (u >= CONFIG.WARIS.umur) { out.push({ id: a.id + 'c' + ci, nama: c0.nama, j: c0.j, umur: u, minat: 30, sayap: null, aras: 0, jawatan: null, hubungan: 'cucu', kesediaan: 20 }); } }); });   // v14.77: generasi ketiga
@@ -681,6 +681,19 @@
   }
   function skorDinasti(dn) { return dn.generasi.reduce(function (s, g) { return s + (Number(g.skor) || 0); }, 0); }
 
+  /** v16.39 (baris 136): dunia politik kekal (kerusi, jadual PRU, pemerintah, populariti parti) dan waris membawa jawatan ADUN / MB / Menteri / Pengerusi sendiri. */
+  function warisiDunia(p, h, c, k) {
+    ['kerusiNasional', 'pemerintah', 'popParti', 'kparti', 'gerakan'].forEach(function (f) { if (p[f] !== undefined) { h[f] = salin(p[f]); } });
+    var bp = p.negeriBP && p.negeriBP.pengerusi; if (bp && !bp.pemain) { h.negeriBP = salin(p.negeriBP); if (c.lantik && c.lantik.kod === 'pengerusi') { h.negeriBP.pengerusi = { id: 'pemain', nama: c.nama, bahagian: h.bahagian || '', pemain: true }; h.negeriBP.ajk = (h.negeriBP.ajk || []).filter(function (x) { return x.id !== 'pemain'; }); } }
+    var R = modul('MyPolitikPRU', 'pru.js'), pr = R && p.pru ? R.getPRU(salin(p)) : null; if (!pr) { return; }
+    var n = { status: null, statusKedua: null, aktif: null, sejarah: [] }; ['tahunPRU', 'bulanPRU', 'mulaIdx', 'krisisSudah', 'hubunganGabungan', 'jadualPBB', 'jenisPBB', 'riwayat', 'nasional', 'sejarahNasional'].forEach(function (f) { if (pr[f] !== undefined) { n[f] = salin(pr[f]); } });
+    if (c.wakil) {
+      var M = modul('MyPolitikPemerintah', 'pemerintah.js'), q = M ? M.kini(p) : null, kg = !!(q && q.k && q.k.negeri ? q.k.negeri.kami : q && q.negeri && q.negeri.kami), a = (k.anak || []).filter(function (z) { return z.id === c.id; })[0] || {};
+      n.status = { jenis: 'ADUN', kerusi: c.wakil, sejakTahun: (a.wakil && a.wakil.tahun) || h.tahun, sejakBulan: 1, kerajaan: kg };
+    }
+    h.pru = n;
+    if (c.lantik && c.lantik.kod === 'menteri') { var SN = modul('MyPolitikSenat', 'senat.js'); if (SN) { var sn = SN.getSN(h); sn.aktif = SN.baharu(h, 'pm'); h.senat = sn; } }   // Menteri bukan Ahli Parlimen: Senator
+  }
   /** Teruskan permainan sebagai waris (indeks dalam calonWaris). Pulang { ok, profil, mesej }. */
   function teruskan(i) {
     var Sv = S(), p = Sv.loadPlayer(); if (!p || !p.tamat) { return { ok: false, ralat: 'Kerjaya belum tamat.' }; }
@@ -709,10 +722,12 @@
     h.dinasti = dn; if (p.partiSendiri) { h.partiSendiri = p.partiSendiri; }   // v16.11: waris mewarisi parti sendiri
     h.keluarga = { kaum: k.kaum || kaumKeluarga(p), pasangan: null, anak: [], tahunProses: tahun,
       adik: k.anak.filter(function (a) { return a.id !== c.id; }).map(function (a) { return a.nama; }) };
+    warisiDunia(p, h, c, k);
     keluargaWaris(p, k, c, h.keluarga, tahun);                                // v15.20: ibu bapa = generasi lalu, adik-beradik = anak lain
     h.dicipta = new Date().toISOString();
     var r = Sv.savePlayer(h);
     if (!r || !r.ok) { return { ok: false, ralat: (r && r.ralat) || 'Gagal menyimpan waris.' }; }
+    if (c.lantik && (c.lantik.kod === 'mb' || c.lantik.kod === 'menteri') && KB() && KB().warisJawatan) { KB().warisJawatan(c.lantik.kod, c.lantik.nama); h = Sv.loadPlayer(); }   // v16.39
     return { ok: true, profil: h, mesej: c.nama + ' meneruskan perjuangan ' + dn.nama + ' (Generasi ' + (dn.generasi.length + 1) + ').' };
   }
 

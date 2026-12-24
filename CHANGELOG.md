@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.39 — Waris mengekalkan jawatan (maklum balas baris 136)
+
+- Waris yang sudah menjadi **ADUN**, **MB / Ketua Menteri**, **Menteri** atau **Pengerusi Badan Perhubungan Negeri** kekal dalam jawatan itu. Skrin Legasi menunjukkan jawatan yang dikekalkan.
+- Dunia politik diteruskan: kerusi Parlimen dan DUN, jadual PRU, rekod pemerintah, populariti parti, dana parti dan Gerakan Parti Negeri.
+- Rekod peribadi bapa (sejarah pilihan raya, jawatan bapa) tidak diwarisi.
+- ANDAIAN: waris yang menjadi Menteri tetapi bukan Ahli Parlimen dilantik Senator dengan penggal baharu.
+
 ## v16.38 — Tukar kerajaan di tengah penggal (maklum balas baris 130, mockup v16-tukar-kerajaan dipersetujui)
 
 - Kad **Tarik sokongan** (Tindakan › Kerajaan) untuk Presiden parti yang menjadi Ahli Parlimen kerajaan di bawah PM daripada gabungan lain.

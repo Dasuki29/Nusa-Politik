@@ -8,6 +8,9 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.39 */
+  ["Jawatan dikekalkan", "Posts kept"],
+  ["Jawatan yang waris pegang sendiri", "Posts the heir already holds"],
   /* v16.38 */
   ["GPS, GRS dan bebas", "GPS, GRS and independents"],
   ["GPS, GRS dan bebas bersetuju menyokong anda.", "GPS, GRS and independents agreed to support you."],

@@ -519,6 +519,13 @@
     var d = pool[Math.floor(rng(o)() * pool.length)]; k.governanceRating = CONFIG.RATING_AWAL; k.tekananPolitik = CONFIG.TEKANAN_AWAL; k.senatorMenteri = false;
     var r = lantikDi(p, k, d.tahap, d.nama, 'lantik_kanan'); return r && r.ok ? { ok: true, portfolio: d.nama, tahap: d.tahap } : { ok: false, ralat: r && r.ralat };
   }
+  /** v16.39 (baris 136): waris mengekalkan jawatan MB / KM atau Menteri yang sudah dipegang sebelum bapa bersara. */
+  function warisJawatan(kod, nama) {
+    var p = S().loadPlayer(), k = getKabinet(p), mb = kod === 'mb'; if (k.hasGovernmentRole) { return { ok: false, ralat: 'Sudah memegang jawatan kerajaan.' }; }
+    k.governanceRating = CONFIG.RATING_AWAL; k.tekananPolitik = CONFIG.TEKANAN_AWAL; var r = lantikDi(p, k, mb ? 'MENTERI_BESAR' : 'MENTERI_PENUH', nama, 'lantik_waris'); if (!r || !r.ok) { return { ok: false, ralat: r && r.ralat }; } if (mb) { return { ok: true }; }
+    var kata = function (s) { return String(s).toLowerCase().split(/[^a-z]+/).filter(function (x) { return x.length > 3 && x !== 'menteri'; }); }, w = kata(nama), skor = function (d) { return kata(d.nama).filter(function (x) { return w.indexOf(x) >= 0; }).length; };
+    var d = kolamSenator(p, 'MENTERI_PENUH').slice().sort(function (a, b) { return (b.nama === nama) - (a.nama === nama) || skor(b) - skor(a); })[0], k2 = getKabinet(S().loadPlayer()); k2.portfolioId = d && skor(d) ? d.id : ''; k2.senatorMenteri = true; r = simpan(k2, {}); return { ok: !!(r && r.ok) };
+  }
   function lucutJawatan(sebab) {
     var p = S() && S().loadPlayer();
     if (!p) { return null; }
@@ -812,7 +819,7 @@
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
     kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },
-    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
+    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, warisJawatan: warisJawatan, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
     laras: laras, tamatPenggal: tamatPenggal, lucutJawatan: lucutJawatan, prosesBulan: prosesBulan, acaraSemasa: acaraSemasa, jawabAcara: jawabAcara, ringkasan: ringkasan
   };
 });
