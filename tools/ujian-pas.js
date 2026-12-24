@@ -29,7 +29,12 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.selectOption('#s-parti', 'PAS'); await pg.waitForTimeout(2500);
   semak(/Perikatan Nasional/.test(await pg.textContent('#h-parti')), 'nota PAS pada skrin pendaftaran');
   const negeri = await pg.$$eval('#s-negeri option', (o) => o.map((x) => x.textContent));
-  semak(negeri.some((n) => /Kelantan/.test(n)) && !negeri.some((n) => /Sabah|Sarawak/.test(n)), 'negeri Semenanjung sahaja (' + negeri.length + ')');
+  semak(negeri.some((n) => /Kelantan/.test(n)) && negeri.some((n) => /Sabah/.test(n)) && negeri.some((n) => /Sarawak/.test(n)), 'negeri seluruh Malaysia (' + negeri.length + ')');
+  for (const [ng, bh, dn] of [['Sabah', /Sepanggar/, /Karambunai/], ['Sarawak', /Batang Lupar/, /Beting Maro/]]) {   // v16.32
+    await pg.selectOption('#s-negeri', { label: ng }); await pg.waitForTimeout(400);
+    const pilih = async (s, re) => { const v = await pg.$$eval(s + ' option', (o, r) => { const x = o.find((e) => new RegExp(r).test(e.textContent)); return x ? x.value : ''; }, re.source); if (v) { await pg.selectOption(s, v); await pg.waitForTimeout(300); } return !!v; };
+    semak(await pilih('#s-bahagian', bh) && await pilih('#s-dun', dn), 'kawasan PAS ' + ng); semak((await pg.$$('#s-cawangan option')).length > 3, 'cawangan PAS ' + ng);
+  }
   await pg.selectOption('#s-negeri', { label: 'Kelantan' }); await pg.waitForTimeout(400);
   await pg.selectOption('#s-bahagian', { index: 2 }); await pg.waitForTimeout(300);
   semak(/kuota kerusi Parlimen PAS/.test(await pg.textContent('#h-parti')), 'notis kuota PN selepas pilih Kawasan');

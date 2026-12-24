@@ -8,6 +8,15 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.32 */
+  ["PAS (mod penuh, komponen Perikatan Nasional): Cawangan, Kawasan (Yang Dipertua Kawasan) dan Pusat ikut Perlembagaan PAS. Kawasan operasi ialah seluruh Semenanjung, Sabah dan Labuan, serta 8 kawasan Parlimen di Sarawak; Cawangan ialah Daerah Mengundi (sekurang-kurangnya 25 ahli). Pemilihan parti setiap 2 tahun. PN bermula sebagai pembangkang persekutuan, dan memerintah Kelantan, Terengganu, Kedah dan Perlis.", "PAS (full mode, Perikatan Nasional component): Branch, Area (Yang Dipertua) and Centre follow the PAS Constitution. The operating area is all of the Peninsula, Sabah and Labuan, plus 8 parliamentary constituencies in Sarawak; a Branch is a Polling District (at least 25 members). Party elections every 2 years. PN starts in the federal opposition and governs Kelantan, Terengganu, Kedah and Perlis."],
+  ["PAS (seluruh Malaysia, PN, mod penuh)", "PAS (all of Malaysia, PN, full mode)"],
+  ["Kawasan Parlimen anda di luar kuota PAS dalam PN di Sabah; kerusi ini untuk rakan PN", "Your parliamentary seat is outside the PAS quota within PN in Sabah; it goes to a PN partner"],
+  ["Kawasan Parlimen anda di luar kuota PAS dalam PN di Sarawak; kerusi ini untuk rakan PN", "Your parliamentary seat is outside the PAS quota within PN in Sarawak; it goes to a PN partner"],
+  ["Kawasan Parlimen anda di luar kuota PAS dalam PN di Labuan; kerusi ini untuk rakan PN", "Your parliamentary seat is outside the PAS quota within PN in Labuan; it goes to a PN partner"],
+  ["DUN anda di luar kuota PAS dalam PN di Sabah; kerusi ini untuk rakan PN", "Your state seat is outside the PAS quota within PN in Sabah; it goes to a PN partner"],
+  ["DUN anda di luar kuota PAS dalam PN di Sarawak; kerusi ini untuk rakan PN", "Your state seat is outside the PAS quota within PN in Sarawak; it goes to a PN partner"],
+  ["GPS membentuk kerajaan negeri Sarawak. ADUN PN berada di blok pembangkang negeri.", "GPS forms the Sarawak state government. PN assemblymen sit in the state opposition bloc."],
   /* v16.31 */
   ["Pidato Calon", "Candidate Speech"],
   ["Berucap di hadapan perwakilan. Main sendiri untuk 6 hingga 16 mata kempen.", "Speak to the delegates. Play it yourself for 6 to 16 campaign points."],

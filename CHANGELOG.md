@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.32 — PAS di Sabah, Labuan dan Sarawak (maklum balas pemain di Threads, 24/12)
+
+- **Kawasan operasi PAS**: tambah 25 kawasan Parlimen Sabah, Labuan dan 8 di Sarawak (jumlah 199). Kedudukan dan ID Semenanjung tidak berubah, jadi simpanan lama selamat.
+- **Kuota PAS di Borneo**: Sabah 5 DUN dan 2 Parlimen; Sarawak 3 DUN dan 3 Parlimen. Kerusi lain perlu dirunding.
+- **Kekuatan kerusi**: Karambunai 0, kerusi kuota -6, kerusi lain -10. DUN dipertandingkan dalam PRN Sabah atau PRN Sarawak, Parlimen dalam PRU.
+- Rujukan: PAS menang DUN Karambunai dalam PRN Sabah 29/11/2025 (5 kerusi ditandingi). PAS Sarawak menyasarkan Beting Maro, Samariang dan Sebuyau, kemudian tidak bertanding dalam PRN 2026.
+- ANDAIAN: pilihan 8 Kawasan Sarawak, kerusi kuota selain yang disebut di atas, bilangan ahli dan ofset ialah angka permainan.
+
 ## v16.31 — Enam mini game 3D untuk tab Pemilihan dan Mesyuarat
 
 - **Pemilihan**: Pidato Calon (2 AP, sekali, 6 hingga 16 mata kempen, langkau 11), Santuni Perwakilan (1 AP, had 3 kali, sokongan 0 hingga 5), Malam kira undi (paparan sahaja; keputusan tidak berubah).

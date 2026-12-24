@@ -42,6 +42,8 @@
     TANGGUH: { peluang: 0.05, bulan: 1 },                                   // v13.61: Fasal 18(3), ANDAIAN peluang
     TAHUN_MULA: 2027, KITARAN_TAHUN: 2, BULAN_PUSAT: 9,                    // Fasal 38(2): setiap 2 tahun; ANDAIAN tahun mula dan bulan Muktamar
     PERWAKILAN: { asas: 4, ambang: 2000, setiap: 1000, maks: 15 },         // Fasal 18(5)
+    /* v16.32: kuota PAS di Borneo (ANDAIAN, kecuali Karambunai yang dimenangi PAS pada 2025 dan bilangan lima kerusi PAS dalam PRN Sabah 2025). Ofset: kubu / kuota / lain. */
+    BORNEO: { PL: ['P.171', 'P.184', 'P.194', 'P.200', 'P.201'], DUN: ['12_N.16', '12_N.17', '12_N.30', '12_N.52', '12_N.67', '13_N.07', '13_N.27', '13_N.29'], KUBU: ['12_N.16'], OFSET: { kubu: 0, kuota: -6, lain: -10 } },
     WAKIL_DEWAN: 40, WAKIL_PUSAT: 40,
     /* v13.32 (Fasa 2) ANDAIAN: angka permainan. */
     RESTU: { awal: 50, susut: 1, integritiTinggi: 80, naikIntegriti: 0.5, integritiRendah: 50, turunIntegriti: 1, ketuaUlamak: 0.5, siasatan: -5,
@@ -81,9 +83,11 @@
     var d = DATA(), kp = kodPL(p), pl = kp ? d.parlimen[kp] : null, dn = null;
     if (pl && p.kod && p.kod.dun && parseInt(p.kod.dun, 10) > 0) { var kd = pl.ng + '_N.' + String(parseInt(p.kod.dun, 10)).padStart(2, '0'); dn = d.dun[kd] ? Object.assign({ kod: kd }, d.dun[kd]) : null; }
     return { parlimen: pl ? Object.assign({ kod: kp }, pl) : null, dun: dn,
-      kuotaPL: !!(pl && pl.r <= CONFIG.KUOTA_PARLIMEN), kuotaDUN: !!(dn && dn.r <= CONFIG.KUOTA_DUN), bilBahagian: Object.keys(d.parlimen).length };
+      kuotaPL: !!(pl && (borneo(pl) ? CONFIG.BORNEO.PL.indexOf(kp) >= 0 : pl.r <= CONFIG.KUOTA_PARLIMEN)), kuotaDUN: !!(dn && (borneo(pl) ? CONFIG.BORNEO.DUN.indexOf(dn.kod) >= 0 : dn.r <= CONFIG.KUOTA_DUN)), bilBahagian: Object.keys(d.parlimen).length };
   }
+  function borneo(pl) { return !!pl && (pl.ng === '12' || pl.ng === '13' || pl.ng === '15'); }   // v16.32: Sabah, Sarawak, Labuan
   function sebabKuota(p, jenis) {
+    var kb = kawasan(p); if (borneo(kb.parlimen)) { return (jenis === 'PARLIMEN' ? 'Kawasan Parlimen anda' : 'DUN anda') + ' di luar kuota PAS dalam PN di ' + ({ '12': 'Sabah', '13': 'Sarawak', '15': 'Labuan' })[kb.parlimen.ng] + '; kerusi ini untuk rakan PN'; }
     return jenis === 'PARLIMEN' ? 'Kawasan Parlimen anda di luar kuota PAS dalam PN (kuota ' + CONFIG.KUOTA_PARLIMEN + ' kerusi; kerusi ini untuk rakan PN)'
       : 'DUN anda di luar kuota PAS dalam PN (kuota ' + CONFIG.KUOTA_DUN + ' kerusi; kerusi ini untuk rakan PN)';
   }
@@ -91,9 +95,10 @@
   function ofset(p, jenis) {
     var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m);
     if (!m) { return 0; }
+    if (borneo(k.parlimen)) { var B = CONFIG.BORNEO, kk = jenis === 'DUN' ? k.dun.kod : k.parlimen.kod; return B.KUBU.indexOf(kk) >= 0 ? B.OFSET.kubu : (jenis === 'DUN' ? k.kuotaDUN : k.kuotaPL) ? B.OFSET.kuota : B.OFSET.lain; }   // v16.32: PAS masih kecil di Borneo
     return m >= 85 ? 3 : m >= 70 ? 1 : m >= 55 ? -2 : -6;
   }
-  function lawan(p, jenis) { var k = kawasan(p), m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); return m >= 60 ? ['UMNO', 'Amanah'] : ['PKR', 'UMNO']; }
+  function lawan(p, jenis) { var k = kawasan(p); if (borneo(k.parlimen)) { return k.parlimen.ng === '13' ? ['GPS', 'PSB'] : jenis === 'DUN' ? ['Warisan', 'GRS'] : ['Warisan', 'UMNO']; } var m = jenis === 'DUN' ? (k.dun && k.dun.m) : (k.parlimen && k.parlimen.m); return m >= 60 ? ['UMNO', 'Amanah'] : ['PKR', 'UMNO']; }
   /** Negeri yang diperintah PN pada permulaan permainan (ANDAIAN). */
   function kerajaanNegeriAwal(nama) { return CONFIG.KERAJAAN_NEGERI.some(function (n) { return n.toLowerCase() === String(nama || '').toLowerCase(); }); }
 

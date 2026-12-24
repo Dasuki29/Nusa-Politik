@@ -53,9 +53,9 @@
     var n = String(negeri || ''), swk = /sarawak/i.test(n), sbh = /sabah|labuan/i.test(n);
     if (SW(kod)) { return swk; }
     if (kod === 'PKR' || kod === 'DAP') { return true; }
-    if (kod === 'AMANAH' || kod === 'BERSATU') { return !swk; }   // v13.89: BERSATU: Semenanjung, Sabah dan WP   // v13.56: Amanah: Semenanjung, Sabah dan Labuan
+    if (kod === 'AMANAH' || kod === 'BERSATU' || kod === 'PAS') { return !swk; }   // v13.89: BERSATU: Semenanjung, Sabah dan WP   // v13.56: Amanah: Semenanjung, Sabah dan Labuan
     if (kod === 'PBRS' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(kod)) { return sbh; }   // v13.54: GRS
-    if (kod === 'PPP' || kod === 'PAS' || kod === 'BERJASA' || kod === 'PSM' || kod === 'BERSAMA' || kod === 'MUDA' || kod === 'PEJUANG') { return !swk && !sbh; }
+    if (kod === 'PPP' || kod === 'BERJASA' || kod === 'PSM' || kod === 'BERSAMA' || kod === 'MUDA' || kod === 'PEJUANG') { return !swk && !sbh; }
     if (kod === 'WARISAN') { return !swk; }   // v13.55: Sabah, Labuan dan Semenanjung
     return !swk;                                                          // UMNO, MCA, MIC: Semenanjung dan Sabah
   }

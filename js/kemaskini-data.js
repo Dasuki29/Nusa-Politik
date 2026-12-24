@@ -17,6 +17,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.32', t: '2026-12-24', r: ['PAS kini di seluruh Malaysia', 'PAS is now across Malaysia'], b: [
+      { i: '🟢', w: 4, t: ['PAS di Sabah, Labuan dan Sarawak', 'PAS in Sabah, Labuan and Sarawak'], d: ['Daftar sebagai ahli PAS di Borneo. Karambunai ialah kubu kuat; kawasan lain lebih sukar.', 'Register as a PAS member in Borneo. Karambunai is a stronghold; other seats are harder.'] }], f: [] },
     { v: 'v16.31', t: '2026-12-24', r: ['Enam mini game 3D: Pemilihan dan Mesyuarat', 'Six 3D mini games: Elections and Meetings'], b: [
       { i: '🎤', w: 4, t: ['Pidato Calon', 'Candidate Speech'], d: ['Sebut tiga ayat tepat pada masanya untuk 6 hingga 16 mata kempen.', 'Time three lines well for 6 to 16 campaign points.'] },
       { i: '🤝', w: 3, t: ['Santuni Perwakilan', 'Meet the Delegates'], d: ['Jawab isu lima perwakilan sebelum masa tamat.', 'Answer five delegates before time runs out.'] },

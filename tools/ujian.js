@@ -2222,7 +2222,7 @@ ujian('v13.31 PAS: kitaran 2 tahun, perwakilan Kawasan (Fasal 18(5)), kuota PN, 
   let p = S.loadPlayer(); sama(p.parti, 'PAS');
   betul(M.adalahTahunPemilihan(p, 2027) && M.adalahTahunPemilihan(p, 2029) && !M.adalahTahunPemilihan(p, 2028), 'setiap 2 tahun dari 2027');
   sama(M.tahunSeterusnya(p, 2028), 2029); sama(g.MyPolitikElection.adalahTahunPemilihan(2031), true, 'enjin pemilihan ikut PAS');
-  const d = g.MyPolitikPASData; sama(Object.keys(d.parlimen).length, 165);
+  const d = g.MyPolitikPASData; sama(Object.keys(d.parlimen).length, 199, '165 Semenanjung + 26 Sabah / Labuan + 8 Sarawak (v16.32)');
   const kecil = Object.keys(d.parlimen).filter((k) => d.parlimen[k].a < 2000)[0], besar = Object.keys(d.parlimen).sort((a, b) => d.parlimen[b].a - d.parlimen[a].a)[0];
   if (kecil) { sama(M.perwakilan(kecil), 4, 'Kawasan < 2,000 ahli: 4 wakil'); }
   betul(M.perwakilan(besar) <= 15 && M.perwakilan(besar) > 4, 'maksimum 15 wakil');
@@ -2677,7 +2677,7 @@ ujian('v13.51 Lompat Parti: pilihan ikut negeri, syarat, gabung profil, Perkara 
   P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { aktif: null, status: { jenis: 'MP', kerusi: 'Pekan', kerajaan: true } }) });
   let p = S.loadPlayer(); const neg = p.negeri;
   const pl = LP.pilihan(p); betul(!pl.some((x) => x.kod === p.parti), 'parti sendiri tiada'); sama(pl.find((x) => x.kod === 'PBB').boleh, /sarawak/i.test(neg));
-  betul(LP.aktifDi('PKR', 'Sarawak') && !LP.aktifDi('UMNO', 'Sarawak') && LP.aktifDi('PBRS', 'Sabah') && !LP.aktifDi('PAS', 'Sabah') && LP.aktifDi('PAS', 'Kelantan'));
+  betul(LP.aktifDi('PKR', 'Sarawak') && !LP.aktifDi('UMNO', 'Sarawak') && LP.aktifDi('PBRS', 'Sabah') && LP.aktifDi('PAS', 'Sabah') && !LP.aktifDi('PAS', 'Sarawak') && !LP.aktifDi('BERJASA', 'Sabah') && LP.aktifDi('PAS', 'Kelantan'));
   const k = LP.kesan(p); sama(k.kerusi.length, 1); sama(k.ip, 500);
   const m = LP.mula('PAS'); betul(m.ok && /index\.html#daftar/.test(m.url), m.ralat); betul(/sedang diproses/.test(LP.kunci(S.loadPlayer())));
   const lama = S.loadPlayer(), dt = D.getFallbackData(), c = dt.negeri[0].bahagian[0].dun[0].cawangan[0];
@@ -6405,6 +6405,16 @@ ujian('v16.31: mini game Pemilihan dan Mesyuarat: nilai, had, kesan pada enjin',
   /* malam kira undi */
   const kp = { kod: 'x', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', tarikh: 't', menang: false, kedudukan: 5, jadual: [{ nama: 'A', undi: 90 }, { nama: 'B', undi: 60 }, { nama: 'C', undi: 50 }, { nama: 'D', undi: 40 }, { nama: 'Saya', undi: 20, pemain: true }] }; r = G.dataKira(kp); sama(r.calon.map((x) => x.nama).join(), 'A,Saya,B'); sama(r.juara, 0); sama(r.tinggi[0], 1);
   P.tetap({ pemilihan: Object.assign({}, L().pemilihan, { tahun: 2027, keputusan: { x: kp } }) }); betul(G.keputusanBaharu(L(), [])); sama(G.keputusanBaharu(L(), G.kunciKeputusan(L())), null);
+});
+
+ujian('v16.32: PAS di Sabah, Labuan dan Sarawak: kuota, kekuatan kerusi, jadual PRN sendiri', () => {
+  const M = g.MyPolitikPAS, d = g.MyPolitikPASData, jl = [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2026 }];
+  const m = (negeri, parlimen, dun) => { P.daftar({}); P.tetap({ parti: 'PAS', negeri, dun: dun ? 'x' : '', kod: { parlimen, dun }, jawatan: 'Ketua Bahagian', jawatanList: jl, ip: 3000, reputasi: 80 }); return S.loadPlayer(); };
+  let p = m('Sabah', '171', '16'); sama(M.kawasan(p).dun.n, 'Karambunai'); betul(M.kawasan(p).kuotaDUN); sama(M.ofset(p, 'DUN'), 0, 'kubu'); sama(PRU.getPRU(p).jenisPBB, 'PRN'); betul(PRU.kelayakan(p).DUN.boleh, PRU.kelayakan(p).DUN.sebab.join()); sama(M.lawan(p, 'DUN').join(), 'Warisan,GRS');
+  p = m('Sabah', '171', '18'); betul(!M.kawasan(p).kuotaDUN && /PN di Sabah/.test(M.sebabKuota(p, 'DUN'))); sama(M.ofset(p, 'DUN'), -10);
+  p = m('Sarawak', '201', '29'); sama(M.kawasan(p).dun.n, 'Beting Maro'); betul(M.kawasan(p).kuotaDUN && M.kawasan(p).kuotaPL); sama(M.lawan(p, 'DUN')[0], 'GPS'); sama(PRU.getPRU(p).tahunPRU, 2027);
+  p = m('WP Labuan', '166', null); betul(/PN di Labuan/.test(M.sebabKuota(p, 'PARLIMEN')));
+  sama(Object.keys(d.parlimen).filter((k) => d.parlimen[k].r <= 165).length, 165); betul(Object.keys(d.parlimen).filter((k) => ['12', '13', '15'].indexOf(d.parlimen[k].ng) >= 0).every((k) => d.parlimen[k].r > 165), 'kedudukan Semenanjung kekal'); S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
