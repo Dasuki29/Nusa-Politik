@@ -17,6 +17,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.31', t: '2026-12-24', r: ['Enam mini game 3D: Pemilihan dan Mesyuarat', 'Six 3D mini games: Elections and Meetings'], b: [
+      { i: '🎤', w: 4, t: ['Pidato Calon', 'Candidate Speech'], d: ['Sebut tiga ayat tepat pada masanya untuk 6 hingga 16 mata kempen.', 'Time three lines well for 6 to 16 campaign points.'] },
+      { i: '🤝', w: 3, t: ['Santuni Perwakilan', 'Meet the Delegates'], d: ['Jawab isu lima perwakilan sebelum masa tamat.', 'Answer five delegates before time runs out.'] },
+      { i: '🗳️', w: 3, t: ['Malam kira undi', 'Vote count night'], d: ['Keputusan jawatan anda kini diumumkan di pentas 3D.', 'Your party election results are now announced on a 3D stage.'] },
+      { i: '🏠', w: 3, t: ['Pengerusi Mesyuarat', 'Meeting Chair'], d: ['Ketua memilih siapa bercakap dan menjaga suasana.', 'The chair picks who speaks and keeps the mood under control.'] },
+      { i: '⚔️', w: 3, t: ['Perbahasan Usul', 'Motion Debate'], d: ['Fakta, Emosi atau Serangan: tiga pusingan menentang lawan.', 'Facts, Emotion or Attack: three rounds against an opponent.'] },
+      { i: '🏟️', w: 3, t: ['Pujuk blok perwakilan', 'Persuade delegate blocs'], d: ['Usul perhimpunan agung lulus jika lebih tiga blok menyokong.', 'A general assembly motion passes if more than three blocs support it.'] }], f: [
+      ['Setiap mini game boleh dilangkau dengan hasil purata.', 'Every mini game can be skipped for an average result.']] },
     { v: 'v16.30', t: '2026-12-24', r: ['Dana permulaan, sandaran dan siasatan SPRM', 'Starting money, backups and MACC investigations'], b: [
       { i: '💰', w: 4, t: ['Pilih dana permulaan', 'Choose your starting money'], d: ['Sederhana, Selesa atau Berada. Lebih kaya bermakna sokongan Akar Umbi lebih rendah.', 'Modest, Comfortable or Wealthy. Richer means lower Grassroots support.'] },
       { i: '🗑️', w: 4, p: 1, t: ['Halang siasatan SPRM', 'Obstruct an MACC investigation'], d: ['Musnahkan bukti atau guna orang dalam. Jika gagal, penjara lebih lama.', 'Destroy evidence or use an insider. If it fails, the jail term is longer.'] },

@@ -6389,6 +6389,24 @@ ujian('v16.30: dana permulaan, banglo, PA bulan sama, sandaran mingguan, halang 
   sama(T.keUntuk('Perwakilan ke PAU', 'PSENDIRI'), 'Perwakilan ke PA'); sama(T.keUntuk('Perwakilan ke PAU', 'UMNO'), 'Perwakilan ke PAU');
 });
 
+ujian('v16.31: mini game Pemilihan dan Mesyuarat: nilai, had, kesan pada enjin', () => {
+  const G = g.MyPolitikMini, E = g.MyPolitikElection, M = g.MyPolitikMeeting, M2 = g.MyPolitikMesyuarat2, L = () => S.loadPlayer(); let r;
+  sama([null, 3, 6, 9].map(G.mataPidato).join(), '11,6,11,16'); sama([null, -60, 0, 90].map(G.bonusDebat).join(), '3,-10,0,15'); sama(G.banding(0, 1), 1); sama(G.banding(1, 2), 1); sama(G.banding(2, 0), 1); sama(G.banding(0, 2), -1); sama(G.banding(1, 1), 0);
+  for (let n = 0; n <= 6; n++) { for (const q of [0, 0.5, 0.999]) { betul((G.sokonganBlok(n, () => q) > 50) === (n > 3), 'blok ' + n); } }
+  const z = { kiri: 40, lebar: 20, tepi: 9 }; sama([50, 35, 10, 68, 90].map((x) => G.nilaiSebut(x, z)).join(), '3,2,1,2,1');
+  P.daftar({ tahunAhli: 5 }); P.tetap({ tahun: 2026, bulan: 3, ap: 20, myr: 20000, ip: 200 }); sama(G.soalan(L(), 0).length, 5); sama(JSON.stringify(G.soalan(L(), 0)), JSON.stringify(G.soalan(L(), 0)), 'berbenih'); sama(G.giliran(L(), 'cawangan').length, 4); sama(G.lawanDebat(L(), 'x').length, 3);
+  /* kempen */
+  let k = E.senaraiKempen(L()).filter((x) => x.id === 'pidato_calon')[0]; betul(!k.boleh && /Daftar/.test(k.sebab), JSON.stringify(k)); const c = E.senaraiPertandingan(L()).filter((e) => e.terbuka && e.jenis === 'jawatan')[0]; if (c) { betul(E.daftarBertanding(c.kod).ok); const m0 = L().pemilihan.kempen.mata; r = E.jalankanKempen('pidato_calon', { skor: 9 }); betul(r.ok, r.ralat); sama(L().pemilihan.kempen.mata - m0, 16); betul(!E.jalankanKempen('pidato_calon', { skor: 9 }).ok, 'sekali'); }
+  const w0 = L().kesetiaan.perwakilan; r = E.jalankanKempen('santuni_perwakilan', { skor: 99 }); betul(r.ok, r.ralat); betul(L().kesetiaan.perwakilan - w0 <= 5 && L().kesetiaan.perwakilan > w0); const w1 = L().kesetiaan.perwakilan; E.jalankanKempen('santuni_perwakilan', { skor: 0 }); sama(L().kesetiaan.perwakilan, w1);
+  /* pengerusi */
+  P.daftar({}); P.tetap({ tahun: 2027, bulan: 4, ap: 10, jawatanList: [{ kod: 'ketua_cawangan', jawatan: 'Ketua Cawangan', peringkat: 'cawangan', kumpulan: 'utama', pangkat: 4, tahun: 2026 }], jawatan: 'Ketua Cawangan' }); sama(G.semakPengerusi(L(), 'cawangan'), null); r = M.mulaMesyuarat('cawangan'); betul(r.ok, r.ralat); sama(G.semakPengerusi(L(), 'cawangan'), ''); const a0 = L().kesetiaan.akarUmbi; r = G.pengerusikan('cawangan', 40, 60); betul(r.ok && r.akar === 3 && r.rep === 1, JSON.stringify(r)); betul(L().kesetiaan.akarUmbi > a0); betul(!G.pengerusikan('cawangan', 40, 60).ok, 'sekali'); betul(G.hasilPengerusi(50, 95).gagal);
+  /* undi blok menentukan keputusan */
+  const u = L().mesyuarat.cawangan.agenda.filter((x) => x.jenis === 'usul')[0]; betul(M.jangkaSokongan(L(), 'cawangan', u, 'pembawa', 'sokong') > 0); r = M.pilihPeranan('cawangan', u.id, 'pembawa', 'sokong', { sokonganTetap: 44 }); betul(r.ok && !r.keputusan.lulus && r.keputusan.undiSokong < r.keputusan.undiBantah, JSON.stringify(r.keputusan)); betul(!M2.bahasMini('pau', 'x', 'pembawa', 'sokong', 4).ok, 'tiada mesyuarat');
+  /* malam kira undi */
+  const kp = { kod: 'x', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', tarikh: 't', menang: false, kedudukan: 5, jadual: [{ nama: 'A', undi: 90 }, { nama: 'B', undi: 60 }, { nama: 'C', undi: 50 }, { nama: 'D', undi: 40 }, { nama: 'Saya', undi: 20, pemain: true }] }; r = G.dataKira(kp); sama(r.calon.map((x) => x.nama).join(), 'A,Saya,B'); sama(r.juara, 0); sama(r.tinggi[0], 1);
+  P.tetap({ pemilihan: Object.assign({}, L().pemilihan, { tahun: 2027, keputusan: { x: kp } }) }); betul(G.keputusanBaharu(L(), [])); sama(G.keputusanBaharu(L(), G.kunciKeputusan(L())), null);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

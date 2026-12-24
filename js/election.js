@@ -701,6 +701,17 @@
       id: 'simulasi_pengundian', nama: 'Simulasi Pengundian',
       penerangan: 'Tinjauan undi percubaan untuk menganggar peluang anda. Tiada kesan pada keputusan sebenar.',
       kesan: { ap: -1 }, mata: 0, maksKali: null, perluKod: true
+    },
+    /* v16.31: mini game 3D (js/mini-game.js, js/mini-3d.js). Angka di sini ialah nilai purata jika dilangkau. */
+    {
+      id: 'pidato_calon', nama: 'Pidato Calon', mini: 'pidato', perluDaftar: true,
+      penerangan: 'Berucap di hadapan perwakilan. Main sendiri untuk 6 hingga 16 mata kempen.',
+      kesan: { ap: -2, ip: 3 }, mata: 11, maksKali: 1
+    },
+    {
+      id: 'santuni_perwakilan', nama: 'Santuni Perwakilan', mini: 'baris',
+      penerangan: 'Bersalam dan menjawab isu lima perwakilan. Main sendiri untuk sokongan 0 hingga 5.',
+      kesan: { ap: -1, kesetiaan: { perwakilan: 3 } }, mata: 4, maksKali: 3
     }
   ];
 
@@ -716,6 +727,7 @@
     if (Et) { var hak = Et.semakHak(p, 'kempen'); if (!hak.boleh) { return { boleh: false, sebab: hak.sebab }; } }
     var kali = st.kempen.aktiviti[def.id] || 0;
     if (def.maksKali && kali >= def.maksKali) { return { boleh: false, sebab: 'Had ' + def.maksKali + ' kali bagi kitaran ini telah dicapai.' }; }
+    if (def.perluDaftar && !Object.keys(st.daftar || {}).some(function (k) { return !(st.keputusan || {})[k]; })) { return { boleh: false, sebab: 'Daftar bertanding dahulu.' }; }   // v16.31
     if (p.ap + (def.kesan.ap || 0) < 0) { return { boleh: false, sebab: 'AP tidak mencukupi (perlu ' + Math.abs(def.kesan.ap) + ').' }; }
     if (def.kesan.myr < 0 && !S.cukupDana(p, -def.kesan.myr)) { return { boleh: false, sebab: S.ralatDana(p, -def.kesan.myr) }; }   // v8.0: kos selepas pengali kesukaran
     return { boleh: true, sebab: '' };
@@ -728,7 +740,7 @@
     return KEMPEN.map(function (d) {
       var s = semakKempen(d, p, st || { kempen: { aktiviti: {} } }), kp = S.kesanPapar(p, d.kesan);   // v8.0: kos dipaparkan ikut tahap kesukaran
       return {
-        id: d.id, nama: d.nama, penerangan: d.penerangan, perluKod: !!d.perluKod,
+        id: d.id, nama: d.nama, mini: d.mini || null, penerangan: d.penerangan, perluKod: !!d.perluKod,
         tahap: etikaDef(p, d) ? etikaDef(p, d).tahap : 'neutral', modalSosial: etikaDef(p, d) ? etikaDef(p, d).modal || 0 : 0,
         peluangLapor: etikaDef(p, d) && etikaDef(p, d).risiko && p && etika() ? Math.round(etika().peluangLapor(etika().getEtika(p), etikaDef(p, d))) : 0,
         kos: { ap: Math.abs(d.kesan.ap || 0), myr: Math.abs(kp.myr || 0) },
@@ -760,6 +772,10 @@
     }
 
     st.kempen.aktiviti[def.id] = (st.kempen.aktiviti[def.id] || 0) + 1;
+    if (def.mini && opts.skor != null) {   // v16.31: hasil mini game menggantikan nilai purata
+      var MG = modKhas('MyPolitikMini', 'mini-game.js'); def = salin(def);
+      if (def.mini === 'pidato' && MG) { def.mata = MG.mataPidato(clamp(Number(opts.skor) || 3, 3, 9)); } else if (def.mini === 'baris') { def.kesan.kesetiaan.perwakilan = clamp(Math.round(Number(opts.skor) || 0), 0, 5); }
+    }
     st.kempen.mata = clamp(st.kempen.mata + def.mata, 0, 100);
     var Et = etika(), ed = etikaDef(p, def), eo = Et && ed ? Et.selepasAktiviti(p, ed, opts) : null;
     var r = S.applyEffects(salin(def.kesan), {

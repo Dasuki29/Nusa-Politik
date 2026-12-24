@@ -171,6 +171,7 @@ Modul utama dalam `js/`:
 | `js/sumpah-3d.js`, `tools/dewan3d/sumpah.mjs` (v16.27) | Istiadat angkat sumpah 3D |
 | `js/pegawai.js`, `js/pegawai-ui.js` (v16.29) | Jawatan lantikan politik dan Pembantu Peribadi |
 | `js/keluarga-pilihan.js`, `js/keluarga-pilihan-ui.js` (v16.29) | Nama keluarga, perancangan anak, cadangan anak oleh Presiden |
+| `js/mini-game.js`, `js/mini-3d.js` | Mini game 3D Pemilihan dan Mesyuarat: peraturan dan paparan (v16.31) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -363,6 +364,7 @@ node tools/ujian-ceramah3d.js        # pelayar: Ceramah Perdana 3D: batal, tiga 
 node tools/ujian-pejabat3d.js        # pelayar: Pejabat Anda 3D: tahap ikut jawatan, isi bilik, pintasan, babak pindah, enjin gagal (EN=1) v16.03
 node tools/ujian-undi3d.js           # pelayar: Malam Pengiraan Undi 3D: jumlah kerusi & undi sama dengan permainan, langkau, tonton semula, padanan 222 kawasan (EN=1) v16.02
 node tools/ujian-pilihan.js          # pelayar: lantikan politik, PA, pilihan keluarga (EN=1, SKRIN=awalan) v16.29
+node tools/ujian-mini3d.js           # pelayar: enam mini game 3D Pemilihan dan Mesyuarat, termasuk tanpa WebGL (EN=1, SKRIN=awalan) v16.31
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

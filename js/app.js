@@ -1677,6 +1677,7 @@
       if (lv.status === 'boleh_mula') {
         hk += '<div style="margin-top:12px"><button type="button" class="btn btn--primary" data-act="mula" data-lvl="' + lv.kod + '" data-fk="mula:' + lv.kod + '">Mulakan ' + esc(lv.nama) + '</button></div>';
       }
+      if (lv.status === 'sedang' && W.NusaMini3D) { hk += W.NusaMini3D.kadPengerusi(p, lv.kod); }   // v16.31
       if (lv.status === 'sedang' || lv.status === 'selesai') {
         (lv.agenda || []).forEach(function (u) {
           hk += '<div class="item" style="margin-top:12px"><div class="item__head"><div class="item__title">' + esc(u.tajuk) + (u.sumber === 'sayap' ? ' <span class="badge badge--gold">Usul Sayap</span>' : '') + '</div>' +
@@ -2106,10 +2107,21 @@
     render();
     if (pilih === 'bulan') { await lanjutBulan(); }
   }
+  /** v16.31: Malam Kira Undi 3D bagi keputusan jawatan Bahagian / Pusat yang baharu (animasi sahaja). */
+  async function malamKira(lama) {
+    var MG = W.MyPolitikMini, M3 = W.NusaMini3D; if (!MG || !M3 || !M3.guna()) { return; }
+    try { var k = MG.keputusanBaharu(S.loadPlayer(), lama || []); if (k) { await M3.kira(k); } } catch (e) { /* animasi tidak kritikal */ }
+  }
+  async function kempenMini(id) {
+    var M3 = W.NusaMini3D, d = E.senaraiKempen().filter(function (k) { return k.id === id; })[0], v = null; if (!d || !d.boleh) { toast(d ? d.sebab : 'Tindakan gagal.', 'ralat'); return; }
+    if (M3 && M3.guna()) { v = d.mini === 'pidato' ? await M3.pidato() : await M3.baris(d.kali); if (v === undefined) { return; } }
+    var r = E.jalankanKempen(id, v == null ? {} : { skor: v }); state.mesej.kempen = r.ok ? esc(r.mesej) : ''; if (W.MyPolitikUndo) { W.MyPolitikUndo.rawak(); } render(); lapor(r);
+  }
   async function tutupDanRingkas(lvl) {
-    var r = M.tutupMesyuarat(lvl);
+    var lamaK = W.MyPolitikMini ? W.MyPolitikMini.kunciKeputusan(S.loadPlayer()) : [], r = M.tutupMesyuarat(lvl);
     render();
     if (!r.ok) { toast(r.ralat, 'ralat'); return; }
+    await malamKira(lamaK);
     await tunjukRingkasan(r.ringkasan);
     if (/bahagian/.test(lvl) && W.MyPolitikNegeri) { await tawarkanLobi(W.MyPolitikNegeri); await tawarkanLobi(W.MyPolitikNegeri.sayap); }                  // v7.34: lobi Presiden selepas keputusan Bahagian
   }
@@ -2339,8 +2351,9 @@
     else if (act === 'undi') {
       modal({ tajuk: 'Hari Mengundi', isi: '<p>Jalankan pengundian sekarang? Keputusan tidak boleh diubah, dan kemenangan atau kekalahan mempengaruhi jawatan anda.</p>',
         butang: [{ label: 'Belum', nilai: false }, { label: 'Undi Sekarang', nilai: true, kelas: 'btn--gold' }] })
-        .then(function (ya) { if (ya) { operasiPemilihan(function () { return E.jalankanPemilihan(kod); }); } });
+        .then(async function (ya) { if (!ya) { return; } var lama = W.MyPolitikMini ? W.MyPolitikMini.kunciKeputusan(S.loadPlayer()) : [], hs = E.jalankanPemilihan(kod); if (hs.ok) { await malamKira(lama); } operasiPemilihan(function () { return hs; }); });
     }
+    else if (act === 'kempen' && /^(pidato_calon|santuni_perwakilan)$/.test(t.getAttribute('data-id'))) { kempenMini(t.getAttribute('data-id')); }   // v16.31
     else if (act === 'kempen') {
       var r = E.jalankanKempen(t.getAttribute('data-id'), { kod: state.kodSimulasi || undefined });
       state.mesej.kempen = r.ok ? esc(r.mesej) : ''; render();

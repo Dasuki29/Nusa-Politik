@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.31 — Enam mini game 3D untuk tab Pemilihan dan Mesyuarat
+
+- **Pemilihan**: Pidato Calon (2 AP, sekali, 6 hingga 16 mata kempen, langkau 11), Santuni Perwakilan (1 AP, had 3 kali, sokongan 0 hingga 5), Malam kira undi (paparan sahaja; keputusan tidak berubah).
+- **Mesyuarat**: Pengerusi (Akar Umbi -4 hingga +4 dan Reputasi), Perbahasan Usul (bonus -10 hingga +15, langkau +3), Pujuk blok perwakilan (6 blok, 3 pujukan, lulus jika lebih 3).
+- Peraturan dalam `js/mini-game.js`, paparan dalam `js/mini-3d.js`, babak 3D dalam `tools/dewan3d/mini.mjs`. Tanpa WebGL, permainan masih berjalan tanpa latar 3D. Batal sebelum mula tidak menggunakan AP.
+- Imbangan disimulasi: peluang lulus dengan memujuk blok hampir sama dengan cara biasa (sokongan 50: 48% berbanding 51%).
+- ANDAIAN: semua angka ialah angka permainan.
+
 ## v16.30 — Dana permulaan, sandaran mingguan, halang siasatan (maklum balas baris 84, 99, 112, 125, 126, 127, 128)
 
 - **Pembantu Peribadi** (127): AP +1 dan gaji berkuat kuasa pada bulan diambil (sekali sebulan) dan dipaparkan dalam pratonton bulan.

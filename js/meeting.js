@@ -786,9 +786,15 @@
 
   function selesaikanUsul(usul, pengaruh, hadir, rng) {
     var sokongan = clamp(Math.round(popBersih(usul) + pengaruh + normal(rng, 0, CONFIG.SISIHAN_RAWAK)), 0, 100);   // v14.61: tolak blok penentang
+    return kiraUndi(sokongan, hadir);
+  }
+  function kiraUndi(sokongan, hadir) {
     var sokong = Math.round(hadir * clamp(sokongan / 100, 0.02, 0.98));
     return { lulus: sokong > hadir - sokong, sokongan: sokongan, hadir: hadir, undiSokong: sokong, undiBantah: hadir - sokong };
   }
+
+  /** v16.31: sokongan jangkaan (tanpa rawak) bagi peranan pemain, termasuk lobi. */
+  function jangkaSokongan(p, peringkat, usul, peranan, pendirian) { labelSayap(p); return clamp(Math.round(popBersih(usul) + pengaruhPemain(p, peringkat, peranan, pendirian) + (Number(usul.lobiBonus) || 0)), 0, 100); }
 
   /** v14.61: populariti bersih = populariti − blok penentang. */
   function popBersih(usul) { return (Number(usul && usul.populariti) || 50) - (Number(usul && usul.penentang) || 0); }
@@ -1001,7 +1007,8 @@
 
     var rng = opts.rng || Math.random;
     var M2p = m2(), ub = M2p && M2p.ubahSuai ? M2p.ubahSuai(p, peringkat, usul, peranan, pendirian, opts) : null;   // v14.79: lobi, bahas interaktif, draf / tergempar, pakatan
-    var hasil = selesaikanUsul(usul, pengaruhPemain(p, peringkat, peranan, pendirian) + (ub ? ub.pengaruh : 0), bilHadir(p, peringkat), rng);
+    var hasil = opts.sokonganTetap != null ? kiraUndi(clamp(Math.round(Number(opts.sokonganTetap) || 0), 0, 100), bilHadir(p, peringkat)) :   // v16.31: undi blok PAU (js/mini-game.js)
+      selesaikanUsul(usul, pengaruhPemain(p, peringkat, peranan, pendirian) + (ub ? ub.pengaruh : 0), bilHadir(p, peringkat), rng);
     var kesan = kesanPeranan(peranan, pendirian, hasil.lulus, usul);
     if (ub && kesan.ip > 0 && ub.faktorIP !== 1) { kesan.ip = Math.round(kesan.ip * ub.faktorIP); }
     if (ub && ub.rep) { kesan.reputasi += ub.rep; }
@@ -1200,7 +1207,7 @@
     TEMA_PRESIDEN: TEMA_PRESIDEN, UCAPAN: UCAPAN, presidenPemain: presidenPemain, ucapanPresiden: ucapanPresiden,
     PERINGKAT: PERINGKAT,
     KOLAM: KOLAM, KOLAM_PARTI: KOLAM_PARTI, TEMA_PARTI: TEMA_PARTI, senaraiPusat: senaraiPusat, peranSayap: peranSayap, bilHadir: bilHadir, janaAgendaUji: janaAgenda,
-    pengerusi: pengerusi, pengerusiPonteng: pengerusiPonteng, sokonganPeranan: sokonganPeranan, popBersih: popBersih, senaraiPeranan: senaraiPeranan, kesukaran: kesukaran, faktorKesukaran: faktorKesukaran, pengaruhPemain: pengaruhPemain,
+    jangkaSokongan: jangkaSokongan, pengerusi: pengerusi, pengerusiPonteng: pengerusiPonteng, sokonganPeranan: sokonganPeranan, popBersih: popBersih, senaraiPeranan: senaraiPeranan, kesukaran: kesukaran, faktorKesukaran: faktorKesukaran, pengaruhPemain: pengaruhPemain,
     getKeadaanMesyuarat: getKeadaanMesyuarat,
     getStatusPerwakilan: getStatusPerwakilan,
     getRingkasan: getRingkasan,
