@@ -71,7 +71,7 @@
   var WARNA_PAS = { PARTI: '#0A7A3B', RAKAN: '#0B2A5B', BN: '#0A7A3B', LAIN: '#9AA0AA', PH: '#D7263D', PN: '#2D50B8', LAWAN: '#B5838D' };
   /* v13.34: pemain PKR: parti = merah PH, rakan (GPS, GRS) = ungu, slot lawan 'PH' dalaman = Barisan Nasional (biru). */
   var WARNA_PKR = { PARTI: '#E10600', RAKAN: '#7A4FD0', BN: '#E10600', LAIN: '#9AA0AA', PH: '#2D50B8', PN: '#0F7B5F', LAWAN: '#B5838D' };
-  function pemainParti(p, k) { try { var q = p || (S && S.loadPlayer ? S.loadPlayer() : null); return !!q && q.parti === k; } catch (e) { return false; } }
+  function pemainParti(p, k) { try { var q = p || (S && S.loadPlayer ? S.loadPlayer() : null); return !!q && (W.MyPolitikGabunganSendiri ? W.MyPolitikGabunganSendiri.kodP(q) : q.parti) === k; } catch (e) { return false; } }
   function pemainPAS(p) { return pemainParti(p, 'PAS') || pemainParti(p, 'BERSATU') || pemainParti(p, 'PEJUANG'); }   // v13.89: pemain PN
   function pemainPH(p) { return pemainParti(p, 'PKR') || pemainParti(p, 'DAP') || pemainParti(p, 'AMANAH'); }   // v13.37: DAP juga
   function warnaH(kod, p) { return (pemainPAS(p) ? WARNA_PAS : pemainPH(p) ? WARNA_PKR : WARNA_H)[kod]; }

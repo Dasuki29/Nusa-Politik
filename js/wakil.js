@@ -25,10 +25,11 @@
   function acak(t) { return benih(t)(); }
   function borneo(s) { return /^(12|13|15)$/.test(String(s.negeri)); }
   function SW(k) { return /^(PBB|PRS|SUPP|PDP|PSB)$/.test(k); }
+  function kodP(p) { var G = root.MyPolitikGabunganSendiri || null; if (!G && typeof require === 'function') { try { G = require('./gabungan-sendiri.js'); } catch (e) { G = null; } } return G && G.kodP ? G.kodP(p) : p && p.parti; }   // v16.47: parti yang bertukar gabungan
   function kodG(p) { var G = root.MyPolitikGabunganSendiri || null; if (!G && typeof require === 'function') { try { G = require('./gabungan-sendiri.js'); } catch (e) { G = null; } } return G ? G.wakilKod(p) : p && p.parti; }   // v16.13: parti sendiri dalam gabungan
   function PN(p) { return /^(PAS|BERSATU)$/.test(kodG(p)); }
   function PH(p) { return /^(PKR|DAP|AMANAH)$/.test(kodG(p)); }
-  function labelGab(p) { return SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : p.parti === 'BERJASA' ? 'BERJASA' : p.parti === 'PSM' ? 'PSM' : p.parti === 'BERSAMA' ? 'BERSAMA' : p.parti === 'MUDA' ? 'MUDA' : kodG(p) === 'PSENDIRI' ? (p.partiSendiri && p.partiSendiri.gs ? p.partiSendiri.gs.sk : 'PSENDIRI') : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
+  function labelGab(p) { return kodP(p) === 'TGSOLO' ? p.parti : SW(p.parti) ? 'Perpaduan' : PN(p) ? 'PN' : PH(p) ? 'PH' : kodP(p) === 'BERJASA' ? 'BERJASA' : kodP(p) === 'PSM' ? 'PSM' : kodP(p) === 'BERSAMA' ? 'BERSAMA' : kodP(p) === 'MUDA' ? 'MUDA' : kodG(p) === 'PSENDIRI' ? (p.partiSendiri && p.partiSendiri.gs ? p.partiSendiri.gs.sk : 'PSENDIRI') : p.parti === 'WARISAN' ? 'Warisan' : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? 'Perpaduan' : 'BN'; }
   /** v16.25 (maklum balas baris 114): label YB pembangkang yang menyoal pemain kerajaan. Tolak gabungan sendiri dan rakan dalam kerajaan; [] = tidak pasti. */
   function gabunganLawan(p, dun) {
     var g = labelGab(p), kn = (p && p.kerusiNasional) || {}, P = PR(), n = (P && P.getPRU ? P.getPRU(p).nasional : null) || {}, rakan = dun ? [] : [].concat(kn.gabungan || [], n.gabungan || []);
@@ -107,7 +108,7 @@
   function data() { var K = KP(); return K && K.dataSegera ? K.dataSegera() : null; }
   function susun(p) {
     var d = data(); if (!p || !d || !p.kerusiNasional) { return null; } var b = blokKini(p); if (!b) { return null; }
-    var st = statusMP(p), k = JSON.stringify([p.id, p.parti, b, p.kerusiNasional.tahun, p.kerusiNasional.bulan, p.kerusiNasional.perubahan, st, (p.kerusiSejarah || []).length, p.kerusiNasional.lompatDari, kodG(p)]);
+    var st = statusMP(p), k = JSON.stringify([p.id, p.parti, kodP(p), b, p.kerusiNasional.tahun, p.kerusiNasional.bulan, p.kerusiNasional.perubahan, st, (p.kerusiSejarah || []).length, p.kerusiNasional.lompatDari, kodG(p)]);
     if (cS.k !== k) { cS = { k: k, v: susunSebenar(p, d, b) }; } return cS.v;
   }
 

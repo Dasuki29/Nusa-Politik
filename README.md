@@ -181,6 +181,7 @@ Modul utama dalam `js/`:
 | `js/gaji.js` | Gaji jawatan awam ikut kadar sebenar dan negeri, serta potongan (v16.42) |
 | `js/projek-kawasan.js`, `js/projek-kawasan-ui.js` | Projek besar kawasan dengan baki peruntukan (v16.42) |
 | `js/legasi-pm.js`, `js/legasi-pm-ui.js` | Diplomasi PM, pelabur asing, projek negara, kedudukan ASEAN, rekod penggal PM dan MB (v16.44) |
+| `js/tukar-gabungan.js`, `js/tukar-gabungan-ui.js` | Presiden parti sedia ada menukar gabungan (v16.47) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -386,6 +387,7 @@ node tools/ujian-mula-bebas.js   # pelayar: mula sebagai calon Bebas (EN=1, SWK=
 node tools/ujian-projek-kawasan.js   # Projek Kawasan dan penyata gaji (pelayar)
 node tools/ujian-ingat-dun.js   # Senarai ADUN dan peringatan mesyuarat (pelayar)
 node tools/ujian-legasi-pm.js   # Legasi PM dan MB (pelayar; MB=1 untuk Menteri Besar)
+node tools/ujian-tukar-gabungan.js      # tukar gabungan (v16.47)
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

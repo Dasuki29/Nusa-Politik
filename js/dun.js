@@ -315,7 +315,7 @@
 
   function ringkasan(p) {
     var d = getSidang(p), k = kerusi(p), sb = senaraiBentang(p);
-    var GSm = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'), GSg = GSm ? GSm.gab(p) : null;   // v16.13
+    var GSm = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'), GSg = GSm ? GSm.gab(p) : null, TGm = modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'), TGg = TGm ? TGm.kini(p) : null; if (TGg) { GSg = TGg === 'SOLO' ? p.parti : TGg; }   // v16.13
     return { aktif: aktif(p), dun: true, peranan2: statusADUN(p) ? 'ADUN' : 'EXCO', kerusi: k, ambang: k ? k.ambang : 0, kerajaan: adaKerajaan(p), kestabilan: aktif(p) ? kestabilan(p) : null, rating: rating(p),
       menteri: exco(p), bolehBentang: bolehBentang(p), bentang: sb, undi: undiSemasa(p), tp: tpSemasa(p), soalan: soalanSemasa(p), sejarah: d.sejarah || [],
       peranan: statusADUN(p) ? 'ADUN' : 'EXCO', portfolio: exco(p) ? (peranKabinet(p).portfolioName || '') : '',

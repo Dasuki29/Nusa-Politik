@@ -1,6 +1,13 @@
 # Catatan Perubahan
 
-## [v16.46] - 2026-12-24
+## v16.47 — Tukar gabungan (maklum balas baris 154, mockup v16-tukar-gabungan dipersetujui)
+### Ditambah
+- `js/tukar-gabungan.js` dan `-ui.js`: Presiden MUDA, PSM, BERSAMA, PEJUANG, BERJASA, MCA, MIC, PPP, AMANAH dan BERSATU boleh kekal, bersendirian atau menyertai BN, PH atau PN.
+- Undian Majlis Tertinggi dengan tiga hujah, tawaran kuota, keputusan selepas tiga bulan, larangan 24 bulan dan had sekali setiap penggal.
+### Diubah
+- `gabungan-sendiri.js`: `kodP` dan `ahliKecil`; semakan gabungan dalam paparan, PRU, Dewan, PRK, EXCO dan rundingan ikut gabungan semasa.
+
+## v16.46 — Keluhan, usul dan pindaan lebih pelbagai; umur pasangan dan poligami; gaji GLC lama (maklum balas baris 156, 157)
 ### Ditambah
 - 17 keluhan rakyat baharu (`kaw` bandar/luar bandar, `bila` bulan); keluhan tidak berulang dalam empat keluhan terakhir.
 - 24 usul mesyuarat baharu (cawangan, bahagian, pusat) dan enam bentuk pindaan (`PINDAAN_JENIS`).

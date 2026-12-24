@@ -624,6 +624,7 @@
     if (KNg) { peristiwa = peristiwa.concat(KNg.prosesBulan().peristiwa || []); }
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)
     if (PPM && PPM.prosesBulan) { peristiwa = peristiwa.concat(PPM.prosesBulan().peristiwa || []); }
+    var TGb = muat('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGb) { peristiwa = peristiwa.concat(TGb.prosesBulan().peristiwa || []); }   // v16.47
     var LGP = muat('MyPolitikLegasiPM', 'legasi-pm.js'); if (LGP) { peristiwa = peristiwa.concat(LGP.prosesBulan().peristiwa || []); }   // v16.44
     var TPMm = muat('MyPolitikTPM', 'tpm.js');                                                   // v14.37: Pejabat TPM (portfolio rangkap, acara Pemangku PM)
     if (TPMm && TPMm.prosesBulan) { peristiwa = peristiwa.concat(TPMm.prosesBulan().peristiwa || []); }

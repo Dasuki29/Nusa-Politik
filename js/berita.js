@@ -200,7 +200,7 @@
   }
   function pihakKerajaan(p) {
     var k = p.kerusiNasional; if (k && typeof k.kerajaan === 'boolean') { var B = modul('MyPolitikBebas', 'bebas.js'), sk = B && B.sikap ? B.sikap(p) : null; return sk ? sk === 'kerajaan' : k.kerajaan; }
-    return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB|PSENDIRI|BERSAMA|MUDA|PEJUANG)$/.test((modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js') || { wakilKod: function (z) { return z.parti; } }).wakilKod(p) || 'UMNO');
+    return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB|PSENDIRI|BERSAMA|MUDA|PEJUANG|TGSOLO)$/.test((modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js') || { wakilKod: function (z) { return z.parti; } }).wakilKod(p) || 'UMNO');
   }
   function skorJawatan(x) { return /^Presiden/.test(x) ? 93 : /Timbalan Presiden|Naib Presiden/.test(x) ? 84 : /Perwakilan/.test(x) ? 41 : /Majlis|MKT|Pusat|Malaysia|Kebangsaan|Jawatankuasa Kerja/.test(x) ? 78 : /Negeri|Perhubungan/.test(x) ? 72 : /Cawangan|Ranting/.test(x) ? 48 : /Ketua/.test(x) ? 71 : 55; }
 
