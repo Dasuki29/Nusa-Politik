@@ -6417,6 +6417,35 @@ ujian('v16.32: PAS di Sabah, Labuan dan Sarawak: kuota, kekuatan kerusi, jadual 
   sama(Object.keys(d.parlimen).filter((k) => d.parlimen[k].r <= 165).length, 165); betul(Object.keys(d.parlimen).filter((k) => ['12', '13', '15'].indexOf(d.parlimen[k].ng) >= 0).every((k) => d.parlimen[k].r > 165), 'kedudukan Semenanjung kekal'); S.clearPlayer();
 });
 
+ujian('v16.33 Krisis Negara: amaran, mesyuarat, kejutan, tamat, pemulihan, peranan bukan PM', () => {
+  const K = g.MyPolitikKrisisNegara, L = () => S.loadPlayer(), nol = () => 0, satu = () => 0.99; let r;
+  const pm = (o) => { P.daftar({}); P.tetap(Object.assign({ tahun: 2030, bulan: 3, ap: 30, reputasi: 60, myr: 50000, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri', popularitiNasional: 50 } }, o || {})); };
+  const maju = () => { const p = L(); P.tetap({ bulan: p.bulan % 12 + 1, tahun: p.bulan === 12 ? p.tahun + 1 : p.tahun, ap: 30 }); };
+  pm(); sama(K.keadaan(L()).aktif, null); betul(!K.mesyuarat(['selamat', 'tunai']).ok, 'tiada krisis'); K.prosesBulan({ rng: satu }); sama(K.keadaan(L()).aktif, null, 'tiada nasib');
+  let urut = [0.01, 0, 0, 0.5], i = 0; r = K.prosesBulan({ rng: () => urut[Math.min(i++, 3)], id: 'banjir' }); let a = K.keadaan(L()).aktif; sama(a.fasa, 'amaran'); sama(a.krisis.id, 'banjir'); sama(a.peranan, 'pm'); betul(/Amaran awal/.test(r.peristiwa[0].mesej)); const t0 = a.tahap;
+  betul(K.arahan('laporan').ok); betul(K.arahan('sedia').ok); betul(!K.arahan('pantau').ok, 'sekali'); a = K.keadaan(L()).aktif; sama(a.tahap, t0 - 15); sama(K.keadaan(L()).dana, 2.8); sama(L().ap, 28);
+  maju(); K.prosesBulan({ rng: satu }); a = K.keadaan(L()).aktif; sama(a.fasa, 'kabinet'); betul(!K.mesyuarat(['selamat']).ok); betul(!K.mesyuarat(['selamat', 'selamat']).ok); betul(K.tekanan(L()) > 0);
+  r = K.mesyuarat(['selamat', 'tunai']); betul(r.ok, r.ralat); betul(!K.mesyuarat(['luar', 'tunai']).ok, 'sekali sebulan'); a = K.keadaan(L()).aktif; sama(a.jangka, Math.max(0, a.tahap + 10 - 28)); sama(K.keadaan(L()).dana, 1.8); betul(a.langkah[0].turun < 18, 'ulang kurang berkesan');
+  sama(L().kabinet.popularitiNasional, 53);
+  /* kejutan */
+  P.tetap({ krisisNegara: Object.assign({}, L().krisisNegara, { aktif: Object.assign({}, L().krisisNegara.aktif, { tahap: 60, kejutan: { i: 0 } }) }) }); betul(K.keadaan(L()).aktif.kejutan.nama); betul(K.jawabKejutan('baiki').ok); betul(!K.jawabKejutan('baiki').ok);
+  /* tamat dan pemulihan */
+  P.tetap({ krisisNegara: Object.assign({}, L().krisisNegara, { aktif: Object.assign({}, L().krisisNegara.aktif, { tahap: 20, potong: 28 }) }) }); maju(); r = K.prosesBulan({ rng: satu }); betul(r.peristiwa.some((e) => /Krisis tamat/.test(e.mesej)), JSON.stringify(r.peristiwa)); const q = K.keadaan(L()); betul(q.pulih && q.rekod.length === 1 && /^[AB]/.test(q.pulih.gred), JSON.stringify(q.pulih));
+  betul(K.pulihkan('tebat').ok); betul(L().krisisNegara.tebat.banjir > 0); sama(K.keadaan(L()).pulih, null); betul(!K.pulihkan('tamat').ok);
+  sama(K.gred(58, 3, 1.3)[0], 'B+'); sama(K.gred(100, 10, 3)[0], 'D'); sama([10, 30, 55, 80].map(K.aras).join(), '0,1,2,3');
+  /* wang habis: Januari diisi semula; langkah tanpa dana dikunci */
+  P.tetap({ bulan: 1, krisisNegara: { dana: 0, danaTahun: 2029, akhir: 99999 }, mof: undefined }); K.prosesBulan({ rng: satu }); sama(K.keadaan(L()).dana, 3);
+  /* peranan lain */
+  const kr = (id, f) => ({ aktif: { id: id, negeri: 'Kelantan', fasa: f || 'tindakan', tahap: 60, puncak: 60, mula: 2030 * 12 + 3, sej: [60], guna: {}, kejutSudah: [] }, dana: 3 });
+  pm({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kesihatan' }, krisisNegara: kr('wabak') }); sama(K.keadaan(L()).aktif.peranan, 'menteri'); betul(!K.arahan('sedia').ok); betul(K.bertindak('cadang', { rng: nol }).ok); betul(!K.bertindak('cadang').ok, 'sekali');
+  maju(); r = K.prosesBulan({ rng: nol }); sama(L().krisisNegara.aktif.tahap, 60 + 10 - 16 - 8);
+  pm({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR' }, krisisNegara: kr('banjir') }); sama(K.keadaan(L()).aktif.peranan, 'mb'); betul(K.bertindak('negeri').ok);
+  pm({ kabinet: null, pru: Object.assign({}, PRU.getPRU(L()), { status: { jenis: 'MP', kerusi: 'X', kerajaan: false } }), krisisNegara: kr('siber') }); sama(K.keadaan(L()).aktif.peranan, 'pembangkang'); betul(!K.bertindak('padang').ok); betul(K.bertindak('kritik').ok);
+  pm({ kabinet: null, pru: null, krisisNegara: kr('siber') }); sama(K.keadaan(L()).aktif.peranan, ''); betul(!K.bertindak('padang').ok);
+  let n = 0; while (L().krisisNegara.aktif && n++ < 12) { maju(); K.prosesBulan({ rng: () => 0.5 }); } betul(n < 12, 'NPC menamatkan krisis'); K.KRISIS.forEach((k) => { betul(K.KAT[k.kat] && K.KAT[k.kat].langkah.length === 4 && K.KAT[k.kat].kejutan.length === 3, k.id); });
+  const B = g.NusaBerita || g.MyPolitikBerita; if (B && B.tafsir) { sama(B.tafsir({ tindakan: 'krisis_neg_mula', nama: 'Krisis bermula: Banjir besar | Johor' }, L()).k, 'krisis_neg'); } S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

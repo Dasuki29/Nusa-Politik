@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.33 — Krisis Negara (maklum balas baris 106 bahagian 7, mockup v16-krisis-negara dipersetujui)
+
+- Sembilan krisis dalam lima kategori. Fasa: amaran awal, Mesyuarat Kabinet, tindakan bulanan (dua langkah, 2 AP), pemulihan. Kad di tab Tindakan dan sub-tab baharu Pejabat PM › Krisis.
+- Tahap 0 hingga 100: naik 10 sebulan (4 selepas tiga bulan), tamat di bawah 15 atau selepas 10 bulan (gred D). Kejutan bertindih 35% sebulan, paling banyak dua setiap krisis. Kritikal tiga bulan: 3 MP goyah.
+- Dana kecemasan RM 3.0 bilion setahun; baki daripada rizab MOF jika ada. Tebatan mengurangkan risiko krisis yang sama separuh selama 3 tahun.
+- Peranan lain: Menteri berkaitan, MB / KM / Premier, wakil rakyat kerajaan dan pembangkang (sekali sebulan). NPC mengurus krisis jika pemain bukan PM.
+- Acara rawak "Krisis nasional" lama (js/pm.js) digantikan. Tahap krisis nasional kini turut dipengaruhi krisis aktif.
+- Imbangan disimulasi: kira-kira 4 hingga 5 krisis setiap 10 tahun; pengurusan baik tamat dalam 2 hingga 3 bulan.
+- ANDAIAN: semua krisis, kos dan kekerapan ialah rekaan permainan.
+
 ## v16.32 — PAS di Sabah, Labuan dan Sarawak (maklum balas pemain di Threads, 24/12)
 
 - **Kawasan operasi PAS**: tambah 25 kawasan Parlimen Sabah, Labuan dan 8 di Sarawak (jumlah 199). Kedudukan dan ID Semenanjung tidak berubah, jadi simpanan lama selamat.

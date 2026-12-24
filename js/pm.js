@@ -194,8 +194,9 @@
     var sas = 20;                                                                       // sasaran krisis
     if (p.kdn && typeof p.kdn.publicOrderMeter === 'number' && p.kdn.publicOrderMeter < 50) { sas += 50 - p.kdn.publicOrderMeter; }
     if (p.mof && typeof p.mof.inflationRate === 'number' && p.mof.inflationRate > 3) { sas += Math.round((p.mof.inflationRate - 3) * 8); }
+    var KNg = modul('MyPolitikKrisisNegara', 'krisis-negara.js'); if (KNg) { sas += KNg.tekanan(p); }   // v16.33: Krisis Negara menggantikan acara krisis rawak
     m.nationalCrisisLevel = clamp(Math.round(m.nationalCrisisLevel + (sas - m.nationalCrisisLevel) * 0.2), 0, 100);
-    if (r() < C.ACARA_PELUANG) { var a = ACARA[Math.floor(r() * ACARA.length)]; m.nationalCrisisLevel = clamp(m.nationalCrisisLevel + C.ACARA_KRISIS, 0, 100); ev.push({ jenis: 'kabinet', mesej: 'Krisis nasional: ' + a + ' (krisis +' + C.ACARA_KRISIS + ').' }); }
+    if (r() < C.ACARA_PELUANG && !KNg) { var a = ACARA[Math.floor(r() * ACARA.length)]; m.nationalCrisisLevel = clamp(m.nationalCrisisLevel + C.ACARA_KRISIS, 0, 100); ev.push({ jenis: 'kabinet', mesej: 'Krisis nasional: ' + a + ' (krisis +' + C.ACARA_KRISIS + ').' }); }
     if (m.nationalCrisisLevel >= C.KRISIS_TINGGI) { d.pop += C.KRISIS_POP; m.cabinetStability = clamp(m.cabinetStability + C.KRISIS_STABIL, 0, 100); }
     if (m.cabinetStability < C.STABIL_RENDAH) { m.goyah += C.GOYAH_TAMBAH; ev.push({ jenis: 'kabinet', mesej: 'Puak dalam kerajaan mula berpaling: ' + C.GOYAH_TAMBAH + ' lagi MP goyah.' }); }
     else if (m.goyah > 0 && m.cabinetStability >= 50) { m.goyah = Math.max(0, m.goyah - 1); }

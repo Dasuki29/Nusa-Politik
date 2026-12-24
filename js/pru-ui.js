@@ -371,7 +371,7 @@
     var o = { banner: '', segera: '', media: '', parti: '', kawasan: '', kerajaan: '' };
     try {
       o.banner = bannerNasional(p) + bannerMusim(p);
-      o.segera = (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
+      o.segera = (W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.kad(p) : '') + (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
       o.media = W.MyPolitikTularUI && !(W.MyPolitikMedia && W.MyPolitikMedia.ringkasan(p).aktif) ? W.MyPolitikTularUI.kad(p) : '';   // v14.51: digabung dalam kad Media & Imej
       if (W.NusaPemerintahUI) { o.kerajaan += W.NusaPemerintahUI.kad(p); } if (W.NusaPegawaiUI) { o.kerajaan += W.NusaPegawaiUI.kad(p); } o.kawasan = kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26
       var kk = kadKabinet(p, true), peranan = KB && KB.ringkasan(p).hasGovernmentRole;

@@ -146,6 +146,12 @@
     krisis_abai: { s: 56, g: 'biasa', j: ['Krisis tempatan', 'Local crisis'], n: ['{x} di {y} belum selesai', '{x} in {y} still unresolved'], p: ['{y} tunggu bantuan tambahan', '{y} awaits more help'], k: ['{o} abaikan {x} di {y}', '{o} ignores {x} in {y}'],
       f: ['Penduduk {y} masih menunggu penyelesaian bagi {x}.', 'Residents of {y} are still waiting for a solution to {x}.'], tp: ['Pihak berkuasa sedang memantau keadaan.', 'The authorities are monitoring the situation.'], tk: ['Mereka mendakwa aduan tidak dijawab.', 'They claim their complaints were not answered.'],
       q: ['Kami akan lihat perkara ini.', 'We will look into it.'], c: ['Penduduk {y} berkumpul menuntut tindakan.', '{y} residents gather to demand action.'] },
+    krisis_neg: { s: 79, g: 'biasa', j: ['Krisis negara', 'National crisis'], n: ['{x}: negara berdepan krisis', '{x}: nation faces a crisis'], p: ['{x}: kerajaan bertindak pantas', '{x}: government moves quickly'], k: ['{x}: adakah kerajaan bersedia?', '{x}: is the government ready?'],
+      f: ['{x} kini menjadi krisis negara dan Kabinet dijangka bermesyuarat.', '{x} is now a national crisis and the Cabinet is expected to meet.'], tp: ['Agensi berkaitan sudah digerakkan.', 'The agencies involved have been mobilised.'], tk: ['Pengkritik mempersoalkan persediaan awal kerajaan.', 'Critics question how well the government prepared.'],
+      q: ['Keselamatan rakyat didahulukan.', 'The people\'s safety comes first.'], c: ['Petugas agensi membuat persediaan.', 'Agency staff make preparations.'] },
+    krisis_neg_t: { s: 74, g: 'menang', j: ['Krisis negara', 'National crisis'], n: ['{x}: krisis tamat', '{x}: crisis over'], p: ['{x}: negara bangkit semula', '{x}: nation recovers'], k: ['{x} tamat, siapa bertanggungjawab?', '{x} is over, who is responsible?'],
+      f: ['Krisis {x} diisytiharkan tamat.', 'The {x} crisis has been declared over.'], tp: ['Kerja pemulihan kini bermula.', 'Recovery work now begins.'], tk: ['Mangsa berkata bantuan sampai lewat.', 'Victims say aid arrived late.'],
+      q: ['Terima kasih kepada semua petugas.', 'Thank you to everyone on duty.'], c: ['Penduduk kembali ke rumah masing-masing.', 'Residents return to their homes.'] },
     isu: { s: 53, g: 'parlimen', j: ['Isu semasa', 'Current issue'], n: ['{x}: {o} nyatakan pendirian', '{x}: {o} takes a stand'], p: ['{x}: pendirian {o} dipuji', '{x}: {o}\'s stand praised'], k: ['{x}: {o} cuba selamatkan diri?', '{x}: is {o} playing it safe?'],
       f: ['{o} memberi pendirian tentang isu {x}.', '{o} has taken a position on {x}.'], tp: ['Kenyataan itu disifatkan jelas dan tegas.', 'The statement is described as clear and firm.'], tk: ['Pengkritik berkata kenyataan itu terlalu berhati-hati.', 'Critics say the statement is too cautious.'],
       q: ['Isu ini perlu dibincang dengan jujur.', 'This issue needs an honest discussion.'], c: ['{o} bercakap kepada media.', '{o} speaks to the media.'] },
@@ -236,6 +242,7 @@
     if ((t === 'dewan_undi' || t === 'dun_undi') && (m = /^(Lulus|Gagal): (.+)$/.exec(n))) { return hasil(m[1] === 'Lulus' ? 'ruu_lulus' : 'ruu_gagal', { x: m[2] }); }
     if (t === 'mof_bajet' && (m = /^(Bajet \d+)/.exec(n))) { return hasil('bajet', { x: m[1] }); }
     if (t === 'krisis_peta' && (m = /^(Mengabaikan|Menyelesaikan) (.+) di (.+)$/.exec(n))) { return hasil(m[1] === 'Mengabaikan' ? 'krisis_abai' : 'krisis', { x: m[2], y: m[3] }); }
+    if ((t === 'krisis_neg_mula' || t === 'krisis_neg_tamat') && (m = /^Krisis (?:bermula|tamat): ([^|]+?)(?: \| (.+))?$/.exec(n))) { return hasil(t === 'krisis_neg_mula' ? 'krisis_neg' : 'krisis_neg_t', { x: m[1] }); }   // v16.33
     if (t === 'isu_semasa' && (m = /^Isu Semasa: (.+) \([^()]*\)$/.exec(n))) { return hasil('isu', { x: m[1] }); }
     if (t === 'media_sidang') { return hasil('sidang'); }
     if ((t === 'kawasan_selesai' || t === 'kawasan_dana') && (m = /: (.+)$/.exec(n))) { return hasil('keluhan', { x: m[1] }); }

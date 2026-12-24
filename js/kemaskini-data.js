@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.33', t: '2026-12-24', r: ['Krisis Negara', 'National crises'], b: [
+      { i: '🚨', w: 4, t: ['Krisis Negara', 'National crises'], d: ['Banjir, wabak, serangan siber dan enam lagi. PM memanggil Kabinet dan memilih dua langkah sebulan.', 'Floods, outbreaks, cyber attacks and six more. The PM calls the Cabinet and picks two measures a month.'] },
+      { i: '🌧️', w: 3, t: ['Amaran awal', 'Early warnings'], d: ['Bersedia awal lebih murah daripada mengurus krisis kemudian.', 'Preparing early costs less than handling the crisis later.'] },
+      { i: '🤝', w: 3, t: ['Bukan PM? Anda tetap terlibat', 'Not the PM? You still have a role'], d: ['Menteri mencadangkan langkah, MB mengurus negeri, wakil rakyat turun padang, pembangkang membantu atau mengkritik.', 'Ministers propose, state leaders manage aid, representatives go to the ground, the opposition helps or criticises.'] },
+      { i: '📚', w: 2, t: ['Rekod krisis PM', 'The PM\'s crisis record'], d: ['Setiap krisis diberi gred A hingga D. Lihat di Pejabat PM › Krisis.', 'Each crisis is graded A to D. See PM\'s Office › Crisis.'] }], f: [] },
     { v: 'v16.32', t: '2026-12-24', r: ['PAS kini di seluruh Malaysia', 'PAS is now across Malaysia'], b: [
       { i: '🟢', w: 4, t: ['PAS di Sabah, Labuan dan Sarawak', 'PAS in Sabah, Labuan and Sarawak'], d: ['Daftar sebagai ahli PAS di Borneo. Karambunai ialah kubu kuat; kawasan lain lebih sukar.', 'Register as a PAS member in Borneo. Karambunai is a stronghold; other seats are harder.'] }], f: [] },
     { v: 'v16.31', t: '2026-12-24', r: ['Enam mini game 3D: Pemilihan dan Mesyuarat', 'Six 3D mini games: Elections and Meetings'], b: [
