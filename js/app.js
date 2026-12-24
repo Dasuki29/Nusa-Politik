@@ -896,6 +896,7 @@
       kg.hidden = !gantung && !pecat;
       kg.className = 'banner ' + (pecat ? 'banner--pecat' : 'banner--gantung');
       kg.innerHTML = pecat ? bannerPecat(p, sa) : gantung ? '<strong>⏸️ <span>Keahlian anda DIGANTUNG hingga</span> ' + esc(sa.hingga) + (sa.baki ? ' (<span>lagi ' + sa.baki + ' bulan</span>)' : '') + '</strong>' +
+        (rg.hukuman && rg.hukuman.perkara ? '<span>Sebab:</span> <b><span>' + esc(rg.hukuman.perkara) + '</span></b>. ' : '') +   // v16.54 (baris 179)
         '<span>Semua jawatan anda telah dilucutkan (Fasal 20.10b).</span>' + (rg.hukuman && rg.hukuman.jawatanDilucut ? ' <span>Jawatan dilucutkan:</span> ' + esc(rg.hukuman.jawatanDilucut) + '.' : '') +
         ' <span>Anda tidak boleh mencalon, mengundi atau bertanding dalam pemilihan parti, dan tidak boleh menggunakan AP untuk tugas rasmi jawatan.</span>' : '';
     }

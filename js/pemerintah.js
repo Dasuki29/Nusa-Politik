@@ -54,10 +54,14 @@
     var rk = k.rekod, sj = rk.sejarah.filter(function (x) { return x.jwt === jwt && (jwt !== 'mb' || x.negeri === ng(p)) && (jwt !== 'presiden' || x.gab === p.parti); }), kini1 = rk[jwt], pertama = sj.length ? sj[0].dari : kini1 ? kini1.sejak : parseInt(p.tahun, 10), l = (p.parti === 'PSENDIRI' && jwt === 'presiden' ? [] : awal(p, jwt, pertama)).concat(sj);
     if (kini1) { l.push({ jwt: jwt, nama: kini1.anda ? p.nama : kini1.nama, gab: kini1.gab, dari: kini1.sejak, hingga: null, anda: !!kini1.anda }); } return l.reverse();
   }
+  function sementara(p) { var P = PR(), q = P && P.getPRU ? P.getPRU(p) : null; return !!(q && ((q.aktif && !q.prnSatu) || (P.nasionalTertunggak && P.nasionalTertunggak(p)))); }
   /** Kira pemerintah semasa berdasarkan rekod lama (tulen: tidak menyimpan). */
   function kira(p) {
     var x = p.pemerintah && typeof p.pemerintah === 'object' ? salin(p.pemerintah) : { sejarah: [] }, K = KB(), kb = K ? K.getKabinet(p) : {}, lv = kb.hasGovernmentRole ? kb.roleLevel : '', kn = p.kerusiNasional || {}, kunci = kn.tahun ? kn.tahun + '-' + kn.bulan : 'mula', th = parseInt(p.tahun, 10);
     x.sejarah = Array.isArray(x.sejarah) ? x.sejarah : [];
+    /* v16.54 (baris 178): semasa pilihan raya dan rundingan, PM / MB lama kekal sebagai kerajaan sementara; rekod sisipan lama dibuang */
+    ['pm', 'mb'].forEach(function (z) { x.sejarah = x.sejarah.filter(function (s, i, l) { if (s.jwt !== z || s.anda || s.dari !== s.hingga) { return true; } var a = l.slice(0, i).filter(function (y) { return y.jwt === z; }).pop(), b = l.slice(i + 1).filter(function (y) { return y.jwt === z; })[0] || x[z]; return !(a && b && a.anda && b.anda && a.negeri === (b.negeri || '')); }); });
+    if (sementara(p) && x.pm) { return { rekod: x, pusat: kuasa(p, false), negeri: wilayah(p) ? null : kuasa(p, true), sementara: true }; }
     function tetap(jwt, q, anda, nm) {
       var lama = x[jwt], gab = q ? q.gab : jwt === 'pm' ? 'Kerajaan Perpaduan' : labelMula(p), baru = null, n0 = jwt === 'mb' ? ng(p) : '';
       if (anda) { if (!lama || !lama.anda || lama.negeri !== n0) { baru = { nama: p.nama, anda: true, gab: gab, sejak: th, penggal: 1, kunci: kunci, negeri: n0 }; } else { lama.gab = gab; } }
@@ -66,7 +70,8 @@
       if (baru) { if (lama) { x.sejarah.push({ jwt: jwt, nama: lama.nama, gab: lama.gab, dari: lama.sejak, hingga: th, anda: !!lama.anda, negeri: lama.negeri || '' }); } x[jwt] = baru; }
     }
     var f = kuasa(p, false), s = wilayah(p) ? null : kuasa(p, true), JM = J(), l = f && f.kami && lv !== 'PERDANA_MENTERI' && JM ? JM.senarai(p) : null, np = l && l[0] && l[0].menteri;
-    tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (wilayah(p)) { x.mb = null; } else { tetap('mb', s, lv === 'MENTERI_BESAR', s && s.kami ? namaAnakMB(p) : null); }
+    var pS = PR(), qS = pS && pS.getPRU ? pS.getPRU(p) : null;
+    tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (wilayah(p)) { x.mb = null; } else if (qS && qS.prnSatu && qS.aktif && x.mb) { /* v16.54: kerajaan negeri sementara semasa PRN */ } else { tetap('mb', s, lv === 'MENTERI_BESAR', s && s.kami ? namaAnakMB(p) : null); }
     var pq = presidenKini(p), lp = x.presiden; if (pq && (!lp || lp.gab !== p.parti || !!lp.anda !== pq.anda || (!pq.anda && lp.nama !== pq.nama))) { if (lp) { x.sejarah.push({ jwt: 'presiden', nama: lp.nama, gab: lp.gab, dari: lp.sejak, hingga: th, anda: !!lp.anda, negeri: '' }); } x.presiden = { nama: pq.nama, anda: pq.anda, gab: p.parti, sejak: th }; }   // v16.36
     x.sejarah = x.sejarah.slice(-MAKS_SEJARAH); return { rekod: x, pusat: f, negeri: s };
   }
@@ -91,5 +96,5 @@
     var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p || p.tamat) { return { peristiwa: [] }; } var P = PR(); if (P && P.nasionalTertunggak && P.nasionalTertunggak(p)) { return { peristiwa: [] }; }
     var k = kira(p).rekod; if (JSON.stringify(k) !== JSON.stringify(p.pemerintah || null)) { Sv.applyEffects({}, { kiraTindakan: false, patch: { pemerintah: k } }); } return { peristiwa: [] };
   }
-  return { kini: kini, kira: kira, kuasa: kuasa, kabinetLawan: kabinetLawan, exco: exco, senaraiPemimpin: senaraiPemimpin, prosesBulan: prosesBulan };
+  return { sementara: sementara, kini: kini, kira: kira, kuasa: kuasa, kabinetLawan: kabinetLawan, exco: exco, senaraiPemimpin: senaraiPemimpin, prosesBulan: prosesBulan };
 });

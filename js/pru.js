@@ -798,8 +798,8 @@
       return h;
     }
     var p2 = S().loadPlayer(); pru = getPRU(p2); a = pru.aktif;
-    var kodP = (p2.kod && p2.kod.parlimen) || p2.bahagian, kodD = (p2.kod && p2.kod.dun) || p2.dun;
-    a.candidateType = 'PARLIMEN'; a.kerusi = { jenis: 'PARLIMEN', nama: p2.bahagian || 'Parlimen', kod: kodP || '' };
+    var kodPl = (p2.kod && p2.kod.parlimen) || p2.bahagian, kodD = (p2.kod && p2.kod.dun) || p2.dun;
+    a.candidateType = 'PARLIMEN'; a.kerusi = { jenis: 'PARLIMEN', nama: p2.bahagian || 'Parlimen', kod: kodPl || '' };   // v16.54 (baris 166, 175, 180): dahulu 'kodP' menutup fungsi kodP() dan pencalonan dua kerusi terhenti
     a.candidateType2 = 'DUN'; a.kerusi2 = { jenis: 'DUN', nama: p2.dun || 'DUN', kod: kodD || '' };
     var PJ2 = modul('MyPolitikProjekKawasan', 'projek-kawasan.js'); if (PJ2) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + PJ2.bonusUndi(p2, 'PARLIMEN', a.kerusi.nama); }   // v16.42
     var TG2 = modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TG2) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + TG2.ofset(p); }   // v16.47: jentera gabungan baharu

@@ -177,13 +177,13 @@
     Object.keys(x.lain).forEach(function (n) { x.lain[n] = b1(clamp(x.lain[n] + ((NEGARA[n] || 50) - x.lain[n]) * 0.03 + (r() - 0.5) * 1.2, 10, 97)); });
     if (p.tahun !== x.kd.tahun) { x.kd = { tahun: p.tahun, k: kedudukan(x), lalu: x.kd.k }; if (pm) { ev.push({ jenis: 'legasi_kedudukan', mesej: '🏅 Kedudukan Malaysia di ASEAN ' + p.tahun + ': nombor ' + x.kd.k + ' (tahun lalu ' + x.kd.lalu + ').' }); } }
     if (p.tahun > (x.tahunDana || 0)) { x.tahunDana = p.tahun; x.dana = Math.min(CONFIG.DANA.had, b1(x.dana + CONFIG.DANA.setahun)); }
-    /* projek terus berjalan walaupun PM bertukar */
+    /* projek terus berjalan walaupun PM bertukar */ var siapNama = '';
     x.projek = x.projek.filter(function (j) {
       var z = cari(PROJEK, j.id), kos = z ? b1(z.kos * (1 - CONFIG.DANA.mulaKadar) / z.bulan) : 0; if (!z) { return false; }
       if (x.dana < kos) { if (pm && !j.henti) { ev.push({ jenis: 'legasi_pm', mesej: '🏗️ ' + z.nama + ' tergendala: dana pembangunan persekutuan habis.' }); } j.henti = true; return true; } j.henti = false;
       if (j.cara !== 'segera' && r() < CONFIG.LEWAT) { if (pm) { ev.push({ jenis: 'legasi_pm', mesej: '🏗️ ' + z.nama + ' lewat sebulan.' }); } return true; }
       x.dana = Math.max(0, b1(x.dana - kos * CARA[j.cara].kadar)); j.maju = b1(Math.min(100, j.maju + 100 / z.bulan * CARA[j.cara].kadar)); if (j.maju < 99.5) { return true; }
-      x.siap[z.id] = idx(p); guna(x, z.kesan, true); if (pm) { kes.ip = (kes.ip || 0) + 60; kes.reputasi = (kes.reputasi || 0) + 2; ev.push({ jenis: 'legasi_projek', mesej: '🎉 ' + z.nama + ' siap dan dirasmikan oleh Perdana Menteri. Reputasi +2.' }); } return false;
+      x.siap[z.id] = idx(p); guna(x, z.kesan, true); if (pm) { siapNama = z.nama; kes.ip = (kes.ip || 0) + 60; kes.reputasi = (kes.reputasi || 0) + 2; ev.push({ jenis: 'legasi_projek', mesej: '🎉 ' + z.nama + ' siap dan dirasmikan oleh Perdana Menteri. Reputasi +2.' }); } return false;
     });
     if (x.tawar && idx(p) - x.tawar.idx >= CONFIG.PELABUR.luput) { x.tawar = null; }
     if (pm && !x.tawar && r() < CONFIG.PELABUR.peluang) { var L = PELABUR.filter(function (z) { return !x.fdi.some(function (f) { return f.id === z.id && p.tahun - f.tahun < 5; }); }), ids = []; while (ids.length < 3 && L.length) { ids.push(L.splice(Math.floor(r() * L.length), 1)[0].id); } if (ids.length) { x.tawar = { idx: idx(p), ids: ids }; ev.push({ jenis: 'legasi_pm', mesej: '💼 Pelabur asing menunggu rundingan. Buka Pejabat PM, bahagian Dunia.' }); } }
@@ -194,7 +194,7 @@
       }
       if (kini && !x.penggal[jwt]) { x.penggal[jwt] = petik(p, x, jwt); }
     });
-    x.rekod = x.rekod.slice(-12); x.fdi = x.fdi.slice(-60); simpan(x, kes, kes.ip ? 'Projek negara siap' : null); return { peristiwa: ev };
+    x.rekod = x.rekod.slice(-12); x.fdi = x.fdi.slice(-60); simpan(x, kes, siapNama ? 'Projek negara siap: ' + siapNama : null); return { peristiwa: ev };
   }
   function ketuaNegeri(p) { var K = KB(); return K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar'; }
 

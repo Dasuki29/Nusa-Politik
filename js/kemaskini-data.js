@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.54', t:'2026-12-25', r:['Bertanding dua kerusi berfungsi semula dan akhbar lebih pelbagai','Contesting two seats works again, and more varied newspapers'], b:[
+      { i:'📰', w:1, p:'cadangan', t:['Akhbar lebih pelbagai','More varied newspapers'], d:['Lawatan PM, sidang ASEAN, projek mega siap dan dasar baharu kini masuk akhbar.','PM visits, ASEAN summits, completed mega projects and new policies now make the news.'], ke:'tindakan:utama' },
+      { i:'⏳', w:2, t:['Kerajaan sementara','Caretaker government'], d:['Semasa PRU, Kabinet lama ditanda sebagai kerajaan sementara sehingga kerajaan baharu dibentuk.','During an election the old Cabinet is marked as a caretaker until a new government is formed.'] }
+    ], f:[['Butang "Dengar keputusan" tidak lagi tersekat apabila memohon kerusi Parlimen dan DUN serentak','"Hear the decision" no longer gets stuck when applying for Parliament and State seats together'],['Orang lain tidak lagi muncul sebagai PM semasa anda berkempen','Someone else no longer appears as PM while you are campaigning'],['Notis penggantungan keahlian kini menyatakan sebabnya','The membership suspension notice now states the reason']] },
     { v:'v16.53', t:'2026-12-25', r:['Politik kampus, konvokesyen 3D dan PRN satu negeri','Campus politics, 3D convocation and single-state elections'], b:[
       { i:'🗳️', w:1, p:'cadangan', t:['Politik kampus','Campus politics'], d:['Bertanding Ahli, Exco, Timbalan dan Presiden MPP. Sertai persatuan, debat dan 14 peristiwa kampus.','Run for Student Council posts up to President. Join societies, debates and 14 campus events.'], ke:'tindakan:utama' },
       { i:'🎓', w:3, p:'cadangan', t:['Konvokesyen 3D','3D convocation'], d:['Naik pentas dengan jubah dan skrol bagi Diploma, Sarjana Muda, Sarjana dan PhD.','Walk on stage in your robe for a Diploma, Bachelor\'s, Master\'s or PhD.'] },

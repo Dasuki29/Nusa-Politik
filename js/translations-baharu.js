@@ -8,6 +8,10 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.54 */
+  ["Kerajaan sementara", "Caretaker government"],
+  ["Kabinet lama menjalankan tugas harian sehingga kerajaan baharu dibentuk.", "The outgoing Cabinet handles daily work until a new government is formed."],
+  ["Sebab:", "Reason:"],
   /* v16.53 */
   ["{a} bertanding kerusi Parlimen dalam PRU (bukan {b})", "{a} contests Parliament seats in the general election (not {b})"],
   ["Perlu sekurang-kurangnya Ketua Cawangan atau AJK {a} untuk masuk senarai calon Parlimen", "Must be at least a Branch Chief or {a} committee member to join the Parliament candidate list"],

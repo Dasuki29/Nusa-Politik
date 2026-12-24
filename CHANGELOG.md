@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.54 — Dua kerusi serentak, kerajaan sementara, akhbar (baris 166, 175, 176, 178-181)
+
+- Pepijat: `pru.pilihDua` mempunyai pemboleh ubah `kodP` yang menutup fungsi `kodP()`; pencalonan Parlimen dan DUN serentak terhenti tanpa mesej.
+- `js/pemerintah.js`: `sementara(p)`; rekod PM / MB kekal semasa PRU dan rundingan, sisipan lama dibuang.
+- Banner penggantungan memaparkan perkara kesalahan.
+- `js/berita.js`: 9 jenis berita PM dan diplomasi, 8 berita negara, 6 berita ringkas.
+
 ## v16.53 — Politik kampus, konvokesyen 3D, PRN satu negeri, urusan Istana (baris 165-168, 170, 172-174)
 
 - Modul baharu `js/kampus.js` dan `js/kampus-ui.js`: persatuan, MPP (empat jawatan), wakil mahasiswa kebangsaan, politik luar dengan mata disiplin, 14 peristiwa, empat pencapaian, enam peringkat. Sarjana Muda sahaja.
