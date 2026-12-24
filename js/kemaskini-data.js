@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.50', t:'2026-12-24', r:['Akhbar kembali di atas menu Tindakan; had penggal Presiden parti sendiri boleh bermula semula','The newspaper is back above the Actions menu; own-party presidential term limits can reset'], b:[
+      { i:'🗞️', w:1, p:'cadangan', t:['Akhbar mudah dicari','Newspaper easy to find'], d:['Berita bulan lalu muncul di atas menu Tindakan. Projek kawasan yang siap kini masuk akhbar.','Last month\'s news sits above the Actions menu. Finished local projects now make the paper.'], ke:'tindakan:utama' }
+    ], f:[['Had 3 penggal Presiden parti sendiri kini dikira berturut-turut dan dibuka semula selepas satu penggal.','The 3-term limit in your own party now counts terms in a row and reopens after one term.']] },
     { v:'v16.49', t:'2026-12-24', r:['Bermula sebagai pelajar atau profesional sebelum masuk politik','Start as a student or a professional before entering politics'], b:[
       { i:'🎓', w:1, p:'cadangan', t:['Pengajian','Studies'], d:['12 kursus dan 18 universiti dengan syarat PNGK, biasiswa atau pinjaman. Ulang kaji menentukan PNGK anda.','12 courses and 18 universities with CGPA requirements, scholarships or loans. Revision shapes your CGPA.'] },
       { i:'💼', w:3, p:'cadangan', t:['Kerja awam dan swasta','Public and private jobs'], d:['Doktor, jurutera, peguam, bank, guru dan lain-lain. Peluang ikut PNGK, pengalaman dan kenalan.','Doctor, engineer, lawyer, banker, teacher and more. Chances follow CGPA, experience and contacts.'] },

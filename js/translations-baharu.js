@@ -8,6 +8,10 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.50 */
+  ["3 penggal berturut-turut", "3 terms in a row"],
+  ["Had penggal Presiden anda bermula semula. Anda boleh bertanding jawatan Presiden.", "Your presidential term limit has reset. You can run for President again."],
+  ["Had {a} penggal Presiden telah dicapai. Dibuka semula selepas satu penggal.", "The limit of {a} presidential terms has been reached. It reopens after one term."],
   /* v16.49 */
   ["🎓 Tahniah! Anda menamatkan pengajian dengan PNGK {a}. Reputasi +{b}.", "🎓 Congratulations! You completed your studies with a CGPA of {a}. Reputation +{b}."],
   ["🎓 Pelajar", "🎓 Student"],

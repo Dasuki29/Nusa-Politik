@@ -238,6 +238,8 @@
     if (t === 'tular_diam') { return hasil('tular_diam'); } if (t === 'tular_kontra' || t === 'tular_sidang') { return hasil('tular'); }
     if (t === 'gelaran') { m = /gelaran (?:negeri )?(.+?) (?:oleh|atas|\(fiksyen)/.exec(n); if (m && /dikurniakan/.test(n)) { return hasil('gelaran', { x: m[1], g: 1 }, /Tun|Tan Sri/.test(m[1]) ? 82 : 0); } m = /^Anugerah diterima: \S+ (.+?)\. Reputasi/.exec(n); return m ? hasil('gelaran', { x: m[1] }, 57) : null; }
     if (t === 'prestasi_siap') { m = /^Projek siap: (.+)$/.exec(n); return m ? hasil('projek', { x: m[1] }) : null; }
+    if (t === 'kawasan_projek_siap') { m = /^Projek kawasan siap: (.+)$/.exec(n); x = ((p.projekKawasan && p.projekKawasan.siap) || []).slice(-1)[0]; return m ? hasil('projek', { x: m[1], w: x ? x.kerusi : '' }, 76) : null; }   // v16.50 (baris 163)
+    if (t === 'tg_pindah' && (m = /^(\S+) menyertai (.+)$/.exec(n))) { return hasil('ps_gab_masuk', { x: m[1], y: m[2] }); }
     if (t === 'prestasi_cadang') { m = /^Projek diluluskan: (.+)$/.exec(n); return m ? hasil('projek_lulus', { x: m[1] }) : null; }
     if ((t === 'dewan_undi' || t === 'dun_undi') && (m = /^(Lulus|Gagal): (.+)$/.exec(n))) { return hasil(m[1] === 'Lulus' ? 'ruu_lulus' : 'ruu_gagal', { x: m[2] }); }
     if (t === 'mof_bajet' && (m = /^(Bajet \d+)/.exec(n))) { return hasil('bajet', { x: m[1] }); }
@@ -285,7 +287,7 @@
   function sisi(ed, akhbar) { return akhbar === 'suara' ? 'n' : (akhbar === 'warta') === !!ed.kj ? 'p' : 'k'; }
   function sudut(x, ed, akhbar) { return K[x.k] && (K[x.k].isi || /^(ruu_|tumbang|selamat|pru_isytihar|prk_luar)/.test(x.k)) ? (akhbar === 'suara' ? 'n' : akhbar === 'warta' ? 'p' : 'k') : sisi(ed, akhbar); }   // berita tentang kerajaan / kawasan: ikut akhbar, bukan pemain
   function isiTempat(s, x, ed, en) {
-    var d = x.d || {}, v = { o: ed.nama, k: ed.tempat, w: ed.negeri, z: ed.parti, m: d.m == null ? '0' : Number(d.m).toLocaleString('en'), u: d.u == null ? '0' : d.u, x: d.x == null ? '' : d.x, y: d.y == null ? '' : d.y };
+    var d = x.d || {}, v = { o: ed.nama, k: ed.tempat, w: d.w || ed.negeri, z: ed.parti, m: d.m == null ? '0' : Number(d.m).toLocaleString('en'), u: d.u == null ? '0' : d.u, x: d.x == null ? '' : d.x, y: d.y == null ? '' : d.y };
     if (x.k === 'disiplin') { v.x = en ? HUKUM[d.x] || d.x : String(d.x).toLowerCase(); } else if (x.k === 'gelaran') { v.x = d.g ? (en ? 'the title ' : 'gelaran ') + d.x : istilah(d.x, en); }
     else if (x.k === 'prk_luar') { v.y = en ? (d.y === 'M' ? 'won' : 'lost') : (d.r ? 'rakan gabungan' : ed.parti) + (d.y === 'M' ? ' menang' : ' tewas'); }
     else if (/^(lantik|gugur|letak|parti_|projek|ruu_|bajet|isu|keluhan|aktiviti|krisis)/.test(x.k)) { v.x = istilah(d.x, en); }

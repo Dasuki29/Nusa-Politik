@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.50 — Akhbar pada menu Tindakan, had penggal Presiden bermula semula (maklum balas baris 162, 163)
+### Dibetulkan
+- Kad Berita dipaparkan pada menu Tindakan telefon (dahulu hanya dalam sub-tab Utama selepas susun atur v16.35).
+- `kawasan_projek_siap` dan `tg_pindah` menjadi berita.
+- Parti sendiri: had 3 penggal ialah had berturut-turut (`rehatPenggal`); simpanan lama dibuka terus.
+
 ## v16.49 — Pengajian dan kerjaya sebelum politik, peringkat 1 (maklum balas baris 158, mockup v16-pendidikan-kerjaya dipersetujui)
 ### Ditambah
 - `js/profesional.js` dan `-ui.js`: laluan Pelajar dan Profesional, giliran tiga bulan, semester dan PNGK, biasiswa, pinjaman, 13 jenis kerja, prestasi, kenaikan gaji dan pemberhentian.

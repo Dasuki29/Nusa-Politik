@@ -6783,6 +6783,13 @@ ujian('v16.49 baris 158 (peringkat 1): pelajar dan profesional: kursus, universi
   P.kosongkan(); P.daftar({}); betul(!M.aktif(L())); sama(M.pendapatan(L()), null);
 });
 
+ujian('v16.50 baris 162-163: had penggal Presiden berturut-turut dibuka semula; berita projek kawasan', () => {
+  const M = g.MyPolitikPartiSendiri, B = g.MyPolitikBerita, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({ nama: 'Ahmad Uji bin Karim' }); P.tetap({ ip: 900, myr: 120000, ap: 12, reputasi: 60 }); betul(M.mohon({ nm: 'Parti Suara Desa', sk: 'DESA', b: 2, i: 0, w1: 2, w2: 1, a: 0, pl: { t: 0, c: 0, h: 0 }, pj: [0, 1, 2, 5] }).ok); let x = L().partiSendiri; x.status = 'lulus'; P.tetap({ partiSendiri: x }); betul(M.lancar().ok);
+  P.tetap({ penggalPresiden: 3 }); M.prosesBulan(); sama(L().penggalPresiden, 3, 'masih Presiden'); betul(L().partiSendiri.akhirPresiden); P.tetap({ jawatan: 'Timbalan Presiden', jawatanList: [{ kod: 'timbalan_presiden', jawatan: 'Timbalan Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 11, tahun: 2026 }] }); M.prosesBulan(); sama(L().penggalPresiden, 3, 'belum rehat satu penggal');
+  P.tetap({ tahun: L().tahun + 3 }); M.prosesBulan(); sama(L().penggalPresiden, 0); x = L().partiSendiri; delete x.akhirPresiden; P.tetap({ partiSendiri: x, penggalPresiden: 3 }); M.prosesBulan(); sama(L().penggalPresiden, 0, 'simpanan lama');
+  P.kosongkan(); P.daftar({}); const p = L(); p.projekKawasan = { aktif: null, siap: [{ id: 'dewan', jenis: 'DUN', kerusi: 'Bukit Indah', tahun: p.tahun, bulan: p.bulan }] }; p.log = [{ tahun: p.tahun, bulan: p.bulan, tindakan: 'kawasan_projek_siap', nama: 'Projek kawasan siap: Dewan serbaguna', peringkat: 'bulan' }]; const e = B.susun(p); betul(e); const tx = B.teks(e.u, e, 'suara', 'BM'); betul(/Dewan serbaguna/.test(tx.tajuk) && /Bukit Indah/.test(tx.tajuk), tx.tajuk);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

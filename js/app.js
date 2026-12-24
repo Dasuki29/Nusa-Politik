@@ -1183,7 +1183,7 @@
     var LBL = { utama: '⚡ Utama', kawasan: '🏛️ Kawasan', kerajaan: '💼 Kerajaan', parti: '📣 Parti', media: gMedia ? '📡 Media &amp; Aset' : '💼 Aset' };
     var bil = { kawasan: nKel, parti: ((kadMisi(p) + kadSayap(p)).match(/class="choice"[^>]*data-fk="(ms|ts):[^"]*">/g) || []).length };
     var aktif = subTindakan(), menuTel = aktif === 'menu' && !!(W.NusaSusun && W.NusaSusun.menu()); if (!menuTel && !ada[aktif]) { aktif = 'utama'; }
-    if (!menuTel) { h += '<button type="button" class="tn-balik" data-act="tn-sub" data-v="menu"><span aria-hidden="true">‹</span> <span>' + LBL[aktif] + '</span></button>'; } else { h += '<h2 class="ss-h">Semua tindakan</h2>'; }
+    if (!menuTel) { h += '<button type="button" class="tn-balik" data-act="tn-sub" data-v="menu"><span aria-hidden="true">‹</span> <span>' + LBL[aktif] + '</span></button>'; } else { h += (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + '<h2 class="ss-h">Semua tindakan</h2>'; }   // v16.50 (baris 163): akhbar terus kelihatan pada menu telefon
     h += '<div class="tn-seg tn-seg--sub' + (menuTel ? ' is-menu' : '') + '" role="tablist" aria-label="Kategori tindakan">' + SUB_TINDAKAN.filter(function (k) { return ada[k]; }).map(function (k) {
       return '<button type="button" role="tab" class="tn-seg__b' + (k === aktif ? ' is-on' : '') + '" aria-selected="' + (k === aktif) + '" data-act="tn-sub" data-v="' + k + '">' + LBL[k] + (bil[k] ? '<i>' + bil[k] + '</i>' : '') + '</button>';
     }).join('') + '</div>';

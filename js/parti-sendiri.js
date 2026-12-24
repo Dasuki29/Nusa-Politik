@@ -62,7 +62,7 @@
   var FASAL = [
     { k: 't', nama: 'Tempoh pemilihan parti', pilihan: [['3 tahun', 'Sokongan perwakilan +5', 6], ['5 tahun', 'Tempoh Presiden lebih lama', 2]] },
     { k: 'c', nama: 'Siapa memilih Presiden', pilihan: [['Semua ahli', 'Akar umbi +5', 5], ['Perwakilan', 'Undi anda sebagai Presiden +5', 4]] },
-    { k: 'h', nama: 'Had penggal Presiden', pilihan: [['3 penggal', 'Integriti Parti +5', 7], ['Tiada had', 'Peluang ROS lebih rendah', 0]] }
+    { k: 'h', nama: 'Had penggal Presiden', pilihan: [['3 penggal berturut-turut', 'Integriti Parti +5', 7], ['Tiada had', 'Peluang ROS lebih rendah', 0]] }
   ];
   var PENAJA = [
     { ikon: '⚖️', kerja: 'Bekas peguam', kesan: 'Peluang ROS +12%', j: 'P', etnik: 'melayu' }, { ikon: '💼', kerja: 'Usahawan', kesan: 'Dana +RM 30,000', j: 'L', etnik: 'cina' },
@@ -303,8 +303,15 @@
   }
 
   /* ---------- bulanan ---------- */
+  /** v16.50 (baris 162): had 3 penggal ialah had berturut-turut. Selepas berehat satu penggal, kiraan bermula semula. Pulang patch atau null. */
+  function rehatPenggal(p, x) {
+    var P = PRU(), kini = idx(p), n = Number(p.penggalPresiden) || 0; if (!x.pl || x.pl.h !== 0 || !n) { return null; }
+    if (P && P.adalahPresiden && P.adalahPresiden(p)) { if (x.akhirPresiden === kini) { return null; } x.akhirPresiden = kini; return { partiSendiri: x }; }
+    return !x.akhirPresiden || kini - x.akhirPresiden >= kitaran(p) * 12 - 11 ? { penggalPresiden: 0 } : null;                   // simpanan lama (tiada rekod): dibuka terus
+  }
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], x = st(p); if (!p || p.tamat || !x) { return { peristiwa: ev }; }
+    if (adalah(p)) { var rp = rehatPenggal(p, x); if (rp) { Sv.applyEffects({}, { kiraTindakan: false, patch: rp }); if (rp.penggalPresiden === 0) { ev.push({ jenis: 'parti_sendiri', mesej: 'Had penggal Presiden anda bermula semula. Anda boleh bertanding jawatan Presiden.' }); } p = Sv.loadPlayer(); x = st(p); } }
     if (!adalah(p)) {
       if (x.status !== 'proses') { return { peristiwa: ev }; }
       var R = CONFIG.ROS, log = null; x.bulan += 1;
