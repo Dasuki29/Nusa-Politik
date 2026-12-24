@@ -146,7 +146,7 @@
       partiPopulariti: clamp(Math.round(45 + ((Number(p.reputasi) || 50) - 50) * 0.3 + sentimenNasional(p) * 0.3), 25, 75), sentimenSemasa: sentimenNasional(p)
     };
     if (o.lompat) { prk.aktif.lompat = true; }
-    if (o.bebas) { prk.aktif.bebas = true; prk.aktif.pertahan = false; prk.aktif.partiPopulariti = CONFIG.BEBAS_POPULARITI; }   // v14.66: keahlian terhenti, bertanding Bebas                                  // v13.51: kerusi dikosongkan selepas lompat parti (pencalonan dijamin)
+    if (o.bebas) { prk.aktif.bebas = true; prk.aktif.pertahan = false; prk.aktif.partiPopulariti = popBebas(p); }   // v14.66: keahlian terhenti, bertanding Bebas                                  // v13.51: kerusi dikosongkan selepas lompat parti (pencalonan dijamin)
     var kes = simpan(prk, {}, { log: { tindakan: 'prk_isytihar', nama: 'Kekosongan kerusi ' + (jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + prk.aktif.nama + ': ' + SEBAB[sebab], peringkat: 'bulan' } });
     var mesej = SEBAB[sebab] + ' (kerusi ' + (jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + prk.aktif.nama + '). Pilihan Raya Kecil diadakan dalam 7 hari' + (pertahan ? '; kerusi ini dipertahankan oleh parti anda.' : '; kerusi ini dimenangi pihak lawan sebelum ini.');
     return { ok: !!(kes && kes.ok), peristiwa: [{ jenis: 'prk_isytihar', mesej: mesej }], aktif: prk.aktif };
@@ -163,6 +163,7 @@
   }
 
   /* --------------------------------------------------------- PENCALONAN */
+  function popBebas(p) { var K = root.MyPolitikKhidmat || (typeof require === 'function' ? require('./pejabat-khidmat.js') : null); return K ? K.populPRK(p, CONFIG.BEBAS_POPULARITI) : CONFIG.BEBAS_POPULARITI; }   // v16.41
   function dipecatK(p) { var Pr = PRU(); try { return !!(Pr && Pr.dipecat && Pr.dipecat(p)); } catch (e) { return false; } }
   function kelayakan(p) {
     var prk = getPRK(p), a = prk.aktif;
@@ -178,7 +179,7 @@
     var kl = kelayakan(p);
     if (!kl.boleh) { return { ok: false, ralat: kl.sebab.join('; ') }; }
     if ((Number(p.myr) || 0) < kl.minPeruntukan) { return { ok: false, ralat: 'Dana tidak cukup (minimum RM ' + kl.minPeruntukan.toLocaleString('ms-MY') + ').' }; }
-    if (kl.bebasBaru) { a.bebas = true; a.pertahan = false; a.partiPopulariti = CONFIG.BEBAS_POPULARITI; a.lawan = lawanPRK(p, a.constituencyType, false, true)[0] || a.lawan; }   // v15.16
+    if (kl.bebasBaru) { a.bebas = true; a.pertahan = false; a.partiPopulariti = popBebas(p); a.lawan = lawanPRK(p, a.constituencyType, false, true)[0] || a.lawan; }   // v15.16
     if (kl.bebas) {
       a.fasa = 'calon';
       simpan(prk, {}, { log: { tindakan: 'prk_calon', nama: 'Calon Bebas PRK ' + a.nama, peringkat: 'ahli' } });
@@ -222,7 +223,7 @@
     var asas = 0.35 * a.partiPopulariti + 15 + Math.min(10, (Number(p.ip) || 0) / 90) + (akar - 50) * 0.1 + ((Number(p.reputasi) || 50) - 50) * 0.04 + a.sentimenSemasa * 0.1;
     var MDq = root.MyPolitikMedia || (typeof require === 'function' ? (function () { try { return require('./media.js'); } catch (e) { return null; } })() : null), bkQ = MDq && MDq.bonusKempen ? MDq.bonusKempen(p, a.constituencyType) : null;   // v14.51
     a.voterSupport = clamp(Math.round(asas * 0.85) + (bkQ ? bkQ.jumlah : 0), 15, 65); if (bkQ) { a.bonusMedia = bkQ; }
-    a.campaignFunds = dana; a.jentera = a.bebas ? clamp(30 + Math.round(akar * 0.15), 30, 50) : clamp(60 + Math.round(akar * 0.25), 40, 85);   // v14.66: Bebas tanpa jentera parti
+    a.campaignFunds = dana; var KHk = root.MyPolitikKhidmat || (typeof require === 'function' ? require('./pejabat-khidmat.js') : null); a.jentera = a.bebas ? (KHk ? KHk.jentera(p, clamp(30 + Math.round(akar * 0.15), 30, 50)) : clamp(30 + Math.round(akar * 0.15), 30, 50)) : clamp(60 + Math.round(akar * 0.25), 40, 85);   // v14.66: Bebas tanpa jentera parti
     a.hari = 0; a.hariBaki = CONFIG.HARI; a.fasa = 'kempen'; a.bonusKhas = bkQ ? Math.max(0, bkQ.jumlah) : 0; pastikan81(a);   // v14.81
     a.log = [{ hari: 0, teks: 'Kempen kilat 7 hari bermula. Peruntukan RM ' + dana.toLocaleString('ms-MY') + '. Sentimen nasional ' + (a.sentimenSemasa > 0 ? '+' : '') + a.sentimenSemasa + '.' }];
     var res = simpan(prk, { myr: -dana }, { pindahan: true, log: { tindakan: 'prk_kempen', nama: 'Kempen kilat PRK (RM ' + dana + ')', peringkat: 'ahli' } });   // v8.0: peruntukan = pindahan dana

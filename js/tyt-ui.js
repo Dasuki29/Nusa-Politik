@@ -55,7 +55,7 @@
         h += k.calon.map(function (c) { return '<label class="lp-opt"><input type="checkbox" data-tyt-calon value="' + c.id + '"' + (pilihK.indexOf(c.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(c.nama) + '</b><small>' + esc(c.label) + '</small></span></label>'; }).join('');
         h += btn('kurnia', '🎖️ Perkenan senarai (' + pilihK.length + '/' + C.KURNIA.pilih + ')', pilihK.length === C.KURNIA.pilih, 'btn--primary');
       }
-      return h + '</section>';
+      return h + '</section>' + (W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.kadLetak(p, 'tyt') : '');
     } catch (e) { return ''; }
   }
   W.document.addEventListener('change', function (ev) {

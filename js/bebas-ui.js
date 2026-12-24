@@ -41,6 +41,6 @@
     if (a === 'pilih') { tanya(); return; }
     if (a === 'tukar') { var r = B.tukar(); if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); } if (U().render) { U().render(); } }
   });
-  async function selepasBulan() { await tanya(); }
+  async function selepasBulan() { if (W.MyPolitikKhidmatUI) { await W.MyPolitikKhidmatUI.penentu(); } await tanya(); }
   W.MyPolitikBebasUI = { kad: kad, tanya: tanya, selepasBulan: selepasBulan };
 })(window);

@@ -128,7 +128,7 @@
       var t = tab || (ydp ? 'ydp' : 'sidang'), LBL = { sidang: '🗳️ Sidang', tugas: '🗣️ Tugas', kabinet: '🎯 Kabinet', ydp: '⚖️ Yang di-Pertua' }, bil = { sidang: ydp ? '' : a.ruu.length || '', tugas: '', ydp: k.usul || (k.pemilihan && (k.pemilihan.ydp.boleh || k.pemilihan.tydp.boleh)) ? '!' : '', kabinet: tw ? '!' : k.rombak.peluang ? k.rombak.peluang + '%' : '' };
       h += '<div class="tn-seg sn-seg" role="tablist" aria-label="Dewan Negara">' + Object.keys(LBL).map(function (id) { return '<button type="button" role="tab" class="tn-seg__b' + (id === t ? ' is-on' : '') + '" aria-selected="' + (id === t) + '" data-sn="tab:' + id + '">' + LBL[id] + (bil[id] ? '<i>' + bil[id] + '</i>' : '') + '</button>'; }).join('') + '</div>';
       h += t === 'tugas' ? kadTugas(k) : t === 'ydp' ? kadYDP(k) : t === 'kabinet' ? kadKabinet(p, k) : (ydp ? kadCarta(p, k) : a.ruu.length ? kadRUU(k) + kadCarta(p, k) : kadCarta(p, k) + kadRUU(k));
-      return '<div class="sn-panel">' + h + '</div>';
+      return '<div class="sn-panel">' + h + (W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.kadLetak(p, 'senat') : '') + '</div>';
     } catch (e) { return ''; }
   }
 

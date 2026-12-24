@@ -630,7 +630,7 @@
   function pengkhianat(p) { return !!(p && p.bebasPRU && idx(p) < (Number(p.bebasPRU.pengkhianatSehingga) || 0)); }
   /** Bahagian undi: anda, calon kedua (rakan gabungan / calon parti lama) dan lawan utama. */
   function bahagiUndi(a, s1) {
-    if (a.bebas) { var B = CONFIG.BEBAS, an = s1 * B.ANDA, pt = (s1 - an) + (100 - s1) * B.PARTI_LAWAN; return { anda: an, rakan: pt, lawan: 100 - an - pt }; }
+    if (a.bebas) { var B = CONFIG.BEBAS, KHb = modul('MyPolitikKhidmat', 'pejabat-khidmat.js'), an = s1 * (KHb ? KHb.kadarUndi(S().loadPlayer()) : B.ANDA), pt = (s1 - an) + (100 - s1) * B.PARTI_LAWAN; return { anda: an, rakan: pt, lawan: 100 - an - pt }; }
     if (a.isThreeCorneredFight) { var x = s1 * CONFIG.PECAH_3; return { anda: x, rakan: s1 - x, lawan: 100 - s1 }; }
     return { anda: s1, rakan: 0, lawan: 100 - s1 };
   }
@@ -889,7 +889,7 @@
       a.voterSupport = clamp(a.voterSupport - ci.sokongan + th.sokongan, 10, 70);
     }
     if (a.kerusi2) { a.voterSupport = clamp(a.voterSupport - 3, 10, 70); a.jentera = clamp(a.jentera - 8, 25, 85); }   // v7.55: tumpuan terbahagi dua kerusi
-    if (a.bebas) { a.jentera = clamp(CONFIG.BEBAS.JENTERA + bulat(((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) - 50) * 0.2), 20, 45); }   // v13.87: tanpa jentera parti
+    if (a.bebas) { a.jentera = clamp(CONFIG.BEBAS.JENTERA + bulat(((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) - 50) * 0.2), 20, 45); var KHj = modul('MyPolitikKhidmat', 'pejabat-khidmat.js'); if (KHj) { a.jentera = KHj.jentera(p, a.jentera); } }   // v13.87: tanpa jentera parti; v16.41: sukarelawan
     a.hari = 0; a.campaignDaysLeft = CONFIG.HARI; a.fasa = 'kempen';
     var FBNm = modul('MyPolitikFBN', 'friends-bn.js'); if (FBNm && FBNm.bonusKempen) { FBNm.bonusKempen(p, a); }
     var vsKhas0 = Number(a.voterSupport) || 0;   // imbangan: jejak bonus khas (Keluarga, Pendidikan)

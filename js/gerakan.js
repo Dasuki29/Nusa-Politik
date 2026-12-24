@@ -75,7 +75,9 @@
   }
   /** v16.21: kenaikan sebenar satu program di negeri itu (negeri lemah x1.5, had Gerakan). */
   function naik(n, jenis) { var d = CONFIG.PROGRAM[jenis], x = Math.round(d.mata * (n.lemah ? CONFIG.GANDA_LEMAH : 1)); return n.gerakan >= CONFIG.HAD ? x : Math.min(x, CONFIG.HAD - n.gerakan); }
-  function semakProgram(p, kod, jenis) {
+  function KPt() { return modul('MyPolitikKewanganParti', 'kewangan-parti.js'); }   // v16.40
+  /** dariParti: Presiden membayar dengan dana parti (js/kewangan-parti.js). */
+  function semakProgram(p, kod, jenis, dariParti) {
     var d = CONFIG.PROGRAM[jenis]; if (!d) { return { boleh: false, sebab: 'Program tidak sah.' }; }
     var sn = senarai(p), n = sn.negeri.filter(function (x) { return x.kod === kod; })[0];
     if (!sn.akses) { return { boleh: false, sebab: 'Perlu jawatan Ketua Bahagian atau jawatan Pusat.' }; }
@@ -87,19 +89,20 @@
     if (n.gerakan >= CONFIG.HAD) { return { boleh: false, sebab: 'Had Gerakan +' + CONFIG.HAD + ' dicapai.' }; }
     if ((Number(p.ap) || 0) < d.ap) { return { boleh: false, sebab: 'AP tidak mencukupi.' }; }
     var kos = S().kosSebenar ? S().kosSebenar(p, d.myr) : d.myr;
+    if (dariParti) { var gp = KPt() ? KPt().guna(p, d.myr) : { sebab: 'Hanya Presiden parti.' }; return gp.sebab ? { boleh: false, sebab: gp.sebab } : { boleh: true, kos: 0, n: n, kparti: gp.kparti }; }
     if ((Number(p.myr) || 0) < kos) { return { boleh: false, sebab: 'Dana tidak mencukupi.' }; }
     return { boleh: true, kos: kos, n: n };
   }
-  function jalankan(kod, jenis) {
+  function jalankan(kod, jenis, dariParti) {
     var Sv = S(), p = Sv.loadPlayer(); if (!p || p.tamat) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
-    var s = semakProgram(p, kod, jenis); if (!s.boleh) { return { ok: false, ralat: s.sebab }; }
+    var s = semakProgram(p, kod, jenis, dariParti); if (!s.boleh) { return { ok: false, ralat: s.sebab }; }
     var d = CONFIG.PROGRAM[jenis], g = getG(p), x = rekod(g, kod), kini = idx(p);
     var tambah = naik(s.n, jenis);
     if (d.tetap) { x.t += tambah; } else { x.b += tambah; }
     if (d.ahli) { x.ahli += d.ahli; }
     if (jenis === 'jelajah') { x.jl = kini; } else if (jenis === 'komuniti') { x.pk = kini; } else { x.cw = p.tahun; }
     if (g.susut == null) { g.susut = kini; }
-    var h = Sv.applyEffects({ ap: -d.ap, myr: -s.kos }, { kiraTindakan: true, patch: { gerakan: g }, log: { tindakan: 'gerakan_' + jenis, nama: d.nama.replace(/^\S+ /, '') + ': ' + s.n.nama + ' (Kekuatan +' + tambah + ')', peringkat: 'ahli' } });
+    var h = Sv.applyEffects({ ap: -d.ap, myr: -s.kos }, { kiraTindakan: true, patch: s.kparti ? { gerakan: g, kparti: s.kparti } : { gerakan: g }, log: { tindakan: 'gerakan_' + jenis, nama: d.nama.replace(/^\S+ /, '') + ': ' + s.n.nama + ' (Kekuatan +' + tambah + ')', peringkat: 'ahli' } });
     return h.ok ? { ok: true, mesej: d.nama.replace(/^\S+ /, '') + ' di ' + s.n.nama + ': Kekuatan Parti +' + tambah + (d.ahli ? ', Ahli +' + d.ahli : '') + '.' } : { ok: false, ralat: h.ralat };
   }
   /** Bulanan (calendar.js): bonus biasa susut 1 setiap 3 bulan. */

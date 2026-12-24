@@ -29,8 +29,8 @@
 
   /* ---------- petikan keadaan semasa ---------- */
   function snap(p) {
-    var s = { parti: p.parti || 'UMNO', pecat: false, jawatan: {}, kerajaan: null, kerusi: {}, khas: {}, sprm: '', gelaran: {} };
-    s.pecat = cuba(function () { var e = modul('MyPolitikEtika', 'etika.js').getEtika(p); return e.status === 'dipecat'; }, false);
+    var s = { parti: p.mulaBebas ? 'Bebas' : p.parti || 'UMNO', pecat: false, jawatan: {}, kerajaan: null, kerusi: {}, khas: {}, sprm: '', gelaran: {} };
+    s.pecat = cuba(function () { var e = modul('MyPolitikEtika', 'etika.js').getEtika(p); return e.status === 'dipecat' && !p.mulaBebas; }, false);
     cuba(function () { modul('MyPolitikJawatan', 'jawatan.js').getJawatan(p).forEach(function (j) {
       var tempat = j.peringkat === 'cawangan' ? (p.cawangan || '') : j.peringkat === 'bahagian' ? (p.bahagian || '') : '';
       var jn = j.jawatan, tm =   // v14.63: simpan bentuk asal; dijenamakan ikut parti pada masa itu semasa dipapar

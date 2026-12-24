@@ -17,6 +17,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.41', t:'2026-12-24', r:['Kini anda boleh bermula sebagai calon Bebas, tanpa parti.','You can now start as an Independent, without a party.'],
+      b:[{ i:'🧍', w:5, p:1, t:['Mula sebagai calon Bebas','Start as an Independent'], d:['Pilih Calon Bebas dalam borang pendaftaran. Tiada parti, tiada ketua, tiada jentera.','Choose Independent in the registration form. No party, no boss, no machinery.'] },
+         { i:'🏠', w:4, p:1, t:['Pejabat Khidmat','Service Office'], d:['Ziarah, selesaikan aduan dan kumpul sukarelawan supaya undi anda naik. Pemain yang dipecat parti turut mendapatnya.','Visit homes, resolve complaints and recruit volunteers to raise your vote. Expelled players get it too.'], ke:'tindakan:kawasan' },
+         { i:'⚖️', w:3, p:1, t:['Penentu kerajaan','Kingmaker'], d:['Jika tiada gabungan mencapai majoriti, wakil Bebas boleh meminta peruntukan atau jawatan.','If no coalition has a majority, Independent members can ask for funding or a post.'] }], f:[] },
+    { v:'v16.40', t:'2026-12-24', r:['PAU tidak lagi terlangkau, dan jawatan Duta, Senator serta TYT boleh dilepaskan.','The PAU is no longer skipped, and Ambassador, Senator and Governor posts can be given up.'],
+      b:[{ i:'🏛️', w:4, p:1, t:['Mesyuarat sayap terus ke PAU','Wing meeting leads to the PAU'], d:['Selepas menutup mesyuarat sayap, mesyuarat utama bermula sendiri. Sama untuk Cawangan dan Bahagian.','After the wing meeting closes, the main meeting starts by itself. Same for Branch and Division.'] },
+         { i:'🚪', w:3, p:1, t:['Letak jawatan selepas politik','Resign after politics'], d:['Duta, Senator dan TYT boleh meletak jawatan lalu kembali ke politik sebagai ahli biasa.','Ambassadors, Senators and Governors can resign and return to politics as ordinary members.'], ke:'profil:kerjaya' },
+         { i:'🏦', w:3, p:1, t:['Dana parti untuk cawangan','Party funds for branches'], d:['Presiden boleh membayar program Gerakan Parti Negeri dengan dana parti.','The President can pay for State Party Drive programmes with party funds.'], ke:'tindakan:parti' }], f:[] },
     { v:'v16.39', t:'2026-12-24', r:['Waris kini mengekalkan jawatan yang sudah dipegangnya.','Heirs now keep the posts they already hold.'],
       b:[{ i:'👪', w:4, p:1, t:['Waris kekal ADUN atau MB','Heirs stay ADUN or MB'], d:['Anak yang sudah menjadi ADUN, MB atau Menteri kekal dalam jawatan itu apabila anda bersara dan bermain sebagai dia.','A child who is already an ADUN, MB or Minister keeps that post when you retire and play as them.'] },
          { i:'🌏', w:2, t:['Dunia politik diteruskan','The political world carries on'], d:['Kerusi Parlimen, jadual PRU, sejarah pemimpin dan dana parti tidak lagi bermula semula.','Parliament seats, the election schedule, past leaders and party funds no longer restart.'] }], f:[] },

@@ -99,5 +99,5 @@
     var st = statusBebas(p), x = getX(p);
     return { ada: !!st.length, kerusi: st.map(function (s) { return { label: s.jenis === 'MP' ? 'Ahli Parlimen' : 'ADUN', nama: s.kerusi || '' }; }), sikap: sikap(p), perluPilih: perluPilih(p), semakTukar: semakTukar(p), langgar: x.langgar, glc: x.glc || null, CONFIG: CONFIG };
   }
-  return { CONFIG: CONFIG, statusBebas: statusBebas, sikap: sikap, perluPilih: perluPilih, pilih: pilih, tukar: tukar, semakTukar: semakTukar, langgar: langgar, prosesBulan: prosesBulan, ringkasan: ringkasan };
+  return { terap: terap, ubahImej: ubahImej, CONFIG: CONFIG, statusBebas: statusBebas, sikap: sikap, perluPilih: perluPilih, pilih: pilih, tukar: tukar, semakTukar: semakTukar, langgar: langgar, prosesBulan: prosesBulan, ringkasan: ringkasan };
 });

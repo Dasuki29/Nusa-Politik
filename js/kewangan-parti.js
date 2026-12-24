@@ -144,6 +144,10 @@
     simpan(x, kes, null, patch); return { peristiwa: ev };
   }
 
+  /** v16.40 (baris 142): belanja luar kad ini (Gerakan Parti Negeri) menggunakan dana parti. Pulang { sebab } atau { kparti }. */
+  function guna(p, n) {
+    var e = sekat(p); if (e) { return { sebab: e }; } var x = ambil(p); if (x.dana < n) { return { sebab: 'Dana parti tidak mencukupi.' }; } belanja(x, n); x.bulan.program -= n; return { sebab: '', kparti: x };
+  }
   function keadaan(p) {
     if (!sah(p)) { return null; } var pr = presiden(p); if (!pr && pangkat(p) < CONFIG.LIHAT) { return null; } var x = ambil(p), op = operasi(p, x), yu = kutipYuran(p, x), bj = bajet(p, x), sm = {}; if (!pr) { yu = Math.max(yu, op); }
     function peta(def, fn) { return Object.keys(def).map(function (id) { return Object.assign({ id: id, ikon: def[id].ikon, nama: def[id].nama }, fn(id, def[id])); }); }
@@ -152,5 +156,5 @@
       pilihDerma: peta(CONFIG.DERMA, function (id, d) { return { ap: d.ap, jumlah: j(p, d.jumlah), sebab: semakDerma(p, x, id) }; }), permintaan: permintaan(p), stok: x.stok, pilihBarang: peta(CONFIG.BARANG, function (id, d) { return { kos: j(p, d.kos), untung: j(p, d.untung), kekuatan: d.kekuatan || 0, sebab: semakBarang(p, x, id) }; }),
       pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend };
   }
-  return { CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
+  return { CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
 });

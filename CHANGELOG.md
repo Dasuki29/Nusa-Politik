@@ -1,5 +1,22 @@
 # Catatan Perubahan
 
+## v16.41 — Mula sebagai calon Bebas (maklum balas baris 137, mockup v16-mula-bebas dipersetujui)
+
+- Borang pendaftaran: **Bagaimana anda mahu bermula?** Sertai parti atau Calon Bebas (Wilayah: Semenanjung, Sabah dan Labuan, atau Sarawak).
+- **Pejabat Khidmat** (Tindakan › Kawasan): Dikenali, Kepercayaan, Sukarelawan. Empat tindakan, sekali sebulan setiap satu. Turut dibuka kepada pemain yang dipecat parti.
+- **Pilihan raya**: undi penyokong yang kekal dengan calon Bebas 75% hingga 97% (dahulu 75% tetap); jentera +1 setiap 3 sukarelawan (maks 65); PRK: Populariti asas 30 hingga 50.
+- **Penentu kerajaan**: apabila tiada gabungan mencapai majoriti sendiri: peruntukan kawasan, jawatan (Timbalan Menteri atau EXCO), atau tolak.
+- Mechanics Bebas sedia ada kekal: deposit, 1/8, kedudukan di Dewan, Pengerusi GLC, sertai parti, parti sendiri. Menyertai parti kali pertama tidak dikira sebagai lompat parti.
+- Dua pencapaian baharu: Tiga Penggal Bebas, Penentu Kerajaan.
+- ANDAIAN: pemain Bebas menggunakan data kawasan UMNO (atau PBB di Sarawak) untuk senarai cawangan sahaja.
+
+## v16.40 — Letak jawatan, PAU bersambung, dana parti untuk Gerakan (maklum balas baris 139, 140, 142)
+
+- **Letak jawatan** (139): Duta (Reputasi −3), TYT (−5) dan Senator (−2) boleh meletak jawatan dan kembali ke politik sebagai ahli biasa. Pemain yang menunggu kekosongan TYT boleh menarik balik tanpa kesan.
+- **PAU** (140): selepas mesyuarat sayap ditutup, mesyuarat utama musim yang sama bermula terus. Ringkasan mesyuarat sayap tidak lagi menawarkan butang bulan seterusnya. Terpakai untuk Cawangan, Bahagian dan PAU.
+- **Dana parti** (142): Presiden boleh membayar Jelajah Negeri, Buka Cawangan dan Program Komuniti dengan dana parti.
+- ANDAIAN: kesan Reputasi letak jawatan ialah nilai permainan.
+
 ## v16.39 — Waris mengekalkan jawatan (maklum balas baris 136)
 
 - Waris yang sudah menjadi **ADUN**, **MB / Ketua Menteri**, **Menteri** atau **Pengerusi Badan Perhubungan Negeri** kekal dalam jawatan itu. Skrin Legasi menunjukkan jawatan yang dikekalkan.

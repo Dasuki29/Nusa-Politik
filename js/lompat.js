@@ -83,7 +83,7 @@
   }
   function pilihan(p) {
     var l = getL(p), tolak = l.kali >= CONFIG.MAKS ? 'Parti menolak: anda sudah lompat ' + l.kali + ' kali.' : (Number(p.reputasi) || 0) < CONFIG.REP_MIN ? 'Parti menolak: Reputasi di bawah ' + CONFIG.REP_MIN + '.' : '';
-    var asal = p.parti || 'UMNO', g = gabParti(asal);
+    var asal = p.mulaBebas ? '' : p.parti || 'UMNO', g = gabParti(p.parti || 'UMNO');   // v16.41: pemain Bebas boleh menyertai mana-mana parti
     return SENARAI.filter(function (k) { return k !== asal; }).map(function (k) {
       var sebab = !aktifDi(k, p.negeri) ? (SW(k) ? 'Hanya di Sarawak.' : k === 'PBRS' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(k) ? 'Hanya di Sabah.' : 'Tidak bergerak di negeri anda.') : tolak;
       return { kod: k, nama: nama(k), boleh: !sebab, sebab: sebab, mesra: gabParti(k) === g, gab: gabParti(k), aktif: aktifDi(k, p.negeri) };   // v13.90: gab, aktif untuk grid
@@ -147,13 +147,13 @@
     }
     if (lama.kerusiNasional) { n.lompatKerusi = { dari: lama.parti || 'UMNO', id: lama.id || '', k: salin(lama.kerusiNasional) }; }   // v13.85: kerusi kekal, ditukar perspektif di dashboard (paparan.js)
     var l = getL(lama);
-    l.kali += 1; l.sejarah = l.sejarah.concat([{ dari: lama.parti || 'UMNO', ke: n.parti, tahun: parseInt(lama.tahun, 10), bulan: parseInt(lama.bulan, 10) || 1, dipecat: !!dp }]);   // v15.20: dipecat -> sertai parti baharu
+    if (!lama.mulaBebas) { l.kali += 1; } l.sejarah = l.sejarah.concat([{ dari: lama.mulaBebas ? 'Bebas' : lama.parti || 'UMNO', ke: n.parti, tahun: parseInt(lama.tahun, 10), bulan: parseInt(lama.bulan, 10) || 1, dipecat: !!dp }]);   // v15.20: dipecat -> sertai parti baharu
     if (!dp) { l.katakSehingga = mula + CONFIG.KATAK_BULAN; }
     l.prk = kos.length ? kos.slice(0, 1) : l.prk.filter(function (x) { return x.terhenti; }).map(function (x) { return { jenis: x.jenis, nama: x.nama, i: x.i, terhenti: true, sertai: true }; });   // kerusi pertama: PRK pemain (tiket parti baharu); v14.66: PRK selepas keahlian terhenti dibawa
     n.lompat = l;
     if (lama.partiSendiri && lama.partiSendiri.status === 'aktif') { n.partiSendiri = Object.assign(salin(lama.partiSendiri), { status: 'bekas' }); }   // v16.11: nama parti sendiri kekal dalam rekod
     if (kos.length > 1) { n.letak = { kabinetSehingga: 0, prk: kos.slice(1), sejarah: [] }; }   // kerusi kedua: PRK calon parti
-    n.log = (Array.isArray(n.log) ? n.log : []).concat([{ tahun: lama.tahun, bulan: lama.bulan, tindakan: 'lompat_parti', nama: 'Lompat parti: ' + (lama.parti || 'UMNO') + ' → ' + n.parti, peringkat: 'ahli' }]);
+    n.log = (Array.isArray(n.log) ? n.log : []).concat([{ tahun: lama.tahun, bulan: lama.bulan, tindakan: 'lompat_parti', nama: (lama.mulaBebas ? 'Menyertai parti: Bebas' : 'Lompat parti: ' + (lama.parti || 'UMNO')) + ' → ' + n.parti, peringkat: 'ahli' }]);
     delete n.lompatTertunda;
     return n;
   }

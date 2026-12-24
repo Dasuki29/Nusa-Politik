@@ -1654,3 +1654,6 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .pg-sh { font-size: .92rem; margin: 10px 0 2px; }
 .pg-j { list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0 16px; } .pg-j li { padding: 6px 0; border-top: 1.5px dashed var(--border); } .pg-j small { display: block; color: var(--text-muted); font-size: .78rem; } .pg-j b { font-size: .9rem; } .pg-s { margin: 4px 0; padding-left: 20px; font-size: .86rem; } .pg-s li { padding: 3px 0; }
 .pg-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; margin: 8px 0 10px; } .pg-l { border: 2px solid var(--border); border-radius: 11px; padding: 8px 11px; } .pg-l h3 { margin: 0 0 3px; font-size: .95rem; } .pg-l > div { padding: 4px 0; border-top: 1.5px dashed var(--border); } .pg-l small { display: block; font-size: .76rem; color: var(--text-muted); } .pg-l b { font-size: .88rem; } .pg-l .is-anda { background: #FFF3B0; color: #111; margin: 0 -11px; padding: 4px 11px; }
+
+/* v16.41: borang Mula sebagai calon Bebas: medan parti disembunyikan */
+.mula-bebas #f-blok, .mula-bebas #h-parti, .mula-bebas #h-ahli, .mula-bebas .field:has(> #s-ahli), .mula-bebas fieldset:has(#sayap-grid) { display: none !important; }
