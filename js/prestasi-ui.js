@@ -50,9 +50,9 @@
   function jadual(r) { return '<p class="note">Dikira semula setiap bulan. Naik turun negeri lain disimulasi.</p><table class="pn-jd"><tbody>' + r.jadual.map(function (z, i) { return '<tr class="' + (z.anda ? 'is-anda' : '') + '"><td>' + (i + 1) + '</td><td><span data-i18n-skip>' + esc(z.negeri) + '</span>' + (z.anda ? ' <span class="badge">Anda</span>' : '') + '<i style="width:' + Math.round(z.nilai) + '%"></i></td><td data-i18n-skip>' + Math.round(z.nilai) + '</td></tr>'; }).join('') + '</tbody></table>'; }
   function kad(p) {
     try {
-      var r = PN.ringkasan(p); if (!r) { return ''; } var T = [['r', 'Ringkasan'], ['p', 'Projek Mega'], ['k', 'Kedudukan']], perlu = PN.perluKeputusan(p), t = perlu && !kad.lihat ? 'p' : tab;
+      var r = PN.ringkasan(p); if (!r) { return ''; } var T = [['r', 'Ringkasan'], ['p', 'Projek Mega'], ['k', 'Kedudukan']].concat(r.peranan === 'ketua' && W.NusaLegasiPM_UI ? [['g', 'Rekod']] : []), perlu = PN.perluKeputusan(p), t = perlu && !kad.lihat ? 'p' : tab;
       return '<section class="card pn-kad" id="kad-prestasi"><h2 class="card__title" style="margin:0 0 4px">📊 <span>Prestasi Negeri</span> <span data-i18n-skip>' + esc(r.negeri) + '</span></h2><div class="tn-seg" role="tablist" aria-label="Prestasi Negeri">' + T.map(function (x) { return '<button type="button" role="tab" class="tn-seg__b' + (x[0] === t ? ' is-on' : '') + '" aria-selected="' + (x[0] === t) + '" data-pn-tab="' + x[0] + '">' + x[1] + (x[0] === 'p' && perlu ? '<i>!</i>' : '') + '</button>'; }).join('') + '</div>' +
-        (t === 'r' ? ringkas(r, p) : t === 'p' ? projek(r, p) : jadual(r)) + '<p class="note pn-nota">⚠️ Semua angka negeri ialah rekaan permainan, bukan data sebenar.</p></section>';
+        (t === 'r' ? ringkas(r, p) : t === 'p' ? projek(r, p) : t === 'g' && W.NusaLegasiPM_UI ? W.NusaLegasiPM_UI.mb(p) : jadual(r)) + '<p class="note pn-nota">⚠️ Semua angka negeri ialah rekaan permainan, bukan data sebenar.</p></section>';
     } catch (e) { return ''; }
   }
   D.addEventListener('click', function (ev) {

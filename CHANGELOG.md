@@ -1,5 +1,19 @@
 # Catatan Perubahan
 
+## v16.44 — Legasi PM dan MB (maklum balas baris 144 hingga 148, mockup v16-legasi-pm dipersetujui)
+
+- `js/legasi-pm.js`, `js/legasi-pm-ui.js`: tiga sub-tab baharu Pejabat PM (Dunia, Projek, Legasi); Rekod dalam kad Prestasi Negeri untuk MB; rekod dalam Rumusan Kerjaya.
+- **Dunia (144, 146)**: lawatan rasmi, Sidang Kemuncak ASEAN (bulan 5 dan 10, tiga agenda), PBB (bulan 9), OIC (bulan 11, setiap 3 tahun), tiga tawaran pelabur dengan tiga syarat. Hubungan blok dikongsi dengan Wisma Putra; pelaburan menambah Rizab MOF jika ada.
+- **Projek (147)**: lapan projek negara dibayar bulanan daripada Dana pembangunan persekutuan; lima projek negeri tambahan (aliran ringan, jambatan, universiti, bandar pintar, pusat penyelidikan).
+- **Kedudukan (145)**: lima ukuran negara, dibandingkan dengan 10 negara ASEAN. ANDAIAN: semua markah ialah simulasi, bukan penilaian sebenar.
+- **Rekod penggal (148)**: PM dan MB, skor 0-100 dan gred. Skor semasa mengubah sokongan awal kempen (+4 / +2 / −3) selepas 12 bulan; waris mendapat Reputasi hingga +5.
+
+## v16.43 — Peringatan mesyuarat, senarai ADUN, tempoh Presiden parti sendiri (maklum balas baris 150, 152, 155)
+
+- **Peringatan (155)**: jalur di atas setiap tab apabila mesyuarat boleh dimulakan atau pendaftaran calon dibuka. Dalam tab Mesyuarat, mesyuarat yang dibuka kini paling atas.
+- **Senarai ADUN (152)**: `wakilDUN()` dalam `js/wakil.js`; butang di kad Kerusi DUN. Jumlah sama dengan carta; PRK mengubah satu kerusi sahaja. ANDAIAN: ADUN lain watak rekaan.
+- **Tempoh Presiden (150)**: parti sendiri baharu bermula dengan 5 tahun (3 tahun masih boleh dipilih); parti sedia ada boleh meminda perlembagaan (Presiden, 2 AP, bukan tahun pemilihan). Parti lain kekal ikut perlembagaan masing-masing.
+
 ## v16.42 — Gaji kadar sebenar dan Projek Kawasan (maklum balas baris 138, 149, 153)
 
 - **Gaji (baris 138, jadual dipersetujui)**: `js/gaji.js`. Ahli Parlimen RM 16,000, Senator RM 11,000, ADUN / EXCO / MB ikut negeri, Timbalan Menteri RM 10,848, Menteri RM 14,907, TPM RM 18,168, PM RM 22,827.

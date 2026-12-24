@@ -53,7 +53,7 @@
   }
   function isi() { var p = S.loadPlayer(); return jalur() + (langkah === 0 ? l0(p) : langkah === 1 ? l1() : l2(p)); }
   function segar(fokus) { var k = D.querySelector('[data-pse-kad]'); if (!k) { return; } k.innerHTML = isi(); var f = fokus && k.querySelector('[data-pse="' + fokus + '"]'); if (f) { f.focus({ preventScroll: true }); } }
-  function buka() { if (!U().modal) { return; } if (!d) { d = { nm: '', sk: '', b: 0, i: 0, w1: 0, w2: 0, a: 0, pl: { t: 0, c: 0, h: 0 }, pj: [] }; } langkah = 0; return U().modal({ tajuk: '🏛️ Tubuh Parti Sendiri', isi: '<div class="pse" data-pse-kad>' + isi() + '</div>', butang: [{ label: 'Tutup', nilai: null, kelas: 'btn--ghost' }] }); }
+  function buka() { if (!U().modal) { return; } if (!d) { d = { nm: '', sk: '', b: 0, i: 0, w1: 0, w2: 0, a: 0, pl: { t: 1, c: 0, h: 0 }, pj: [] }; } langkah = 0; return U().modal({ tajuk: '🏛️ Tubuh Parti Sendiri', isi: '<div class="pse" data-pse-kad>' + isi() + '</div>', butang: [{ label: 'Tutup', nilai: null, kelas: 'btn--ghost' }] }); }
   function tutupModal() { var x = D.getElementById('modal-tutup'); if (x && D.querySelector('#modal.is-open')) { x.click(); } }
 
   /* ---------- kad ROS ---------- */
@@ -87,6 +87,7 @@
         '<div class="pse-st"><div><b data-i18n-skip>' + fmt(x.ahli) + '</b>ahli</div><div><b data-i18n-skip>' + x.bahagian.length + '</b>Bahagian</div><div><b data-i18n-skip>' + M.undiParti(p) + '%</b>undi parti</div></div><h3>Bina parti</h3>' +
         pil('rekrut', null, 'Rekrut ahli', C.REKRUT.ap + ' AP', sr || 'Ahli +' + fmt(C.REKRUT.ahli) + ', Kekuatan +' + M.naikRekrut(k), !!sr) + pil('ceramah', null, 'Ceramah perdana', C.CERAMAH.ap + ' AP', sc || 'Kekuatan +' + C.CERAMAH.kekuatan + ', sekali setahun', !!sc);
       h += '<div class="pse-bk"><label for="pse-bhg"><b>Buka Bahagian baharu</b><small>' + (sb && sb !== 'Dana tidak mencukupi.' ? esc(sb) : C.BUKA.ap + ' AP, RM ' + fmt(C.BUKA.myr) + '. Kekuatan +' + M.naikBuka(k)) + '</small></label>' + (bb ? '<div><select id="pse-bhg" data-pse-bhg' + (sb ? ' disabled' : '') + '><option value="">Pilih kawasan</option>' + bb.map(function (g) { return '<optgroup label="' + esc(g.negeri) + '">' + g.senarai.map(function (z) { return '<option value="' + z.kod + '"' + (pilihB === z.kod ? ' selected' : '') + ' data-i18n-skip>' + esc(z.kod + ' ' + z.nama) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>' + btn('buka', 'Buka', 'btn--sm btn--primary', !!sb || !pilihB) + '</div>' : '<p class="note">Memuat senarai kawasan…</p>') + '</div>';
+      h += '<p class="pse-r"><span>Tempoh jawatan Presiden</span><b>' + M.kitaran(p) + ' tahun</b></p>'; if (M.kitaran(p) === 3) { var sT = M.semakPindaTempoh(p); h += pil('tempoh', null, 'Pinda perlembagaan: 5 tahun', '2 AP', sT || 'Pemilihan parti setiap 5 tahun', !!sT); }   // v16.43
       var GU = W.NusaGabunganSendiriUI, ahliG = GU && (GU.gab(p) || GU.gs(p)); if (ahliG) { return h + '<p class="note">Kekuatan susut 1 sebulan jika tiada rekrut atau Bahagian baharu.</p></section>' + GU.kad(p); }   // v16.13
       h += '<h3>Hala tuju PRU</h3>' + pil('solo', !(pk && pk.jaya), 'Bertanding sendiri', '', 'Anda boleh bertanding di mana-mana Bahagian yang sudah dibuka.') ;
       if (pk) { h += pil('pk', pk.jaya, 'Pakatan kerusi', sk(pk.gab), pk.jaya ? 'Berjaya: tiada pertembungan di ' + pk.kerusi + ' kerusi' : 'Rundingan gagal. Parti bertanding sendiri.', true); }
@@ -108,7 +109,7 @@
     else if (a[0] === 'q') { lapor(M.jawab(a[1])); } else if (a[0] === 'rayu') { lapor(M.rayu()); } else if (a[0] === 'semula') { lapor(M.mohonSemula()); }
     else if (a[0] === 'batal') { sah('Batal permohonan?', 'Yuran tidak dipulangkan. Anda kekal Ahli Politik Bebas dan boleh menyertai parti lain.', 'Batal permohonan').then(function (y) { if (y) { lapor(M.batal()); } }); }
     else if (a[0] === 'lancar') { var l = M.lancar(); if (l.ok) { try { W.sessionStorage.setItem('nusa-ps-lancar', '1'); } catch (e) { /* abai */ } W.location.reload(); } else { lapor(l); } }
-    else if (a[0] === 'rekrut') { lapor(M.rekrut()); } else if (a[0] === 'ceramah') { lapor(M.ceramah()); } else if (a[0] === 'buka') { var q = M.buka(pilihB); if (q.ok) { pilihB = ''; } lapor(q); } else if (a[0] === 'pakat') { lapor(M.runding(a[1])); }
+    else if (a[0] === 'tempoh') { lapor(M.pindaTempoh()); } else if (a[0] === 'rekrut') { lapor(M.rekrut()); } else if (a[0] === 'ceramah') { lapor(M.ceramah()); } else if (a[0] === 'buka') { var q = M.buka(pilihB); if (q.ok) { pilihB = ''; } lapor(q); } else if (a[0] === 'pakat') { lapor(M.runding(a[1])); }
   });
   D.addEventListener('input', function (ev) {
     var t = ev.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-pse-in') || !d) { return; } var n = t.getAttribute('data-pse-in'), k = t.closest('[data-pse-kad]');

@@ -449,6 +449,7 @@
       var sd = segGabungan(nd, labelBN(p, true), lawanGab(p));
       h += '<h4 class="pp-sub">Kerusi DUN <small>' + esc(k.dun.negeri || p.negeri) + ' · ' + jumDun + ' kerusi · anggaran</small></h4>' + bar(sd, amb) + legend(sd) +
         '<p class="pp-nota">' + ayatKerajaan('Kerajaan negeri', nd, amb, labelBN(p, true), lawanGab(p)) + '</p>';
+      if (root.NusaWakilUI && root.NusaWakilUI.bukaDUN) { h += '<button type="button" class="btn btn--sm btn--block" data-wkd="buka">🏛️ <span>Lihat ' + jumDun + ' ADUN</span></button>'; }   // v16.43
     }
     return h;
   }

@@ -4,14 +4,14 @@
           permainan boleh dibuka luar talian sejak lawatan pertama. Satu fail yang gagal dimuat tidak lagi
           menggagalkan pemasangan. Fail data besar lain (data/dun.json, data/dm-*.json) dicache selepas dimuat.
    Tukar VERSI apabila senarai ASAS berubah supaya cache lama dibuang. */
-var VERSI = 'nusa-v16.42';
+var VERSI = 'nusa-v16.44';
 /* v16.00: fail besar yang hanya dimuat apabila digunakan; dibawa ke cache versi baharu supaya 3D kekal boleh dibuka luar talian. */
 var KEKAL = ['js/dewan-3d-enjin.js?v=7'];
 var ASAS = [
   'index.html', 'dashboard.html', '404.html', 'manifest.webmanifest',
   'css/style.css', 'css/responsive.css', 'css/tema.css', 'css/susun.css', 'css/tema-index.css', 'css/rival.css', 'css/map.css', 'css/paparan.css', 'css/telefon.css',
   'js/tema.js', 'js/pwa.js', 'js/data.js', 'js/sayap.js', 'js/blok.js', 'js/misi.js', 'js/save.js', 'js/infra.js', 'js/calendar.js',
-  'js/avatar.js', 'js/audio.js', 'js/sfx.js', 'js/krisis-peta.js', 'js/gaji.js', 'js/kerjaya.js', 'js/projek-kawasan.js', 'js/projek-kawasan-ui.js', 'js/undo.js', 'js/harta.js', 'js/harta-ui.js', 'js/kewangan.js', 'js/kewangan-ui.js', 'js/pendapatan.js', 'js/sprm.js', 'js/riwayat.js', 'js/ordinaryMember.js', 'js/incumbent.js', 'js/struktur.js', 'js/jawatan.js', 'js/etika.js', 'js/election.js',
+  'js/avatar.js', 'js/audio.js', 'js/sfx.js', 'js/krisis-peta.js', 'js/gaji.js', 'js/kerjaya.js', 'js/projek-kawasan.js', 'js/projek-kawasan-ui.js', 'js/legasi-pm.js', 'js/legasi-pm-ui.js', 'js/undo.js', 'js/harta.js', 'js/harta-ui.js', 'js/kewangan.js', 'js/kewangan-ui.js', 'js/pendapatan.js', 'js/sprm.js', 'js/riwayat.js', 'js/ordinaryMember.js', 'js/incumbent.js', 'js/struktur.js', 'js/jawatan.js', 'js/etika.js', 'js/election.js',
   'js/rival.js', 'js/susun.js', 'js/negeri.js', 'js/meeting.js', 'js/mesyuarat2.js', 'js/mesyuarat2-ui.js', 'js/laluan.js', 'js/laluan-ui.js', 'js/populariti.js', 'js/populariti-ui.js', 'js/kerusi-parti.js', 'js/runding.js', 'js/runding-ui.js', 'js/kerusi-parti-ui.js', 'js/dhpp.js', 'js/dhpp-ui.js', 'js/rizab.js', 'js/rizab-ui.js', 'js/kerabat.js', 'js/kerabat-ui.js', 'js/putaran.js', 'js/veteran.js', 'js/veteran-ui.js', 'js/bebas.js', 'js/bebas-ui.js', 'js/badan.js', 'js/badan-ui.js', 'js/psm-data.js', 'js/psm.js', 'js/psm-ui.js', 'js/bersama-data.js', 'js/bersama.js', 'js/bersama-ui.js', 'js/muda-data.js', 'js/muda.js', 'js/muda-ui.js', 'js/pejuang-data.js', 'js/pejuang.js', 'js/pejuang-ui.js', 'js/lebih-ui.js', 'js/telefon.js', 'js/kemaskini-data.js', 'js/kemaskini-ui.js', 'data/psm-semenanjung.csv', 'data/bersama-semenanjung.csv', 'data/muda-semenanjung.csv', 'data/pejuang-semenanjung.csv', 'js/sosial.js', 'js/sosial-ui.js', 'js/EventDatabase.js', 'js/events.js', 'js/geo.js', 'js/map.js', 'js/slot.js',
   'js/slotpanel.js', 'js/menu.js', 'js/latihan.js', 'js/tutorial.js', 'js/lagu.js', 'js/watak.js', 'js/perlembagaan.js',
   'js/organisasi.js', 'js/stress.js', 'js/hayat.js', 'js/polling.js', 'js/warroom.js', 'js/pru.js', 'js/kabinet-data.js', 'js/kabinet.js', 'js/mof.js', 'js/kdn.js', 'js/mindef.js', 'js/kkdw.js', 'js/pm.js', 'js/kln.js', 'js/kementerian.js', 'js/kpm.js', 'js/kkm.js', 'js/ke.js', 'js/kpkt.js', 'js/sabah-km.js', 'js/sarawak-premier.js', 'js/mb-km.js', 'js/prk.js',

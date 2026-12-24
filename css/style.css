@@ -1663,3 +1663,14 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .pk-baris { border-top: 1px dashed var(--border); padding: 8px 0; }
 .pk-baris .note { margin: 2px 0 6px; }
 .pk-btn { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }
+/* v16.43: peringatan mesyuarat dan pendaftaran */
+#ingat-mes > div { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; padding: 8px 12px; border: 2px solid var(--border); border-radius: 12px; background: #FFF1A8; color: #111; }
+#ingat-mes > div > span { font-size: 1.3rem; } #ingat-mes p { flex: 1; min-width: 0; margin: 0; line-height: 1.25; } #ingat-mes small { display: block; }
+.wk-dn li > div { display: flex; justify-content: space-between; gap: 10px; padding: 8px 6px; } .wk-dn li > div > span:last-child { text-align: right; flex: none; }
+/* v16.44: Legasi PM dan MB */
+.lgp-m { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin-top: 8px; font-weight: 700; } .lgp-m .pk-bar { grid-column: 1 / -1; margin: 0; }
+.lgp-kn { text-align: right; margin: 4px 0 6px; }
+.lgp-b { display: flex; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px dashed var(--border); padding: 8px 0; } .lgp-b > div { flex: 1; min-width: 0; } .lgp-b p, .lgp-k p { margin: 2px 0; } .lgp-b .btn { flex: none; }
+.lgp-k { border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 8px 0; } .lgp-s { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.lgp-r { display: flex; gap: 12px; align-items: center; margin: 6px 0; } .lgp-gr { flex: none; text-align: center; background: #FFE45C; color: #111; border: 3px solid var(--border); border-radius: 14px; padding: 6px 14px; } .lgp-gr span, .lgp-gr small { display: block; font-size: .74rem; } .lgp-gr b { font-size: 1.7rem; line-height: 1.1; } .lgp-ri h4 { margin: 0; } .lgp-ri p { margin: 2px 0; }
+.lgp-d { border-top: 1px dashed var(--border); padding: 8px 0; } .lgp-jd { width: 100%; }

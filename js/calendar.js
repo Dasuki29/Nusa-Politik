@@ -624,6 +624,7 @@
     if (KNg) { peristiwa = peristiwa.concat(KNg.prosesBulan().peristiwa || []); }
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)
     if (PPM && PPM.prosesBulan) { peristiwa = peristiwa.concat(PPM.prosesBulan().peristiwa || []); }
+    var LGP = muat('MyPolitikLegasiPM', 'legasi-pm.js'); if (LGP) { peristiwa = peristiwa.concat(LGP.prosesBulan().peristiwa || []); }   // v16.44
     var TPMm = muat('MyPolitikTPM', 'tpm.js');                                                   // v14.37: Pejabat TPM (portfolio rangkap, acara Pemangku PM)
     if (TPMm && TPMm.prosesBulan) { peristiwa = peristiwa.concat(TPMm.prosesBulan().peristiwa || []); }
     var KLN = muat('MyPolitikKLN', 'kln.js');                                                    // v13.76: Wisma Putra (Menteri Luar Negeri)

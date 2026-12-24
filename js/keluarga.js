@@ -713,6 +713,7 @@
     h.tahun = tahun; h.bulan = bulan;
     h.demografik.umur = c.umur - Math.max(0, tahun - CONFIG.TAHUN_MULA);      // umur pendaftaran maya: umurSemasa() = umur sebenar waris
     h.reputasi = clamp(Math.round(W0.reputasiAsas + W0.reputasiKadar * (Number(p.reputasi) || 0)), 0, 100);
+    var LG = modul('MyPolitikLegasiPM', 'legasi-pm.js'); if (LG) { h.reputasi = clamp(h.reputasi + LG.bonusWaris(p), 0, 100); var lw = LG.warisi(p); if (lw) { h.lpm = lw; } }   // v16.44
     h.myr = 1000 + Math.round(W0.danaKadar * Math.max(0, Number(p.myr) || 0)) + (Number(k.amanah) || 0);   // v14.77: amanah keluarga 100%
     var kekal = c.sayap && c.sayap === h.sayap && c.aras > 0, d = kekal ? jawatanAras(c) : null;
     h.ip = 10 + (d ? c.aras * W0.ipAras : 0);

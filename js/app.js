@@ -798,7 +798,7 @@
 
   /** Paparkan peristiwa penting (jawatan, cabaran) sebagai modal, selebihnya toast. */
   async function urusPeristiwa(senarai) {
-    var penting = { isu_semasa: 'Isu Semasa', krisis_negara_mula: '🚨 Krisis Negara', gps_majlis: '🤝 Majlis Tertinggi GPS', kparti_audit: '🧾 Audit tahunan parti', tukar_kerajaan: '🤫 Rundingan bocor', krisis_peta: 'Krisis Tempatan', krisis_peta_lewat: 'Krisis Tempatan Terabai', harta_audit: 'Audit SPRM', gelaran_kurniaan: 'Anugerah & Gelaran', prestasi_siap: 'Projek Mega', ps_ros: '📩 Pertanyaan ROS', ps_keputusan: '🏛️ Keputusan ROS', ps_gabungan: '🤝 Gabungan Parti', prestasi_audit: 'Laporan Audit', lantikan_negeri: 'Lantikan Pimpinan Negeri', pru_isytihar: 'Pilihan Raya Diisytiharkan', prk_isytihar: 'Pilihan Raya Kecil (PRK)', kabinet_rombak: 'Rombakan Kabinet', janji_nilai: 'Penilaian Manifesto', disiplin: 'Tataetika & Disiplin', hukuman: 'Keputusan Lembaga Disiplin', jawatan_baharu: 'Jawatan Baharu', jawatan_hilang: 'Kehilangan Jawatan', cabaran_jawatan: 'Jawatan Anda Dicabar', cabaran_selesai: 'Keputusan Cabaran Jawatan',
+    var penting = { isu_semasa: 'Isu Semasa', krisis_negara_mula: '🚨 Krisis Negara', legasi_rekod: '📜 Rekod Penggal', legasi_projek: '🏗️ Projek Negara', legasi_kedudukan: '🏅 Kedudukan Negara', gps_majlis: '🤝 Majlis Tertinggi GPS', kparti_audit: '🧾 Audit tahunan parti', tukar_kerajaan: '🤫 Rundingan bocor', krisis_peta: 'Krisis Tempatan', krisis_peta_lewat: 'Krisis Tempatan Terabai', harta_audit: 'Audit SPRM', gelaran_kurniaan: 'Anugerah & Gelaran', prestasi_siap: 'Projek Mega', ps_ros: '📩 Pertanyaan ROS', ps_keputusan: '🏛️ Keputusan ROS', ps_gabungan: '🤝 Gabungan Parti', prestasi_audit: 'Laporan Audit', lantikan_negeri: 'Lantikan Pimpinan Negeri', pru_isytihar: 'Pilihan Raya Diisytiharkan', prk_isytihar: 'Pilihan Raya Kecil (PRK)', kabinet_rombak: 'Rombakan Kabinet', janji_nilai: 'Penilaian Manifesto', disiplin: 'Tataetika & Disiplin', hukuman: 'Keputusan Lembaga Disiplin', jawatan_baharu: 'Jawatan Baharu', jawatan_hilang: 'Kehilangan Jawatan', cabaran_jawatan: 'Jawatan Anda Dicabar', cabaran_selesai: 'Keputusan Cabaran Jawatan',
                     kelayakan_dibuka: 'Kelayakan Dibuka', perwakilan_terpilih: 'Terpilih Sebagai Perwakilan',
                     pemilihan_dibuka: 'Tahun Pemilihan', tahun_pentadbiran: 'Tahun Pentadbiran',
                     kategori_bertukar: 'Kategori Keahlian Bertukar', fasa_bulan: 'Takwim Bulan Baharu', mesyuarat_ditutup_auto: 'Mesyuarat Ditutup Automatik', mesyuarat_terlepas: 'Mesyuarat Terlepas', pemilihan_auto: 'Pengundian Dijalankan', blok_janji_tunai: 'Janji Kuota Ditunaikan', transisi_rasmi: 'Upacara Graduasi Sayap', transisi_amaran: 'Notis Rasmi Transisi', undi_tp_amaran: 'Amaran Undi Tidak Percaya', undi_tp_kalah: 'Kalah Undi Tidak Percaya', undi_tp_menang: 'Selamat Undi Tidak Percaya', blok_janji_mungkir: 'Janji Kuota Dimungkiri', penggal_tamat: 'Penggal Jawatan Tamat' };
@@ -1677,6 +1677,7 @@
     var k = M.getKeadaanMesyuarat(p), h = '';
     if (tanpaStr(p)) { h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Tiada mesyuarat bagi peringkat lain: semua ahli hadir Konvensyen BERSAMA pada bulan 7. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi.</div>'; }
     else h += '<div class="banner"><strong>Mesyuarat Tahun ' + p.tahun + '</strong>Mesyuarat berlangsung mengikut urutan: Cawangan, Bahagian, kemudian Perhimpunan Agung (PAU). Jika anda dalam laluan ' + (esSW(p.parti) ? 'Pemuda atau Wanita' : 'Pemuda, Puteri atau Wanita') + ', setiap peringkat didahului mesyuarat sayap anda; mesyuarat utama terkunci sehingga mesyuarat sayap selesai, dan sayap membawa satu usul ke mesyuarat utama. Pilih peranan anda bagi setiap usul: Pembawa, Pembahas atau Pengundi. Setiap pilihan mempengaruhi IP dan Reputasi.</div>';
+    var hAtas = h; h = '';                                                                       // v16.43 (baris 155): mesyuarat yang dibuka berada paling atas
     if (W.MyPolitikMesyuarat2UI) { h += W.MyPolitikMesyuarat2UI.atas(p); }   // v14.79: draf usul, AJK bulanan, resolusi, usul tidak percaya, minit
     var sp = M.getStatusPerwakilan(p);
     function kadPerw(nama, st) {
@@ -1687,7 +1688,7 @@
     var aktifMes = k.peringkat.some(function (lv) { return lv.status === 'boleh_mula' || lv.status === 'sedang'; });                  // v8.30: hanya mesyuarat aktif dibuka
     var cPerw = '<section class="card perw"><h2 class="card__title" style="margin:0">Kelayakan Perwakilan</h2>' + kadPerw('Mesyuarat Perwakilan Bahagian', sp.bahagian) + kadPerw('Perhimpunan Agung (PAU)', sp.pau) + '</section>';
     if (!(W.MyPolitikBersama && W.MyPolitikBersama.adalah(p))) { h += lipatKad('mes-perw', cPerw, { buka: aktifMes }); }   // v16.15: BERSAMA: semua ahli hadir
-    var hLain = '';
+    var hLain = '', hBuka = '';
     k.peringkat.forEach(function (lv) {
       var cs = STATUS_MES[lv.status] || [lv.status, ''];
       var hk = '<section class="card"><div class="item__head"><div><h2 class="card__title" style="margin:0">' + esc(lv.nama) + '</h2><p class="item__desc">' + esc(lv.jenisUsul) + (lv.tetingkap ? ' · ' + esc(lv.tetingkap.label) : '') + '</p></div>' +
@@ -1729,8 +1730,9 @@
         }
       }
       hk += '</section>';
-      if (lv.status === 'boleh_mula' || lv.status === 'sedang') { h += hk; } else { hLain += hk; }
+      if (lv.status === 'boleh_mula' || lv.status === 'sedang') { hBuka += hk; } else { hLain += hk; }
     });
+    h = hAtas + hBuka + h;
     h += lipat('mes-jadual', '<span>Jadual tahunan</span>', hLain, { buka: false });
 
     return h;
@@ -1866,7 +1868,26 @@
     var nb = W.NusaPencapaian_UI ? W.NusaPencapaian_UI.bilBaru() : 0, hm = W.MyPolitikHarta && W.MyPolitikHarta.menunggu(S.loadPlayer());   // v8.30: lencana Profil (trofi baharu, pengisytiharan harta)
     var tpf = $('tab-profil'); if (tpf) { lencanaTab(tpf, nb || hm ? '<span class="dot" title="Ada perkara baharu di Profil"></span>' : ''); }
     lencanaTab(tm, sedia ? '<span class="dot" title="Mesyuarat tersedia"></span>' : '');
+    ingatMesyuarat(p);
   }
+
+  /** v16.43 (baris 155): peringatan mesyuarat dan pendaftaran jawatan yang sedang dibuka, di atas setiap tab. */
+  function ingatMesyuarat(p) {
+    var e = $('ingat-mes'); if (!e) { return; } var o = [], bt = function (n) { return 'bulan ' + (K && K.bulanTeks ? K.bulanTeks(n) : n); };
+    try {
+      if (p && !p.tamat && state.tab !== 'mesyuarat' && M) {
+        var ms = M.getKeadaanMesyuarat(p).peringkat.filter(function (x) { return x.status === 'boleh_mula' || x.status === 'sedang'; })[0];
+        if (ms) { o.push('<div><span aria-hidden="true">🏛️</span><p><b>' + esc(ms.nama) + '</b><small><span>' + (ms.status === 'sedang' ? 'Sedang berlangsung' : 'Sudah dibuka') + '</span>' + (ms.tetingkap && ms.tetingkap.tamat ? ' · <span>tamat ' + bt(ms.tetingkap.tamat) + '</span>' : '') + '</small></p><button type="button" class="btn btn--sm btn--gold" data-ingat="mesyuarat">Buka</button></div>'); }
+      }
+      if (p && !p.tamat && state.tab !== 'pemilihan' && E && adalahTahunPemilihan(p.tahun)) {
+        var pt = E.getStatusModul(p).pertandingan, ada = {}; pt.forEach(function (x) { if (x.didaftar || x.selesai) { ada[x.peringkat] = 1; } });
+        var bk = pt.filter(function (x) { return x.jenis === 'jawatan' && x.terbuka && !x.selesai && !ada[x.peringkat] && x.tetingkap && x.tetingkap.status === 'dibuka'; })[0];
+        if (bk) { o.push('<div><span aria-hidden="true">🗳️</span><p><b>Pendaftaran calon dibuka</b><small><span>' + tajukPeringkat(p, bk.peringkat)[0] + '</span>' + (bk.tetingkap.tamat ? ' · <span>tamat ' + bt(bk.tetingkap.tamat) + '</span>' : '') + '</small></p><button type="button" class="btn btn--sm btn--gold" data-ingat="pemilihan">Daftar</button></div>'); }
+      }
+    } catch (x) { o = []; }
+    e.innerHTML = o.join(''); e.hidden = !o.length;
+  }
+  document.addEventListener('click', function (ev) { var b = ev.target && ev.target.closest ? ev.target.closest('[data-ingat]') : null; if (b) { W.NusaUI.gotoTab(b.getAttribute('data-ingat')); W.scrollTo(0, 0); } });
 
   function render() {                                                   // v14.86: loadPlayer dikongsi sepanjang satu render (Profil lambat / lag)
     try { if (W.MyPolitikParti && W.MyPolitikParti.logoBebas) { W.MyPolitikParti.logoBebas(); } } catch (eLB) { /* abai */ }   // v15.18: jenama Bebas di bar atas
@@ -1939,6 +1960,7 @@
         '<h2 class="legasi__sub">\uD83C\uDFF3\uFE0F Parti</h2><div class="lg-parti" data-jenama-skip>' + RW.parti.map(function (x, n) { return '<span style="flex:' + Math.max(x.tahun, 0.5) / jumT + ';background:' + WARNA[n % WARNA.length] + '" title="' + esc(x.n) + '">' + sk(x.n) + ' ' + esc(x.l) + '</span>'; }).join('') + '</div>' +
         '<h2 class="legasi__sub">Gelaran Politik</h2><ul class="legasi__gelar">' + gel.map(function (g) { return '<li><span aria-hidden="true">' + g.ikon + '</span><div><b>' + esc(g.nama) + '</b><small>' + esc(g.huraian) + '</small></div></li>'; }).join('') + '</ul>' +
         '<h2 class="legasi__sub">Statistik Kerjaya</h2><div class="legasi__jadual">' + stat.map(function (b) { return '<div class="kv"><span>' + esc(b[0]) + '</span><b>' + esc(b[1]) + '</b></div>'; }).join('') + '</div>' +
+        (W.NusaLegasiPM_UI ? W.NusaLegasiPM_UI.rumusan(S.loadPlayer()) : '') +   // v16.44
         (t.gayaHuraian ? '<p class="note" style="margin-top:12px">' + esc(t.gayaHuraian) + '</p>' : '') +
         '<div class="legasi__butang"><button type="button" class="btn btn--gold" data-act="legasi-baharu">Main Semula (mula umur 18)</button> <a class="btn btn--ghost" href="' + INDEX_URL + '">Menu Utama</a></div>' +
         '<p class="legasi__nota">Simulasi permainan. Umur dan risiko kesihatan ialah angka permainan, bukan ramalan sebenar.</p>';

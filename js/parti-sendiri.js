@@ -60,7 +60,7 @@
     { nama: 'Integriti', nota: 'Imej bersih di mata pengundi', kesan: 'Imej Awam +10' }
   ];
   var FASAL = [
-    { k: 't', nama: 'Tempoh pemilihan parti', pilihan: [['3 tahun', 'Sokongan perwakilan +5', 6], ['5 tahun', 'Presiden lebih selamat', 2]] },
+    { k: 't', nama: 'Tempoh pemilihan parti', pilihan: [['3 tahun', 'Sokongan perwakilan +5', 6], ['5 tahun', 'Tempoh Presiden lebih lama', 2]] },
     { k: 'c', nama: 'Siapa memilih Presiden', pilihan: [['Semua ahli', 'Akar umbi +5', 5], ['Perwakilan', 'Undi anda sebagai Presiden +5', 4]] },
     { k: 'h', nama: 'Had penggal Presiden', pilihan: [['3 penggal', 'Integriti Parti +5', 7], ['Tiada had', 'Peluang ROS lebih rendah', 0]] }
   ];
@@ -268,10 +268,20 @@
 
   /* pemilihan parti */
   function kitaran(p) { return X(p).pl && X(p).pl.t ? 5 : 3; }
-  function mulaT(p) { return X(p).mula ? X(p).mula.tahun : 2026; }
+  function mulaT(p) { if (X(p).asasK) { return X(p).asasK; } return X(p).mula ? X(p).mula.tahun : 2026; }
   function adalahTahunPemilihan(p, tahun) { var t = parseInt(tahun, 10) - mulaT(p); return t > 0 && t % kitaran(p) === 0; }
   function tahunSeterusnya(p, tahun) { var k = kitaran(p), t = parseInt(tahun, 10) - mulaT(p); return mulaT(p) + (t <= 0 ? k : Math.ceil(t / k) * k); }
   function tahunLepas(p, tahun) { var k = kitaran(p), t = parseInt(tahun, 10) - mulaT(p); return t < k ? null : mulaT(p) + Math.floor(t / k) * k; }
+  /** v16.43 (baris 150): pinda tempoh jawatan Presiden kepada 5 tahun (parti yang diasaskan dengan 3 tahun). Bukan pada tahun pemilihan. */
+  function semakPindaTempoh(p) {
+    var x = X(p); if (!adalah(p) || !x.pl || x.pl.t) { return 'Tempoh sudah 5 tahun.'; } var P = PRU(); if (!(P && P.adalahPresiden && P.adalahPresiden(p))) { return 'Hanya Presiden boleh mencadangkan pindaan.'; }
+    if (adalahTahunPemilihan(p, p.tahun)) { return 'Tunggu selepas tahun pemilihan parti.'; } return (Number(p.ap) || 0) < 2 ? 'AP tidak mencukupi.' : '';
+  }
+  function pindaTempoh() {
+    var p = pemain(), sb = semakPindaTempoh(p); if (sb) { return { ok: false, ralat: sb }; } var x = salin(X(p)), th = parseInt(p.tahun, 10), l = tahunLepas(p, th); x.asasK = l || mulaT(p); x.pl.t = 1;
+    while (x.asasK + 5 <= th) { x.asasK += 1; }
+    var r = simpanX(x, { ap: -2 }, ['ps_pinda', 'Perlembagaan parti dipinda: tempoh jawatan Presiden 5 tahun']); return r.ok ? { ok: true, mesej: 'Perlembagaan parti dipinda. Pemilihan parti kini setiap 5 tahun; seterusnya pada ' + (x.asasK + 5) + '.' } : r;
+  }
   function ringkasPusat(p) {
     var x = X(p), b = Math.max(1, (x.bahagian || []).length), P0 = CONFIG.PUSAT, semuaAhli = !(x.pl && x.pl.c), pengundi = semuaAhli ? clamp(Math.round((x.ahli || 1000) * 0.3), 100, 5000) : b * P0.wakilBahagian + P0.mt, purata = 55 + Math.min(15, kekuatan(p) / 5);
     return { purata: Math.round(purata * 10) / 10, pengundi: pengundi, bilBahagian: b, sokongUndi: Math.round(pengundi * purata / 100) };
@@ -318,7 +328,7 @@
   /** Nama parti pada paparan bukan DOM (cth. gambar akhbar). */
   function namaKod(p, kod) { return kod === KOD ? (X(p).sk || 'Parti anda') : kod; }
 
-  return { KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
+  return { kitaran: kitaran, semakPindaTempoh: semakPindaTempoh, pindaTempoh: pindaTempoh, KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
     bolehMohon: bolehMohon, kesan: kesan, calonPenaja: calonPenaja, peluang: peluang, mohon: mohon, soalanAktif: soalanAktif, jawab: jawab, rayu: rayu, peluangRayu: peluangRayu, semakMohonSemula: semakMohonSemula, mohonSemula: mohonSemula, batal: batal, lancar: lancar,
     kekuatan: kekuatan, tahap: tahap, undiParti: undiParti, had: function (p) { return had(X(p)); }, naikRekrut: naikRekrut, naikBuka: naikBuka, semakTindakan: semakTindakan, rekrut: rekrut, ceramah: ceramah, belumBuka: belumBuka, buka: buka, kawasan: kawasan, sebabKuota: sebabKuota, ofset: ofset, ofsetDasar: ofsetDasar, lawan: lawan, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN,
     adalahTahunPemilihan: adalahTahunPemilihan, tahunSeterusnya: tahunSeterusnya, tahunLepas: tahunLepas, ringkasPusat: ringkasPusat, bonusPusat: bonusPusat, pakatanSah: pakatanSah, peluangPakatan: peluangPakatan, kerusiPakatan: kerusiPakatan, semakPakatan: semakPakatan, runding: runding, prosesBulan: prosesBulan, namaKod: namaKod };
