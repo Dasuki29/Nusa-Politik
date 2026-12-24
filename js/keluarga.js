@@ -86,7 +86,7 @@
     YAYASAN: { myr: 50000, akar: 2, risiko: 0.05, integriti: 50, sprm: 8, tahap: ['MENTERI_BESAR', 'TIMBALAN_PM', 'PERDANA_MENTERI'] },
     IBUBAPA: { bezaMin: 24, bezaMaks: 34, mati: 70, kadar: 0.012, ap: -2, akar: 2, maks: 88 },
     SAUDARA: { min: 1, maks: 4, kerjaya: ['kontraktor', 'guru', 'penjawat', 'politik'], guruMaks: 2 },
-    RUMAH: { teres: { myr: 300000, belanja: 0.85, harmoni: 0 }, banglo: { myr: 1200000, belanja: 0.8, harmoni: 1 } },
+    RUMAH: { teres: { myr: 300000, belanja: 0.85, harmoni: 0 }, banglo: { myr: 800000, belanja: 0.8, harmoni: 1 } },
     ISYTIHAR: { integriti: 3, tahun: 5 },
     AMANAH: [10000, 50000], AMANAH_KELUAR: { penalti: 0.2 },   // v14.81: keluarkan amanah sekali setahun, penalti 20%
     WAWANCARA: { ap: 1, bulan: 6, tinggi: 70, rendah: 40, repT: 2, repS: 1, repR: -2, gosip: 0.5 },

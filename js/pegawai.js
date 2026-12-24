@@ -4,7 +4,7 @@
       Pegawai Khas Menteri, Setiausaha Politik Menteri. Permohonan sekali sebulan. Tempoh 24 bulan.
       Tamat apabila kerajaan bertukar, anda menang kerusi, menjadi Senator, memegang jawatan kerajaan atau GLC.
       Pengalaman 12 bulan: peluang lobi portfolio +5% (kekal).
-   B. Pembantu Peribadi (PA): gaji bulanan, AP +1. Syarat dan had sama dengan Pegawai Khas anak (js/keluarga.js): hanya seorang daripada dua.
+   B. Pembantu Peribadi (PA): gaji bulanan, AP +1 (v16.30: termasuk bulan diambil). Syarat dan had sama dengan Pegawai Khas anak (js/keluarga.js): hanya seorang daripada dua.
    State: p.lantikan = { semasa:{kod, mula, tamat, bos}|null, cuba, bulan, akhir, pengalaman, pa:{nama, mula}|null }
    ANDAIAN: semua angka ialah angka permainan. Nama bos ialah watak rekaan.
    ========================================================================== */
@@ -27,7 +27,7 @@
       { kod: 'menteri', ikon: '🏢', nama: 'Pegawai Khas Menteri', pangkat: 1, ip: 30, syaratIp: 80, gaji: 1600, ipBulan: 2, asas: 0.55, perlu: 'pusat' },
       { kod: 'setpol', ikon: '🤝', nama: 'Setiausaha Politik Menteri', pangkat: 3, ip: 50, syaratIp: 140, gaji: 2400, ipBulan: 3, asas: 0.45, perlu: 'pusat' }],
     PA: { gaji: 1500, ap: 1 } };
-  function get(p) { var x = p && p.lantikan && typeof p.lantikan === 'object' ? JSON.parse(JSON.stringify(p.lantikan)) : {}; return { semasa: x.semasa && def(x.semasa.kod) ? x.semasa : null, cuba: Number(x.cuba) || 0, bulan: Number(x.bulan) || 0, akhir: Number(x.akhir) || 0, pengalaman: !!x.pengalaman, pa: x.pa || null }; }
+  function get(p) { var x = p && p.lantikan && typeof p.lantikan === 'object' ? JSON.parse(JSON.stringify(p.lantikan)) : {}; return { semasa: x.semasa && def(x.semasa.kod) ? x.semasa : null, cuba: Number(x.cuba) || 0, bulan: Number(x.bulan) || 0, akhir: Number(x.akhir) || 0, pengalaman: !!x.pengalaman, pa: x.pa || null, paBulan: Number(x.paBulan) || 0 }; }
   function def(kod) { return CONFIG.JAWATAN.filter(function (d) { return d.kod === kod; })[0] || null; }
   function label(p, d) { var K = modul('MyPolitikKabinet', 'kabinet.js'); return d.nama.replace('{ketua}', K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar'); }
   function pangkat(p) { var J = modul('MyPolitikJawatan', 'jawatan.js'); return J && J.pangkatTertinggi ? Number(J.pangkatTertinggi(p)) || 0 : 0; }
@@ -77,8 +77,10 @@
   }
   function ambilPA() {
     var p = S().loadPlayer(), e = semakPA(p); if (e) { return { ok: false, ralat: e }; } var d = modul('MyPolitikData', 'data.js'), x = get(p), n = d && d.janaNama ? d.janaNama(Math.random, Math.random() < 0.5 ? 'L' : 'P', null, { polos: true, umur: 28, tahun: parseInt(p.tahun, 10) }) : 'Pembantu';
-    x.pa = { nama: n, mula: idx(p) }; var h = simpan(x, {}, { log: { tindakan: 'pa_lantik', nama: 'Mengambil Pembantu Peribadi: ' + n, peringkat: 'ahli' } }); return h.ok ? { ok: true, mesej: n + ' kini Pembantu Peribadi anda. AP +' + CONFIG.PA.ap + ' mulai bulan depan.' } : { ok: false, ralat: h.ralat };
+    x.pa = { nama: n, mula: idx(p) }; var beri = x.paBulan !== idx(p); x.paBulan = idx(p); var h = simpan(x, beri ? { ap: CONFIG.PA.ap, myr: -CONFIG.PA.gaji } : {}, { log: { tindakan: 'pa_lantik', nama: 'Mengambil Pembantu Peribadi: ' + n, peringkat: 'ahli' } }); return h.ok ? { ok: true, mesej: n + ' kini Pembantu Peribadi anda.' + (beri ? ' AP +' + CONFIG.PA.ap + ' bulan ini dan setiap bulan.' : '') } : { ok: false, ralat: h.ralat };
   }
+  /** AP tambahan bulan depan daripada Pembantu Peribadi (pratonton bulan, js/app.js). */
+  function apBulan(p) { var x = get(p), L = modul('MyPolitikKeluarga', 'keluarga.js'); return x.pa && (!L || !L.bolehPegawaiAsas || L.bolehPegawaiAsas(p)) ? CONFIG.PA.ap : 0; }
   function berhentiPA() { var x = get(S().loadPlayer()); if (!x.pa) { return { ok: false, ralat: 'Tiada Pembantu Peribadi.' }; } var n = x.pa.nama; x.pa = null; var h = simpan(x); return h.ok ? { ok: true, mesej: n + ' tamat berkhidmat.' } : { ok: false, ralat: h.ralat }; }
 
   function prosesBulan(o) {
@@ -99,5 +101,5 @@
     }
     if (ubah) { simpan(x, kes, { pindahan: true, tanpaKesukaran: true, log: log }); } return { peristiwa: ev };
   }
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, get: get, def: def, label: label, senarai: senarai, mohon: mohon, letak: letak, halang: halang, bonusLobi: bonusLobi, semakPA: semakPA, ambilPA: ambilPA, berhentiPA: berhentiPA, prosesBulan: prosesBulan };
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, get: get, def: def, label: label, senarai: senarai, mohon: mohon, letak: letak, halang: halang, bonusLobi: bonusLobi, semakPA: semakPA, ambilPA: ambilPA, apBulan: apBulan, berhentiPA: berhentiPA, prosesBulan: prosesBulan };
 });

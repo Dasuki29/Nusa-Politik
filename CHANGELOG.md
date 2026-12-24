@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.30 — Dana permulaan, sandaran mingguan, halang siasatan (maklum balas baris 84, 99, 112, 125, 126, 127, 128)
+
+- **Pembantu Peribadi** (127): AP +1 dan gaji berkuat kuasa pada bulan diambil (sekali sebulan) dan dipaparkan dalam pratonton bulan.
+- **Dana permulaan** (112): Sederhana RM 1,000, Selesa RM 10,000 (Akar Umbi -4), Berada RM 50,000 (Akar Umbi -8). Banglo RM 1.2 juta kepada RM 800,000.
+- **Halang siasatan** (99): Musnahkan bukti (40%, 20% nilai rasuah) dan Orang dalam SPRM (30%, 40% nilai rasuah), sekali setiap 6 bulan sebelum didakwa. Gagal: terus ditahan reman, Risiko +25, Reputasi -5, penjara +5 tahun. Setiap percubaan berjaya menambah 2 tahun jika disabitkan kemudian.
+- **Sandaran** (84): peringatan salin kod setiap 7 hari sebenar selepas sandaran atau "Nanti" terakhir.
+- **Keluarga dalam carta kepimpinan** (126), **Ustaz / Ustazah / Tuan Guru** (128), dan "PAU" kepada "PA" bagi parti yang ditubuhkan pemain (125).
+- ANDAIAN: semua angka, dan syarat Tuan Guru (lelaki 50 tahun ke atas, Reputasi 70), ialah angka permainan.
+
 ## v16.29 — Lantikan politik, pilihan keluarga, gelaran Sarawak (maklum balas baris 96, 112, 118, 121)
 
 - **Jawatan lantikan politik** (118): Pegawai Khas ADUN, Pegawai Khas MB / KM, Pegawai Khas Menteri, Setiausaha Politik Menteri. Untuk ahli di bawah Naib Presiden yang belum menjadi wakil rakyat. 24 bulan, gaji RM 900 hingga RM 2,400. Tamat apabila kerajaan bertukar atau anda menang kerusi. Pengalaman 12 bulan: lobi portfolio +5%.

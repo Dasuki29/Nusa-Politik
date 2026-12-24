@@ -527,9 +527,9 @@
   });
   sayapAgung('SUPP', ['Pemuda', 'Wanita'], function (w) { return 'Persidangan Perwakilan Seksyen ' + w; }, function (w) { return 'SUPP ' + w + ' Section Delegates Conference'; }, true);
   /* v16.11: parti yang ditubuhkan pemain (js/parti-sendiri.js). Kod dalaman 'PSENDIRI'; nama, logo dan songsangan ditetapkan daripada p.partiSendiri. */
-  var IS_SENDIRI = [[/ di WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' di ibu pejabat parti'], [/ at WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' at party headquarters']];
+  var IS_SENDIRI = [[/\bPAU\b/g, 'PA'], [/ di WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' di ibu pejabat parti'], [/ at WTC Kuala Lumpur \(Menara Dato' Onn\)/g, ' at party headquarters']];
   SENARAI.PSENDIRI = { kod: 'PSENDIRI', nama: 'Parti anda', penuh: 'Parti anda', logo: 'assets/images/logo-placeholder.svg', sayap: ['pemuda', 'puteri', 'wanita'], negeriTetap: null, data: 'data/amanah-malaysia.csv', bahagianJenis: 'Parlimen', gabungan: null, sendiri: true,
-    istilah: IS_SENDIRI, istilahSongsang: [[/ di ibu pejabat parti/g, " di WTC Kuala Lumpur (Menara Dato' Onn)"], [/ at party headquarters/g, " at WTC Kuala Lumpur (Menara Dato' Onn)"]] };
+    istilah: IS_SENDIRI, istilahSongsang: [[/\bPA\b/g, 'PAU'], [/ di ibu pejabat parti/g, " di WTC Kuala Lumpur (Menara Dato' Onn)"], [/ at party headquarters/g, " at WTC Kuala Lumpur (Menara Dato' Onn)"]] };
   var kunciSendiri = '', RE_KOD = /\bPSENDIRI\b/g;
   function selaraskanSendiri(p) {
     var x = p && p.partiSendiri; if (!x || !x.sk) { return; } var k = x.sk + '|' + x.nm + '|' + x.b + x.i + x.w1 + x.w2 + '|' + (x.gab ? x.gab.kod : '') + (x.gs ? x.gs.sk : ''); if (k === kunciSendiri) { return; }

@@ -347,7 +347,7 @@
       barisan: presiden(p) ? Object.keys(CONFIG.LANTIKAN).filter(function (k) { return k !== 'sabah' || p.negeri === 'Sabah'; }).map(function (k) { return { kod: k, nama: CONFIG.LANTIKAN[k].nama, ikon: CONFIG.LANTIKAN[k].ikon, pilih: x.presiden[k] || '', calon: calonPresiden(p, k) }; }) : [] };
   }
 
-  return { CONFIG: CONFIG, getB: getB, restu: restu, layak: layak, sertai: sertai, semakAktiviti: semakAktiviti, aktiviti: aktiviti, terima: terima, tolak: tolak, letak: letak,
+  return { CONFIG: CONFIG, bidangIslam: bidangIslam, getB: getB, restu: restu, layak: layak, sertai: sertai, semakAktiviti: semakAktiviti, aktiviti: aktiviti, terima: terima, tolak: tolak, letak: letak,
     calonPresiden: calonPresiden, lantikNPC: lantikNPC, jawabKes: jawabKes, sebabBebas: sebabBebas, jawatanKerajaan: jawatanKerajaan, prosesBulan: prosesBulan, bonusKempen: bonusKempen, bonusUndi: bonusUndi, bonusLantikan: bonusLantikan, bonusIstiadat: bonusIstiadat,
     lencanaHTML: lencanaHTML, htmlStruktur: htmlStruktur, ringkasan: ringkasan, janaTawaran: janaTawaran };
 });

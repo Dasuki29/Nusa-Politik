@@ -45,6 +45,8 @@
   });
 
   // Nilai permulaan setiap pemain baharu.
+  /* v16.30 (maklum balas baris 112): dana permulaan. Lebih banyak dana = sokongan Akar Umbi lebih rendah pada awal. */
+  var MODAL_MULA = { sederhana: { myr: 1000, akarUmbi: 0 }, selesa: { myr: 10000, akarUmbi: -4 }, berada: { myr: 50000, akarUmbi: -8 } };
   var DEFAULTS = Object.freeze({ jawatan: 'Ahli Biasa', ip: 10, myr: 1000, ap: 5, tahun: 2026, bulan: 1, reputasi: 50 });
 
   // v3.8: Pengaruh (IP) makin sukar ditambah apabila makin tinggi. Gandaan = 1 - IP/k, tidak kurang daripada lantai.
@@ -202,17 +204,19 @@
       sayap: input.parti === 'PAS' && input.keahlianJenis === 'bersekutu' ? 'utama' : input.parti === 'BERSAMA' || input.parti === 'MUDA' ? 'utama' : SY && SY.sah(input.sayap) && (input.sayap === 'utama' || input.sayap === d.kod || ((SW(input.parti) || input.parti === 'MCA' || input.parti === 'PBRS' || input.parti === 'PAS' || input.parti === 'PKR' || input.parti === 'DAP' || input.parti === 'BERJASA' || input.parti === 'PSM' || /^(PBS|UPKO|LDP|PHRS|PCS)$/.test(input.parti)) && input.sayap === 'wanita' && d.kod === 'puteri') || ((input.parti === 'MIC' || input.parti === 'PPP') && input.sayap === 'putera' && d.kod === 'pemuda' && parseInt(d.umur, 10) <= 29)) ? input.sayap : (SY ? SY.cadangan(d.jantina, d.umur, input.parti) : 'utama'),   // v5.9: laluan kerjaya (Utama / Pemuda / Puteri / Wanita)
       jawatan: DEFAULTS.jawatan,
       ip: DEFAULTS.ip,
-      myr: DEFAULTS.myr,
+      myr: modalMula(input).myr,
       ap: DEFAULTS.ap,
       tahun: DEFAULTS.tahun,
       bulan: DEFAULTS.bulan,
-      kesetiaan: salin(KESETIAAN_LALAI),
+      kesetiaan: kesetiaanMula(input),
       keahlian: { sejakTahun: DEFAULTS.tahun - tahunAhli(input.tahunAhli, d.umur), sejakBulan: 1 },
       umno: SW(input.parti) || input.parti === 'MCA' || input.parti === 'MIC' || input.parti === 'PPP' || input.parti === 'PBRS' || input.parti === 'PAS' || input.parti === 'PKR' || input.parti === 'DAP' || input.parti === 'AMANAH' || input.parti === 'BERSATU' || input.parti === 'BERJASA' || input.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA|PEJUANG)$/.test(input.parti) ? undefined : { v: 135 },   // v13.5: penanda profil baharu (takwim Fasa B)
       dicipta: new Date().toISOString()
     });
   }
 
+  function modalMula(input) { return MODAL_MULA[input && input.modalMula] || MODAL_MULA.sederhana; }
+  function kesetiaanMula(input) { var k = salin(KESETIAAN_LALAI); k.akarUmbi = Math.max(0, (Number(k.akarUmbi) || 0) + modalMula(input).akarUmbi); return k; }
   function siarkan(profil, meta) {
     try {
       if (root.window && typeof root.window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {

@@ -54,6 +54,15 @@
     var p = S().loadPlayer(), k = K().getK(p); if (CONFIG.RANCANG.indexOf(v) < 0) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } k.rancang = v; var h = simpan(k); return h.ok ? { ok: true, mesej: 'Perancangan anak dikemas kini.' } : h;
   }
 
+  /** v16.30 (maklum balas baris 126): ahli keluarga yang memegang jawatan dalam parti pemain: [{ hubungan, nama, jawatan }]. */
+  function dalamParti(p) {
+    var L = K(), k = p && p.keluarga ? L.getK(p) : null, o = []; if (!k) { return o; } function tambah(h, x, j) { if (x && x.nama && j && !x.meninggal) { o.push({ hubungan: h, nama: x.nama, jawatan: j }); } }
+    if (k.pasangan && k.pasangan.sayap) { tambah(k.pasangan.j === 'L' ? 'Suami' : 'Isteri', k.pasangan, L.jawatanAhli(k.pasangan) || 'Ahli'); }
+    (k.anak || []).forEach(function (a) { if (a.sayap && !a.tadah) { tambah(a.j === 'L' ? 'Anak lelaki' : 'Anak perempuan', a, a.lantik ? a.lantik.nama : L.jawatanAhli(a) || 'Ahli'); } });
+    var ARAS = ['Ahli', 'AJK Cawangan', 'AJK Bahagian', 'Ketua Bahagian']; (k.saudara || []).forEach(function (x) { if (x.kerjaya === 'politik' && (!x.parti || x.parti === p.parti)) { tambah(x.tua ? (x.j === 'L' ? 'Abang' : 'Kakak') : 'Adik', x, ARAS[Math.min(3, x.aras || 0)]); } });
+    return o;
+  }
+
   /* ---------- B. cadangan Presiden ---------- */
   function presiden(p) { var P = modul('MyPolitikPRU', 'pru.js'); return !!(P && P.adalahPresiden && P.adalahPresiden(p)); }
   function kunciPR(p) { var kn = p.kerusiNasional; return kn ? kn.tahun + '-' + kn.bulan : 'mula'; }
@@ -91,5 +100,5 @@
     if (habis) { delete a.lantik; ev.push({ jenis: 'keluarga', mesej: '👪 ' + L.namaDiri(a.nama) + ' tidak lagi memegang jawatan ' + l.nama + '. ' + habis }); simpan(k); } else { a.minat = clamp((Number(a.minat) || 0) + 1, 0, 100); simpan(k, { ip: C.ipBulan }); }
     return { peristiwa: ev };
   }
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, orang: orang, namakan: namakan, semakBil: semakBil, setBilangan: setBilangan, setRancang: setRancang, presiden: presiden, jawatanUntuk: jawatanUntuk, cadang: cadang, pemegang: pemegang, prosesBulan: prosesBulan };
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, orang: orang, dalamParti: dalamParti, namakan: namakan, semakBil: semakBil, setBilangan: setBilangan, setRancang: setRancang, presiden: presiden, jawatanUntuk: jawatanUntuk, cadang: cadang, pemegang: pemegang, prosesBulan: prosesBulan };
 });

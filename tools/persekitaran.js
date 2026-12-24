@@ -77,7 +77,7 @@ function daftar(o) {
   const dem = D.tentukanDemografi(jantina, umur);
   const prof = S.buildPlayerProfile({
     nama: o.nama || 'Pemain Ujian', demografik: dem, cawangan: caw, avatar: dem.kod, sayap: o.sayap || 'utama',
-    difficultyLevel: o.kesukaran || 'NORMAL', careerBackground: o.careerBackground, tahunAhli: o.tahunAhli === undefined ? 5 : o.tahunAhli
+    difficultyLevel: o.kesukaran || 'NORMAL', careerBackground: o.careerBackground, modalMula: o.modalMula, tahunAhli: o.tahunAhli === undefined ? 5 : o.tahunAhli
   });
   const r = S.savePlayer(prof);
   if (!r.ok) { throw new Error('Pendaftaran gagal: ' + r.ralat); }

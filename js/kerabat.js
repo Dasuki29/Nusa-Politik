@@ -41,7 +41,7 @@
   var WARIS = { Tengku: ['Tengku', 'Tengku'], Tunku: ['Tunku', 'Tunku'], Raja: ['Raja', 'Raja'], Engku: ['Engku', 'Engku'], Syed: ['Syed', 'Sharifah'], Wan: ['Wan', 'Wan'], Nik: ['Nik', 'Nik'],
     Megat: ['Megat', 'Puteri'], Ku: ['Ku', 'Ku'], Pengiran: ['Pengiran', 'Pengiran'], Abang: ['Abang', 'Dayang'] };
   function gelaranDariNama(nama, j) {
-    var s = String(nama || '').trim(), re = /^(Tun|Toh Puan|Tan Sri|Puan Sri|Datuk Seri|Dato' Seri|Dato' Sri|Datuk Patinggi|Datuk Amar|Dato Sri|Datin Paduka|Datin Seri|Datuk|Dato'|Dato|Datin|Dr\.|Ir\.|Prof\.|Haji|Hajah|Hajjah|Ustaz|Ustazah|Tuan|YB)\s+/i;
+    var s = String(nama || '').trim(), re = /^(Tun|Toh Puan|Tan Sri|Puan Sri|Datuk Seri|Dato' Seri|Dato' Sri|Datuk Patinggi|Datuk Amar|Dato Sri|Tuan Guru|Datin Paduka|Datin Seri|Datuk|Dato'|Dato|Datin|Dr\.|Ir\.|Prof\.|Haji|Hajah|Hajjah|Ustaz|Ustazah|Tuan|YB)\s+/i;
     while (re.test(s)) { s = s.replace(re, ''); }
     var m = /^(\S+)\s/.exec(s), w = m && WARIS[m[1]]; return w ? w[j === 'P' ? 1 : 0] : '';
   }

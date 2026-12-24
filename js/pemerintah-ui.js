@@ -29,8 +29,9 @@
     try {
       var O = W.MyPolitikOrganisasi, st = O && p && !p.tamat ? O.getStruktur(p) : null, i = st && st.induk; if (!i) { return ''; }
       function lajur(t, b) { if (!b || !b.ketua) { return ''; } return '<div class="pg-l"><h3>' + t + '</h3>' + [b.ketua, b.timbalan, b.naib].filter(function (x) { return x && x.nama; }).map(function (x) { return '<div' + (x.pemain ? ' class="is-anda"' : '') + '><small>' + esc(x.jawatan) + '</small><b>' + nm(x.nama) + (x.pemain ? ' <span class="badge">Anda</span>' : '') + '</b></div>'; }).join('') + '</div>'; }
+      var KP = W.MyPolitikKeluargaPilihan, kl = KP && KP.dalamParti ? KP.dalamParti(p) : [];   // v16.30 (maklum balas baris 126)
       var h = lajur('Pusat', i.pusat) + lajur('Bahagian', i.bahagian) + lajur('Cawangan', i.cawangan); if (!h) { return ''; }
-      return '<section class="card pg-carta"><h2 class="card__title" style="margin:0 0 4px">📊 Carta kepimpinan terkini</h2><p class="note">Dikemas kini setiap kali jawatan bertukar.</p><div class="pg-3">' + h + '</div><button type="button" class="btn btn--sm btn--block" data-pg-struktur>Lihat carta penuh</button></section>';
+      return '<section class="card pg-carta"><h2 class="card__title" style="margin:0 0 4px">📊 Carta kepimpinan terkini</h2><p class="note">Dikemas kini setiap kali jawatan bertukar.</p><div class="pg-3">' + h + (kl.length ? '<div class="pg-l"><h3>Keluarga anda</h3>' + kl.map(function (x) { return '<div><small><span>' + esc(x.hubungan) + '</span> · <span>' + esc(x.jawatan) + '</span></small><b>' + nm(x.nama) + '</b></div>'; }).join('') + '</div>' : '') + '</div><button type="button" class="btn btn--sm btn--block" data-pg-struktur>Lihat carta penuh</button></section>';
     } catch (e) { return ''; }
   }
   W.document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.hasAttribute && d.hasAttribute('data-pg')) { buka[d.getAttribute('data-pg')] = d.open; } }, true);

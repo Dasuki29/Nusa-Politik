@@ -247,6 +247,13 @@
   }
   function negeriTertinggi(p, d) { var u = gelaranUtama(p, d); return u ? u.nama : ''; }
   /** Awalan nama, cth. "Datuk ", "Tan Sri Dato' Seri Dr. ", "Tun Dr. ". Gelaran kosong jika ditahan atau ditarik; "Dr." kekal. */
+  /** v16.30: panggilan agama yang boleh dipilih: lulusan Pengajian Islam (Diploma ke atas). Tuan Guru: lelaki, 50 tahun ke atas, Reputasi 70. ANDAIAN: syarat permainan, bukan anugerah rasmi. */
+  function senaraiUlama(p) {
+    var B = modul('MyPolitikBadan', 'badan.js'), pd = p && p.pendidikan || {}, isl = (pd.bidang === 'islam' && pd.tahap && pd.tahap !== 'spm') || !!(B && B.bidangIslam && B.bidangIslam(p)); if (!isl) { return []; }
+    var u = parseInt(p.demografik && p.demografik.umur != null ? p.demografik.umur : p.umur, 10) || 0, l = p.jantina !== 'P' && !(p.demografik && p.demografik.jantina === 'P');
+    return l ? (u >= 50 && (Number(p.reputasi) || 0) >= 70 ? ['Ustaz', 'Tuan Guru'] : ['Ustaz']) : ['Ustazah'];
+  }
+  function setUlama(v) { var p = S() && S().loadPlayer(), d; if (!p || (v && senaraiUlama(p).indexOf(v) < 0)) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } d = getGelaran(p); d.ulama = v || null; var h = simpan(d, {}); return h.ok ? { ok: true, mesej: 'Gelaran dikemas kini.' } : { ok: false, ralat: h.ralat }; }
   function awalan(p) {
     var d = getGelaran(p), P = PD(), dr = P && P.dr ? (P.dr(p) ? 'Dr.' : '') : '', fed = '', u = null, neg = '', bah;
     fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = d.utama === 'FED' && fed ? null : gelaranUtama(p, d); neg = u ? u.nama : '';   // v16.05: 'FED' = gelaran persekutuan sahaja; v14.87: kekal walaupun digantung / dipecat parti
@@ -254,6 +261,7 @@
     else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
     var KR = modul('MyPolitikKerabat', 'kerabat.js'), kt = KR && KR.gelaranPemain ? KR.gelaranPemain(p) : ''; if (kt) { bah.push(kt); }   // v14.93: keturunan selepas gelaran kurniaan
+    var ul = d.ulama ? senaraiUlama(p) : []; if (ul.indexOf(d.ulama) >= 0) { bah.push(d.ulama); }   // v16.30 (maklum balas baris 128)
     bah = bah.filter(Boolean);
     return bah.length ? bah.join(' ') + ' ' : '';
   }
@@ -449,5 +457,5 @@
     return t === 'tan' ? 'Tan Sri ' : "Dato' ";
   }
 
-  return { bulanIstiadat: bulanIstiadat, peluangIstiadat: peluangIstiadat, TANGGA: TANGGA, gelaranNegeriSemua: gelaranNegeriSemua, gelaranUtama: function (p) { return gelaranUtama(p, getGelaran(p)); }, gelaranPasangan: gelaranPasangan, pilihUtama: pilihUtama, setTolak: setTolak, NEGERI_LUAR: NEGERI_LUAR, pilihNegeriLuar: pilihNegeriLuar, CONFIG: CONFIG, NPC: NPC, awalanNPC: awalanNPC, getGelaran: getGelaran, awalan: awalan, tanggaNegeri: tanggaNegeri, ringkasan: ringkasan, prosesBulan: prosesBulan };
+  return { bulanIstiadat: bulanIstiadat, peluangIstiadat: peluangIstiadat, TANGGA: TANGGA, gelaranNegeriSemua: gelaranNegeriSemua, gelaranUtama: function (p) { return gelaranUtama(p, getGelaran(p)); }, gelaranPasangan: gelaranPasangan, pilihUtama: pilihUtama, setTolak: setTolak, senaraiUlama: senaraiUlama, setUlama: setUlama, NEGERI_LUAR: NEGERI_LUAR, pilihNegeriLuar: pilihNegeriLuar, CONFIG: CONFIG, NPC: NPC, awalanNPC: awalanNPC, getGelaran: getGelaran, awalan: awalan, tanggaNegeri: tanggaNegeri, ringkasan: ringkasan, prosesBulan: prosesBulan };
 });

@@ -17,6 +17,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v: 'v16.30', t: '2026-12-24', r: ['Dana permulaan, sandaran dan siasatan SPRM', 'Starting money, backups and MACC investigations'], b: [
+      { i: '💰', w: 4, t: ['Pilih dana permulaan', 'Choose your starting money'], d: ['Sederhana, Selesa atau Berada. Lebih kaya bermakna sokongan Akar Umbi lebih rendah.', 'Modest, Comfortable or Wealthy. Richer means lower Grassroots support.'] },
+      { i: '🗑️', w: 4, p: 1, t: ['Halang siasatan SPRM', 'Obstruct an MACC investigation'], d: ['Musnahkan bukti atau guna orang dalam. Jika gagal, penjara lebih lama.', 'Destroy evidence or use an insider. If it fails, the jail term is longer.'] },
+      { i: '💾', w: 3, t: ['Peringatan sandaran mingguan', 'Weekly backup reminder'], d: ['Permainan mengingatkan anda menyalin kod simpanan setiap 7 hari.', 'The game reminds you to copy your save code every 7 days.'] },
+      { i: '👪', w: 3, p: 1, t: ['Keluarga dalam carta parti', 'Family in the party chart'], d: ['Tab Pemilihan menunjukkan isteri, suami, anak dan adik-beradik yang memegang jawatan.', 'The Elections tab shows which family members hold party posts.'] },
+      { i: '🕌', w: 2, t: ['Ustaz, Ustazah dan Tuan Guru', 'Ustaz, Ustazah and Tuan Guru'], d: ['Untuk lulusan Pengajian Islam. Pilih dalam kad Gelaran.', 'For Islamic Studies graduates. Choose it in the Titles card.'] }], f: [
+      ['Pembantu Peribadi kini memberi AP +1 pada bulan yang sama.', 'The Personal Assistant now gives AP +1 in the same month.'],
+      ['Harga banglo turun kepada RM 800,000.', 'The bungalow price drops to RM 800,000.']] },
     { v: 'v16.29', t: '2026-12-24', r: ['Lantikan politik, pilihan keluarga dan gelaran Sarawak', 'Political appointments, family options and Sarawak titles'], b: [
       { i: '🗂️', w: 5, p: 1, ke: 'tindakan:kerajaan', t: ['Jawatan lantikan politik', 'Political appointments'], d: ['Jadi Pegawai Khas atau Setiausaha Politik sebelum anda menjadi wakil rakyat.', 'Become a Special Officer or Political Secretary before you are elected.'] },
       { i: '🧑‍💼', w: 3, p: 1, ke: 'tindakan:kerajaan', t: ['Pembantu Peribadi', 'Personal Assistant'], d: ['AP +1 sebulan dengan gaji RM 1,500. Untuk Ketua Bahagian ke atas.', 'AP +1 a month for a RM 1,500 salary. For Division Chiefs and above.'] },

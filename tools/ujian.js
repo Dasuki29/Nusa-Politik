@@ -6370,6 +6370,25 @@ ujian('v16.28: DUN tergantung: Pengerusi Badan Perhubungan berunding 3 hari, per
   } finally { NG.status = asal; }
 });
 
+ujian('v16.30: dana permulaan, banglo, PA bulan sama, sandaran mingguan, halang siasatan, keluarga dalam parti, gelaran ulama, PA parti sendiri', () => {
+  const L = () => S.loadPlayer(), G = g.MyPolitikPegawai, X = g.MyPolitikSPRM, SL = g.MyPolitikSlot, GL = g.MyPolitikGelaran, KP = g.MyPolitikKeluargaPilihan, T = g.MyPolitikParti; let r;
+  P.daftar({}); const asas = L().kesetiaan.akarUmbi; sama(L().myr, 1000); P.daftar({ modalMula: 'selesa' }); sama(L().myr, 10000); sama(L().kesetiaan.akarUmbi, Math.max(0, asas - 4)); P.daftar({ modalMula: 'berada' }); sama(L().myr, 50000); P.daftar({ modalMula: 'x' }); sama(L().myr, 1000);
+  sama(g.MyPolitikKeluarga.CONFIG.RUMAH.banglo.myr, 800000);
+  P.tetap({ myr: 20000, ap: 5, jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 8, tahun: 2026 }] }); sama(G.apBulan(L()), 0); betul(G.ambilPA().ok); sama(L().ap, 6, 'AP bulan sama'); sama(L().myr, 18500); sama(G.apBulan(L()), 1); G.berhentiPA(); G.ambilPA(); sama(L().ap, 6, 'sekali sebulan'); G.prosesBulan(); sama(L().ap, 6, 'bulan sama tidak dua kali');
+  /* sandaran */
+  P.daftar({}); P.tetap({ dicipta: 'uji-1630', tahun: 2026, bulan: 6 }); const now = Date.now(), h = (d) => SL.kesihatan(L(), { sekarang: now + d * 86400000, ringan: true }); sama(h(0).perluPeringatan, false); sama(h(6).perluPeringatan, false); r = h(8); sama(r.perluPeringatan, true); sama(r.sebab, 'minggu'); SL.tandaSandaran(L(), now + 8 * 86400000); sama(h(9).perluPeringatan, false); sama(h(16).perluPeringatan, true);
+  /* halang siasatan */
+  const mula = (x) => { P.daftar({}); P.tetap({ tahun: 2030, bulan: 5, ap: 10, myr: 900000, reputasi: 60, sprm: Object.assign({ v2: true, risiko: 60, sumber: { rasuah: 60 }, bukti: [{ nilai: 500000, tahun: 2030, bulan: 1 }], sejarah: [] }, x || {}) }); };
+  mula({ bukti: [] }); sama(X.keadaan(L()).pilihHalang.length, 0); mula(); r = X.keadaan(L()); sama(r.pilihHalang.length, 2); betul(r.hukumGagal >= r.hukumJika + 5); r = X.halang('musnah', { rng: () => 0 }); betul(r.berjaya, JSON.stringify(r)); sama(L().sprm.bukti.length, 0); sama(L().myr, 800000); sama(L().sprm.risiko, 50);
+  mula(); r = X.halang('musnah', { rng: () => 0.9 }); betul(r.ok && !r.berjaya); sama(L().sprm.kes.tahap, 'reman'); sama(L().sprm.risiko, 85); sama(X.keadaan(L()).pilihHalang.length, 0, 'selepas reman tiada pilihan'); mula(); X.halang('dalam', { rng: () => 0.9 }); sama(L().sprm.bukti.length, 2, 'rasuah pegawai = bukti baharu');
+  mula({ halang: { berjaya: 1, gagal: 0, akhir: 2030 * 12 + 2 } }); betul(/Sekali setiap/.test(X.keadaan(L()).pilihHalang[0].sebab)); mula({ kes: { tahap: 'siasat' } }); r = X.halang('dalam', { rng: () => 0 }); betul(r.berjaya && !L().sprm.kes);
+  /* keluarga dalam parti */
+  P.daftar({}); P.tetap({ keluarga: { pasangan: { nama: 'Aishah binti Omar', j: 'P', lahir: 1985, tahun: 2010, sayap: 'wanita', aras: 1 }, anak: [{ id: 'a1', nama: 'Imran', j: 'L', lahir: 2000, sayap: 'pemuda', aras: 0 }] } }); r = KP.dalamParti(L()); sama(r[0].hubungan, 'Isteri'); sama(r[1].hubungan, 'Anak lelaki'); sama(r[1].jawatan, 'Ahli');
+  /* gelaran ulama */
+  P.daftar({ parti: 'PAS', umur: 55 }); P.tetap({ parti: 'PAS', reputasi: 80, pendidikan: { tahap: 'ijazah', bidang: 'islam' } }); sama(GL.senaraiUlama(L()).join(), L().demografik.jantina === 'P' ? 'Ustazah' : 'Ustaz,Tuan Guru'); betul(GL.setUlama(GL.senaraiUlama(L()).slice(-1)[0]).ok); betul(/(Tuan Guru|Ustazah) $/.test(GL.awalan(L())), GL.awalan(L())); betul(!GL.setUlama('Raja').ok); GL.setUlama(''); betul(!/Tuan Guru|Ustaz/.test(GL.awalan(L()))); P.tetap({ pendidikan: { tahap: 'ijazah', bidang: 'umum' } }); sama(GL.senaraiUlama(L()).length, 0);
+  sama(T.keUntuk('Perwakilan ke PAU', 'PSENDIRI'), 'Perwakilan ke PA'); sama(T.keUntuk('Perwakilan ke PAU', 'UMNO'), 'Perwakilan ke PAU');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
