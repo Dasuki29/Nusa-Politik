@@ -126,9 +126,10 @@
     else if (x[0] === 'debat') {
       var D = V78.DEBAT.pilihan, ck = PRU.keadaanKempen(S.loadPlayer()), prf = ck ? ck.profil : '';
       var id = await modal({ tajuk: '🎙️ Debat calon', isi: '<p class="note">Kejayaan bergantung pada Reputasi, bonus debat (Pendidikan / Bahasa Inggeris) dan Stres.</p><ul class="acara__pil">' +
+        (W.NusaMini3D && W.NusaMini3D.guna() ? opsi('studio', '📺 Pergi ke studio TV', '<span>Mini game 3D: tiga topik. Hasil ikut persembahan anda.</span>', true) : '') +
         ['fakta', 'serang', 'rakyat'].map(function (k) { var c = D[k], mm = c.profil && c.profil[prf]; return opsi(k, esc(c.nama), '<span>' + Math.round(c.p * 100) + '% asas</span> · <span>berjaya +' + c.jaya + '%</span> · <span>gagal ' + c.gagal + '%</span>' + (mm ? ' · <span>×' + mm + ' kawasan ini</span>' : ''), true); }).join('') +
         opsi('tolak', esc(D.tolak.nama), '<span>Sokongan ' + D.tolak.vs + '% ("lari debat")</span>' + (prf === 'URBAN' ? ' · <span>Reputasi ' + D.tolak.repBandar + ' (tular di bandar)</span>' : ''), true) + '</ul>', butang: [] });
-      if (!id) { return; } r = PRU.debat(id);
+      if (!id) { return; } if (id === 'studio') { var tv = await W.NusaMini3D.debatTV(prf, 'pru'); if (!tv) { return; } r = PRU.debat(tv.k, { nilai: tv.nilai }); if (W.MyPolitikUndo) { W.MyPolitikUndo.rawak(); } } else { r = PRU.debat(id); }
     } else if (x[0] === 'tokoh') {
       var T = V78.TOKOH, ck2 = PRU.keadaanKempen(S.loadPlayer()), v = ck2 ? ck2.v78 : {};
       var id2 = await modal({ tajuk: '⭐ Jemput tokoh turun padang', isi: '<p class="note">Sekali sahaja. Peluang tokoh bersetuju lebih tinggi di kerusi Marginal dan jika Kesetiaan AJK tinggi. Semua tokoh ialah watak rekaan.</p><ul class="acara__pil">' +
@@ -939,9 +940,10 @@
     else if (x[0] === 'debat') {
       var D = V78.DEBAT.pilihan, prf = a ? a.constituencyType : '';
       var id = await modal({ tajuk: '🎙️ Debat calon', isi: '<p class="note">Kejayaan bergantung pada Reputasi, bonus debat (Pendidikan / Bahasa Inggeris) dan Stres.</p><ul class="acara__pil">' +
+        (W.NusaMini3D && W.NusaMini3D.guna() ? opsi('studio', '📺 Pergi ke studio TV', '<span>Mini game 3D: tiga topik. Hasil ikut persembahan anda.</span>', true) : '') +
         ['fakta', 'serang', 'rakyat'].map(function (k) { var c = D[k], mm = c.profil && c.profil[prf]; return opsi(k, esc(c.nama), '<span>' + Math.round(c.p * 100) + '% asas</span> · <span>berjaya +' + c.jaya + '%</span> · <span>gagal ' + c.gagal + '%</span>' + (mm ? ' · <span>×' + mm + ' kawasan ini</span>' : ''), true); }).join('') +
         opsi('tolak', esc(D.tolak.nama), '<span>Sokongan ' + D.tolak.vs + '% ("lari debat")</span>', true) + '</ul>', butang: [] });
-      if (!id) { return; } r = PK.debatPRK(id);
+      if (!id) { return; } if (id === 'studio') { var tv = await W.NusaMini3D.debatTV(prf, 'prk'); if (!tv) { return; } r = PK.debatPRK(tv.k, { nilai: tv.nilai }); if (W.MyPolitikUndo) { W.MyPolitikUndo.rawak(); } } else { r = PK.debatPRK(id); }
     } else if (x[0] === 'tokoh') {
       var T = V78.TOKOH, pr = PRU.ringkasan ? S.loadPlayer() : null, hub = Number(PRU.getPRU(S.loadPlayer()).hubunganGabungan) || 0, pres = PRU.adalahPresiden ? PRU.adalahPresiden(S.loadPlayer()) : false;
       var id2 = await modal({ tajuk: '⭐ Jemput tokoh turun padang', isi: '<p class="note">Sekali sahaja. Peluang tokoh bersetuju lebih tinggi di kerusi Marginal dan jika Kesetiaan AJK tinggi. Semua tokoh ialah watak rekaan.</p><ul class="acara__pil">' +

@@ -539,7 +539,8 @@
     if (MIS && MIS.prosesBulan) { peristiwa = peristiwa.concat(MIS.prosesBulan().peristiwa || []); }
 
     var RVL = muat('MyPolitikRival', 'rival.js');                                               // v7.28: AI pencabar bergerak pada akhir setiap bulan
-    if (RVL && RVL.tick) { peristiwa = peristiwa.concat(RVL.tick().peristiwa || []); }
+    var PFc = muat('MyPolitikProfesional', 'profesional.js');   // v16.49: tiada pencabar politik sebelum pemain masuk politik
+    if (RVL && RVL.tick && !(PFc && PFc.aktif(S.loadPlayer()))) { peristiwa = peristiwa.concat(RVL.tick().peristiwa || []); }
 
     var PBRSm = muat('MyPolitikPBRS', 'pbrs.js');                                              // v13.9: PBRS (Dua Gabungan: BN & GRS, kuota PRN Sabah)
     if (PBRSm && PBRSm.prosesBulan) { peristiwa = peristiwa.concat(PBRSm.prosesBulan().peristiwa || []); }

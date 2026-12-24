@@ -1,5 +1,19 @@
 # Catatan Perubahan
 
+## v16.49 — Pengajian dan kerjaya sebelum politik, peringkat 1 (maklum balas baris 158, mockup v16-pendidikan-kerjaya dipersetujui)
+### Ditambah
+- `js/profesional.js` dan `-ui.js`: laluan Pelajar dan Profesional, giliran tiga bulan, semester dan PNGK, biasiswa, pinjaman, 13 jenis kerja, prestasi, kenaikan gaji dan pemberhentian.
+- `js/pendidikan.js`: enam bidang dan lapan institusi tambahan, juga boleh dipilih dalam kad Pendidikan biasa.
+### Diubah
+- `js/kerjaya.js`: pendapatan kerjaya ikut gaji sebenar bagi pemain laluan ini. Pencabar AI tidak bergerak sebelum pemain masuk politik.
+
+## v16.48 — Debat calon di TV dan Sidang Kemuncak ASEAN 3D (mockup v16-debat-sidang-3d dipersetujui)
+### Ditambah
+- `tools/dewan3d/pentas.mjs` (enjin v8): studio debat dengan carta undian langsung dan meja bulat 11 negara.
+- `js/mini-game.js`: peraturan `topikTV`, `mataTV`, `sidangMula`, `sidangTawar`, `sidangAras`. `js/mini-3d.js`: `debatTV`, `sidang`.
+### Diubah
+- `debat` dan `debatPRK` menerima `nilai` 0-1 (julat sokongan asal kekal); `sidang` menerima `aras` 0-2 (1 = separuh kesan).
+
 ## v16.47 — Tukar gabungan (maklum balas baris 154, mockup v16-tukar-gabungan dipersetujui)
 ### Ditambah
 - `js/tukar-gabungan.js` dan `-ui.js`: Presiden MUDA, PSM, BERSAMA, PEJUANG, BERJASA, MCA, MIC, PPP, AMANAH dan BERSATU boleh kekal, bersendirian atau menyertai BN, PH atau PN.

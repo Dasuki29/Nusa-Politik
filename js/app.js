@@ -563,7 +563,7 @@
     var fLal = $('f-laluan'), sWil = $('s-wilayah');   // v16.41 (baris 137): mula sebagai calon Bebas; data kawasan UMNO / PBB digunakan
     if (fLal && sWil) {
       var lalUbah = function () {
-        var b = el.form.querySelector('input[name="laluan"]:checked').value === 'bebas'; document.documentElement.classList.toggle('mula-bebas', b); $('f-parti').hidden = b; $('f-wilayah').hidden = !b; $('h-laluan').hidden = !b;
+        var vL = el.form.querySelector('input[name="laluan"]:checked').value, b = vL !== 'parti', pf = b && vL !== 'bebas'; document.documentElement.classList.toggle('mula-bebas', b); document.documentElement.classList.toggle('mula-pro', pf); if ($('h-laluan-pro')) { $('h-laluan-pro').hidden = !pf; $('h-pelajar').hidden = vL !== 'pelajar'; $('h-profesional').hidden = vL !== 'profesional'; } if (pf) { el.umur.value = vL === 'pelajar' ? '19' : '24'; setError('umur'); } $('f-parti').hidden = b; $('f-wilayah').hidden = !b; $('h-laluan').hidden = vL !== 'bebas';
         var v = b ? sWil.value : selParti.value; if (v !== state.parti) { state.parti = v; state.blok = null; state.blokManual = false; state.komuniti = null; state.komManual = false; if (PT) { PT.tetapPilihan(v); } suaikanBorangParti(); muatData(); } if (b) { selParti.value = v; } if (typeof segarBarPratonton === 'function') { segarBarPratonton(); }
       };
       fLal.addEventListener('change', lalUbah); sWil.addEventListener('change', lalUbah);
@@ -590,7 +590,7 @@
   function sahkan() {
     var salah = [], nama = el.nama.value.trim();
     var jantinaEl = el.form.querySelector('input[name="jantina"]:checked');
-    var umur = parseInt(el.umur.value, 10);
+    var umur = parseInt(el.umur.value, 10), lalV = (el.form.querySelector('input[name="laluan"]:checked') || {}).value;
 
     setError('nama'); setError('jantina'); setError('umur');
     setError('negeri'); setError('bahagian'); setError('dun'); setError('cawangan');
@@ -599,6 +599,8 @@
     if (!jantinaEl) { setError('jantina', 'Pilih jantina.'); salah.push(el.form.querySelector('input[name="jantina"]')); }
     var umurMin = state.parti === 'DAP' ? 17 : 18;   // v13.37: DAP umur minimum ahli 17 tahun (Fasal III.2)
     if (!isFinite(umur) || umur < umurMin || umur > (LOMPAT ? 120 : 60)) { setError('umur', umurMin === 17 ? 'Umur permulaan mesti antara 17 dan 60 tahun.' : 'Umur permulaan mesti antara 18 dan 60 tahun.'); salah.push(el.umur); }
+    else if (lalV === 'pelajar' && umur > 25) { setError('umur', 'Pelajar bermula pada umur 18 hingga 25 tahun.'); salah.push(el.umur); }   // v16.49
+    else if (lalV === 'profesional' && (umur < 22 || umur > 45)) { setError('umur', 'Profesional bermula pada umur 22 hingga 45 tahun.'); salah.push(el.umur); }
     if (!state.negeri) { setError('negeri', 'Pilih negeri.'); salah.push(el.negeri); }
     else if (!state.bahagian) { setError('bahagian', 'Pilih bahagian.'); salah.push(el.bahagian); }
     else if (!state.dun) { setError('dun', 'Pilih DUN.'); salah.push(el.dun); }
@@ -621,7 +623,7 @@
     var pdEl = document.getElementById('s-pendidikan');                                          // v13.13
     var bdEl = $('s-bidang'), jaEl = $('s-jenis-ahli'), jbEl = $('s-jenis-ahli-bersatu');
     var profil = S.buildPlayerProfile({ modalMula: $('s-modal') ? $('s-modal').value : null, pendidikan: pdEl ? pdEl.value : null, bidang: state.parti === 'PAS' && bdEl ? bdEl.value : null, keahlianJenis: state.parti === 'PAS' && jaEl ? jaEl.value : state.parti === 'BERSATU' && jbEl ? jbEl.value : null, parti: state.parti, blokPBB: state.parti === 'PBB' ? (state.blok || 'bumiputera') : null, komunitiPBS: state.parti === 'PBS' ? (state.komuniti || 'bbi') : null, dunInfo: esSW(state.parti) && state.dunData && state.bahagian ? state.dunData[parseInt(state.bahagian.kod, 10)] : null, nama: v.nama, demografik: demografik, cawangan: state.cawangan, avatar: avatarTerpilih(), sayap: sayapTerpilih(), difficultyLevel: (el.form.querySelector('input[name="kesukaran"]:checked') || {}).value, careerBackground: (el.form.querySelector('input[name="kerjaya"]:checked') || {}).value, tahunAhli: ahliEl ? ahliEl.value : 0 });
-    var lalEl = el.form.querySelector('input[name="laluan"]:checked'); if (!LOMPAT && lalEl && lalEl.value === 'bebas' && window.MyPolitikKhidmat) { window.MyPolitikKhidmat.mulakan(profil); }   // v16.41 (baris 137)
+    var lalEl = el.form.querySelector('input[name="laluan"]:checked'); if (!LOMPAT && lalEl && lalEl.value !== 'parti' && window.MyPolitikKhidmat) { window.MyPolitikKhidmat.mulakan(profil); if (/^(pelajar|profesional)$/.test(lalEl.value) && window.MyPolitikProfesional) { window.MyPolitikProfesional.mulakan(profil, lalEl.value); } }   // v16.41 (baris 137)
     var ktEl = $('s-keturunan');   // v14.93: Keturunan (js/kerabat.js)
     if (ktEl && ktEl.value === 'kerabat' && window.MyPolitikKerabat) { var kbB = window.MyPolitikKerabat.dariBorang(profil); if (!kbB) { el.formError.textContent = 'Kerabat Diraja hanya untuk watak Melayu di negeri beraja (Perlis, Kedah, Kelantan, Terengganu, Perak, Pahang, Selangor, Negeri Sembilan, Johor).'; return; } profil.kerabat = kbB; }
     if (LOMPAT && window.MyPolitikLompat) { var lamaLp = S.loadPlayer(); if (lamaLp && lamaLp.lompatTertunda) { profil = window.MyPolitikLompat.gabung(lamaLp, profil); } }   // v13.51: lompat parti
@@ -855,6 +857,7 @@
   }
   function namaPartiP(p) { var PTn = W.MyPolitikParti && W.MyPolitikParti.jenama ? W.MyPolitikParti.jenama(p.parti) : null; return (PTn && PTn.pendek) || p.parti || 'parti'; }
   function bannerPecat(p, sa) {
+    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { return '<strong>🎓 <span>Sebelum politik</span></strong><span>Bina pengajian dan kerjaya dahulu. Satu giliran ialah tiga bulan.</span>'; }   // v16.49
     if (p.mulaBebas && !(W.MyPolitikPartiSendiri && W.MyPolitikPartiSendiri.menunggu(p))) {   // v16.41 (baris 137)
       return '<strong>🧍 <span>Ahli Politik Bebas</span></strong><span>Anda tidak berparti. Bina nama di Pejabat Khidmat, kemudian bertanding di kawasan anda.</span><span class="ban-btns"><button type="button" class="btn btn--gold btn--sm" data-act="ke-sub" data-v="tindakan:kawasan">🏠 <span>Pejabat Khidmat</span></button><button type="button" class="btn btn--sm" data-act="ke-sub" data-v="profil:kerjaya">🚩 <span>Sertai parti</span></button></span>';
     }
@@ -886,6 +889,7 @@
     var sa = statusAhli(p), rg = sa.rg, gantung = sa.gantung, pecat = sa.pecat, bebasP = sa.bebas;   // v14.32: lencana status keahlian tersendiri
     if (gantung) { l.textContent = sa.hingga ? 'Ahli Digantung · hingga ' + sa.hingga : 'Ahli Digantung'; l.className = 'badge-office badge-office--gantung'; if (lp) { lp.hidden = true; } }     // v4.6
     if (pecat) { l.textContent = bebasP || (p.mulaBebas && !(W.MyPolitikPartiSendiri && W.MyPolitikPartiSendiri.menunggu(p))) ? 'Ahli Politik Bebas' : (W.MyPolitikPartiSendiri && W.MyPolitikPartiSendiri.menunggu(p) ? 'Pengasas Parti Baharu' : p.etika && p.etika.terhenti ? 'Keahlian Terhenti' : 'Dipecat · Bukan Ahli'); l.className = 'badge-office ' + (bebasP || p.mulaBebas ? 'badge-office--bebas' : 'badge-office--pecat'); if (lp) { lp.hidden = true; } }   // v7.57/v7.58
+    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { l.textContent = W.MyPolitikProfesional.gelaran(p); l.className = 'badge-office badge-office--bebas'; }   // v16.49
     var kg = $('p-gantung');
     if (kg) {
       kg.hidden = !gantung && !pecat;
@@ -980,6 +984,7 @@
     $('t-info').textContent = 'Setiap bulan baharu: AP bertambah ' + K.apTetapan(S.loadPlayer()).bulanan + ' (baki dibawa, had ' + K.apTetapan(S.loadPlayer()).maks + ') dan pendapatan bulanan (kerjaya, tolak kos operasi jawatan) ditambah ke dana.' +
       (tk.bonusAkarUmbi ? ' Bonus +' + Math.round(tk.bonusAkarUmbi * 100) + '% IP dan sokongan bagi tindakan sehingga bulan ' + (tanpaStr(S.loadPlayer()) ? '6' : '3') + '.' : '');
     btn.disabled = false;
+    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(S.loadPlayer())) { btn.innerHTML = '<span>Teruskan 3 bulan</span> &rarr;'; $('t-info').textContent = 'Satu giliran ialah tiga bulan. Anda menerima 5 AP setiap giliran.'; return; }   // v16.49
     btn.innerHTML = tk.tahunBaharuSeterusnya
       ? 'Teruskan ke Bulan 1, ' + tk.tahunSeterusnya + ' &rarr;'
       : 'Teruskan ke Bulan ' + tk.bulanSeterusnya + ' (' + K.namaBulan(tk.bulanSeterusnya) + ') &rarr;';
@@ -1826,6 +1831,8 @@
     var id = state.tab, el = $('panel-' + id);
     if (id === 'peta') { renderKrisisSW(); return; }
     var fk = document.activeElement && document.activeElement.getAttribute ? document.activeElement.getAttribute('data-fk') : null;
+    var PFx = W.NusaProfesional_UI && W.MyPolitikProfesional.aktif(p) && id !== 'profil' ? W.NusaProfesional_UI.panel(p, id) : '';   // v16.49: kehidupan sebelum politik
+    if (PFx) { el.innerHTML = PFx; return; }
     el.innerHTML = id === 'tindakan' ? panelTindakan(p) : id === 'pemilihan' && p.mulaBebas ? panelTanpaParti(p, 'Tiada pemilihan parti') : id === 'mesyuarat' && p.mulaBebas ? panelTanpaParti(p, 'Tiada mesyuarat parti') : id === 'pemilihan' ? panelPemilihan(p) : id === 'pilihanraya' ? PUIh(p, 'pilihanraya') : id === 'dewan' ? (W.MyPolitikSenatUI && W.MyPolitikSenat.aktif(p) ? W.MyPolitikSenatUI.panel(p) : W.NusaDewan_UI ? W.NusaDewan_UI.panel(p) : '') : id === 'istana' ? (W.MyPolitikTYTUI ? W.MyPolitikTYTUI.panel(p) : '') : id === 'kedutaan' ? (W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.panel(p) : '') : id === 'profil' ? panelProfil(p) : panelMesyuarat(p);
     if (W.NusaSusun) { W.NusaSusun.kemas(el, id, p); }                                    // v16.35: kad menjadi baris ringkas
     if (fk) { var f = el.querySelector('[data-fk="' + fk.replace(/"/g, '\\"') + '"]'); if (f && !f.disabled) { f.focus({ preventScroll: true }); } }
@@ -2187,6 +2194,7 @@
   }
   async function lanjutBulan() {
     if (!K) { toast('Modul takwim (js/calendar.js) tidak dimuatkan.', 'ralat'); return; }
+    if (W.NusaProfesional_UI && W.MyPolitikProfesional.aktif(S.loadPlayer())) { await W.NusaProfesional_UI.maju(); return; }   // v16.49: giliran 3 bulan
     var nA0 = notisAbsen(S.loadPlayer());   // v14.75: pengesahan sebelum bulan berganti semasa notis ketidakhadiran aktif
     if (nA0) {
       var pA = await modal({ tajuk: '⚠️ Notis Perkara ' + nA0.fasal + ' belum dijawab', isi: '<p>Jika anda teruskan ke bulan seterusnya tanpa merayu, anda <b>hilang kerusi ' + esc(nA0.jawatan) + '</b>.</p>',

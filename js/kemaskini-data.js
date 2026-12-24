@@ -17,6 +17,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.49', t:'2026-12-24', r:['Bermula sebagai pelajar atau profesional sebelum masuk politik','Start as a student or a professional before entering politics'], b:[
+      { i:'🎓', w:1, p:'cadangan', t:['Pengajian','Studies'], d:['12 kursus dan 18 universiti dengan syarat PNGK, biasiswa atau pinjaman. Ulang kaji menentukan PNGK anda.','12 courses and 18 universities with CGPA requirements, scholarships or loans. Revision shapes your CGPA.'] },
+      { i:'💼', w:3, p:'cadangan', t:['Kerja awam dan swasta','Public and private jobs'], d:['Doktor, jurutera, peguam, bank, guru dan lain-lain. Peluang ikut PNGK, pengalaman dan kenalan.','Doctor, engineer, lawyer, banker, teacher and more. Chances follow CGPA, experience and contacts.'] },
+      { i:'🗳️', w:5, p:'cadangan', t:['Masuk politik apabila bersedia','Enter politics when ready'], d:['Satu giliran ialah tiga bulan. Ijazah dan pengalaman memberi Reputasi dan IP permulaan.','One turn is three months. Degrees and experience give starting Reputation and IP.'] }
+    ], f:[] },
+    { v:'v16.48', t:'2026-12-24', r:['Dua mini game 3D baharu: Debat calon di TV dan Sidang Kemuncak ASEAN','Two new 3D mini games: Candidate debate on TV and the ASEAN Summit'], b:[
+      { i:'📺', w:1, t:['Debat calon di TV','Candidate debate on TV'], d:['Semasa kempen PRU atau PRK, pilih studio TV. Balas tiga topik dan habiskan ucapan sebelum loceng.','During a campaign, choose the TV studio. Answer three topics and finish before the bell.'] },
+      { i:'🌏', w:3, t:['Sidang Kemuncak ASEAN','ASEAN Summit'], d:['Perdana Menteri memujuk sepuluh negara di meja bulat. Padankan tawaran dengan kebimbangan mereka.','The Prime Minister persuades ten countries at a round table. Match offers to their concerns.'], ke:'tindakan:kerajaan' }
+    ], f:[] },
     { v:'v16.47', t:'2026-12-24', r:['Presiden parti boleh keluar atau menyertai gabungan lain','Party Presidents can leave or join another coalition'], b:[
       { i:'🔀', w:1, p:'cadangan', t:['Tukar gabungan','Change coalition'], d:['MUDA, PSM, MCA, AMANAH, BERSATU dan lain-lain: kekal, bersendirian, atau sertai BN, PH atau PN.','MUDA, PSM, MCA, AMANAH, BERSATU and others: stay, go solo, or join BN, PH or PN.'], ke:'tindakan:parti' },
       { i:'🏛️', w:3, p:'cadangan', t:['Undian Majlis Tertinggi','Supreme Council vote'], d:['Pilih hujah, dapatkan lebih 50% sokongan, kemudian runding kuota kerusi. Sekali setiap penggal.','Choose an argument, win more than 50%, then negotiate a seat quota. Once per term.'], ke:'tindakan:parti' }

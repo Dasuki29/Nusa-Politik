@@ -1,0 +1,49 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   Nusa Politik — tools/ujian-profesional.js   (v16.49)
+   Ujian pelayar (Playwright): mula sebagai pelajar (atau PRO=1 profesional), universiti, semester, konvokesyen, temu duga, masuk politik (EN=1, SKRIN=awalan).
+   ========================================================================== */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+let PW = null; for (const c of [process.env.PLAYWRIGHT_PATH, 'playwright', '/usr/lib/node_modules/playwright', '/usr/local/lib/node_modules/playwright'].filter(Boolean)) { try { PW = require(c); break; } catch (e) { /* seterusnya */ } }
+if (!PW) { console.log('Playwright tiada: ujian sentuh dilangkau.'); process.exit(0); }
+const exe = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].filter(Boolean).filter((c) => fs.existsSync(c))[0];
+const ROOT = path.join(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.csv': 'text/csv', '.woff': 'font/woff', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f)); });
+const gagal = []; const semak = (ok, msg) => { if (!ok) { gagal.push(msg); } };
+const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|dalam|pada|atau|boleh|mesti|setiap|bulan|tahun|sebagai|daripada|kawasan|sokongan|ahli|perwakilan|kerusi|tiada|perlu|pilih|jelajah|dana|lantikan|kedekatan|keahlian|sumbangan)\b/i;
+(async () => {
+  await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port;
+  const br = await PW.chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {});
+  const pg = await (await br.newContext({ viewport: { width: 400, height: 860 }, hasTouch: false })).newPage();
+  const ralat = []; pg.on('pageerror', (e) => ralat.push(e.message));
+  await pg.route('**/*', (rt) => { if (rt.request().url().startsWith(base)) { rt.continue(); } else { rt.abort(); } });
+  await pg.goto(base + '/index.html'); await pg.waitForTimeout(1200);
+  await pg.click('text=Permainan baharu'); await pg.waitForTimeout(1000);
+  const EN = !!process.env.EN, SH = async (n, sel) => { if (process.env.SKRIN) { const e = sel ? await pg.$(sel) : pg; if (e) { await e.screenshot({ path: process.env.SKRIN + n + '.png' }); } } };
+  const JN = process.env.PRO ? 'profesional' : 'pelajar', B2 = /\b(yang|dan|untuk|dengan|anda|telah|akan|tidak|sudah|dalam|pada|atau|boleh|mesti|setiap|bulan|tahun|sebagai|daripada|perlu|pilih|dana|kenalan|gaji|giliran|kerja|jawatan|semester ini|sektor|peluang|yuran|kursus|pengajian|ijazah|sarjana|tamat)\b/i;
+  const bersih = async (sel, n) => { if (!EN) { return; } const o = await pg.evaluate(([src, s]) => { const re = new RegExp(src, 'i'), out = []; document.querySelectorAll(s).forEach((k) => { const w = document.createTreeWalker(k, 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t) && !x.parentElement.closest('[data-i18n-skip]')) { out.push(t.slice(0, 110)); } } }); return [...new Set(out)]; }, [B2.source, sel]); semak(!o.length, 'BM bocor ' + n + ': ' + o.join(' ; ')); };
+  await pg.check('#f-laluan input[value="' + JN + '"]'); await pg.waitForTimeout(400); semak(!(await pg.isVisible('#f-parti')), 'medan parti disembunyikan'); semak(!(await pg.isVisible('#s-pendidikan')), 'medan pendidikan disembunyikan'); semak(await pg.inputValue('#f-umur') === (process.env.PRO ? '24' : '19'), 'umur'); await pg.waitForTimeout(3000); await SH('borang', '#reg-form');
+  await pg.selectOption('#s-negeri', { index: 1 }); await pg.waitForTimeout(600); await pg.selectOption('#s-bahagian', { index: 1 }); await pg.waitForTimeout(300); await pg.selectOption('#s-dun', { index: 1 }); await pg.waitForTimeout(300); await pg.selectOption('#s-cawangan', { index: 1 }); await pg.waitForTimeout(300);
+  await pg.fill('#f-nama', 'Roslan bin Ali'); await pg.check('input[name=jantina][value=L]').catch(() => pg.check('input[name=jantina] >> nth=0')); await pg.waitForTimeout(300); await pg.click('#btn-submit'); await pg.waitForTimeout(3500); semak(/dashboard\.html/.test(pg.url()), 'beralih ke dashboard');
+  await pg.evaluate((en) => { try { MyPolitikTutorial.skip(); } catch (e) { /* abaikan */ } if (en) { localStorage.setItem('nusaLang', 'EN'); } const S = MyPolitikSave, x = S.loadPlayer(); x.pro.pra = 3.75; S.savePlayer(x); }, EN); await pg.reload(); await pg.waitForTimeout(1800); for (let k = 0; k < 6; k++) { const q = await pg.$('#modal.is-open button'); if (!q) { break; } await q.click(); await pg.waitForTimeout(300); }
+  await pg.addStyleTag({ content: '.tut-kad,.tut-blok,.tut-sorot,.tut-fab,#tut-petua,.toast-stack,[class*=toast]{display:none!important}' });
+  const st = () => pg.evaluate(() => { const x = MyPolitikSave.loadPlayer(); return { f: x.pro.fasa, a: x.pro.aktif, ap: x.ap, t: x.tahun * 12 + x.bulan, k: x.pro.kerja && x.pro.kerja.id }; }), K = async (a) => { await pg.click('[data-pfk="' + a + '"]'); await pg.waitForTimeout(300); }, P = '#panel-tindakan';
+  await pg.evaluate(() => NusaUI.gotoTab('tindakan')); await pg.waitForTimeout(400); await SH('1mula'); await bersih(P, 'mula'); await bersih('#p-jawatan, #p-gantung, #btn-tahun, #t-info', 'kepala');
+  const maju = async () => { await pg.click('#btn-tahun'); await pg.waitForTimeout(1500); for (let k = 0; k < 4; k++) { const q = await pg.$('#modal.is-open .btn--gold'); if (!q) { break; } await bersih('#modal', 'modal giliran'); await q.click(); await pg.waitForTimeout(1500); } };
+  if (process.env.PRO) { await K('kursus:komputer'); await bersih(P, 'ijazah'); await SH('2ijazah', P); await K('ij:mmu'); }
+  else {
+    await K('kursus:ekonomi'); await K('sek:luar'); await bersih(P, 'luar negara'); await K('sek:awam'); await K('uni:um'); await bersih(P, 'bayar'); await SH('2uni', P); await K('bayar:biasiswa'); await K('daftar'); semak((await st()).f === 'belajar', 'mendaftar'); await bersih(P, 'kampus'); await SH('3kampus', P);
+    await K('buat:studi'); await K('buat:studi'); await K('buat:kenal'); const t0 = (await st()).t; await maju(); const s1 = await st(); semak(s1.t === t0 + 3 && s1.ap === 5, 'giliran 3 bulan: ' + JSON.stringify(s1)); await maju(); await bersih(P, 'selepas semester');
+    await pg.evaluate(() => { const S = MyPolitikSave, x = S.loadPlayer(), b = x.pro.belajar; b.gpa = [3.7, 3.8, 3.7, 3.7, 3.9]; b.sem = 6; b.separuh = 1; b.studi = 4; S.savePlayer(x); NusaUI.render(); }); await maju(); semak((await st()).f === 'rehat', 'tamat ijazah: ' + JSON.stringify(await st()));
+  }
+  await bersih(P, 'cari kerja'); await SH('4cari', P);
+  for (let i = 0; i < 6 && !(await st()).k; i++) { const e = await pg.$('[data-pfk^="mohon:"]:not([disabled])'); if (!e) { await maju(); continue; } await e.click(); await pg.waitForTimeout(400); }
+  semak(!!(await st()).k, 'mendapat kerja'); await bersih(P, 'kerja'); await SH('5kerja', P);
+  for (const t of ['pemilihan', 'mesyuarat', 'peta', 'profil']) { await pg.evaluate((x) => NusaUI.gotoTab(x), t); await pg.waitForTimeout(500); if (t === 'pemilihan') { semak(/🔒/.test(await pg.textContent('#panel-pemilihan')), 'pemilihan dikunci'); } } await SH('6profil');
+  semak(await pg.evaluate(() => document.documentElement.scrollWidth) <= 400, 'limpahan'); await pg.evaluate(() => NusaUI.gotoTab('tindakan')); await pg.waitForTimeout(300); await pg.click('[data-pfk="politik"]'); await pg.waitForTimeout(400); await bersih('#modal', 'modal politik'); await pg.click('#modal.is-open .btn--gold'); await pg.waitForTimeout(700);
+  semak(!(await st()).a, 'masuk politik'); await SH('7politik'); semak(/Bulan|Month/.test(await pg.textContent('#btn-tahun')), 'giliran sebulan semula');
+  semak(!ralat.length, 'ralat: ' + ralat.join(' | ')); await br.close(); srv.close();
+  if (gagal.length) { console.log('GAGAL:\n - ' + gagal.join('\n - ')); process.exit(1); } console.log('Ujian Pengajian dan Kerjaya lulus.');
+})().catch((e) => { console.log('GAGAL: ' + gagal.join(' | ') + ' ' + (e.stack || e)); process.exit(1); });

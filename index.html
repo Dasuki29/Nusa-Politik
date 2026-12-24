@@ -1686,7 +1686,7 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .pg-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 9px; margin: 8px 0 10px; } .pg-l { border: 2px solid var(--border); border-radius: 11px; padding: 8px 11px; } .pg-l h3 { margin: 0 0 3px; font-size: .95rem; } .pg-l > div { padding: 4px 0; border-top: 1.5px dashed var(--border); } .pg-l small { display: block; font-size: .76rem; color: var(--text-muted); } .pg-l b { font-size: .88rem; } .pg-l .is-anda { background: #FFF3B0; color: #111; margin: 0 -11px; padding: 4px 11px; }
 
 /* v16.41: borang Mula sebagai calon Bebas: medan parti disembunyikan */
-.mula-bebas #f-blok, .mula-bebas #h-parti, .mula-bebas #h-ahli, .mula-bebas .field:has(> #s-ahli), .mula-bebas fieldset:has(#sayap-grid) { display: none !important; }
+.mula-pro .field:has(> #s-pendidikan), .mula-pro fieldset:has(input[name="kerjaya"]), .mula-bebas #f-blok, .mula-bebas #h-parti, .mula-bebas #h-ahli, .mula-bebas .field:has(> #s-ahli), .mula-bebas fieldset:has(#sayap-grid) { display: none !important; }
 /* v16.42: Projek Kawasan */
 .pk-bar { height: 12px; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; margin: 2px 0 8px; background: var(--bg); }
 .pk-bar i { display: block; height: 100%; background: var(--gold); }
@@ -2090,8 +2090,11 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
                 <div class="pill-group">
                   <label class="pill"><input type="radio" name="laluan" value="parti" checked><span>🏛️ Sertai parti</span></label>
                   <label class="pill"><input type="radio" name="laluan" value="bebas"><span>🧍 Calon Bebas</span></label>
+                  <label class="pill"><input type="radio" name="laluan" value="pelajar"><span>🎓 Pelajar</span></label>
+                  <label class="pill"><input type="radio" name="laluan" value="profesional"><span>💼 Profesional</span></label>
                 </div>
                 <p class="field__hint nota-kecil" id="h-laluan" hidden>Laluan sukar: tiada parti, elaun parti atau jentera. Bina nama di kawasan sendiri, kemudian bertanding dengan deposit sendiri.</p>
+                <p class="field__hint nota-kecil" id="h-laluan-pro" hidden><span id="h-pelajar" hidden>Baru tamat sekolah. Pilih kursus dan universiti, cari kerja, kemudian masuk politik apabila anda bersedia.</span><span id="h-profesional" hidden>Anda sudah ada ijazah. Pilih kursus, cari kerja pertama, kemudian masuk politik apabila anda bersedia.</span></p>
               </div>
               <div class="field field--wide" id="f-wilayah" hidden>
                 <label for="s-wilayah">Wilayah</label>
@@ -2390,6 +2393,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   <script src="js/struktur.js"></script>
   <script src="js/lompat.js"></script>
   <script src="js/pejabat-khidmat.js"></script>
+  <script src="js/pendidikan.js"></script>
+  <script src="js/profesional.js"></script>
   <script src="js/kerabat.js"></script>
   <script src="js/app.js"></script>
   <script src="js/perlembagaan.js"></script>

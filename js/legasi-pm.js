@@ -108,11 +108,12 @@
   function peluangAgenda(p, a) { var m = KL().getKLN(p); return clamp(a.asas + (m.hubungan.asean - 50) / 150 + (m.diplomaticStanding - 50) / 250, 0.15, 0.9); }
   function sidang(id, o) {
     var C = CONFIG.SIDANG, c = sedia(C.ap); if (c.ralat) { return { ok: false, ralat: c.ralat }; } var s = sidangBuka(c.p, c.x), a = pilihanAgenda(c.p).filter(function (z) { return z.id === id; })[0]; if (s || !a) { return { ok: false, ralat: s || 'Agenda tidak sah.' }; }
-    var jaya = rng(o)() < peluangAgenda(c.p, a), m = hub(c.p); c.x.sidang = idx(c.p);
-    if (jaya) { larasHub(m, 'asean', a.hub); if (a.dagang) { m.tradeIndex = clamp(m.tradeIndex + a.dagang, 0, 100); m.bonusDagang = (Number(m.bonusDagang) || 0) + Math.round(a.dagang / 2); } guna(c.x, a.uk, true); c.x.janjian.push({ id: a.id, tahun: c.p.tahun }); if (a.rm) { c.x.fdi.push({ id: 'dagang', rm: a.rm, tahun: c.p.tahun }); } }
+    var ar = o && typeof o.aras === 'number' ? o.aras : null, sp = ar === 1, jaya = ar === null ? rng(o)() < peluangAgenda(c.p, a) : ar > 0, m = hub(c.p), sB = sp ? function (n) { return Math.round((n || 0) / 2); } : function (n) { return n || 0; };   // v16.48: aras 2 penuh, 1 separuh, 0 gagal (mini game)
+    c.x.sidang = idx(c.p);
+    if (jaya) { larasHub(m, 'asean', sB(a.hub)); if (a.dagang) { m.tradeIndex = clamp(m.tradeIndex + sB(a.dagang), 0, 100); m.bonusDagang = (Number(m.bonusDagang) || 0) + Math.round(sB(a.dagang) / 2); } guna(c.x, sp ? Object.keys(a.uk).reduce(function (z, k) { z[k] = sB(a.uk[k]); return z; }, {}) : a.uk, true); c.x.janjian.push({ id: a.id, tahun: c.p.tahun }); if (a.rm) { c.x.fdi.push({ id: 'dagang', rm: sB(a.rm), tahun: c.p.tahun }); } }
     else { larasHub(m, 'asean', C.gagal); }
-    var r = simpan(c.x, { ap: -C.ap, ip: jaya ? 30 : 5 }, 'Sidang Kemuncak ASEAN: ' + a.nama + (jaya ? ' (dimeterai)' : ' (gagal)'), { kln: m }); if (!r.ok) { return r; } if (jaya) { lpop(a.pop); }
-    return { ok: true, jaya: jaya, mesej: jaya ? a.nama + ' dimeterai di Sidang Kemuncak ASEAN! Hubungan ASEAN +' + a.hub + '.' : 'Pemimpin lain belum bersetuju dengan ' + a.nama + '. Hubungan ASEAN ' + C.gagal + '.' };
+    var r = simpan(c.x, { ap: -C.ap, ip: jaya ? 30 : 5 }, 'Sidang Kemuncak ASEAN: ' + a.nama + (jaya ? ' (dimeterai)' : ' (gagal)'), { kln: m }); if (!r.ok) { return r; } if (jaya) { lpop(sp ? Math.trunc(a.pop / 2) : a.pop); }
+    return { ok: true, jaya: jaya, mesej: jaya ? a.nama + (sp ? ' dimeterai dengan pengecualian.' : ' dimeterai di Sidang Kemuncak ASEAN!') + ' Hubungan ASEAN +' + sB(a.hub) + '.' : 'Pemimpin lain belum bersetuju dengan ' + a.nama + '. Hubungan ASEAN ' + C.gagal + '.' };
   }
 
   /* ---------- 💼 Pelaburan asing ---------- */

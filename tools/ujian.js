@@ -6741,6 +6741,48 @@ ujian('v16.47 baris 154: Tukar gabungan: syarat, undian, permohonan, 222 kerusi 
   sedia('MCA'); const pr = PR.getPRU(L()); pr.tahunPRU = L().tahun; pr.bulanPRU = Math.min(12, L().bulan + 3); P.tetap({ pru: pr }); betul(/6 bulan/.test(T.semakUmum(L()))); P.tetap({ jawatan: 'Ahli Biasa', jawatanList: [] }); betul(/Presiden/.test(T.semakUmum(L())));
 });
 
+ujian('v16.48 mini game: Debat calon di TV dan Sidang ASEAN: topik, markah, nilai, langkah, aras, kesan pada kempen dan legasi', () => {
+  const G = g.MyPolitikMini, M = g.MyPolitikLegasiPM, PR = g.MyPolitikPRU, L = () => S.loadPlayer(), D = PR.CONFIG.V78.DEBAT.pilihan; P.kosongkan(); P.daftar({});
+  ['URBAN', 'RURAL', 'MIXED'].forEach((k) => { for (let i = 0; i < 12; i++) { const t = G.topikTV(L(), k, i); sama(t.length, 3); sama(new Set(t.map((x) => x.k)).size, 3); betul(t.every((x) => !x.kaw || x.kaw === k)); } }); betul(G.TV_TOPIK.every((x) => x.j.fakta && x.j.rakyat && x.j.serang && G.TV_JENIS[x.k]));
+  sama([50, 60, 70, 85, 95].map(G.masaTV).join(), '0,1,2,1,0'); const t0 = G.TV_TOPIK[0]; sama(G.mataTV(t0, 'fakta', 70), 13); sama(G.mataTV(t0, 'serang', 10), -10); sama(G.nilaiTV(G.undiTV(50, 60)), 1); sama(G.nilaiTV(G.undiTV(50, -60)), 0); sama(G.nilaiTV(50), 0.4);
+  /* kesan debat kekal dalam julat asal */
+  const kempen = () => { P.kosongkan(); P.daftar({}); const pr = PR.getPRU(L()); pr.aktif = { fasa: 'kempen', hari: 6, candidateType: 'PARLIMEN', kerusi: { jenis: 'PARLIMEN', nama: 'X' }, constituencyType: 'MIXED', voterSupport: 40, log: [], tahun: 2026 }; P.tetap({ pru: pr }); };
+  const uji = (k, n) => { kempen(); const r = PR.debat(k, { nilai: n }); betul(r.ok, r.ralat); betul(!/peluang/.test(r.mesej)); return Math.round((PR.getPRU(L()).aktif.voterSupport - 40) * 10) / 10; };
+  ['fakta', 'serang', 'rakyat'].forEach((k) => { sama(uji(k, 1), D[k].jaya, k); sama(uji(k, 0), D[k].gagal, k); betul(uji(k, 0.5) > D[k].gagal && uji(k, 0.5) < D[k].jaya); });
+  /* sidang */
+  [0.15, 0.5, 0.9].forEach((pl) => { const m = G.sidangMula(L(), 'dagang', pl); sama(m.g.length, 11); sama(JSON.stringify(m), JSON.stringify(G.sidangMula(L(), 'dagang', pl)), 'berbenih'); });
+  betul(G.sidangKira(G.sidangMula(L(), 'x', 0.9)) > G.sidangKira(G.sidangMula(L(), 'x', 0.15))); let m = G.sidangMula(L(), 'jerebu', 0.5); const i0 = m.g.findIndex((x, i) => i && x.s === 'bantah'), b = G.ASEAN.BIMBANG[m.g[i0].b].k, salah = Object.keys(G.ASEAN.TAWAR).filter((k) => k !== b)[0];
+  sama(G.sidangTawar(m, i0, salah), false); sama(m.g[i0].s, 'bantah'); sama(G.sidangTawar(m, i0, b), true); sama(G.sidangTawar(m, i0, b), null); sama(G.sidangRehat(m).length, 2); sama(G.sidangRehat(m), null); sama(m.langkah, 2); betul(G.sidangLonggar(m)); betul(G.sidangAras(m) <= 1, 'teks longgar: separuh'); m.langkah = 0; sama(G.sidangTawar(m, 1, 'dana'), null);
+  m = G.sidangMula(L(), 'jerebu', 0.6); G.sidangRehat(m); while (m.langkah) { const k = m.g.findIndex((x, i) => i && x.s !== 'setuju'); if (k < 0) { break; } G.sidangTawar(m, k, G.ASEAN.BIMBANG[m.g[k].b].k); } sama(G.sidangAras(m), 2, 'boleh dicapai penuh');
+  const pm = () => { P.kosongkan(); P.daftar({}); P.tetap({ tahun: 2030, bulan: 5, ap: 30, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' } }); return M.pilihanAgenda(L())[0]; };
+  const hb = (ar) => { const a = pm(), h0 = g.MyPolitikKLN.getKLN(L()).hubungan.asean, r = M.sidang(a.id, { aras: ar }); betul(r.ok, r.ralat); sama(r.jaya, ar > 0); return [g.MyPolitikKLN.getKLN(L()).hubungan.asean - h0, a.hub]; }; let z = hb(2); sama(z[0], z[1]); z = hb(1); sama(z[0], Math.round(z[1] / 2)); z = hb(0); sama(z[0], M.CONFIG.SIDANG.gagal);
+});
+
+ujian('v16.49 baris 158 (peringkat 1): pelajar dan profesional: kursus, universiti, PNGK, biasiswa, pinjaman, kerja, giliran 3 bulan, masuk politik', () => {
+  const M = g.MyPolitikProfesional, PD = g.MyPolitikPendidikan, KJ = g.MyPolitikKerjaya, L = () => S.loadPlayer(), R = (v) => ({ rng: () => v }), x = () => M.get(L());
+  const mula = (j, o, pr) => { P.kosongkan(); P.daftar(Object.assign({ nama: 'Haziq bin Bakri', umur: j === 'pelajar' ? 19 : 24 }, o)); const p = L(); g.MyPolitikKhidmat.mulakan(p); M.mulakan(p, j); Object.assign(p.pro, pr || {}); S.savePlayer(p); };
+  sama(M.KURSUS.length, 12); sama(M.UNI.length, 18); M.KURSUS.forEach((k) => betul(PD.BIDANG.some((z) => z.kod === k.kod), 'bidang ' + k.kod)); M.UNI.forEach((u) => betul(PD.INSTITUSI.some((z) => z.kod === u.kod && !z.tersembunyi), 'institusi ' + u.kod)); M.KERJA.forEach((j) => (j.kursus || []).forEach((k) => betul(M.cariK(k), j.id)));
+  mula('pelajar', {}, { pra: 3.6, bakat: 0.1 }); betul(M.aktif(L())); sama(L().ap, 5); sama(L().pendidikan.tahap, 'spm'); M.KURSUS.forEach((k) => ['awam', 'swasta'].forEach((s) => betul((k.kod === 'islam' && s === 'swasta') || M.universiti(L(), k.kod, 'ijazah').some((u) => u.sek === s), k.kod + ' ' + s)));
+  const um = M.universiti(L(), 'ekonomi', 'ijazah').filter((u) => u.kod === 'um')[0]; sama(um.sebab, ''); betul(M.universiti(L(), 'ekonomi', 'ijazah').filter((u) => u.kod === 'oxbridge')[0].sebab); betul(/biasiswa/.test(M.semakDaftar(L(), 'ekonomi', 'um', 'biasiswa'))); betul(/Dana/.test(M.semakDaftar(L(), 'ekonomi', 'um', 'sendiri')));
+  betul(M.daftar('ekonomi', 'um', 'pinjaman').ok); sama(x().fasa, 'belajar'); sama(x().hutang, 3000); sama(M.gelaran(L()), 'Pelajar Universiti'); betul(!M.semakPolitik(L()) === false); sama(KJ.pendapatan(L()).butiran[0].jumlah, 0);
+  /* rajin lawan malas */
+  const sem = (n) => { for (let q = 0; q < 2; q++) { for (let i = 0; i < n; i++) { M.tindak('studi'); } M.prosesGiliran(R(0.5)); } }; betul(M.tindak('studi').ok && M.tindak('studi').ok); betul(!M.tindak('studi').ok, 'had dua'); M.prosesGiliran(R(0.5)); M.prosesGiliran(R(0.5)); const g1 = x().belajar.gpa[0]; sem(2); betul(x().belajar.gpa[1] > g1); sem(0); betul(x().belajar.gpa[2] < g1); sama(x().hutang, 12000);
+  betul(!M.semakTindak(L(), 'industri'), 'separuh kedua'); betul(M.tindak('industri').ok); sama(x().pengalaman, 3); sem(2); sem(2); sem(2); sama(x().fasa, 'rehat'); sama(x().akademik[0].kursus, 'ekonomi'); sama(L().pendidikan.tahap, 'ijazah'); sama(PD.getPendidikan(L()).ijazah[0].inst, 'um'); betul(PD.bonusLantikan(L()) >= 2, 'alumni UM');
+  /* kerja */
+  const J = M.jawatan(L()); betul(J.some((j) => j.id === 'bank') && !J.some((j) => j.id === 'doktor')); betul(!M.mohonKerja('doktor', 'awam').ok); P.tetap({ ap: 5 }); let r = M.mohonKerja('bank', 'swasta', R(0.999)); betul(r.ok && !r.jaya); betul(!M.mohonKerja('bank', 'swasta', R(0)).ok, 'cuba giliran depan'); M.prosesGiliran(R(0.5)); let p = L(); p.bulan = p.bulan % 12 + 3; S.savePlayer(p); r = M.mohonKerja('bank', 'swasta', R(0)); betul(r.jaya, r.ralat); const gj = x().kerja.gaji; sama(KJ.pendapatan(L()).butiran[0].jumlah, Math.round(gj * 0.4)); sama(M.gelaran(L()), 'Eksekutif bank');
+  P.tetap({ myr: 50000 }); const h0 = x().hutang; for (let i = 0; i < 4; i++) { M.tindak('gigih'); M.tindak('gigih'); M.prosesGiliran(R(0.5)); } betul(x().kerja.gaji > gj, 'naik gaji'); betul(x().hutang < h0, 'bayar pinjaman'); sama(x().kerja.bulan, 12);
+  const y = x(); y.kerja.prestasi = 10; P.tetap({ pro: y }); M.prosesGiliran(R(0.05)); sama(x().kerja, null, 'diberhentikan'); sama(x().riwayat.length, 1);
+  /* sarjana: bidang sama */
+  betul(/sama/.test(M.semakDaftar(L(), 'undang', 'um', 'pinjaman'))); const y2 = x(); y2.akademik[0].pngk = 3.8; P.tetap({ pro: y2 }); betul(M.daftar('ekonomi', 'um', 'biasiswa').ok); sama(x().belajar.jum, 4); for (let i = 0; i < 4; i++) { sem(2); } sama(L().pendidikan.tahap, 'sarjana'); sama(PD.getPendidikan(L()).ijazah.length, 2);
+  /* biasiswa hilang; diberhentikan */
+  mula('pelajar', {}, { pra: 3.9, bakat: -0.1 }); betul(M.daftar('komputer', 'um', 'biasiswa').ok); sama(x().hutang, 0); sem(0); betul(x().belajar.bayar === 'pinjaman'); betul(x().hutang > 0);
+  /* profesional, giliran takwim, masuk politik */
+  mula('profesional'); betul(x().pilih); betul(M.semakPolitik(L())); betul(M.pilihIjazah('didik', 'uum').ok); P.tetap({ ap: 5 }); betul(M.mohonKerja('guru', 'awam', R(0)).jaya); const t0 = L().tahun * 12 + L().bulan, m0 = L().myr; r = M.maju(R(0.5)); betul(r.ok && r.bulan === 3, r.ralat); sama(L().tahun * 12 + L().bulan, t0 + 3); sama(L().ap, 5); betul(L().myr > m0, 'gaji masuk dana'); sama(M.keadaan(L()).kerjaInfo.sektor, 'awam');
+  r = M.masukPolitik(); betul(r.ok && r.letak); betul(!M.aktif(L()) && L().mulaBebas); sama(x().kerja, null); mula('profesional'); M.pilihIjazah('komputer', 'mmu'); P.tetap({ ap: 5 }); M.mohonKerja('it', 'swasta', R(0)); betul(M.masukPolitik().ok); betul(x().kerja, 'kerja swasta kekal'); betul(KJ.pendapatan(L()).butiran[0].jumlah > 1000);
+  /* pemain lama tidak terjejas */
+  P.kosongkan(); P.daftar({}); betul(!M.aktif(L())); sama(M.pendapatan(L()), null);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

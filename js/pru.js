@@ -1166,10 +1166,10 @@
       if (a.constituencyType === 'URBAN') { kes.reputasi = c.repBandar; m += ' Isu ini tular di bandar: Reputasi ' + c.repBandar + '.'; }
     } else {
       var PDb = modul('MyPolitikPendidikan', 'pendidikan.js'), bd = 0; try { bd = PDb && PDb.bonusDebat ? PDb.bonusDebat(p) : 0; } catch (e) { bd = 0; }
-      var pel = clamp(c.p + bd + ((Number(p.reputasi) || 50) - 50) / 200 - ((Number(p.stress) || 0) >= 70 ? 0.1 : 0), 0.1, 0.9), jaya = rng(o)() < pel;
-      var mult = (c.profil && c.profil[a.constituencyType]) || 1, vs = round1((jaya ? c.jaya : c.gagal) * (jaya ? mult : 1));
+      var pel = clamp(c.p + bd + ((Number(p.reputasi) || 50) - 50) / 200 - ((Number(p.stress) || 0) >= 70 ? 0.1 : 0), 0.1, 0.9), tv = o && typeof o.nilai === 'number' ? clamp(o.nilai, 0, 1) : null, jaya = tv === null ? rng(o)() < pel : tv >= 0.5;   // v16.48: tv = nilai mini game Debat TV
+      var mult = (c.profil && c.profil[a.constituencyType]) || 1, vs = round1(tv === null ? (jaya ? c.jaya : c.gagal) * (jaya ? mult : 1) : c.gagal + (c.jaya * mult - c.gagal) * tv);
       a.voterSupport = clamp(round1(a.voterSupport + vs), 0, 100); if (vs > 0) { tambahKhas(a, vs); }
-      m = 'Debat calon (' + c.nama + '): ' + (jaya ? 'anda menguasai pentas' : 'anda tersilap langkah') + '. Sokongan ' + (vs > 0 ? '+' : '') + vs + '% (peluang ' + Math.round(pel * 100) + '%).';
+      m = 'Debat calon (' + c.nama + '): ' + (jaya ? 'anda menguasai pentas' : 'anda tersilap langkah') + '. Sokongan ' + (vs > 0 ? '+' : '') + vs + '%' + (tv === null ? ' (peluang ' + Math.round(pel * 100) + '%)' : '') + '.';
     }
     a.debat = pendekatan; a.log.unshift({ hari: a.hari, teks: '🎙️ ' + m }); a.log = a.log.slice(0, 20);
     var res = simpanPRU(x.pru, kes, { log: { tindakan: 'pru_debat', nama: 'Debat calon: ' + pendekatan, peringkat: 'ahli' } });

@@ -62,8 +62,12 @@
   /** Rumusan Kerjaya. */
   function rumusan(p) { var L = p && p.lpm && p.lpm.rekod || [], o = null; try { o = M.semasa(p); } catch (e) { o = null; } if (o && o.bulan >= 6) { o.ayat = M.ayat(o); L = L.concat([o]); } return L.length ? '<h2 class="legasi__sub">📜 Rekod penggal</h2>' + senarai(p, L).replace(/^<h3.*?<\/h3>/, '') : ''; }
 
-  D.addEventListener('click', function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest('[data-lgp]') : null; if (!b || b.disabled) { return; } var a = b.getAttribute('data-lgp').split(':'), r = null;
+  D.addEventListener('click', async function (ev) {
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-lgp]') : null; if (!b || b.disabled) { return; } var a = b.getAttribute('data-lgp').split(':'), r = null, M3 = W.NusaMini3D;
+    if (a[0] === 'sidang' && M3 && M3.guna()) {   // v16.48: meja bulat 3D; langkau = kiraan biasa
+      var pS = W.MyPolitikSave.loadPlayer(), ag = M.ringkasan(pS).agenda.filter(function (z) { return z.id === a[1]; })[0]; if (!ag) { return; } var v = await M3.sidang(ag); if (v === undefined) { return; }
+      r = v === null ? M.sidang(a[1]) : M.sidang(a[1], { aras: v }); if (W.MyPolitikUndo) { W.MyPolitikUndo.rawak(); } if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); } return;
+    }
     if (a[0] === 'syarat') { syarat[a[1]] = a[2]; } else { r = a[0] === 'lawat' ? M.lawat(a[1]) : a[0] === 'sidang' ? M.sidang(a[1]) : a[0] === 'pbb' ? M.ucapPBB() : a[0] === 'oic' ? M.sidangOIC() : a[0] === 'runding' ? M.rundingPelabur(a[1], a[2]) : a[0] === 'projek' ? M.mulaProjek(a[1], a[2]) : null; }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); }
   });

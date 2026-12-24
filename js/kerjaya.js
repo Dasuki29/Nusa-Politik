@@ -81,7 +81,8 @@
 
   function pendapatan(p) {
     var kj = KERJAYA[latarBelakang(p)], f = faktorKerjaya(p), butiran = [], r = peranan(p), per = peringkatTertinggi(p), pt = pertumbuhan(p);
-    var gaji = Math.round(kj.gaji * pt.faktor * f);
+    var gaji = Math.round(kj.gaji * pt.faktor * f), PF = p && p.pro ? modul('MyPolitikProfesional', 'profesional.js') : null, pp = PF ? PF.pendapatan(p) : null;
+    if (pp) { gaji = Math.round(pp.jumlah * f); kj = { nama: pp.nama }; pt = { naik: 0, didik: 0 }; }   // v16.49 (baris 158): kerja sebenar daripada laluan pengajian dan kerjaya
     butiran.push({ jenis: 'kerjaya', kerjaya: kj.nama, status: f === 0 ? 'dihentikan' : f < 1 ? '50%' : '', nama: 'Pendapatan kerjaya (' + kj.nama + (f === 0 ? ', dihentikan' : f < 1 ? ', 50%' : '') + ')', jumlah: gaji,
       nota: (pt.naik ? 'pengalaman +' + Math.round(pt.naik * 100) + '%' : '') + (pt.naik && pt.didik ? ' · ' : '') + (pt.didik ? 'pendidikan +' + Math.round(pt.didik * 100) + '%' : '') });
     var GJ = modul('MyPolitikGaji', 'gaji.js'), w = GJ && (r.adun || r.mp) ? GJ.wakil(p) : null;             // v16.42 (baris 138): kadar sebenar dan potongan
