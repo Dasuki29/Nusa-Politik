@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.42', t:'2026-12-24', r:['Gaji jawatan ikut kadar sebenar, dan projek besar untuk kawasan anda.','Office salaries follow real rates, plus major projects for your constituency.'], b:[
+      { i:'💼', w:5, p:1, t:['Gaji ikut kadar sebenar','Real salary rates'], d:['Ahli Parlimen RM 16,000; ADUN dan MB ikut negeri. Caruman parti, pusat khidmat dan cukai dipotong.','MPs earn RM 16,000; ADUN and MB pay varies by state. Party, office and tax costs are deducted.'], ke:'profil:kerjaya' },
+      { i:'🏗️', w:5, p:1, t:['Projek Kawasan','Constituency Projects'], d:['Bina taman, dewan, jalan, pasar, klinik atau tebatan banjir dengan baki peruntukan.','Build a park, hall, road, market, clinic or flood works with your remaining allocation.'], ke:'tindakan:kawasan' }],
+      f:[['Calon di kerusi lain tidak lagi berdepan parti atau gabungan sendiri.','Candidates in other seats no longer face their own party or coalition.']] },
     { v:'v16.41', t:'2026-12-24', r:['Kini anda boleh bermula sebagai calon Bebas, tanpa parti.','You can now start as an Independent, without a party.'],
       b:[{ i:'🧍', w:5, p:1, t:['Mula sebagai calon Bebas','Start as an Independent'], d:['Pilih Calon Bebas dalam borang pendaftaran. Tiada parti, tiada ketua, tiada jentera.','Choose Independent in the registration form. No party, no boss, no machinery.'] },
          { i:'🏠', w:4, p:1, t:['Pejabat Khidmat','Service Office'], d:['Ziarah, selesaikan aduan dan kumpul sukarelawan supaya undi anda naik. Pemain yang dipecat parti turut mendapatnya.','Visit homes, resolve complaints and recruit volunteers to raise your vote. Expelled players get it too.'], ke:'tindakan:kawasan' },

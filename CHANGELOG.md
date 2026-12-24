@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.42 — Gaji kadar sebenar dan Projek Kawasan (maklum balas baris 138, 149, 153)
+
+- **Gaji (baris 138, jadual dipersetujui)**: `js/gaji.js`. Ahli Parlimen RM 16,000, Senator RM 11,000, ADUN / EXCO / MB ikut negeri, Timbalan Menteri RM 10,848, Menteri RM 14,907, TPM RM 18,168, PM RM 22,827.
+- Potongan bulanan: caruman parti 25%, kos pusat khidmat 40% gaji wakil rakyat (60% tanpa parti), cukai pendapatan berperingkat. Caruman DAP dan AMANAH kini dipotong bersama gaji.
+- GLC: Pengerusi RM 9,000, Ahli Lembaga RM 2,750, Pengarah RM 2,000 (sebelum mod sektor dan potongan); kos lobi dinaikkan. Lantikan lama kekal pada gaji lama.
+- Had pinjaman bank ikut gaji bersih.
+- **Projek Kawasan (baris 149)**: enam projek RM 9,000 hingga RM 40,000, dibayar beransur daripada peruntukan, lawatan tapak, +1% sokongan setiap projek di kerusi itu (maks 4%).
+- **Pembetulan (baris 153)**: lawan di kerusi lain tidak lagi daripada parti atau gabungan sendiri (cth. PAS lawan PAS di Shah Alam); kempen yang sedang berjalan turut dibetulkan.
+- ANDAIAN: ADUN Johor, Kelantan, Negeri Sembilan dan Sabah, MB negeri lain, EXCO negeri lain dan Pengarah GLC ialah anggaran. Speaker, YDP Dewan Negara, Ketua Pembangkang, Duta dan TYT kekal.
+
 ## v16.41 — Mula sebagai calon Bebas (maklum balas baris 137, mockup v16-mula-bebas dipersetujui)
 
 - Borang pendaftaran: **Bagaimana anda mahu bermula?** Sertai parti atau Calon Bebas (Wilayah: Semenanjung, Sabah dan Labuan, atau Sarawak).

@@ -651,6 +651,7 @@
     if (RWY && RWY.kemaskini) { try { RWY.kemaskini(); } catch (eRW) { /* abaikan */ } }
     var KWS = muat('MyPolitikKawasan', 'kawasan.js');                                           // v8.18: Peruntukan Kawasan bulanan
     if (KWS && KWS.prosesBulan) { peristiwa = peristiwa.concat(KWS.prosesBulan().peristiwa || []); }
+    var PJK = muat('MyPolitikProjekKawasan', 'projek-kawasan.js'); if (PJK) { peristiwa = peristiwa.concat(PJK.prosesBulan().peristiwa || []); }   // v16.42
     var KOM = muat('MyPolitikKomuniti', 'komuniti.js');                                         // v8.23: ganjaran, risiko dan tamat jawatan komuniti
     if (KOM && KOM.prosesBulan) { peristiwa = peristiwa.concat(KOM.prosesBulan().peristiwa || []); }
     var GLC = muat('MyPolitikGLC', 'glc.js');                                                   // v8.19: ganjaran, risiko dan tamat jawatan GLC

@@ -563,11 +563,11 @@ ujian('kerjaya: pendapatan rasmi hanya untuk ADUN / MP; wakil rakyat 50% kerjaya
   const KJ = g.MyPolitikKerjaya;
   let p = kjPemain('korporat'); p.pru = { status: { jenis: 'ADUN' } };
   S.applyEffects({}, { kiraTindakan: false, patch: { pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'ADUN', kerusi: 'X', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) } });
-  p = S.loadPlayer(); sama(KJ.faktorKerjaya(p), 0.5); sama(KJ.pendapatan(p).jumlah, 450 + 2000, 'ADUN: 50% + elaun 2,000');
+  p = S.loadPlayer(); sama(KJ.faktorKerjaya(p), 0.5); sama(KJ.pendapatan(p).jumlah, 450 + g.MyPolitikGaji.wakil(p).bersih, 'ADUN: 50% + gaji bersih');
   S.applyEffects({}, { kiraTindakan: false, patch: { pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) } });
-  p = S.loadPlayer(); sama(KJ.pendapatan(p).jumlah, 450 + 3000, 'MP: 50% + elaun 3,000');
+  p = S.loadPlayer(); sama(KJ.pendapatan(p).jumlah, 450 + g.MyPolitikGaji.wakil(p).bersih, 'MP: 50% + gaji bersih');
   S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: Object.assign({}, KB.getKabinet(p), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH' }) } });
-  p = S.loadPlayer(); sama(KJ.faktorKerjaya(p), 0); sama(KJ.pendapatan(p).jumlah, 3000, 'Menteri: kerjaya 0%, elaun MP kekal (elaun menteri di kabinet.js)');
+  p = S.loadPlayer(); sama(KJ.faktorKerjaya(p), 0); sama(KJ.pendapatan(p).jumlah, g.MyPolitikGaji.wakil(p).bersih, 'Menteri: kerjaya 0%, elaun MP kekal (elaun menteri di kabinet.js)');
 });
 ujian('kerjaya: kos operasi dilaras (100/150/300) dan elaun kabinet dipaparkan berasingan (tidak dikira dua kali)', () => {
   const KJ = g.MyPolitikKerjaya, KB = g.MyPolitikKabinet;
@@ -576,7 +576,7 @@ ujian('kerjaya: kos operasi dilaras (100/150/300) dan elaun kabinet dipaparkan b
   sama(KJ.elaunKabinet(p), null, 'tiada jawatan kerajaan: tiada elaun');
   S.applyEffects({}, { kiraTindakan: false, patch: { kabinet: Object.assign({}, KB.getKabinet(p), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH' }) } });
   p = S.loadPlayer(); sama(KJ.pendapatan(p).jumlah, -300, 'Menteri + Pusat: kerjaya 0, kos 300 (elaun tidak termasuk dalam pendapatan())');
-  const ek = KJ.elaunKabinet(p); sama(ek.myr, 5500); sama(ek.ip, 20);
+  const ek = KJ.elaunKabinet(p); sama(ek.myr, 14907); sama(ek.ip, 20);
 });
 ujian('kerjaya: regenerasi bulanan guna pendapatan baharu, dihadkan supaya dana tidak negatif, tidak didarab kesukaran', () => {
   let p = kjPemain('korporat', [pegang('ketua_bahagian')], { myr: 0 });
@@ -887,7 +887,7 @@ ujian('glc: lobi hanya selepas dibuka; kalah = tawaran lebih rendah (tiada Penge
 ujian('glc: lobi berjaya potong IP dan Dana, beri jawatan 36 bulan; gagal hilang separuh kos', () => {
   const GL = glcPemain(); GL.bukaLobi('kerajaan'); const a = S.loadPlayer();
   let r = GL.lobi('kewangan_ahli', { rng: () => 0.99 }); betul(r.ok && !r.dilantik, r.ralat);
-  let b = S.loadPlayer(); sama(a.myr - b.myr, 4000, 'separuh RM8,000'); sama(a.ip - b.ip, 60, 'separuh IP 120'); sama(GL.getGLC(b).lobi.baki, 1);
+  let b = S.loadPlayer(); sama(a.myr - b.myr, 5000, 'separuh RM10,000'); sama(a.ip - b.ip, 60, 'separuh IP 120'); sama(GL.getGLC(b).lobi.baki, 1);
   r = GL.lobi('kewangan_ahli', { rng: () => 0 }); betul(r.ok && r.dilantik, r.ralat);
   const j = GL.getGLC(S.loadPlayer()).jawatan; sama(j.tamat - j.mula, 36); sama(GL.getGLC(S.loadPlayer()).lobi, null);
   sama(GL.lobi('pertanian_pengarah').ok, false, 'sudah ada jawatan');
@@ -895,7 +895,7 @@ ujian('glc: lobi berjaya potong IP dan Dana, beri jawatan 36 bulan; gagal hilang
 ujian('glc: ganjaran bulanan ikut sektor, konflik, audit, sekali sebulan; tamat 36 bulan', () => {
   const GL = glcPemain(); GL.bukaLobi('kerajaan'); GL.lobi('pertanian_pengarah', { rng: () => 0 });
   const a = S.loadPlayer(); GL.prosesBulan({ rng: () => 0.99 }); GL.prosesBulan({ rng: () => 0.99 });
-  const b = S.loadPlayer(), gl = GL.getGLC(b); sama(b.myr - a.myr, 800, 'RM1,000 x0.8 (Pertanian)'); sama(gl.konflik, 3, '2 + 1 Pertanian'); sama(g.MyPolitikSPRM.getSPRM(b).sumber.konflik, 2, 'v14.47: Risiko SPRM +2 sebulan (konflik), sekali sebulan'); sama(b.kesetiaan.akarUmbi - a.kesetiaan.akarUmbi, 2, 'akar umbi +2 sebulan');
+  const b = S.loadPlayer(), gl = GL.getGLC(b); sama(b.myr - a.myr, g.MyPolitikGaji.tambahan(a, 1600).bersih, 'RM2,000 x0.8 (Pertanian), bersih'); sama(gl.konflik, 3, '2 + 1 Pertanian'); sama(g.MyPolitikSPRM.getSPRM(b).sumber.konflik, 2, 'v14.47: Risiko SPRM +2 sebulan (konflik), sekali sebulan'); sama(b.kesetiaan.akarUmbi - a.kesetiaan.akarUmbi, 2, 'akar umbi +2 sebulan');
   S.applyEffects({}, { kiraTindakan: false, patch: { glc: Object.assign({}, gl, { jawatan: Object.assign({}, gl.jawatan, { tamat: 0 }), akhir: '' }) } });
   GL.prosesBulan({ rng: () => 0.99 }); sama(GL.getGLC(S.loadPlayer()).jawatan, null, 'tamat tempoh');
 });
@@ -1083,8 +1083,8 @@ ujian('komuniti: Ketua Whip PBT perlu Ahli Majlis dan menggantikannya (had 3 tid
 ujian('glc: sektor melaraskan ganjaran dan risiko; jawatan lama (spn/lpm/apn) dipetakan ke sektor', () => {
   const GL = glcPemain(); GL.bukaLobi('kerajaan');
   const s = (id) => GL.senarai(S.loadPlayer()).filter((x) => x.id === id)[0];
-  sama(s('kewangan_pengerusi').gaji, 3500, '2500 x1.4'); sama(s('kewangan_pengerusi').konflik, 3); sama(s('kewangan_pengerusi').audit, 2);
-  sama(s('pendidikan_ahli').reputasi, 1); sama(s('teknologi_ahli').ipBulan, 4); sama(s('sdm_pengarah').akarUmbi, 1); sama(s('pengangkutan_pengarah').gaji, 1200);
+  sama(s('kewangan_pengerusi').gaji, 12600, '9000 x1.4'); sama(s('kewangan_pengerusi').konflik, 3); sama(s('kewangan_pengerusi').audit, 2);
+  sama(s('pendidikan_ahli').reputasi, 1); sama(s('teknologi_ahli').ipBulan, 4); sama(s('sdm_pengarah').akarUmbi, 1); sama(s('pengangkutan_pengarah').gaji, 2400);
   sama(GL.SYARIKAT.length, 6);
   P.tetap({ glc: { lobi: null, jawatan: { id: 'lpm_ahli', nama: 'Ahli Lembaga, Lembaga Pelabuhan Maritim', tahap: 'ahli', mula: 1, tamat: 9999999, gaji: 1500, ip: 3 }, konflik: 0, audit: 0, akhir: '', sejarah: [] } });
   const j = GL.getGLC(S.loadPlayer()).jawatan; sama(j.id, 'pengangkutan_ahli'); betul(/Nusa Pengangkutan Awam/.test(j.nama), j.nama); sama(j.gaji, 1500, 'gaji lama dihormati');
@@ -2483,7 +2483,7 @@ ujian('v13.38 DAP: Kongres ditangguh sebelum PRU, caruman elaun, peta Fasal VII,
   P.daftar({}); P.tetap({ parti: 'DAP', tahun: 2026, bulan: 6, myr: 10000 });
   P.tetap({ pru: Object.assign({}, S.loadPlayer().pru, { status: { jenis: 'MP', kerusi: 'Tanjong', kerajaan: true } }) });
   const m0 = S.loadPlayer().myr, h0 = M.hubJTP(S.loadPlayer()); M.prosesBulan(); p = S.loadPlayer();
-  sama(m0 - p.myr, 300, 'caruman 10% elaun MP'); betul(M.hubJTP(p) > h0, 'caruman menaikkan Hubungan JTP');
+  sama(m0, p.myr, 'v16.42: caruman dipotong bersama gaji'); sama(g.MyPolitikGaji.wakil(p).caruman, 4000); betul(M.hubJTP(p) > h0, 'caruman menaikkan Hubungan JTP');
   sama(M.adjCalon(Object.assign({}, p, { dap: { hubJTP: 100 } })), 0.15); sama(M.adjCalon(Object.assign({}, p, { dap: { hubJTP: 0 } })), -0.15);
   P.tetap({ etika: Object.assign({}, p.etika || {}, { status: 'dipecat', hukuman: { jenis: 'dipecat', tahun: 2026, bulan: 6 } }) }); M.prosesBulan(); p = S.loadPlayer();
   betul(p.pru.status && p.pru.status.jenis === 'MP', 'v14.65: dipecat = kerusi kekal (Perkara 49A(2)(c))'); betul(M.hubJTP(p) < h0 + 1, 'hukuman menurunkan Hubungan JTP');
@@ -3683,7 +3683,7 @@ ujian('v14.21 Dewan Negara Fasa 1: syarat, lantikan PM, RUU, undi, tugas, ponten
   betul(!SN.mohon('pm', { rng: () => 0 }).ok, 'sudah Senator'); sama(SN.keadaan(p).bulanKe, 1);
   // sidang bulan 8: 2 RUU, elaun
   P.tetap({ bulan: 8, ap: 10 }); let ev = SN.prosesBulan({ rng: () => 0.3 }).peristiwa; p = S.loadPlayer();
-  sama(p.senat.aktif.ruu.length, 2); sama(p.myr, 15000 + C.ELAUN); betul(ev.some((x) => /Sidang Dewan Negara/.test(x.mesej)));
+  sama(p.senat.aktif.ruu.length, 2); sama(p.myr, 15000 + g.MyPolitikGaji.senator(p).bersih); betul(ev.some((x) => /Sidang Dewan Negara/.test(x.mesej)));
   const [r1, r2] = p.senat.aktif.ruu; betul(SN.undi(r1.id, 'sokong').ok); sama(S.loadPlayer().senat.aktif.hubungan, C.MULA.hubungan + 3);
   betul(SN.undi(r2.id, 'pinda', { rng: () => 0.9 }).ok); p = S.loadPlayer(); sama(p.senat.aktif.pengaruh, C.MULA.pengaruh + 4); sama(p.senat.aktif.ruu.length, 0);
   betul(SN.tugas('bahas').ok); betul(!SN.tugas('bahas').ok, 'sebulan sekali'); sama(S.loadPlayer().senat.aktif.pengaruh, C.MULA.pengaruh + 7);
@@ -4135,9 +4135,9 @@ ujian('v14.41 Riwayat kerjaya: penanda bulanan, tempoh jawatan, pilihan raya tan
 ujian('v14.42 Pendapatan: skala elaun baharu, gaji kerjaya berkembang, penyata semua sumber, sejarah 12 bulan sebenar', () => {
   const KJ = g.MyPolitikKerjaya, PD = g.MyPolitikPendapatan, KWg = g.MyPolitikKewangan;
   // skala elaun (PM tertinggi; Duta / TYT diturunkan)
-  sama(KJ.CONFIG.GAJI_RASMI.ADUN, 2000); sama(KJ.CONFIG.GAJI_RASMI.MP, 3000);
-  const T = KB.TAHAP; sama([T.EXCO_NEGERI, T.TIMBALAN_MENTERI, T.MENTERI_PENUH, T.MENTERI_BESAR, T.TIMBALAN_PM, T.PERDANA_MENTERI].map((x) => x.elaun.myr).join(), '2500,3500,5500,6500,7500,10000');
-  sama(g.MyPolitikSenat.CONFIG.ELAUN, 2500); sama(g.MyPolitikDuta.CONFIG.ELAUN, 9000); sama(g.MyPolitikTYT.CONFIG.ELAUN, 12000);
+  
+  const T = KB.TAHAP; sama([T.EXCO_NEGERI, T.TIMBALAN_MENTERI, T.MENTERI_PENUH, T.MENTERI_BESAR, T.TIMBALAN_PM, T.PERDANA_MENTERI].map((x) => x.elaun.myr).join(), '8000,10848,14907,18000,18168,22827');
+  sama(g.MyPolitikSenat.CONFIG.ELAUN, 11000); sama(g.MyPolitikDuta.CONFIG.ELAUN, 9000); sama(g.MyPolitikTYT.CONFIG.ELAUN, 12000);
   betul(T.PERDANA_MENTERI.elaun.myr + 3000 > g.MyPolitikTYT.CONFIG.ELAUN, 'PM + MP melebihi TYT');
   // gaji kerjaya: +3% setahun (maks 60%) x bonus pendidikan
   let p = kjPemain('korporat', [], { pendidikan: { tahap: 'ijazah' }, pendapatan: { bulanKerja: 120 } });
@@ -4157,7 +4157,7 @@ ujian('v14.42 Pendapatan: skala elaun baharu, gaji kerjaya berkembang, penyata s
   P.tetap({ kw: kw });
   const pn = PD.penyata(S.loadPlayer()), item = (id) => pn.kumpulan.filter((k) => k.id === id)[0].item, ada = (id, re) => item(id).filter((i) => re.test(i.nama))[0];
   sama(pn.kumpulan.map((k) => k.id).join(), 'gaji,kerjaya,labur,kos');
-  sama(ada('gaji', /Elaun Ahli Parlimen/).jumlah, 3000); sama(ada('gaji', /Elaun Menteri Penuh/).jumlah, 5500);
+  sama(ada('gaji', /Gaji Ahli Parlimen/).jumlah, 16000); sama(ada('gaji', /Gaji Menteri Penuh/).jumlah, 14907);
   sama(ada('kerjaya', /Pendapatan kerjaya/).jumlah, 0, 'dihentikan (dipapar RM 0)'); sama(ada('kerjaya', /Pengarah/).jumlah, 5000); betul(/Kod Etika/.test(ada('kerjaya', /Pengarah/).nota));
   sama(ada('kerjaya', /Royalti/).jumlah, 500); sama(ada('labur', /Faedah/).jumlah, 100, '40,000 x 3% / 12');
   sama(ada('kos', /Kos operasi/).jumlah, -150); sama(ada('kos', /Ansuran/).jumlah, -337);
@@ -6617,6 +6617,38 @@ ujian('v16.41 baris 137: mula sebagai calon Bebas, Pejabat Khidmat, undi, penent
   r = st('MP', 'tolak'); betul(r.ok); sama(B.sikap(L()), 'pembangkang'); P.tetap({ kerusiNasional: Object.assign({}, L().kerusiNasional, { parti: 130, rakan: 0, pembangkang: 80, kerajaan: true }) }); sama(K.tergantung(L()), null, 'ada majoriti');
   /* sertai parti: termasuk parti sumber data; tidak dikira lompat */
   mula(); const pl = LP.pilihan(L()); betul(pl.some((x) => x.kod === L().parti && x.boleh), 'parti sumber data boleh disertai'); const lamaP = Object.assign({}, L(), { lompatTertunda: { ke: 'UMNO', tahun: 2026, bulan: 1 } }), bh = LP.gabung(lamaP, Object.assign({}, S.buildPlayerProfile ? JSON.parse(JSON.stringify(L())) : {}, { mulaBebas: undefined, khidmat: undefined, etika: undefined })); sama(bh.lompat.kali, 0); sama(bh.lompat.sejarah[0].dari, 'Bebas'); betul(!bh.mulaBebas); betul(!PRU.dipecat(bh)); S.clearPlayer();
+});
+
+ujian('v16.42 baris 138: gaji ikut kadar sebenar dan negeri, potongan, penyata sama dengan bayaran', () => {
+  const G = g.MyPolitikGaji, KB = g.MyPolitikKabinet, C = g.MyPolitikCalendar, PD = g.MyPolitikPendapatan, L = () => S.loadPlayer();
+  const st = (jn, x) => { P.daftar({}); P.tetap(Object.assign({ tahun: 2028, bulan: 3, myr: 50000, pru: Object.assign({}, PRU.getPRU(L()), { status: { jenis: jn, kerusi: 'X', negeri: x && x.negeri, kerajaan: true, sejakTahun: 2027, sejakBulan: 1 }, tahunPRU: 2032 }) }, x || {})); return L(); };
+  let p = st('ADUN', { negeri: 'Sarawak' }); sama(G.wakil(p).adun, 15000); p = st('ADUN', { negeri: 'Perlis' }); sama(G.wakil(p).adun, 6000);
+  p = st('MP'); let w = G.wakil(p); sama([w.kasar, w.caruman, w.khidmat].join(), '16000,4000,6400'); betul(w.cukai > 2300 && w.cukai < 2700, w.cukai); sama(w.bersih, w.kasar - w.caruman - w.khidmat - w.cukai); betul(w.bersih > 2500 && w.bersih < 4000, 'imbang: ' + w.bersih);
+  sama(G.cukaiTahunan(9000), 0); betul(Math.abs(G.cukaiTahunan(109000) - 9400) < 1e-6, G.cukaiTahunan(109000));
+  Object.keys(G.CONFIG.ADUN).forEach((n) => { betul(G.wakil(st('ADUN', { negeri: n })).bersih > 1000, n); });
+  p = st('MP', { etika: { status: 'dipecat', rekod: [] } }); sama(G.wakil(p).caruman, 0, 'Bebas tidak mencarum'); sama(G.wakil(p).khidmat, 9600);
+  /* MB ikut negeri; Menteri: penyata = perubahan dana sebenar */
+  P.tetap({ negeri: 'Melaka' }); sama(G.kadarJawatan(st('ADUN', { negeri: 'Melaka' }), 'MENTERI_BESAR'), 18000); sama(G.kadarJawatan(st('ADUN', { negeri: 'Johor' }), 'MENTERI_BESAR'), 14907);
+  p = st('MP'); P.tetap({ kabinet: Object.assign({}, KB.getKabinet(p), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH' }) }); const e = PD.penyata(L()), m0 = L().myr;
+  const r = C.majuBulan(); betul(r.ok, r.ralat); betul(Math.abs(L().myr - m0 - e.bersih) <= 3, 'penyata ' + e.bersih + ' lawan sebenar ' + (L().myr - m0));
+});
+
+ujian('v16.42 baris 149: projek kawasan: mula, salur, tersekat, lawat, lewat, siap, undi, kerusi terlepas', () => {
+  const K = g.MyPolitikProjekKawasan, L = () => S.loadPlayer(), kr = (b) => Object.assign({}, g.MyPolitikKawasan.getKawasan(L()), { baki: b });
+  P.daftar({}); P.tetap({ tahun: 2028, bulan: 3, ap: 20, ip: 10 }); betul(!K.ringkasan(L()).ada); betul(!K.mula('taman').ok);
+  const status = { jenis: 'MP', kerusi: 'Uji', kerajaan: true, sejakTahun: 2027, sejakBulan: 1 }; P.tetap({ pru: Object.assign({}, PRU.getPRU(L()), { status: status }) });
+  P.tetap({ kawasan: kr(2000) }); betul(!K.mula('taman', 'MP').ok, 'kurang 25%'); P.tetap({ kawasan: kr(3000) }); let r = K.mula('taman', 'MP'); betul(r.ok, r.ralat); sama(L().projekKawasan.aktif.bayar, 3000); sama(g.MyPolitikKawasan.getKawasan(L()).baki, 0); betul(!K.mula('dewan', 'MP').ok, 'satu sahaja');
+  P.tetap({ bulan: 4 }); K.prosesBulan({ rng: () => 0.9 }); sama(L().projekKawasan.aktif.siap, 1); K.prosesBulan({ rng: () => 0.9 }); sama(L().projekKawasan.aktif.siap, 1, 'sekali sebulan');
+  P.tetap({ bulan: 5 }); betul(/tersekat/.test(K.prosesBulan().peristiwa[0].mesej)); betul(!K.salur().ok); P.tetap({ kawasan: kr(9000) }); r = K.salur(); betul(r.ok); sama(g.MyPolitikKawasan.getKawasan(L()).baki, 3000, 'baki selebihnya kekal');
+  P.tetap({ bulan: 6 }); betul(/lewat/.test(K.prosesBulan({ rng: () => 0 }).peristiwa[0].mesej)); r = K.lawat(); betul(r.ok, r.ralat); betul(!K.lawat().ok);
+  P.tetap({ bulan: 7 }); K.prosesBulan({ rng: () => 0 }); sama(L().projekKawasan.aktif.siap, 2, 'dilawat: tiada kelewatan'); P.tetap({ bulan: 8 }); const ip0 = L().ip; r = K.prosesBulan({ rng: () => 0.9 }); betul(/siap/.test(r.peristiwa[0].mesej)); betul(L().ip > ip0); sama(L().projekKawasan.aktif, null);
+  sama(K.bonusUndi(L(), 'PARLIMEN', 'Uji'), 1); sama(K.bonusUndi(L(), 'DUN', 'Uji'), 0); P.tetap({ kawasan: kr(40000) }); betul(!K.mula('taman', 'MP').ok, 'sekali setiap kerusi'); betul(K.mula('klinik', 'MP').ok);
+  P.tetap({ bulan: 9, pru: Object.assign({}, PRU.getPRU(L()), { status: null }) }); betul(/diserahkan/.test(K.prosesBulan().peristiwa[0].mesej)); sama(L().projekKawasan.aktif, null);
+});
+
+ujian('v16.42 baris 153: lawan pilihan raya bukan parti atau gabungan sendiri di kerusi lain', () => {
+  const BL = { PAS: ['PAS', 'Bersatu'], BERSATU: ['PAS', 'Bersatu'], PKR: ['PKR', 'DAP', 'Amanah'], DAP: ['PKR', 'DAP', 'Amanah'], AMANAH: ['PKR', 'DAP', 'Amanah'], UMNO: ['UMNO'] };
+  Object.keys(BL).forEach((pt) => { P.daftar({}); P.tetap({ parti: pt }); ['RURAL', 'URBAN', 'MIXED'].forEach((prof) => { [null, ['PAS', 'Bersatu'], ['DAP', 'PKR'], ['PKR', 'PAS']].forEach((lw) => { const n = PRU.senaraiLawan({ lawan: lw }, prof); betul(n.length && n[0] !== 'Lawan' && n.every((x) => BL[pt].indexOf(x) < 0), pt + ' ' + prof + ': ' + n.join()); }); }); });
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

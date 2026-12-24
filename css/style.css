@@ -1657,3 +1657,9 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 
 /* v16.41: borang Mula sebagai calon Bebas: medan parti disembunyikan */
 .mula-bebas #f-blok, .mula-bebas #h-parti, .mula-bebas #h-ahli, .mula-bebas .field:has(> #s-ahli), .mula-bebas fieldset:has(#sayap-grid) { display: none !important; }
+/* v16.42: Projek Kawasan */
+.pk-bar { height: 12px; border: 2px solid var(--border); border-radius: 8px; overflow: hidden; margin: 2px 0 8px; background: var(--bg); }
+.pk-bar i { display: block; height: 100%; background: var(--gold); }
+.pk-baris { border-top: 1px dashed var(--border); padding: 8px 0; }
+.pk-baris .note { margin: 2px 0 6px; }
+.pk-btn { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0; }

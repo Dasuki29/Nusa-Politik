@@ -52,12 +52,12 @@
   };
 
   var TAHAP = {
-    EXCO_NEGERI: { nama: 'EXCO Negeri', elaun: { myr: 2500, ip: 8 } },
-    MENTERI_BESAR: { nama: 'Menteri Besar', elaun: { myr: 6500, ip: 18 } },                           // v7.63: kerajaan negeri (label 'Ketua Menteri' ikut negeri)
-    TIMBALAN_MENTERI: { nama: 'Timbalan Menteri', elaun: { myr: 3500, ip: 12 } },
-    MENTERI_PENUH: { nama: 'Menteri Penuh', elaun: { myr: 5500, ip: 20 } },
-    TIMBALAN_PM: { nama: 'Timbalan Perdana Menteri', elaun: { myr: 7500, ip: 25 } },        // v7.22: hanya melalui rundingan kerajaan (Presiden)
-    PERDANA_MENTERI: { nama: 'Perdana Menteri', elaun: { myr: 10000, ip: 30 } }   // v14.42: skala elaun disusun semula (PM tertinggi)
+    EXCO_NEGERI: { nama: 'EXCO Negeri', elaun: { myr: 8000, ip: 8 } },
+    MENTERI_BESAR: { nama: 'Menteri Besar', elaun: { myr: 18000, ip: 18 } },                           // v7.63: kerajaan negeri (label 'Ketua Menteri' ikut negeri)
+    TIMBALAN_MENTERI: { nama: 'Timbalan Menteri', elaun: { myr: 10848, ip: 12 } },
+    MENTERI_PENUH: { nama: 'Menteri Penuh', elaun: { myr: 14907, ip: 20 } },
+    TIMBALAN_PM: { nama: 'Timbalan Perdana Menteri', elaun: { myr: 18168, ip: 25 } },        // v7.22: hanya melalui rundingan kerajaan (Presiden)
+    PERDANA_MENTERI: { nama: 'Perdana Menteri', elaun: { myr: 22827, ip: 30 } }   // v14.42: skala elaun disusun semula (PM tertinggi)
   };
   var PORTFOLIO = {
     DUN: [
@@ -282,7 +282,7 @@
       if ((Number(p.ip) || 0) < d.ip) { sebab.push('IP tidak cukup (perlu ' + d.ip + ')'); }
       if ((Number(p.myr) || 0) < kosMyr) { sebab.push('Dana tidak cukup (perlu RM ' + kosMyr.toLocaleString('ms-MY') + ')'); }
       return { id: d.id, nama: d.nama, tahap: d.tahap, tahapNama: d.timbalan ? 'Timbalan Menteri Negeri' : namaTahap(p, d.tahap), ip: d.ip, myr: kosMyr, peluang: Math.round(peluang(p, d) * 100),
-        elaun: TAHAP[d.tahap].elaun, risiko: d.risiko, boleh: !sebab.length, sebab: sebab.join('; '), ikon: d.ikon || '', kurangIP: Math.max(0, d.ip - (Number(p.ip) || 0)) };   // v13.69: bar IP
+        elaun: elaunJawatan(p, d.tahap), risiko: d.risiko, boleh: !sebab.length, sebab: sebab.join('; '), ikon: d.ikon || '', kurangIP: Math.max(0, d.ip - (Number(p.ip) || 0)) };   // v13.69: bar IP
     });
   }
   function lobiPortfolio(id, o) {
@@ -555,12 +555,18 @@
     var pj = JSON.parse(JSON.stringify(p[mp.kunci])); pj[mp.meter] = clamp(pj[mp.meter] + d, 0, 100); patch[mp.kunci] = pj;
     return { jenis: 'kabinet', mesej: 'Tekanan Kepimpinan tinggi: Kestabilan Kerajaan Negeri ' + d + '.' };
   }
+  /** v16.42 (baris 138): gaji jawatan kerajaan { kasar, caruman, cukai, bersih }; EXCO dan MB ikut negeri. */
+  function gajiJawatan(p, tahap) {
+    var GJ = modul('MyPolitikGaji', 'gaji.js'), asal = TAHAP[tahap].elaun.myr;
+    return GJ ? GJ.tambahan(p, GJ.kadarJawatan(p, tahap, asal)) : { kasar: asal, caruman: 0, cukai: 0, bersih: asal };
+  }
+  function elaunJawatan(p, tahap) { return { myr: gajiJawatan(p, tahap).kasar, ip: TAHAP[tahap].elaun.ip }; }
   function prosesBulan(o) {
     var p = S() && S().loadPlayer(), ev = [];
     if (!p || p.tamat) { return { peristiwa: ev }; }
     var k = getKabinet(p);
     if (!k.hasGovernmentRole) { return { peristiwa: ev }; }
-    var tahap = TAHAP[k.roleLevel], kes = { myr: tahap.elaun.myr, ip: tahap.elaun.ip };
+    var tahap = TAHAP[k.roleLevel], gj = gajiJawatan(p, k.roleLevel), kes = { myr: gj.bersih, ip: tahap.elaun.ip };   // v16.42: bersih selepas caruman parti dan cukai
     var cdf = CONFIG.CDF, cdfHad = cdf.BULANAN[k.roleLevel] * cdf.TOPI_BULAN;
     k.bulanBerjawatan += 1; k.ratingLalu = k.governanceRating; k.cdfBulan = 0;
     if (k.cdfBaki >= cdfHad) { k.governanceRating = clamp(k.governanceRating + cdf.TERSADAI_RATING, 0, 100); ev.push({ jenis: 'kabinet', mesej: 'Peruntukan projek (CDF) tersadai tanpa digunakan (Tadbir Urus ' + cdf.TERSADAI_RATING + '%).' }); }
@@ -592,7 +598,7 @@
     else if (!ketuaKerajaan(k) && k.risikoRombak >= CONFIG.ROMBAK_AMBANG) { ev.push({ jenis: 'kabinet', mesej: 'Desas-desus rombakan kabinet semakin kuat (risiko ' + Math.round(k.risikoRombak) + '%).' }); }
     k.acara = k.roleLevel === 'PERDANA_MENTERI' ? null : jana(k, o);   // v14.59: PM diurus di Pejabat PM
     var ipE = kes.ip; delete kes.ip; patchK.ip = Math.max(0, (Number(p.ip) || 0) + ipE);
-    var res = simpan(k, kes, { patch: patchK, log: { tindakan: 'elaun_kerajaan', nama: 'Elaun ' + tahap.nama + ': +RM ' + tahap.elaun.myr + ', +' + tahap.elaun.ip + ' IP', peringkat: 'bulan' } });
+    var res = simpan(k, kes, { patch: patchK, log: { tindakan: 'elaun_kerajaan', nama: 'Elaun ' + tahap.nama + ': +RM ' + gj.bersih + ', +' + tahap.elaun.ip + ' IP', peringkat: 'bulan' } });
     if (k.acara) { ev.push({ jenis: 'kabinet_acara', mesej: 'Isu kementerian baharu menunggu keputusan anda.' }); }
     return { peristiwa: ev };
   }
@@ -809,14 +815,14 @@
   function ringkasan(p) {
     var k = getKabinet(p), t = TAHAP[k.roleLevel] || null;
     return { hasGovernmentRole: k.hasGovernmentRole, roleLevel: k.roleLevel, tahapNama: t ? namaTahap(p, k.roleLevel) : '', portfolioName: k.portfolioName, governanceRating: k.governanceRating,
-      tekananPolitik: k.tekananPolitik, ketua: ketuaKerajaan(k), elaun: t ? t.elaun : null, bulanBerjawatan: k.bulanBerjawatan, ratingRendah: k.ratingRendah, lobi: k.lobi, acara: acaraSemasa(p),
+      tekananPolitik: k.tekananPolitik, ketua: ketuaKerajaan(k), elaun: t ? elaunJawatan(p, k.roleLevel) : null, bulanBerjawatan: k.bulanBerjawatan, ratingRendah: k.ratingRendah, lobi: k.lobi, acara: acaraSemasa(p),
       sejarah: k.sejarah, portfolio: senaraiPortfolio(p),
       kpiLabel: labelKPI(k.governanceRating), ratingLalu: k.ratingLalu, arah: k.governanceRating - k.ratingLalu, popularitiNasional: k.popularitiNasional, risikoRombak: k.risikoRombak,
       cdfBaki: k.cdfBaki, cdfBulan: k.cdfBulan, cdfHad: CONFIG.CDF.HAD_KALI, cdfPilihan: pilihanCDF(p), mb: k.lobi || k.mbTertunda ? maklumatMB(p) : null, tpm: k.lobi ? maklumatTPM(p) : null, mbTertunda: !!k.mbTertunda,
       isStateLeader: kepimpinanNegeri(p).isStateLeader, stateExcoPortfolio: kepimpinanNegeri(p).stateExcoPortfolio, pejabat: pejabatEXCO(p) };   // v13.69
   }
 
-  return {
+  return { gajiJawatan: gajiJawatan,
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
     kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },

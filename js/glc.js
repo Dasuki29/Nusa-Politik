@@ -32,9 +32,9 @@
 
   var CONFIG = { PERCUBAAN: 2, GAGAL_PULANG: 0.5, TEMPOH: 36, BAHARUI_DALAM: 6, KONFLIK: 2, AUDIT: 1, DENDA: 5000, SKOR_RENDAH: 30, AUDIT_MULA: 30 };
   var TAHAP = {
-    pengerusi: { nama: 'Pengerusi', ip: 220, myr: 15000, gaji: 2500, ipBulan: 4, asas: 0.55, kerajaanSahaja: true },
-    ahli: { nama: 'Ahli Lembaga', ip: 120, myr: 8000, gaji: 1500, ipBulan: 3, asas: 0.65 },
-    pengarah: { nama: 'Pengarah', ip: 80, myr: 5000, gaji: 1000, ipBulan: 2, asas: 0.75 }
+    pengerusi: { nama: 'Pengerusi', ip: 220, myr: 30000, gaji: 9000, ipBulan: 4, asas: 0.55, kerajaanSahaja: true },
+    ahli: { nama: 'Ahli Lembaga', ip: 120, myr: 10000, gaji: 2750, ipBulan: 3, asas: 0.65 },
+    pengarah: { nama: 'Pengarah', ip: 80, myr: 6000, gaji: 2000, ipBulan: 2, asas: 0.75 }
   };
   /* v8.29: sektor menggantikan 3 syarikat lama. mod = pelarasan pada ganjaran asas setiap tahap: gaji (darab), ip / reputasi / akarUmbi (tambah sebulan), konflik / audit (tambah risiko sebulan). ANDAIAN: penyeimbang simulasi, nama syarikat rekaan. */
   var SYARIKAT = [
@@ -110,7 +110,7 @@
     g.lobi.baki -= 1;
     if (lulus) {
       kes = { ip: -t.ip, myr: -s.myr };
-      g.jawatan = { id: d.id, nama: d.nama, tahap: d.tahap, mula: idx(p), tamat: idx(p) + CONFIG.TEMPOH, gaji: ganjaranJawatan(d).gaji, ip: ganjaranJawatan(d).ip, reputasi: ganjaranJawatan(d).reputasi, akarUmbi: ganjaranJawatan(d).akarUmbi, dk: ganjaranJawatan(d).konflik, da: ganjaranJawatan(d).audit };
+      g.jawatan = { id: d.id, nama: d.nama, tahap: d.tahap, mula: idx(p), tamat: idx(p) + CONFIG.TEMPOH, gaji: ganjaranJawatan(d).gaji, kasar: true, ip: ganjaranJawatan(d).ip, reputasi: ganjaranJawatan(d).reputasi, akarUmbi: ganjaranJawatan(d).akarUmbi, dk: ganjaranJawatan(d).konflik, da: ganjaranJawatan(d).audit };
       g.lobi = null; g.konflik = 0; g.audit = 0;
       g.sejarah = g.sejarah.concat([{ tahun: p.tahun, bulan: p.bulan, nama: d.nama, hasil: 'dilantik' }]).slice(-10);
       var r = simpan(g, kes, { pindahan: true, log: { tindakan: 'glc_jaya', nama: 'Dilantik GLC: ' + d.nama, peringkat: 'ahli' } });
@@ -157,7 +157,7 @@
     g.konflik = clamp(g.konflik + (j.dk || CONFIG.KONFLIK), 0, 100);
     var SPg = modul('MyPolitikSPRM', 'sprm.js'); if (SPg && SPg.tambah) { SPg.tambah((j.da || CONFIG.AUDIT) + 1, 'konflik'); p = S().loadPlayer(); }   // v14.47: Audit GLC digabung ke Risiko SPRM
     var ig = IG(), skor = ig && ig.getIntegriti ? Number(ig.getIntegriti(p).skor) : 50;
-    var kes = { myr: j.gaji, ip: j.ip, reputasi: j.reputasi || 0 };
+    var kes = { myr: gajiSemasa(p).bersih, ip: j.ip, reputasi: j.reputasi || 0 };
     if (j.akarUmbi) { kes.kesetiaan = { akarUmbi: j.akarUmbi }; }
     if (g.konflik >= 60) { kes.reputasi -= 1; }
     var risiko = false;   // v14.47: pemecatan audit GLC kini melalui Audit SPRM (sprm.js)
@@ -170,11 +170,16 @@
       return { peristiwa: ev };
     }
     if (idx(p) >= j.tamat) { tamatkan(g, p, 'tamat', kes, 'glc_tamat'); ev.push({ jenis: 'glc_tamat', mesej: 'Tempoh jawatan ' + j.nama + ' tamat.' }); return { peristiwa: ev }; }
-    simpan(g, kes, { tanpaKesukaran: true, pindahan: true, log: { tindakan: 'glc_bulanan', nama: 'GLC ' + j.nama + ': +' + rm(j.gaji) + ', +' + j.ip + ' IP', peringkat: 'bulan' } });
+    simpan(g, kes, { tanpaKesukaran: true, pindahan: true, log: { tindakan: 'glc_bulanan', nama: 'GLC ' + j.nama + ': +' + rm(kes.myr) + ', +' + j.ip + ' IP', peringkat: 'bulan' } });
     return { peristiwa: ev };
   }
 
+  /** v16.42: gaji baharu tertakluk kepada caruman parti dan cukai; lantikan lama (tanpa `kasar`) kekal dibayar penuh. */
+  function gajiSemasa(p) {
+    var j = getGLC(p).jawatan, G = modul('MyPolitikGaji', 'gaji.js'); if (!j || kerajaan(p)) { return null; }
+    var n = Number(j.gaji) || 0; return j.kasar && G ? G.tambahan(p, n) : { kasar: n, caruman: 0, cukai: 0, bersih: n };
+  }
   /** v13.28 (maklum balas pemain): jangkaan gaji bulanan (RM) jawatan GLC untuk pratonton tukar bulan. */
-  function jangkaanBulanan(p) { var g = getGLC(p); return g.jawatan && !kerajaan(p) ? Number(g.jawatan.gaji) || 0 : 0; }
-  return { CONFIG: CONFIG, TAHAP: TAHAP, SYARIKAT: SYARIKAT, JAWATAN: JAWATAN, getGLC: getGLC, jangkaanBulanan: jangkaanBulanan, bukaLobi: bukaLobi, senarai: senarai, lobi: lobi, baharui: baharui, ringkasan: ringkasan, prosesBulan: prosesBulan };
+  function jangkaanBulanan(p) { var g = getGLC(p); var x = gajiSemasa(p); return x ? x.bersih : 0; }
+  return { CONFIG: CONFIG, TAHAP: TAHAP, SYARIKAT: SYARIKAT, JAWATAN: JAWATAN, getGLC: getGLC, jangkaanBulanan: jangkaanBulanan, gajiSemasa: gajiSemasa, bukaLobi: bukaLobi, senarai: senarai, lobi: lobi, baharui: baharui, ringkasan: ringkasan, prosesBulan: prosesBulan };
 });
