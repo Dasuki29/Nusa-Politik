@@ -32,7 +32,7 @@
       (k.tuntutBoleh ? '<p class="note"><span>Desak: peluang ' + pc(k.peluang.desak) + ', Hubungan dengan PM −4.</span> <span>Jumpa: peluang ' + pc(k.peluang.jumpa) + ', RM 1,000.</span></p>' : '');
   }
   function jawatan(p, k) {
-    var j = k.jawatan, M = G.CONFIG.MOHON, h = '<div>' + kv('Menteri GPS', '5') + kv('Timbalan Menteri GPS', '6') + kv('Bahagian parti <span data-i18n-skip>' + p.parti + '</span>', '<span>' + j.menteri + ' Menteri</span>, <span>' + j.tm + ' Timbalan</span>') + '</div>';
+    var j = k.jawatan, M = G.CONFIG.MOHON, h = '<div>' + kv('Menteri GPS', '5') + kv('Timbalan Menteri GPS', '6') + kv('Bahagian parti <span data-i18n-skip>' + p.parti + '</span>', '<span>Menteri</span> <span>' + j.menteri + '</span> · <span>Timbalan Menteri</span> <span>' + j.tm + '</span>') + '</div>';
     if (j.pegang) { return h + kv('Jawatan anda', esc(j.pegang)); }
     function c(y, t) { return '<li>' + (y ? '✅' : '❌') + ' <span>' + t + '</span></li>'; }
     h += '<div class="kn-m"><span>Peluang anda</span><span>' + pc(j.peluang) + '</span></div><ul class="gp-u">' + c(j.mp, 'Ahli Parlimen') + c(j.reputasi, 'Reputasi 60 ke atas (+10%)') + c(j.naib, 'Naib Presiden ke atas (+15%)') + c(j.sokong, 'Sokongan Presiden parti (+15%)') + c(j.lobi, 'Lobi Pengerusi GPS (+10%)') + '</ul>';
@@ -48,7 +48,7 @@
   function segera(p) {
     try {
       var m = G.gps(p) && G.majlis(p); if (!m) { return ''; }
-      return '<section class="card isu-kad gp-undi" data-jenama-skip><p class="isu-label">🤝 Majlis Tertinggi GPS</p><div class="kn"><h2 class="card__title" style="margin:0">PM bergantung pada GPS</h2><p>“Kita kekal menyokong, atau tuntut lebih dahulu?”</p><div class="kn-m"><span>Undi ikut kerusi Parlimen</span><span>Perlu ' + m.perlu + ' / ' + m.blok.jumlah + '</span></div>' + legenda(m.blok.parti) +
+      return '<section class="card isu-kad gp-undi" data-jenama-skip><p class="isu-label">🤝 Majlis Tertinggi GPS</p><div class="kn"><h2 class="card__title" style="margin:0">PM bergantung pada GPS</h2><p>“Kita kekal menyokong, atau tuntut lebih dahulu?”</p><div class="kn-m"><span>Undi ikut kerusi Parlimen</span><span><span>Perlu</span> <span>' + m.perlu + ' / ' + m.blok.jumlah + '</span></span></div>' + legenda(m.blok.parti) +
         '<h4>Pujuk rakan (1 AP)</h4><div class="md-sel">' + G.PARTI.filter(function (x) { return x !== p.parti; }).map(function (x) { return '<button type="button" class="btn btn--sm" data-gp="pujuk:' + x + '"' + (m.pujuk[x] ? ' disabled' : '') + '>' + (m.pujuk[x] ? '✅ ' : '') + '<span data-i18n-skip>' + x + '</span></button>'; }).join(' ') + '</div><h4>Pendirian anda</h4><div>' +
         op('undi:kekal', '🟢', 'Kekal menyokong PM', ['Hubungan dengan PM +6'], 'Pasti') + op('undi:syarat', '📜', 'Sokong dengan syarat', ['Satu tuntutan Sarawak maju'], pc(m.peluang.syarat)) + op('undi:tarik', '🔴', 'Ancam tarik sokongan', ['Berjaya: tiga tuntutan maju', 'Gagal: Reputasi −2'], pc(m.peluang.tarik)) + '</div></div></section>';
     } catch (e) { return ''; }

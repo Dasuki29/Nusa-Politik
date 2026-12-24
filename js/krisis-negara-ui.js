@@ -35,7 +35,7 @@
       if (a.arahan) { return h + '<p class="note">' + (a.arahan === 'sedia' ? 'Agensi sedang bersiap sedia. Tunggu bulan depan.' : 'Anda sedang memantau keadaan. Tunggu bulan depan.') + '</p>'; }
       return h + '<h4>Apa arahan anda?</h4><div>' + op('arah:sedia', '🚤', 'Bersedia awal', ['RM 0.2 bilion', '1 AP'], 'Tahap −15') + (a.laporan ? '' : op('arah:laporan', '📋', 'Minta laporan lanjut', ['1 AP', 'Tunjuk risiko sebenar'], '')) + op('arah:pantau', '👀', 'Pantau sahaja', ['Percuma'], '') + '</div>';
     }
-    h = fasa(a.fasa === 'kabinet' ? 1 : 2) + kepala(a, 'Bulan ' + a.bulanKe) + bar(a);
+    h = fasa(a.fasa === 'kabinet' ? 1 : 2) + kepala(a, '<span>Bulan</span> <span>' + a.bulanKe + '</span>') + bar(a);
     if (a.sej.length > 1 || a.sudahMesy) { h += '<div class="kn-g" role="img" aria-label="Tahap krisis setiap bulan">' + a.sej.slice(-5).map(function (n) { return '<i style="height:' + Math.max(28, n) + '%">' + n + '</i>'; }).join('') + '<i class="j" style="height:' + Math.max(28, a.jangka) + '%">' + a.jangka + '?</i></div><p class="note">Bar bergaris ialah jangkaan bulan depan.</p>'; }
     h += '<div>' + kv('Dana kecemasan', 'RM ' + r.dana.toFixed(1) + ' bilion') + '</div>';
     if (a.kejutan) { h += '<div class="banner banner--warn" role="alert"><strong>⚡ Kejutan: <span>' + esc(a.kejutan.nama) + '</span></strong><span>Tahap +12 jika diabaikan.</span></div><div>' + op('kejut:baiki', a.kejutan.ikon, 'Baiki segera', ['RM 0.3 bilion'], 'Tahap 0', !a.baikiBoleh) + op('kejut:negeri', '🏘️', 'Serah kepada kerajaan negeri', ['Hubungan negeri −5'], 'Tahap +8') + '</div>'; }
@@ -47,7 +47,7 @@
     return h + '<p class="note">Langkah yang diulang kurang berkesan. Tahap naik setiap bulan, paling cepat dalam tiga bulan pertama.</p>';
   }
   function lain(r) {
-    var a = r.aktif, h = kepala(a, 'Bulan ' + a.bulanKe) + bar(a);
+    var a = r.aktif, h = kepala(a, '<span>Bulan</span> <span>' + a.bulanKe + '</span>') + bar(a);
     if (a.sudahWakil) { return h + '<p class="note">✅ Anda sudah bertindak bulan ini.</p>'; }
     var O = { menteri: [op('buat:cadang', '🗂️', 'Cadang langkah kepada PM', ['1 AP', '65% diterima'], 'Tadbir Urus +3')], mb: [op('buat:negeri', '🏠', 'Urus bantuan negeri', ['1 AP', 'RM 1,000'], 'Akar Umbi +3')], wakil: [op('buat:padang', '🤝', 'Turun padang', ['1 AP', 'RM 500'], 'Akar Umbi +3')],
       pembangkang: [op('buat:bantu', '🤝', 'Tawar kerjasama', ['1 AP'], 'Reputasi +2'), op('buat:kritik', '📣', 'Kritik kerajaan', ['1 AP', 'Persepsi Negatif +3'], 'Akar Umbi +3')] };
