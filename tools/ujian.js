@@ -6919,6 +6919,13 @@ ujian('v16.57 baris 188, 189, 197: umur calon, tugas dan laporan pembantu, bende
   P.tetap({ parti: 'PSENDIRI', partiSendiri: x, ap: 3 }); betul(PS.tukarBendera({ k: 3, a: 1, b: 0, l: 1 }).ok, 'tukar'); sama(L().partiSendiri.bd.k, 3); sama(L().ap, 2); betul(/setahun/.test(PS.semakBendera(L()))); betul(PS.benderaPemain(L())); P.tetap({ parti: 'UMNO' }); sama(PS.benderaPemain(L()), null);
 });
 
+ujian('v16.58 baris 193: skala majlis perkahwinan dan notis kelahiran', () => {
+  const L = () => S.loadPlayer(), K = g.MyPolitikKeluarga; const mula = (x) => { P.kosongkan(); P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 32 }); P.tetap(Object.assign({ tahun: 2031, bulan: 12, ap: 9, myr: 300000, reputasi: 50, media: { persepsi: 20 }, kesetiaan: { akarUmbi: 50, ajk: 50, perwakilan: 50, penentang: 50, ketuaCawangan: 50 } }, x || {})); };
+  mula(); let r = K.kahwin({ pilih: 1, skala: 'kampung' }); betul(r.ok, r.ralat); sama(L().myr, 300000 - S.kosSebenar(L(), 45000), 'kos sekali sahaja'); sama(L().kesetiaan.akarUmbi, 53); sama(L().reputasi, 52);
+  mula(); r = K.kahwin({ pilih: 1, skala: 'besar', rng: () => 0.1 }); betul(r.kritik, 'dikritik'); sama(L().reputasi, 54); sama(L().media.persepsi, 23); mula({ myr: 60000 }); betul(!K.kahwin({ pilih: 0, skala: 'besar' }).ok && !L().keluarga, 'dana'); betul(K.kahwin({ pilih: 0 }).ok, 'akad');
+  P.tetap({ bulan: 1, tahun: 2032, myr: 200000 }); K.prosesBulan({ rng: () => 0.01 }); const a = K.lahirBaru(L()); betul(a && a.lahir === 2032, 'notis lahir'); const h0 = K.getK(L()).harmoni; betul(K.jawabLahir(true).ok); sama(K.getK(L()).harmoni, Math.min(100, h0 + 6)); sama(K.lahirBaru(L()), null, 'sekali'); betul(!K.jawabLahir(false).ok);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

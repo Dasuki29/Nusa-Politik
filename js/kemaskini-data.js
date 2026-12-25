@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.58', t:'2026-12-25', r:['Majlis kahwin 3D dan notis kelahiran','3D wedding and birth notice'], b:[
+      { i:'💍', w:1, p:'cadangan', ke:'profil:keluarga', t:['Majlis kahwin 3D','3D wedding'], d:['Pilih akad, kenduri kampung atau majlis besar. Pakaian dan pelamin ikut kaum watak.','Choose a solemnisation, village feast or grand reception. Outfits and dais follow your ethnicity.'] },
+      { i:'👶', w:2, p:'cadangan', ke:'profil:keluarga', t:['Notis kelahiran','Birth notice'], d:['Beri nama sebaik anak lahir, kemudian pilih cuti bersama bayi atau terus bekerja.','Name your baby at birth, then choose time off or keep working.'] }],
+      f:[['Kos perkahwinan tidak lagi dikira dua kali pada tahap sukar.','Wedding cost is no longer scaled twice on harder levels.']] },
     { v:'v16.57', t:'2026-12-25', r:['Umur calon, tugas pembantu dan bendera parti','Candidate age, assistant tasks and party flag'], b:[
       { i:'🚩', w:1, p:'cadangan', t:['Bendera parti sendiri','Your own party flag'], d:['Reka bendera atau muat naik gambar semasa menubuhkan parti. Ia muncul di pentas dan pejabat 3D.','Design a flag or upload a picture when founding a party. It shows on the 3D stage and office.'] },
       { i:'🧑‍💼', w:2, p:'cadangan', ke:'tindakan:kerajaan', t:['Kerja Pembantu Peribadi','What your assistant does'], d:['Beri satu tugas setiap bulan dan baca laporannya. Pengalaman membuat dia lebih cekap.','Give one task a month and read the report. Experience makes them better.'] },

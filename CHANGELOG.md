@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.58 — Majlis kahwin 3D dan notis kelahiran (baris 193, peringkat 1)
+
+- `tools/dewan3d/kahwin.mjs`, `js/kahwin-3d.js`: persandingan 3D, enam tema (Melayu, Cina, India, Dayak, Kadazandusun, moden), tiga skala, boleh dipusing dan disimpan sebagai gambar. Pakaian ialah gambaran umum.
+- `js/keluarga.js`: `CONFIG.MAJLIS`, `lahirBaru`, `jawabLahir`; kos perkahwinan tidak lagi didarab tahap kesukaran dua kali.
+
 ## v16.57 — Umur calon, tugas pembantu dan bendera parti (baris 188, 189, 197)
 
 - `js/keluarga.js`: `setCalonUmur` (20, 30, 40, 50) untuk perkahwinan pertama dan poligami; beza umur lebih 20 tahun: Imej Awam −2.

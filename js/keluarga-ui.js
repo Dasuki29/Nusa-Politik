@@ -225,6 +225,29 @@
   /** v16.57 (baris 188): kumpulan umur calon. */
   function umurH(p) { var g = K.kumpUmur(p); return '<p class="note" style="margin:8px 0 4px"><b>Umur calon</b></p><div class="kl-umur" role="group">' + [['', 'Semua']].concat(K.KUMP_UMUR.map(function (z) { return [z, z + '-an']; })).map(function (z) { return '<button type="button" class="btn btn--sm ' + (g === z[0] ? 'btn--primary' : 'btn--ghost') + '" data-kl="umur:' + z[0] + '" aria-pressed="' + (g === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>'; }
   function bezaH(p, c) { var n = K.imejBeza(p, c); return n ? '<small class="neg">Beza umur lebih 20 tahun: Imej Awam −' + n + '</small>' : ''; }
+  /** v16.58 (baris 193): pilih skala majlis, kemudian persandingan 3D. */
+  async function majlisUI(i) {
+    var p = S.loadPlayer(), c = K.calonPasangan(p)[i], M = C.MAJLIS, md = UI().modal, sk = 'akad'; if (!c) { return; }
+    if (md) {
+      sk = await md({ tajuk: '💍 Majlis perkahwinan', isi: '<p><span>Bakal pasangan</span>: <b data-i18n-skip>' + esc(c.nama) + '</b></p><ul class="acara__pil">' + Object.keys(M).map(function (z) {
+        var m = M[z], kos = S.kosSebenar(p, m.myr), kr = (Number(p.myr) || 0) < kos; return '<li><button type="button" class="acara__opsi" data-pilih="' + z + '"' + (kr ? ' disabled' : '') + '><b>' + m.ikon + ' <span>' + m.nama + '</span></b><small><span>' + rm(kos) + '</span>' + (m.akar ? ' · <span>Akar umbi +' + m.akar + '</span>' : '') + (m.reputasi ? ' · <span>Reputasi +' + m.reputasi + '</span> · <span>Risiko dikritik ' + Math.round(m.kritik * 100) + '%</span>' : '') + (kr ? ' · <span>Dana tidak mencukupi.</span>' : '') + '</small></button></li>'; }).join('') + '</ul>', butang: [{ label: 'Kembali', nilai: null }] });
+      if (!M[sk]) { return; }
+    }
+    var r = K.kahwin({ pilih: i, skala: sk }); if (r.ok && W.NusaKahwin3D) { if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } await W.NusaKahwin3D.main({ pasangan: r.pasangan, skala: sk }); } lapor(r);
+  }
+  /** v16.58 (baris 193): notis kelahiran: nama, kemudian cuti atau terus bekerja. */
+  async function kelahiran() {
+    var p = S.loadPlayer(), a = K.lahirBaru(p), md = UI().modal, L = C.LAHIR; if (!a || !md) { return; }
+    var k = K.getK(p), awal = K.namaPertamaAnak(p, k, a), nilai = awal, cad = [awal]; for (var i = 0; i < 12 && cad.length < 4; i++) { var z = K.namaRawak(a.j, true); if (cad.indexOf(z) < 0) { cad.push(z); } }
+    for (var u = 0; u < 20; u++) {
+      var tukar = function (ev) { if (ev.target && ev.target.id === 'kl-lahir') { nilai = ev.target.value; } }, cip = function (ev) { var b = ev.target.closest ? ev.target.closest('[data-kl-cad]') : null, x = W.document.getElementById('kl-lahir'); if (b && x) { nilai = b.getAttribute('data-kl-cad'); x.value = nilai; } };
+      W.document.addEventListener('input', tukar); W.document.addEventListener('click', cip);
+      var v = await md({ tajuk: a.j === 'L' ? '👶 Anak lelaki anda lahir' : '👶 Anak perempuan anda lahir', isi: '<p>Tahniah! Ibu dan bayi sihat.</p><label class="kl-nama"><span>Nama pertama anak</span><input type="text" id="kl-lahir" maxlength="25" autocomplete="off" data-i18n-skip value="' + esc(nilai) + '"></label><div class="kl-umur" data-i18n-skip>' + cad.map(function (n) { return '<button type="button" class="btn btn--sm btn--ghost" data-kl-cad="' + esc(n) + '">' + esc(n) + '</button>'; }).join('') + '</div><p class="note" style="margin-top:12px"><b>Cuti bersama bayi?</b></p><ul class="acara__pil"><li><button type="button" class="acara__opsi" data-pilih="cuti"' + ((Number(p.ap) || 0) < L.ap ? ' disabled' : '') + '><b>🏠 <span>Cuti beberapa hari</span></b><small><span>' + L.ap + ' AP</span> · <span>Keharmonian +' + L.cuti + '</span></small></button></li><li><button type="button" class="acara__opsi" data-pilih="kerja"><b>💼 <span>Terus bekerja</span></b><small><span>Keharmonian −' + Math.abs(L.kerja) + '</span></small></button></li></ul><p class="note">Nama masih boleh ditukar sebelum umur 12 tahun.</p>', butang: [] });
+      W.document.removeEventListener('input', tukar); W.document.removeEventListener('click', cip);
+      if (nilai.trim() && nilai.trim() !== awal) { var n = K.namakanAnak(a.id, nilai); if (!n.ok) { UI().toast(n.ralat, 'ralat'); if (v) { continue; } } else { awal = nilai.trim(); } }
+      var r = K.jawabLahir(v === 'cuti' ? true : v === 'kerja' ? false : null); if (r.ok && r.mesej) { UI().toast(r.mesej, 'ok'); } if (UI().render) { UI().render(); } return;
+    }
+  }
   async function namaUI(a) {
     var p = S.loadPlayer(), k = K.getK(p), n, r;
     if (a === 'namaPasangan') { n = await mintaNama('✏️ Nama pasangan', 'Nama penuh pasangan (sekali sahaja)', k.pasangan.nama, function () { return K.namaRawak(k.pasangan.j, false); }); if (n !== null) { lapor(K.tukarNamaPasangan(n)); } return; }
@@ -247,7 +270,7 @@
     var a = b.getAttribute('data-kl');
     if (a === 'namaPasangan' || a.indexOf('namaCalon:') === 0 || a.indexOf('namaAnak:') === 0) { namaUI(a); return; }   // v14.89
     if (a.indexOf('umur:') === 0) { K.setCalonUmur(a.slice(5)); if (UI().render) { UI().render(); } return; }   // v16.57
-    if (a.indexOf('kahwin') === 0) { lapor(K.kahwin({ pilih: Number(a.split(':')[1]) || 0 })); return; }
+    if (a.indexOf('kahwin') === 0) { majlisUI(Number(a.split(':')[1]) || 0); return; }
     if (a.indexOf('poligami:') === 0) { var sah = UI().modal ? await UI().modal({ tajuk: 'Mohon kebenaran berpoligami?', isi: '<p>Permohonan dinilai oleh Mahkamah Syariah. Keharmonian dan Reputasi terjejas walaupun ditolak.</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'Mohon', nilai: true, kelas: 'btn--gold' }] }) : true; if (sah) { lapor(K.mohonPoligami(Number(a.split(':')[1]) || 0)); } return; }
     if (a === 'makan') { lapor(K.makanMalam()); return; }
     if (a === 'kempen') { lapor(K.kempenPasangan()); return; }
@@ -282,5 +305,5 @@
   /** Mesej selepas muat semula (waris baharu). */
   try { var m = W.sessionStorage.getItem('nusa_dinasti_mesej'); if (m) { W.sessionStorage.removeItem('nusa_dinasti_mesej'); W.setTimeout(function () { if (UI().toast) { UI().toast(m, 'ok'); } }, 600); } } catch (e) { /* abaikan */ }
 
-  W.MyPolitikKeluargaUI = { kad: kad, pokok: pokok, legasi: legasi, pasangLegasi: pasangLegasi, mintaNama: mintaNama };
+  W.MyPolitikKeluargaUI = { selepasBulan: kelahiran, kad: kad, pokok: pokok, legasi: legasi, pasangLegasi: pasangLegasi, mintaNama: mintaNama };
 })(window);

@@ -8,6 +8,31 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.58 */
+  ["💍 Majlis perkahwinan", "💍 Wedding ceremony"],
+  ["Majlis perkahwinan", "Wedding ceremony"],
+  ["Bakal pasangan", "Partner-to-be"],
+  ["Akad nikah sahaja", "Solemnisation only"],
+  ["Kenduri kampung", "Village feast"],
+  ["Majlis besar", "Grand reception"],
+  ["Risiko dikritik {a}%", "{a}% risk of criticism"],
+  ["Media mengkritik majlis yang mewah: Imej Awam −{a}.", "The media criticised the lavish wedding: Public Image −{a}."],
+  ["Selamat Pengantin Baru", "Congratulations, newlyweds"],
+  ["Seret untuk memusing pandangan.", "Drag to turn the view."],
+  ["Majlis persandingan 3D", "3D wedding ceremony"],
+  ["👶 Anak lelaki anda lahir", "👶 Your son is born"],
+  ["👶 Anak perempuan anda lahir", "👶 Your daughter is born"],
+  ["Tahniah! Ibu dan bayi sihat.", "Congratulations! Mother and baby are well."],
+  ["Nama pertama anak", "Baby's first name"],
+  ["Cuti bersama bayi?", "Time off with the baby?"],
+  ["Cuti beberapa hari", "Take a few days off"],
+  ["Terus bekerja", "Keep working"],
+  ["Nama masih boleh ditukar sebelum umur 12 tahun.", "You can still change the name before age 12."],
+  ["Tiada notis kelahiran.", "No birth notice."],
+  ["Keharmonian +{a}", "Harmony +{a}"],
+  ["Keharmonian −{a}", "Harmony −{a}"],
+  ["Keharmonian +{a}.", "Harmony +{a}."],
+  ["Keharmonian −{a}.", "Harmony −{a}."],
   /* v16.57 */
   ["Umur calon", "Candidate's age"],
   ["20-an", "20s"],

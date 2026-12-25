@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Nusa Politik — tools/dewan3d/enjin.mjs   (v16.00; v16.02: + undi.mjs; v16.03: + pejabat.mjs; v16.04: + ceramah.mjs; v16.06: + gelaran.mjs; v16.27: + sumpah.mjs; v16.31: + mini.mjs; v16.48: + pentas.mjs)
+   Nusa Politik — tools/dewan3d/enjin.mjs   (v16.00; v16.02: + undi.mjs; v16.03: + pejabat.mjs; v16.04: + ceramah.mjs; v16.06: + gelaran.mjs; v16.27: + sumpah.mjs; v16.31: + mini.mjs; v16.48: + pentas.mjs; v16.58: + kahwin.mjs)
    SUMBER enjin 3D dewan. Fail yang dimuat permainan ialah js/dewan-3d-enjin.js (dibina daripada fail ini):
      cd tools/dewan3d && npm i --no-save three@0.188.0 esbuild
      npx esbuild enjin.mjs --bundle --minify --format=iife --legal-comments=inline --outfile=../../js/dewan-3d-enjin.js
@@ -11,6 +11,7 @@ import { buatUndi } from './undi.mjs';
 import { buatPejabat } from './pejabat.mjs';
 import { buatCeramah } from './ceramah.mjs';
 import { buatGelaran } from './gelaran.mjs';
+import { buatKahwin } from './kahwin.mjs';
 import { buatSumpah } from './sumpah.mjs';
 import { buatMini } from './mini.mjs';
 import { buatPentas } from './pentas.mjs';
@@ -160,4 +161,4 @@ export function buat(o) {
     mati: () => { mati = true; ro.disconnect(); ctl.dispose(); if (akar) buang(akar); renderer.dispose(); } };
   return api;
 }
-window.NusaDewan3DEnjin = { buat, susun, buatUndi, buatPejabat, buatCeramah, buatGelaran, buatSumpah, buatMini, buatPentas };
+window.NusaDewan3DEnjin = { buat, susun, buatUndi, buatPejabat, buatCeramah, buatGelaran, buatSumpah, buatMini, buatPentas, buatKahwin };
