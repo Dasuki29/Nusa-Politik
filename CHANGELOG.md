@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.64 — Kewangan Parti: hasil jualan barangan (baris 206)
+
+- Hasil jualan barangan sudah masuk ke dana parti sebelum ini, tetapi direkod dalam bulan lepas, jadi baris "Barangan" menunjukkan RM 0. Kini direkod pada bulan ia diterima.
+- "Bersih bulan lepas" boleh dibuka untuk melihat pecahan. Ujian unit: 420.
+
 ## v16.63 — Majlis projek 3D, undian dan ucapan di PBB (baris 196)
 
 - `js/pentas-dunia.js` + `-ui.js`: majlis pecah tanah (tiga skala) dan perasmian (siapa memotong reben) bagi projek negara PM dan projek mega negeri; binaan 3D ikut jenis projek.

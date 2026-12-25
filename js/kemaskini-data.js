@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.64', t:'2026-12-25', r:['Penyata kewangan parti dibetulkan','Party finance statement fixed'], b:[], f:[
+      ['Hasil jualan barangan parti kini muncul dalam penyata bulan ia diterima.','Party merchandise sales now show in the statement for the month they arrive.'],
+      ['Tekan "Bersih bulan lepas" untuk melihat pecahannya.','Tap "Last month net" to see the breakdown.']
+    ] },
     { v:'v16.63', t:'2026-12-25', r:['Majlis projek 3D dan undian PBB','3D project ceremonies and UN votes'], b:[
       { i:'🏗️', w:2, ke:'tindakan:kerajaan', t:['Lancar dan rasmikan projek dalam 3D','Launch and open projects in 3D'], d:['PM dan ketua kerajaan negeri: majlis pecah tanah, kemudian potong reben apabila projek siap.','PMs and state leaders: a groundbreaking ceremony, then a ribbon cutting when the project is done.'] },
       { i:'🗳️', w:3, ke:'tindakan:kerajaan', t:['Malaysia mengundi di PBB','Malaysia votes at the UN'], d:['Perang antara negara rekaan. Pujuk, pinda usul, kemudian undi. Kesannya kepada dagangan dan hubungan.','A war between fictional countries. Persuade, amend, then vote. It affects trade and relations.'] },

@@ -7000,6 +7000,13 @@ ujian('v16.63 baris 196: majlis projek, konflik dunia, undian PBB dan ucapan PM'
   /* ucapan */ pm({ bulan: 9 }); r = M.ucap(['aman', 'tegas', 'pasukan']); betul(r.ok, r.ralat); sama(r.tepuk, 80); sama(r.kesan.kedudukan, 4); sama(L().ap, 18); betul(!M.ucap(['aman', 'tegas', 'pasukan']).ok, 'sekali setahun'); betul(!M.ucap(['aman']).ok);
 });
 
+ujian('v16.64 baris 206: hasil jualan barangan parti muncul dalam penyata bulan ia diterima', () => {
+  const K = g.MyPolitikKewanganParti, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({}); P.tetap({ tahun: 2030, bulan: 2, ap: 9, jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', sayap: null, pangkat: 12, tahun: 2030 }] });
+  let r = K.tempah('baju'); betul(r.ok, r.ralat); const a = K.keadaan(L()); betul(a.barang < 0, 'kos pada bulan tempahan'); P.tetap({ bulan: 3 }); K.prosesBulan({ rng: () => 0.5 }); const b = K.keadaan(L());
+  betul(b.barang > 0, 'hasil pada bulan ini: ' + b.barang); sama(b.lepas.barang, a.barang, 'bulan lepas: kos sahaja'); sama(b.dana, a.dana + a.yuran + a.operasi + b.barang, 'dana'); sama(b.bersih, b.yuran + b.operasi + b.barang);
+  P.tetap({ bulan: 4 }); K.prosesBulan({ rng: () => 0.5 }); sama(K.keadaan(L()).barang, 0, 'sekali sahaja'); sama(K.keadaan(L()).lepas.barang, b.barang);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
