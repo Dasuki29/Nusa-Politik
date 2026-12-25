@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.65 — Hidup adik-beradik dan ibu bapa (baris 204, 205), had IP 45
+
+- `js/saudara.js` + `-ui.js`: keputusan umur 18 (ijazah RM 6,000 setahun, kerja, politik), sarjana dan PhD, tukar kerjaya (25 hingga 50 tahun, dua kali), tangga sayap Cawangan bagi ahli politik bawah 36 tahun.
+- Sakit tenat (kadar sakit setahun: bawah 40 tahun 0.6%, 40-an 1.6%, 50-an 3%, 60-an 6%; kira-kira separuh meninggal jika tidak dirawat), takziah, cuti berkabung (kos AP separuh sebulan, `p.berkabung`).
+- Kes rasuah keluarga, keputusan mahkamah selepas 3 bulan, penjara 2 hingga 6 tahun, pengampunan selepas separuh hukuman, atau guna pengaruh (PM / Menteri: 45% berjaya, Integriti −15, Risiko SPRM +25, 40% bocor dan siasatan dibuka melalui `bukaSiasat`).
+- Keputusan yang tidak dijawab diambil sendiri pada bulan berikutnya. Yang meninggal disimpan dalam `keluarga.arwah`.
+- Had IP bulanan jawatan 30 kepada 45. Ujian unit: 421; ujian pelayar baharu: ujian-saudara.js.
+
 ## v16.64 — Kewangan Parti: hasil jualan barangan (baris 206)
 
 - Hasil jualan barangan sudah masuk ke dana parti sebelum ini, tetapi direkod dalam bulan lepas, jadi baris "Barangan" menunjukkan RM 0. Kini direkod pada bulan ia diterima.

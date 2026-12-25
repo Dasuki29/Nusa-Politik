@@ -3,7 +3,7 @@
    IP bulanan daripada jawatan, dibayar penuh (tanpa redaman IP).
      - Jawatan parti: Cawangan +1, Bahagian +2, Pusat +4, Presiden +8 (sayap dikira sama). ADUN +3, MP +4.
      - Jawatan lain dibayar oleh modul masing-masing: kerajaan (kabinet.js), Ketua Pembangkang (pembangkang.js), GLC (glc.js), pegawai khas (pegawai.js).
-     - Had 30 IP sebulan untuk semua jawatan; modul ini membayar bahagian parti dan wakil rakyat sehingga had itu.
+     - Had 45 IP (v16.65; dahulu 30) sebulan untuk semua jawatan; modul ini membayar bahagian parti dan wakil rakyat sehingga had itu.
        IP jawatan lain tidak pernah dikurangkan.
    ANDAIAN: semua angka ialah angka permainan.
    ========================================================================== */
@@ -16,7 +16,7 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function cuba(f, lalai) { try { return f(); } catch (e) { return lalai; } }
-  var CONFIG = { PARTI: { cawangan: 1, bahagian: 2, pusat: 4 }, PRESIDEN: 8, ADUN: 3, MP: 4, HAD: 30 };
+  var CONFIG = { PARTI: { cawangan: 1, bahagian: 2, pusat: 4 }, PRESIDEN: 8, ADUN: 3, MP: 4, HAD: 45 };
 
   function ipParti(j) { return j.kod === 'presiden' ? CONFIG.PRESIDEN : CONFIG.PARTI[String(j.peringkat || '').replace(/^sayap_/, '').replace('pau', 'pusat')] || 0; }
   /** [{ nama, ip, lain }]: lain = true jika dibayar oleh modul lain. */

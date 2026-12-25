@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.65', t:'2026-12-25', r:['Hidup adik-beradik, had IP 45','Your siblings\' lives, IP cap 45'], b:[
+      { i:'🎓', w:1, ke:'profil:keluarga', t:['Adik-beradik ada jalan sendiri','Siblings follow their own path'], d:['Umur 18: belajar, bekerja atau politik. Mereka boleh tukar kerjaya dan naik melalui sayap.','At 18: study, work or politics. They can change careers and rise through the wings.'] },
+      { i:'🏥', w:2, ke:'profil:keluarga', t:['Berita sedih dan kes mahkamah','Sad news and court cases'], d:['Keluarga boleh sakit, meninggal dunia atau didakwa. Keputusan anda memberi kesan.','Family can fall ill, pass away or be charged. Your decisions matter.'] },
+      { i:'🔓', w:5, ke:'profil:keluarga', t:['Bebaskan dengan kuasa?','Free them with power?'], d:['PM dan Menteri boleh guna pengaruh. Jika bocor, SPRM membuka siasatan terhadap anda.','PMs and Ministers can use influence. If it leaks, the MACC investigates you.'] },
+      { i:'⭐', w:3, ke:'tindakan:utama', t:['Had IP jawatan naik ke 45','Post IP cap up to 45'], d:['PM yang juga Presiden dan Ahli Parlimen kini menerima 42 IP sebulan.','A PM who is also President and MP now gets 42 IP a month.'] }
+    ], f:[] },
     { v:'v16.64', t:'2026-12-25', r:['Penyata kewangan parti dibetulkan','Party finance statement fixed'], b:[], f:[
       ['Hasil jualan barangan parti kini muncul dalam penyata bulan ia diterima.','Party merchandise sales now show in the statement for the month they arrive.'],
       ['Tekan "Bersih bulan lepas" untuk melihat pecahannya.','Tap "Last month net" to see the breakdown.']

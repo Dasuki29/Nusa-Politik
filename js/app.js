@@ -2249,7 +2249,7 @@
         (rg.apTetapan.bonus ? '<div class="kv"><span>AP sebulan</span><b>' + rg.apTetapan.asas + ' + ' + rg.apTetapan.bonus + ' (bonus jawatan)</b></div>' : '') +
         (rg.apTetapan.banyak ? '<div class="kv"><span>AP banyak jawatan</span><b>+' + rg.apTetapan.banyak + '</b></div>' : '') +
         (W.MyPolitikPegawai && W.MyPolitikPegawai.apBulan(p0) ? '<div class="kv"><span>🧑‍💼 Pembantu Peribadi</span><b>+' + W.MyPolitikPegawai.apBulan(p0) + ' AP</b></div>' : '') +
-        (ipj && ipj.jumlah ? '<details class="pg-det"><summary><span>IP daripada jawatan</span> <b data-i18n-skip>+' + ipj.jumlah + '</b></summary>' + ipj.senarai.map(function (x) { return '<div class="kv"><span>' + esc(x.nama) + '</span><b>+' + x.ip + '</b></div>'; }).join('') + (ipj.had ? '<p class="note">Had 30 IP sebulan untuk semua jawatan.</p>' : '') + '</details>' : '') +
+        (ipj && ipj.jumlah ? '<details class="pg-det"><summary><span>IP daripada jawatan</span> <b data-i18n-skip>+' + ipj.jumlah + '</b></summary>' + ipj.senarai.map(function (x) { return '<div class="kv"><span>' + esc(x.nama) + '</span><b>+' + x.ip + '</b></div>'; }).join('') + (ipj.had ? '<p class="note">Had 45 IP sebulan untuk semua jawatan.</p>' : '') + '</details>' : '') +
         (pn8 ? (W.NusaKewangan_UI.kotakDana ? W.NusaKewangan_UI.kotakDana(p0, { modal: true }) : '') + '<details class="pn-modal" open><summary>🧾 <span>Penyata pendapatan</span></summary>' + pn8 + '</details>' :
         '<div class="kv"><span>Pendapatan bulanan</span><b>' + (jum8 < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(jum8)) + '</b></div>' +
         (butir8.length > 1 ? '<ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem">' + butir8.map(function (b) { return '<li>' + esc(b.nama) + ' ' + (b.jumlah < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(b.jumlah)) + '</li>'; }).join('') + '</ul>' : '')) +
@@ -2282,6 +2282,7 @@
     var modal0 = bilModal;                                                     // v14.43: tetingkap wajib selepas ini dikira
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
     if (W.MyPolitikKeluargaUI && W.MyPolitikKeluargaUI.selepasBulan) { await W.MyPolitikKeluargaUI.selepasBulan(); } if (W.NusaKeluargaPolitikUI) { await W.NusaKeluargaPolitikUI.selepasBulan(); }   // v16.58 (baris 193): notis kelahiran
+    if (W.NusaSaudaraUI) { await W.NusaSaudaraUI.selepasBulan(); }   // v16.65 (baris 205)
     if (W.NusaPentasDunia) { await W.NusaPentasDunia.selepasBulan(); }   // v16.63 (baris 196): perasmian projek yang baru siap
     if (W.MyPolitikBebasUI && W.MyPolitikBebasUI.selepasBulan) { await W.MyPolitikBebasUI.selepasBulan(r.peristiwa); }     // v15.17: wakil Bebas pilih kedudukan
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)

@@ -420,6 +420,7 @@
 
     if (kesan.myr < 0 && !opts.tanpaKesukaran && !opts.pindahan) { kesan = salin(kesan); kesan.myr = -kosSebenar(p, -kesan.myr); }   // v7.28: perbelanjaan mengikut tahap kesukaran (hanya perbelanjaan, bukan pendapatan)
     var sebelum = { ip: p.ip, myr: p.myr, ap: p.ap, reputasi: p.reputasi, kesetiaan: salin(p.kesetiaan) };
+    if (kesan.ap < 0 && p.berkabung && p.berkabung === (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1)) { kesan = salin(kesan); kesan.ap = -Math.ceil(-kesan.ap / 2); }   // v16.65: cuti berkabung, kos AP separuh bulan ini
     var ap = p.ap + (kesan.ap || 0), myr = p.myr + (kesan.myr || 0);
     if (ap < 0) { return { ok: false, kod: 'ap', ralat: 'Mata Tindakan (AP) tidak mencukupi.' }; }
     if (myr < 0) { return { ok: false, kod: 'myr', ralat: 'Wang (MYR) tidak mencukupi (perlu ' + teksRM(-(kesan.myr || 0)) + ', ada ' + teksRM(p.myr) + ').' }; }

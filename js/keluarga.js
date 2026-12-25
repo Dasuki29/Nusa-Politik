@@ -948,7 +948,7 @@
       if (!x.jumpa) { x.jumpa = idx(p); }
     });
     // v16.61 (baris 204): paling ramai satu ahli politik (dua jika tiga adik-beradik atau lebih); keluarga dinasti dan yang sudah berjawatan tinggi tidak diubah
-    var ls = k.saudara || [], hadP = ls.length >= 3 ? 2 : 1, plk = ls.filter(function (x) { return (x.kerjaya === 'politik' || x.hala === 'politik') && !x.meninggal; });
+    var ls = k.saudara || [], hadP = ls.length + (k.arwah || []).filter(function (z) { return z.label !== 'Bapa' && z.label !== 'Ibu'; }).length >= 3 ? 2 : 1, plk = ls.filter(function (x) { return (x.kerjaya === 'politik' || x.hala === 'politik') && !x.meninggal; });
     if (!(p.dinasti && Array.isArray(p.dinasti.generasi) && p.dinasti.generasi.length) && plk.length > hadP) {
       plk.slice().sort(function (a, b) { return (Number(b.aras) || 0) - (Number(a.aras) || 0); }).slice(hadP).forEach(function (x) {
         if ((x.aras || 0) > 2 || (x.pol && x.pol.kerusi)) { return; } var br = ['kontraktor', 'guru', 'penjawat'][Math.floor(benih('halaBaru|' + p.id + '|' + x.id)() * 3)];

@@ -24,7 +24,7 @@
   var KERJAYA = { politik: '🗳️ Politik', profesional: '🩺 Profesional', peniaga: '💼 Peniaga', aktivis: '🤝 Aktivis' };
   var FOKUS = [['politik', '🗳️ Politik', 'Minat politik +' + C.MASA.minat + ' (umur ' + C.BIMBING.umurMin + '+)', 'Minat ' + C.DAFTAR.minat + ' membuka pendaftaran sayap parti. Minat 60 pada umur ' + C.KERJAYA_UMUR + ': anak memilih kerjaya politik.'], ['pelajaran', '📚 Pelajaran', 'Pendidikan +' + C.MASA.didik, 'Pendidikan ' + C.UNI.didik + ' pada umur ' + C.UNI.umur + ': anak masuk universiti dan boleh jadi profesional (Reputasi +1).'], ['perniagaan', '💼 Perniagaan', 'Laluan Peniaga +1', 'Umur 12 hingga 22. Pada umur 23 anak boleh jadi peniaga: Dana +RM 5,000.'], ['masyarakat', '🤝 Masyarakat', 'Laluan Aktivis +1', 'Umur 12 hingga 22. Pada umur 23 anak boleh jadi aktivis: Sokongan Akar Umbi +3.']];
   var GAYA = [['sederhana', 'Sederhana'], ['selesa', 'Selesa'], ['mewah', 'Mewah']];
-  var KJ_SAUDARA = { pelajar: '🎒 Masih belajar', kontraktor: '🏗️ Kontraktor', guru: '🍎 Guru', penjawat: '🏢 Penjawat awam', politik: '🗳️ Ahli politik' };
+  var KJ_SAUDARA = { pelajar: '🎒 Masih belajar', siswa: '🎓 Mahasiswa', banduan: '🔒 Dalam penjara', kontraktor: '🏗️ Kontraktor', guru: '🍎 Guru', penjawat: '🏢 Penjawat awam', politik: '🗳️ Ahli politik' };
   function tag(t) { return '<span class="kl-tag">' + esc(t) + '</span>'; }
   function tanda(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }
   function rmT(n) { return Math.abs(Math.round(n)).toLocaleString('en'); }
@@ -128,7 +128,7 @@
         h += '<div class="kl-ev"><div class="kl-calon">' + btnS('ortu:ziarah', '🏡 Ziarah ibu bapa · ' + SDc.ziarah.ap + ' AP', v.semakZiarah) + btnS('ortu:restu', '🤲 Minta restu sebelum PRU · ' + SDc.restu.ap + ' AP', v.semakRestu) + '</div>' +
           '<small><span>Ziarah (sekali sebulan): Keharmonian +' + SDc.ziarah.harmoni + ', Stres ' + SDc.ziarah.stres + '</span> · <span>Restu (musim kempen PRU): sokongan pengundi +' + SDc.restu.vs + '%, Akar Umbi +' + SDc.restu.akar + '</span></small></div>';
       }
-      var KPU = W.NusaKeluargaPolitikUI, polK = KPU ? KPU.keadaan(p) : null; if (KPU) { h += KPU.kadOrtu(p); }   // v16.59 (baris 193)
+      var KPU = W.NusaKeluargaPolitikUI, polK = KPU ? KPU.keadaan(p) : null; if (KPU) { h += KPU.kadOrtu(p); } if (W.NusaSaudaraUI) { ['ayah', 'ibu'].forEach(function (z) { var bt = W.NusaSaudaraUI.butiran(p, z); if (bt) { h += '<div class="kl-ev"><b>' + (z === 'ayah' ? 'Ayah' : 'Ibu') + '</b>' + bt + '</div>'; } }); }   // v16.59 (baris 193)
       var AKSI_SD = { penjawat: [['maklumat', '📂 Minta maklumat dalaman']], politik: [['kempen', '🤝 Kempen bersama'], ['sokong', '📣 Sokong pencalonan dia']], guru: [['tuisyen', '📚 Program tuisyen kampung']], kontraktor: [['jarak', '🚫 Isytihar jarak']] };
       var KET_SD = { penjawat: 'Maklumat dalaman: IP +' + NusaIP(SDc.maklumat.ip) + ', Integriti ' + SDc.maklumat.integriti + ', ' + Math.round(SDc.maklumat.bocor * 100) + '% bocor (Imej Awam −' + SDc.maklumat.imej + ', hubungan ' + SDc.maklumat.hub + ').',
         politik: 'Kempen bersama: sokongan kempen +' + SDc.kempen.vs + '. Sokong pencalonan: ' + Math.round(SDc.sokong.peluang * 100) + '% naik jawatan, risiko nepotisme. Hubungan di bawah ' + SDc.kritik.hub + ': boleh menjadi pengkritik.',
@@ -137,10 +137,11 @@
       (v.saudara || []).forEach(function (x) {
         var kap = x.kerjaya === 'politik' && x.aras && !(polK && polK.saudara[x.id]) ? ' (' + x.aras + ')' : '', ak = (AKSI_SD[x.kerjaya] || []).filter(function (a) { return !(a[0] === 'jarak' && x.jarak); });
         h += '<div class="kl-ev kl-sd"><b><span>' + esc(x.label) + '</span> · ' + nm(x.nama) + '</b> <small><span>' + esc(x.umur + ' tahun') + '</span> · <span>' + esc(KJ_SAUDARA[x.kerjaya] || '') + '</span>' + (kap ? ' <span>' + esc(kap) + '</span>' : '') +
-          (x.pengkritik ? ' · <span class="neg">pengkritik anda</span>' : x.jarak ? ' · <span>jarak diisytiharkan</span>' : '') + ' · <span>' + esc('hubungan ' + x.hub) + '</span></small>' + bar(x.hub) + (polK && polK.saudara[x.id] ? KPU.baris(polK.saudara[x.id]) : '') +
+          (x.pengkritik ? ' · <span class="neg">pengkritik anda</span>' : x.jarak ? ' · <span>jarak diisytiharkan</span>' : '') + ' · <span>' + esc('hubungan ' + x.hub) + '</span></small>' + bar(x.hub) + (polK && polK.saudara[x.id] ? KPU.baris(polK.saudara[x.id]) : '') + (W.NusaSaudaraUI ? W.NusaSaudaraUI.butiran(p, x.id) : '') +
           '<div class="kl-calon">' + btnS('sd:' + x.id + ':jumpa', '☕ Jumpa · ' + SDc.jumpa.ap + ' AP', x.semak.jumpa) + ak.map(function (a) { var C0 = SDc[a[0]] || {}; return btnS('sd:' + x.id + ':' + a[0], a[1] + (C0.ap ? ' · ' + C0.ap + ' AP' : '') + (C0.myr ? ' · RM ' + rmT(C0.myr) : ''), x.semak[a[0]]); }).join('') + '</div>' +
           (KET_SD[x.kerjaya] ? '<small>' + esc(KET_SD[x.kerjaya]) + '</small>' : '') + '</div>';
       });
+      if (W.NusaSaudaraUI) { h += W.NusaSaudaraUI.arwah(p); }
       if ((v.saudara || []).length) {
         h += '<div class="kl-ev"><b>🎉 <span>Rumah terbuka ' + esc(v.perayaan || 'Hari Raya') + '</span></b> <small><span>' + SDc.terbuka.ap + ' AP · RM ' + rmT(SDc.terbuka.myr) + ' · sekali setahun</span></small><div class="kl-calon">' + btnS('ortu:terbuka', '🎉 Adakan rumah terbuka', v.semakTerbuka) + '</div>' +
           '<small><span>Semua hubungan adik-beradik +' + SDc.terbuka.hub + '</span> · <span>Akar Umbi +' + SDc.terbuka.akar + '</span> · <span>Keharmonian +' + SDc.terbuka.harmoni + '</span></small></div>';

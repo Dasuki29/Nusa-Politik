@@ -67,7 +67,8 @@
     var x = z.x, o = x.pol, t = th(p), nm = label(x, z.kd) + ' anda, ' + nama(x); if (o.bersara) { return; }
     function berita(m, e) { ev.push({ jenis: 'keluarga', mesej: '👪 ' + nm + ', ' + m }); if (e) { rekod(o, t, e); } }
     if (umur(p, x) >= CONFIG.BERSARA && r() < 0.3) { o.bersara = t; o.kerusi = null; o.ker = null; berita('bersara daripada politik.', 'Bersara'); kira(o); return; }
-    var maks = z.kd ? 6 : 7; if (o.aras < maks && (z.kd || o.aras < K().arasUmur(umur(p, x))) && r() < CONFIG.NAIK * (o.aras >= 5 ? 0.5 : 1)) { o.aras += 1; berita('kini ' + ARAS[o.aras] + ' dalam ' + namaParti(p, o.parti) + '.', ARAS[o.aras]); }
+    var maks = z.kd ? 6 : 7, SDm = modul('MyPolitikSaudara', 'saudara.js'); if (!z.kd && SDm && SDm.naikSayap(p, x, r, berita)) { return; }   // v16.65: bawah 36 tahun melalui sayap dahulu
+    if (o.aras < maks && (z.kd || o.aras < K().arasUmur(umur(p, x))) && r() < CONFIG.NAIK * (o.aras >= 5 ? 0.5 : 1)) { o.aras += 1; berita('kini ' + ARAS[o.aras] + ' dalam ' + namaParti(p, o.parti) + '.', ARAS[o.aras]); }
     if (o.ker && !memerintah(p, o.parti, o.kerusi !== 'MP')) { berita('tidak lagi menjadi ' + o.ker + '.'); o.ker = null; }
     else if (o.kerusi && !(o.ker === 'Menteri' || o.ker === 'EXCO Negeri') && (o.kerusi === 'ADUN' || o.aras >= 4) && memerintah(p, o.parti, o.kerusi === 'ADUN') && r() < CONFIG.KER) { o.ker = jawKer(o); berita('dilantik sebagai ' + o.ker + '.', o.ker); }
     if (!o.gel && (o.ker || o.aras >= 5) && r() < CONFIG.GEL) { o.gel = 'Datuk'; berita('menerima gelaran Datuk.', 'Gelaran Datuk'); } else if (o.gel === 'Datuk' && o.ker === 'Menteri' && r() < 0.06) { o.gel = 'Tan Sri'; berita('menerima gelaran Tan Sri.', 'Gelaran Tan Sri'); }
@@ -138,5 +139,5 @@
   }
   /** Data kad: { ortu, saudara:{ id: pol } }. */
   function keadaan(p) { var k = p && p.keluarga; if (!k) { return { ortu: null, saudara: {} }; } var o = ortuPol(k), sd = {}; (k.saudara || []).forEach(function (x) { if (x.pol) { sd[x.id] = Object.assign({ id: x.id, jawatan: ARAS[x.pol.aras], partiNama: namaParti(p, x.pol.parti), sama: x.pol.parti === p.parti, semakRunding: semakRunding(p, x) }, x.pol); } }); return { ortu: o ? Object.assign({ kd: o.kd, nama: nama(o.x), umur: umur(p, o.x), hidup: !!o.x.hidup, hub: Number(o.x.hub) || 60, jawatan: ARAS[o.x.pol.aras], partiNama: namaParti(p, o.x.pol.parti) }, o.x.pol) : null, saudara: sd }; }
-  return { CONFIG: CONFIG, ARAS: ARAS, GAB: GAB, mulakan: mulakan, sedia: sedia, lengkap: lengkap, memerintah: memerintah, perluHaluan: perluHaluan, setHaluan: setHaluan, cabarBaru: cabarBaru, jawabCabar: jawabCabar, pencabar: pencabar, laluan: laluan, runding: runding, keadaan: keadaan, prosesBulan: prosesBulan };
+  return { senaraiParti: senaraiParti, kira: kira, CONFIG: CONFIG, ARAS: ARAS, GAB: GAB, mulakan: mulakan, sedia: sedia, lengkap: lengkap, memerintah: memerintah, perluHaluan: perluHaluan, setHaluan: setHaluan, cabarBaru: cabarBaru, jawabCabar: jawabCabar, pencabar: pencabar, laluan: laluan, runding: runding, keadaan: keadaan, prosesBulan: prosesBulan };
 });
