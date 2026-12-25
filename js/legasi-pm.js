@@ -70,7 +70,8 @@
     var x = p && p.lpm && typeof p.lpm === 'object' ? salin(p.lpm) : {};
     x.janjian = x.janjian || []; x.fdi = x.fdi || []; x.projek = x.projek || []; x.siap = x.siap || {}; x.penggal = x.penggal || {}; x.rekod = x.rekod || []; x.tambah = x.tambah || {};
     if (!x.v) {
-      var r = S().rngBerbenih(String(p.id || 'nusa') + '|legasi'); x.v = {}; KU.forEach(function (k) { x.v[k] = b1(CONFIG.ASAS - 3 + r() * 10); });
+      var r = S().rngBerbenih(String(p.id || 'nusa') + '|legasi'); x.v = {}; KU.forEach(function (k) { x.v[k] = b1(CONFIG.ASAS - 3 + r() * 10); }); if (p && p.rapor && p.rapor.v) { KU.forEach(function (k) { if (typeof p.rapor.v[k] === 'number') { x.v[k] = p.rapor.v[k]; } }); }   // v16.56: sambung daripada rapor kerajaan
+     
       x.lain = {}; Object.keys(NEGARA).forEach(function (n) { x.lain[n] = b1(NEGARA[n] + r() * 4 - 2); }); x.kd = null; x.dana = CONFIG.DANA.mula; x.tahunDana = p.tahun;
     }
     if (!x.kd) { x.kd = { tahun: p.tahun, k: kedudukan(x), lalu: null }; } return x;

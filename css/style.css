@@ -1680,3 +1680,7 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .lgp-k { border: 2px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 8px 0; } .lgp-s { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
 .lgp-r { display: flex; gap: 12px; align-items: center; margin: 6px 0; } .lgp-gr { flex: none; text-align: center; background: #FFE45C; color: #111; border: 3px solid var(--border); border-radius: 14px; padding: 6px 14px; } .lgp-gr span, .lgp-gr small { display: block; font-size: .74rem; } .lgp-gr b { font-size: 1.7rem; line-height: 1.1; } .lgp-ri h4 { margin: 0; } .lgp-ri p { margin: 2px 0; }
 .lgp-d { border-top: 1px dashed var(--border); padding: 8px 0; } .lgp-jd { width: 100%; }
+/* v16.56: usul Ahli Parlimen, rapor kerajaan */
+.um-l { list-style: none; margin: 4px 0; padding: 0; } .um-l li { padding: 5px 0; border-top: 1.5px dashed var(--border); }
+.um-kad .btn--block, .um-kad .dw-ubar { margin-top: 10px; }
+html .banner.banner--bebas { background: #fff; color: #111; border: 2px solid #111; } .banner--bebas .ban-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }

@@ -184,6 +184,9 @@ Modul utama dalam `js/`:
 | `js/tukar-gabungan.js`, `js/tukar-gabungan-ui.js` | Presiden parti sedia ada menukar gabungan (v16.47) |
 | `tools/dewan3d/pentas.mjs` (v16.48) | Pentas 3D Debat calon di TV dan Sidang Kemuncak ASEAN |
 | `js/profesional.js`, `js/profesional-ui.js` | Kehidupan sebelum politik: pengajian dan kerja (v16.49) |
+| `js/rapor.js` | Rapor kerajaan setiap penggal dan prestasi Menteri (v16.56) |
+| `js/usul-mp.js` | Usul percaya / tidak percaya oleh Ahli Parlimen (v16.56) |
+| `js/usul-rapor-ui.js` | Kad usul dan rapor (v16.56) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -394,6 +397,7 @@ node tools/ujian-siaran3d.js        # debat TV dan sidang ASEAN 3D (v16.48)
 node tools/ujian-profesional.js     # pengajian dan kerjaya (v16.49; PRO=1, EN=1)
 node tools/ujian-pencen.js        # pencen, nama lawan, peringatan Dewan (EN=1, SKRIN=awalan)
 node tools/ujian-istana-prn.js    # urusan Istana, PRN satu negeri, panel sisi (EN=1, SKRIN=awalan)
+node tools/ujian-usul-rapor.js      # usul Ahli Parlimen, rapor kerajaan, wakil Bebas (EN=1)
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

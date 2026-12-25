@@ -43,7 +43,10 @@
     { id: 'teknologi', ikon: '💻', sektor: 'Teknologi', nama: 'Nusa Digital Sdn Bhd', mod: { gaji: 1.1, ip: 1, audit: 1 } },
     { id: 'sdm', ikon: '👥', sektor: 'Sumber Manusia', nama: 'Lembaga Tenaga Kerja Nusa', mod: { gaji: 0.9, akarUmbi: 1 } },
     { id: 'pertanian', ikon: '🌴', sektor: 'Pertanian / Ladang', nama: 'Perbadanan Ladang Nusa', mod: { gaji: 0.8, akarUmbi: 2, konflik: 1 } },
-    { id: 'pengangkutan', ikon: '🚆', sektor: 'Pengangkutan', nama: 'Nusa Pengangkutan Awam', mod: { gaji: 1.2, audit: 1 } }
+    { id: 'pengangkutan', ikon: '🚆', sektor: 'Pengangkutan', nama: 'Nusa Pengangkutan Awam', mod: { gaji: 1.2, audit: 1 } },
+    /* v16.56 (baris 182): syarikat swasta rekaan, hanya untuk wakil Bebas bersama pembangkang */
+    { id: 'runcit', ikon: '🛒', sektor: 'Runcit', nama: 'Rekaan Mart Berhad', swasta: true, mod: { gaji: 1 } },
+    { id: 'hartanah', ikon: '🏘️', sektor: 'Hartanah', nama: 'Rekaan Hartanah Berhad', swasta: true, mod: { gaji: 1.2, konflik: 1 } }
   ];
   var ALIAS_SYARIKAT = { spn: 'kewangan', lpm: 'pengangkutan', apn: 'pertanian' };   // ID lama (sebelum v8.29)
   function idBaharu(id) { var s = String(id || ''), i = s.indexOf('_'); return i > 0 && ALIAS_SYARIKAT[s.slice(0, i)] ? ALIAS_SYARIKAT[s.slice(0, i)] + s.slice(i) : s; }
@@ -55,12 +58,14 @@
   }
   var JAWATAN = [];
   SYARIKAT.forEach(function (s) { Object.keys(TAHAP).forEach(function (t) { JAWATAN.push({ id: s.id + '_' + t, syarikat: s.nama, tahap: t, nama: TAHAP[t].nama + ', ' + s.nama }); }); });
+  /* v16.56: skop lantikan wakil Bebas ikut kedudukan di Dewan */
+  var SKOP = { semua: { darab: 1, badan: null }, badan: { darab: 0.5, badan: ['pendidikan', 'sdm', 'pertanian'] }, swasta: { darab: 1, badan: ['runcit', 'hartanah'] } };
   function cari(id) { id = idBaharu(id); return JAWATAN.filter(function (x) { return x.id === id; })[0] || null; }
 
   function dasar() { return { lobi: null, jawatan: null, konflik: 0, audit: 0, akhir: '', sejarah: [] }; }
   function getGLC(p) {
     var g = p && p.glc && typeof p.glc === 'object' ? p.glc : {}, o = dasar();
-    o.lobi = g.lobi && typeof g.lobi === 'object' ? { jenis: g.lobi.jenis === 'kalah' ? 'kalah' : 'kerajaan', baki: Math.max(0, Number(g.lobi.baki) || 0) } : null;
+    o.lobi = g.lobi && typeof g.lobi === 'object' ? { jenis: g.lobi.jenis === 'kalah' || g.lobi.jenis === 'bebas' ? g.lobi.jenis : 'kerajaan', baki: Math.max(0, Number(g.lobi.baki) || 0), skop: SKOP[g.lobi.skop] ? g.lobi.skop : undefined } : null;
     o.jawatan = g.jawatan && typeof g.jawatan === 'object' && cari(g.jawatan.id) ? Object.assign({}, g.jawatan, { id: idBaharu(g.jawatan.id), nama: cari(g.jawatan.id).nama }) : null;   // v8.29: ID / nama lama dipetakan ke sektor
     if (o.jawatan && !o.jawatan.kasar) { o.jawatan.gaji = ganjaranJawatan(cari(o.jawatan.id)).gaji; o.jawatan.kasar = true; }   // v16.46 (baris 157): lantikan lama ikut kadar baharu
     o.konflik = clamp(Math.round(Number(g.konflik) || 0), 0, 100); o.audit = clamp(Math.round(Number(g.audit) || 0), 0, 100);
@@ -75,6 +80,10 @@
   function rngBulan(p, o, k) { return (o && o.rng) || S().rngBerbenih(String(p.id) + '|glc|' + k + '|' + p.tahun + '|' + p.bulan); }
 
   /** Dipanggil selepas keputusan pilihan raya: 'kerajaan' | 'kalah' | null (tutup lobi lapuk). */
+  /** v16.56 (baris 182): lantikan untuk wakil Bebas. skop: semua | badan | swasta. */
+  function bukaBebas(skop) { var p = S().loadPlayer(), g = p ? getGLC(p) : null; if (!g || !SKOP[skop] || g.jawatan) { return { ok: false }; } g.lobi = { jenis: 'bebas', baki: CONFIG.PERCUBAAN, skop: skop }; return { ok: !!simpan(g, {}, { log: { tindakan: 'glc_lobi_buka', nama: 'Lantikan wakil Bebas dibuka', peringkat: 'ahli' } }).ok }; }
+  /** Kedudukan bertukar: lantikan Bebas ditamatkan. Pulang objek glc baharu atau null. */
+  function tutupBebas(p) { var g = getGLC(p); if (g.jawatan && g.jawatan.bebas) { g.sejarah = g.sejarah.concat([{ tahun: p.tahun, bulan: p.bulan, nama: g.jawatan.nama, hasil: 'tamat' }]).slice(-10); g.jawatan = null; g.konflik = 0; g.audit = 0; return g; } if (g.lobi && g.lobi.jenis === 'bebas') { g.lobi = null; return g; } return null; }
   function bukaLobi(jenis) {
     var p = S().loadPlayer(); if (!p) { return { ok: false }; }
     var g = getGLC(p);
@@ -83,12 +92,13 @@
     return { ok: !!simpan(g, {}, { log: jenis ? { tindakan: 'glc_lobi_buka', nama: 'Lobi jawatan GLC dibuka', peringkat: 'ahli' } : undefined }).ok };
   }
   function peluang(p, d) {
-    var t = TAHAP[d.tahap];
-    return clamp(t.asas + ((Number(p.ip) || 0) - t.ip) / (t.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003, 0.1, 0.95);
+    var t = TAHAP[d.tahap], lb = getGLC(p).lobi, dr = lb && lb.jenis === 'bebas' && SKOP[lb.skop] ? SKOP[lb.skop].darab : 1;
+    return dr * clamp(t.asas + ((Number(p.ip) || 0) - t.ip) / (t.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003, 0.1, 0.95);
   }
   function senarai(p) {
     var g = getGLC(p); if (!g.lobi) { return []; }
-    return JAWATAN.filter(function (d) { return !(g.lobi.jenis === 'kalah' && TAHAP[d.tahap].kerajaanSahaja); }).map(function (d) {
+    var sk = g.lobi.jenis === 'bebas' ? SKOP[g.lobi.skop] || SKOP.semua : SKOP.semua;
+    return JAWATAN.filter(function (d) { var sy = sektorDari(d.id) || {}; return (sk.badan ? sk.badan.indexOf(sy.id) >= 0 : !sy.swasta) && !((g.lobi.jenis === 'kalah' || sy.swasta) && TAHAP[d.tahap].kerajaanSahaja); }).map(function (d) {
       var t = TAHAP[d.tahap], kos = S().kosSebenar ? S().kosSebenar(p, t.myr) : t.myr, sebab = [];
       if ((Number(p.ip) || 0) < t.ip) { sebab.push('IP tidak cukup (perlu ' + t.ip + ')'); }
       if ((Number(p.myr) || 0) < kos) { sebab.push('Dana tidak cukup (perlu ' + rm(kos) + ')'); }
@@ -112,6 +122,7 @@
     if (lulus) {
       kes = { ip: -t.ip, myr: -s.myr };
       g.jawatan = { id: d.id, nama: d.nama, tahap: d.tahap, mula: idx(p), tamat: idx(p) + CONFIG.TEMPOH, gaji: ganjaranJawatan(d).gaji, kasar: true, ip: ganjaranJawatan(d).ip, reputasi: ganjaranJawatan(d).reputasi, akarUmbi: ganjaranJawatan(d).akarUmbi, dk: ganjaranJawatan(d).konflik, da: ganjaranJawatan(d).audit };
+      if (g.lobi && g.lobi.jenis === 'bebas') { g.jawatan.bebas = true; }
       g.lobi = null; g.konflik = 0; g.audit = 0;
       g.sejarah = g.sejarah.concat([{ tahun: p.tahun, bulan: p.bulan, nama: d.nama, hasil: 'dilantik' }]).slice(-10);
       var r = simpan(g, kes, { pindahan: true, log: { tindakan: 'glc_jaya', nama: 'Dilantik GLC: ' + d.nama, peringkat: 'ahli' } });
@@ -182,5 +193,5 @@
   }
   /** v13.28 (maklum balas pemain): jangkaan gaji bulanan (RM) jawatan GLC untuk pratonton tukar bulan. */
   function jangkaanBulanan(p) { var g = getGLC(p); var x = gajiSemasa(p); return x ? x.bersih : 0; }
-  return { CONFIG: CONFIG, TAHAP: TAHAP, SYARIKAT: SYARIKAT, JAWATAN: JAWATAN, getGLC: getGLC, jangkaanBulanan: jangkaanBulanan, gajiSemasa: gajiSemasa, bukaLobi: bukaLobi, senarai: senarai, lobi: lobi, baharui: baharui, ringkasan: ringkasan, prosesBulan: prosesBulan };
+  return { CONFIG: CONFIG, TAHAP: TAHAP, SYARIKAT: SYARIKAT, JAWATAN: JAWATAN, getGLC: getGLC, jangkaanBulanan: jangkaanBulanan, gajiSemasa: gajiSemasa, bukaBebas: bukaBebas, tutupBebas: tutupBebas, bukaLobi: bukaLobi, senarai: senarai, lobi: lobi, baharui: baharui, ringkasan: ringkasan, prosesBulan: prosesBulan };
 });

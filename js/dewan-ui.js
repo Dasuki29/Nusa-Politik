@@ -244,6 +244,7 @@
       if (r.kerajaan && r.partiTunggal) { h += '<p class="note">🛡️ Kerajaan parti tunggal: disiplin whip parti. Usul undi tidak percaya hanya jika Tadbir Urus bawah 30% atau majoriti hilang.</p>' + (r.rating !== null ? bar('Penarafan Tadbir Urus', r.rating, r.rating < 30) : ''); }   // v14.88
       else if (r.kerajaan) { h += bar('Kestabilan gabungan', r.kestabilan, r.kestabilan < 30) + (r.rating !== null ? bar('Penarafan Tadbir Urus', r.rating, r.rating < 30) : ''); }
       h += '<p class="note" style="font-size:.78rem">Simulasi: angka kerusi dianggar daripada keputusan PRU dalam permainan.</p></section></details>';
+      if (D === D0 && W.NusaUsulRaporUI) { h += W.NusaUsulRaporUI.kad(p); }   // v16.56 (baris 183)
       if (D === D0 && W.MyPolitikPembangkangUI) { h += W.MyPolitikPembangkangUI.kad(p); }   // v13.50: Ketua Pembangkang / MP pembangkang
 
       var sg = D === N && N.sidangADUN ? N.sidangADUN(p) : null; if (sg) {   // v16.55 (baris 195)

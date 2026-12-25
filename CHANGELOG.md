@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.56 — Usul Ahli Parlimen, rapor kerajaan dan paparan Bebas (baris 182, 183)
+
+- `js/usul-mp.js`: usul percaya / tidak percaya oleh Ahli Parlimen terhadap PM atau Menteri; Speaker, tiga hari kumpul undi, peluang binomial, undi automatik akhir bulan.
+- `js/rapor.js`: rapor setiap penggal untuk semua pemain, prestasi 8 Menteri, pengganti Menteri yang digugurkan.
+- `js/usul-rapor-ui.js`: kad di tab Dewan dan Tindakan › Kerajaan.
+- `js/bebas.js`: kedudukan ketiga "berkecuali"; `lantikan` / `mohonLantikan`. `js/glc.js`: skop semua / badan / swasta, `bukaBebas`, `tutupBebas`.
+- Notis pecat hilang selepas dibaca (`p.notisPecat`); sejarah keahlian di Profil › Kerjaya.
+- ANDAIAN: teguran Menteri tidak menjatuhkan kerajaan; semua angka ialah angka permainan.
+
 ## v16.55 — Enam pembetulan maklum balas (baris 184, 185, 187, 191, 194, 195)
 
 - 184: `dun.kerusi` Sarawak tanpa status ADUN menganggap GPS pembangkang; kini GPS memerintah. `sarawak.kerusiDewan` mengira perubahan PRK.

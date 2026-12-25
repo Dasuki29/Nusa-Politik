@@ -25,7 +25,7 @@
         return h + '<p class="note" style="font-size:.78rem">Boleh bersama jawatan parti dan kerusi ADUN/MP. Tamat jika anda dilantik ke jawatan Menteri atau EXCO. Audit SPRM boleh melepaskan jawatan ini jika Risiko Konflik Kepentingan 60+.</p></section>';
       }
       if (r.terhalang) { return h + '<p class="note">Anda memegang jawatan kerajaan. Jawatan GLC tidak boleh bersama jawatan Menteri atau EXCO.</p></section>'; }
-      h += '<p class="note" style="font-size:.8rem">' + (r.lobi.jenis === 'kalah' ? 'Tawaran jawatan GLC untuk calon yang tidak berjaya.' : 'Parti membentuk kerajaan: lobi jawatan GLC dibuka.') + ' Baki percubaan: ' + r.lobi.baki + '. Gagal: separuh kos hilang.</p>';
+      h += '<p class="note" style="font-size:.8rem"><span>' + (r.lobi.jenis === 'bebas' ? 'Lantikan untuk wakil rakyat Bebas.' : r.lobi.jenis === 'kalah' ? 'Tawaran jawatan GLC untuk calon yang tidak berjaya.' : 'Parti membentuk kerajaan: lobi jawatan GLC dibuka.') + '</span>' + ' <span>Baki percubaan: ' + r.lobi.baki + '.</span> <span>Gagal: separuh kos hilang.</span></p>';
       var sah = GL.SYARIKAT.some(function (s) { return s.id === pilih; });
       if (!sah) { pilih = null; }
       GL.SYARIKAT.forEach(function (s) {

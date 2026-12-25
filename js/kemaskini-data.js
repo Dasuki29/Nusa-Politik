@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.56', t:'2026-12-25', r:['Usul Ahli Parlimen dan rapor kerajaan','MP motions and the government report card'], b:[
+      { i:'📜', w:1, p:'cadangan', ke:'dewan', t:['Usul Ahli Parlimen','Member of Parliament motions'], d:['Kemukakan usul percaya atau tidak percaya terhadap PM atau seorang Menteri. Kumpul undi dalam tiga hari.','Move a confidence or no-confidence motion on the PM or a Minister. Gather votes within three days.'] },
+      { i:'📊', w:2, p:'cadangan', ke:'tindakan:kerajaan', t:['Rapor kerajaan','Government report card'], d:['Gred setiap penggal: ekonomi, kesihatan, pendidikan, integriti, projek dan janji.','A grade for every term: economy, health, education, integrity, projects and promises.'] },
+      { i:'🏢', w:3, p:'cadangan', ke:'profil:jawatan', t:['Lantikan untuk wakil Bebas','Appointments for independents'], d:['Mohon jawatan lembaga pengarah ikut kedudukan anda: menyokong, berkecuali atau pembangkang.','Apply for board posts based on your position: supporting, neutral or opposition.'] },
+      { i:'🧍', w:5, p:'cadangan', ke:'profil:kerjaya', t:['Paparan Bebas','Independent view'], d:['Notis pecat hilang selepas dibaca. Sejarahnya ada di Profil › Kerjaya.','The expulsion notice disappears once read. Its history is in Profile › Career.'] }], f:[] },
     { v:'v16.55', t:'2026-12-25', r:['Enam pembetulan kerusi, gelaran dan profil','Six fixes for seats, titles and profile'], b:[
       { i:'🎤', w:3, p:'cadangan', ke:'dewan', t:['Sidang DUN untuk semua ADUN','State Assembly sittings for every assemblyman'], d:['ADUN pembangkang boleh bertanya soalan, menyokong atau membangkang usul bulan 4, 9 dan 11.','Opposition members can ask questions and support or oppose motions in months 4, 9 and 11.'] },
       { i:'👑', w:2, t:['Kerabat diraja','Royal family'], d:['Khidmat anda dikira untuk gelaran negeri kerabat, dan gelaran itu diterima dahulu.','Your service counts towards your royal state, and its title now comes first.'] }],
