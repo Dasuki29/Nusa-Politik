@@ -91,7 +91,8 @@
   }
   /** Ringkasan kesan untuk dialog pengesahan. */
   function kesan(p) {
-    var ks = dipecat(p) && !wakilBebas(p) ? [] : kerusi(p), jl = Array.isArray(p.jawatanList) ? p.jawatanList.map(function (j) { return j.jawatan; }) : [];
+    var ks = kerusi(p).filter(function (s) { return !dipecat(p) || s.bebas; }),   // v16.60 (baris 200): hanya kerusi yang dimenangi sebagai Bebas
+      jl = Array.isArray(p.jawatanList) ? p.jawatanList.map(function (j) { return j.jawatan; }) : [];
     var K = modul('MyPolitikKabinet', 'kabinet.js'), kb = K && K.getKabinet ? K.getKabinet(p) : null;
     return { dipecat: dipecat(p), kerusi: ks.map(function (s) { return { jenis: s.jenis, nama: s.kerusi || '' }; }), jawatan: jl, kerajaan: kb && kb.hasGovernmentRole ? kb.portfolioName : '',
       ip: Math.round((Number(p.ip) || 0) * CONFIG.IP_KEKAL), reputasi: dipecat(p) ? 0 : CONFIG.REPUTASI, imej: dipecat(p) ? 0 : -IMEJ_LOMPAT, sprm: !!(p.sprm && Number(p.sprm.risiko) > 0), akarUmbi: CONFIG.AKAR_UMBI, katakBulan: dipecat(p) ? 0 : CONFIG.KATAK_BULAN };
@@ -138,9 +139,10 @@
     var pr = lama.pru && typeof lama.pru === 'object' ? salin(lama.pru) : null, kos = [];
     if (pr) {
       if (!dp || wakilBebas(lama)) {                                       // v13.87: wakil Bebas yang menyertai parti juga hilang kerusi
-        [pr.status, pr.statusKedua].forEach(function (s) { if (s && (s.jenis === 'MP' || s.jenis === 'ADUN')) { kos.push({ jenis: s.jenis === 'ADUN' ? 'DUN' : 'PARLIMEN', nama: s.kerusi || '', i: mula + CONFIG.PRK_BULAN }); } });
-        if (pr.status && (pr.status.jenis === 'MP' || pr.status.jenis === 'ADUN')) { pr.status = null; }
-        if (pr.statusKedua && (pr.statusKedua.jenis === 'MP' || pr.statusKedua.jenis === 'ADUN')) { pr.statusKedua = null; }
+        var hilang = function (s) { return !!(s && (s.jenis === 'MP' || s.jenis === 'ADUN') && (!dp || s.bebas)); };   // v16.60
+        [pr.status, pr.statusKedua].forEach(function (s) { if (hilang(s)) { kos.push({ jenis: s.jenis === 'ADUN' ? 'DUN' : 'PARLIMEN', nama: s.kerusi || '', i: mula + CONFIG.PRK_BULAN }); } });
+        if (hilang(pr.status)) { pr.status = null; }
+        if (hilang(pr.statusKedua)) { pr.statusKedua = null; }
         if (!pr.status && pr.statusKedua) { pr.status = pr.statusKedua; pr.statusKedua = null; }
       }
       pr.hubunganGabungan = 50; pr.aktif = null;

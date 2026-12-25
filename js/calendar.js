@@ -257,7 +257,8 @@
     var p = profil || S.loadPlayer(), lvl = p && p.settings && p.settings.difficultyLevel, t = CONFIG.AP_IKUT_KESUKARAN[lvl] || CONFIG.AP_IKUT_KESUKARAN.NORMAL;
     var KJ = muat('MyPolitikKerjaya', 'kerjaya.js'), f = KJ && KJ.faktorKerjaya ? KJ.faktorKerjaya(p) : 1;
     var bonus = f === 0 ? CONFIG.AP_BONUS.menteri : (f < 1 ? CONFIG.AP_BONUS.wakil : 0);
-    return { asas: t.bulanan, bonus: bonus, bulanan: t.bulanan + bonus, maks: t.maks };
+    var STa = muat('MyPolitikStres', 'stress.js'), banyak = STa && STa.apJawatan && p ? STa.apJawatan(p) : 0;   // v16.60
+    return { asas: t.bulanan, bonus: bonus, banyak: banyak, bulanan: t.bulanan + bonus + banyak, maks: t.maks };
   }
 
   /** Perubahan AP dan MYR pada permulaan bulan baharu. */

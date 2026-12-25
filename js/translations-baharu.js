@@ -8,6 +8,8 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.60 */
+  ["AP banyak jawatan", "AP for holding many posts"],
   /* v16.59 */
   ["Bapa anda ahli politik", "Your father is a politician"],
   ["Ibu anda ahli politik", "Your mother is a politician"],

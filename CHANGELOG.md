@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.60 — AP ikut bilangan jawatan, kerusi wakil rakyat yang dipecat
+
+- AP (baris 199, 201, 202): +1 AP sebulan bagi setiap dua jawatan, maksimum +3; setiap AP tambahan menambah beban Stres +1 sebulan. Dipaparkan dalam pratonton bulan ("AP banyak jawatan").
+- Perkara 49A (baris 200): jika seorang wakil rakyat dipecat dan memegang dua kerusi, hanya kerusi yang dimenangi sebagai calon Bebas dikosongkan apabila menyertai atau melancarkan parti. Dahulu kedua-dua kerusi hilang, dan skrin parti sendiri menyatakan semua kerusi hilang.
+- Ujian unit: 416.
+
 ## v16.59 — Keluarga politik (baris 193, peringkat 2)
 
 - `js/keluarga-politik.js`, `js/keluarga-politik-ui.js`: ibu atau bapa ahli politik (watak baharu, 1 dalam 6), kerjaya politik adik-beradik (parti, jawatan, kerusi, kerajaan, gelaran, pengaruh), haluan parti, runding dengan parti adik-beradik.

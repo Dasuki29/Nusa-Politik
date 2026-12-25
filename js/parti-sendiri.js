@@ -138,7 +138,7 @@
   }
   function bolehMohon(p) { var s = sekatan(p); return s ? { boleh: false, sebab: s } : { boleh: syarat(p).every(function (x) { return x.ok; }), sebab: 'Syarat belum dipenuhi.' }; }
   /** Kerusi yang hilang sebaik memohon (menang atas tiket parti) dan kerusi Bebas (dikosongkan hanya apabila parti dilancarkan). */
-  function kesan(p) { var P = PRU(), l = P && P.semuaStatus ? P.semuaStatus(p).filter(function (s) { return s.jenis === 'MP' || s.jenis === 'ADUN'; }) : [], dp = !!(p.etika && p.etika.status === 'dipecat'); return { dipecat: dp, parti: dp ? [] : l.filter(function (s) { return !s.bebas; }), bebas: dp ? l : [], ip: Math.round(((Number(p.ip) || 0) - CONFIG.PENAJA * CONFIG.PENAJA_IP) * CONFIG.IP_KEKAL) }; }
+  function kesan(p) { var P = PRU(), l = P && P.semuaStatus ? P.semuaStatus(p).filter(function (s) { return s.jenis === 'MP' || s.jenis === 'ADUN'; }) : [], dp = !!(p.etika && p.etika.status === 'dipecat'); return { dipecat: dp, parti: dp ? [] : l.filter(function (s) { return !s.bebas; }), bebas: dp ? l.filter(function (s) { return s.bebas; }) : [], ip: Math.round(((Number(p.ip) || 0) - CONFIG.PENAJA * CONFIG.PENAJA_IP) * CONFIG.IP_KEKAL) }; }
   /** 6 calon penaja (nama tetap bagi setiap watak). */
   function calonPenaja(p) {
     var D = modul('MyPolitikData', 'data.js'), r = S().rngBerbenih(String(p.id) + '|' + p.nama + '|penaja'), elak = {}; elak[p.nama] = true;

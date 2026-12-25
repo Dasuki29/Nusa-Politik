@@ -1014,7 +1014,7 @@ ujian('AP: asas ikut kesukaran (7/6/5), had 20/20/15; bonus ADUN/MP +1 dan Mente
   P.daftar({ kesukaran: 'NORMAL' }); P.tetap({ pru: Object.assign({}, g.MyPolitikPRU.getPRU(S.loadPlayer()), { status: { jenis: 'ADUN', kerusi: 'Uji', sejakTahun: 2026, sejakBulan: 1, kerajaan: false } }) });
   a = K.apTetapan(S.loadPlayer()); sama(a.bonus, 1, 'ADUN +1'); sama(a.bulanan, 7);
   P.tetap({ kabinet: Object.assign({}, g.MyPolitikKabinet.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH' }) });
-  a = K.apTetapan(S.loadPlayer()); sama(a.bonus, 2, 'Menteri +2'); sama(a.bulanan, 8);
+  a = K.apTetapan(S.loadPlayer()); sama(a.bonus, 2, 'Menteri +2'); sama(a.banyak, 1, 'v16.60: ADUN + Menteri = dua jawatan'); sama(a.bulanan, 9);
 });
 ujian('AP: majuBulan menambah AP asas Biasa 6 dan menghadkan pada 20', () => {
   P.daftar({ kesukaran: 'NORMAL' }); P.tetap({ ap: 2 }); let r = K.majuBulan(); betul(r.ok, r.ralat); sama(S.loadPlayer().ap, 8);
@@ -4303,9 +4303,9 @@ ujian('v14.49 Stres: beban semua peranan (terbesar penuh, lain 30%), Rehat sekal
   P.daftar({}); P.tetap({ stress: 0, kesihatan: 100, jawatanList: [], jawatan: 'Ahli Biasa' });
   P.tetap({ pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Y', sejakTahun: 2026, sejakBulan: 1, kerajaan: true } }) });
   P.tetap({ kabinet: Object.assign({}, KB.getKabinet(S.loadPlayer()), { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' }), jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12 }], jawatan: 'Presiden' });
-  let pc = ST.pecahanBeban(S.loadPlayer()); sama(pc[0].beban, 7); sama(pc.length, 3); sama(pc.map((x) => x.efektif).join(), '7,2.1,0.9'); sama(ST.bebanJawatan(S.loadPlayer()), 10, 'PM + Presiden + MP');
+  let pc = ST.pecahanBeban(S.loadPlayer()); sama(pc[0].beban, 7); sama(pc.length, 3); sama(pc.map((x) => x.efektif).join(), '7,2.1,0.9'); sama(ST.bebanJawatan(S.loadPlayer()), 11, 'PM + Presiden + MP; v16.60: +1 AP tambahan');
   // PM tanpa jawatan parti kini menanggung beban
-  P.tetap({ jawatanList: [], jawatan: 'Ahli Biasa' }); sama(ST.bebanJawatan(S.loadPlayer()), 8, '7 + 30% x 3 = 7.9');
+  P.tetap({ jawatanList: [], jawatan: 'Ahli Biasa' }); sama(ST.bebanJawatan(S.loadPlayer()), 9, '7 + 30% x 3 = 7.9; v16.60: +1 AP tambahan');
   P.daftar({}); P.tetap({ duta: { aktif: { pos: 'x' } } }); sama(ST.bebanJawatan(S.loadPlayer()), 3, 'Duta');
   // Rehat sekali sebulan
   P.daftar({}); P.tetap({ ap: 20, stress: 80 }); let r = O.jalankanTindakan('rehat_keluarga'); betul(r.ok, r.ralat); sama(S.loadPlayer().stress, 65);
@@ -6940,6 +6940,26 @@ ujian('v16.59 baris 193: ibu bapa dan adik-beradik ahli politik, haluan, cabaran
   cab(); betul(M.jawabCabar('laluan').ok); const l = E.senaraiPertandingan(L()).filter((e) => e.jenis === 'jawatan' && e.peringkat === 'cawangan' && e.kumpulan !== 'sayap'); betul(l.length && l.every((e) => !e.terbuka), 'dikunci'); betul(l.some((e) => /laluan/.test(e.sebab)), 'sebab'); sama(L().keluarga.saudara[0].aras, 2);
   cab(); h = M.jawabCabar('pujuk', { rng: () => 0.99 }); betul(!h.lulus && M.pencabar(L(), d), 'enggan'); cab(); betul(M.jawabCabar('pujuk', { rng: () => 0 }).lulus && !M.pencabar(L(), d), 'tarik diri');
   k = K.getK(L()); k.saudara[0].parti = 'PKR'; k.saudara[0].pol.parti = 'PKR'; P.tetap({ keluarga: k, ap: 5 }); betul(M.runding('s0', { rng: () => 0 }).lulus, 'runding'); betul(!M.runding('s0').ok, 'sebulan sekali'); betul(/Parti sama/.test(K.keadaan(L()).saudara ? K.keadaan(L()).saudara[0].semak.sokong : K.aksiSaudara('s0', 'sokong').ralat), 'sokong parti sama sahaja');
+});
+
+ujian('v16.60 AP banyak jawatan: +1 bagi setiap dua, had +3, Stress ikut; pratonton sama dengan bayaran', () => {
+  const ST = g.MyPolitikStres, K = g.MyPolitikCalendar, st = (j) => ({ jenis: j, kerusi: 'Uji', sejakTahun: 2026, sejakBulan: 1, kerajaan: false });
+  P.kosongkan(); P.daftar({}); sama(ST.apJawatan(S.loadPlayer()), 0); sama(ST.apJawatan(null), 0);
+  const jw = (n) => Array.from({ length: n }, (_, i) => ({ kod: 'u' + i, jawatan: 'Uji ' + i, peringkat: 'pusat', kumpulan: 'utama', sayap: null, pangkat: 12, tahun: S.loadPlayer().tahun }));
+  [[1, 0], [2, 1], [3, 1], [4, 2], [6, 3], [9, 3]].forEach(([n, a]) => {
+    P.tetap({ jawatanList: jw(n) }); const p = S.loadPlayer(); sama(ST.bilJawatan(p), n, 'bilangan'); sama(ST.apJawatan(p), a, n + ' jawatan');
+    sama(ST.bebanJawatan(p) - Math.round(ST.pecahanBeban(p).reduce((m, x) => m + x.efektif, 0)), a, 'Stress +1 setiap AP'); sama(K.apTetapan(p).bulanan, K.apTetapan(p).asas + K.apTetapan(p).bonus + a);
+  });
+  P.tetap({ ap: 0 }); sama(K.regenerasi(S.loadPlayer()).ap, K.apTetapan(S.loadPlayer()).bulanan);
+});
+ujian('v16.60 Perkara 49A: dipecat menyertai parti lain: kerusi tiket parti kekal, kerusi Bebas dikosongkan', () => {
+  const LP = g.MyPolitikLompat, PRU = g.MyPolitikPRU, st = (j, b) => ({ jenis: j, kerusi: 'Uji ' + j, sejakTahun: 2026, sejakBulan: 1, kerajaan: false, bebas: b });
+  const cuba = (a, b, pecat) => { P.kosongkan(); P.daftar({}); P.tetap({ reputasi: 60, etika: Object.assign({}, S.loadPlayer().etika, { status: pecat ? 'dipecat' : 'aktif' }), pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { status: a, statusKedua: b }) });
+    const lama = S.loadPlayer(), k = LP.kesan(lama), n = LP.gabung(JSON.parse(JSON.stringify(lama)), Object.assign(JSON.parse(JSON.stringify(lama)), { parti: 'PKR' })); return { k, n }; };
+  let r = cuba(st('MP', false), null, true); sama(r.k.kerusi.length, 0); sama(r.n.pru.status.jenis, 'MP', 'dipecat: kekal MP'); sama(r.n.lompat.prk.length, 0);
+  r = cuba(st('MP', false), st('ADUN', true), true); sama(r.k.kerusi.length, 1); sama(r.k.kerusi[0].jenis, 'ADUN'); sama(r.n.pru.status.jenis, 'MP'); sama(r.n.pru.statusKedua, null); sama(r.n.lompat.prk.length, 1); sama(r.n.lompat.prk[0].jenis, 'DUN');
+  r = cuba(st('MP', true), st('ADUN', false), true); sama(r.n.pru.status.jenis, 'ADUN', 'kerusi parti kekal'); sama(r.n.lompat.prk[0].jenis, 'PARLIMEN');
+  r = cuba(st('MP', false), st('ADUN', false), false); sama(r.k.kerusi.length, 2); sama(r.n.pru.status, null, 'keluar sukarela: hilang semua');
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

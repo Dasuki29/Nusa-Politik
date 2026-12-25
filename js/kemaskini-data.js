@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.60', t:'2026-12-25', r:['Banyak jawatan, lebih AP; dipecat tetap Ahli Parlimen','More posts, more AP; expelled but still an MP'], b:[
+      { i:'⚡', w:1, ke:'tindakan:utama', t:['AP ikut bilangan jawatan','AP follows your number of posts'], d:['+1 AP sebulan bagi setiap dua jawatan, sehingga +3. Setiap AP itu menambah Stres +1 sebulan.','+1 AP a month for every two posts, up to +3. Each of those AP adds +1 Stress a month.'] }
+    ], f:[
+      ['Wakil rakyat yang dipecat boleh menyertai parti lain. Hanya kerusi yang dimenangi sebagai Bebas hilang.','Expelled representatives can join another party. Only seats won as an Independent are lost.']
+    ] },
     { v:'v16.59', t:'2026-12-25', r:['Keluarga politik','Political family'], b:[
       { i:'🏛️', w:1, p:'cadangan', ke:'profil:keluarga', t:['Ibu atau bapa ahli politik','A politician parent'], d:['Watak baharu: peluang 1 dalam 6. Pilih parti yang sama atau bina haluan sendiri.','New characters: a 1 in 6 chance. Join the same party or take your own path.'] },
       { i:'👥', w:2, p:'cadangan', ke:'profil:keluarga', t:['Kerjaya politik adik-beradik','Siblings in politics'], d:['Mereka ada parti, jawatan, kerusi dan gelaran yang berubah setiap tahun.','They have a party, posts, seats and titles that change every year.'] },
