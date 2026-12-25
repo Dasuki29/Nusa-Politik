@@ -8,6 +8,9 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.61 */
+  ["🎒 Masih belajar", "🎒 Still in school"],
+  ["Dia masih terlalu muda untuk jawatan lebih tinggi.", "They are still too young for a higher post."],
   /* v16.60 */
   ["AP banyak jawatan", "AP for holding many posts"],
   /* v16.59 */

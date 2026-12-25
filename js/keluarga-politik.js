@@ -67,7 +67,7 @@
     var x = z.x, o = x.pol, t = th(p), nm = label(x, z.kd) + ' anda, ' + nama(x); if (o.bersara) { return; }
     function berita(m, e) { ev.push({ jenis: 'keluarga', mesej: '👪 ' + nm + ', ' + m }); if (e) { rekod(o, t, e); } }
     if (umur(p, x) >= CONFIG.BERSARA && r() < 0.3) { o.bersara = t; o.kerusi = null; o.ker = null; berita('bersara daripada politik.', 'Bersara'); kira(o); return; }
-    var maks = z.kd ? 6 : 7; if (o.aras < maks && r() < CONFIG.NAIK * (o.aras >= 5 ? 0.5 : 1)) { o.aras += 1; berita('kini ' + ARAS[o.aras] + ' dalam ' + namaParti(p, o.parti) + '.', ARAS[o.aras]); }
+    var maks = z.kd ? 6 : 7; if (o.aras < maks && (z.kd || o.aras < K().arasUmur(umur(p, x))) && r() < CONFIG.NAIK * (o.aras >= 5 ? 0.5 : 1)) { o.aras += 1; berita('kini ' + ARAS[o.aras] + ' dalam ' + namaParti(p, o.parti) + '.', ARAS[o.aras]); }
     if (o.ker && !memerintah(p, o.parti, o.kerusi !== 'MP')) { berita('tidak lagi menjadi ' + o.ker + '.'); o.ker = null; }
     else if (o.kerusi && !(o.ker === 'Menteri' || o.ker === 'EXCO Negeri') && (o.kerusi === 'ADUN' || o.aras >= 4) && memerintah(p, o.parti, o.kerusi === 'ADUN') && r() < CONFIG.KER) { o.ker = jawKer(o); berita('dilantik sebagai ' + o.ker + '.', o.ker); }
     if (!o.gel && (o.ker || o.aras >= 5) && r() < CONFIG.GEL) { o.gel = 'Datuk'; berita('menerima gelaran Datuk.', 'Gelaran Datuk'); } else if (o.gel === 'Datuk' && o.ker === 'Menteri' && r() < 0.06) { o.gel = 'Tan Sri'; berita('menerima gelaran Tan Sri.', 'Gelaran Tan Sri'); }
@@ -91,7 +91,7 @@
 
   /* ---------- cabaran sesama keluarga ---------- */
   function aras1(p) { var l = Array.isArray(p.jawatanList) ? p.jawatanList : []; if (l.some(function (j) { return j && j.peringkat === 'pusat'; })) { return null; } return l.some(function (j) { return j && j.peringkat === 'bahagian'; }) ? 'bahagian' : 'cawangan'; }
-  function cabarBaru(p) { var k = p && p.keluarga, c = k && k.cabar; if (!c || c.mod || c.tahun !== th(p) || p.tamat) { return null; } var x = (k.saudara || []).filter(function (z) { return z.id === c.id; })[0]; return x && !x.meninggal ? { id: c.id, lv: c.lv, nama: K().namaDiri(x.nama), label: label(x), j: x.j, tua: x.tua, hub: x.hub, pujuk: Math.round(peluangPujuk(x) * 100) } : null; }
+  function cabarBaru(p) { var k = p && p.keluarga, c = k && k.cabar; if (!c || c.mod || c.tahun !== th(p) || p.tamat) { return null; } var x = (k.saudara || []).filter(function (z) { return z.id === c.id; })[0]; return x && x.pol && !x.meninggal ? { id: c.id, lv: c.lv, nama: K().namaDiri(x.nama), label: label(x), j: x.j, tua: x.tua, hub: x.hub, pujuk: Math.round(peluangPujuk(x) * 100) } : null; }
   function peluangPujuk(x) { return clamp(0.15 + (Number(x.hub) || 0) * 0.007, 0.15, 0.85); }
   /** mod: pujuk | tanding | laluan | tawar */
   function jawabCabar(mod, o) {
@@ -106,13 +106,13 @@
   }
   function lvD(d) { return String(d && d.peringkat || '').replace(/^sayap_/, ''); }
   /** js/election.js bina(): adik-beradik sebagai calon lawan. */
-  function pencabar(p, d) { var k = p && p.keluarga, c = k && k.cabar; if (!c || c.mod !== 'tanding' || c.tahun !== th(p) || !d || d.jenis === 'perwakilan' || d.kumpulan === 'sayap' || lvD(d) !== c.lv) { return null; } var x = (k.saudara || []).filter(function (z) { return z.id === c.id; })[0]; return x ? { nama: x.nama, bonus: CONFIG.CABAR.kuat } : null; }
+  function pencabar(p, d) { var k = p && p.keluarga, c = k && k.cabar; if (!c || c.mod !== 'tanding' || c.tahun !== th(p) || !d || d.jenis === 'perwakilan' || d.kumpulan === 'sayap' || lvD(d) !== c.lv) { return null; } var x = (k.saudara || []).filter(function (z) { return z.id === c.id; })[0]; return x && x.pol ? { nama: x.nama, bonus: CONFIG.CABAR.kuat } : null; }
   /** js/election.js senaraiPertandingan(): sebab dikunci selepas memberi laluan ('' jika tidak). */
   function laluan(p, e) { var k = p && p.keluarga, c = k && k.cabar; return c && c.mod === 'laluan' && c.tahun === th(p) && e.jenis === 'jawatan' && e.kumpulan !== 'sayap' && lvD(e) === c.lv ? 'Anda memberi laluan kepada adik-beradik tahun ini.' : ''; }
   function selesaiCabar(p, k, ev) {
     var c = k.cabar; if (!c || c.mod !== 'tanding' || c.selesai) { return false; } var st = null; try { st = E().getKeadaanPemilihan(p); } catch (e) { st = null; }
     var kp = st && st.keputusan ? Object.keys(st.keputusan).filter(function (z) { var d = (st.daftar || {})[z]; return d && d.jenis === 'jawatan' && d.kumpulan !== 'sayap' && lvD(d) === c.lv; }).map(function (z) { return st.keputusan[z]; })[0] : null; if (!kp && parseInt(p.bulan, 10) < 12) { return false; }
-    c.selesai = true; var x = k.saudara.filter(function (z) { return z.id === c.id; })[0]; if (x && kp && (kp.pemenang || []).indexOf(x.nama) >= 0) { x.aras = Math.max(x.aras || 0, c.lv === 'bahagian' ? 3 : 2); x.pol.aras = Math.max(x.pol.aras, x.aras); rekod(x.pol, th(p), ARAS[x.pol.aras]); kira(x.pol); ev.push({ jenis: 'keluarga', mesej: '⚔️ ' + label(x) + ' anda, ' + K().namaDiri(x.nama) + ', menang dan kini ' + ARAS[x.pol.aras] + '.' }); } return true;
+    c.selesai = true; var x = k.saudara.filter(function (z) { return z.id === c.id; })[0]; if (x && x.pol && kp && (kp.pemenang || []).indexOf(x.nama) >= 0) { x.aras = Math.max(x.aras || 0, c.lv === 'bahagian' ? 3 : 2); x.pol.aras = Math.max(x.pol.aras, x.aras); rekod(x.pol, th(p), ARAS[x.pol.aras]); kira(x.pol); ev.push({ jenis: 'keluarga', mesej: '⚔️ ' + label(x) + ' anda, ' + K().namaDiri(x.nama) + ', menang dan kini ' + ARAS[x.pol.aras] + '.' }); } return true;
   }
   /** Runding dengan parti adik-beradik (parti berlainan). */
   function semakRunding(p, x) { if (!x || !x.pol || x.pol.parti === p.parti) { return 'Parti berlainan sahaja.'; } if (x.pengkritik) { return 'Dia kini pengkritik anda.'; } if (x.runding === th(p) * 12 + (parseInt(p.bulan, 10) || 1)) { return 'Sudah dilaksanakan bulan ini.'; } return (Number(p.ap) || 0) < CONFIG.RUNDING.ap ? 'AP tidak mencukupi.' : ''; }
@@ -124,14 +124,14 @@
 
   function mulakan(profil) { var r = S().rngBerbenih(String(profil.id || '') + '|' + String(profil.nama) + '|kpol'); profil.kpol = { ortu: r() < CONFIG.ORTU ? (r() < 0.72 ? 'ayah' : 'ibu') : null }; return profil; }
   /** Dipanggil semasa dashboard dibuka dan setiap bulan: bina keluarga jika perlu. */
-  function sedia() { var p = S().loadPlayer(); if (!p || p.tamat || (!p.keluarga && !p.kpol)) { return false; } var k = K().getK(p); if (!lengkap(p, k)) { return false; } S().applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } }); return true; }
+  function sedia() { var p = S().loadPlayer(); if (!p || p.tamat || (!p.keluarga && !p.kpol)) { return false; } var k = K().getK(p), u = lengkap(p, k), sd0 = p.keluarga && p.keluarga.saudara; if (!u && (!sd0 || JSON.stringify(sd0) === JSON.stringify(k.saudara))) { return false; } S().applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } }); return true; }
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], r = rng(o); if (!p || p.tamat || (!p.keluarga && !p.kpol)) { return { peristiwa: ev }; } var k = K().getK(p), ubah = lengkap(p, k), kn = p.kerusiNasional, kpr = kn ? String(kn.tahunPL || kn.tahun) : '', b = parseInt(p.bulan, 10), kes = {}, l = semua(k); if (!l.length) { if (ubah) { Sv.applyEffects({}, { kiraTindakan: false, patch: { keluarga: k } }); } return { peristiwa: ev }; }
     if (kpr && k.pruPol !== kpr) { if (k.pruPol !== undefined) { l.forEach(function (z) { pilihanRaya(p, z, r, ev); }); } k.pruPol = kpr; ubah = true; } else if (!kpr && k.pruPol === undefined) { k.pruPol = ''; ubah = true; }
     if (b === 1 && k.polTahun !== th(p)) {
       k.polTahun = th(p); ubah = true; l.forEach(function (z) { tahunan(p, z, r, ev); }); var h = k.haluan;
       if (h && h.sama && th(p) - h.tahun <= CONFIG.NEPO.tahun && th(p) > h.tahun && r() < CONFIG.NEPO.peluang) { kes.reputasi = CONFIG.NEPO.rep; ev.push({ jenis: 'keluarga', mesej: '📰 Lawan menuduh anda naik kerana nama keluarga. Reputasi ' + CONFIG.NEPO.rep + '.' }); }
-      var lv = aras1(p), cal = (k.saudara || []).filter(function (x) { return x.pol && !x.meninggal && !x.pol.bersara && x.pol.parti === p.parti && x.pol.aras <= 4; }), buka = false; try { buka = E().adalahTahunPemilihan(p.tahun); } catch (e) { buka = false; }
+      var lv = aras1(p), cal = (k.saudara || []).filter(function (x) { return x.pol && !x.meninggal && !x.pol.bersara && x.pol.parti === p.parti && x.pol.aras <= 4 && umur(p, x) >= 25; }), buka = false; try { buka = E().adalahTahunPemilihan(p.tahun); } catch (e) { buka = false; }
       if (buka && lv && cal.length && ahliParti(p) && r() < CONFIG.CABAR.peluang) { var x = cal[Math.floor(r() * cal.length)]; k.cabar = { id: x.id, lv: lv, tahun: th(p), mod: null }; ev.push({ jenis: 'keluarga', mesej: '⚔️ ' + label(x) + ' anda, ' + K().namaDiri(x.nama) + ', mahu mencabar anda dalam pemilihan parti.' }); }
     }
     if (selesaiCabar(p, k, ev)) { ubah = true; } if (ubah) { Sv.applyEffects(kes, { kiraTindakan: false, patch: { keluarga: k } }); } return { peristiwa: ev };

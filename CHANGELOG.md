@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.61 — Adik-beradik: umur, had ahli politik (baris 204)
+
+- Adik-beradik bawah 18 tahun berstatus "Masih belajar"; kerjaya asal (`hala`) bermula apabila berumur 18 tahun, politik bermula sebagai Ahli.
+- Had ahli politik: satu bagi 1 hingga 2 adik-beradik, dua bagi tiga ke atas. Simpanan lama dibetulkan sendiri, kecuali keluarga dinasti dan adik-beradik yang sudah memegang kerusi atau jawatan Bahagian.
+- Jawatan parti ikut umur: AJK Cawangan 20, Ketua Cawangan 25, AJK Bahagian 30, Ketua Bahagian 35, Pusat 40. Cabaran sesama keluarga daripada adik-beradik 25 tahun ke atas sahaja.
+- Ujian unit: 417.
+
 ## v16.60 — AP ikut bilangan jawatan, kerusi wakil rakyat yang dipecat
 
 - AP (baris 199, 201, 202): +1 AP sebulan bagi setiap dua jawatan, maksimum +3; setiap AP tambahan menambah beban Stres +1 sebulan. Dipaparkan dalam pratonton bulan ("AP banyak jawatan").

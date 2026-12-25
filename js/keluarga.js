@@ -895,12 +895,15 @@
   }
   /* ---------- v15.11 (mockup v15.11-saudara): ibu bapa bernama, hubungan & tindakan adik-beradik ---------- */
   var SD = {
-    jumpa: { ap: 1, hub: 8, harmoni: 1 }, turun: { bulan: 6, n: 2 },
+    dewasa: 18, jumpa: { ap: 1, hub: 8, harmoni: 1 }, turun: { bulan: 6, n: 2 },
     maklumat: { ap: 1, ip: 8, integriti: -3, bocor: 0.1, imej: 3, hub: -10 }, kempen: { ap: 2, vs: 2, mata: 2 },
     sokong: { ap: 1, peluang: 0.6, nepotisme: 0.2, rep: -2, arasMaks: 3 }, tuisyen: { ap: 1, myr: 1000, akar: 2, belia: 1 }, jarak: { integriti: 4, hub: -15 },
     terbuka: { ap: 2, myr: 3000, hub: 10, akar: 2, harmoni: 3 }, kritik: { hub: 25, peluang: 0.05, rep: -2 }, pusaka: { hub: 40, rep: -1, harmoni: -6, hubSemua: -5 },
     ziarah: { ap: 1, harmoni: 2, stres: -3 }, restu: { ap: 1, vs: 1, akar: 1 }, rawat: { umur: 70 }
   };
+  /** v16.61: jawatan parti tertinggi ikut umur: Ahli 18, AJK Cawangan 20, Ketua Cawangan 25, AJK Bahagian 30, Ketua Bahagian 35 ... */
+  var UMUR_ARAS = [18, 20, 25, 30, 35, 40, 45, 50];
+  function arasUmur(u) { var n = 0; UMUR_ARAS.forEach(function (m, i) { if (u >= m) { n = i; } }); return n; }
   var ARAS_SD = ['Ahli', 'AJK Cawangan', 'Ketua Cawangan', 'AJK Bahagian'];
   var KJ_AYAH = ['Pesara guru', 'Pesara kerajaan', 'Petani', 'Peniaga kecil', 'Nelayan', 'Pesara tentera'], KJ_IBU = ['Suri rumah', 'Pesara guru', 'Peniaga kecil', 'Jururawat bersara'];
   var SEP = /\s+(bin|binti|bt|bte|a\/l|a\/p|anak)\s+/i;
@@ -937,9 +940,21 @@
       if (!x.id) { x.id = 's' + i; }
       if (!isFinite(Number(x.lahir)) || x.lahir === null) { var bz = 2 + Math.floor(rs() * 9); x.lahir = x.tua ? lahirP - bz : lahirP + bz; }
       if (!isFinite(Number(x.hub)) || x.hub === null) { x.hub = 40 + Math.floor(rs() * 31); }
+      var uS = kini - x.lahir;                                              // v16.61 (baris 204): bawah 18 tahun masih belajar
+      if (uS < SD.dewasa && !x.meninggal) { if (x.kerjaya !== 'pelajar') { x.hala = x.kerjaya; x.kerjaya = 'pelajar'; delete x.pol; delete x.aras; delete x.parti; delete x.pengkritik; } }
+      else if (x.kerjaya === 'pelajar') { x.kerjaya = x.hala || 'penjawat'; delete x.hala; if (x.kerjaya === 'politik') { x.aras = 0; x.parti = p.parti || null; } }
       if (x.kerjaya === 'politik' && !x.aras && x.aras !== 0) { x.aras = Math.floor(rs() * 3); x.parti = x.parti || p.parti || null; }
+      if (x.kerjaya === 'politik' && !x.meninggal && x.aras > arasUmur(uS)) { x.aras = arasUmur(uS); if (x.pol && x.pol.aras > x.aras && x.pol.aras <= 3) { x.pol.aras = x.aras; } }
       if (!x.jumpa) { x.jumpa = idx(p); }
     });
+    // v16.61 (baris 204): paling ramai satu ahli politik (dua jika tiga adik-beradik atau lebih); keluarga dinasti dan yang sudah berjawatan tinggi tidak diubah
+    var ls = k.saudara || [], hadP = ls.length >= 3 ? 2 : 1, plk = ls.filter(function (x) { return (x.kerjaya === 'politik' || x.hala === 'politik') && !x.meninggal; });
+    if (!(p.dinasti && Array.isArray(p.dinasti.generasi) && p.dinasti.generasi.length) && plk.length > hadP) {
+      plk.slice().sort(function (a, b) { return (Number(b.aras) || 0) - (Number(a.aras) || 0); }).slice(hadP).forEach(function (x) {
+        if ((x.aras || 0) > 2 || (x.pol && x.pol.kerusi)) { return; } var br = ['kontraktor', 'guru', 'penjawat'][Math.floor(benih('halaBaru|' + p.id + '|' + x.id)() * 3)];
+        if (x.kerjaya === 'pelajar') { x.hala = br; } else { x.kerjaya = br; delete x.pol; delete x.aras; delete x.parti; delete x.pengkritik; }
+      });
+    }
   }
   function labelSaudara(x) { return x.tua ? (x.j === 'L' ? 'Abang' : 'Kakak') : 'Adik'; }
   function cariSaudara(k, id) { return (k.saudara || []).filter(function (x) { return x.id === id; })[0] || null; }
@@ -958,6 +973,7 @@
     if (kod === 'tuisyen' && x.tuisyen === p.tahun) { return 'Sekali setahun sahaja.'; }
     if (kod === 'jarak' && x.jarak) { return 'Jarak sudah diisytiharkan.'; }
     if (kod === 'sokong' && (x.aras || 0) >= SD.sokong.arasMaks) { return 'Sudah di jawatan tertinggi yang boleh disokong.'; }
+    if (kod === 'sokong' && (x.aras || 0) >= arasUmur((parseInt(p.tahun, 10) || 0) - x.lahir)) { return 'Dia masih terlalu muda untuk jawatan lebih tinggi.'; }   // v16.61
     if (kod === 'sokong' && x.sokongTahun === p.tahun) { return 'Sekali setahun sahaja.'; }
     if (kod === 'kempen') { var m = musimKempen(p); if (!m) { return 'Hanya semasa musim pemilihan parti atau kempen PRU.'; } if (x.kempen === m.kunci) { return 'Sudah berkempen bersama musim ini.'; } }
     if (C.ap && (Number(p.ap) || 0) < C.ap) { return 'AP tidak mencukupi.'; }
@@ -1274,7 +1290,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { arasUmur: arasUmur, peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, lahirBaru: lahirBaru, jawabLahir: jawabLahir, calonPasangan: calonPasangan, KUMP_UMUR: KUMP_UMUR, kumpUmur: kumpUmur, setCalonUmur: setCalonUmur, imejBeza: imejBeza, bolehPoligami: bolehPoligami, semakPoligami: semakPoligami, mohonPoligami: mohonPoligami, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,

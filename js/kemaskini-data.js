@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.61', t:'2026-12-25', r:['Adik-beradik lebih realistik','More realistic siblings'], b:[], f:[
+      ['Adik-beradik bawah 18 tahun kini masih belajar, bukan ahli politik.','Siblings under 18 are now still in school, not politicians.'],
+      ['Tidak semua adik-beradik jadi ahli politik: satu, atau dua dalam keluarga besar.','Not every sibling is a politician: one, or two in a large family.'],
+      ['Jawatan parti adik-beradik kini mengikut umur, contohnya Ketua Cawangan mulai 25 tahun.','Sibling party posts now depend on age, for example Branch Head from age 25.']
+    ] },
     { v:'v16.60', t:'2026-12-25', r:['Banyak jawatan, lebih AP; dipecat tetap Ahli Parlimen','More posts, more AP; expelled but still an MP'], b:[
       { i:'⚡', w:1, ke:'tindakan:utama', t:['AP ikut bilangan jawatan','AP follows your number of posts'], d:['+1 AP sebulan bagi setiap dua jawatan, sehingga +3. Setiap AP itu menambah Stres +1 sebulan.','+1 AP a month for every two posts, up to +3. Each of those AP adds +1 Stress a month.'] }
     ], f:[

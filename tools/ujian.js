@@ -6962,6 +6962,18 @@ ujian('v16.60 Perkara 49A: dipecat menyertai parti lain: kerusi tiket parti keka
   r = cuba(st('MP', false), st('ADUN', false), false); sama(r.k.kerusi.length, 2); sama(r.n.pru.status, null, 'keluar sukarela: hilang semua');
 });
 
+ujian('v16.61 baris 204: adik-beradik bawah 18 masih belajar, had ahli politik, jawatan ikut umur', () => {
+  const L = () => S.loadPlayer(), K = g.MyPolitikKeluarga, M = g.MyPolitikKeluargaPolitik, sd = (id, lahir, kj, x) => Object.assign({ id, nama: 'A' + id + ' bin Bakri', j: 'L', kerjaya: kj, lahir, hub: 60, jumpa: 2026 * 12 }, x || {});
+  const set = (l) => { P.kosongkan(); P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 22 }); P.tetap({ tahun: 2026, bulan: 1, ap: 9, dinasti: null, parti: 'UMNO' }); const k = K.getK(L()); k.saudara = l; P.tetap({ keluarga: k }); M.sedia(); return K.getK(L()).saudara; };
+  sama([17, 18, 20, 25, 30, 50].map(K.arasUmur).join(), '0,0,1,2,3,7');
+  let l = set([sd('s0', 2014, 'politik', { aras: 2, parti: 'UMNO', pol: { parti: 'UMNO', aras: 2, kerusi: null, ker: null, gel: '', sej: [] } })]); sama(l[0].kerjaya, 'pelajar', '12 tahun'); sama(l[0].hala, 'politik'); betul(!l[0].pol && l[0].aras === undefined); sama(M.keadaan(L()).saudara.s0, undefined);
+  P.tetap({ keluarga: K.getK(L()), tahun: 2032 }); M.sedia(); l = K.getK(L()).saudara; sama(l[0].kerjaya, 'politik', '18 tahun'); sama(l[0].pol.aras, 0); betul(/muda/.test(K.aksiSaudara('s0', 'sokong').ralat), 'terlalu muda');
+  l = set([0, 1, 2, 3].map((i) => sd('s' + i, 1990 + i, 'politik', { aras: i % 3, parti: 'UMNO' }))); sama(l.filter((x) => x.kerjaya === 'politik').length, 2, 'empat beradik: dua'); betul(l.filter((x) => x.kerjaya !== 'politik').every((x) => !x.pol && ['kontraktor', 'guru', 'penjawat'].includes(x.kerjaya)));
+  l = set([sd('s0', 1990, 'politik', { aras: 1 }), sd('s1', 1991, 'politik', { aras: 1 })]); sama(l.filter((x) => x.kerjaya === 'politik').length, 1, 'dua beradik: satu');
+  l = set([sd('s0', 2004, 'politik', { aras: 2, parti: 'UMNO' })]); sama(l[0].aras, 1, '22 tahun: AJK Cawangan paling tinggi');
+  for (let i = 0; i < 80; i++) { P.kosongkan(); P.daftar({ umur: 18 + i % 30, nama: 'Uji ' + i + ' bin Bakri' }); const p = L(), a = K.getK(p).saudara; betul(a.filter((x) => x.kerjaya === 'politik').length <= (a.length >= 3 ? 2 : 1), 'had'); a.forEach((x) => { const u = p.tahun - x.lahir; betul((u < 18) === (x.kerjaya === 'pelajar'), u + ' ' + x.kerjaya); betul((x.aras || 0) <= K.arasUmur(u)); }); }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
