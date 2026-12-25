@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.57 — Umur calon, tugas pembantu dan bendera parti (baris 188, 189, 197)
+
+- `js/keluarga.js`: `setCalonUmur` (20, 30, 40, 50) untuk perkahwinan pertama dan poligami; beza umur lebih 20 tahun: Imej Awam −2.
+- `js/pegawai.js`: tugas bulanan PA (kawasan, media, belanja, beban kerja), pengalaman, laporan dan kesilapan. `save.js` pengaliBelanja ×0.95 untuk tugas belanja.
+- `js/parti-sendiri.js`: bendera (`bd`), reka atau gambar (240 × 160 JPEG, had 40 KB, disimpan dalam peranti); tukar sekali setahun, 1 AP. Muncul di pentas ceramah dan pejabat 3D.
+
 ## v16.56 — Usul Ahli Parlimen, rapor kerajaan dan paparan Bebas (baris 182, 183)
 
 - `js/usul-mp.js`: usul percaya / tidak percaya oleh Ahli Parlimen terhadap PM atau Menteri; Speaker, tiga hari kumpul undi, peluang binomial, undi automatik akhir bulan.

@@ -1684,3 +1684,7 @@ html[data-skema="gelap"] .res-bar .stat--rep .stat__value, html[data-skema="gela
 .um-l { list-style: none; margin: 4px 0; padding: 0; } .um-l li { padding: 5px 0; border-top: 1.5px dashed var(--border); }
 .um-kad .btn--block, .um-kad .dw-ubar { margin-top: 10px; }
 html .banner.banner--bebas { background: #fff; color: #111; border: 2px solid #111; } .banner--bebas .ban-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+/* v16.57: umur calon, bendera parti */
+.kl-umur { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pse-bd { display: block; width: 100%; max-width: 330px; aspect-ratio: 3 / 2; object-fit: cover; margin: 10px auto; border: 2.5px solid #111; border-radius: 8px; background: #fff; }
+.pse-fail { position: relative; cursor: pointer; } .pse-fail input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; } .pse-fail:focus-within { outline: 3px solid #0B3B8C; outline-offset: 2px; }

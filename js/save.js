@@ -366,8 +366,9 @@
      ------------------------------------------------------------------------ */
   function pengaliBelanja(p) {
     var RV = root.MyPolitikRival || null;
-    var m = RV && RV.pengali ? Number(RV.pengali(p, 'belanja')) : 1;
-    return isFinite(m) && m > 0 ? m : 1;
+    var m = RV && RV.pengali ? Number(RV.pengali(p, 'belanja')) : 1, pb = p && p.lantikan && p.lantikan.pa;
+    m = isFinite(m) && m > 0 ? m : 1;
+    return pb && pb.tugas === 'belanja' ? m * 0.95 : m;   // v16.57 (baris 189): pembantu menyemak perbelanjaan
   }
   /** Kos perbelanjaan sebenar (RM, positif) bagi kos asas `kos`, sama seperti yang ditolak oleh applyEffects. */
   function kosSebenar(p, kos) {

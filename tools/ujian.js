@@ -6906,6 +6906,19 @@ ujian('v16.56 baris 182: rapor kerajaan, lantikan wakil Bebas', () => {
   P.tetap({ tahun: 2048, reputasi: 40, glc: {} }); betul(/Syarat/.test(B.lantikan(L()).sebab), 'Reputasi rendah');
 });
 
+ujian('v16.57 baris 188, 189, 197: umur calon, tugas dan laporan pembantu, bendera parti', () => {
+  const L = () => S.loadPlayer(), K = g.MyPolitikKeluarga, M = g.MyPolitikPegawai, PS = g.MyPolitikPartiSendiri;
+  P.kosongkan(); P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 55 }); P.tetap({ tahun: 2031, bulan: 4, ap: 9, myr: 300000, media: { persepsi: 20 } });
+  const u = K.umurPemain(L()); betul(K.setCalonUmur('20').ok, 'pilih umur'); let c = K.calonPasangan(L()); sama(c.length, 3); betul(c.every((x) => x.umur >= 21 && x.umur <= 29), c.map((x) => x.umur).join()); K.setCalonUmur('40'); betul(K.calonPasangan(L()).every((x) => x.umur >= 40 && x.umur <= 49), '40-an'); betul(K.namaCalon(1, 'Aisyah binti Kamal').ok); sama(K.calonPasangan(L())[1].nama, 'Aisyah binti Kamal');
+  K.setCalonUmur('20'); c = K.calonPasangan(L())[0]; sama(K.imejBeza(L(), c), u - c.umur > 20 ? 2 : 0); const r0 = K.kahwin({ pilih: 0 }); betul(r0.ok && /Beza umur/.test(r0.mesej), r0.ralat || r0.mesej); sama(L().media.persepsi, 22, 'Imej Awam −2');
+  P.kosongkan(); P.daftar({ umur: 45 }); P.tetap({ tahun: 2031, bulan: 4, ap: 5, myr: 90000, reputasi: 60, stress: 40, kesihatan: 80, isu: [{ kod: 'x', tajuk: 'Lampu jalan', selesai: false }], media: { persepsi: 30 }, jawatanList: [{ kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 8, tahun: 2030 }] });
+  betul(M.ambilPA().ok); const maju = () => { const p = L(); P.tetap({ bulan: p.bulan + 1 }); return M.prosesBulan({ rng: () => 0.9 }); }; let ev = maju(); betul(/Laporan/.test(ev.peristiwa[0].mesej), 'laporan'); betul(L().isu[0].selesai, 'isu selesai'); let q = M.ringkasPA(L()); sama(q.jum.isu, 1); sama(q.jum.ap, 1); sama(q.exp, 4);
+  M.setTugas('media'); maju(); P.tetap({ media: { persepsi: 50 } }); maju(); sama(L().media.persepsi, 45, 'pulih 25%'); M.setTugas('jadual'); const s0 = g.MyPolitikStres.ringkasan(L()).stress; maju(); sama(g.MyPolitikStres.ringkasan(L()).stress, s0 - 2, 'stres'); const k0 = S.kosSebenar(L(), 10000); M.setTugas('belanja'); sama(S.kosSebenar(L(), 10000), Math.round(k0 * 0.95), 'kos');
+  P.tetap({ bulan: L().bulan + 1 }); M.prosesBulan({ rng: () => 0 }); betul(M.ringkasPA(L()).silap && L().reputasi === 59, 'silap'); const e0 = M.ringkasPA(L()).exp; betul(M.tegurPA().ok && !M.ringkasPA(L()).silap); sama(M.ringkasPA(L()).exp, e0 + 5);
+  const x = { nm: 'Parti Suara Desa', sk: 'DESA', i: 0, b: 0, w1: 2, w2: 1, status: 'aktif' }; betul(PS.benderaURI(x).indexOf('data:image/svg+xml') === 0, 'simpanan lama ada bendera'); sama(PS.bersihBd(x, { k: 9, a: 99, b: 2, l: 1, g: 'javascript:x' }).k, 0); betul(!PS.bersihBd(x, { g: 'data:image/svg+xml;base64,AAAA' }).g && PS.bersihBd(x, { g: 'data:image/jpeg;base64,AAAA' }).g, 'jenis gambar'); betul(!PS.sahGambar('data:image/png;base64,' + 'A'.repeat(50000)), 'saiz');
+  P.tetap({ parti: 'PSENDIRI', partiSendiri: x, ap: 3 }); betul(PS.tukarBendera({ k: 3, a: 1, b: 0, l: 1 }).ok, 'tukar'); sama(L().partiSendiri.bd.k, 3); sama(L().ap, 2); betul(/setahun/.test(PS.semakBendera(L()))); betul(PS.benderaPemain(L())); P.tetap({ parti: 'UMNO' }); sama(PS.benderaPemain(L()), null);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

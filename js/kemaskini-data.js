@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.57', t:'2026-12-25', r:['Umur calon, tugas pembantu dan bendera parti','Candidate age, assistant tasks and party flag'], b:[
+      { i:'🚩', w:1, p:'cadangan', t:['Bendera parti sendiri','Your own party flag'], d:['Reka bendera atau muat naik gambar semasa menubuhkan parti. Ia muncul di pentas dan pejabat 3D.','Design a flag or upload a picture when founding a party. It shows on the 3D stage and office.'] },
+      { i:'🧑‍💼', w:2, p:'cadangan', ke:'tindakan:kerajaan', t:['Kerja Pembantu Peribadi','What your assistant does'], d:['Beri satu tugas setiap bulan dan baca laporannya. Pengalaman membuat dia lebih cekap.','Give one task a month and read the report. Experience makes them better.'] },
+      { i:'💍', w:5, p:'cadangan', ke:'profil:keluarga', t:['Pilih umur calon','Choose the candidate age'], d:['Lihat calon 20-an, 30-an, 40-an atau 50-an. Beza lebih 20 tahun menjejaskan Imej Awam.','See candidates in their 20s, 30s, 40s or 50s. A gap over 20 years hurts Public Image.'] }], f:[] },
     { v:'v16.56', t:'2026-12-25', r:['Usul Ahli Parlimen dan rapor kerajaan','MP motions and the government report card'], b:[
       { i:'📜', w:1, p:'cadangan', ke:'dewan', t:['Usul Ahli Parlimen','Member of Parliament motions'], d:['Kemukakan usul percaya atau tidak percaya terhadap PM atau seorang Menteri. Kumpul undi dalam tiga hari.','Move a confidence or no-confidence motion on the PM or a Minister. Gather votes within three days.'] },
       { i:'📊', w:2, p:'cadangan', ke:'tindakan:kerajaan', t:['Rapor kerajaan','Government report card'], d:['Gred setiap penggal: ekonomi, kesihatan, pendidikan, integriti, projek dan janji.','A grade for every term: economy, health, education, integrity, projects and promises.'] },
