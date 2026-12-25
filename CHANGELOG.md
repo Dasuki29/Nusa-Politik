@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.59 — Keluarga politik (baris 193, peringkat 2)
+
+- `js/keluarga-politik.js`, `js/keluarga-politik-ui.js`: ibu atau bapa ahli politik (watak baharu, 1 dalam 6), kerjaya politik adik-beradik (parti, jawatan, kerusi, kerajaan, gelaran, pengaruh), haluan parti, runding dengan parti adik-beradik.
+- `js/election.js`: adik-beradik sebagai calon lawan (`pencabar`) dan pertandingan dikunci selepas beri laluan (`laluan`).
+- Simpanan lama: ibu bapa tidak berubah; adik-beradik yang sudah ahli politik mendapat kerjaya penuh.
+
 ## v16.58 — Majlis kahwin 3D dan notis kelahiran (baris 193, peringkat 1)
 
 - `tools/dewan3d/kahwin.mjs`, `js/kahwin-3d.js`: persandingan 3D, enam tema (Melayu, Cina, India, Dayak, Kadazandusun, moden), tiga skala, boleh dipusing dan disimpan sebagai gambar. Pakaian ialah gambaran umum.

@@ -624,6 +624,7 @@
     var bdEl = $('s-bidang'), jaEl = $('s-jenis-ahli'), jbEl = $('s-jenis-ahli-bersatu');
     var profil = S.buildPlayerProfile({ modalMula: $('s-modal') ? $('s-modal').value : null, pendidikan: pdEl ? pdEl.value : null, bidang: state.parti === 'PAS' && bdEl ? bdEl.value : null, keahlianJenis: state.parti === 'PAS' && jaEl ? jaEl.value : state.parti === 'BERSATU' && jbEl ? jbEl.value : null, parti: state.parti, blokPBB: state.parti === 'PBB' ? (state.blok || 'bumiputera') : null, komunitiPBS: state.parti === 'PBS' ? (state.komuniti || 'bbi') : null, dunInfo: esSW(state.parti) && state.dunData && state.bahagian ? state.dunData[parseInt(state.bahagian.kod, 10)] : null, nama: v.nama, demografik: demografik, cawangan: state.cawangan, avatar: avatarTerpilih(), sayap: sayapTerpilih(), difficultyLevel: (el.form.querySelector('input[name="kesukaran"]:checked') || {}).value, careerBackground: (el.form.querySelector('input[name="kerjaya"]:checked') || {}).value, tahunAhli: ahliEl ? ahliEl.value : 0 });
     var lalEl = el.form.querySelector('input[name="laluan"]:checked'); if (!LOMPAT && lalEl && lalEl.value !== 'parti' && window.MyPolitikKhidmat) { window.MyPolitikKhidmat.mulakan(profil); if (/^(pelajar|profesional)$/.test(lalEl.value) && window.MyPolitikProfesional) { window.MyPolitikProfesional.mulakan(profil, lalEl.value); } }   // v16.41 (baris 137)
+    if (!LOMPAT && window.MyPolitikKeluargaPolitik) { window.MyPolitikKeluargaPolitik.mulakan(profil); }   // v16.59 (baris 193)
     var ktEl = $('s-keturunan');   // v14.93: Keturunan (js/kerabat.js)
     if (ktEl && ktEl.value === 'kerabat' && window.MyPolitikKerabat) { var kbB = window.MyPolitikKerabat.dariBorang(profil); if (!kbB) { el.formError.textContent = 'Kerabat Diraja hanya untuk watak Melayu di negeri beraja (Perlis, Kedah, Kelantan, Terengganu, Perak, Pahang, Selangor, Negeri Sembilan, Johor).'; return; } profil.kerabat = kbB; }
     if (LOMPAT && window.MyPolitikLompat) { var lamaLp = S.loadPlayer(); if (lamaLp && lamaLp.lompatTertunda) { profil = window.MyPolitikLompat.gabung(lamaLp, profil); } }   // v13.51: lompat parti
@@ -2278,7 +2279,7 @@
     //                                            // v7.34: Presiden/Pengerusi membuat lantikan
     var modal0 = bilModal;                                                     // v14.43: tetingkap wajib selepas ini dikira
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
-    if (W.MyPolitikKeluargaUI && W.MyPolitikKeluargaUI.selepasBulan) { await W.MyPolitikKeluargaUI.selepasBulan(); }   // v16.58 (baris 193): notis kelahiran
+    if (W.MyPolitikKeluargaUI && W.MyPolitikKeluargaUI.selepasBulan) { await W.MyPolitikKeluargaUI.selepasBulan(); } if (W.NusaKeluargaPolitikUI) { await W.NusaKeluargaPolitikUI.selepasBulan(); }   // v16.58 (baris 193): notis kelahiran
     if (W.MyPolitikBebasUI && W.MyPolitikBebasUI.selepasBulan) { await W.MyPolitikBebasUI.selepasBulan(r.peristiwa); }     // v15.17: wakil Bebas pilih kedudukan
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)
     if (W.NusaIntegriti_UI && W.NusaIntegriti_UI.selepasBulan) { await W.NusaIntegriti_UI.selepasBulan(r.peristiwa); }     // v7.58: Whip & Audit SPRM

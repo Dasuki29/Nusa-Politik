@@ -274,6 +274,7 @@
         var hak = Et.semakHak(p, e.jenis === 'jawatan' ? 'jawatan' : 'perwakilan');
         if (!hak.boleh) { e.terbuka = false; e.sebab = hak.sebab; }
       }
+      var KPl = typeof globalThis !== 'undefined' ? globalThis.MyPolitikKeluargaPolitik : null, lal = KPl && e.terbuka ? KPl.laluan(p, e) : ''; if (lal) { e.terbuka = false; e.sebab = lal; }   // v16.59
       e.didaftar = !!st.daftar[e.kod];
       e.keputusan = st.keputusan[e.kod] || null;
       e.selesai = !!e.keputusan;
@@ -602,6 +603,9 @@
     if (cb && calon.length) {
       var sasar = calon.filter(function (c) { return c.nama === cb.penentang.nama; })[0] || calon.filter(function (c) { return (!bp || c.nama !== bp.nama) && !c.penyandang; }).sort(function (a, b) { return b.kekuatan - a.kekuatan; })[0] || calon[0];
       sasar.kekuatan = clamp(sasar.kekuatan + (cb.tahap === 'kritikal' ? CONFIG.BONUS_PENCABAR.kritikal : CONFIG.BONUS_PENCABAR.amaran), 8, 99); sasar.nama = cb.penentang.nama; sasar.pencabar = true;
+    }
+    var KPb = gR && gR.MyPolitikKeluargaPolitik, sdr = KPb ? KPb.pencabar(p, d) : null; if (sdr && calon.length) {   // v16.59 (baris 193): adik-beradik mencabar
+      var ksd = calon.filter(function (c) { return !c.penyandang && !c.pencabar; }).sort(function (a, b) { return b.kekuatan - a.kekuatan; })[0] || calon[0]; ksd.nama = sdr.nama; ksd.kekuatan = clamp(ksd.kekuatan + sdr.bonus, 8, 99); ksd.saudara = true;
     }
     var SKb = gR && gR.MyPolitikSokong, bSk = SKb && SKb.bonusSekutu ? SKb.bonusSekutu(p) : 0;
     var KLb = gR && gR.MyPolitikKeluarga; if (KLb && KLb.bonusPemilihan) { bSk += KLb.bonusPemilihan(p, peringkat); }

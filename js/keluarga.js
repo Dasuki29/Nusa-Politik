@@ -952,6 +952,7 @@
     var syarat = { maklumat: 'penjawat', kempen: 'politik', sokong: 'politik', tuisyen: 'guru', jarak: 'kontraktor' }[kod];
     if (syarat && x.kerjaya !== syarat) { return 'Tidak sesuai dengan kerjaya.'; }
     if (x.pengkritik && kod !== 'jumpa') { return 'Dia kini pengkritik anda.'; }
+    if ((kod === 'kempen' || kod === 'sokong') && x.pol && x.parti && x.parti !== p.parti) { return 'Parti sama sahaja.'; }   // v16.59
     if (kod === 'jumpa' && x.jumpaBulan === kini) { return 'Sudah berjumpa bulan ini.'; }
     if ((kod === 'maklumat' || kod === 'sokong') && x.aksiBulan === kini) { return 'Sudah dilaksanakan bulan ini.'; }
     if (kod === 'tuisyen' && x.tuisyen === p.tahun) { return 'Sekali setahun sahaja.'; }
@@ -1008,7 +1009,7 @@
     var x0 = mula(); if (!x0) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
     var p = x0.p, k = x0.k, e = kod === 'terbuka' ? semakTerbuka(p, k) : semakOrtu(p, k, kod); if (e) { return { ok: false, ralat: e }; }
     var C = SD[kod], kes = { ap: -C.ap }, patch = {}, ms = '', lain = {};
-    if (kod === 'ziarah') { k.ziarahBulan = idx(p); tambahH(k, C.harmoni); lain.stres = C.stres; ms = '🏡 Anda menziarahi ibu bapa. Keharmonian +' + C.harmoni + ', Stres ' + C.stres + '.'; }
+    if (kod === 'ziarah') { ['ayah', 'ibu'].forEach(function (z) { var oz = k.ibubapa && k.ibubapa[z]; if (oz && oz.pol && oz.hidup) { oz.hub = clamp((Number(oz.hub) || 60) + 8, 0, 100); } }); k.ziarahBulan = idx(p); tambahH(k, C.harmoni); lain.stres = C.stres; ms = '🏡 Anda menziarahi ibu bapa. Keharmonian +' + C.harmoni + ', Stres ' + C.stres + '.'; }
     else if (kod === 'restu') { var m = musimKempen(p), pru = salin(p.pru); k.restu = m.kunci; pru.aktif.voterSupport = clamp((Number(pru.aktif.voterSupport) || 0) + C.vs, 0, 100); patch.pru = pru; kes.kesetiaan = { akarUmbi: C.akar }; ms = '🤲 Ibu bapa merestui pencalonan anda. Sokongan pengundi +' + C.vs + '%, Akar Umbi +' + C.akar + '.'; }
     else { kes.myr = -C.myr; k.terbuka = p.tahun; (k.saudara || []).forEach(function (x) { if (!x.pengkritik) { hubS(x, C.hub); x.jumpa = idx(p); } }); tambahH(k, C.harmoni); kes.kesetiaan = { akarUmbi: C.akar }; ms = '🎉 Rumah terbuka ' + (PERAYAAN[k.kaum || kaumKeluarga(p)] || 'Hari Raya') + ' keluarga besar. Hubungan adik-beradik +' + C.hub + ', Akar Umbi +' + C.akar + ', Keharmonian +' + C.harmoni + '.'; }
     patch.keluarga = k;

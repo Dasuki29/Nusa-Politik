@@ -1688,3 +1688,5 @@ html .banner.banner--bebas { background: #fff; color: #111; border: 2px solid #1
 .kl-umur { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .pse-bd { display: block; width: 100%; max-width: 330px; aspect-ratio: 3 / 2; object-fit: cover; margin: 10px auto; border: 2.5px solid #111; border-radius: 8px; background: #fff; }
 .pse-fail { position: relative; cursor: pointer; } .pse-fail input { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; } .pse-fail:focus-within { outline: 3px solid #0B3B8C; outline-offset: 2px; }
+/* v16.59: keluarga politik */
+.kpl { margin: 6px 0; } .kpl .btn { margin-top: 8px; }

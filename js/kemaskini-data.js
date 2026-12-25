@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.59', t:'2026-12-25', r:['Keluarga politik','Political family'], b:[
+      { i:'🏛️', w:1, p:'cadangan', ke:'profil:keluarga', t:['Ibu atau bapa ahli politik','A politician parent'], d:['Watak baharu: peluang 1 dalam 6. Pilih parti yang sama atau bina haluan sendiri.','New characters: a 1 in 6 chance. Join the same party or take your own path.'] },
+      { i:'👥', w:2, p:'cadangan', ke:'profil:keluarga', t:['Kerjaya politik adik-beradik','Siblings in politics'], d:['Mereka ada parti, jawatan, kerusi dan gelaran yang berubah setiap tahun.','They have a party, posts, seats and titles that change every year.'] },
+      { i:'⚔️', w:5, p:'cadangan', t:['Cabaran sesama keluarga','Family challenge'], d:['Adik-beradik separti boleh mencabar anda. Pujuk, bertanding, beri laluan atau tawar jawatan.','A sibling in your party may challenge you. Persuade, contest, give way or offer a post.'] }], f:[] },
     { v:'v16.58', t:'2026-12-25', r:['Majlis kahwin 3D dan notis kelahiran','3D wedding and birth notice'], b:[
       { i:'💍', w:1, p:'cadangan', ke:'profil:keluarga', t:['Majlis kahwin 3D','3D wedding'], d:['Pilih akad, kenduri kampung atau majlis besar. Pakaian dan pelamin ikut kaum watak.','Choose a solemnisation, village feast or grand reception. Outfits and dais follow your ethnicity.'] },
       { i:'👶', w:2, p:'cadangan', ke:'profil:keluarga', t:['Notis kelahiran','Birth notice'], d:['Beri nama sebaik anak lahir, kemudian pilih cuti bersama bayi atau terus bekerja.','Name your baby at birth, then choose time off or keep working.'] }],
