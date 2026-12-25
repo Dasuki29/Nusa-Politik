@@ -169,7 +169,10 @@
     var a = c.t.aktif, b = a.bubar; if (!b) { return { ok: false, ralat: 'Tiada permohonan pembubaran.' }; }
     var d = keputusan === 'perkenan' ? CONFIG.BUBAR.perkenan : b.stabil ? CONFIG.BUBAR.tangguhStabil : CONFIG.BUBAR.tangguhKrisis;
     if (keputusan !== 'perkenan' && keputusan !== 'tangguh') { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
-    laras(a, d); a.bubar = null; if (keputusan === 'perkenan') { a.ketua = b.ketuaBaru || a.ketua; }
+    laras(a, d); a.bubar = null; if (keputusan === 'perkenan') {
+      a.ketua = b.ketuaBaru || a.ketua; var mb = rekodMB(c.p, a);
+      if (mb && b.ketuaBaru) { var pm = salin(PMt().kira(c.p).rekod); pm.sejarah.push({ jwt: 'mb', nama: mb.nama, gab: mb.gab, dari: mb.sejak, hingga: c.p.tahun, anda: false, negeri: mb.negeri || '' }); pm.mb = Object.assign({}, mb, { nama: a.ketua, sejak: c.p.tahun, penggal: 1 }); S().applyEffects({}, { kiraTindakan: false, patch: { pemerintah: pm } }); }
+    }
     var h = simpan(c.t, {}, { log: { tindakan: 'tyt_bubar', nama: 'Pembubaran DUN: ' + keputusan, peringkat: 'ahli' } });
     var m = keputusan === 'perkenan' ? 'Anda memperkenan pembubaran DUN. PRN diadakan dan kerajaan negeri baharu dibentuk.' : b.stabil ? 'Anda menangguhkan perkenan; kerajaan negeri kekal.' : 'Anda menangguhkan perkenan ketika kerajaan hilang majoriti: krisis perlembagaan negeri.';
     return h.ok ? { ok: true, mesej: m + ' ' + ringkasD(d) + '.' } : { ok: false, ralat: h.ralat };
@@ -216,6 +219,11 @@
     var h = simpan(c.t, k, { log: { tindakan: 'tyt_urusan', nama: u.tajuk, peringkat: 'ahli' } }), t = ringkasD(z.kesan); if (z.kesan.reputasi) { t += (t ? ', ' : '') + 'Reputasi ' + tanda(z.kesan.reputasi); } return h.ok ? { ok: true, mesej: 'Urusan Istana selesai. ' + t + '.' } : { ok: false, ralat: h.ralat };
   }
 
+  /** v16.55 (baris 191): nama ketua kerajaan negeri sama dengan kad "Siapa memerintah" jika negeri TYT ialah negeri pemain. */
+  function PMt() { return modul('MyPolitikPemerintah', 'pemerintah.js'); }
+  function rekodMB(p, a) { var M = PMt(), m = null; if (!a || kunciNegeri(p.negeri) !== a.negeri || !M) { return null; } try { m = M.kira(p).rekod.mb; } catch (e) { m = null; } return m && !m.anda && m.nama ? m : null; }
+  function namaKetua(p) { var a = getT(p).aktif, m = rekodMB(p, a); return m ? m.nama : a ? a.ketua : ''; }
+
   /** Bulanan (calendar.js). */
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], r = rng(o);
@@ -255,6 +263,6 @@
     var b = bekas(p); return { aktif: false, tawaran: t.tawaran ? { negeri: NEGERI[t.tawaran.negeri], kod: t.tawaran.negeri, peluang: peluang(p) } : null, laluan: Object.keys(b).map(function (k) { return syarat(p, k); }), peluang: peluang(p), sejarah: t.sejarah };
   }
 
-  return { kehormat: kehormat, CONFIG: CONFIG, NEGERI: NEGERI, setRng: function (f) { rngLalai = f || Math.random; }, getT: getT, aktif: aktif, syarat: syarat, peluang: peluang, bekas: bekas, kosongSeterusnya: kosongSeterusnya,
+  return { namaKetua: namaKetua, kehormat: kehormat, CONFIG: CONFIG, NEGERI: NEGERI, setRng: function (f) { rngLalai = f || Math.random; }, getT: getT, aktif: aktif, syarat: syarat, peluang: peluang, bekas: bekas, kosongSeterusnya: kosongSeterusnya,
     terima: terima, tolak: tolak, menghadap: menghadap, majlis: majlis, majlisRaja: majlisRaja, kurnia: kurnia, calonKurnia: calonKurnia, bubar: bubar, terimaLanjut: terimaLanjut, URUSAN: URUSAN, urusanSemasa: urusanSemasa, jawabUrusan: jawabUrusan, prosesBulan: prosesBulan, keadaan: keadaan };
 });

@@ -38,8 +38,10 @@
   }
   function nama(p, garam, gab) {
     var d = D(), r = S().rngBerbenih(String(p.id || '') + '|pemerintah|' + garam), et = ETNIK[gab] || 'melayu', j = r() < 0.86 ? 'L' : 'P'; if (!d || !d.janaNama) { return 'Pemimpin NPC'; }
-    return "Dato' Sri " + d.janaNama(r, j, null, { etnik: et, polos: true, umur: 50 + Math.floor(r() * 14), tahun: parseInt(p.tahun, 10) });
+    return awalan(p, garam) + d.janaNama(r, j, null, { etnik: et, polos: true, umur: 50 + Math.floor(r() * 14), tahun: parseInt(p.tahun, 10) });
   }
+  /** v16.55 (baris 191): gelaran ketua kerajaan negeri ikut negeri. */
+  function awalan(p, garam) { var n = /^(awal\|)?mb\|/.test(garam) ? ng(p) : ''; return /sarawak/i.test(n) ? 'Datuk Patinggi ' : /sabah|melaka|pinang/i.test(n) ? 'Datuk Seri ' : "Dato' Sri "; }
   function labelKetua(p) { var K = KB(); return K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar'; }
   /** v16.36 (baris 135): pemimpin sebelum permainan bermula (rekaan): 3 PM, 3 ketua kerajaan negeri, 3 Presiden parti. */
   function awal(p, jwt, sehingga) {
@@ -60,6 +62,7 @@
     var x = p.pemerintah && typeof p.pemerintah === 'object' ? salin(p.pemerintah) : { sejarah: [] }, K = KB(), kb = K ? K.getKabinet(p) : {}, lv = kb.hasGovernmentRole ? kb.roleLevel : '', kn = p.kerusiNasional || {}, kunci = kn.tahun ? kn.tahun + '-' + kn.bulan : 'mula', th = parseInt(p.tahun, 10);
     x.sejarah = Array.isArray(x.sejarah) ? x.sejarah : [];
     /* v16.54 (baris 178): semasa pilihan raya dan rundingan, PM / MB lama kekal sebagai kerajaan sementara; rekod sisipan lama dibuang */
+    [x.mb].concat(x.sejarah.filter(function (z) { return z.jwt === 'mb'; })).forEach(function (z) { if (z && !z.anda && z.nama && z.negeri === ng(p)) { z.nama = z.nama.replace(/^Dato' Sri /, awalan(p, 'mb|')); } });   // v16.55
     ['pm', 'mb'].forEach(function (z) { x.sejarah = x.sejarah.filter(function (s, i, l) { if (s.jwt !== z || s.anda || s.dari !== s.hingga) { return true; } var a = l.slice(0, i).filter(function (y) { return y.jwt === z; }).pop(), b = l.slice(i + 1).filter(function (y) { return y.jwt === z; })[0] || x[z]; return !(a && b && a.anda && b.anda && a.negeri === (b.negeri || '')); }); });
     if (sementara(p) && x.pm) { return { rekod: x, pusat: kuasa(p, false), negeri: wilayah(p) ? null : kuasa(p, true), sementara: true }; }
     function tetap(jwt, q, anda, nm) {

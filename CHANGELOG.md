@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.55 — Enam pembetulan maklum balas (baris 184, 185, 187, 191, 194, 195)
+
+- 184: `dun.kerusi` Sarawak tanpa status ADUN menganggap GPS pembangkang; kini GPS memerintah. `sarawak.kerusiDewan` mengira perubahan PRK.
+- 185: `gelaran.js` khidmat MP, Menteri dan pemimpin pusat dikira bagi negeri kerabat; gelaran negeri lain menunggu gelaran negeri kerabat; Datuk persekutuan mendahului gelaran negeri tahap 1 (kecuali pemain memilih sendiri).
+- 187: lencana kerusi Dewan mengira semua perubahan sejak PRU; log 10 → 40.
+- 191: `tyt.namaKetua` memakai rekod `pemerintah.js`; gelaran ketua kerajaan negeri ikut negeri.
+- 194: Profil sebelum politik: jawatan parti "Tiada", tiada kad pejabat, sub-tab parti dan jawatan.
+- 195: `kerusi-semasa.selepasPRKPemain` mengambil kerusi daripada blok lawan terbesar jika blok asal kosong; `dun.sidangADUN` / `berhujah` untuk ADUN bukan EXCO.
+
 ## v16.54 — Dua kerusi serentak, kerajaan sementara, akhbar (baris 166, 175, 176, 178-181)
 
 - Pepijat: `pru.pilihDua` mempunyai pemboleh ubah `kodP` yang menutup fungsi `kodP()`; pencalonan Parlimen dan DUN serentak terhenti tanpa mesej.

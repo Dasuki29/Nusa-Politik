@@ -6852,6 +6852,32 @@ ujian('v16.54 baris 166, 175, 178, 180: dua kerusi serentak bagi semua parti; PM
   const lihat = new Set(); for (let i = 0; i < 12; i++) { const e = B.susun(Object.assign({}, p, { tahun: 2050, bulan: i + 1, log: [] })); lihat.add(e.u.k); e.s.forEach((x) => lihat.add(x.k)); } betul(lihat.size >= 14, 'pelbagai: ' + lihat.size);
 });
 
+ujian('v16.55 baris 184, 187, 191, 195: kerusi DUN sama, PRK mengubah kerusi, Premier TYT, sidang DUN', () => {
+  const L = () => S.loadPlayer(), R = g.MyPolitikPRU, N = g.MyPolitikDUN, KS = g.MyPolitikKerusiSemasa;
+  P.kosongkan(); P.daftar({ umur: 45 }); P.tetap({ parti: 'PBB', negeri: 'Sarawak', tahun: 2027, bulan: 11 });
+  let q = R.getPRU(L()); q.sejarah = [{ jenis: 'PARLIMEN', hasil: 'kalah', tahun: 2027, bulan: 9 }]; P.tetap({ pru: q }); g.NusaPaparan.kemaskiniKerusi(L());
+  let k = N.kerusi(L()); betul(k.BN >= k.ambang && k.kerajaanBN, 'GPS memerintah walaupun pemain bukan ADUN');
+  P.tetap({ kerusiNasional: Object.assign({}, L().kerusiNasional, { perubahan: [{ tahun: 2027, bulan: 11, dun: true, dari: 'PH', ke: 'PARTI', kerusi: 'N.05', sebab: 'prk_pemain' }] }) });
+  sama(N.kerusi(L()).BN, k.BN + 1, 'PRK Sarawak dikira'); sama(N.kerusi(L()).PH, k.PH - 1, 'PH berkurang');
+  const T = g.MyPolitikTYT, M = g.MyPolitikPemerintah; P.tetap({ tyt: { aktif: { negeri: 'sarawak', penggal: 1, mula: 2027 * 12, tamat: 2031 * 12, tahunMula: 2027, kewibawaan: 60, hubungan: 60, ketua: 'Lama', bubar: { stabil: false, ketuaBaru: 'Datuk Baharu Rekaan' } } } });
+  M.prosesBulan(); betul(/^Datuk Patinggi /.test(M.kini(L()).mb.nama), 'gelaran Premier'); sama(T.namaKetua(L()), M.kini(L()).mb.nama, 'nama sama');
+  betul(T.bubar('perkenan').ok, 'perkenan'); sama(M.kini(L()).mb.nama, 'Datuk Baharu Rekaan', 'Premier baharu di kedua-dua tempat'); sama(T.namaKetua(L()), 'Datuk Baharu Rekaan', 'TYT');
+  P.kosongkan(); P.daftar({ umur: 45 }); P.tetap({ parti: 'PKR', negeri: 'Johor', tahun: 2042, bulan: 4, ap: 10 });
+  q = R.getPRU(L()); q.sejarah = [{ jenis: 'PARLIMEN', hasil: 'kalah', tahun: 2041, bulan: 2 }]; q.status = { jenis: 'ADUN', kerusi: 'Uji', sejakTahun: 2041, sejakBulan: 2, kerajaan: false }; P.tetap({ pru: q }); g.NusaPaparan.kemaskiniKerusi(L());
+  const b0 = KS.blok(L(), true); betul(KS.selepasPRKPemain({ jenis: 'DUN', pertahan: false, lawan: 'PAS', nama: 'N.10' }, true).ok, 'PRK menang'); sama(KS.blok(L(), true).PARTI, b0.PARTI + 1, 'kerusi bertambah');
+  let s = N.sidangADUN(L()); betul(s && s.buka && s.tajuk, 'sidang dibuka'); const ap = L().ap; betul(N.berhujah('bangkang').ok, 'bangkang'); sama(L().ap, ap - 1, 'AP'); betul(!N.berhujah('sokong').ok, 'sekali sahaja'); betul(N.berhujah('soal', { rng: () => 0.1 }).jaya, 'soalan');
+  P.tetap({ bulan: 5 }); s = N.sidangADUN(L()); betul(!s.buka && s.seterusnya === 9, 'sidang seterusnya');
+});
+ujian('v16.55 baris 185: kerabat diraja: gelaran negeri sendiri dahulu; Datuk persekutuan mendahului', () => {
+  const L = () => S.loadPlayer(), G = g.MyPolitikGelaran, R = g.MyPolitikPRU;
+  P.kosongkan(); P.daftar({ umur: 45, nama: 'Ahmad Uji' }); P.tetap({ parti: 'PAS', negeri: 'Selangor', tahun: 2035, bulan: 1, reputasi: 90, kerabat: { jenis: 'kahwin', negeri: 'Selangor', istana: 100 }, jawatanList: [{ kod: 'naib_presiden', jawatan: 'Naib Presiden', peringkat: 'pusat', pangkat: 10 }] });
+  const q = R.getPRU(L()); q.status = { jenis: 'MP', kerusi: 'Uji', sejakTahun: 2034, sejakBulan: 1, kerajaan: false }; P.tetap({ pru: q });
+  for (let i = 0; i < 60; i++) { G.prosesBulan({ rng: () => 0.01 }); const p = L(); P.tetap({ bulan: p.bulan === 12 ? 1 : p.bulan + 1, tahun: p.bulan === 12 ? p.tahun + 1 : p.tahun, reputasi: 90 }); if ((L().gelaran.luar || []).length) { break; } }
+  betul(L().gelaran.negeriN.Selangor && L().gelaran.negeriN.Selangor.t1, 'gelaran Selangor diterima'); const t = L().gelaran.negeriN.Selangor.t1; (L().gelaran.luar || []).forEach((x) => betul(x.tahun * 12 + x.bulan >= t.tahun * 12 + t.bulan, 'negeri lain selepas negeri sendiri'));
+  P.tetap({ gelaran: { dato: { tahun: 2030, bulan: 1 }, negeriN: { Selangor: { t1: { tahun: 2029, bulan: 1 } } } } }); betul(/^Datuk /.test(G.awalan(L())), 'Datuk: ' + G.awalan(L()));
+  P.tetap({ gelaran: { dato: { tahun: 2030, bulan: 1 }, utama: 'Selangor|t1', negeriN: { Selangor: { t1: { tahun: 2029, bulan: 1 } } } } }); betul(/^Dato' /.test(G.awalan(L())), 'pilihan pemain');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

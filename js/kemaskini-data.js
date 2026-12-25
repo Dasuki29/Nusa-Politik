@@ -17,6 +17,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.55', t:'2026-12-25', r:['Enam pembetulan kerusi, gelaran dan profil','Six fixes for seats, titles and profile'], b:[
+      { i:'🎤', w:3, p:'cadangan', ke:'dewan', t:['Sidang DUN untuk semua ADUN','State Assembly sittings for every assemblyman'], d:['ADUN pembangkang boleh bertanya soalan, menyokong atau membangkang usul bulan 4, 9 dan 11.','Opposition members can ask questions and support or oppose motions in months 4, 9 and 11.'] },
+      { i:'👑', w:2, t:['Kerabat diraja','Royal family'], d:['Khidmat anda dikira untuk gelaran negeri kerabat, dan gelaran itu diterima dahulu.','Your service counts towards your royal state, and its title now comes first.'] }],
+      f:[['Kerusi DUN bertukar selepas menang PRK, termasuk Sarawak.','State seats now change after a by-election win, including in Sarawak.'],
+        ['Senarai ADUN Sarawak sama dengan carta kerusi.','The Sarawak assemblyman list now matches the seat chart.'],
+        ['Lencana kerusi Dewan mengira semua perubahan sejak PRU.','Seat badges in the Chamber now count every change since the GE.'],
+        ['Nama Premier sama di Istana dan Siapa memerintah.','The Premier has the same name in the Palace and Who governs.'],
+        ['Datuk persekutuan dipapar sebelum gelaran negeri yang setara.','A federal Datuk title now shows before an equal state title.'],
+        ['Pelajar dan profesional: jawatan parti "Tiada", pejabat disembunyikan.','Students and professionals: party post shows "None" and the office is hidden.']] },
     { v:'v16.54', t:'2026-12-25', r:['Bertanding dua kerusi berfungsi semula dan akhbar lebih pelbagai','Contesting two seats works again, and more varied newspapers'], b:[
       { i:'📰', w:1, p:'cadangan', t:['Akhbar lebih pelbagai','More varied newspapers'], d:['Lawatan PM, sidang ASEAN, projek mega siap dan dasar baharu kini masuk akhbar.','PM visits, ASEAN summits, completed mega projects and new policies now make the news.'], ke:'tindakan:utama' },
       { i:'⏳', w:2, t:['Kerajaan sementara','Caretaker government'], d:['Semasa PRU, Kabinet lama ditanda sebagai kerajaan sementara sehingga kerajaan baharu dibentuk.','During an election the old Cabinet is marked as a caretaker until a new government is formed.'] }

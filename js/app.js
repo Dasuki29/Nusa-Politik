@@ -1508,7 +1508,9 @@
     function jb(sub, k, b, s, bar, cls) { t.push('<button type="button" class="pf-jubin' + (cls ? ' ' + cls : '') + '" data-act="pf-sub" data-v="' + sub + '"><span class="pf-jubin__k">' + k + '</span><b>' + esc(b) + '</b>' + (s ? '<small>' + esc(s) + '</small>' : '') + (bar != null ? '<span class="pf-jubin__bar"><i style="width:' + clamp(bar, 0, 100) + '%"></i></span>' : '') + '</button>'); }
     try {
       var sen = J ? J.ringkas(p) : [], sy = J && J.sayapPemain(p), saJ = statusAhli(p);
-      if (saJ.pecat) { jb('kerjaya', 'Jawatan parti', saJ.bebas || p.mulaBebas ? 'Ahli Politik Bebas' : 'Bukan Ahli (Dipecat)', saJ.sejak ? 'Dipecat ' + saJ.sejak : '', null, 'is-w'); }   // v14.32
+      var praP = !!(W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p));   // v16.55 (baris 194): belum masuk politik
+      if (praP) { jb('ringkasan', 'Jawatan parti', 'Tiada', 'Belum menyertai politik'); }
+      else if (saJ.pecat) { jb('kerjaya', 'Jawatan parti', saJ.bebas || p.mulaBebas ? 'Ahli Politik Bebas' : 'Bukan Ahli (Dipecat)', saJ.sejak ? 'Dipecat ' + saJ.sejak : '', null, 'is-w'); }   // v14.32
       else if (saJ.gantung) { jb('jawatan', 'Jawatan parti', 'Ahli Digantung', 'Hingga ' + saJ.hingga, null, 'is-w'); }
       else { jb('jawatan', 'Jawatan parti', p.jawatan || 'Ahli Biasa', sen.length > 1 ? 'Memegang ' + sen.length + ' jawatan' : (sy ? 'Laluan sayap ' + J.NAMA_SAYAP[sy] : 'Laluan Utama / Induk')); }
       var PR = W.MyPolitikPRU, st = PR && PR.semuaStatus ? PR.semuaStatus(p) : [];
@@ -1516,7 +1518,7 @@
       var KB = W.MyPolitikKabinet, kr = KB && KB.ringkasan ? KB.ringkasan(p) : null;
       if (kr && kr.hasGovernmentRole) { jb('jawatan', 'Kerajaan', kr.portfolioName || kr.tahapNama || '', kr.tahapNama || ''); }
       else if (st.length) { var mb = KB && KB.semakMB ? KB.semakMB(p) : null; jb('jawatan', 'Kerajaan', 'Tiada jawatan', mb && mb.item ? mb.label + ': ' + mb.item.filter(function (x) { return x.ok; }).length + '/' + mb.item.length + ' syarat' : ''); }
-      if (ET) { var r = ET.ringkasan(p); jb('parti', 'Modal Sosial', r.modal + '%', 'Risiko disiplin ' + r.labelRisiko + ' · ' + r.salah + ' hukuman', r.modal); if (saJ.pecat) { jb('parti', 'Keahlian', 'Terlucut', r.rayuan && r.rayuan.boleh ? 'Rayuan boleh dihantar' : 'Rayuan dibuka ' + saJ.hingga, null, 'is-w'); } else { jb('parti', 'Keahlian', Math.floor(r.bulanKeahlian / 12) + ' tahun ' + (r.bulanKeahlian % 12) + ' bulan', E && E.getKitaran ? 'Pemilihan seterusnya ' + E.getKitaran(p.tahun).pemilihanBerikutnya : ''); } }
+      if (ET && !praP) { var r = ET.ringkasan(p); jb('parti', 'Modal Sosial', r.modal + '%', 'Risiko disiplin ' + r.labelRisiko + ' · ' + r.salah + ' hukuman', r.modal); if (saJ.pecat) { p.mulaBebas ? jb('kerjaya', 'Keahlian', 'Tidak berparti', 'Sertai parti di Kerjaya') : jb('parti', 'Keahlian', 'Terlucut', r.rayuan && r.rayuan.boleh ? 'Rayuan boleh dihantar' : 'Rayuan dibuka ' + saJ.hingga, null, 'is-w'); } else { jb('parti', 'Keahlian', Math.floor(r.bulanKeahlian / 12) + ' tahun ' + (r.bulanKeahlian % 12) + ' bulan', E && E.getKitaran ? 'Pemilihan seterusnya ' + E.getKitaran(p.tahun).pemilihanBerikutnya : ''); } }
       var GLj = W.MyPolitikGelaran, gj = GLj ? GLj.ringkasan(p) : null;                       // v16.05 (maklum balas baris 94): gelaran & pingat mudah dijumpai
       if (gj) { var nmG = (gj.tun ? 'Tun' : gj.tansri ? 'Tan Sri' : gj.utamaKini ? gj.utamaKini.nama : gj.dato ? 'Datuk' : ''), nG = (gj.dato ? 1 : 0) + (gj.tansri ? 1 : 0) + (gj.tun ? 1 : 0) + gj.semuaNegeri.length, nP = gj.anugerah.filter(function (x) { return x.diperoleh; }).length;
         t.push('<button type="button" class="pf-jubin" data-act="ke-sub" data-v="tindakan:media" data-gl-ke><span class="pf-jubin__k">Gelaran &amp; pingat</span><b' + (nmG ? ' data-i18n-skip' : '') + '>' + esc(nmG || 'Belum ada') + '</b><small><span>' + nG + ' gelaran</span> · <span>' + nP + ' / ' + gj.anugerah.length + ' pingat</span></small></button>'); }
@@ -1531,7 +1533,7 @@
     } catch (e) { /* abaikan */ }
     var gaya = '';
     try { if (WK) { var w = WK.tentukan(p); gaya = '<button type="button" class="pf-gaya" data-act="pf-sub" data-v="peribadi"><b>🎯 Gaya Kepimpinan: ' + esc(w.nama) + '</b><small>' + esc(w.huraian) + '</small></button>'; } } catch (e2) { /* abaikan */ }
-    var pj = ''; try { pj = W.NusaPejabat3D ? W.NusaPejabat3D.kad(p) : ''; } catch (e3) { /* abaikan */ }   // v16.03: Pejabat Anda 3D
+    var pj = ''; try { pj = W.NusaPejabat3D && !(W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) ? W.NusaPejabat3D.kad(p) : ''; } catch (e3) { /* abaikan */ }   // v16.03: Pejabat Anda 3D
     return pj + '<div class="pf-jubin-grid">' + t.join('') + '</div>' + gaya;
   }
   function panelProfil(p) {
@@ -1550,6 +1552,7 @@
     var sKerjaya = (kTYT ? lipatKad('pf-tyt', kTYT, { buka: true }) : '') + (kSel ? lipatKad('pf-selepas', kSel, { buka: true }) : '') + (W.NusaPindah_UI ? lipatKad('pf-pindah', W.NusaPindah_UI.kad(p), { buka: true }) : '') + (W.MyPolitikLompatUI ? lipatKad('pf-lompat', W.MyPolitikLompatUI.kad(p), { buka: true }) : '') + (W.MyPolitikPartiSendiriUI ? lipatKad('pf-tubuh', W.MyPolitikPartiSendiriUI.kadTubuh(p), { buka: true }) : '');
     var segera = !!(kSel || (p.tyt && p.tyt.tawaran));
     var sKeluarga = W.MyPolitikKeluargaUI ? W.MyPolitikKeluargaUI.kad(p) + (W.NusaKeluargaPilihanUI ? W.NusaKeluargaPilihanUI.kad(p) : '') + lipatKad('pf-dinasti', W.MyPolitikKeluargaUI.pokok(p), { buka: true }) : '';   // v14.64
+    if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { sParti = ''; sJawatan = ''; }   // v16.55 (baris 194)
     var isi = { ringkasan: jubinProfil(p), jawatan: sJawatan, parti: sParti, peribadi: sPeribadi, keluarga: sKeluarga, pencapaian: sPencapaian, kerjaya: sKerjaya };
     var PTn = W.MyPolitikParti && W.MyPolitikParti.jenama ? W.MyPolitikParti.jenama(p.parti) : null;
     var LBL = { ringkasan: '👤 Ringkasan', jawatan: '🏛️ Jawatan', parti: '🗳️ ' + esc((PTn && PTn.pendek) || p.parti || 'Parti'), peribadi: '🎓 Peribadi', keluarga: '👪 Keluarga', pencapaian: '🏆 Pencapaian', kerjaya: '🔀 Kerjaya' };

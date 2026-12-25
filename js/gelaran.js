@@ -259,6 +259,7 @@
     fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = d.utama === 'FED' && fed ? null : gelaranUtama(p, d); neg = u ? u.nama : '';   // v16.05: 'FED' = gelaran persekutuan sahaja; v14.87: kekal walaupun digantung / dipecat parti
     if (fed === 'Tun') { bah = ['Tun', u && u.negeri === 'Sarawak' && u.kod === 't4' ? neg : '', dr]; }   // v16.53: Tun Pehin Sri
     else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }
+    else if (fed === 'Datuk' && u && u.pangkat === 1 && !d.utama) { bah = [fed, dr]; }   // v16.55 (baris 185): Datuk persekutuan mendahului gelaran negeri setara
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
     var KR = modul('MyPolitikKerabat', 'kerabat.js'), kt = KR && KR.gelaranPemain ? KR.gelaranPemain(p) : ''; if (kt) { bah.push(kt); }   // v14.93: keturunan selepas gelaran kurniaan
     var ul = d.ulama ? senaraiUlama(p) : []; if (ul.indexOf(d.ulama) >= 0) { bah.push(d.ulama); }   // v16.30 (maklum balas baris 128)
@@ -407,9 +408,20 @@
           if (rk.t3 && ada.t4 && !rk.t4 && rk.b4 >= N.mb4 && skor >= N.int4 && bersih && lulus('t4')) { kurnia('t4', N.repT4); }
         }
       }
+      /* v16.55 (baris 185): kerabat diraja: khidmat Ahli Parlimen, Menteri atau pemimpin pusat dikira bagi negeri kerabat, dan gelaran negeri itu didahulukan */
+      var KRk = modul('MyPolitikKerabat', 'kerabat.js'), xK = KRk && KRk.getKB ? KRk.getKB(p) : null, ngD = xK && KRk.aktif(p) ? xK.negeri : null, tungguK = false;
+      if (ngD && TANGGA[ngD]) {
+        var rD = rekNegeri(d, ngD), bD = KRk.bulanGelaran(p, ngD) || N.bulan, siapK = !!rD.t1 || (d.luar || []).some(function (x) { return namaNegeri(x.negeri) === ngD; });
+        if (!(ngK === ngD && (adun || exco)) && (adun || exco || mp || CONFIG.LUAR.KERAJAAN.indexOf(tahap) >= 0 || pangkat >= CONFIG.LUAR.pangkat)) { rD.b1 += 1; ubah = true; }
+        if (!siapK && rD.b1 >= bD && skor >= N.int1 && cukupReputasi(p) && istiadat(p, d, ngD + '|t1', ngD, rngL)) {
+          var tD = TANGGA[ngD][0]; rD.t1 = { tahun: p.tahun, bulan: p.bulan }; siapK = true; kes.reputasi = (kes.reputasi || 0) + N.reputasi; rekod(d, p, 'Gelaran negeri: ' + tD[1] + ' (' + tD[2] + ')');
+          ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran negeri ' + tD[1] + ' (' + tD[2] + ') oleh ' + ngD + ' (fiksyen permainan). Reputasi +' + N.reputasi + '.' }); istiadat3D(tD[1], ngD, 0, N.reputasi);
+        }
+        tungguK = !siapK;
+      }
       // v13.30: gelaran negeri lain (kehormat)
       var LU = CONFIG.LUAR; d.luar = Array.isArray(d.luar) ? d.luar : [];
-      if (d.luar.length < LU.had) {
+      if (d.luar.length < LU.had && !tungguK) {
         var fedL = LU.KERAJAAN.indexOf(tahap) >= 0, partiL = pangkat >= LU.pangkat;
         if (fedL) { d.bulanLuarF = (d.bulanLuarF || 0) + 1; ubah = true; }
         if (partiL) { d.bulanLuarP = (d.bulanLuarP || 0) + 1; ubah = true; }

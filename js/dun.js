@@ -90,7 +90,7 @@
     if (p && SW(p.parti)) {                                                // v9.1: Dewan Undangan Negeri Sarawak (GPS)
       var SWd = root.MyPolitikSarawak || (typeof require === 'function' ? require('./sarawak.js') : null), Pd = PRU(), pr = Pd && Pd.getPRU ? Pd.getPRU(p) : null;
       var st = pr ? [pr.status, pr.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN'; })[0] : null;
-      return SWd && SWd.kerusiDewan ? SWd.kerusiDewan(p, st ? st.kerajaan : false) : null;
+      return SWd && SWd.kerusiDewan ? SWd.kerusiDewan(p, st ? st.kerajaan : true) : null;
     }
     var A = PAP(); if (!A || !A.kerusiGabungan) { return null; }
     var k = A.kerusiGabungan(p); if (!k && A.kemaskiniKerusi) { try { A.kemaskiniKerusi(p); k = A.kerusiGabungan(S().loadPlayer()); } catch (e) { /* abaikan */ } }
@@ -307,6 +307,27 @@
   }
 
   /* ---------- Denyut bulanan ---------- */
+  /* v16.55 (baris 195): sidang DUN bagi ADUN yang bukan EXCO (termasuk pembangkang): soalan lisan dan perbahasan, sekali setiap sidang */
+  var HUJAH = {
+    soal: { ap: 1, nama: 'Soalan lisan kepada EXCO', peluang: 0.6 },
+    sokong: { ap: 1, nama: 'Sokong usul kerajaan negeri', kesan: { reputasi: 1 } },
+    bangkang: { ap: 1, nama: 'Bangkang usul kerajaan negeri', kesan: { kesetiaan: { akarUmbi: 2 } } }
+  };
+  function sidangADUN(p) {
+    if (!p || !statusADUN(p) || exco(p) || !kerusi(p)) { return null; }
+    var b = parseInt(p.bulan, 10), bln = CONFIG.SESI.concat([CONFIG.BULAN_BAJET]), buka = bln.indexOf(b) >= 0, kunci = p.tahun + '-' + b, d = getSidang(p), h = d.hujah && d.hujah.kunci === kunci ? d.hujah : { kunci: kunci };
+    var l = enakmenSenarai(), t = !buka ? '' : b === CONFIG.BULAN_BAJET ? bajet(p.tahun).tajuk : l.length ? l[Math.floor(S().rngBerbenih([p.id, 'sidangDUN', kunci].join('|'))() * l.length)].tajuk : '';
+    return { buka: buka, tajuk: t, seterusnya: bln.filter(function (x) { return x > b; })[0] || bln[0], soal: !!h.soal, bahas: h.bahas || '', ap: Number(p.ap) || 0, hujah: h };
+  }
+  function berhujah(kod, o) {
+    var p = S().loadPlayer(), x = sidangADUN(p), c = HUJAH[kod]; if (!x || !c) { return { ok: false, ralat: 'Tindakan tidak sah.' }; }
+    if (!x.buka) { return { ok: false, ralat: 'DUN tidak bersidang bulan ini.' }; } if (kod === 'soal' ? x.soal : x.bahas) { return { ok: false, ralat: 'Sudah dilakukan dalam sidang ini.' }; } if (x.ap < c.ap) { return { ok: false, ralat: 'AP tidak mencukupi.' }; }
+    var d = getSidang(p), jaya = kod !== 'soal' || rng(o)() < c.peluang, k = Object.assign({ ap: -c.ap }, kod === 'soal' ? (jaya ? { reputasi: 1, kesetiaan: { akarUmbi: 1 } } : {}) : c.kesan);
+    d.hujah = x.hujah; if (kod === 'soal') { d.hujah.soal = true; } else { d.hujah.bahas = kod; }
+    var h = S().applyEffects(k, { kiraTindakan: true, patch: { dunSidang: d }, log: { tindakan: 'dun_' + kod, nama: c.nama, peringkat: 'ahli' } }); if (!h || !h.ok) { return { ok: false, ralat: (h && h.ralat) || 'Gagal.' }; }
+    return { ok: true, jaya: jaya, mesej: kod === 'soal' ? (jaya ? 'Soalan anda mendapat liputan media. Reputasi +1, Akar umbi +1.' : 'EXCO menjawab dengan baik. Tiada kesan.') : kod === 'sokong' ? 'Anda menyokong usul kerajaan negeri. Reputasi +1.' : 'Anda membangkang usul kerajaan negeri. Akar umbi +2.' };
+  }
+
   function prosesBulan(o) {
     var ev = [], p = S() && S().loadPlayer();
     if (!p || p.tamat || !aktif(p)) { return { peristiwa: ev }; }
@@ -340,7 +361,7 @@
   return {
     CONFIG: CONFIG, LOBI: LOBI, TP_TINDAK: TP_TINDAK, ENAKMEN: enakmenSenarai,
     setRng: function (f) { rngLalai = f || Math.random; },
-    usulKeadaan: usulKeadaan, kemukaUsul: kemukaUsul, getDewan: getSidang, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, senaraiBentang: senaraiBentang,
+    sidangADUN: sidangADUN, berhujah: berhujah, usulKeadaan: usulKeadaan, kemukaUsul: kemukaUsul, getDewan: getSidang, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, senaraiBentang: senaraiBentang,
     mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
     tpSemasa: tpSemasa, tindakTP: tindakTP, selesaikanTP: selesaikanTP, bolehPicuTP: bolehPicuTP,
     soalanSemasa: soalanSemasa, jawabSoalan: jawabSoalan, prosesBulan: prosesBulan, ringkasan: ringkasan
