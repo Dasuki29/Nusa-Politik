@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.66', t:'2026-12-25', r:['Mod Inggeris lebih laju','English mode is faster'], b:[], f:[
+      ['Klik butang dalam mod Inggeris tidak lagi tersekat beberapa saat.','Clicking buttons in English mode no longer freezes for several seconds.']
+    ] },
     { v:'v16.65', t:'2026-12-25', r:['Hidup adik-beradik, had IP 45','Your siblings\' lives, IP cap 45'], b:[
       { i:'🎓', w:1, ke:'profil:keluarga', t:['Adik-beradik ada jalan sendiri','Siblings follow their own path'], d:['Umur 18: belajar, bekerja atau politik. Mereka boleh tukar kerjaya dan naik melalui sayap.','At 18: study, work or politics. They can change careers and rise through the wings.'] },
       { i:'🏥', w:2, ke:'profil:keluarga', t:['Berita sedih dan kes mahkamah','Sad news and court cases'], d:['Keluarga boleh sakit, meninggal dunia atau didakwa. Keputusan anda memberi kesan.','Family can fall ill, pass away or be charged. Your decisions matter.'] },

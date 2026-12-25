@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.66 — Prestasi mod EN (baris 213)
+
+- `js/parti.js`: `kini()` membaca seluruh simpanan bagi setiap nod teks. Kini satu kelompok penukaran teks membaca simpanan sekali sahaja (`bekukan`), digunakan oleh pemerhati jenama dan `js/i18n.js` (`kelompok`).
+- `js/translations.js`: templat ayat disaring mengikut huruf pertama sebelum dipadankan.
+- Ujian pelayar baharu: ujian-laju-en.js (bilangan `JSON.parse` dalam EN mesti hampir sama dengan BM).
+
 ## v16.65 — Hidup adik-beradik dan ibu bapa (baris 204, 205), had IP 45
 
 - `js/saudara.js` + `-ui.js`: keputusan umur 18 (ijazah RM 6,000 setahun, kerja, politik), sarjana dan PhD, tukar kerjaya (25 hingga 50 tahun, dua kali), tangga sayap Cawangan bagi ahli politik bawah 36 tahun.

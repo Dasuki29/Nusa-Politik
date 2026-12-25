@@ -408,6 +408,7 @@ node tools/ujian-kahwin3d.js      # skala majlis, persandingan 3D, notis kelahir
 node tools/ujian-keluarga-politik.js      # ibu bapa dan adik-beradik ahli politik, cabaran keluarga (EN=1)
 node tools/ujian-pentas-dunia.js   # majlis projek 3D, undian dan ucapan PBB
 node tools/ujian-saudara.js   # hidup adik-beradik: 18 tahun, sakit, kes, penjara
+node tools/ujian-laju-en.js   # kelajuan mod EN: bacaan simpanan bagi satu paparan
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24
