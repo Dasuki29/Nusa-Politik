@@ -207,7 +207,7 @@
       projek: x.projek.map(function (j) { return Object.assign({ maju: Math.round(j.maju), henti: j.henti, cara: j.cara }, { def: cari(PROJEK, j.id) }); }), pilihan: PROJEK.filter(function (z) { return !x.projek.some(function (j) { return j.id === z.id; }); }).map(function (z) { return Object.assign({ mula: b1(z.kos * CONFIG.DANA.mulaKadar), sebab: sebabProjek(p, x, z), siap: !!x.siap[z.id] }, z); }), semasa: semasa(p), rekod: x.rekod.slice() };
   }
   /** Bilangan perkara yang menunggu (lencana sub-tab). */
-  function menunggu(p) { if (!adalahPM(p) || !p.lpm) { return 0; } var x = getL(p); return (sidangBuka(p, x) ? 0 : 1) + (x.tawar ? 1 : 0) + (sebabPBB(p, x) ? 0 : 1) + (sebabOIC(p, x) ? 0 : 1); }
+  function menunggu(p) { if (!adalahPM(p) || !p.lpm) { return 0; } var x = getL(p); return (sidangBuka(p, x) ? 0 : 1) + (x.tawar ? 1 : 0) + (sebabPBB(p, x) ? 0 : 1) + (sebabOIC(p, x) ? 0 : 1) + (modul('MyPolitikPentasDunia', 'pentas-dunia.js') ? modul('MyPolitikPentasDunia', 'pentas-dunia.js').menunggu(p) : 0); }
 
   return { CONFIG: CONFIG, UKURAN: UKURAN, NEGARA: NEGARA, AGENDA: AGENDA, PELABUR: PELABUR, SYARAT: SYARAT, PROJEK: PROJEK, CARA: CARA, adalahPM: adalahPM, adalahMB: adalahMB, getL: getL, kedudukan: kedudukan, lawat: lawat, ucapPBB: ucapPBB, sidangOIC: sidangOIC, tahunOIC: tahunOIC, sidang: sidang, pilihanAgenda: pilihanAgenda, rundingPelabur: rundingPelabur,
     mulaProjek: mulaProjek, semasa: semasa, gred: gred, ayat: ayat, bonusKempen: bonusKempen, bonusWaris: bonusWaris, warisi: warisi, ketuaNegeri: ketuaNegeri, prosesBulan: prosesBulan, ringkasan: ringkasan, menunggu: menunggu };

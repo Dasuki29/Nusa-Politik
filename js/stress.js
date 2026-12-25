@@ -116,7 +116,7 @@
   function kaliLebih(p) { var l = p && p.lebihMasa; return l && typeof l === 'object' && Number(l.bulan) === idxB(p) ? clamp(Number(l.kali) || 0, 0, CONFIG.LEBIH.stress.length) : 0; }
   function kosLebih(p, i) { var R = root.MyPolitikRival; return Math.round(CONFIG.LEBIH.stress[i] * (R ? R.pengali(p, 'stress') : 1)); }   // ikut tahap kesukaran, sama seperti laras()
   function semakLebih(p) {
-    var L = CONFIG.LEBIH, kali = kaliLebih(p), n = nilai(p), ap = Number(p && p.ap) || 0, K = modul('MyPolitikCalendar', 'calendar.js'), maks = K && K.apTetapan ? K.apTetapan(p).maks : 20;
+    var L = CONFIG.LEBIH, kali = kaliLebih(p), n = nilai(p), ap = Number(p && p.ap) || 0, K = modul('MyPolitikCalendar', 'calendar.js'), maks = K && K.apTetapan ? K.apTetapan(p).maks : 25;
     var o = { boleh: false, sebab: '', kod: '', kali: kali, had: L.stress.length, stressHad: L.had, senarai: L.stress.map(function (x, i) { return kosLebih(p, i); }), ap: ap, stress: n.stress };
     o.kos = kali < o.had ? o.senarai[kali] : 0; o.stressBaru = n.stress + o.kos; o.label = labelStress(o.stressBaru);
     if (p && p.tamat) { o.kod = 'tamat'; o.sebab = 'Kerjaya sudah tamat.'; }

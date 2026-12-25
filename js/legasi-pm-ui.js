@@ -23,6 +23,7 @@
     h += '<h3 class="mof-h">🤝 <span>Sidang Kemuncak ASEAN</span></h3>';
     if (r.sebabSidang) { h += '<p class="note">' + esc(r.sebabSidang) + '</p>'; }
     else { h += '<p class="note">' + t('Pilih satu agenda untuk dibawa Malaysia') + ' · ' + t(C.SIDANG.ap + ' AP') + '</p>' + r.agenda.map(function (a) { return baris(a.ikon, a.nama, ['Peluang ' + a.peluang + '%', 'Hubungan ASEAN ' + tanda(a.hub)].concat(a.dagang ? ['Dagangan ' + tanda(a.dagang)] : [], ukur(a.uk)), btn('sidang:' + a.id, 'Bentangkan', r.ap >= C.SIDANG.ap, 'AP tidak mencukupi.', 'btn--gold')); }).join(''); }
+    if (W.NusaPentasDunia) { h += W.NusaPentasDunia.kad(p); }   // v16.63
     h += '<h3 class="mof-h">🎙️ <span>Pentas dunia</span></h3>' + baris('🎙️', 'Ucapan di PBB', [C.PBB.ap + ' AP', 'Kedudukan diplomatik +' + C.PBB.kedudukan, 'Reputasi +1'], btn('pbb', 'Berucap', !r.sebabPBB && r.ap >= C.PBB.ap), r.sebabPBB) +
       baris('🕌', 'Sidang OIC', [C.OIC.ap + ' AP', 'Dunia Islam +' + C.OIC.oic, 'Populariti +' + C.OIC.pop], btn('oic', 'Hadir', !r.sebabOIC && r.ap >= C.OIC.ap), r.sebabOIC);
     h += '<h3 class="mof-h">💼 <span>Pelaburan asing</span></h3><div class="kv"><span>Jumlah pelaburan dibawa masuk</span><b>RM ' + r.fdi + ' bilion</b></div>';
@@ -68,8 +69,10 @@
       var pS = W.MyPolitikSave.loadPlayer(), ag = M.ringkasan(pS).agenda.filter(function (z) { return z.id === a[1]; })[0]; if (!ag) { return; } var v = await M3.sidang(ag); if (v === undefined) { return; }
       r = v === null ? M.sidang(a[1]) : M.sidang(a[1], { aras: v }); if (W.MyPolitikUndo) { W.MyPolitikUndo.rawak(); } if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); } return;
     }
+    if (a[0] === 'pbb' && W.NusaPentasDunia) { await W.NusaPentasDunia.ucapan(); return; }   // v16.63: ucapan 3D, tiga pusingan
     if (a[0] === 'syarat') { syarat[a[1]] = a[2]; } else { r = a[0] === 'lawat' ? M.lawat(a[1]) : a[0] === 'sidang' ? M.sidang(a[1]) : a[0] === 'pbb' ? M.ucapPBB() : a[0] === 'oic' ? M.sidangOIC() : a[0] === 'runding' ? M.rundingPelabur(a[1], a[2]) : a[0] === 'projek' ? M.mulaProjek(a[1], a[2]) : null; }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); }
+    if (a[0] === 'projek' && r && r.ok && W.NusaPentasDunia) { await W.NusaPentasDunia.majlis('pecah', a[1]); }   // v16.63
   });
   function selamat(f) { return function (p) { try { return f(p); } catch (e) { return ''; } }; }
   W.NusaLegasiPM_UI = { dunia: selamat(dunia), projek: selamat(projek), legasi: selamat(legasi), mb: selamat(mb), rumusan: selamat(rumusan) };

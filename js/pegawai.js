@@ -124,7 +124,7 @@
       ubah = true; x.pa.akhir = idx(p); var L = modul('MyPolitikKeluarga', 'keluarga.js'), nm = x.pa.nama, sebab = L && L.bolehPegawaiAsas && !L.bolehPegawaiAsas(p) ? 'kerana anda tidak lagi memegang jawatan yang layak.' : (Number(p.myr) || 0) + (kes.myr || 0) < CONFIG.PA.gaji ? 'kerana dana tidak cukup untuk gaji.' : '';
       if (sebab) { x.pa = null; ev.push({ jenis: 'lantikan', mesej: '🧑‍💼 ' + nm + ' tamat berkhidmat ' + sebab }); } else { kes.ap = CONFIG.PA.ap; kes.myr = (kes.myr || 0) - CONFIG.PA.gaji; var lp = kerjaPA(p, x, kes, tampal, r); ev.push({ jenis: 'pembantu', mesej: '🧑‍💼 Laporan ' + nm + ': ' + lp.join(' ') }); }
     }
-    if (ubah) { var kr = x.pa && x.pa.akhir === idx(p) ? x.pa.kurang : 0; if (x.pa) { delete x.pa.kurang; } tampal.lantikan = x; simpan(x, kes, { pindahan: true, tanpaKesukaran: true, log: log, patch: tampal }); var ST = kr ? modul('MyPolitikStres', 'stress.js') : null; if (ST && ST.laras) { ST.laras({ stress: -kr }); } } return { peristiwa: ev };
+    if (ubah) { var kr = x.pa && x.pa.akhir === idx(p) ? x.pa.kurang : 0; if (x.pa) { delete x.pa.kurang; } tampal.lantikan = x; simpan(x, kes, { pindahan: true, tanpaKesukaran: true, ipPenuh: true, log: log, patch: tampal }); var ST = kr ? modul('MyPolitikStres', 'stress.js') : null; if (ST && ST.laras) { ST.laras({ stress: -kr }); } } return { peristiwa: ev };
   }
   return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, get: get, def: def, label: label, senarai: senarai, mohon: mohon, letak: letak, halang: halang, bonusLobi: bonusLobi, semakPA: semakPA, ambilPA: ambilPA, setTugas: setTugas, tegurPA: tegurPA, ringkasPA: ringkasPA, apBulan: apBulan, berhentiPA: berhentiPA, prosesBulan: prosesBulan };
 });

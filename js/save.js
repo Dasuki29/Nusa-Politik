@@ -406,6 +406,7 @@
    *        nilai ialah perubahan (boleh negatif). AP dan MYR tidak boleh jatuh bawah 0
    *        (tindakan ditolak). IP tidak jatuh bawah 0. Sokongan dihadkan 0 hingga 100.
    * opts:  { log:{ tindakan, nama, ... }, patch:{ medan profil untuk digabung }, kiraTindakan:false,
+   *          ipPenuh:true (v16.62: IP bulanan jawatan, tanpa redaman)
    *          tanpaKesukaran:true (kos tidak didarab pengali kesukaran),
    *          pindahan:true (v8.0: MYR ialah pindahan dana, cth peruntukan atau baki kempen yang dipulangkan;
    *                         tidak didarab pengali kesukaran dan tidak menerima bonus dana sayap) }
@@ -431,7 +432,7 @@
     }
 
     var tambahIp = kesan.ip || 0;
-    if (tambahIp > 0) { tambahIp = ipDikurangkan(p, tambahIp); }   // v3.8
+    if (tambahIp > 0 && !opts.ipPenuh) { tambahIp = ipDikurangkan(p, tambahIp); }   // v16.62: opts.ipPenuh = IP bulanan jawatan, tanpa redaman   // v3.8
     var tambahRep = kesan.reputasi || 0;
     if (SY) {                                                                       // v5.9: kelebihan sayap (Utama / Pemuda / Puteri / Wanita)
       var sy = SY.sesuaikan(p, { ip: tambahIp, myr: kesan.myr || 0, reputasi: tambahRep, kesetiaan: kes });

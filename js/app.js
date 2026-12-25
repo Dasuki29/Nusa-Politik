@@ -801,7 +801,7 @@
 
   /** Paparkan peristiwa penting (jawatan, cabaran) sebagai modal, selebihnya toast. */
   async function urusPeristiwa(senarai) {
-    var penting = { isu_semasa: 'Isu Semasa', krisis_negara_mula: '🚨 Krisis Negara', legasi_rekod: '📜 Rekod Penggal', legasi_projek: '🏗️ Projek Negara', legasi_kedudukan: '🏅 Kedudukan Negara', gps_majlis: '🤝 Majlis Tertinggi GPS', kparti_audit: '🧾 Audit tahunan parti', tukar_kerajaan: '🤫 Rundingan bocor', krisis_peta: 'Krisis Tempatan', krisis_peta_lewat: 'Krisis Tempatan Terabai', harta_audit: 'Audit SPRM', gelaran_kurniaan: 'Anugerah & Gelaran', prestasi_siap: 'Projek Mega', ps_ros: '📩 Pertanyaan ROS', ps_keputusan: '🏛️ Keputusan ROS', ps_gabungan: '🤝 Gabungan Parti', prestasi_audit: 'Laporan Audit', lantikan_negeri: 'Lantikan Pimpinan Negeri', pru_isytihar: 'Pilihan Raya Diisytiharkan', prk_isytihar: 'Pilihan Raya Kecil (PRK)', kabinet_rombak: 'Rombakan Kabinet', janji_nilai: 'Penilaian Manifesto', disiplin: 'Tataetika & Disiplin', hukuman: 'Keputusan Lembaga Disiplin', jawatan_baharu: 'Jawatan Baharu', jawatan_hilang: 'Kehilangan Jawatan', cabaran_jawatan: 'Jawatan Anda Dicabar', cabaran_selesai: 'Keputusan Cabaran Jawatan',
+    var penting = { isu_semasa: 'Isu Semasa', krisis_negara_mula: '🚨 Krisis Negara', legasi_rekod: '📜 Rekod Penggal', legasi_projek: '🏗️ Projek Negara', pbb_usul: '🌐 Perhimpunan Agung PBB', pbb_tamat: '🕊️ Berita Dunia', legasi_kedudukan: '🏅 Kedudukan Negara', gps_majlis: '🤝 Majlis Tertinggi GPS', kparti_audit: '🧾 Audit tahunan parti', tukar_kerajaan: '🤫 Rundingan bocor', krisis_peta: 'Krisis Tempatan', krisis_peta_lewat: 'Krisis Tempatan Terabai', harta_audit: 'Audit SPRM', gelaran_kurniaan: 'Anugerah & Gelaran', prestasi_siap: 'Projek Mega', ps_ros: '📩 Pertanyaan ROS', ps_keputusan: '🏛️ Keputusan ROS', ps_gabungan: '🤝 Gabungan Parti', prestasi_audit: 'Laporan Audit', lantikan_negeri: 'Lantikan Pimpinan Negeri', pru_isytihar: 'Pilihan Raya Diisytiharkan', prk_isytihar: 'Pilihan Raya Kecil (PRK)', kabinet_rombak: 'Rombakan Kabinet', janji_nilai: 'Penilaian Manifesto', disiplin: 'Tataetika & Disiplin', hukuman: 'Keputusan Lembaga Disiplin', jawatan_baharu: 'Jawatan Baharu', jawatan_hilang: 'Kehilangan Jawatan', cabaran_jawatan: 'Jawatan Anda Dicabar', cabaran_selesai: 'Keputusan Cabaran Jawatan',
                     kelayakan_dibuka: 'Kelayakan Dibuka', perwakilan_terpilih: 'Terpilih Sebagai Perwakilan',
                     pemilihan_dibuka: 'Tahun Pemilihan', tahun_pentadbiran: 'Tahun Pentadbiran',
                     kategori_bertukar: 'Kategori Keahlian Bertukar', fasa_bulan: 'Takwim Bulan Baharu', mesyuarat_ditutup_auto: 'Mesyuarat Ditutup Automatik', mesyuarat_terlepas: 'Mesyuarat Terlepas', pemilihan_auto: 'Pengundian Dijalankan', blok_janji_tunai: 'Janji Kuota Ditunaikan', transisi_rasmi: 'Upacara Graduasi Sayap', transisi_amaran: 'Notis Rasmi Transisi', undi_tp_amaran: 'Amaran Undi Tidak Percaya', undi_tp_kalah: 'Kalah Undi Tidak Percaya', undi_tp_menang: 'Selamat Undi Tidak Percaya', blok_janji_mungkir: 'Janji Kuota Dimungkiri', penggal_tamat: 'Penggal Jawatan Tamat' };
@@ -2236,6 +2236,7 @@
     if (km8) { butir8.push({ nama: 'Elaun jawatan komuniti', jumlah: km8 }); jum8 += km8; }
     var GL8 = W.MyPolitikGLC, gl8 = GL8 && GL8.jangkaanBulanan ? GL8.jangkaanBulanan(p0) : 0;
     if (gl8) { butir8.push({ nama: 'Gaji jawatan GLC', jumlah: gl8 }); jum8 += gl8; }
+    var ipj = W.MyPolitikIPJawatan ? W.MyPolitikIPJawatan.ringkas(p0) : null;   // v16.62
     var henti8 = KJ8 && KJ8.faktorKerjaya && KJ8.faktorKerjaya(p0) === 0;
     var pn8 = W.MyPolitikPendapatan && W.NusaKewangan_UI && W.NusaKewangan_UI.penyata ? W.NusaKewangan_UI.penyata(p0, { tanpaKotak: true }) : '';   // v14.42: penyata penuh (semua sumber: bank, saham, royalti, caruman, elaun lain)
     if (pn8) { jum8 = W.MyPolitikPendapatan.penyata(p0).bersih; }
@@ -2248,12 +2249,12 @@
         (rg.apTetapan.bonus ? '<div class="kv"><span>AP sebulan</span><b>' + rg.apTetapan.asas + ' + ' + rg.apTetapan.bonus + ' (bonus jawatan)</b></div>' : '') +
         (rg.apTetapan.banyak ? '<div class="kv"><span>AP banyak jawatan</span><b>+' + rg.apTetapan.banyak + '</b></div>' : '') +
         (W.MyPolitikPegawai && W.MyPolitikPegawai.apBulan(p0) ? '<div class="kv"><span>🧑‍💼 Pembantu Peribadi</span><b>+' + W.MyPolitikPegawai.apBulan(p0) + ' AP</b></div>' : '') +
+        (ipj && ipj.jumlah ? '<details class="pg-det"><summary><span>IP daripada jawatan</span> <b data-i18n-skip>+' + ipj.jumlah + '</b></summary>' + ipj.senarai.map(function (x) { return '<div class="kv"><span>' + esc(x.nama) + '</span><b>+' + x.ip + '</b></div>'; }).join('') + (ipj.had ? '<p class="note">Had 30 IP sebulan untuk semua jawatan.</p>' : '') + '</details>' : '') +
         (pn8 ? (W.NusaKewangan_UI.kotakDana ? W.NusaKewangan_UI.kotakDana(p0, { modal: true }) : '') + '<details class="pn-modal" open><summary>🧾 <span>Penyata pendapatan</span></summary>' + pn8 + '</details>' :
         '<div class="kv"><span>Pendapatan bulanan</span><b>' + (jum8 < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(jum8)) + '</b></div>' +
         (butir8.length > 1 ? '<ul style="margin:6px 0 0;padding-left:18px;font-size:.8rem">' + butir8.map(function (b) { return '<li>' + esc(b.nama) + ' ' + (b.jumlah < 0 ? '-' : '+') + 'RM ' + fmt(Math.abs(b.jumlah)) + '</li>'; }).join('') + '</ul>' : '')) +
         (pv.tahunBaharu ? '<p style="margin-top:12px">Tahun bertukar dan kitaran pemilihan 3 tahun dikemas kini.</p>' : '') +
         (henti8 ? '<p class="note" style="margin:8px 0 0">Pendapatan kerjaya dihentikan kerana jawatan kerajaan sepenuh masa.</p>' : '') +
-        (ek8 ? '<p class="note" style="margin:4px 0 0">Elaun jawatan kerajaan juga memberi +' + ek8.ip + ' IP sebulan.</p>' : '') +
         (pv.amaran.length ? '<ul style="margin-top:12px">' + pv.amaran.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
         '<p style="margin-top:12px">Anda tidak boleh kembali ke bulan sebelumnya.</p>',
       butang: [{ label: 'Batal', nilai: false }, { label: 'Teruskan', nilai: true, kelas: 'btn--gold' }]
@@ -2281,6 +2282,7 @@
     var modal0 = bilModal;                                                     // v14.43: tetingkap wajib selepas ini dikira
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
     if (W.MyPolitikKeluargaUI && W.MyPolitikKeluargaUI.selepasBulan) { await W.MyPolitikKeluargaUI.selepasBulan(); } if (W.NusaKeluargaPolitikUI) { await W.NusaKeluargaPolitikUI.selepasBulan(); }   // v16.58 (baris 193): notis kelahiran
+    if (W.NusaPentasDunia) { await W.NusaPentasDunia.selepasBulan(); }   // v16.63 (baris 196): perasmian projek yang baru siap
     if (W.MyPolitikBebasUI && W.MyPolitikBebasUI.selepasBulan) { await W.MyPolitikBebasUI.selepasBulan(r.peristiwa); }     // v15.17: wakil Bebas pilih kedudukan
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)
     if (W.NusaIntegriti_UI && W.NusaIntegriti_UI.selepasBulan) { await W.NusaIntegriti_UI.selepasBulan(r.peristiwa); }     // v7.58: Whip & Audit SPRM

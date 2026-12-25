@@ -60,6 +60,7 @@
     if (tb) { tab = tb; kad.lihat = true; if (U().render) { U().render(); } return; }
     if (b.hasAttribute('data-pn-pilih')) { pilih = b.getAttribute('data-pn-pilih') === '1'; tab = 'p'; if (U().render) { U().render(); } return; }
     var a = b.getAttribute('data-pn').split(':'), r = a[0] === 'cadang' ? PN.cadang(a[1]) : a[0] === 'tender' ? PN.pilihTender(a[1], { projek: a[2] }) : PN.jawabKejutan(a[1], { projek: a[2] }); tab = 'p'; if (a[0] === 'cadang' && r.ok) { pilih = false; } if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok && r.lulus !== false ? 'ok' : 'ralat'); } if (U().render) { U().render(); }
+    if (a[0] === 'tender' && r.ok && W.NusaPentasDunia) { W.NusaPentasDunia.majlis('pecah', a[2]); }   // v16.63 (baris 196)
   });
   D.addEventListener('pointermove', function (ev) {
     var c = ev.target.closest ? ev.target.closest('[data-pn-carta]') : null; Array.prototype.forEach.call(D.querySelectorAll('.pn-tip'), function (x) { if (!c || !c.contains(x)) { x.hidden = true; } }); if (!c) { return; }

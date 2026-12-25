@@ -188,6 +188,8 @@ Modul utama dalam `js/`:
 | `js/usul-mp.js` | Usul percaya / tidak percaya oleh Ahli Parlimen (v16.56) |
 | `js/usul-rapor-ui.js` | Kad usul dan rapor (v16.56) |
 | `js/kahwin-3d.js` | Majlis persandingan 3D (v16.58) |
+| `js/pentas-dunia.js`, `js/pentas-dunia-ui.js` | Majlis projek 3D, konflik dunia, undian dan ucapan PBB (v16.63) |
+| `js/ip-jawatan.js` | IP bulanan daripada jawatan, had 30 (v16.62) |
 | `js/keluarga-politik.js` | Ibu bapa dan adik-beradik ahli politik (v16.59) |
 | `js/keluarga-politik-ui.js` | Kad dan modal keluarga politik (v16.59) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
@@ -403,6 +405,7 @@ node tools/ujian-istana-prn.js    # urusan Istana, PRN satu negeri, panel sisi (
 node tools/ujian-usul-rapor.js      # usul Ahli Parlimen, rapor kerajaan, wakil Bebas (EN=1)
 node tools/ujian-kahwin3d.js      # skala majlis, persandingan 3D, notis kelahiran (EN=1)
 node tools/ujian-keluarga-politik.js      # ibu bapa dan adik-beradik ahli politik, cabaran keluarga (EN=1)
+node tools/ujian-pentas-dunia.js   # majlis projek 3D, undian dan ucapan PBB
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

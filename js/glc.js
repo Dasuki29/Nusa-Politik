@@ -182,7 +182,7 @@
       return { peristiwa: ev };
     }
     if (idx(p) >= j.tamat) { tamatkan(g, p, 'tamat', kes, 'glc_tamat'); ev.push({ jenis: 'glc_tamat', mesej: 'Tempoh jawatan ' + j.nama + ' tamat.' }); return { peristiwa: ev }; }
-    simpan(g, kes, { tanpaKesukaran: true, pindahan: true, log: { tindakan: 'glc_bulanan', nama: 'GLC ' + j.nama + ': +' + rm(kes.myr) + ', +' + j.ip + ' IP', peringkat: 'bulan' } });
+    simpan(g, kes, { tanpaKesukaran: true, pindahan: true, ipPenuh: true, log: { tindakan: 'glc_bulanan', nama: 'GLC ' + j.nama + ': +' + rm(kes.myr) + ', +' + j.ip + ' IP', peringkat: 'bulan' } });
     return { peristiwa: ev };
   }
 

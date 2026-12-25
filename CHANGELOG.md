@@ -1,5 +1,20 @@
 # Catatan Perubahan
 
+## v16.63 — Majlis projek 3D, undian dan ucapan di PBB (baris 196)
+
+- `js/pentas-dunia.js` + `-ui.js`: majlis pecah tanah (tiga skala) dan perasmian (siapa memotong reben) bagi projek negara PM dan projek mega negeri; binaan 3D ikut jenis projek.
+- Konflik dunia: muncul rawak (10% sebulan, jeda 12 bulan) semasa anda PM atau Menteri Luar Negeri. Pujuk ASEAN, pinda usul, bawa pulang rakyat, kemudian undi dalam 3 bulan. Lulus dengan dua pertiga undi setuju dan bantah; 65% perang tamat jika lulus, 20% jika gagal. Selagi berlarutan: Dagangan −1 dan inflasi +0.1 sebulan.
+- Ucapan PM di PBB kini tiga pusingan (mesej, nada, janji) dengan meter tepukan; kesan asal kekal.
+- Enjin 3D: `tools/dewan3d/dunia.mjs` (`buatDunia`), `enjin.js?v=12`. Tanpa WebGL, kad yang sama dipaparkan tanpa pentas.
+- Semua negara dalam konflik ialah rekaan. Ujian unit: 419; ujian pelayar baharu: ujian-pentas-dunia.js.
+
+## v16.62 — IP bulanan jawatan, had AP 25
+
+- `js/ip-jawatan.js` (baris 199, 201): IP bulanan jawatan parti (Cawangan 1, Bahagian 2, Pusat 4, Presiden 8, sayap sama), ADUN 3 dan MP 4, dibayar tanpa redaman. Had 30 sebulan bersama jawatan lain; IP jawatan lain tidak dikurangkan.
+- IP bulanan Ketua Pembangkang, GLC dan pegawai khas kini dibayar penuh (`applyEffects` opts `ipPenuh`). Elaun Kabinet/EXCO sudah dibayar penuh sebelum ini.
+- Had simpanan AP (baris 203): 20/20/15 kepada 25/25/18.
+- Pratonton bulan menunjukkan pecahan "IP daripada jawatan". Ujian unit: 418.
+
 ## v16.61 — Adik-beradik: umur, had ahli politik (baris 204)
 
 - Adik-beradik bawah 18 tahun berstatus "Masih belajar"; kerjaya asal (`hala`) bermula apabila berumur 18 tahun, politik bermula sebagai Ahli.

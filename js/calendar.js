@@ -53,8 +53,8 @@
   var CONFIG = {
     BULAN_NAMA: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'],
     AP_BULANAN: 6,                       // AP asas sebulan bagi Biasa (v8.27: lihat AP_IKUT_KESUKARAN; v7.23: baki dibawa)
-    AP_MAKS: 20,                         // had AP terkumpul bagi Biasa (v8.27: lihat AP_IKUT_KESUKARAN)
-    AP_IKUT_KESUKARAN: { EASY: { bulanan: 7, maks: 20 }, NORMAL: { bulanan: 6, maks: 20 }, HARDCORE: { bulanan: 5, maks: 15 } },   // v8.27
+    AP_MAKS: 25,                         // had AP terkumpul bagi Biasa (v8.27: lihat AP_IKUT_KESUKARAN)
+    AP_IKUT_KESUKARAN: { EASY: { bulanan: 7, maks: 25 }, NORMAL: { bulanan: 6, maks: 25 }, HARDCORE: { bulanan: 5, maks: 18 } },   // v8.27; v16.62: had 20/20/15 -> 25/25/18
     AP_BONUS: { wakil: 1, menteri: 2 },  // v8.27: bonus AP sebulan bagi ADUN / MP / EXCO Negeri (+1) dan Menteri ke atas (+2)
     PERINGKAT_PARTI: ['cawangan', 'bahagian', 'pusat'],   // v8.12: elaun asas dan elaun jawatan parti DIHAPUSKAN; lihat js/kerjaya.js (pendapatan kerjaya, kos operasi, elaun rasmi YB)
     // v3.8: sokongan susut setiap bulan jika tidak dijaga. Pemegang jawatan menanggung susutan Akar Umbi tambahan.
@@ -612,6 +612,8 @@
 
     var KAB = muat('MyPolitikKabinet', 'kabinet.js');                                           // v7.4: elaun & acara pentadbiran bulanan
     if (KAB && KAB.prosesBulan) { peristiwa = peristiwa.concat(KAB.prosesBulan().peristiwa || []); }
+    var IPJ = muat('MyPolitikIPJawatan', 'ip-jawatan.js');                                      // v16.62: IP bulanan jawatan parti dan wakil rakyat
+    if (IPJ && IPJ.prosesBulan) { peristiwa = peristiwa.concat(IPJ.prosesBulan().peristiwa || []); }
     var MOF = muat('MyPolitikMOF', 'mof.js');                                                    // v13.70: rizab, inflasi dan kepuasan rakyat (Menteri Kewangan)
     if (MOF && MOF.prosesBulan) { peristiwa = peristiwa.concat(MOF.prosesBulan().peristiwa || []); }
     var KDN = muat('MyPolitikKDN', 'kdn.js');                                                    // v13.72: ketenteraman awam, kebebasan sivil (Menteri Dalam Negeri)
@@ -636,6 +638,7 @@
     var KEM = muat('MyPolitikKementerian', 'kementerian.js');                                    // v13.77: kementerian generik (Pendidikan, Kesihatan, Ekonomi)
     [['MyPolitikKPM', 'kpm.js'], ['MyPolitikKKM', 'kkm.js'], ['MyPolitikKE', 'ke.js'], ['MyPolitikKPKT', 'kpkt.js'], ['MyPolitikSabahKM', 'sabah-km.js'], ['MyPolitikSarawakPremier', 'sarawak-premier.js'], ['MyPolitikMBKM', 'mb-km.js']].forEach(function (x) { muat(x[0], x[1]); });
     if (KEM && KEM.senarai) { KEM.senarai().forEach(function (mk) { peristiwa = peristiwa.concat(mk.prosesBulan().peristiwa || []); }); }
+    var PDn = muat('MyPolitikPentasDunia', 'pentas-dunia.js'); if (PDn) { peristiwa = peristiwa.concat(PDn.prosesBulan().peristiwa || []); }   // v16.63: konflik dunia dan undian PBB
     var IGT = muat('MyPolitikIntegriti', 'integriti.js');                                       // v7.58: Whip, Disiplin Parti & Audit SPRM
     if (IGT && IGT.prosesBulan) { peristiwa = peristiwa.concat(IGT.prosesBulan().peristiwa || []); }
     var MDA = muat('MyPolitikMedia', 'media.js');                                                // v7.59: Jentera Media Digital (sidang media rawak, persepsi)

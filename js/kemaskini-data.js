@@ -17,6 +17,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.63', t:'2026-12-25', r:['Majlis projek 3D dan undian PBB','3D project ceremonies and UN votes'], b:[
+      { i:'🏗️', w:2, ke:'tindakan:kerajaan', t:['Lancar dan rasmikan projek dalam 3D','Launch and open projects in 3D'], d:['PM dan ketua kerajaan negeri: majlis pecah tanah, kemudian potong reben apabila projek siap.','PMs and state leaders: a groundbreaking ceremony, then a ribbon cutting when the project is done.'] },
+      { i:'🗳️', w:3, ke:'tindakan:kerajaan', t:['Malaysia mengundi di PBB','Malaysia votes at the UN'], d:['Perang antara negara rekaan. Pujuk, pinda usul, kemudian undi. Kesannya kepada dagangan dan hubungan.','A war between fictional countries. Persuade, amend, then vote. It affects trade and relations.'] },
+      { i:'🎙️', w:5, ke:'tindakan:kerajaan', t:['PM berucap di pentas PBB','The PM speaks at the UN'], d:['Setiap September: pilih mesej, nada dan janji anda. Tepukan dewan menentukan kesannya.','Every September: choose your message, tone and promise. The applause decides the effect.'] }
+    ], f:[] },
+    { v:'v16.62', t:'2026-12-25', r:['IP bulanan daripada jawatan, had AP 25','Monthly IP from posts, AP cap 25'], b:[
+      { i:'⭐', w:3, ke:'tindakan:utama', t:['Jawatan memberi IP setiap bulan','Posts give IP every month'], d:['Cawangan +1, Bahagian +2, Pusat +4, Presiden +8, ADUN +3, MP +4. Had 30 sebulan.','Branch +1, Division +2, National +4, President +8, State +3, MP +4. Cap 30 a month.'] },
+      { i:'⚡', w:1, ke:'tindakan:utama', t:['Simpan lebih banyak AP','Save up more AP'], d:['Had simpanan AP naik daripada 20 kepada 25. Hardcore: 15 kepada 18.','The AP cap rises from 20 to 25. Hardcore: from 15 to 18.'] }
+    ], f:[] },
     { v:'v16.61', t:'2026-12-25', r:['Adik-beradik lebih realistik','More realistic siblings'], b:[], f:[
       ['Adik-beradik bawah 18 tahun kini masih belajar, bukan ahli politik.','Siblings under 18 are now still in school, not politicians.'],
       ['Tidak semua adik-beradik jadi ahli politik: satu, atau dua dalam keluarga besar.','Not every sibling is a politician: one, or two in a large family.'],

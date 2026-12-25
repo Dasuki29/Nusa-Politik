@@ -9,7 +9,7 @@
   function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en'); }
   function ix(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function baris(a, b, c, act, teks, sebab) { return '<div class="prkl-act"><div><b>' + a + '</b><small>' + b + '</small>' + (c ? '<small>' + c + '</small>' : '') + '</div><button type="button" class="btn btn--sm' + (sebab ? '' : ' btn--gold') + '" data-lp="' + act + '"' + (sebab ? ' disabled' : '') + '>' + esc(teks) + '</button></div>'; }
-  function gaji(d) { return '<span>Gaji ' + rm(d.gaji) + ' sebulan</span> · <span>IP +' + W.NusaIP(d.ipBulan) + ' sebulan</span>'; }
+  function gaji(d) { return '<span>Gaji ' + rm(d.gaji) + ' sebulan</span> · <span>IP +' + d.ipBulan + ' sebulan</span>'; }
   var buka = false;
   D.addEventListener('toggle', function (ev) { var t = ev.target; if (t && t.parentElement && t.parentElement.classList && t.parentElement.classList.contains('pg-lantik')) { buka = t.open; } }, true);
   /** v16.57 (baris 189): tugas, laporan dan rekod pembantu. */
