@@ -8,6 +8,33 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.88 */
+  ["🌐 Malaysia di mata dunia", "🌐 Malaysia in the eyes of the world"],
+  ["Berpengaruh", "Influential"],
+  ["Dihormati", "Respected"],
+  ["Terpinggir", "Sidelined"],
+  ["Terasing", "Isolated"],
+  ["Berbanding tahun lalu", "Compared with last year"],
+  ["Tempat di ASEAN", "ASEAN rank"],
+  ["🤝 Hubungan luar", "🤝 Foreign relations"],
+  ["Hubungan luar", "Foreign relations"],
+  ["Dibekukan", "Frozen"],
+  ["Hubungan paling lemah", "Weakest relationship"],
+  ["Soal di Dewan", "Question in Parliament"],
+  ["Perubahan terkini", "Recent changes"],
+  ["Kesan kedudukan", "Effects of standing"],
+  ["70 ke atas: populariti parti pemerintah naik setiap tiga bulan, dan pelabur asing lebih mudah dipujuk.", "70 and above: the ruling party's popularity rises every three months, and foreign investors are easier to win over."],
+  ["Bawah 30: prestasi Menteri Luar turun dan pelabur asing lebih sukar dipujuk.", "Below 30: the Foreign Minister's performance drops and foreign investors are harder to win over."],
+  ["Hubungan bawah 25 dibekukan, dan dagangan merosot setiap bulan.", "Relations below 25 are frozen, and trade falls every month."],
+  ["Kedudukan ini dikira dalam rapor kerajaan.", "This standing counts in the government report card."],
+  ["Pendirian tegas dalam isu antarabangsa", "Firm stand on an international issue"],
+  ["Isu antarabangsa diabaikan", "International issue ignored"],
+  ["Dibuka jika kedudukan bawah {a}.", "Opens when the standing is below {a}."],
+  ["Soalan anda menarik perhatian media. Populariti parti anda +{a}, IP +{b}. Markah rapor kerajaan {c}.", "Your question caught the media's attention. Your party's popularity +{a}, IP +{b}. Government report score {c}."],
+  ["Menteri menjawab dengan yakin. Reputasi anda {a}.", "The minister answered with confidence. Your Reputation {a}."],
+  ["Soalan Dewan: kedudukan diplomatik negara", "Parliament question: the country's diplomatic standing"],
+  ["Suara Dunia", "Voice of the World"],
+  ["Capai kedudukan diplomatik 75 sebagai Perdana Menteri atau Menteri Luar Negeri.", "Reach a diplomatic standing of 75 as Prime Minister or Foreign Minister."],
   /* v16.87 */
   ["Anda sakit dan belum dirawat", "You are ill and untreated"],
   ["Watak ini meninggal tanpa amaran", "This character died without warning"],

@@ -106,7 +106,7 @@
     return o;
   }
   function kod(o) { return AWALAN + b64enc(JSON.stringify(o)); }
-  function teksFail(o) { return JSON.stringify(o); }
+  function teksFail(o) { return JSON.stringify(o).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); }); }   // v16.89 (baris 340): ASCII sahaja, tidak rosak apabila dipindahkan
 
   /** Urai kod NUSA1 atau teks JSON. Pulang { ok, data, ringkas } atau { ok:false, ralat }. */
   function urai(teks) {

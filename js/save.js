@@ -55,7 +55,7 @@
   function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
 
-  /* v16.88 (maklum balas baris 53, 64, 305: simpanan "hilang", diminta daftar semula): storan yang PENUH masih boleh dibaca.
+  /* v16.90 (maklum balas baris 53, 64, 305: simpanan "hilang", diminta daftar semula): storan yang PENUH masih boleh dibaca.
      Dahulu ujian tulis yang gagal kerana kuota penuh membuat storan() pulang null, jadi loadPlayer() tidak nampak watak
      walaupun simpanan masih ada, dan halaman utama meminta pemain mendaftar semula. Kini ralat kuota tidak menyembunyikan
      storan: bacaan diteruskan, dan tulisan cuba melapangkan ruang dahulu (lapangkan). */
@@ -294,11 +294,11 @@
       normalisasi(profil);
       var sr = selamatSerial(profil);
       sebelum = s.getItem(KEY);
-      tulisLapang(s, KEY, sr.teks);                                                                              // v16.88: storan penuh: lapangkan ruang dan cuba lagi
+      tulisLapang(s, KEY, sr.teks);                                                                              // v16.90: storan penuh: lapangkan ruang dan cuba lagi
       var balik = JSON.parse(s.getItem(KEY));
       if (!sah(balik) || balik.id !== profil.id) { throw new Error('semakan gagal'); }
       var lama = null; try { lama = sebelum ? JSON.parse(sebelum) : null; } catch (x) { lama = null; }
-      /* v16.88: simpanan utama sudah ditulis dan disahkan. Jika sandaran gagal ditulis (storan penuh), sandaran lama kekal
+      /* v16.90: simpanan utama sudah ditulis dan disahkan. Jika sandaran gagal ditulis (storan penuh), sandaran lama kekal
          dan simpanan utama TIDAK diundur (dahulu kemajuan terkini dibuang hanya kerana sandaran tidak muat). */
       try {
         if (lama && sah(lama) && lama.id === profil.id && sebelum !== sr.teks) { tulisLapang(s, KEY_BAK, sebelum); }   // sandaran = simpanan sah terakhir watak yang sama
@@ -341,10 +341,10 @@
   function snapshot(buka) { snapAras = Math.max(0, snapAras + (buka ? 1 : -1)); if (!snapAras) { snapCache = null; } }
   /* v16.86 (baris 332): simpanan yang pernah dibaca dengan pengekodan salah ("✓" menjadi "â"): pulihkan simbol. Hanya jujukan UTF-8 yang sah ditukar. */
   var CP1252 = '\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u017d\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u017e\u0178', BAIT1252 = [0x80, 0x82, 0x83, 0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x8b, 0x8c, 0x8e, 0x91, 0x92, 0x93, 0x94, 0x95, 0x96, 0x97, 0x98, 0x99, 0x9a, 0x9b, 0x9c, 0x9e, 0x9f];
-  var BT = '[\\u0080-\\u00bf' + CP1252 + ']', RE_ROSAK = new RegExp('[\\u00c2-\\u00df][\\u0080-\\u00bf]|[\\u00e2\\u00ef]' + BT + '{2}|\\u00f0' + BT + '{3}', 'g'), RE_UJI = new RegExp(RE_ROSAK.source);
+  var BT = '[\\u0080-\\u00bf' + CP1252 + ']', RE_ROSAK = new RegExp('[\\u00c2-\\u00df][\\u0080-\\u00bf]|[\\u00e2\\u00ef]' + BT + '{2}|[\\u00f0\\u011f]' + BT + '{3}', 'g'), RE_UJI = new RegExp(RE_ROSAK.source);
   function pulihTeks(t) {
     t = String(t); for (var n = 0; n < 3 && RE_UJI.test(t); n++) {
-      var b = t.replace(RE_ROSAK, function (z) { try { return decodeURIComponent(z.split('').map(function (c) { var i = CP1252.indexOf(c), k = i >= 0 ? BAIT1252[i] : c.charCodeAt(0); return '%' + k.toString(16); }).join('')); } catch (e) { return z; } });
+      var b = t.replace(RE_ROSAK, function (z) { try { return decodeURIComponent(z.split('').map(function (c) { var i = CP1252.indexOf(c), k = i >= 0 ? BAIT1252[i] : c === '\u011f' ? 0xf0 : c.charCodeAt(0); /* v16.89 (baris 340): ISO-8859-9 */ return '%' + k.toString(16); }).join('')); } catch (e) { return z; } });
       if (b === t) { break; } t = b;
     } return t;
   }

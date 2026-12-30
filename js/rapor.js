@@ -27,7 +27,8 @@
   function b1(n) { return Math.round(n * 10) / 10; }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   var CONFIG = { JANJI: 5, RUU: 0.75, PROJEK: 0.022, JANJI_BULAN: 0.075, SIDANG: [3, 7, 10], MAKS: 6 };
-  var UKUR = [['ekonomi', '💹', 'Ekonomi'], ['kesihatan', '🏥', 'Kesihatan'], ['pendidikan', '🎓', 'Pendidikan'], ['integriti', '⚖️', 'Integriti']];
+  var UKUR = [['ekonomi', '💹', 'Ekonomi'], ['kesihatan', '🏥', 'Kesihatan'], ['pendidikan', '🎓', 'Pendidikan'], ['integriti', '⚖️', 'Integriti'], ['diplomatik', '🌐', 'Diplomatik']];
+  function DIP() { return modul('MyPolitikDiplomatik', 'diplomatik.js'); }   // v16.88 (baris 331)
 
   function kunci(p) { var k = p && p.kerusiNasional; return k && k.tahun ? String(k.tahunPL || k.tahun) : 'mula'; }
   function bn(p, g) { return S().rngBerbenih(String(p.id || 'nusa') + '|rapor|' + g); }
@@ -58,7 +59,7 @@
     return J.CONFIG.UTAMA.map(function (nm) {
       var b = l.filter(function (z) { return z.portfolio === nm; })[0]; if (!b || !b.menteri) { return null; }
       var g = x.ganti && x.ganti[nm], r = bn(p, x.kunci + '|' + nm + '|' + (g ? g.n : 0)), s = 34 + r() * 48, r2 = bn(p, x.kunci + '|' + nm + '|' + p.tahun), anda = b.menteri === p.nama;
-      s += (r2() - 0.5) * 12; if (PADAN[nm]) { s = s * 0.6 + v[PADAN[nm]] * 0.4; } if (typeof kpi[nm] === 'number') { s = kpi[nm]; } if (anda && typeof kb.governanceRating === 'number') { s = kb.governanceRating; }
+      s += (r2() - 0.5) * 12; if (PADAN[nm]) { s = s * 0.6 + v[PADAN[nm]] * 0.4; } if (nm === 'Menteri Luar Negeri' && DIP()) { var dn = DIP().nilai(p); s = s * 0.8 + dn * 0.2 - (dn < 30 ? 3 : 0); } if (typeof kpi[nm] === 'number') { s = kpi[nm]; } if (anda && typeof kb.governanceRating === 'number') { s = kb.governanceRating; }
       return { portfolio: nm, pendek: pendek(nm), nama: b.menteri, skor: Math.round(clamp(s, 5, 98)), anda: anda };
     }).filter(Boolean);
   }
@@ -74,7 +75,7 @@
   /* ---------- rapor ---------- */
   function gred(n) { var M = L(); return M && M.gred ? M.gred(n) : n >= 75 ? 'B+' : n >= 65 ? 'B' : n >= 50 ? 'C' : 'D'; }
   function kira(p, x0) {
-    var x = x0 || getR(p), v = indeks(p, x), u = UKUR.map(function (z) { return { kod: z[0], ikon: z[1], nama: z[2], nilai: Math.round(v[z[0]]) }; }), j = janjiN(p, x), s = siapN(p, x), k1 = kedudukan(p, { v: v });
+    var x = x0 || getR(p), v = indeks(p, x), u = UKUR.map(function (z) { return { kod: z[0], ikon: z[1], nama: z[2], nilai: z[0] === 'diplomatik' ? (DIP() ? DIP().nilai(p) : 50) : Math.round(v[z[0]]) }; }), j = janjiN(p, x), s = siapN(p, x), k1 = kedudukan(p, { v: v });
     var pu = u.reduce(function (a, z) { return a + z.nilai; }, 0) / u.length, m = menteri(p).slice().sort(function (a, b) { return b.skor - a.skor; });
     var awal = Math.max(0, 1 - (idx(p) - (x.mula || 0)) / 24);   // awal penggal: belum sempat menunaikan janji
     var skor = Math.round(clamp(awal * 16 + pu * 0.75 + j.tepat / j.jumlah * 16 + Math.min(12, s * 4) + Math.min(7, x.ruu * 0.6) + (x.k0 - k1) * 2 + x.imej, 0, 100));

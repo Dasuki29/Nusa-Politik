@@ -83,7 +83,7 @@
   function jadual(x) { return Object.keys(x.lain).map(function (n) { return { nama: n, nilai: x.lain[n], anda: false }; }).concat([{ nama: 'Malaysia', nilai: purata(x.v), anda: true }]).sort(function (a, b) { return b.nilai - a.nilai; }); }
   function kedudukan(x) { return jadual(x).map(function (z) { return z.anda; }).indexOf(true) + 1; }
   function guna(x, f, kekal) { KU.forEach(function (k) { if (f[k]) { x.v[k] = b1(clamp(x.v[k] + f[k], 0, 100)); if (kekal) { x.tambah[k] = clamp((x.tambah[k] || 0) + f[k], -15, 25); } } }); }
-  function simpan(x, kesan, log, patch) { return S().applyEffects(kesan || {}, { kiraTindakan: false, patch: Object.assign({ lpm: x }, patch || {}), log: log ? { tindakan: 'legasi_pm', nama: log, peringkat: 'ahli' } : undefined }); }
+  function simpan(x, kesan, log, patch) { var DI = patch && patch.kln && log ? modul('MyPolitikDiplomatik', 'diplomatik.js') : null; if (DI) { patch = Object.assign({}, patch, DI.catat(patch.kln, log)); } return S().applyEffects(kesan || {}, { kiraTindakan: false, patch: Object.assign({ lpm: x }, patch || {}), log: log ? { tindakan: 'legasi_pm', nama: log, peringkat: 'ahli' } : undefined }); }
   function lpop(n) { var K = KB(); if (K && K.laras && n) { K.laras({ pop: n }); } }
   function rizab(p, patch, tambah) { if (!(p.mof && typeof p.mof === 'object')) { return false; } var m = salin(p.mof); m.nationalTreasury = b1((Number(m.nationalTreasury) || 0) + tambah); patch.mof = m; return true; }
   function hub(p) { var K = KL(); return salin(K.getKLN(p)); }
@@ -123,7 +123,8 @@
 
   /* ---------- 💼 Pelaburan asing ---------- */
   function stabil(p) { var P = modul('MyPolitikPM', 'pm.js'); try { return Number(P.getPM(salin(p)).cabinetStability) || 50; } catch (e) { return 50; } }
-  function peluangPelabur(p, z, sy) { var m = KL().getKLN(p); return clamp(CONFIG.PELABUR.asas + (m.hubungan[z.blok] - 50) / 200 + (m.tradeIndex - 50) / 250 + (stabil(p) - 50) / 300 + SYARAT[sy].peluang, 0.1, 0.92); }
+  function peluangPelabur(p, z, sy) { var m = KL().getKLN(p); return clamp(CONFIG.PELABUR.asas + (m.hubungan[z.blok] - 50) / 200 + (m.tradeIndex - 50) / 250 + (stabil(p) - 50) / 300 + SYARAT[sy].peluang + dip(p, 'bonusPelabur'), 0.1, 0.92); }
+  function dip(p, f) { var DI = modul('MyPolitikDiplomatik', 'diplomatik.js'); return DI && DI[f] ? DI[f](p) : 0; }   // v16.88
   function rundingPelabur(id, sy, o) {
     var C = CONFIG.PELABUR, c = sedia(C.ap), z = cari(PELABUR, id), T = SYARAT[sy]; if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (!z || !T || !c.x.tawar || c.x.tawar.ids.indexOf(id) < 0) { return { ok: false, ralat: 'Tawaran ini sudah tamat.' }; }
     if (c.x.runding === idx(c.p)) { return { ok: false, ralat: 'Satu rundingan pelabur sebulan.' }; }
@@ -158,11 +159,11 @@
   function pop(p) { var K = KB(), k = K ? K.getKabinet(p) : {}; return Number(k.popularitiNasional) || 50; }
   function skorIntegriti(p) { var I = modul('MyPolitikIntegriti', 'integriti.js'); try { return Number(I.getIntegriti(p).skor) || 50; } catch (e) { return 50; } }
   function negeriMB(p) { var P = PN(), r = null; try { r = P.ringkasan(p); } catch (e) { r = null; } return r ? { indeks: r.indeks, k: r.kedudukan, negeri: r.negeri } : { indeks: 50, k: 7, negeri: p.negeri }; }
-  function petik(p, x, jwt) { var n = jwt === 'MB' ? negeriMB(p) : null; return { kunci: kunciPR(p), mula: idx(p), k: n ? n.k : kedudukan(x), indeks: n ? n.indeks : b1(purata(x.v)), fdi: x.fdi.length, janjian: x.janjian.length, siap: n ? siapMB(p) : Object.keys(x.siap).length, negeri: n ? n.negeri : '', bil: x.rekod.filter(function (r) { return r.jwt === jwt; }).length + 1 }; }
+  function petik(p, x, jwt) { var n = jwt === 'MB' ? negeriMB(p) : null; return { dp: dip(p, 'nilai'), kunci: kunciPR(p), mula: idx(p), k: n ? n.k : kedudukan(x), indeks: n ? n.indeks : b1(purata(x.v)), fdi: x.fdi.length, janjian: x.janjian.length, siap: n ? siapMB(p) : Object.keys(x.siap).length, negeri: n ? n.negeri : '', bil: x.rekod.filter(function (r) { return r.jwt === jwt; }).length + 1 }; }
   /** Prestasi penggal semasa: { jwt, bil, dari, tahunMula, k0, k1, fdi, janjian, siap, janji, skor, gred, ... } atau null. */
   function kira(p, x, jwt) {
     var a = x.penggal[jwt]; if (!a) { return null; } var mb = jwt === 'MB', n = mb ? negeriMB(p) : null, fdi = x.fdi.slice(a.fdi).reduce(function (t, z) { return t + z.rm; }, 0);
-    var o = { jwt: jwt, bil: a.bil, negeri: a.negeri, tahunMula: Math.floor((a.mula - 1) / 12), tahun: p.tahun, bulan: Math.max(0, idx(p) - a.mula), k0: a.k, k1: mb ? n.k : kedudukan(x), indeks0: a.indeks, indeks1: mb ? n.indeks : b1(purata(x.v)), fdi: mb ? 0 : fdi, janjian: mb ? 0 : x.janjian.length - a.janjian, siap: Math.max(0, (mb ? siapMB(p) : Object.keys(x.siap).length) - a.siap), janji: janji(p), pop: Math.round(pop(p)), integriti: Math.round(skorIntegriti(p)) };
+    var o = { d0: mb || a.dp === undefined ? null : a.dp, d1: mb ? null : dip(p, 'nilai'), jwt: jwt, bil: a.bil, negeri: a.negeri, tahunMula: Math.floor((a.mula - 1) / 12), tahun: p.tahun, bulan: Math.max(0, idx(p) - a.mula), k0: a.k, k1: mb ? n.k : kedudukan(x), indeks0: a.indeks, indeks1: mb ? n.indeks : b1(purata(x.v)), fdi: mb ? 0 : fdi, janjian: mb ? 0 : x.janjian.length - a.janjian, siap: Math.max(0, (mb ? siapMB(p) : Object.keys(x.siap).length) - a.siap), janji: janji(p), pop: Math.round(pop(p)), integriti: Math.round(skorIntegriti(p)) };
     var s = 45 + (o.k0 - o.k1) * 5 + (o.indeks1 - o.indeks0) * 1.5 + o.siap * (mb ? 5 : 8) + Math.min(20, o.fdi * 0.6) + o.janjian * 4 + (o.pop - 50) * 0.3 + (o.integriti - 50) * 0.2 + (o.janji && o.janji.jumlah ? (o.janji.tepat / o.janji.jumlah) * 10 : 0);
     o.skor = Math.round(clamp(s, 0, 100)); o.gred = gred(o.skor); return o;
   }

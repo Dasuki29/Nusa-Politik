@@ -977,6 +977,7 @@
     }
     $('r-tahun').textContent = labelTahun(p.tahun);
     if (W.NusaPenyakitUI) { W.NusaPenyakitUI.jalur(p); }   // v16.87
+    if (W.NusaDiplomatikUI) { W.NusaDiplomatikUI.pasang(p); }   // v16.88
     var seterusnya = E ? E.tahunPemilihanSeterusnya(p.tahun) : p.tahun;
     $('r-tahun-sub').textContent = (tk ? 'Bulan ' + tk.bulan + ' (' + tk.namaBulan + ') · ' : '') + (pem ? 'Pertandingan & kempen dibuka' : 'Perwakilan tahunan dibuka · jawatan ' + seterusnya);
     renderTakwim(p, tk);
