@@ -146,7 +146,7 @@
     return { ok: true, mesej: z.nama + ' dilancarkan (' + C.nama + ').' };
   }
 
-  /** v16.90 (baris 337): lawatan tapak: kemajuan sebulan setengah lebih awal, kos bahagian itu dibayar sekarang. Sekali sebulan. */
+  /** v16.91 (baris 337): lawatan tapak: kemajuan sebulan setengah lebih awal, kos bahagian itu dibayar sekarang. Sekali sebulan. */
   function sebabTapak(p, x, j) {
     var T = CONFIG.TAPAK, z = cari(PROJEK, j.id); return x.tapak === idx(p) ? 'Satu lawatan tapak sebulan.' : (Number(p.ap) || 0) < T.ap ? 'AP tidak mencukupi.' : x.dana < kosTapak(z, j) ? 'Dana pembangunan tidak cukup.' : '';
   }

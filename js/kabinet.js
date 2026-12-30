@@ -492,7 +492,7 @@
   }
   /* ---------- KPI ---------- */
   function labelKPI(n) { return n >= 80 ? 'Cemerlang' : n >= 60 ? 'Baik' : n >= 40 ? 'Sederhana' : n >= CONFIG.RATING_RENDAH ? 'Lemah' : 'Kritikal'; }
-  /** v16.90 (baris 339): sebab hilang jawatan disimpan supaya pemain sentiasa nampak, walaupun notis terlepas. */
+  /** v16.91 (baris 339): sebab hilang jawatan disimpan supaya pemain sentiasa nampak, walaupun notis terlepas. */
   function catatHilang(p, k, sebab) { return { hilangJawatan: { nama: k.portfolioName || (TAHAP[k.roleLevel] || {}).nama || '', tahap: k.roleLevel, sebab: sebab, i: (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), tahun: p.tahun, bulan: p.bulan, bulanJawatan: k.bulanBerjawatan || 0, lihat: false } }; }
   function hilang(p) { var x = p && p.hilangJawatan; return x && x.sebab && !getKabinet(p).hasGovernmentRole && (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1) - x.i <= 6 ? x : null; }
   function tutupHilang() { var p = S().loadPlayer(); if (!p || !p.hilangJawatan) { return { ok: false }; } return S().applyEffects({}, { kiraTindakan: false, patch: { hilangJawatan: null } }); }

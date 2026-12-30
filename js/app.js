@@ -1241,7 +1241,7 @@
 
   /** Kad "Jawatan & Mandat": semua jawatan dipegang (berbilang peringkat) dan mandat perwakilan tahun ini. */
   /** Banner status disiplin: siasatan, gantung, larangan, pecat (Fasal 20). */
-  /** v16.90 (baris 339): kenapa jawatan kerajaan hilang (kekal 6 bulan atau sehingga ditutup). */
+  /** v16.91 (baris 339): kenapa jawatan kerajaan hilang (kekal 6 bulan atau sehingga ditutup). */
   function bannerHilang(p) {
     var K9 = W.MyPolitikKabinet, x = K9 && K9.hilang ? K9.hilang(p) : null; if (!x) { return ''; }
     var s = x.sebab, tip = /dibubarkan untuk pilihan raya/.test(s) ? 'Tuntut semula jawatan jika parti anda membentuk kerajaan selepas pilihan raya.' : /hilang kepercayaan majoriti|hilang sokongan majoriti/.test(s) ? 'Kestabilan kerajaan negeri jatuh ke 0. Lain kali, naikkan kestabilan di Pejabat ketua kerajaan negeri sebelum ia di bawah 30.' : /tadbir urus terlalu rendah/.test(s) ? 'KPI anda terlalu rendah beberapa bulan berturut-turut. Jawab isu kementerian setiap bulan.' : /Risiko rombakan/.test(s) ? 'Risiko rombakan terlalu tinggi. Ia turun apabila KPI baik.' : /hilang majoriti/.test(s) ? 'Kerajaan memerlukan majoriti kerusi. Jaga hubungan dengan parti rakan.' : '';
@@ -2299,7 +2299,7 @@
       if (a && a.amaran && a.cabaranBaru) { r.peristiwa = (r.peristiwa || []).concat([{ jenis: 'cabaran_jawatan', mesej: a.cabaranBaru.mesej }]); }
       else if (a && a.amaran) { toast(a.mesej, 'ralat'); }
     }
-    var hl9 = W.MyPolitikKabinet && W.MyPolitikKabinet.hilang ? W.MyPolitikKabinet.hilang(S.loadPlayer()) : null;   // v16.90 (baris 339): sebab sentiasa dipaparkan
+    var hl9 = W.MyPolitikKabinet && W.MyPolitikKabinet.hilang ? W.MyPolitikKabinet.hilang(S.loadPlayer()) : null;   // v16.91 (baris 339): sebab sentiasa dipaparkan
     if (hl9 && !hl9.lihat) { if (!(r.peristiwa || []).some(function (z) { return z && (z.jenis === 'kabinet_rombak' || z.jenis === 'pru_isytihar'); })) { r.peristiwa = (r.peristiwa || []).concat([{ jenis: 'kabinet_rombak', mesej: hl9.sebab }]); } S.applyEffects({}, { kiraTindakan: false, patch: { hilangJawatan: Object.assign({}, hl9, { lihat: true }) } }); }
     await urusPeristiwa(r.peristiwa);
     if (W.MyPolitikNegeri) { await tawarkanLobi(W.MyPolitikNegeri); await tawarkanLobi(W.MyPolitikNegeri.sayap); await urusNegeri(W.MyPolitikNegeri); await urusNegeri(W.MyPolitikNegeri.sayap); }   // v7.34/36: lobi & lantikan (induk dan sayap)
@@ -2456,7 +2456,7 @@
     else if (act === 'tn-sub') { subTindakan(t.getAttribute('data-v')); }
     else if (act === 'prk-bebas' || act === 'prk-tidak') { var rPk = W.MyPolitikLompat.pilihPRK(act === 'prk-bebas' ? 'bebas' : 'tidak'); toast(rPk.ok ? rPk.mesej : rPk.ralat, rPk.ok ? 'ok' : 'ralat'); render(); }   // v14.66
     else if (act === 'lebih-masa') { if (W.NusaLebihUI) { W.NusaLebihUI.buka(); } }   // v16.19
-    else if (act === 'tutup-hilang') { if (W.MyPolitikKabinet && W.MyPolitikKabinet.tutupHilang) { W.MyPolitikKabinet.tutupHilang(); render(); } }   // v16.90
+    else if (act === 'tutup-hilang') { if (W.MyPolitikKabinet && W.MyPolitikKabinet.tutupHilang) { W.MyPolitikKabinet.tutupHilang(); render(); } }   // v16.91
     else if (act === 'pf-keluarga') { setTab('profil'); subProfil('keluarga'); }   // v14.64: Percutian dipindah ke Keluarga
     else if (act === 'pecat-dibaca') { S.applyEffects({}, { kiraTindakan: false, patch: { notisPecat: kunciPecat(statusAhli(S.loadPlayer())) } }); render(); }   // v16.56
     else if (act === 'pf-sub') { subProfil(t.getAttribute('data-v')); }   // v14.20: sub-tab Profil   // v14.19: sub-tab Tindakan

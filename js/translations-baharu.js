@@ -8,7 +8,7 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
-  /* v16.90 */
+  /* v16.91 */
   ["Kenapa anda hilang jawatan", "Why you lost your post"],
   ["Tuntut semula jawatan jika parti anda membentuk kerajaan selepas pilihan raya.", "Claim the post again if your party forms the government after the election."],
   ["Kestabilan kerajaan negeri jatuh ke 0. Lain kali, naikkan kestabilan di Pejabat ketua kerajaan negeri sebelum ia di bawah 30.", "State government stability fell to 0. Next time, raise it in the state leader's office before it drops below 30."],

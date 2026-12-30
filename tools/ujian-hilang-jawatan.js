@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   Nusa Politik — tools/ujian-hilang-jawatan.js   (v16.90, baris 337, 339)
+   Nusa Politik — tools/ujian-hilang-jawatan.js   (v16.91, baris 337, 339)
    Ujian pelayar (telefon): sebab hilang jawatan, lawatan tapak projek negara.
    EN=1: tiada BM bocor. SKRIN=awalan: simpan tangkapan. Guna: node tools/ujian-hilang-jawatan.js
    ========================================================================== */

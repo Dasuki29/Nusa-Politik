@@ -1,10 +1,17 @@
 # Catatan Perubahan
 
-## v16.90 — Sebab hilang jawatan, lawatan tapak, mod gelap
+## v16.91 — Sebab hilang jawatan, lawatan tapak, mod gelap
 
 - Baris 339: `js/kabinet.js` hilangJawatan: sebab disimpan bagi semua laluan (rombakan, lucut, pembubaran, disiplin) dan dipaparkan 6 bulan.
 - Baris 337: `js/legasi-pm.js` lawatTapak.
 - Threads: butang babak `js/mini-3d.js` tidak terbaca dalam mod gelap; ujian kontras ditambah.
+
+## v16.90 — Simpanan tidak hilang apabila storan penuh
+
+- Baris 53, 64, 305 (simpanan hilang, diminta daftar semula): `js/save.js` `storan()` membuat ujian tulis kecil sebelum setiap bacaan pertama. Apabila storan pelayar penuh, ujian itu gagal dan `loadPlayer()` pulang `null`, jadi halaman utama meminta pemain mendaftar semula walaupun simpanan masih ada. Kini storan yang penuh masih dibaca.
+- Apabila storan penuh semasa menyimpan, gambar Undo (`myPolitik_undo`, dua salinan simpanan) dibuang dan simpanan dicuba sekali lagi.
+- Jika hanya sandaran (`myPolitik_player_bak`) tidak muat, simpanan utama tidak lagi diundur; sandaran lama kekal.
+- Ujian: 4 ujian `simpanan: storan penuh …` dalam `tools/ujian.js`.
 
 ## v16.89 — Simbol "ğ" dalam simpanan
 

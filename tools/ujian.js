@@ -53,6 +53,69 @@ ujian('simpanan: profil rosak dipulihkan daripada sandaran', () => {
   betul(S.diPulihkan(), 'bendera dipulihkan tidak ditetapkan');
 });
 
+/* v16.90 (baris 53, 64, 305): storan pelayar penuh. Pembalut berkuota atas storan ujian; objek baharu = muat semula halaman. */
+function storanBerkuota(asal, kuota) {
+  const m = asal._peta, jum = () => { let t = 0; m.forEach((v, k) => { t += k.length + v.length; }); return t; };
+  return {
+    getItem: (k) => asal.getItem(k), removeItem: (k) => asal.removeItem(k), clear: () => asal.clear(), key: (i) => asal.key(i),
+    get length() { return asal.length; }, _peta: m, _jum: jum,
+    setItem: (k, v) => { v = String(v); const lama = m.has(k) ? k.length + m.get(k).length : 0; if (jum() - lama + k.length + v.length > kuota) { const e = new Error('kuota'); e.name = 'QuotaExceededError'; throw e; } m.set(k, v); }
+  };
+}
+function denganKuota(lebih, fn) {
+  const asal = globalThis.localStorage, st = storanBerkuota(asal, 0);
+  const kuota = st._jum() + lebih; const s2 = storanBerkuota(asal, kuota);
+  globalThis.localStorage = s2;
+  try { return fn(s2); } finally { globalThis.localStorage = asal; }
+}
+
+ujian('simpanan: storan penuh, watak masih dimuat selepas muat semula (tidak diminta daftar semula)', () => {
+  P.daftar();
+  S.applyEffects({ ip: 5 }, { kiraTindakan: false });
+  localStorage.setItem('myPolitik_slot2_player', 'x'.repeat(5000));              // data lain yang tidak boleh dibuang
+  denganKuota(3, () => {                                                         // hanya 3 aksara lapang: ujian tulis gagal
+    const p = S.loadPlayer();
+    betul(p && p.nama === 'Pemain Ujian', 'watak tidak dimuat apabila storan penuh');
+    betul(S.hasPlayer(), 'hasPlayer patut true');
+  });
+});
+
+ujian('simpanan: storan penuh, gambar Undo dibuang supaya kemajuan disimpan', () => {
+  P.daftar();
+  localStorage.setItem('myPolitik_undo', JSON.stringify({ snap: { sebelum: 'u'.repeat(20000) } }));
+  denganKuota(10, (st) => {
+    const p = S.loadPlayer(); p.ip = 777; p.nota = 'n'.repeat(500);
+    const r = S.savePlayer(p);
+    betul(r.ok, 'simpanan gagal: ' + r.ralat);
+    sama(JSON.parse(st.getItem(S.KEY)).ip, 777, 'kemajuan baharu');
+    sama(st.getItem('myPolitik_undo'), null, 'gambar Undo patut dibuang');
+  });
+});
+
+ujian('simpanan: sandaran tidak muat, simpanan utama tidak diundur', () => {
+  P.daftar();
+  S.applyEffects({ ip: 1 }, { kiraTindakan: false });
+  localStorage.removeItem('myPolitik_player_bak');
+  denganKuota(600, (st) => {                                                     // cukup untuk simpanan utama, tidak cukup untuk sandaran
+    const p = S.loadPlayer(); p.ip = 4321;
+    const r = S.savePlayer(p);
+    betul(r.ok, 'simpanan gagal: ' + r.ralat);
+    sama(JSON.parse(st.getItem(S.KEY)).ip, 4321, 'simpanan utama diundur');
+  });
+});
+
+ujian('simpanan: storan penuh tanpa apa-apa untuk dibuang, simpanan lama kekal dan ralat dilaporkan', () => {
+  P.daftar();
+  const sebelum = localStorage.getItem(S.KEY);
+  denganKuota(0, (st) => {
+    const p = S.loadPlayer(); p.nota = 'n'.repeat(2000);
+    const r = S.savePlayer(p);
+    betul(!r.ok, 'simpanan patut gagal');
+    sama(st.getItem(S.KEY), sebelum, 'simpanan lama patut kekal');
+    betul(S.loadPlayer(), 'watak lama patut masih dimuat');
+  });
+});
+
 /* ---------------------------------------------------------------- Kos ikut tahap kesukaran */
 ujian('kos Hardcore: tindakan pemegang jawatan menunjukkan kos sebenar dan tidak aktif jika dana kurang', () => {
   P.daftar({ kesukaran: 'HARDCORE' });
@@ -7338,7 +7401,7 @@ ujian('v16.88 baris 331: kedudukan diplomatik, Menteri Luar NPC, rapor lima ukur
   P.tetap({ ap: 20, tahun: 2029, bulan: 9, kabinet: Object.assign({}, g.MyPolitikKabinet.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' }) }); betul(LP.ucapPBB().ok); betul(/PBB/.test(L().dunia.log[0].t) && L().dunia.log[0].n === 4, 'tindakan PM direkod'); LP.prosesBulan({ rng: () => 0.9 }); sama(L().lpm.penggal.PM.dp, D.nilai(L())); sama(LP.semasa(L()).d1, D.nilai(L())); S.clearPlayer();
 });
 
-ujian('v16.90 baris 337, 339: lawatan tapak projek negara; sebab hilang jawatan disimpan', () => {
+ujian('v16.91 baris 337, 339: lawatan tapak projek negara; sebab hilang jawatan disimpan', () => {
   const LP = g.MyPolitikLegasiPM, L = () => S.loadPlayer(), jaw = (t, n) => P.tetap({ kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: t, portfolioName: n }) });
   P.daftar({ umur: 50 }); P.tetap({ ap: 20, tahun: 2030, bulan: 4 }); jaw('PERDANA_MENTERI', 'Perdana Menteri'); betul(LP.mulaProjek('sekolah', 'buka').ok); const d0 = LP.getL(L()).dana, r = LP.lawatTapak('sekolah'); betul(r.ok, r.ralat); betul(LP.getL(L()).projek[0].maju > 0); betul(LP.getL(L()).dana < d0); betul(!LP.lawatTapak('sekolah').ok, 'sekali sebulan'); betul(!LP.lawatTapak('tiada').ok); betul(LP.ringkasan(L()).projek[0].tapak);
   jaw('MENTERI_BESAR', 'Menteri Besar'); KB.lucutJawatan('Menteri Besar hilang kepercayaan majoriti ADUN.'); betul(/kepercayaan/.test(KB.hilang(L()).sebab)); sama(KB.hilang(L()).nama, 'Menteri Besar'); P.tetap({ tahun: 2031 }); sama(KB.hilang(L()), null, 'luput 6 bulan');
