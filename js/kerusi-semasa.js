@@ -107,7 +107,7 @@
     var arkib = Array.isArray(p && p.kerusiSejarah) ? p.kerusiSejarah.slice() : [];
     var Pr = PRU(), pr = Pr && Pr.getPRU ? Pr.getPRU(p) : null, lama = pr && Array.isArray(pr.sejarahNasional) ? pr.sejarahNasional : [];
     lama.forEach(function (n) {
-      if (!n || typeof n.parti !== 'number' || arkib.some(function (x) { return x.tahun === n.tahun && x.bulan === n.bulan; })) { return; }
+      if (!n || typeof n.parti !== 'number' || (n.pt && n.pt !== p.parti) || arkib.some(function (x) { return x.tahun === n.tahun && x.bulan === n.bulan; })) { return; }
       var rk = Number(n.rakan) || 0, lawan = Math.max(0, CONFIG.JUMLAH - n.parti - rk);
       arkib.push({ tahun: n.tahun, bulan: n.bulan, jumlah: CONFIG.JUMLAH, ambang: CONFIG.MAJORITI, PARTI: n.parti, RAKAN: rk, LAWAN: lawan, kerajaan: (n.parti + rk) >= CONFIG.MAJORITI, ringkas: true });
     });

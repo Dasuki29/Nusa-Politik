@@ -181,7 +181,9 @@
   }
 
   /* ---------- 2. ROS ---------- */
-  function simpanX(x, kes, log, patch, kira) { return S().applyEffects(kes || {}, { kiraTindakan: !!kira, pindahan: true, patch: Object.assign({ partiSendiri: x }, patch || {}), log: log ? { tindakan: log[0], nama: log[1], peringkat: 'ahli' } : undefined }); }
+  /** v16.73 (baris 219): catat setiap perubahan Kekuatan (6 terakhir) supaya pemain tahu puncanya. */
+  function catatKuat(x, sebab) { var p = S().loadPlayer(), a = p && p.partiSendiri, d = a && a.status === 'aktif' && x && x.status === 'aktif' ? Math.round(((Number(x.kekuatan) || 0) - (Number(a.kekuatan) || 0)) * 10) / 10 : 0; if (d) { x.kLog = [{ t: p.tahun, b: p.bulan, n: d, s: sebab || 'Tiada usaha bulan lalu' }].concat(x.kLog || []).slice(0, 6); } return x; }
+  function simpanX(x, kes, log, patch, kira, sebab) { catatKuat(x, sebab || (log && log[1])); return S().applyEffects(kes || {}, { kiraTindakan: !!kira, pindahan: true, patch: Object.assign({ partiSendiri: x }, patch || {}), log: log ? { tindakan: log[0], nama: log[1], peringkat: 'ahli' } : undefined }); }
   function soalanAktif(p) { var x = p && p.partiSendiri; return !!(x && x.status === 'proses' && x.bulan >= CONFIG.ROS.soalan && x.bulan < CONFIG.ROS.soalan + 2 && !x.q); }
   function jawab(pil) {
     var p = S().loadPlayer(), x = st(p), C = CONFIG.ROS.pinda; if (!soalanAktif(p) || (pil !== 'pinda' && pil !== 'kekal')) { return { ok: false, ralat: 'Tiada pertanyaan ROS.' }; }
@@ -250,7 +252,7 @@
     var r = simpanX(x, { ap: -CONFIG.REKRUT.ap, kesetiaan: { akarUmbi: 1 } }, ['ps_rekrut', 'Rekrut ahli ' + x.sk], null, true); return r.ok ? { ok: true, mesej: CONFIG.REKRUT.ahli.toLocaleString('en') + ' ahli baharu menyertai parti. Kekuatan +' + n + '.' } : { ok: false, ralat: r.ralat };
   }
   function ceramah() {
-    var p = S().loadPlayer(), e = semakTindakan(p, 'ceramah'); if (e) { return { ok: false, ralat: e }; } var x = st(p), n = naik(x, CONFIG.CERAMAH.kekuatan); x.ceramahT = p.tahun;
+    var p = S().loadPlayer(), e = semakTindakan(p, 'ceramah'); if (e) { return { ok: false, ralat: e }; } var x = st(p), n = naik(x, CONFIG.CERAMAH.kekuatan); x.ceramahT = p.tahun; x.ceramahI = idx(p);
     var r = simpanX(x, { ap: -CONFIG.CERAMAH.ap }, ['ps_ceramah', 'Ceramah perdana ' + x.sk], null, true); return r.ok ? { ok: true, mesej: 'Ceramah perdana menarik ramai orang. Kekuatan +' + n + '.' } : { ok: false, ralat: r.ralat };
   }
   /** Kawasan yang belum dibuka: [{ negeri, senarai:[{kod,nama}] }]; v16.71: merentas Sarawak perlu Kekuatan 50; Sabah / Labuan perlu penaja Sabah. */
@@ -350,18 +352,18 @@
       }
       simpanX(x, {}, log); return { peristiwa: ev };
     }
-    var t = pruTerakhir(p), pr = getPRU(p); x.ahli += Math.round(x.kekuatan * 8); if (x.kekuatan > 30 && x.rekrutI !== idx(p) - 1 && x.bukaI !== idx(p) - 1) { x.kekuatan -= 1; }   // tiada usaha bulan lalu: susut
+    var t = pruTerakhir(p), pr = getPRU(p); x.ahli += Math.round(x.kekuatan * 8); if (x.kekuatan > 30 && x.rekrutI !== idx(p) - 1 && x.bukaI !== idx(p) - 1 && x.ceramahI !== idx(p) - 1) { x.kekuatan -= 1; }   // tiada usaha bulan lalu: susut
     if (t && x.menangPRU !== t && t < idx(p)) {
       x.menangPRU = t; var naik = 0; [pr.status, pr.statusKedua].forEach(function (z) { if (z && z.sejakTahun && idxT(z.sejakTahun, z.sejakBulan) === t) { naik += z.jenis === 'MP' ? CONFIG.KEKUATAN.menangMP : CONFIG.KEKUATAN.menangADUN; } });
       if (naik && t > idxT(x.mula.tahun, x.mula.bulan)) { x.kekuatan = clamp(x.kekuatan + naik, 0, 100); ev.push({ jenis: 'parti_sendiri', mesej: 'Kemenangan kerusi menarik ahli baharu: Kekuatan parti +' + naik + '.' }); }
     }
     if (x.kekuatan >= CONFIG.PAKATAN.min && !x.gab && !x.gp && !x.gs && !x.gsp && !pakatanSah(p) && idx(p) === jadualPRU(p) - CONFIG.PAKATAN.bulanSebelum) { ev.push({ jenis: 'parti_sendiri', mesej: 'PRU dijangka dalam ' + CONFIG.PAKATAN.bulanSebelum + ' bulan. Runding pakatan kerusi di tab Tindakan › Parti.' }); }
-    simpanX(x, {}); if (PSW()) { PSW().prosesBulan(); } if (GS()) { ev = ev.concat(GS().prosesBulan(o)); } return { peristiwa: ev };
+    simpanX(x, {}, null, null, false, t && x.menangPRU === t && x.kekuatan > kekuatan(p) ? 'Menang kerusi' : ''); if (PSW()) { PSW().prosesBulan(); } if (GS()) { ev = ev.concat(GS().prosesBulan(o)); } return { peristiwa: ev };
   }
   /** Nama parti pada paparan bukan DOM (cth. gambar akhbar). */
   function namaKod(p, kod) { return kod === KOD ? (X(p).sk || 'Parti anda') : kod; }
 
-  return { CORAK: CORAK, WARNA_B: WARNA_B, LETAK: LETAK, sahGambar: sahGambar, bersihBd: bersihBd, benderaSVG: benderaSVG, benderaURI: benderaURI, benderaPemain: benderaPemain, semakBendera: semakBendera, tukarBendera: tukarBendera, kitaran: kitaran, semakPindaTempoh: semakPindaTempoh, pindaTempoh: pindaTempoh, KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, sarawak: sarawak, cukupKawasan: cukupKawasan, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
+  return { CORAK: CORAK, WARNA_B: WARNA_B, LETAK: LETAK, sahGambar: sahGambar, bersihBd: bersihBd, benderaSVG: benderaSVG, benderaURI: benderaURI, benderaPemain: benderaPemain, semakBendera: semakBendera, tukarBendera: tukarBendera, kitaran: kitaran, semakPindaTempoh: semakPindaTempoh, pindaTempoh: pindaTempoh, catatKuat: catatKuat, KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, sarawak: sarawak, cukupKawasan: cukupKawasan, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
     bolehMohon: bolehMohon, kesan: kesan, calonPenaja: calonPenaja, peluang: peluang, mohon: mohon, soalanAktif: soalanAktif, jawab: jawab, rayu: rayu, peluangRayu: peluangRayu, semakMohonSemula: semakMohonSemula, mohonSemula: mohonSemula, batal: batal, lancar: lancar,
     kekuatan: kekuatan, tahap: tahap, undiParti: undiParti, had: function (p) { return had(X(p)); }, naikRekrut: naikRekrut, naikBuka: naikBuka, semakTindakan: semakTindakan, rekrut: rekrut, ceramah: ceramah, belumBuka: belumBuka, buka: buka, kawasan: kawasan, sebabKuota: sebabKuota, ofset: ofset, ofsetDasar: ofsetDasar, lawan: lawan, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN,
     adalahTahunPemilihan: adalahTahunPemilihan, tahunSeterusnya: tahunSeterusnya, tahunLepas: tahunLepas, ringkasPusat: ringkasPusat, bonusPusat: bonusPusat, pakatanSah: pakatanSah, peluangPakatan: peluangPakatan, kerusiPakatan: kerusiPakatan, semakPakatan: semakPakatan, runding: runding, prosesBulan: prosesBulan, namaKod: namaKod };

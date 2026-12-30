@@ -720,6 +720,7 @@
     var p = S() && S().loadPlayer();
     if (!p || p.tamat) { return { peristiwa: [] }; }
     var pru = getPRU(p), ev = [], now = idx(p), r = rng(o);
+    if (pru.prnSatu && !pru.aktif) { jadualSeterusnya(p, pru, parseInt(p.tahun, 10)); simpanPRU(pru, {}, {}); p = S().loadPlayer(); pru = getPRU(p); }   // v16.73 (baris 306): PRN satu negeri yang tidak ditutup membuatkan kerusi Parlimen terkunci
     var sj = pru.sejarah && pru.sejarah[pru.sejarah.length - 1];                // v7.49: baiki simpanan lama: status ADUN/MP yang kekal selepas tidak bertanding
     if (pru.status && !bermusim(p) && sj && !sj.prn && sj.hasil === 'tidak_bertanding' && (sj.tahun * 12 + sj.bulan) >= ((Number(pru.status.sejakTahun) || 0) * 12 + (Number(pru.status.sejakBulan) || 0)) && !pru.aktif) { pru.status = null; pru.statusKedua = null; simpanPRU(pru, {}, {}); p = S().loadPlayer(); pru = getPRU(p); }
     var ev2 = prosesJanji(p, pru, o);

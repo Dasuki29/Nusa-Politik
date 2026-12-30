@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.73 — Enam pepijat
+- 219: Kekuatan parti sendiri: ceramah dikira sebagai usaha; punca setiap perubahan dipaparkan; kos tuntutan rakan dinyatakan.
+- 241: ibu bapa dan adik-beradik yang menjadi Menteri, Timbalan Menteri atau EXCO muncul dalam senarai (`js/keluarga-politik.js` `pasang`).
+- 244: cip Sokongan di Tindakan › Utama membawa ke bar sokongan.
+- 256: `pemerintah` kekal selepas tukar parti; nama pemimpin awal tidak bertukar; keputusan lama tidak dikira sebagai milik parti baharu.
+- 260: akhbar menggunakan nama perhimpunan parti pemain.
+- 306: PRN satu negeri yang tersangkut dipulihkan supaya kerusi Parlimen boleh ditandingi.
+
 ## v16.72 — Dua ijazah dan ijazah palsu (baris 210)
 - `js/pendidikan.js`: ijazah, Sarjana dan PhD kedua dalam bidang lain (tempoh ×0.75, maksimum dua setiap tahap); `terpelajar(p)` 0–100 (60 ke atas: undi bandar +2%, debat +3%, jemputan ceramah).
 - Ijazah palsu: risiko 12% setahun setiap satu, berganda untuk Menteri; siasatan 2 bulan dan hukuman parti (`jawabSiasat`).

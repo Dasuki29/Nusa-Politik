@@ -331,7 +331,8 @@
     var d = x.d || {}, v = { o: ed.nama, k: ed.tempat, w: d.w || ed.negeri, z: ed.parti, m: d.m == null ? '0' : Number(d.m).toLocaleString('en'), u: d.u == null ? '0' : d.u, x: d.x == null ? '' : d.x, y: d.y == null ? '' : d.y };
     if (x.k === 'disiplin') { v.x = en ? HUKUM[d.x] || d.x : String(d.x).toLowerCase(); } else if (x.k === 'gelaran') { v.x = d.g ? (en ? 'the title ' : 'gelaran ') + d.x : istilah(d.x, en); }
     else if (x.k === 'prk_luar') { v.y = en ? (d.y === 'M' ? 'won' : 'lost') : (d.r ? 'rakan gabungan' : ed.parti) + (d.y === 'M' ? ' menang' : ' tewas'); }
-    else if (/^(lantik|gugur|letak|parti_|projek|mega_|pm_|fta|kln_|dasar|ruu_|bajet|isu|keluhan|aktiviti|krisis)/.test(x.k)) { v.x = istilah(d.x, en); }
+    else if (/^(lantik|gugur|letak|parti_|projek|mega_|pm_|fta|kln_|dasar|ruu_|bajet|isu|keluhan|aktiviti|krisis)/.test(x.k)) { v.x = istilah(d.x, en); if (!en && /^(parti_|letak)/.test(x.k)) { var PTb = root.MyPolitikParti; if (PTb && PTb.ke) { v.x = PTb.ke(String(d.x)); } } }   // v16.73 (baris 260): Perhimpunan Agung UMNO -> nama perhimpunan parti pemain
+
     return s.replace(/\{(\w)\}/g, function (_, h) { return v[h]; });
   }
   /** { tajuk, isi, petikan, kapsyen, jenis, latar, pemain } bagi satu berita. */

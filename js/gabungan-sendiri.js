@@ -86,7 +86,7 @@
     if (g && x.gabLarang && n < (x.gabLarang[g] || 0)) { return g + ' menutup pintu selama ' + (x.gabLarang[g] - n) + ' bulan lagi.'; }
     if (pr && pr.aktif) { return 'Pilihan raya sedang berlangsung.'; } if ((Number(p.ap) || 0) < CONFIG.AP) { return 'AP tidak mencukupi.'; } if ((Number(p.myr) || 0) < CONFIG.MYR) { return 'Dana tidak mencukupi.'; } return '';
   }
-  function simpan(x, kes, log, patch, kira) { return S().applyEffects(kes || {}, { kiraTindakan: !!kira, pindahan: true, patch: Object.assign({ partiSendiri: x }, patch || {}), log: log ? { tindakan: log[0], nama: log[1], peringkat: 'pusat' } : undefined }); }
+  function simpan(x, kes, log, patch, kira) { if (PS().catatKuat) { PS().catatKuat(x, log && log[1]); } return S().applyEffects(kes || {}, { kiraTindakan: !!kira, pindahan: true, patch: Object.assign({ partiSendiri: x }, patch || {}), log: log ? { tindakan: log[0], nama: log[1], peringkat: 'pusat' } : undefined }); }
   function mohon(g, q) {
     var p = S().loadPlayer(); if (!CONFIG.GAB[g]) { return { ok: false, ralat: 'Pilih BN, PH atau PN.' }; } var e = semakMohon(p, g); if (e) { return { ok: false, ralat: e }; }
     if (q !== 'terima' && q !== 'minta') { return { ok: false, ralat: 'Jawab syarat kuota dahulu.' }; }
@@ -228,7 +228,7 @@
   function jawabTuntutan(pil, o) {
     var p = S().loadPlayer(), e = semakJawab(p, pil), C = CONFIG.GS; if (['terima', 'tawar', 'tolak'].indexOf(pil) < 0) { e = 'Pilihan tidak sah.'; } if (e) { return { ok: false, ralat: e }; }
     var t = tuntutan(p), x = salin(X(p)), kes = {}, d, ms; x.gs.tuntut = null;
-    if (pil === 'terima') { d = C.TERIMA; if (t.jenis === 'kekuatan') { x.kekuatan = clamp(x.kekuatan - t.kos, 0, 100); } else { kes[t.jenis] = -t.kos; } ms = t.sk + ' berpuas hati.'; }
+    if (pil === 'terima') { d = C.TERIMA; if (t.jenis === 'kekuatan') { x.kekuatan = clamp(x.kekuatan - t.kos, 0, 100); } else { kes[t.jenis] = -t.kos; } ms = t.sk + ' berpuas hati.' + (t.jenis === 'kekuatan' ? ' Kekuatan −' + t.kos + '.' : ''); }
     else if (pil === 'tawar') { var ok = (o && o.rng ? o.rng : S().rngBerbenih(String(p.id) + '|gs-tawar|' + idx(p)))() < C.TAWAR.peluang; kes.ap = -C.TAWAR.ap; d = ok ? C.TAWAR.jaya : C.TAWAR.gagal; ms = ok ? t.sk + ' menerima tawaran anda.' : t.sk + ' menolak tawaran anda.'; }
     else { d = C.TOLAK; ms = t.sk + ' kecewa.'; }
     var q = patchPadu(p, d), r = simpan(x, kes, ['ps_gs_tuntut', 'Tuntutan ' + t.sk + ': ' + { terima: 'diterima', tawar: 'ditawar', tolak: 'ditolak' }[pil]], q, pil === 'tawar'); return r.ok ? { ok: true, jaya: d > 0, mesej: ms + ' Perpaduan kini ' + q.pru.hubunganGabungan + '.' } : { ok: false, ralat: r.ralat };

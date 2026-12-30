@@ -8,6 +8,12 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.73 */
+  ["Kenapa Kekuatan berubah", "Why Strength changed"],
+  ["Tiada usaha bulan lalu", "No effort last month"],
+  ["Menang kerusi", "Seat won"],
+  ["Kekuatan susut 1 sebulan jika tiada rekrut, ceramah atau Bahagian baharu.", "Strength drops 1 a month without recruiting, a rally or a new Division."],
+  ["{x} berpuas hati. Kekuatan −{a}.", "{x} is satisfied. Strength −{a}."],
   /* v16.72 */
   ["universiti meragukan", "dubious university"],
   ["Ijazah anda tiada dalam rekod", "Your degree is not in the records"],

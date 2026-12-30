@@ -1184,6 +1184,7 @@
       } else if (p.kesetiaan.akarUmbi < 40) { cip.push('<span class="tn-cip is-w">⚠️ Akar Umbi ' + p.kesetiaan.akarUmbi + '%: risiko dicabar</span>'); }
     }
     if (nKel) { cip.push('<span class="tn-cip is-w" data-act="tn-sub" data-v="kawasan">⚠️ ' + nKel + ' keluhan kawasan</span>'); }
+    if (!statusAhli(p).pecat && !p.mulaBebas) { cip.push('<button type="button" class="tn-cip is-g" data-act="ke-sokongan" style="cursor:pointer;font:inherit;font-size:.72rem;font-weight:700">📊 <span>Sokongan</span> · <span>AJK</span> <b data-i18n-skip>' + Math.round(p.kesetiaan.ajk || 0) + '</b> · <span>Perwakilan</span> <b data-i18n-skip>' + Math.round(p.kesetiaan.perwakilan || 0) + '</b> · <span>Atas Pagar</span> <b data-i18n-skip>' + Math.round(p.kesetiaan.penentang || 0) + '</b> ›</button>'); }   // v16.73 (baris 244)
     if (tkb && tkb.bonusAkarUmbi) { cip.push('<span class="tn-cip is-g">🌱 Musim Akar Umbi: +' + Math.round(tkb.bonusAkarUmbi * 100) + '% IP dan kesetiaan</span>'); }
     var kl = !peg && O ? O.getKelayakanBertanding(p) : null;
     if (kl) { cip.push('<span class="tn-cip is-g">🎯 Kelayakan bertanding: IP ' + fmt(kl.ip) + ' / ' + kl.ipMin + '</span>'); }
@@ -2414,6 +2415,7 @@
     else if (act === 'kom-sukan') { if (W.NusaKomuniti_UI) { W.NusaKomuniti_UI.sukan(t.getAttribute('data-id')); } render(); }   // v8.29
     else if (act === 'kom-jenis' || act === 'kom-kembali') { if (W.NusaKomuniti_UI) { W.NusaKomuniti_UI.pilih(act === 'kom-jenis' ? t.getAttribute('data-id') : null); } render(); }   // v8.23
     else if (act === 'kom-lobi' || act === 'kom-baharui' || act === 'kom-letak') { var kmI = t.getAttribute('data-id'), kmR = act === 'kom-lobi' ? W.MyPolitikKomuniti.lobi(kmI) : act === 'kom-baharui' ? W.MyPolitikKomuniti.baharui(kmI) : W.MyPolitikKomuniti.letak(kmI); if (W.MyPolitikUndo && W.MyPolitikUndo.kunci) { W.MyPolitikUndo.kunci(); } render(); toast(kmR.ok ? kmR.mesej : kmR.ralat, kmR.ok ? (kmR.dilantik === false ? 'ralat' : 'ok') : 'ralat'); }
+    else if (act === 'ke-sokongan') { var eS = document.getElementById('s-kesetiaan'), dS = eS && eS.closest('details'); if (dS) { dS.open = true; } if (eS) { (eS.closest('.card') || eS).scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
     else if (act === 'glc-letak') { modal({ tajuk: 'Letak jawatan GLC?', isi: '<p>Ganjaran bulanan berhenti serta-merta. Tiada penalti.</p>', butang: [{ label: 'Batal', nilai: false, kelas: 'btn--ghost' }, { label: 'Letak jawatan', nilai: true, kelas: 'btn--danger' }] }).then(function (ya) { if (!ya) { return; } var gx = W.MyPolitikGLC.letak(); render(); toast(gx.ok ? gx.mesej : gx.ralat, gx.ok ? '' : 'ralat'); }); }
     else if (act === 'glc-lobi' || act === 'glc-baharui') { var gl = act === 'glc-lobi' ? W.MyPolitikGLC.lobi(t.getAttribute('data-id')) : W.MyPolitikGLC.baharui(); if (W.MyPolitikUndo && W.MyPolitikUndo.kunci) { W.MyPolitikUndo.kunci(); } render(); toast(gl.ok ? gl.mesej : gl.ralat, gl.ok ? (gl.dilantik === false ? 'ralat' : 'ok') : 'ralat'); }
     else if (act === 'naratif-kempen') { var nk = W.MyPolitikSarawak.kempenNaratif(); render(); toast(nk.ok ? nk.mesej : nk.ralat, nk.ok ? 'ok' : 'ralat'); }
