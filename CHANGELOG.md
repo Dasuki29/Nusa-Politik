@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## v16.69 — Sarjana separuh masa dan naik pangkat
+- `js/profesional.js` `padanIjazah`: Sarjana / PhD daripada kad Pendidikan turut dikira dalam kerjaya (baris 221, 230, 252, 273, 276, 285, 290, 293). Ijazah universiti meragukan tidak dikira. Simpanan lama dibetulkan sendiri.
+
 ## v16.68 — Jatuhkan parti rakan (baris 190)
 - `js/jatuh-rakan.js`, `js/jatuh-rakan-ui.js`: kad "Rakan gabungan" (Tindakan › Parti). Matlamat: lemahkan, rampas kerusi, singkirkan.
 - Usul singkir perlu dua pertiga undi; kerajaan tumbang jika hilang majoriti.

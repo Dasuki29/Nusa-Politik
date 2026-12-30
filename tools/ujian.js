@@ -7062,6 +7062,15 @@ ujian('v16.68 Selepas Politik (baris 216): penantian TYT tidak tersangkut; Duta 
   mula({ tahun: 2041, bulan: 1, tyt: { tawaran: { negeri: 'melaka', tahun: 2041 } } }); betul(!SL.pilihan(L()).duta.boleh); SL.prosesBulan(); sama(SL.getSL(L()).jalur, 'tyt');
 });
 
+ujian('v16.69 Kerjaya (baris 230): Sarjana dan PhD separuh masa daripada kad Pendidikan memenuhi syarat naik pangkat; ijazah meragukan tidak', () => {
+  const M = g.MyPolitikProfesional, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({ nama: 'Haziq bin Bakri', umur: 24 }); const p = L(); g.MyPolitikKhidmat.mulakan(p); M.mulakan(p, 'profesional'); S.savePlayer(p); betul(M.pilihIjazah('undang', 'um').ok); P.tetap({ ap: 5 }); betul(M.mohonKerja('peguam', 'swasta', { rng: () => 0 }).jaya);
+  const y = M.get(L()); y.pengalaman = 200; y.kenalan = 100; y.kerja.prestasi = 100; y.kerja.aras = 2; y.kerja.arasBulan = 24; P.tetap({ pro: y, ap: 5 });
+  const cek = () => M.tangga(L()).naik.syarat.find((q) => q.kod === 'sarjana'), ij = (o) => { const d = JSON.parse(JSON.stringify(g.MyPolitikPendidikan.getPendidikan(L()))); d.tahap = o[o.length - 1].tahap; d.ijazah = d.ijazah.slice(0, 1).concat(o); P.tetap({ pendidikan: d }); };
+  betul(cek() && !cek().lulus); ij([{ tahap: 'sarjana', bidang: 'undang', inst: 'kilang', kilang: true }]); betul(!cek().lulus, 'meragukan');
+  ij([{ tahap: 'sarjana', bidang: 'umum', inst: 'ipta' }]); betul(cek().lulus); betul(M.cariK(M.get(L()).akademik[1].kursus)); sama(M.get(L()).akademik.length, 2);
+  ij([{ tahap: 'sarjana', bidang: 'undang', inst: 'oxbridge' }, { tahap: 'phd', bidang: 'undang', inst: 'oxbridge' }]); sama(M.get(L()).akademik.map((a) => a.tahap).join(), 'ijazah,sarjana,phd'); betul(M.naikPangkat({ rng: () => 0 }).jaya); sama(M.get(L()).akademik.length, 3);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

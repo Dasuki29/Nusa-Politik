@@ -102,7 +102,16 @@
   function cariJ(k) { return KERJA.filter(function (x) { return x.id === k; })[0] || null; }
   function cariU(k) { var u = UNI.filter(function (x) { return x.kod === k; })[0]; if (!u) { return null; } var i = PD().cariInstitusi(k); return Object.assign({}, i, u); }
 
-  function get(p) { var x = p && p.pro && typeof p.pro === 'object' ? salin(p.pro) : null; if (!x) { return null; } x.guna = x.guna || {}; x.tolak = x.tolak || {}; x.akademik = x.akademik || []; x.riwayat = x.riwayat || []; return x; }
+  function get(p) { var x = p && p.pro && typeof p.pro === 'object' ? salin(p.pro) : null; if (!x) { return null; } x.guna = x.guna || {}; x.tolak = x.tolak || {}; x.akademik = x.akademik || []; x.riwayat = x.riwayat || []; padanIjazah(p, x); return x; }
+  /** v16.69 (baris 221, 230, 252, 273, 276, 285, 290, 293): Sarjana / PhD separuh masa daripada kad Pendidikan turut dikira dalam kerjaya. Ijazah universiti meragukan tidak dikira. */
+  function padanIjazah(p, x) {
+    var d = p.pendidikan && Array.isArray(p.pendidikan.ijazah) ? p.pendidikan.ijazah : [], akhir = x.akademik[x.akademik.length - 1]; if (!akhir) { return; }
+    ['sarjana', 'phd'].forEach(function (th) {
+      var e = d.filter(function (z) { return z && z.tahap === th && !z.kilang; })[0]; if (!e || x.akademik.some(function (a) { return a.tahap === th; })) { return; }
+      var b = { tahap: th, kursus: cariK(e.bidang) ? e.bidang : akhir.kursus, uni: UNI.some(function (u) { return u.kod === e.inst; }) ? e.inst : akhir.uni, pngk: akhir.pngk, tahun: akhir.tahun }, i = x.akademik.map(function (a) { return a.tahap; }).indexOf('phd');
+      if (th === 'sarjana' && i >= 0) { x.akademik.splice(i, 0, b); } else { x.akademik.push(b); }
+    });
+  }
   function aktif(p) { return !!(p && !p.tamat && p.mulaBebas && p.pro && p.pro.aktif); }
   /** Dipanggil oleh borang pendaftaran selepas MyPolitikKhidmat.mulakan(profil). */
   function mulakan(profil, jenis) {
