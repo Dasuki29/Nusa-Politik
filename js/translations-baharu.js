@@ -9,9 +9,11 @@
   if (!T || !T.tambah) { return; }
   T.tambah([
   /* v16.79 */
+  ["Satu penggal", "One term"],
+  ["Dua penggal", "Two terms"],
+  ["Tiga penggal", "Three terms"],
   ["Jumlah orang", "People"],
   ["Asal", "Default"],
-  ["{a} penggal", "{a} terms"],
   ["Calon baharu", "New candidate"],
   ["Dikenali sebagai", "Known for"],
   ["Rajin turun padang", "Often on the ground"],

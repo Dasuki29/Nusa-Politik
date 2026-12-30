@@ -19,7 +19,7 @@
   }
   /** Tetingkap kad calon; pulang true jika pemain menekan "Pilih calon ini". */
   async function kad(p, h, c, dipilih) {
-    var x = M.info(p, h, c), isi = '<div class="ku-kad">' + bar('Kecekapan', Math.round(x.isihK), x.kenal ? '' : j(x.julatK)) + bar('Kesetiaan kepada anda', Math.round(x.isihS), x.kenal ? '' : j(x.julatS)) + kv('Pengalaman', x.penggal ? '<span>' + x.penggal + ' penggal</span>' : 'Calon baharu') + (c.penyandang ? kv('Status', 'Penyandang') : '') + (x.kenal ? kv('Dikenali sebagai', x.watak) : '<p class="note">' + (x.perlu > 1 ? '<span>Anda belum mengenali calon ini. Buat ' + x.perlu + ' lawatan Turun Padang di tab Peta untuk melihat angka tepat.</span>' : '<span>Anda belum mengenali calon ini. Turun Padang di tab Peta untuk melihat angka tepat.</span>') + '</p>') + '</div>';
+    var x = M.info(p, h, c), isi = '<div class="ku-kad">' + bar('Kecekapan', Math.round(x.isihK), x.kenal ? '' : j(x.julatK)) + bar('Kesetiaan kepada anda', Math.round(x.isihS), x.kenal ? '' : j(x.julatS)) + kv('Pengalaman', ['Calon baharu', 'Satu penggal', 'Dua penggal', 'Tiga penggal'][x.penggal] || 'Tiga penggal') + (c.penyandang ? kv('Status', 'Penyandang') : '') + (x.kenal ? kv('Dikenali sebagai', x.watak) : '<p class="note">' + (x.perlu > 1 ? '<span>Anda belum mengenali calon ini. Buat ' + x.perlu + ' lawatan Turun Padang di tab Peta untuk melihat angka tepat.</span>' : '<span>Anda belum mengenali calon ini. Turun Padang di tab Peta untuk melihat angka tepat.</span>') + '</p>') + '</div>';
     return !!(await W.NusaUI.modal({ tajuk: '👤 ' + c.nama, isi: isi, butang: [{ label: 'Tutup', nilai: false }, { label: dipilih ? 'Buang pilihan' : 'Pilih calon ini', nilai: true, kelas: 'btn--gold' }] }));
   }
   /** Kad tab Pemilihan. */
