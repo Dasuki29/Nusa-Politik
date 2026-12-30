@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.74 — Caruman parti 15% dan empat pepijat
+
+- Baris 222, 236, 279: caruman kepada parti 15% (dahulu 25%), dan hanya daripada gaji wakil rakyat (ADUN, Ahli Parlimen, Senator). Gaji jawatan kerajaan dan GLC tidak dipotong.
+- Baris 231: kertas undi parti kini melukis semula kertas itu sahaja, bukan seluruh halaman.
+- Baris 234: tab Pejabat PM (Dunia, Projek, Legasi) dahulu terlindung di luar skrin telefon; kini tiga lajur. Presiden parti yang bukan PM nampak nota syarat.
+- Baris 235: tiga modul berkongsi atribut `data-kp`, jadi satu tekanan diproses dua kali. Kini `data-kwp` (Kewangan Parti) dan `data-krp` (rundingan kerusi).
+- Baris 268: ahli Bebas tidak lagi nampak misi bulanan parti, Veteran UMNO, Badan UMNO, kelayakan jawatan parti, mesyuarat parti dan lapisan Perwakilan pada peta. Gotong-Royong bagi Bebas: Akar Umbi +4.
+
 ## v16.73 — Enam pepijat
 - 219: Kekuatan parti sendiri: ceramah dikira sebagai usaha; punca setiap perubahan dipaparkan; kos tuntutan rakan dinyatakan.
 - 241: ibu bapa dan adik-beradik yang menjadi Menteri, Timbalan Menteri atau EXCO muncul dalam senarai (`js/keluarga-politik.js` `pasang`).

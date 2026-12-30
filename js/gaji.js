@@ -2,7 +2,7 @@
    Nusa Politik — js/gaji.js   (v16.42, maklum balas baris 138, jadual dipersetujui)
    Gaji jawatan awam ikut kadar sebenar, dengan potongan supaya imbangan permainan kekal.
      - ADUN, EXCO dan MB / KM ikut negeri; Ahli Parlimen, Senator, Menteri, TPM dan PM kadar persekutuan (Akta 237 dan laporan awam).
-     - Potongan: caruman kepada parti 25%, kos pusat khidmat 40% gaji wakil rakyat (60% jika tiada parti), cukai pendapatan berperingkat.
+     - Potongan: caruman kepada parti 15% gaji wakil rakyat sahaja (v16.74, baris 222), kos pusat khidmat 40% gaji wakil rakyat (60% jika tiada parti), cukai pendapatan berperingkat.
      - Bayaran jawatan kerajaan adalah tambahan kepada gaji wakil rakyat (seperti Akta 237).
    ANDAIAN: ANGGAR = negeri tanpa kadar awam yang dijumpai. Kadar potongan ialah angka permainan.
      Speaker, Yang di-Pertua Dewan Negara, Ketua Pembangkang, Duta dan TYT kekal pada anggaran bersih sedia ada.
@@ -23,7 +23,7 @@
     MB: { Melaka: 18000, Johor: 14907, Selangor: 29250, Sabah: 33033, Sarawak: 39000 }, MB_LALAI: 18000,
     EXCO: { Melaka: 8000, Selangor: 20250, Sarawak: 21000 }, EXCO_LALAI: 8000,
     ANGGAR: { ADUN: ['Kelantan', 'Negeri Sembilan', 'Johor', 'Sabah'] },
-    PARTI: 0.25, KHIDMAT: 0.4, KHIDMAT_BEBAS: 0.6, PELEPASAN: 9000,
+    PARTI: 0.15, KHIDMAT: 0.4, KHIDMAT_BEBAS: 0.6, PELEPASAN: 9000,
     CUKAI: [[5000, 0], [20000, 0.01], [35000, 0.03], [50000, 0.06], [70000, 0.11], [100000, 0.19], [400000, 0.25], [600000, 0.26], [2000000, 0.28], [1e15, 0.30]]
   };
   function bulat(n) { return Math.round(Number(n) || 0); }
@@ -50,7 +50,7 @@
   function cukai(kasar, asas) { asas = Number(asas) || 0; return bulat((cukaiTahunan((asas + kasar) * 12) - cukaiTahunan(asas * 12)) / 12); }
 
   function kira(p, kasar, asas, khidmat) {
-    var ada = berparti(p), o = { kasar: bulat(kasar), caruman: ada ? bulat(kasar * CONFIG.PARTI) : 0, khidmat: khidmat ? bulat(kasar * (ada ? CONFIG.KHIDMAT : CONFIG.KHIDMAT_BEBAS)) : 0, cukai: cukai(kasar, asas) };
+    var ada = berparti(p), o = { kasar: bulat(kasar), caruman: ada && khidmat ? bulat(kasar * CONFIG.PARTI) : 0, khidmat: khidmat ? bulat(kasar * (ada ? CONFIG.KHIDMAT : CONFIG.KHIDMAT_BEBAS)) : 0, cukai: cukai(kasar, asas) };
     o.bersih = o.kasar - o.caruman - o.khidmat - o.cukai; return o;
   }
   /** Gaji wakil rakyat (ADUN + Ahli Parlimen) dan potongannya. */
@@ -60,7 +60,7 @@
   }
   function senatorBiasa(p) { var x = p && p.senat && p.senat.aktif; return !!(x && x.sumber !== 'sbn' && !x.jawatan); }
   function senator(p) { return kira(p, CONFIG.SENATOR, wakil(p).kasar, true); }
-  /** Jawatan tambahan (Kabinet, EXCO, GLC): caruman parti dan cukai di atas gaji wakil rakyat. */
+  /** Jawatan tambahan (Kabinet, EXCO, GLC): cukai sahaja di atas gaji wakil rakyat. */
   function tambahan(p, kasar) { return kira(p, kasar, wakil(p).kasar + (senatorBiasa(p) ? CONFIG.SENATOR : 0), false); }
 
   return { CONFIG: CONFIG, negeri: negeri, kadarADUN: kadarADUN, kadarJawatan: kadarJawatan, berparti: berparti, cukaiTahunan: cukaiTahunan, cukai: cukai, wakil: wakil, senator: senator, tambahan: tambahan };

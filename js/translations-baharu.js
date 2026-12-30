@@ -8,6 +8,10 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.74 */
+  ["Bina nama anda sendiri di kawasan. Anda bertanding sebagai calon Bebas, tanpa jentera parti.", "Build your own name in the constituency. You contest as an Independent, without a party machine."],
+  ["Turun bersama penduduk membersihkan kawasan.", "Join residents to clean up the area."],
+  ["🔒 Projek mega negara dan ucapan di PBB dibuka apabila anda menjadi Perdana Menteri.", "🔒 National mega projects and the UN speech open when you become Prime Minister."],
   /* v16.73 */
   ["Kenapa Kekuatan berubah", "Why Strength changed"],
   ["Tiada usaha bulan lalu", "No effort last month"],

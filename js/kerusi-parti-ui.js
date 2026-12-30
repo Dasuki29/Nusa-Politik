@@ -35,7 +35,7 @@
       h += '<div class="banner banner--gold"><strong>' + esc((o.ikon || '') + ' ' + (o.nama || rd.pilihan)) + '</strong><span>Rundingan selesai bagi PRU ini' + (rd.hubungan ? ' · hubungan gabungan ' + (rd.hubungan > 0 ? '+' : '') + rd.hubungan : '') + '.</span></div>';
     } else {
       h += '<p class="note">Presiden / Timbalan Presiden · ' + R.bulanAwal + ' hingga ' + R.bulanAkhir + ' bulan sebelum PRU · sekali setiap PRU · ' + R.ap + ' AP. Bahagian kerusi menentukan peluang menuntut PM / MB.</p><div class="kp-pil">' +
-        Object.keys(R.pilihan).map(function (k) { var o = R.pilihan[k]; return '<button type="button" class="btn btn--ghost kp-btn" data-kp="' + k + '"' + (s.boleh ? '' : ' disabled') + '><b>' + o.ikon + ' ' + esc(o.nama) + '</b><small>' +
+        Object.keys(R.pilihan).map(function (k) { var o = R.pilihan[k]; return '<button type="button" class="btn btn--ghost kp-btn" data-krp="' + k + '"' + (s.boleh ? '' : ' disabled') + '><b>' + o.ikon + ' ' + esc(o.nama) + '</b><small>' +
           (o.arah ? 'Kerusi parti ' + (o.arah > 0 ? '+' : '−') + Math.round(R.kadar * 100) + '% · ' : 'Tiada perubahan kerusi · ') + 'Hubungan gabungan ' + (o.hubungan > 0 ? '+' : o.hubungan < 0 ? '−' : '+') + Math.abs(o.hubungan) + '</small></button>'; }).join('') + '</div>' +
         (s.sebab ? '<p class="note">' + esc(s.sebab) + '</p>' : '');
     }
@@ -45,8 +45,8 @@
 
   W.document.addEventListener('toggle', function (ev) { var t = ev.target; if (t && t.getAttribute && t.getAttribute('data-kpid')) { buka[t.getAttribute('data-kpid')] = t.open; } }, true);
   W.document.addEventListener('click', function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest('[data-kp]') : null; if (!b || b.disabled) { return; }
-    var r = KP.runding(b.getAttribute('data-kp'));
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-krp]') : null; if (!b || b.disabled) { return; }
+    var r = KP.runding(b.getAttribute('data-krp'));
     if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (U().render) { U().render(); }
   });

@@ -1576,6 +1576,7 @@ html[data-skema="gelap"] .pn-kotak strong { color: #4ADE80; } html[data-skema="g
 .badge-office .bo-teks { display: inline; white-space: normal; }   /* v15.23: teks lencana berbilang span */
 /* v16.09: kerusi menteri dan 222 Ahli Parlimen (js/wakil-ui.js) */
 .wk { margin-top: 10px; scroll-margin-top: 70px; }
+@media (max-width: 640px) { .card .tn-seg { flex-wrap: wrap; overflow: visible; } .card .ppm-seg { display: grid; grid-template-columns: repeat(3, 1fr); } .card .ppm-seg .tn-seg__b { min-height: 44px; padding: 6px 4px; font-size: .8rem; } }   /* v16.74 (baris 234): tab Dunia dan Projek dahulu terlindung di luar skrin telefon */
 .wk-seg { flex-wrap: wrap; } .wk-seg .tn-seg__b { min-height: 44px; flex: 1 1 auto; }
 .wk-b { display: grid; grid-template-columns: 32px 1fr; gap: 9px; padding: 10px 4px; border-top: 1.5px dashed var(--border); } .wk-b:first-child { border-top: 0; } .wk-b > i { font-style: normal; font-size: 1.35rem; text-align: center; } .wk-b > div { min-width: 0; }
 .wk-b.is-anda { background: #FFF1A8; color: #111; border-radius: 10px; } .wk-b.is-anda .wk-p, .wk-b.is-anda small, .wk-b.is-anda .wk-ke { color: #333; }

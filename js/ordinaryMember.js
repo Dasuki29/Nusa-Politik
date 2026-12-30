@@ -99,6 +99,12 @@
     return null;
   }
 
+  /** v16.74 (baris 268): bagi ahli Bebas, gotong-royong bersama penduduk (Akar Umbi), bukan ahli cawangan. */
+  function untuk(d, p) {
+    var g = typeof globalThis !== 'undefined' ? globalThis : null, P = g && g.MyPolitikPRU; if (!P || !P.dipecat || !p || !P.dipecat(p) || !(d.kesan.kesetiaan && d.kesan.kesetiaan.ketuaCawangan)) { return d; }
+    var o = Object.assign({}, d, { penerangan: 'Turun bersama penduduk membersihkan kawasan.', kesan: Object.assign({}, d.kesan, { kesetiaan: { akarUmbi: 4 } }) }); return o;
+  }
+
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
 
   /** Semak sama ada tindakan boleh dibuat sekarang. Pulang { boleh, sebab }. */
@@ -133,7 +139,7 @@
   /** Senarai tindakan beserta keadaan semasa (untuk melukis butang dashboard). */
   function senaraiTindakan(profil) {
     var p = profil || S.loadPlayer();
-    return TINDAKAN.map(function (d) {
+    return TINDAKAN.map(function (d) { d = untuk(d, p);
       var s = semakBoleh(d, p), kp = S.kesanPapar(p, d.kesan);                 // v8.0: kos dipaparkan ikut tahap kesukaran
       return {
         id: d.id, nama: d.nama, penerangan: d.penerangan,
@@ -157,7 +163,7 @@
     opts = opts || {};
     var def = cariTindakan(id);
     if (!def) { return { ok: false, kod: 'tidak_dikenali', ralat: 'Tindakan tidak dikenali: ' + id }; }
-    var p = S.loadPlayer();
+    var p = S.loadPlayer(); def = untuk(def, p);
     var s = semakBoleh(def, p);
     if (!s.boleh) { return { ok: false, kod: 'tidak_boleh', ralat: s.sebab }; }
 

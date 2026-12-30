@@ -65,7 +65,7 @@
     PIN: { ahli: 1, pengerusi: 2 }
   };
 
-  function umno(p) { return !!(p && p.parti === 'UMNO'); }
+  function umno(p) { var PRb = modul('MyPolitikPRU', 'pru.js'); return !!(p && p.parti === 'UMNO' && !(PRb && PRb.dipecat && PRb.dipecat(p))); }   // v16.74 (baris 268): bukan bagi ahli Bebas
   function getV(p) {
     var x = p && p.veteran && typeof p.veteran === 'object' ? salin(p.veteran) : {};
     x.ahli = !!x.ahli; x.jawatan = x.jawatan || 'ahli'; x.pengaruh = Number(x.pengaruh) || 0; x.restu = isFinite(Number(x.restu)) && x.restu !== undefined ? Number(x.restu) : 50;

@@ -56,7 +56,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => { const d = document.querySelector('.kp-kad'); if (d) { d.open = true; } }); await pg.waitForTimeout(300);
   let t = await pg.evaluate(() => { const k = document.querySelector('.kp-kad'); return k ? k.textContent : ''; });
   semak(/Parlimen ditandingi/.test(t) && /Ikut negeri/.test(t), 'kad Kerusi Parti (' + t.slice(0, 140) + ')');
-  await pg.evaluate(() => { const b = document.querySelector('[data-kp="tegas"]'); if (b) { b.click(); } }); await pg.waitForTimeout(600);
+  await pg.evaluate(() => { const b = document.querySelector('[data-krp="tegas"]'); if (b) { b.click(); } }); await pg.waitForTimeout(600);
   const rk = await pg.evaluate(() => (MyPolitikSave.loadPlayer().rundingKerusi || {}).pilihan); semak(rk === 'tegas', 'rundingan tegas: ' + rk);
   await pg.evaluate(() => { const d = document.querySelector('.kp-kad'); if (d) { d.open = true; } const n = document.querySelector('.kp-ng'); if (n) { n.open = true; } }); await pg.waitForTimeout(300);
   if (process.env.SKRIN) { await pg.addStyleTag({ content: SKIP }); const el = await pg.$('.kp-kad'); if (el) { await el.screenshot({ path: process.env.SKRIN }).catch(() => {}); } }

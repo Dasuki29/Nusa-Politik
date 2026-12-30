@@ -2483,7 +2483,7 @@ ujian('v13.38 DAP: Kongres ditangguh sebelum PRU, caruman elaun, peta Fasal VII,
   P.daftar({}); P.tetap({ parti: 'DAP', tahun: 2026, bulan: 6, myr: 10000 });
   P.tetap({ pru: Object.assign({}, S.loadPlayer().pru, { status: { jenis: 'MP', kerusi: 'Tanjong', kerajaan: true } }) });
   const m0 = S.loadPlayer().myr, h0 = M.hubJTP(S.loadPlayer()); M.prosesBulan(); p = S.loadPlayer();
-  sama(m0, p.myr, 'v16.42: caruman dipotong bersama gaji'); sama(g.MyPolitikGaji.wakil(p).caruman, 4000); betul(M.hubJTP(p) > h0, 'caruman menaikkan Hubungan JTP');
+  sama(m0, p.myr, 'v16.42: caruman dipotong bersama gaji'); sama(g.MyPolitikGaji.wakil(p).caruman, 2400); betul(M.hubJTP(p) > h0, 'caruman menaikkan Hubungan JTP');
   sama(M.adjCalon(Object.assign({}, p, { dap: { hubJTP: 100 } })), 0.15); sama(M.adjCalon(Object.assign({}, p, { dap: { hubJTP: 0 } })), -0.15);
   P.tetap({ etika: Object.assign({}, p.etika || {}, { status: 'dipecat', hukuman: { jenis: 'dipecat', tahun: 2026, bulan: 6 } }) }); M.prosesBulan(); p = S.loadPlayer();
   betul(p.pru.status && p.pru.status.jenis === 'MP', 'v14.65: dipecat = kerusi kekal (Perkara 49A(2)(c))'); betul(M.hubJTP(p) < h0 + 1, 'hukuman menurunkan Hubungan JTP');
@@ -6624,7 +6624,7 @@ ujian('v16.42 baris 138: gaji ikut kadar sebenar dan negeri, potongan, penyata s
   const G = g.MyPolitikGaji, KB = g.MyPolitikKabinet, C = g.MyPolitikCalendar, PD = g.MyPolitikPendapatan, L = () => S.loadPlayer();
   const st = (jn, x) => { P.daftar({}); P.tetap(Object.assign({ tahun: 2028, bulan: 3, myr: 50000, pru: Object.assign({}, PRU.getPRU(L()), { status: { jenis: jn, kerusi: 'X', negeri: x && x.negeri, kerajaan: true, sejakTahun: 2027, sejakBulan: 1 }, tahunPRU: 2032 }) }, x || {})); return L(); };
   let p = st('ADUN', { negeri: 'Sarawak' }); sama(G.wakil(p).adun, 15000); p = st('ADUN', { negeri: 'Perlis' }); sama(G.wakil(p).adun, 6000);
-  p = st('MP'); let w = G.wakil(p); sama([w.kasar, w.caruman, w.khidmat].join(), '16000,4000,6400'); betul(w.cukai > 2300 && w.cukai < 2700, w.cukai); sama(w.bersih, w.kasar - w.caruman - w.khidmat - w.cukai); betul(w.bersih > 2500 && w.bersih < 4000, 'imbang: ' + w.bersih);
+  p = st('MP'); let w = G.wakil(p); sama([w.kasar, w.caruman, w.khidmat].join(), '16000,2400,6400'); betul(w.cukai > 2300 && w.cukai < 2700, w.cukai); sama(w.bersih, w.kasar - w.caruman - w.khidmat - w.cukai); betul(w.bersih > 4000 && w.bersih < 5000, 'imbang: ' + w.bersih);
   sama(G.cukaiTahunan(9000), 0); betul(Math.abs(G.cukaiTahunan(109000) - 9400) < 1e-6, G.cukaiTahunan(109000));
   Object.keys(G.CONFIG.ADUN).forEach((n) => { betul(G.wakil(st('ADUN', { negeri: n })).bersih > 1000, n); });
   p = st('MP', { etika: { status: 'dipecat', rekod: [] } }); sama(G.wakil(p).caruman, 0, 'Bebas tidak mencarum'); sama(G.wakil(p).khidmat, 9600);

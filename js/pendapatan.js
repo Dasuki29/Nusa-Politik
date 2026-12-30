@@ -109,7 +109,7 @@
       cukai = bulat(hr.cukaiTahunan / 12);
     }
     /* 5. potongan gaji jawatan awam (gaji.js): caruman parti, pusat khidmat, cukai pendapatan */
-    tambah('kos', 'Caruman gaji kepada parti', -potongan.caruman, '25%');
+    tambah('kos', 'Caruman gaji kepada parti', -potongan.caruman, '15%');
     tambah('kos', 'Kos pusat khidmat rakyat', -potongan.khidmat, 'pejabat, kakitangan, bantuan');
     tambah('kos', 'Cukai pendapatan', -potongan.cukai);
     cuba(function () {                                                                                   // v14.64: rumah tangga & pasangan (keluarga.js)

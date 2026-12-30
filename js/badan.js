@@ -67,7 +67,7 @@
     BADAN: { siswa: { ikon: '🎓', nama: 'UMNOSiswa' }, kuln: { ikon: '✈️', nama: 'Kelab UMNO Luar Negara' }, ulama: { ikon: '🕌', nama: 'Majlis Ulama UMNO' } }
   };
 
-  function umno(p) { return !!(p && p.parti === 'UMNO'); }
+  function umno(p) { var PRb = modul('MyPolitikPRU', 'pru.js'); return !!(p && p.parti === 'UMNO' && !(PRb && PRb.dipecat && PRb.dipecat(p))); }   // v16.74 (baris 268): bukan bagi ahli Bebas
   function getB(p) {
     var x = p && p.badan && typeof p.badan === 'object' ? salin(p.badan) : {};
     x.siswa = x.siswa || {}; x.kuln = x.kuln || {}; x.ulama = x.ulama || {}; x.kali = x.kali || {}; x.pernah = x.pernah || {}; x.presiden = x.presiden || {};

@@ -82,7 +82,7 @@
   }
 
   function kad(p) {
-    if (!p || p.tamat || p.parti !== 'UMNO') { return ''; }
+    if (!p || p.tamat || p.parti !== 'UMNO' || !BD.ringkasan(p).umno) { return ''; }
     var r = BD.ringkasan(p), x = r.x;
     if (!tab) { tab = x.siswa.ahli ? 'siswa' : x.kuln.ahli ? 'kuln' : x.ulama.ahli ? 'ulama' : (x.lantikan || x.tawaran || r.presiden) ? 'lantikan' : !r.layak.siswa ? 'siswa' : !r.layak.kuln ? 'kuln' : !r.layak.ulama ? 'ulama' : 'lantikan'; }
     var TAB = [['siswa', '🎓 UMNOSiswa'], ['kuln', '✈️ Kelab UMNO Luar Negara'], ['ulama', '🕌 Majlis Ulama'], ['lantikan', '📜 Lantikan Presiden']];

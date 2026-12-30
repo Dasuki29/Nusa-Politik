@@ -10,7 +10,7 @@
   function tanda(n) { return (n < 0 ? '−' : '+') + K.rm(Math.abs(n)); }
   function kv(a, b, w) { return '<div class="kv"><span>' + a + '</span><b' + (w ? ' class="' + w + '"' : '') + '>' + b + '</b></div>'; }
   function wang(a, n) { return kv(a, n ? tanda(n) : 'RM 0', n < 0 ? 'neg' : n > 0 ? 'pos' : ''); }
-  function op(a, ikon, nama, ket, kesan, mati, on) { return '<button type="button" class="kn-o' + (on ? ' on' : '') + '" data-kp="' + a + '"' + (mati ? ' disabled' : '') + (on !== undefined ? ' aria-pressed="' + !!on + '"' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + esc(nama) + '</b>' + ket.filter(Boolean).map(function (x) { return '<small>' + (Array.isArray(x) ? '<span>' + esc(x[0]) + '</span> ' + esc(x[1]) : esc(x)) + '</small>'; }).join('') + '</span>' + (kesan ? '<em' + (/-\d|^Risiko$/.test(kesan) ? ' style="color:#c4161c"' : '') + '>' + (Array.isArray(kesan) ? '<span>' + esc(kesan[0]) + '</span> ' + esc(kesan[1]) : esc(kesan)) + '</em>' : '') + '</button>'; }
+  function op(a, ikon, nama, ket, kesan, mati, on) { return '<button type="button" class="kn-o' + (on ? ' on' : '') + '" data-kwp="' + a + '"' + (mati ? ' disabled' : '') + (on !== undefined ? ' aria-pressed="' + !!on + '"' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + esc(nama) + '</b>' + ket.filter(Boolean).map(function (x) { return '<small>' + (Array.isArray(x) ? '<span>' + esc(x[0]) + '</span> ' + esc(x[1]) : esc(x)) + '</small>'; }).join('') + '</span>' + (kesan ? '<em' + (/-\d|^Risiko$/.test(kesan) ? ' style="color:#c4161c"' : '') + '>' + (Array.isArray(kesan) ? '<span>' + esc(kesan[0]) + '</span> ' + esc(kesan[1]) : esc(kesan)) + '</em>' : '') + '</button>'; }
   function bar(l, n, t) { return '<div><div class="kn-m"><span>' + l + '</span><span>' + (t || n) + '</span></div><div class="kn-b"><i style="width:' + Math.min(100, Math.max(0, n)) + '%"></i></div></div>'; }
   function penyata(k) {
     return '<div class="kn-m"><span>🏦 Dana parti</span><span>' + K.rm(k.dana) + '</span></div><div>' + wang('Yuran ahli', k.yuran) + wang('Derma', k.derma) + wang('Barangan', k.barang) + wang('Operasi parti', k.operasi) + wang('Program', k.program) + wang('<b>Bersih bulan ini</b>', k.bersih) + '</div>' +
@@ -33,7 +33,7 @@
   function kad(p) {
     try {
       var k = K.keadaan(p); if (!k) { return ''; } var T = k.urus ? { penyata: '📒 Penyata', sumber: '💳 Sumber', barang: '👕 Barangan', belanja: '📣 Belanja', bend: '🧮 Bendahari' } : { penyata: '📒 Penyata', bend: '🧮 Bendahari' }, t = T[tab] ? tab : 'penyata';
-      return '<section class="card kp-kad" data-ss-k="' + esc(K.rm(k.dana)) + '"><h2 class="card__title" style="margin:0 0 4px">🏦 Kewangan Parti</h2><p class="note" style="margin:0 0 8px">' + (k.urus ? 'Dana parti berasingan daripada wang anda.' : 'Presiden parti mengurus dana ini. Anda boleh melihat sahaja.') + '</p><div class="tn-seg" role="tablist" style="flex-wrap:wrap">' + Object.keys(T).map(function (i) { return '<button type="button" role="tab" class="tn-seg__b' + (i === t ? ' is-on' : '') + '" aria-selected="' + (i === t) + '" data-kp="tab:' + i + '">' + T[i] + '</button>'; }).join('') + '</div><div class="kn" style="margin-top:10px">' +
+      return '<section class="card kp-kad" data-ss-k="' + esc(K.rm(k.dana)) + '"><h2 class="card__title" style="margin:0 0 4px">🏦 Kewangan Parti</h2><p class="note" style="margin:0 0 8px">' + (k.urus ? 'Dana parti berasingan daripada wang anda.' : 'Presiden parti mengurus dana ini. Anda boleh melihat sahaja.') + '</p><div class="tn-seg" role="tablist" style="flex-wrap:wrap">' + Object.keys(T).map(function (i) { return '<button type="button" role="tab" class="tn-seg__b' + (i === t ? ' is-on' : '') + '" aria-selected="' + (i === t) + '" data-kwp="tab:' + i + '">' + T[i] + '</button>'; }).join('') + '</div><div class="kn" style="margin-top:10px">' +
         (t === 'sumber' ? sumber(k) : t === 'barang' ? barangan(k) : t === 'belanja' ? belanja(k) : t === 'bend' ? bend(k) : penyata(k)) + '</div></section>';
     } catch (e) { return ''; }
   }
@@ -45,7 +45,7 @@
     } catch (e) { return ''; }
   }
   D.addEventListener('click', function (ev) {
-    var b = ev.target && ev.target.closest ? ev.target.closest('[data-kp]') : null; if (!b || b.disabled) { return; } var x = b.getAttribute('data-kp').split(':'), r = null;
+    var b = ev.target && ev.target.closest ? ev.target.closest('[data-kwp]') : null; if (!b || b.disabled) { return; } var x = b.getAttribute('data-kwp').split(':'), r = null;
     if (x[0] === 'tab') { tab = x[1]; } else if (x[0] === 'yuran') { if (b.getAttribute('aria-pressed') === 'true') { return; } r = K.tukarYuran(x[1]); } else if (x[0] === 'derma') { r = K.derma(x[1]); } else if (x[0] === 'barang') { r = K.tempah(x[1]); } else if (x[0] === 'program') { r = K.program(x[1]); } else if (x[0] === 'calon') { r = K.calon(); } else if (x[0] === 'audit') { r = K.audit(x[1]); }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); } if (U().render) { U().render(); }
   });

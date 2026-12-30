@@ -961,7 +961,9 @@
     }
 
     /** v14.9 (audit peta): 5 lapisan (butang di desktop, dropdown di telefon) menggantikan 3 metrik, 3 lapisan, rantau dan WP. */
-    function lapisanDefs() { return [['peluang', '🎯 Peluang'], ['sokongan', st.mode === 'bahagian' ? '💪 Sokongan Perwakilan' : '💪 Sokongan Anda'], ['kekuatan', '🏛️ Kekuatan Parti'], ['perwakilan', '🗳️ Perwakilan'], ['kerusi', '📍 Kerusi PRU']]; }
+    function lapisanDefs() { return [['peluang', '🎯 Peluang'], ['sokongan', st.mode === 'bahagian' ? '💪 Sokongan Perwakilan' : '💪 Sokongan Anda'], ['kekuatan', '🏛️ Kekuatan Parti'], ['perwakilan', '🗳️ Perwakilan'], ['kerusi', '📍 Kerusi PRU']].filter(function (x) { return x[0] !== 'perwakilan' || !pemainBebas(); }); }
+    /** v16.74 (baris 268): ahli Bebas tiada undi perwakilan parti. */
+    function pemainBebas() { var P = root.MyPolitikPRU, q = S && S.loadPlayer ? S.loadPlayer() : null; return !!(q && P && P.dipecat && P.dipecat(q)); }
     function renderToolbar() {
       var L = lapisanDefs();
       var h = '<div class="mpm-seg mpm-lapisan" role="group" aria-label="Lapisan peta">' + L.map(function (x) {

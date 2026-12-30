@@ -21,7 +21,7 @@
   function kosTeks(a) { return a.ap + ' AP' + (a.myr ? ' · RM ' + fmt(a.myr) : ''); }
 
   function kad(p) {
-    if (!p || p.tamat || p.parti !== 'UMNO') { return ''; }
+    if (!p || p.tamat || p.parti !== 'UMNO' || !VT.ringkasan(p).umno) { return ''; }
     var r = VT.ringkasan(p), x = r.x, h = '<section class="card vt-kad"><h2 class="card__title">' + VT.pingatSVG(16, r.pengerusi) + ' <span>Veteran UMNO</span>' + (r.ahli ? ' · <span data-i18n-skip>' + esc(p.bahagian || '') + '</span>' : '') + '</h2>';
     if (!r.ahli) {
       h += '<p class="note">Kelab bekas pemimpin dan ahli lama UMNO. Bukan sayap rasmi: tiada undi PAU, tetapi ada pemilihan jawatan kelab sendiri.</p>' +
@@ -58,7 +58,7 @@
   }
 
   function kadPemilihan(p) {
-    if (!p || p.tamat || p.parti !== 'UMNO') { return ''; }
+    if (!p || p.tamat || p.parti !== 'UMNO' || !VT.ringkasan(p).umno) { return ''; }
     var r = VT.ringkasan(p); if (!r.ahli) { return ''; }
     var h = '<section class="card vt-kad"><h2 class="card__title">' + VT.pingatSVG(16, r.pengerusi) + ' <span>Pemilihan Veteran UMNO</span></h2>' +
       '<p class="note">Enjin pemilihan yang sama seperti sayap: calon, kempen, rundingan dan undi perwakilan. Bahagian: pengundi perwakilan veteran Cawangan (bulan ' + C.BULAN.bahagian + '). Konvensyen Veteran: Pengerusi + 2 wakil setiap Bahagian (bulan ' + C.BULAN.konvensyen + ').</p>';
