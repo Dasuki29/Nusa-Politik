@@ -4275,7 +4275,7 @@ ujian('v14.47 Integriti: satu meter Risiko SPRM, rantaian surat / audit / siasat
 });
 
 ujian('v14.48 Pencapaian: 41 dalam 6 kategori dan 3 tahap, 24 baharu dibuka ikut keadaan / riwayat, kemajuan', () => {
-  const L = PC.SENARAI; sama(L.length, 48, 'v16.41: + 2 laluan Bebas; v14.84: + pm_akuan; v15.03: + 4 Veteran UMNO'); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
+  const L = PC.SENARAI; sama(L.length, 49, 'v16.41: + 2 laluan Bebas; v14.84: + pm_akuan; v15.03: + 4 Veteran UMNO'); sama(PC.KATEGORI.length, 6); betul(L.every((d) => d.kategori && d.tahap >= 1 && d.tahap <= 3), 'kategori & tahap');
   const buka = (tambah, meta, st) => pcLangkah(pcPemain(tambah), meta || {}, st || null);
   const ada = (h, id) => h.baru.indexOf(id) >= 0;
   betul(ada(buka({ jawatanList: [{ peringkat: 'cawangan' }, { peringkat: 'bahagian' }, { peringkat: 'pusat' }] }), 'naik_tangga'));
@@ -7312,6 +7312,7 @@ ujian('v16.85 baris 328, 330: penyakit, klinik, risiko, togol dan PRK waris', ()
 ujian('v16.86 baris 332: simbol rosak dalam simpanan dipulihkan', () => {
   const rosak = (t) => Buffer.from(t, 'utf8').toString('latin1'), asal = '✓ Jalan raya → 🏥 RM 5 − 2 · “ujian” – José', L = () => S.loadPlayer();
   sama(S.pulihTeks(asal), asal); sama(S.pulihTeks(rosak(asal)), asal); sama(S.pulihTeks(rosak(rosak(asal))), asal); sama(S.pulihTeks('âœ“ Klinik â€” dâ€™oh'), '✓ Klinik — d’oh'); sama(S.pulihTeks('Café “Ômega”… É “x”'), 'Café “Ômega”… É “x”');
+  const turki = (t) => rosak(t).replace(/\u00f0/g, 'ğ'); sama(S.pulihTeks(turki('🕌 EXCO Agama ✓')), '🕌 EXCO Agama ✓'); sama(S.pulihTeks('Erdoğan … dağ'), 'Erdoğan … dağ'); { const f = g.MyPolitikSlot.teksFail({ a: '🕌 ✓ é' }); betul(/^[\x00-\x7e]*$/.test(f)); sama(JSON.parse(f).a, '🕌 ✓ é'); }
   P.daftar({ umur: 40 }); P.tetap({ ujiT: rosak('✗ Klinik') }); sama(L().ujiT, '✗ Klinik'); const SL = g.MyPolitikSlot; if (SL) { const o = SL.eksport(), t = SL.kod(o); betul(SL.urai(t).ok); const r = SL.urai(rosak(JSON.stringify(Object.assign({}, o, { player: Object.assign({}, o.player, { ujiT: '→ ✓' }) })))); betul(r.ok); sama(r.data.player.ujiT, '→ ✓'); } S.clearPlayer();
 });
 
@@ -7323,6 +7324,18 @@ ujian('v16.87: tiada kematian tanpa amaran; notis penyakit dalam laluan Profesio
   P.tetap({ sakit: { kini: Object.assign({}, k3) } }); betul(Y.bolehPulih(L())); betul(Y.pulih().ok); betul(!L().tamat && !Y.kini(L())); betul(!Y.pulih().ok);
   /* laluan Profesional: tiga bulan sekali gus */
   P.kosongkan(); P.daftar({ nama: 'Haziq bin Bakri', umur: 45 }); { const q = L(); g.MyPolitikKhidmat.mulakan(q); PF.mulakan(q, 'profesional'); S.savePlayer(q); } if (PF.aktif(L())) { P.tetap({ sakit: { kini: { id: 'kencing', tahap: 1, mula: L().tahun * 12 + L().bulan - 3, naik: 9e9, kesan: false, rawat: null } } }); const m = PF.maju({ rng: () => 0.99 }); betul(m.ok && m.peristiwa.some((z) => z.jenis === 'sakit'), 'notis dalam giliran'); } else { throw new Error('laluan Profesional tidak aktif'); } S.clearPlayer();
+});
+
+ujian('v16.88 baris 331: kedudukan diplomatik, Menteri Luar NPC, rapor lima ukuran, soal di Dewan', () => {
+  const D = g.MyPolitikDiplomatik, K = g.MyPolitikKLN, RP = g.MyPolitikRapor, LP = g.MyPolitikLegasiPM, PRU = g.MyPolitikPRU, L = () => S.loadPlayer(), kn = (kj) => ({ tahun: 2027, bulan: 2, parti: 20, rakan: 100, pembangkang: 100, bebas: 2, kerajaan: kj });
+  P.daftar({ umur: 40 }); sama(D.keadaan(L()), null, 'sebelum PRU pertama'); P.tetap({ tahun: 2028, bulan: 9, ap: 10, kerusiNasional: kn(false) }); sama(D.nilai(L()), 55); sama(D.tahap(80), 'Berpengaruh'); sama(D.tahap(24), 'Terasing');
+  D.prosesBulan({ rng: () => 0 }); betul(L().kln && L().dunia.log.some((z) => z.t === 'Ucapan di PBB' && z.n === 4)); const n0 = D.nilai(L()); D.prosesBulan({ rng: () => 0 }); sama(D.nilai(L()), n0, 'sekali sebulan'); const u = RP.kira(L()).ukur; sama(u.length, 5); sama(u[4].nilai, n0);
+  /* pembangkang */
+  betul(D.semakSoal(L())); const pr = PRU.getPRU(L()); pr.status = { jenis: 'MP', kerusi: 'Uji', kerajaan: false, sejakTahun: 2027, sejakBulan: 2 }; P.tetap({ pru: pr }); betul(/bawah 40/.test(D.semakSoal(L()))); const m = K.getKLN(L()); m.diplomaticStanding = 28; P.tetap({ kln: m, rapor: RP.getR(L()) }); sama(D.bonusPelabur(L()), -0.05); sama(D.semakSoal(L()), '');
+  const s0 = RP.kira(L()).skor, r = D.soal({ rng: () => 0 }); betul(r.ok && r.jaya, r.ralat); betul(RP.kira(L()).skor <= s0 - 1); sama(L().ap, 8); betul(!D.soal().ok, 'jeda');
+  /* pemerintah dan tindakan pemain direkod */
+  m.diplomaticStanding = 75; P.tetap({ kln: m, bulan: 12, kerusiNasional: kn(true), popParti: { nilai: 50, guna: {} } }); D.prosesBulan({ rng: () => 0.99 }); sama(L().popParti.nilai, 51);
+  P.tetap({ ap: 20, tahun: 2029, bulan: 9, kabinet: Object.assign({}, g.MyPolitikKabinet.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' }) }); betul(LP.ucapPBB().ok); betul(/PBB/.test(L().dunia.log[0].t) && L().dunia.log[0].n === 4, 'tindakan PM direkod'); LP.prosesBulan({ rng: () => 0.9 }); sama(L().lpm.penggal.PM.dp, D.nilai(L())); sama(LP.semasa(L()).d1, D.nilai(L())); S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

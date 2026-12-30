@@ -74,7 +74,7 @@
     BLOK.forEach(function (x) { if (m.hubungan[x.kod] === undefined) { m.hubungan[x.kod] = CONFIG.HUB_AWAL; } });
     return m;
   }
-  function simpan(m, kesan, log, patch) { var pt = { kln: m }; if (patch) { for (var f in patch) { pt[f] = patch[f]; } } return S().applyEffects(kesan || {}, { kiraTindakan: false, patch: pt, log: log }); }
+  function simpan(m, kesan, log, patch) { var DI = log ? modul('MyPolitikDiplomatik', 'diplomatik.js') : null, pt = Object.assign({ kln: m }, DI ? DI.catat(m, log.nama) : {}); if (patch) { for (var f in patch) { pt[f] = patch[f]; } } return S().applyEffects(kesan || {}, { kiraTindakan: false, patch: pt, log: log }); }
   /** Pemain memegang portfolio Menteri Luar Negeri (Menteri Penuh). */
   function aktif(p) {
     var K = KB(); if (!p || !K) { return false; }

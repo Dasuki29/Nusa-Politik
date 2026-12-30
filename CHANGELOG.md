@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.89 — Simbol "ğ" dalam simpanan
+
+- Baris 340: pulihTeks mengenali ISO-8859-9; fail eksport JSON kini ASCII sahaja.
+
+## v16.88 — Kedudukan diplomatik
+
+- Baris 331: `js/diplomatik.js`, `js/diplomatik-ui.js`: kad dalam tab Peta untuk semua pemain; Menteri Luar NPC bertindak ikut prestasi; rekod perubahan; soal di Dewan bagi pembangkang.
+- Ukuran kelima dalam `js/rapor.js`; rekod penggal PM; pencapaian Suara Dunia; peluang pelabur asing.
+
 ## v16.87 — Penyakit: amaran sebelum kematian
 
 - Pepijat (Threads): laluan Profesional dan langkau bulan membuang notis `majuBulan`, jadi pemain meninggal tanpa tahu mereka sakit. Notis kini dipaparkan; jalur amaran di atas semua tab.

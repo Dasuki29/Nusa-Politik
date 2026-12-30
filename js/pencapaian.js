@@ -57,6 +57,7 @@
     { id: 'tokoh_negara', ikon: '🌏', nama: 'Tokoh Seluruh Negara', huraian: 'Gelaran daripada 3 negeri lain.' },
     { id: 'bebas_tiga', ikon: '🏠', nama: 'Tiga Penggal Bebas', huraian: 'Memegang kerusi sebagai wakil Bebas selama 3 penggal.' },
     { id: 'bebas_penentu', ikon: '⚖️', nama: 'Penentu Kerajaan', huraian: 'Menyokong kerajaan sebagai wakil Bebas ketika Dewan tergantung.' },   // v16.41
+    { id: 'suara_dunia', ikon: '🕊️', nama: 'Suara Dunia', huraian: 'Capai kedudukan diplomatik 75 sebagai Perdana Menteri atau Menteri Luar Negeri.' },   // v16.88
     { id: 'tun', ikon: '🎖️', nama: 'Tun', huraian: 'Dikurniakan gelaran Tun.' },
     { id: 'suara_rakyat', ikon: '📢', nama: 'Suara Rakyat', huraian: 'Selesaikan 20 keluhan / isu tempatan.' },
     { id: 'penggubal', ikon: '📜', nama: 'Penggubal Undang-undang', huraian: 'Bentang 5 RUU yang lulus di Dewan.' },
@@ -101,7 +102,7 @@
   var META = {
     akar_umbi_teguh: 'parti2', ikon_sayap: 'parti2', nakhoda_parti: 'parti3', katak_politik: 'parti1', naik_tangga: 'parti2', raja_perwakilan: 'parti2', ahli_setia: 'parti1',
     wira_pru: 'pilihan2', hatrik_pru: 'pilihan2', raja_prk: 'pilihan1', suara_rakyat: 'pilihan1', pejuang_borneo: 'pilihan1', bebas_menang: 'pilihan3', penyandang_abadi: 'pilihan3', dua_kerusi: 'pilihan2', bebas_tiga: 'pilihan3', bebas_penentu: 'pilihan2',
-    negarawan_utama: 'kerajaan2', ketua_negeri: 'kerajaan2', perdana_menteri: 'kerajaan3', pm_akuan: 'kerajaan3', orang_nombor_dua: 'kerajaan2', pemangku_pm: 'kerajaan2', bajet_lulus: 'kerajaan3', tadbir_cemerlang: 'kerajaan2', barisan_exco: 'kerajaan1',
+    suara_dunia: 'kerajaan3', negarawan_utama: 'kerajaan2', ketua_negeri: 'kerajaan2', perdana_menteri: 'kerajaan3', pm_akuan: 'kerajaan3', orang_nombor_dua: 'kerajaan2', pemangku_pm: 'kerajaan2', bajet_lulus: 'kerajaan3', tadbir_cemerlang: 'kerajaan2', barisan_exco: 'kerajaan1',
     penggubal: 'parlimen2', tuan_speaker: 'parlimen3', senator: 'parlimen1', ketua_pembangkang: 'parlimen2', duta_besar: 'parlimen2', tuan_yang_terutama: 'parlimen3',
     bapa_reformasi: 'integriti3', jutawan_politik: 'integriti2', tangan_bersih: 'integriti2', bebas_mahkamah: 'integriti2', raja_bursa: 'integriti2', bebas_hutang: 'integriti1',
     tokoh_negara: 'hayat2', tun: 'hayat3', doktor_falsafah: 'hayat2', keluarga_politik: 'hayat1', pewaris_muda: 'hayat2', dinasti_3: 'hayat3',
@@ -224,6 +225,7 @@
     if (p.khidmat && p.khidmat.bilPenggal >= 3) { buka('bebas_tiga'); } if (p.khidmat && p.khidmat.jumPenentu) { buka('bebas_penentu'); }   // v16.41
     if (Array.isArray(gl.luar) && gl.luar.length >= NEGERI_SASAR) { buka('tokoh_negara'); }
     if (gl.tun) { buka('tun'); }
+    if (p.dunia && Number(p.dunia.puncak) >= 75) { buka('suara_dunia'); }
     if (/^(kawasan_selesai|kawasan_dana|isu_dana)$/.test(tindakan) && l0 && l0.tindakan === tindakan) { jej.keluhan += 1; }
     if (bilKeluhan(p, jej) >= KELUHAN_SASAR) { buka('suara_rakyat'); }
     if (tindakan === 'dewan_undi' && l0 && l0.tindakan === tindakan && /^Lulus: /.test(l0.nama || '')) {
