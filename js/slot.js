@@ -112,7 +112,8 @@
   function urai(teks) {
     var t = String(teks == null ? '' : teks).replace(/^\uFEFF/, '').trim(), o = null;
     if (!t) { return { ok: false, ralat: 'Tiada kod atau fail.' }; }
-    try { o = t.indexOf(AWALAN) === 0 ? JSON.parse(b64dec(t.slice(AWALAN.length).replace(/\s+/g, ''))) : JSON.parse(t); } catch (e) { return { ok: false, ralat: 'Kod simpanan tidak sah atau rosak.' }; }
+    var SVp = root.MyPolitikSave || null, betul = function (x) { return SVp && SVp.pulihTeks ? SVp.pulihTeks(x) : x; };   // v16.86 (baris 332)
+    try { o = t.indexOf(AWALAN) === 0 ? JSON.parse(betul(b64dec(t.slice(AWALAN.length).replace(/\s+/g, '')))) : JSON.parse(betul(t)); } catch (e) { return { ok: false, ralat: 'Kod simpanan tidak sah atau rosak.' }; }
     if (!o || typeof o !== 'object' || o.format !== FORMAT) { return { ok: false, ralat: 'Ini bukan fail simpanan Nusa Politik.' }; }
     if (!(parseInt(o.v, 10) >= 1) || parseInt(o.v, 10) > 1) { return { ok: false, ralat: 'Versi simpanan tidak disokong. Kemas kini permainan dahulu.' }; }
     var p = o.player;

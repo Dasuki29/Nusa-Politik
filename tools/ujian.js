@@ -7309,6 +7309,12 @@ ujian('v16.85 baris 328, 330: penyakit, klinik, risiko, togol dan PRK waris', ()
   P.tetap({ prk: Object.assign({}, L().prk, { aktif: Object.assign({}, L().prk.aktif, { hariBaki: 0, voterSupport: 90 }) }) }); r = PK.selesaikan({ rng: R(0.6) }); betul(r.ok && r.keputusan.menang, r.ralat); sama(PRU.semuaStatus(L())[0].jenis, 'MP'); S.clearPlayer();
 });
 
+ujian('v16.86 baris 332: simbol rosak dalam simpanan dipulihkan', () => {
+  const rosak = (t) => Buffer.from(t, 'utf8').toString('latin1'), asal = '✓ Jalan raya → 🏥 RM 5 − 2 · “ujian” – José', L = () => S.loadPlayer();
+  sama(S.pulihTeks(asal), asal); sama(S.pulihTeks(rosak(asal)), asal); sama(S.pulihTeks(rosak(rosak(asal))), asal); sama(S.pulihTeks('âœ“ Klinik â€” dâ€™oh'), '✓ Klinik — d’oh'); sama(S.pulihTeks('Café “Ômega”… É “x”'), 'Café “Ômega”… É “x”');
+  P.daftar({ umur: 40 }); P.tetap({ ujiT: rosak('✗ Klinik') }); sama(L().ujiT, '✗ Klinik'); const SL = g.MyPolitikSlot; if (SL) { const o = SL.eksport(), t = SL.kod(o); betul(SL.urai(t).ok); const r = SL.urai(rosak(JSON.stringify(Object.assign({}, o, { player: Object.assign({}, o.player, { ujiT: '→ ✓' }) })))); betul(r.ok); sama(r.data.player.ujiT, '→ ✓'); } S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

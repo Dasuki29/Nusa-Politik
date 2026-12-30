@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v16.86 — Simbol rosak dalam simpanan
+
+- Baris 332: `js/save.js` pulihTeks: teks UTF-8 yang tersalah baca dipulihkan semasa memuatkan dan mengimport simpanan.
+
 ## v16.85 — Klinik, penyakit dan PRK waris
 
 - Baris 328 dan 330: `js/penyakit.js`, `js/penyakit-ui.js`: klinik, empat penyakit tiga tahap, rawatan, insurans, togol. Had Kesihatan dan risiko disambung ke `js/stress.js` dan `js/hayat.js`.
