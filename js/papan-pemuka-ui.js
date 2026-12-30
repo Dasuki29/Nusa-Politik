@@ -119,7 +119,7 @@
     var bt = $('btn-papan'), em = bt && bt.querySelector('em'); if (em) { em.textContent = j > 9 ? '9+' : j; em.hidden = !j; }
   }
   /** Dipanggil selepas setiap render (js/app.js); ditangguh supaya skrin tidak lambat. */
-  function selepasRender() { if (pemasa) { W.clearTimeout(pemasa); } pemasa = W.setTimeout(function () { pemasa = null; cuba(lencana); }, 180); }
+  function selepasRender() { if (pemasa) { W.clearTimeout(pemasa); } pemasa = W.setTimeout(function () { pemasa = null; if (S.snapshot) { S.snapshot(true); } try { cuba(lencana); } finally { if (S.snapshot) { S.snapshot(false); } } }, 180); }
 
   /* ---------- Pengesahan pilihan besar ---------- */
   /** o = { jawatan:'nama' | true, myr: kos RM, sprm: n, tajuk }. Pulang true jika tiada sebab untuk bertanya atau pemain bersetuju. */

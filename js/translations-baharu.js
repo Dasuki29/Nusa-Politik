@@ -52,7 +52,6 @@
   ["Boleh dibatalkan", "Can be undone"],
   ["⚠️ Anda pasti?", "⚠️ Are you sure?"],
   /* v16.75 */
-  ["{a} hingga {b}", "{a} to {b}"],
   ["Pulangkan mandat", "Return the mandate"],
   ["Permohonan pembubaran dipertimbangkan", "Dissolution request under consideration"],
   ["Keputusan pada bulan hadapan.", "Decision next month."],
