@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.80', t:'2026-12-30', r:['Enam aduan kecil dibaiki dan 12 projek mega baharu.','Six small complaints fixed and 12 new mega projects.'], b:[
+      {i:'👨‍👩‍👧',w:2,ke:'profil:keluarga',t:['Adik-beradik sebapa','Siblings share a father'],d:['Pilih Abang, Kakak atau Adik. Bin atau Binti dan nama bapa dibetulkan sendiri.','Choose elder or younger brother or sister. Bin or Binti and the father\'s name follow.']},
+      {i:'🏗️',w:3,ke:'tindakan:kerajaan',t:['12 projek mega baharu','12 new mega projects'],d:['Enam projek negara untuk Perdana Menteri dan enam projek negeri untuk kerajaan negeri.','Six national projects for the Prime Minister and six state projects for state governments.']},
+      {i:'🧼',w:1,ke:'profil:parti',t:['Rekod disiplin boleh bersih','Disciplinary record can clear'],d:['Satu hukuman dipadam selepas 24 bulan tanpa kesalahan baharu.','One penalty is removed after 24 months without a new offence.']}],
+      f:[['Rehat & Masa Keluarga kini menaikkan Keharmonian +4.','Rest & Family Time now raises Harmony by 4.'],['Butang Mula Kempen menyatakan apa yang belum dipilih.','The Start Campaign button now says what is still missing.'],['Presiden parti teras diberitahu sebab tiada pilihan keluar gabungan.','Presidents of pillar parties are told why leaving the coalition is unavailable.']] },
     { v:'v16.79', t:'2026-12-30', r:['Kenal calon sebelum memilih','Know the candidates before you choose'], b:[
       { i:'🗳️', w:2, ke:'profil:parti', t:['Kecekapan dan Kesetiaan calon','Candidate competence and loyalty'], d:['Setiap calon dalam kertas undi parti ada dua angka. Tekan ℹ️ untuk kad penuh.','Each candidate on the party ballot has two figures. Tap ℹ️ for the full card.'] },
       { i:'🏁', w:1, t:['Pasukan pilihan anda','Your chosen team'], d:['Calon yang anda undi dan menang memberi kesan setiap bulan.','Candidates you voted for who win have an effect every month.'] },

@@ -6477,7 +6477,7 @@ ujian('v16.35 baris 129: satu kerusi sejenis sahaja; baris 131: keluarga dalam S
   P.tetap({ negeri: 'Sabah', pru: Object.assign({}, PRU.getPRU(S.loadPlayer()), { jadualPBB: true, jenisPBB: 'PRU' }) }); const kr = { nama: 'Tamparuli', kod: 'N.14', negeri: 'Sabah', negeriSama: true }; betul(PRU.peluangKerusi(S.loadPlayer(), 'DUN', kr).sebab.some((x) => /PRN Sabah/.test(x)), 'DUN Sabah tidak dalam PRU');
   const K = g.MyPolitikKeluarga, OG = g.MyPolitikOrganisasi; P.daftar({ jantina: 'L', umur: 50 }); const k = JSON.parse(JSON.stringify(K.getK(S.loadPlayer())));
   k.pasangan = { nama: 'Siti binti Ahmad', j: 'P', lahir: 1980, sayap: 'wanita', aras: 1 }; k.saudara = [{ id: 's1', nama: 'Zaki bin Omar', j: 'L', lahir: 1970, tua: true, kerjaya: 'politik', aras: 2, hub: 60 }, { id: 's2', nama: 'Lina binti Omar', j: 'P', lahir: 1985, tua: false, kerjaya: 'guru', aras: 0, hub: 60 }]; P.tetap({ keluarga: k });
-  const l = K.jawatanKeluarga(S.loadPlayer()); sama(l.map((x) => x.hub).sort().join(), 'abang,isteri'); const z = OG.getStruktur(S.loadPlayer()); sama(z.induk.cawangan.ketua.nama, 'Zaki bin Omar'); sama(z.induk.cawangan.ketua.hub, 'abang'); betul(JSON.stringify(z.sayap.wanita).indexOf('Siti binti Ahmad') > 0); S.clearPlayer();
+  const l = K.jawatanKeluarga(S.loadPlayer()); sama(l.map((x) => x.hub).sort().join(), 'abang,isteri'); const z = OG.getStruktur(S.loadPlayer()); betul(/^Zaki bin /.test(z.induk.cawangan.ketua.nama), z.induk.cawangan.ketua.nama); sama(z.induk.cawangan.ketua.hub, 'abang'); betul(JSON.stringify(z.sayap.wanita).indexOf('Siti binti Ahmad') > 0); S.clearPlayer();
 });
 
 ujian('v16.36 baris 133: PBB Naib Presiden Kanan ke atas boleh memohon Timbalan PM', () => {
@@ -7206,6 +7206,23 @@ ujian('v16.79 baris 233, 311: sifat calon, pasukan, prestasi EXCO', () => {
   const id = q.senarai[0].id, p0 = q.senarai[0].pres; r = X.sasaran(id); betul(r.ok, r.ralat); betul(!X.sasaran(id).ok); const s0 = X.prestasi(L()).senarai.filter((z) => z.id === id)[0]; r = X.tegur(id); betul(r.ok); const s1 = X.prestasi(L()).senarai.filter((z) => z.id === id)[0]; sama(s1.pres, p0 + 8); sama(s1.kesetiaan, s0.kesetiaan - 6); betul(!X.tegur(id).ok, 'jeda');
   const b = X.pengganti(L(), id); sama(b.length, 2); r = X.ganti(id, 1); betul(r.ok, r.ralat); const s2 = X.prestasi(L()).senarai.filter((z) => z.id === id)[0]; sama(s2.nama, b[1].nama); sama(s2.pres, 50); betul(!X.ganti(id, 0).ok, 'jeda tiga bulan'); betul(X.senarai(L()).some((z) => z.nama === b[1].nama));
   P.tetap({ bulan: 12 }); r = X.prosesBulan(); betul(r.peristiwa.some((z) => /Rapor tahunan/.test(z.mesej)), 'rapor'); betul(L().exco.rapor.purata > 0); for (let n = 0; n < 40; n++) { X.prosesBulan(); } X.prestasi(L()).senarai.forEach((z) => betul(Math.abs(z.pres - z.kecekapan) < 22, z.pres + ' / ' + z.kecekapan)); S.clearPlayer();
+});
+
+ujian('v16.80 baris 254, 259, 270, 272, 280: adik-beradik, rekod disiplin, rehat keluarga, projek mega', () => {
+  const K = g.MyPolitikKeluarga, M = g.MyPolitikKeluargaPilihan, E = g.MyPolitikEtika, L = () => S.loadPlayer(), SEP = / (?:bin|binti|a\/l|a\/p|anak) /;
+  P.daftar({ jantina: 'L', umur: 35, nama: 'Aqil Danish' }); let k = JSON.parse(JSON.stringify(K.getK(L()))); k.saudara = [{ nama: 'Nabil bin Tahir', j: 'L', kerjaya: 'guru', tua: true }, { nama: 'Sofea binti Lokman', j: 'P', kerjaya: 'penjawat', tua: true }]; P.tetap({ keluarga: k });
+  k = K.getK(L()); const ayah = k.ibubapa.ayah.nama.split(SEP)[0].replace(/^Haji /, ''); k.saudara.forEach((x) => sama(x.nama.split(SEP)[1], ayah, 'sebapa: ' + x.nama)); betul(/ bin /.test(k.saudara[0].nama) && / binti /.test(k.saudara[1].nama));
+  const id = k.saudara[1].id; let r = M.setHubungan(id, 'adikL'); betul(r.ok, r.ralat); let x = K.getK(L()).saudara[1]; betul(!x.tua && x.j === 'L' && / bin /.test(x.nama), x.nama); betul(x.lahir > L().tahun - K.umurPemain(L()), 'lebih muda'); betul(M.namakan(id, 'Hafiz').ok); x = K.getK(L()).saudara[1]; sama(x.nama, 'Hafiz bin ' + ayah);
+  betul(M.setHubungan(id, 'kakak').ok); x = K.getK(L()).saudara[1]; sama(x.nama, 'Hafiz binti ' + ayah, 'nama pilihan kekal'); betul(x.tua && x.lahir < L().tahun - K.umurPemain(L())); betul(!M.setHubungan(id, 'lain').ok);
+  /* rehat: Keharmonian */
+  k = JSON.parse(JSON.stringify(K.getK(L()))); k.pasangan = { nama: 'Siti binti Ahmad', j: 'P', lahir: 1995, tahun: 2020 }; k.harmoni = 50; P.tetap({ keluarga: k, ap: 10 }); g.MyPolitikStres.tandaRehat(); sama(K.getK(L()).harmoni, 54);
+  /* rekod disiplin */
+  E.hukum('amaran', 'Uji', 'Fasal 20.10a'); let e = E.ringkasan(L()); sama(e.salah, 1); sama(e.bakiBersih, 24); const maju = (n) => { const i = L().tahun * 12 + L().bulan - 1 + n; P.tetap({ tahun: Math.floor(i / 12), bulan: i % 12 + 1 }); return E.prosesBulan({ rng: () => 0.99 }).peristiwa; };
+  P.tetap({ etika: Object.assign({}, L().etika, { risiko: 0 }) }); betul(!maju(23).length); sama(E.ringkasan(L()).bakiBersih, 1); betul(maju(1).some((z) => /dipadam/.test(z.mesej))); e = E.ringkasan(L()); sama(e.salah, 0); sama(e.amaran, 0); sama(e.bakiBersih, null); betul(e.rekod.length >= 2, 'sejarah kekal'); betul(!maju(1).length);
+  E.hukum('digantung', 'Uji', 'x'); sama(E.ringkasan(L()).bakiBersih, null, 'digantung: belum dikira');
+  P.tetap({ etika: { modal: 10, risiko: 0, salah: 2, amaran: 0, status: 'baik', hukuman: null, siasatan: null, rekod: [] } }); maju(1); sama(E.ringkasan(L()).bakiBersih, 24, 'simpanan lama'); maju(24); sama(E.ringkasan(L()).salah, 1);
+  /* projek */
+  sama(g.MyPolitikLegasiPM.PROJEK.length, 14); sama(g.MyPolitikPrestasi.PROJEK.length, 27); [g.MyPolitikLegasiPM.PROJEK, g.MyPolitikPrestasi.PROJEK].forEach((l) => sama(new Set(l.map((z) => z.id)).size, l.length)); g.MyPolitikLegasiPM.PROJEK.forEach((z) => Object.keys(z.kesan).forEach((u) => betul(g.MyPolitikLegasiPM.UKURAN[u], u))); S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

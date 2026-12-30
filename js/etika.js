@@ -43,7 +43,7 @@
   var CONFIG = {
     BULAN_KEAHLIAN: 36,          // Fasal 15.5 (3 tahun)
     BULAN_PENGGAL: 36,           // satu penggal
-    BULAN_GANTUNG: 12,
+    BULAN_BERSIH: 24, BULAN_GANTUNG: 12,
     BULAN_LARANGAN: 36,
     BULAN_RAYUAN_PECAT: 36,      // Fasal 20.12.2
     PENYUSUTAN_RISIKO: 0.85,
@@ -70,6 +70,12 @@
   function bulanKeahlian(p) {
     if (!p || !p.keahlian) { return 9999; }
     return Math.max(0, mutlak(p.tahun, p.bulan) - mutlak(p.keahlian.sejakTahun, p.keahlian.sejakBulan));
+  }
+
+  /** v16.80 (baris 259): satu hukuman dipadam daripada kiraan selepas 24 bulan bersih. Pulang bulan yang tinggal, atau null. Sejarah kekal. */
+  function bakiBersih(p, e) {
+    e = e || getEtika(p); if (!e.salah || e.status !== 'baik' || e.siasatan) { return null; }
+    var a = (e.rekod || []).filter(function (x) { return x.jenis === 'hukuman'; })[0], m = Math.max(a ? mutlak(a.tahun, a.bulan) : 0, Number(e.padam) || 0); return Math.max(0, (m || mutlak(p.tahun, p.bulan)) + CONFIG.BULAN_BERSIH - mutlak(p.tahun, p.bulan));
   }
 
   /** { sah, bulan, perlu, baki, tahunLayak, sebab } */
@@ -293,7 +299,7 @@
     // 1. Hukuman tamat
     if ((e.status === 'digantung' || e.status === 'dilarang') && e.hukuman && e.hukuman.tamatTahun &&
         mutlak(p.tahun, p.bulan) >= mutlak(e.hukuman.tamatTahun, e.hukuman.tamatBulan)) {
-      peristiwa.push({ jenis: 'disiplin', mesej: 'Tempoh ' + (e.status === 'digantung' ? 'penggantungan' : 'larangan bertanding') + ' anda telah tamat. Hak keahlian dipulihkan. Rekod disiplin kekal.' });
+      peristiwa.push({ jenis: 'disiplin', mesej: 'Tempoh ' + (e.status === 'digantung' ? 'penggantungan' : 'larangan bertanding') + ' anda telah tamat. Hak keahlian dipulihkan. Rekod disiplin dibersihkan selepas 24 bulan tanpa kesalahan.' });
       e.status = 'baik'; e.hukuman = null; berubah = true;
     }
 
@@ -324,6 +330,15 @@
         catat(e, p, 'aduan', e.siasatan.perkara);
         peristiwa.push({ jenis: 'disiplin', mesej: 'Seseorang membuat aduan tentang kegiatan anda kepada Jawatankuasa Disiplin Negeri (Fasal 20.5). Siasatan dimulakan.' });
         berubah = true;
+      }
+    }
+
+    // 3b. v16.80: rekod bersih 24 bulan
+    if (!patch && !peristiwa.length && e.salah > 0 && !e.siasatan && e.status === 'baik') {
+      if (!e.padam && !(e.rekod || []).some(function (x) { return x.jenis === 'hukuman'; })) { e.padam = mutlak(p.tahun, p.bulan); berubah = true; }
+      else if (bakiBersih(p, e) === 0) {
+        e.salah -= 1; if (e.amaran > 0) { e.amaran -= 1; } e.padam = mutlak(p.tahun, p.bulan); catat(e, p, 'bersih', 'Satu hukuman dipadam selepas 24 bulan bersih'); berubah = true;
+        peristiwa.push({ jenis: 'disiplin', mesej: 'Satu hukuman dipadam daripada rekod disiplin anda selepas 24 bulan tanpa kesalahan.' });
       }
     }
 
@@ -397,7 +412,7 @@
     var e = getEtika(p), k = bulanKeahlian(p);
     return {
       modal: e.modal, risiko: e.risiko, labelRisiko: labelRisiko(e.risiko), status: e.status, hukuman: e.hukuman,
-      siasatan: e.siasatan, amaran: e.amaran, salah: e.salah, rekod: e.rekod,
+      siasatan: e.siasatan, amaran: e.amaran, salah: e.salah, rekod: e.rekod, bakiBersih: bakiBersih(p, e),
       bulanKeahlian: k, tahunKeahlian: Math.floor(k / 12), cukup3Tahun: k >= CONFIG.BULAN_KEAHLIAN,
       rayuan: e.status === 'dipecat' ? bolehRayu(p) : null,
       bonusUndi: Math.round(e.modal * CONFIG.BERAT_MODAL_UNDI * 10) / 10

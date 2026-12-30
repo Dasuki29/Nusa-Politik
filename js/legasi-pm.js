@@ -57,7 +57,11 @@
     { id: 'rel', ikon: '🚄', nama: 'Kereta api berkelajuan tinggi', kos: 60, bulan: 48, kesan: { ekonomi: 8, alam: 1 } }, { id: 'lapangan', ikon: '🛫', nama: 'Lapangan terbang antarabangsa baharu', kos: 20, bulan: 36, kesan: { ekonomi: 5 } },
     { id: 'pelabuhan', ikon: '⚓', nama: 'Pelabuhan antarabangsa', kos: 18, bulan: 30, kesan: { ekonomi: 6, alam: -2 } }, { id: 'ai', ikon: '🤖', nama: 'Pusat teknologi dan AI', kos: 12, bulan: 24, kesan: { ekonomi: 4, pendidikan: 3 } },
     { id: 'hospital', ikon: '🏥', nama: '10 hospital baharu', kos: 14, bulan: 30, kesan: { kesihatan: 9 } }, { id: 'sekolah', ikon: '🏫', nama: 'Sekolah digital seluruh negara', kos: 8, bulan: 18, kesan: { pendidikan: 8 } },
-    { id: 'solar', ikon: '☀️', nama: 'Ladang solar nasional', kos: 9, bulan: 20, kesan: { alam: 7, ekonomi: 1 } }, { id: 'angkasa', ikon: '🛰️', nama: 'Pusat angkasa negara', kos: 5, bulan: 24, kesan: { pendidikan: 5, ekonomi: 1 } }
+    { id: 'solar', ikon: '☀️', nama: 'Ladang solar nasional', kos: 9, bulan: 20, kesan: { alam: 7, ekonomi: 1 } }, { id: 'angkasa', ikon: '🛰️', nama: 'Pusat angkasa negara', kos: 5, bulan: 24, kesan: { pendidikan: 5, ekonomi: 1 } },
+    // v16.80 (baris 280)
+    { id: 'cip', ikon: '🔌', nama: 'Kilang cip negara', kos: 35, bulan: 40, kesan: { ekonomi: 7, pendidikan: 2 } }, { id: 'makanan', ikon: '🌾', nama: 'Lumbung makanan negara', kos: 10, bulan: 20, kesan: { ekonomi: 3, kesihatan: 3 } },
+    { id: 'kanser', ikon: '🧬', nama: 'Institut kanser dan jantung nasional', kos: 16, bulan: 32, kesan: { kesihatan: 8, pendidikan: 1 } }, { id: 'pesisir', ikon: '🌊', nama: 'Benteng pesisir dan tebatan banjir negara', kos: 22, bulan: 36, kesan: { alam: 8, ekonomi: 2 } },
+    { id: 'digitalkerajaan', ikon: '📲', nama: 'Kerajaan digital sepenuhnya', kos: 7, bulan: 18, kesan: { integriti: 7, ekonomi: 1 } }, { id: 'hidrogen', ikon: '💧', nama: 'Hab hidrogen hijau', kos: 25, bulan: 34, kesan: { alam: 6, ekonomi: 4 } }
   ];
   var CARA = { buka: { nama: 'Tender terbuka', kadar: 1, integriti: 1 }, segera: { nama: 'Jalan pantas', kadar: 1.3, integriti: -4, risiko: 10 } };
   function cari(L, id) { return L.filter(function (x) { return x.id === id; })[0] || null; }

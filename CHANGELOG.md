@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.80 — Enam aduan kecil dan 12 projek mega
+- Baris 254: hubungan adik-beradik (Abang, Kakak, Adik lelaki, Adik perempuan) boleh dibetulkan; Bin atau Binti ikut jantina.
+- Baris 272: pemain tanpa "bin" dalam nama: adik-beradik ikut nama bapa yang tercatat.
+- Baris 270: Rehat & Masa Keluarga: Keharmonian +4 jika berkeluarga.
+- Baris 259: satu hukuman dipadam selepas 24 bulan bersih; sejarah kekal.
+- Baris 282: butang Mula Kempen menyatakan apa yang belum dipilih.
+- Baris 261: Presiden UMNO, PAS, PKR dan DAP melihat sebab pilihan keluar gabungan tiada.
+- Baris 280: enam projek negara dan enam projek negeri baharu.
+
 ## v16.79 — Prestasi calon dan EXCO
 
 - Baris 311: kertas undi parti menunjukkan Kecekapan dan Kesetiaan setiap calon, boleh disusun, dan ada kad calon. Calon Bahagian dan Pusat dipaparkan sebagai julat sehingga pemain Turun Padang (1 dan 3 lawatan tahun ini). Penyandang sentiasa dikenali.

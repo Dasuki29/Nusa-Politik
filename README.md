@@ -423,6 +423,7 @@ node tools/ujian-papan-pemuka.js   # v16.76: Papan Pemuka
 node tools/ujian-pkr-kecuali.js   # v16.77: pengecualian Presiden PKR
 node tools/ujian-usul-wakil.js   # v16.78: Usul rakyat dan ansuran rizab
 node tools/ujian-prestasi-exco.js   # v16.79: prestasi EXCO dan pasukan
+node tools/ujian-aduan-kecil.js   # hubungan adik-beradik, rekod disiplin, butang manifesto
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

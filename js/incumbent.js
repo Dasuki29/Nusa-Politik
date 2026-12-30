@@ -85,7 +85,7 @@
     },
     {
       id: 'rehat_keluarga', nama: 'Rehat & Masa Keluarga',
-      penerangan: 'Berehat daripada politik untuk memulihkan tenaga. Stress -15, Kesihatan +4.',
+      penerangan: 'Berehat daripada politik untuk memulihkan tenaga. Stress -15, Kesihatan +4. Jika berkeluarga: Keharmonian +4.',
       kesan: { ap: -2 },
       stres: { stress: -15, kesihatan: 4 }
     }

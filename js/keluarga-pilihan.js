@@ -43,6 +43,16 @@
     k.namaDiset = Object.assign({}, k.namaDiset || {}); k.namaDiset[id] = 1; var h = simpan(k); if (!h.ok) { return h; }
     return { ok: true, mesej: '✏️ ' + x.label + ': ' + orang(S().loadPlayer()).filter(function (z) { return z.id === id; })[0].nama + '.' };
   }
+  /** v16.80 (baris 254): betulkan hubungan dan jantina adik-beradik. hub: 'abang' | 'kakak' | 'adikL' | 'adikP'. */
+  var HUB = { abang: ['L', true], kakak: ['P', true], adikL: ['L', false], adikP: ['P', false] };
+  function hubungan(x) { return x.tua ? (x.j === 'P' ? 'kakak' : 'abang') : x.j === 'P' ? 'adikP' : 'adikL'; }
+  function semakHubungan(p, x) { return !x ? 'Adik-beradik tidak ditemui.' : dinasti(p) ? 'Sudah ditetapkan.' : x.meninggal ? 'Sudah meninggal dunia.' : x.pol && x.pol.kerusi ? 'Dia wakil rakyat. Hubungan tidak boleh diubah.' : ''; }
+  function setHubungan(id, h) {
+    var p = S().loadPlayer(), L = K(), k = L.getK(p), x = (k.saudara || []).filter(function (z) { return z.id === id; })[0], e = semakHubungan(p, x), d = HUB[h]; if (e || !d) { return { ok: false, ralat: e || 'Pilihan tidak sah.' }; } if (hubungan(x) === h) { return { ok: true, mesej: 'Tiada perubahan.' }; }
+    if (x.j !== d[0]) { x.j = d[0]; if (!(k.namaDiset || {})[id]) { x.nama = L.janaNama(S().rngBerbenih(String(p.id) + '|hubSd|' + id + '|' + h), x.j, k.kaum || L.kaumKeluarga(p)); } }
+    if (x.tua !== d[1]) { var lp = (parseInt(p.tahun, 10) || 0) - L.umurPemain(p), bz = Math.max(1, Math.abs(lp - x.lahir)); x.tua = d[1]; x.lahir = x.tua ? lp - bz : lp + bz; }
+    var r = simpan(k); if (!r.ok) { return r; } var o = orang(S().loadPlayer()).filter(function (z) { return z.id === id; })[0]; return { ok: true, mesej: '✏️ ' + o.label + ': ' + o.nama + '.' };
+  }
   function semakBil(p) { return dinasti(p) || K().getK(p).bilDiset ? 'Bilangan sudah ditetapkan.' : ''; }
   function setBilangan(n) {
     var p = S().loadPlayer(), L = K(), k = L.getK(p), e = semakBil(p); n = Number(n); if (e) { return { ok: false, ralat: e }; } if (!(n >= 0 && n <= CONFIG.SAUDARA_MAKS) || n % 1) { return { ok: false, ralat: 'Bilangan tidak sah.' }; }
@@ -100,5 +110,5 @@
     if (habis) { delete a.lantik; ev.push({ jenis: 'keluarga', mesej: '👪 ' + L.namaDiri(a.nama) + ' tidak lagi memegang jawatan ' + l.nama + '. ' + habis }); simpan(k); } else { a.minat = clamp((Number(a.minat) || 0) + 1, 0, 100); simpan(k, { ip: C.ipBulan }); }
     return { peristiwa: ev };
   }
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, orang: orang, dalamParti: dalamParti, namakan: namakan, semakBil: semakBil, setBilangan: setBilangan, setRancang: setRancang, presiden: presiden, jawatanUntuk: jawatanUntuk, cadang: cadang, pemegang: pemegang, prosesBulan: prosesBulan };
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, orang: orang, hubungan: hubungan, semakHubungan: semakHubungan, setHubungan: setHubungan, dalamParti: dalamParti, namakan: namakan, semakBil: semakBil, setBilangan: setBilangan, setRancang: setRancang, presiden: presiden, jawatanUntuk: jawatanUntuk, cadang: cadang, pemegang: pemegang, prosesBulan: prosesBulan };
 });

@@ -553,7 +553,12 @@
       (pil.bawahMin ? '<p class="note">Dana anda kurang daripada minimum. Anda boleh bertanding dengan semua dana yang ada (kempen lebih lemah), atau menarik diri. Bulan tidak boleh dimajukan semasa pilihan raya.</p>' : '');
     var pr = modal({ tajuk: 'Manifesto & Peruntukan Kempen', isi: isi, butang: [{ label: 'Tunda', nilai: false }, { label: 'Tarik Diri', nilai: 'tarik', kelas: 'btn--danger' }, { label: 'Mula Kempen 14 Hari', nilai: true, kelas: 'btn--gold', nonaktif: true }] });
     var kaki = W.document.getElementById('modal-kaki'), mula = kaki && kaki.querySelector('button:last-child'), isiEl = W.document.getElementById('modal-isi');
-    function semak() { if (mula) { mula.disabled = !(isiEl.querySelectorAll('input[name=janji]:checked').length === 3 && pil.pilihan.length && isiEl.querySelector('input[name=dana]:checked')); } }
+    function semak() {   // v16.80 (baris 282): butang menyatakan apa yang belum dipilih
+      if (!mula) { return; } var nj = isiEl.querySelectorAll('input[name=janji]:checked').length, dn = isiEl.querySelector('input[name=dana]:checked');
+      mula.disabled = !(nj === 3 && pil.pilihan.length && dn); mula.textContent = nj < 3 ? 'Pilih 3 janji (' + nj + '/3)' : !dn ? 'Pilih peruntukan kempen' : 'Mula Kempen 14 Hari';
+      if (nj === 3 && !dn && !ditunjuk) { ditunjuk = true; var kd = isiEl.querySelector('#pru-dana'); if (kd && kd.scrollIntoView) { kd.scrollIntoView({ block: 'center' }); } }
+    }
+    var ditunjuk = false;
     pasangRingkasDana(p, isiEl, semak);
     isiEl.addEventListener('change', function (e) {
       var terpilih = isiEl.querySelectorAll('input[name=janji]:checked');
@@ -985,7 +990,7 @@
             pil.pilihan.map(function (n, i) { return '<label><input type="radio" name="dana" value="' + n + '"' + tandaDana(pil, i) + '><span><b>RM ' + fmt(n) + '</b></span></label>'; }).join('') + '</div><p class="note" id="pru-ringkas-dana" aria-live="polite"></p>',
             butang: [{ label: 'Tunda', nilai: false }, { label: 'Mula Kempen 7 Hari', nilai: true, kelas: 'btn--gold', nonaktif: true }] });
           var kakiK = W.document.getElementById('modal-kaki'), mulaK = kakiK && kakiK.querySelector('button:last-child'), isiK = W.document.getElementById('modal-isi');
-          if (isiK) { pasangRingkasDana(p, isiK, function () { if (mulaK) { mulaK.disabled = !isiK.querySelector('input[name=dana]:checked'); } }); }
+          if (isiK) { pasangRingkasDana(p, isiK, function () { if (mulaK) { var dk = isiK.querySelector('input[name=dana]:checked'); mulaK.disabled = !dk; mulaK.textContent = dk ? 'Mula Kempen 7 Hari' : 'Pilih peruntukan kempen'; } }); }
           var ya = await pr;
           if (!ya) { break; }
           var d = W.document.querySelector('#modal-isi input[name=dana]:checked');

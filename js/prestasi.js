@@ -65,7 +65,14 @@
     { id: 'jambatan', ikon: '🌉', nama: 'Jambatan ikonik negeri', set: ['kerjaraya'], kos: 58, bulan: 12, kesan: { infra: 13, kdnk: 0.7 } },
     { id: 'universiti', ikon: '🎓', nama: 'Universiti negeri', set: ['pendidikan'], kos: 48, bulan: 12, kesan: { khidmat: 11, kerja: -0.5 } },
     { id: 'pintar', ikon: '🏙️', nama: 'Bandar pintar', set: ['ktp', 'pelaburan'], kos: 62, bulan: 13, kesan: { kdnk: 1.3, infra: 8, khidmat: 4 } },
-    { id: 'penyelidikan', ikon: '🔬', nama: 'Pusat penyelidikan dan pembangunan', set: ['pelaburan', 'pendidikan'], kos: 46, bulan: 11, kesan: { kdnk: 1.1, kerja: -0.4 } }
+    { id: 'penyelidikan', ikon: '🔬', nama: 'Pusat penyelidikan dan pembangunan', set: ['pelaburan', 'pendidikan'], kos: 46, bulan: 11, kesan: { kdnk: 1.1, kerja: -0.4 } },
+    // v16.80 (baris 280)
+    { id: 'pasar', ikon: '🏪', nama: 'Pasar moden setiap daerah', set: ['luarbandar', 'ktp'], kos: 25, bulan: 7, kesan: { khidmat: 5, kdnk: 0.4, kerja: -0.2 } },
+    { id: 'sampah', ikon: '♻️', nama: 'Loji sisa kepada tenaga', set: ['ktp', 'tanah'], kos: 42, bulan: 10, kesan: { alam: 11, infra: 4 } },
+    { id: 'jeti', ikon: '⛴️', nama: 'Jeti dan feri baharu', set: ['pelancongan', 'kerjaraya'], kos: 30, bulan: 8, kesan: { infra: 7, kdnk: 0.6 } },
+    { id: 'internet', ikon: '📡', nama: 'Internet laju ke semua kampung', set: ['luarbandar', 'belia'], kos: 36, bulan: 9, kesan: { infra: 8, khidmat: 4, kerja: -0.2 } },
+    { id: 'tahfiz', ikon: '📖', nama: 'Kampus tahfiz dan kemahiran', set: ['agama', 'pendidikan'], kos: 27, bulan: 8, kesan: { khidmat: 7, kerja: -0.4 } },
+    { id: 'pemulihan', ikon: '🫂', nama: 'Pusat pemulihan dan perlindungan', set: ['kebajikan', 'belia'], kos: 23, bulan: 6, kesan: { khidmat: 9, kerja: -0.1 } }
   ];
   /* kesan kecil tindakan khas EXCO bulanan (KB.tindakanEXCO) pada petunjuk */
   var KESAN_TINDAKAN = { tanah: { alam: 1 }, ktp: { infra: 1.5 }, luarbandar: { infra: 1.5 }, kerjaraya: { infra: 2 }, agama: { khidmat: 1.5 }, pelaburan: { kdnk: 0.2 }, pelancongan: { kdnk: 0.2 }, belia: { kerja: -0.1 }, kebajikan: { khidmat: 2 }, pendidikan: { khidmat: 2 } };

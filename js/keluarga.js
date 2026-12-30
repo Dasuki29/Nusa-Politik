@@ -942,6 +942,8 @@
       if (b.ibu) { if (!b.ibu.nama) { b.ibu.nama = janaNama(r, 'P', kaum, kini - b.ibu.lahir); var dI = String(b.ibu.nama).split(SEP)[2], dA = b.ayah && b.ayah.nama ? String(b.ayah.nama).split(SEP)[2] : ''; for (var q = 0; q < 4 && dI && dA && dI.replace(/^Haji /, '') === dA.replace(/^\S+ (?=\S)/, '').replace(/^Haji /, ''); q++) { b.ibu.nama = janaNama(r, 'P', kaum, kini - b.ibu.lahir); dI = String(b.ibu.nama).split(SEP)[2]; } } if (!b.ibu.kerjaya) { b.ibu.kerjaya = KJ_IBU[Math.floor(r() * KJ_IBU.length)]; } }
     }
     var lahirP = kini - umurPemain(p), n0 = bersih(p.nama), mm = n0.split(SEP), KR = KRm();
+    // v16.80 (baris 272): nama pemain tanpa "bin": guna nama bapa yang tercatat supaya semua adik-beradik sebapa
+    if (mm.length < 3 && kaum !== 'cina' && b && b.ayah && b.ayah.nama) { var ma = bersih(b.ayah.nama).split(SEP); if (ma.length >= 3) { mm = [n0, ma[1], ma[0].replace(/^Haji\s+/, '')]; } }
     (k.saudara || []).forEach(function (x, i) {
       // nama adik-beradik berkongsi bapa dengan pemain ("<nama> bin/binti <bapa pemain>"; Cina: nama keluarga sama)
       if (mm.length >= 3) {

@@ -17,8 +17,14 @@
   function baris(a, b, k) { return '<div class="gs-r"><span>' + a + '</span><b' + (k == null ? '' : ' class="' + (k ? 'gs-n' : 'gs-t') + '"') + '>' + b + '</b></div>'; }
   function opsi(a, on, t, kn, nota, mati) { return '<button type="button" class="pse-o" data-tkg="' + a + '"' + (on == null ? '' : ' aria-pressed="' + !!on + '"') + (mati ? ' disabled' : '') + '><b>' + t + '</b>' + (kn ? '<em>' + kn + '</em>' : '') + (nota ? '<small>' + nota + '</small>' : '') + '</button>'; }
 
+  /** v16.80 (baris 261): Presiden parti teras diberitahu sebab tiada butang keluar. */
+  var TERAS = { UMNO: 'BN', PAS: 'PN', PKR: 'PH', DAP: 'PH' };
+  function teras(p) {
+    var g = TERAS[p.parti], P = W.MyPolitikPRU; if (!g || p.tamat || !(P && P.adalahPresiden && P.adalahPresiden(p))) { return ''; }
+    return '<section class="card" data-tkg-teras><h2 class="card__title" style="margin:0 0 4px">🤝 Gabungan parti anda</h2><p class="pse-r"><span>' + sk(p.parti) + '</span><b>' + gb(g) + '</b></p><p class="note">🔒 <span>Parti anda ialah tonggak gabungan ini, jadi pilihan keluar gabungan belum dibuka.</span> <span>Selepas PRU, anda masih boleh memilih rakan kerajaan dalam rundingan.</span></p></section>';
+  }
   function kad(p) {
-    if (!T.layak(p)) { return ''; } var t = T.getT(p), k = T.labelKini(p), h = T.hubungan(p), dg = T.dalamGab(p), e0 = T.semakKekal(p), e = T.semakUmum(p), sah = T.undiSah(p), kn = p.kerusiNasional;
+    if (!T.layak(p)) { return teras(p); } var t = T.getT(p), k = T.labelKini(p), h = T.hubungan(p), dg = T.dalamGab(p), e0 = T.semakKekal(p), e = T.semakUmum(p), sah = T.undiSah(p), kn = p.kerusiNasional;
     var pr = !/^Hanya Presiden/.test(e), w = C.WARNA[k];
     return '<section class="card pse gs" data-tkg-kad-utama><div class="pse-hp" style="background:' + w + '"><div><h2><span>🤝 Gabungan parti anda</span></h2><p>' + sk(p.parti) + ' · ' + gb(k) + '</p></div></div>' +
       (dg ? '<p class="pse-r"><span>Hubungan dengan gabungan</span><b data-i18n-skip>' + h + ' / 100</b></p>' + meter(h, w) : '') +

@@ -111,7 +111,7 @@
   function getRehat(p) { var r = p && p.rehat && typeof p.rehat === 'object' ? p.rehat : {}; return { bulan: Number(r.bulan) || 0, cuti: Number(r.cuti) || 0 }; }
   /** v14.49: Rehat sekali sebulan. */
   function semakRehat(p) { return getRehat(p).bulan === idxB(p) ? { boleh: false, sebab: 'Rehat sudah diambil bulan ini.' } : { boleh: true, sebab: '' }; }
-  function tandaRehat() { var s = S(), p = s && s.loadPlayer(); if (!p) { return; } var r = getRehat(p); r.bulan = idxB(p); s.applyEffects({}, { kiraTindakan: false, patch: { rehat: r } }); }
+  function tandaRehat() { var s = S(), p = s && s.loadPlayer(); if (!p) { return; } var r = getRehat(p); r.bulan = idxB(p); s.applyEffects({}, { kiraTindakan: false, patch: { rehat: r } }); var Kg = modul('MyPolitikKeluarga', 'keluarga.js'); if (Kg && Kg.tambahHarmoni) { Kg.tambahHarmoni(4); } }   // v16.80 (baris 270): masa keluarga menaikkan Keharmonian
   /** v16.19: Kerja lebih masa: +1 AP dibayar dengan Stress, sehingga 3 kali sebulan (makin mahal). */
   function kaliLebih(p) { var l = p && p.lebihMasa; return l && typeof l === 'object' && Number(l.bulan) === idxB(p) ? clamp(Number(l.kali) || 0, 0, CONFIG.LEBIH.stress.length) : 0; }
   function kosLebih(p, i) { var R = root.MyPolitikRival; return Math.round(CONFIG.LEBIH.stress[i] * (R ? R.pengali(p, 'stress') : 1)); }   // ikut tahap kesukaran, sama seperti laras()
