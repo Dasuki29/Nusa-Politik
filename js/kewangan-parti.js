@@ -63,6 +63,8 @@
     var Q = PS(); if (p.parti === 'PSENDIRI' && Q && Q.adalah && Q.adalah(p)) { var y = salin(p.partiSendiri), h = Math.max(Number(y.kekuatan) || 0, Q.had(p)); y.kekuatan = b1(clamp((Number(y.kekuatan) || 0) + n, 0, h)); return { partiSendiri: y }; }
     x.kekuatan = b1(clamp(x.kekuatan + n, 0, 100)); return {};
   }
+  /** v16.79: pasukan parti yang cekap menaikkan Kekuatan sehingga had tertentu. */
+  function tambahKuat(n, had) { var p = S().loadPlayer(); if (!sah(p)) { return false; } var x = ambil(p); if (kekuatan(p, x) >= had) { return false; } var pt = ubahKekuatan(p, x, n), r = simpan(x, {}, '', pt); return !!(r && r.ok); }
   function simpan(x, kesan, log, patch) { return S().applyEffects(kesan || {}, { kiraTindakan: !!log, patch: Object.assign({ kparti: x }, patch || {}), log: log ? { tindakan: 'kparti', nama: log, peringkat: 'pusat' } : undefined }); }
   function jawab(r, m, lain) { return r && r.ok ? Object.assign({ ok: true, mesej: m }, lain || {}) : { ok: false, ralat: r && r.ralat || 'Tindakan gagal.' }; }
   function belanja(x, n) { x.dana -= n; x.belanja += n; }
@@ -156,5 +158,5 @@
       pilihDerma: peta(CONFIG.DERMA, function (id, d) { return { ap: d.ap, jumlah: j(p, d.jumlah), sebab: semakDerma(p, x, id) }; }), permintaan: permintaan(p), stok: x.stok, pilihBarang: peta(CONFIG.BARANG, function (id, d) { return { kos: j(p, d.kos), untung: j(p, d.untung), kekuatan: d.kekuatan || 0, sebab: semakBarang(p, x, id) }; }),
       pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend };
   }
-  return { CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
+  return { tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
 });

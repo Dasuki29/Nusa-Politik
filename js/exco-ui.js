@@ -45,12 +45,29 @@
     if (EX.adalahKetua(p)) { var b = EX.bolehRombak(p); h += '<button type="button" class="btn btn--sm" data-ex="rombak"' + (b.boleh ? '' : ' disabled') + ' style="margin-top:.5rem">🔁 <span>Rombak EXCO (3 AP)</span></button>' + (b.boleh ? '' : '<p class="note">' + esc(b.sebab) + '</p>'); }
     return h + '</section>';
   }
+  /** v16.79 (baris 233): prestasi setiap EXCO, sasaran, teguran dan pertukaran. */
+  var pilih = '', tukar = false;
+  function tn(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }
+  function kv(a, b, neg) { return '<div class="kv"><span>' + a + '</span><b' + (neg ? ' class="neg"' : '') + '>' + b + '</b></div>'; }
+  function op(a, ik, nmr, nt, kn, sebab) { return '<button type="button" class="pd3-o" data-ex="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ik + '</i><span><b>' + nmr + '</b><small>' + nt + (sebab ? ' · 🔒 <span>' + esc(sebab) + '</span>' : '') + '</small></span><em>' + kn + '</em></button>'; }
+  function kadPrestasi(p) {
+    var r = EX.prestasi(p); if (!r) { return ''; } var C = EX.CONFIG.PRES, x = r.senarai.filter(function (z) { return z.id === pilih; })[0], h = '<section class="card ex-kad ex-pres"><h2 class="card__title" style="margin:0 0 4px">📊 <span>Barisan EXCO</span> ' + nm(p.negeri || '') + '</h2>';
+    if (x) {
+      h += '<button type="button" class="btn btn--sm" data-ex="senarai">‹ <span>Kembali</span></button><h3>' + esc(x.ikon || '') + ' <span>' + esc(x.portfolio) + '</span> · ' + nm(x.pres) + '</h3>' + kv('EXCO', nm(x.nama) + ' <small>(' + nm(x.parti) + ')</small>') + kv('Kecekapan', nm(x.kecekapan)) + kv('Kesetiaan', nm(x.kesetiaan)) + (x.sasarBaki ? kv('Baki sasaran', '<span>' + x.sasarBaki + ' bulan</span>') : '');
+      if (tukar) { h += '<h4 class="pd-h">Calon pengganti</h4>' + EX.pengganti(p, x.id).map(function (c) { return op('ganti:' + c.no, '👤', nm(c.nama), '<span>Kecekapan</span> ' + nm(c.kecekapan) + ' · <span>Kesetiaan</span> ' + nm(c.kesetiaan), 'Lantik', x.sebab.ganti); }).join('') + '<p class="note">' + (x.jenis === 'rakan' ? '<span>Menggugurkan EXCO parti rakan: Hubungan gabungan −4.</span>' : '<span>Menggugurkan EXCO parti sendiri: Sokongan Perwakilan −2.</span>') + '</p><button type="button" class="btn btn--sm" data-ex="batal">Batal</button>'; }
+      else { h += op('sasar', '🎯', 'Beri sasaran 6 bulan', '<span>Prestasi +2 sebulan</span>', nm(C.sasar.ap + ' AP'), x.sebab.sasar) + op('tegur', '⚠️', 'Beri teguran', '<span>Prestasi +8 sekarang</span> · <span>Kesetiaan −6</span>', nm(C.tegur.ap + ' AP'), x.sebab.tegur) + op('tukar', '🔄', 'Ganti EXCO', '<span>Pilih ADUN lain</span>', nm(C.ganti.ap + ' AP'), x.sebab.ganti); }
+      return h + '</section>';
+    }
+    h += '<p class="note">Yang lemah berada di atas. Tekan satu EXCO untuk bertindak.</p>' + r.senarai.map(function (z) { return '<button type="button" class="pd3-o" data-ex="lihat:' + esc(z.id) + '"><i aria-hidden="true">' + (z.pres < C.LEMAH ? '🔴' : z.pres < C.TINGGI ? '🟠' : '🟢') + '</i><span><b><span>' + esc(z.portfolio) + '</span></b><small>' + nm(z.nama) + (z.arah ? ' · ' + nm(tn(z.arah)) : '') + (z.sasarBaki ? ' · 🎯' : '') + '</small></span><em>' + nm(z.pres) + '</em></button>'; }).join('') + kv('Purata barisan', nm(r.purata));
+    var ra = p.exco.rapor; if (ra) { h += '<details class="pg-det"><summary><span>🏞️ Rapor tahunan</span> ' + nm(ra.tahun) + '</summary>' + kv('EXCO terbaik', '<span>' + esc(ra.baik.portfolio) + '</span> · ' + nm(ra.baik.pres)) + kv('EXCO paling lemah', '<span>' + esc(ra.lemah.portfolio) + '</span> · ' + nm(ra.lemah.pres), 1) + kv('Purata', nm(ra.purata)) + '</details>'; }
+    h += '<p class="note">Setiap Disember: purata 65 ke atas menaikkan Populariti, bawah 45 menaikkan Tekanan Politik.</p>'; var b = EX.bolehRombak(p); return h + '<button type="button" class="btn btn--sm" data-ex="rombak"' + (b.boleh ? '' : ' disabled') + ' style="margin-top:.5rem">🔁 <span>Rombak EXCO (3 AP)</span></button>' + (b.boleh ? '' : '<p class="note">' + esc(b.sebab) + '</p>') + '</section>';
+  }
   /** Kad untuk tab Tindakan › Kerajaan. */
   function kad(p) {
     try {
       if (!p || p.tamat) { return ''; }
       if (EX.perluBentuk(p)) { return kadBentuk(p); }
-      if (EX.adalahKetua(p)) { return kadSenarai(p, ''); }
+      if (EX.adalahKetua(p)) { return kadPrestasi(p) || kadSenarai(p, ''); }
       if (EX.adalahExco(p)) { return kadSenarai(p, 'Dilantik oleh ' + gelaran(p) + '.'); }
       return '';
     } catch (e) { return ''; }
@@ -66,6 +83,9 @@
     var a = b.getAttribute('data-ex'), r = null;
     if (a === 'umum') { var kd = b.closest('[data-ex-kad]'); r = EX.umumkan(kd ? pilihanKad(kd) : null); }
     else if (a === 'rombak') { r = EX.rombak(); }
+    else if (a.indexOf('lihat:') === 0) { pilih = a.slice(6); tukar = false; } else if (a === 'senarai') { pilih = ''; tukar = false; } else if (a === 'tukar') { tukar = true; } else if (a === 'batal') { tukar = false; }   // v16.79
+    else if (a === 'sasar') { r = EX.sasaran(pilih); } else if (a === 'tegur') { r = EX.tegur(pilih); } else if (a.indexOf('ganti:') === 0) { r = EX.ganti(pilih, a.slice(6)); if (r.ok) { tukar = false; } }
+    if (!r && UI().render) { UI().render(); }
     if (r) { if (UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); } if (UI().render) { UI().render(); } }
   });
   W.MyPolitikExcoUI = { kad: kad, kadSenarai: kadSenarai };

@@ -1002,6 +1002,7 @@
     });
     k.dikira = true; k.hasil = hasil;
     var patch = { pemilihan: st }; if (npc) { patch.npc = npc; }
+    var PCk = gR && gR.MyPolitikPrestasiCalon, psk = PCk ? PCk.rekodKertas(p, hasil) : null; if (psk) { patch.pasukanParti = psk; }   // v16.79 (baris 311)
     var r = S.applyEffects({}, { kiraTindakan: false, patch: patch });
     return r.ok ? hasil : null;
   }

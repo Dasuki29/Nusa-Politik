@@ -719,6 +719,8 @@
     if (BBm && BBm.prosesBulan) { peristiwa = peristiwa.concat(BBm.prosesBulan().peristiwa || []); }
     var BDm = muat('MyPolitikBadan', 'badan.js');                                              // v15.04: Badan UMNO (UMNOSiswa, KULN, Majlis Ulama, lantikan Presiden)
     if (BDm && BDm.prosesBulan) { peristiwa = peristiwa.concat(BDm.prosesBulan().peristiwa || []); }
+    var PCm = muat('MyPolitikPrestasiCalon', 'prestasi-calon.js');                             // v16.79: pasukan parti pilihan pemain
+    if (PCm && PCm.prosesBulan) { peristiwa = peristiwa.concat(PCm.prosesBulan().peristiwa || []); }
     var PBRm = muat('MyPolitikPembubaran', 'pembubaran.js');                                   // v16.75: permohonan pembubaran, Istana, kesan mandat
     if (PBRm && PBRm.prosesBulan) { peristiwa = peristiwa.concat(PBRm.prosesBulan().peristiwa || []); }
     var VTm = muat('MyPolitikVeteran', 'veteran.js');                                          // v15.03: Veteran UMNO (pemilihan Bahagian / Konvensyen, kesan bulanan)

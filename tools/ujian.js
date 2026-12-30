@@ -7190,6 +7190,24 @@ ujian('v16.78: ansuran dana rizab (242), kaum (314), usul wakil rakyat dan RUU (
   sama(D.RUU.length, 22); sama(new Set(D.RUU.map((x) => x.id)).size, 22); betul(D.RUU.every((x) => D.KATEGORI[x.kategori])); S.clearPlayer();
 });
 
+ujian('v16.79 baris 233, 311: sifat calon, pasukan, prestasi EXCO', () => {
+  const M = g.MyPolitikPrestasiCalon, X = g.MyPolitikExco, E = g.MyPolitikElection, KB = g.MyPolitikKabinet, K = g.MyPolitikCalendar, MT = g.MyPolitikMeeting, L = () => S.loadPlayer();
+  P.daftar({ umur: 40, tahunAhli: 10 }); let t = 2026; while (!E.adalahTahunPemilihan(t)) { t++; } P.tetap({ tahun: t, ap: 30, ip: 400, bulan: K.getTetingkap('cawangan', 1).mula });
+  const a = M.sifat(L(), 'Ali bin Abu'); sama(JSON.stringify(a), JSON.stringify(M.sifat(L(), 'Ali bin Abu')), 'berbenih'); betul(a.kecekapan >= 30 && a.kecekapan <= 92 && a.kesetiaan >= 22);
+  const c = { nama: 'Ali bin Abu' }; betul(M.info(L(), { peringkat: 'cawangan' }, c).kenal); let i = M.info(L(), { peringkat: 'bahagian' }, c); betul(!i.kenal && i.julatK[0] <= a.kecekapan && i.julatK[1] >= a.kecekapan && i.julatS[0] <= a.kesetiaan && i.julatS[1] >= a.kesetiaan, JSON.stringify(i));
+  for (let n = 0; n < 300; n++) { const q = M.info(L(), { peringkat: 'pusat' }, { nama: 'Calon ' + n }); betul(q.julatK[0] <= q.kecekapan && q.julatK[1] >= q.kecekapan && q.julatS[0] <= q.kesetiaan && q.julatS[1] >= q.kesetiaan, 'julat ' + JSON.stringify(q)); }
+  betul(M.info(L(), { peringkat: 'pusat' }, { nama: 'X', penyandang: true }).kenal); P.tetap({ peta: { bonus: {}, kiraan: { tahun: t, 'jelajah:b:1': 1 } } }); betul(M.info(L(), { peringkat: 'bahagian' }, c).kenal && !M.info(L(), { peringkat: 'pusat' }, c).kenal);
+  /* pasukan daripada kertas undi sebenar */
+  betul(MT.mulaMesyuarat('cawangan').ok); const u = {}; E.kertasUndi('cawangan').forEach((h) => { u[h.kod] = h.calon.map((z) => z.nama).slice(0, h.kerusi); }); betul(E.hantarUndi('cawangan', u).ok); E.jalankanKertas('cawangan'); let q = M.pasukan(L()); betul(q && q.n > 0, 'pasukan'); 
+  const set = (k, s) => P.tetap({ pasukanParti: { tahun: t, parti: L().parti, ahli: [1, 2, 3].map((z) => ({ nama: 'A' + z, k: k, s: s, jawatan: 'AJK' })) }, kesetiaan: Object.assign({}, L().kesetiaan, { ajk: 50 }) });
+  set(70, 70); M.prosesBulan(); sama(L().kesetiaan.ajk, 52); const k0 = L().kparti.kekuatan; M.prosesBulan(); sama(L().kparti.kekuatan, k0 + 1); sama(M.risikoCabar(L()), 0); set(50, 30); sama(M.risikoCabar(L()), 0.1); M.prosesBulan(); sama(L().kesetiaan.ajk, 50); P.tetap({ parti: 'PAS' }); sama(M.pasukan(L()), null, 'tukar parti');
+  /* EXCO */
+  P.daftar({ umur: 45 }); P.tetap({ tahun: 2030, bulan: 3, ap: 20, kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', sejarah: [{ hasil: 'dilantik', tahun: 2030, bulan: 1 }] }) }); let r = X.umumkan(null, { rng: () => 0.9 }); betul(r.ok, r.ralat); q = X.prestasi(L()); betul(q.senarai.length > 5 && q.senarai[0].pres <= q.senarai[1].pres, 'lemah di atas');
+  const id = q.senarai[0].id, p0 = q.senarai[0].pres; r = X.sasaran(id); betul(r.ok, r.ralat); betul(!X.sasaran(id).ok); const s0 = X.prestasi(L()).senarai.filter((z) => z.id === id)[0]; r = X.tegur(id); betul(r.ok); const s1 = X.prestasi(L()).senarai.filter((z) => z.id === id)[0]; sama(s1.pres, p0 + 8); sama(s1.kesetiaan, s0.kesetiaan - 6); betul(!X.tegur(id).ok, 'jeda');
+  const b = X.pengganti(L(), id); sama(b.length, 2); r = X.ganti(id, 1); betul(r.ok, r.ralat); const s2 = X.prestasi(L()).senarai.filter((z) => z.id === id)[0]; sama(s2.nama, b[1].nama); sama(s2.pres, 50); betul(!X.ganti(id, 0).ok, 'jeda tiga bulan'); betul(X.senarai(L()).some((z) => z.nama === b[1].nama));
+  P.tetap({ bulan: 12 }); r = X.prosesBulan(); betul(r.peristiwa.some((z) => /Rapor tahunan/.test(z.mesej)), 'rapor'); betul(L().exco.rapor.purata > 0); for (let n = 0; n < 40; n++) { X.prosesBulan(); } X.prestasi(L()).senarai.forEach((z) => betul(Math.abs(z.pres - z.kecekapan) < 22, z.pres + ' / ' + z.kecekapan)); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

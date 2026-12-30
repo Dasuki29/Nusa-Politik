@@ -1585,7 +1585,7 @@
     state.cabaran = I && I.getCabaranAktif ? I.getCabaranAktif() : null;          // v8.0: untuk lencana "Dicabar" pada pertandingan
     h += '<div class="banner ' + (f.fasa === 'pemilihan' ? 'banner--gold' : '') + '"><strong>' + esc(p.tahun + ': ' + f.tajuk + (K ? ' · Bulan ' + p.bulan : '')) + '</strong>' + esc(f.fokus.join(' · ')) +
       (f.fasa === 'pemilihan' ? '' : '. Pertandingan jawatan seterusnya pada ' + f.pemilihanBerikutnya + '.') + '</div>';
-    h += (W.MyPolitikPKRUI && W.MyPolitikPKRUI.kadKecuali ? W.MyPolitikPKRUI.kadKecuali(p) : '') + PUIh(p, 'pemilihan') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
+    h += (W.MyPolitikPKRUI && W.MyPolitikPKRUI.kadKecuali ? W.MyPolitikPKRUI.kadKecuali(p) : '') + (W.NusaPrestasiCalonUI ? W.NusaPrestasiCalonUI.pasukan(p) : '') + PUIh(p, 'pemilihan') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
     if (f.fasa !== 'pemilihan') {
       h += '<div class="banner"><strong>Pertandingan jawatan ditutup</strong>' + (tanpaStr(p) ? 'Tahun pentadbiran: kumpul Mata Kancil di Tindakan › Parti.' : 'Tahun pentadbiran: hanya pemilihan perwakilan tahunan yang dibuka.') + ' Pertandingan jawatan dan kempen dibuka semula pada tahun ' + f.pemilihanBerikutnya + '.</div>';
     }
@@ -1676,13 +1676,15 @@
         '<div class="ku-nav"><button type="button" class="btn btn--ghost" data-act="ku-nav" data-v="-1" data-lvl="' + mk + '">◀ Ubah</button><button type="button" class="btn btn--primary" data-act="ku-hantar" data-lvl="' + mk + '">✅ Masukkan Undi</button></div></div>';
     }
     var h = KU[i], pil = ks.undi[h.kod] || [];
-    var calon = h.calon.map(function (c, j) {
-      var on = pil.indexOf(c.nama) >= 0, tag = c.pemain ? ' <span class="badge badge--gold">Anda</span>' : '';
+    var PCu = W.NusaPrestasiCalonUI, sK = PCu ? PCu.susun(p, h, state.kuSusun || '') : h.calon.map(function (c, i) { return { c: c, i: i }; });   // v16.79
+    var calon = sK.map(function (z) {
+      var c = z.c, j = z.i, on = pil.indexOf(c.nama) >= 0, tag = c.pemain ? ' <span class="badge badge--gold">Anda</span>' : '';
       var ket = c.pemain ? 'Calon' : c.penyandang ? 'Penyandang' : c.pencabar ? 'Pencabar' : 'Calon';
       var ini = c.nama.split(' ').filter(function (x) { return x && !/^(bin|binti|a\/l|a\/p)$/i.test(x); }).slice(0, 2).map(function (x) { return x.charAt(0); }).join('');
-      return '<button type="button" class="ku-calon' + (on ? ' is-on' : '') + (c.pemain ? ' is-anda' : '') + '" data-act="ku-pilih" data-lvl="' + mk + '" data-v="' + j + '" aria-pressed="' + on + '">' +
-        '<span class="ku-av" aria-hidden="true">' + (c.pemain ? '★' : nmK(ini)) + '</span><span class="ku-nm">' + nmK(c.nama) + tag + '<small>' + ket + '</small></span><span class="ku-tanda' + (h.kerusi > 1 ? ' ku-kotak' : '') + '" aria-hidden="true"></span></button>';
+      return '<div class="ku-baris"><button type="button" class="ku-calon' + (on ? ' is-on' : '') + (c.pemain ? ' is-anda' : '') + '" data-act="ku-pilih" data-lvl="' + mk + '" data-v="' + j + '" aria-pressed="' + on + '">' +
+        '<span class="ku-av" aria-hidden="true">' + (c.pemain ? '★' : nmK(ini)) + '</span><span class="ku-nm">' + nmK(c.nama) + tag + (PCu && ket === 'Calon' && !c.pemain ? '' : '<small>' + ket + '</small>') + (PCu ? PCu.ringkas(p, h, c) : '') + '</span><span class="ku-tanda' + (h.kerusi > 1 ? ' ku-kotak' : '') + '" aria-hidden="true"></span></button>' + (PCu && !c.pemain ? '<button type="button" class="ku-i" data-act="ku-info" data-lvl="' + mk + '" data-v="' + j + '" aria-label="Lihat kad calon">ℹ️</button>' : '') + '</div>';
     }).join('');
+    if (PCu && h.calon.length > 2) { calon = '<div class="ku-susun" role="group" aria-label="Susun ikut">' + [['', 'Asal'], ['k', 'Kecekapan'], ['s', 'Kesetiaan'], ['n', 'Nama']].map(function (z) { var o = (state.kuSusun || '') === z[0]; return '<button type="button" class="tn-seg__b' + (o ? ' is-on' : '') + '" aria-pressed="' + o + '" data-act="ku-susun" data-lvl="' + mk + '" data-v="' + z[0] + '">' + z[1] + '</button>'; }).join('') + '</div>' + calon; }
     return kepala + '<h3 style="margin:10px 0 2px;font-size:1rem">' + esc(h.jawatan) + '</h3><p class="item__desc">' +
       (h.kerusi > 1 ? '<span>Jawatan ' + (i + 1) + ' daripada ' + KU.length + ' · pilih sehingga ' + h.kerusi + ' calon (' + pil.length + ' dipilih)</span>' : '<span>Jawatan ' + (i + 1) + ' daripada ' + KU.length + ' · pilih 1 calon</span>') + '</p>' + langkah + calon +
       '<div class="ku-nav"><button type="button" class="btn btn--ghost" data-act="ku-nav" data-v="-1" data-lvl="' + mk + '"' + (i ? '' : ' disabled') + '>◀ Sebelum</button><button type="button" class="btn btn--primary" data-act="ku-nav" data-v="1" data-lvl="' + mk + '">' + (i === KU.length - 1 ? 'Semak ▶' : 'Seterusnya ▶') + '</button></div>' +
@@ -2470,10 +2472,14 @@
       var pr = M.pilihPeranan(lvl, t.getAttribute('data-u'), t.getAttribute('data-r'), t.getAttribute('data-p'));
       render(); lapor(pr);
     }
-    else if (act === 'ku-buka' || act === 'ku-nav' || act === 'ku-pilih' || act === 'ku-kecuali' || act === 'ku-hantar') {     // v14.27: kertas undi
+    else if (act === 'ku-info') {   // v16.79: kad calon
+      var kI = state.kertas && state.kertas[lvl], hI = kI && E.kertasUndi(lvl)[kI.i], cI = hI && hI.calon[parseInt(t.getAttribute('data-v'), 10)]; if (cI) { W.NusaPrestasiCalonUI.kad(S.loadPlayer(), hI, cI, (kI.undi[hI.kod] || []).indexOf(cI.nama) >= 0).then(function (ya) { var b = ya && document.querySelector('[data-act="ku-pilih"][data-v="' + t.getAttribute('data-v') + '"]'); if (b) { b.click(); } }); } return;
+    }
+    else if (act === 'ku-susun' || act === 'ku-buka' || act === 'ku-nav' || act === 'ku-pilih' || act === 'ku-kecuali' || act === 'ku-hantar') {     // v14.27: kertas undi
       var KUx = E.kertasUndi(lvl); state.kertas = state.kertas || {};
       var ksx = state.kertas[lvl] || (state.kertas[lvl] = { i: 0, undi: {} });
-      if (act === 'ku-nav') { ksx.i = Math.max(0, Math.min(KUx.length, ksx.i + (parseInt(t.getAttribute('data-v'), 10) || 0))); }
+      if (act === 'ku-susun') { state.kuSusun = t.getAttribute('data-v') || ''; }
+      else if (act === 'ku-nav') { ksx.i = Math.max(0, Math.min(KUx.length, ksx.i + (parseInt(t.getAttribute('data-v'), 10) || 0))); }
       else if (act === 'ku-pilih') {
         var hx = KUx[ksx.i], cx = hx && hx.calon[parseInt(t.getAttribute('data-v'), 10)];
         if (cx) { var ux = ksx.undi[hx.kod] || []; var ix = ux.indexOf(cx.nama);
@@ -2483,7 +2489,8 @@
       }
       else if (act === 'ku-kecuali') { var hk2 = KUx[ksx.i]; if (hk2) { ksx.undi[hk2.kod] = []; } ksx.i = Math.min(KUx.length, ksx.i + 1); }
       else if (act === 'ku-hantar') { var rh = E.hantarUndi(lvl, ksx.undi); if (rh.ok) { delete state.kertas[lvl]; toast(rh.mesej, 'ok'); } else { toast(rh.ralat, 'ralat'); } }
-      var kuEl = act !== 'ku-hantar' && t.closest('.ku'); if (kuEl) { var fkS = act === 'ku-pilih' ? '[data-act="ku-pilih"][data-v="' + t.getAttribute('data-v') + '"]' : '', tmpK = document.createElement('div'); tmpK.innerHTML = kertasHtml(lvl, S.loadPlayer()); var baruK = tmpK.firstElementChild; if (baruK) { kuEl.replaceWith(baruK); var fkE = fkS && baruK.querySelector(fkS); if (fkE) { fkE.focus({ preventScroll: true }); } return; } }   // v16.74 (baris 231): hanya kertas undi dilukis semula, bukan seluruh halaman
+      var kuEl = act !== 'ku-hantar' && t.closest('.ku'); if (kuEl) { var fkS = act === 'ku-pilih' ? '[data-act="ku-pilih"][data-v="' + t.getAttribute('data-v') + '"]' : '', tmpK = document.createElement('div'); tmpK.innerHTML = kertasHtml(lvl, S.loadPlayer()); var baruK = tmpK.firstElementChild; if (baruK && act === 'ku-pilih') { var kl = kuEl.querySelectorAll('.ku-calon'), kb = baruK.querySelectorAll('.ku-calon'); if (kl.length === kb.length) { Array.prototype.forEach.call(kl, function (x, i) { if (x.className !== kb[i].className) { x.className = kb[i].className; x.setAttribute('aria-pressed', kb[i].getAttribute('aria-pressed')); } }); var d0 = kuEl.querySelectorAll('.item__desc'), d1 = baruK.querySelectorAll('.item__desc'), dn = d0.length - 1; if (dn >= 0 && d1[dn]) { d0[dn].innerHTML = d1[dn].innerHTML; } return; } }   // v16.79: hanya tanda pilihan dan kiraan
+      if (baruK) { kuEl.replaceWith(baruK); var fkE = fkS && baruK.querySelector(fkS); if (fkE) { fkE.focus({ preventScroll: true }); } return; } }   // v16.74 (baris 231): hanya kertas undi dilukis semula, bukan seluruh halaman
       render(); return;
     }
     else if (act === 'tutup') {

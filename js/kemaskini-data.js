@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.79', t:'2026-12-30', r:['Kenal calon sebelum memilih','Know the candidates before you choose'], b:[
+      { i:'🗳️', w:2, ke:'profil:parti', t:['Kecekapan dan Kesetiaan calon','Candidate competence and loyalty'], d:['Setiap calon dalam kertas undi parti ada dua angka. Tekan ℹ️ untuk kad penuh.','Each candidate on the party ballot has two figures. Tap ℹ️ for the full card.'] },
+      { i:'🏁', w:1, t:['Pasukan pilihan anda','Your chosen team'], d:['Calon yang anda undi dan menang memberi kesan setiap bulan.','Candidates you voted for who win have an effect every month.'] },
+      { i:'📊', w:3, ke:'tindakan:kerajaan', t:['Prestasi EXCO','EXCO performance'], d:['Menteri Besar boleh memberi sasaran, menegur atau menggantikan seorang EXCO.','The Menteri Besar can set targets, reprimand or replace one EXCO member.'] },
+      { i:'🏞️', w:5, ke:'tindakan:kerajaan', t:['Rapor tahunan EXCO','Annual EXCO report'], d:['Setiap Disember, purata prestasi menjejaskan Populariti atau Tekanan Politik.','Each December, average performance affects Popularity or Political Pressure.'] }
+    ], f:[['EXCO Agama tidak lagi dipegang oleh MCA, MIC atau DAP.','The Religious Affairs EXCO is no longer held by MCA, MIC or DAP.']] },
     { v:'v16.78', t:'2026-12-30', r:['20 usul baharu dan amaran kesihatan','20 new motions and a health warning'], b:[
       { i:'📢', w:1, ke:'dewan', t:['Usul rakyat','People\'s motions'], d:['Semua Ahli Parlimen dan ADUN boleh mengemukakan satu usul setiap sidang.','Every MP and state representative can table one motion each sitting.'] },
       { i:'📜', w:3, ke:'dewan', t:['Sepuluh RUU baharu','Ten new bills'], d:['Gaji minimum, makanan sekolah, air bersih, tender terbuka dan banyak lagi. DUN juga boleh guna.','Minimum wage, school meals, clean water, open tenders and more. State assemblies can use them too.'] },

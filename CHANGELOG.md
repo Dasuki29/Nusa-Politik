@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.79 — Prestasi calon dan EXCO
+
+- Baris 311: kertas undi parti menunjukkan Kecekapan dan Kesetiaan setiap calon, boleh disusun, dan ada kad calon. Calon Bahagian dan Pusat dipaparkan sebagai julat sehingga pemain Turun Padang (1 dan 3 lawatan tahun ini). Penyandang sentiasa dikenali.
+- Calon pilihan pemain yang menang membentuk pasukan: purata Kecekapan 65 ke atas = Kekuatan parti +1 sebulan (sehingga 75), Kesetiaan 65 ke atas = Sokongan AJK +2 sebulan, Kesetiaan bawah 40 = risiko dicabar +10%. Perlu tiga orang.
+- Baris 233: kad Barisan EXCO bagi MB, KM dan Premier: prestasi bulanan, sasaran 6 bulan, teguran, pertukaran seorang EXCO dan rapor setiap Disember.
+- Modul baharu: `js/prestasi-calon.js`, `js/prestasi-calon-ui.js`. Ujian: `tools/ujian-prestasi-exco.js`.
+
 ## v16.78 — Usul rakyat, amaran kesihatan, ansuran rizab
 
 - Baris 316: kad Usul rakyat di tab Dewan (sepuluh usul, tiga ditawarkan setiap sidang) untuk semua Ahli Parlimen dan ADUN, dan sepuluh RUU baharu yang juga menjadi Enakmen di DUN.

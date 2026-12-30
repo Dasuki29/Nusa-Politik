@@ -271,7 +271,7 @@
     }
 
     var tahap = k < CONFIG.AMBANG_KRITIKAL ? 'kritikal' : 'amaran';
-    var kemungkinan = kebarangkalianCabaran(k, p.kesetiaan.penentang);
+    var PCi = typeof globalThis !== 'undefined' ? globalThis.MyPolitikPrestasiCalon : null, kemungkinan = Math.min(0.85, kebarangkalianCabaran(k, p.kesetiaan.penentang) + (PCi ? PCi.risikoCabar(p) : 0));   // v16.79: pasukan parti tidak setia
     var aktif = cabaranAktif(p);
     var sejuk = (p.bilTindakan - (typeof p.cabaranTerakhirTindakan === 'number' ? p.cabaranTerakhirTindakan : -1e9)) < CONFIG.COOLDOWN_TINDAKAN;
     var rng = opts.rng || Math.random;
