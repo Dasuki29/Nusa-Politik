@@ -65,7 +65,7 @@
   function dipecat(p) { return !!(p && p.etika && p.etika.status === 'dipecat'); }
   function kerusi(p) { var R = PRU(), pr = R && R.getPRU ? R.getPRU(p) : (p.pru || {}); return [pr.status, pr.statusKedua].filter(function (s) { return s && (s.jenis === 'MP' || s.jenis === 'ADUN'); }); }
   /** v13.87: wakil rakyat Bebas (menang sebagai calon Bebas) yang menyertai parti hilang kerusi (Perkara 49A). */
-  function wakilBebas(p) { return kerusi(p).some(function (s) { return s.bebas; }); }
+  function wakilBebas(p) { return kerusi(p).some(function (s) { return s.bebas && !s.bubar; }); }   // v16.81: parti dibubarkan: kerusi kekal
   function katak(p) { return idx(p) < getL(p).katakSehingga; }
 
   /** Sebab global tidak boleh lompat ('' jika boleh). */
@@ -91,7 +91,7 @@
   }
   /** Ringkasan kesan untuk dialog pengesahan. */
   function kesan(p) {
-    var ks = kerusi(p).filter(function (s) { return !dipecat(p) || s.bebas; }),   // v16.60 (baris 200): hanya kerusi yang dimenangi sebagai Bebas
+    var ks = kerusi(p).filter(function (s) { return !dipecat(p) || (s.bebas && !s.bubar); }),   // v16.60 (baris 200): hanya kerusi yang dimenangi sebagai Bebas
       jl = Array.isArray(p.jawatanList) ? p.jawatanList.map(function (j) { return j.jawatan; }) : [];
     var K = modul('MyPolitikKabinet', 'kabinet.js'), kb = K && K.getKabinet ? K.getKabinet(p) : null;
     return { dipecat: dipecat(p), kerusi: ks.map(function (s) { return { jenis: s.jenis, nama: s.kerusi || '' }; }), jawatan: jl, kerajaan: kb && kb.hasGovernmentRole ? kb.portfolioName : '',
@@ -120,8 +120,9 @@
     n.demografik = Object.assign({}, baru.demografik, { umur: lama.demografik ? lama.demografik.umur : baru.demografik.umur });   // umur permulaan watak
     n.avatar = baru.avatar || lama.avatar; if (lama.kaum) { n.kaum = lama.kaum; }   // v16.78
     n.ip = bk ? (Number(lama.ip) || 0) + bk.ip : Math.round((Number(lama.ip) || 0) * CONFIG.IP_KEKAL);
+    var bkT = modul('MyPolitikPartiTamat', 'parti-tamat.js'); bkT = bkT ? bkT.bekal(lama) : null; if (bkT) { n.ip = (Number(lama.ip) || 0) + bkT.ip; }   // v16.81: membawa ahli parti yang dibubarkan
     n.reputasi = clamp((Number(lama.reputasi) || 50) + (bk ? bk.reputasi : dp ? 0 : CONFIG.REPUTASI), 0, 100);
-    n.kesetiaan = Object.assign({}, baru.kesetiaan, { akarUmbi: CONFIG.AKAR_UMBI - (t.jemput === 'calon' ? PFj.CONFIG.JEMPUT.akar : 0) });
+    n.kesetiaan = Object.assign({}, baru.kesetiaan, { akarUmbi: CONFIG.AKAR_UMBI + (bkT ? bkT.akar : 0) - (t.jemput === 'calon' ? PFj.CONFIG.JEMPUT.akar : 0) });
     if (bk) { n.pro = bk.x; if (t.jemput === 'calon') { n.pro.calonSejak = mula; } }
     n.keahlian = { sejakTahun: parseInt(lama.tahun, 10), sejakBulan: parseInt(lama.bulan, 10) || 1 };
     n.kabinet = { sejarah: (lama.kabinet && Array.isArray(lama.kabinet.sejarah)) ? salin(lama.kabinet.sejarah) : [] };
@@ -139,12 +140,13 @@
     var pr = lama.pru && typeof lama.pru === 'object' ? salin(lama.pru) : null, kos = [];
     if (pr) {
       if (!dp || wakilBebas(lama)) {                                       // v13.87: wakil Bebas yang menyertai parti juga hilang kerusi
-        var hilang = function (s) { return !!(s && (s.jenis === 'MP' || s.jenis === 'ADUN') && (!dp || s.bebas)); };   // v16.60
+        var hilang = function (s) { return !!(s && (s.jenis === 'MP' || s.jenis === 'ADUN') && (!dp || (s.bebas && !s.bubar))); };   // v16.60
         [pr.status, pr.statusKedua].forEach(function (s) { if (hilang(s)) { kos.push({ jenis: s.jenis === 'ADUN' ? 'DUN' : 'PARLIMEN', nama: s.kerusi || '', i: mula + CONFIG.PRK_BULAN }); } });
         if (hilang(pr.status)) { pr.status = null; }
         if (hilang(pr.statusKedua)) { pr.statusKedua = null; }
         if (!pr.status && pr.statusKedua) { pr.status = pr.statusKedua; pr.statusKedua = null; }
       }
+      if (dp) { [pr.status, pr.statusKedua].forEach(function (s) { if (s && s.bubar) { delete s.bubar; delete s.bebas; delete s.sikap; } }); }   // v16.81
       pr.sejarahNasional = (pr.sejarahNasional || []).map(function (z) { return z && !z.pt ? Object.assign({ pt: lama.parti || 'UMNO' }, z) : z; });   // v16.73: keputusan lama milik parti lama
       pr.hubunganGabungan = 50; pr.aktif = null;
       n.pru = pr;
@@ -155,7 +157,7 @@
     if (!dp && !bk) { l.katakSehingga = mula + CONFIG.KATAK_BULAN; }
     l.prk = kos.length ? kos.slice(0, 1) : l.prk.filter(function (x) { return x.terhenti; }).map(function (x) { return { jenis: x.jenis, nama: x.nama, i: x.i, terhenti: true, sertai: true }; });   // kerusi pertama: PRK pemain (tiket parti baharu); v14.66: PRK selepas keahlian terhenti dibawa
     n.lompat = l;
-    if (lama.partiSendiri && lama.partiSendiri.status === 'aktif') { n.partiSendiri = Object.assign(salin(lama.partiSendiri), { status: 'bekas' }); }   // v16.11: nama parti sendiri kekal dalam rekod
+    if (lama.partiSendiri && /^(aktif|bekas)$/.test(lama.partiSendiri.status)) { n.partiSendiri = Object.assign(salin(lama.partiSendiri), { status: 'bekas' }); }   // v16.11: nama parti sendiri kekal dalam rekod
     if (kos.length > 1) { n.letak = { kabinetSehingga: 0, prk: kos.slice(1), sejarah: [] }; }   // kerusi kedua: PRK calon parti
     n.log = (Array.isArray(n.log) ? n.log : []).concat([{ tahun: lama.tahun, bulan: lama.bulan, tindakan: 'lompat_parti', nama: (lama.mulaBebas ? 'Menyertai parti: Bebas' : 'Lompat parti: ' + (lama.parti || 'UMNO')) + ' → ' + n.parti, peringkat: 'ahli' }]);
     delete n.lompatTertunda;

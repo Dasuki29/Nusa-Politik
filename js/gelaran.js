@@ -255,7 +255,7 @@
   }
   function setUlama(v) { var p = S() && S().loadPlayer(), d; if (!p || (v && senaraiUlama(p).indexOf(v) < 0)) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } d = getGelaran(p); d.ulama = v || null; var h = simpan(d, {}); return h.ok ? { ok: true, mesej: 'Gelaran dikemas kini.' } : { ok: false, ralat: h.ralat }; }
   function awalan(p) {
-    var d = getGelaran(p), P = PD(), dr = P && P.dr ? (P.dr(p) ? 'Dr.' : '') : '', fed = '', u = null, neg = '', bah;
+    var d = getGelaran(p), P = PD(), dr = [P && P.ir && P.ir(p) ? 'Ir.' : '', P && P.dr && P.dr(p) ? 'Dr.' : ''].filter(Boolean).join(' '), fed = '', u = null, neg = '', bah;
     fed = d.tun ? 'Tun' : d.tansri ? 'Tan Sri' : d.dato ? 'Datuk' : ''; u = d.utama === 'FED' && fed ? null : gelaranUtama(p, d); neg = u ? u.nama : '';   // v16.05: 'FED' = gelaran persekutuan sahaja; v14.87: kekal walaupun digantung / dipecat parti
     if (fed === 'Tun') { bah = ['Tun', u && u.negeri === 'Sarawak' && u.kod === 't4' ? neg : '', dr]; }   // v16.53: Tun Pehin Sri
     else if (u && u.negeri === 'Sarawak' && (u.kod === 't3' || u.kod === 't4')) { bah = [neg, fed === 'Tan Sri' ? fed : '', dr]; }

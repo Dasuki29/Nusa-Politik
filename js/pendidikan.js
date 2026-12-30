@@ -133,10 +133,26 @@
   /** Tahap seterusnya (objek TAHAP) atau null jika sudah PhD. */
   function seterusnya(p) { var i = indeks(getPendidikan(p).tahap); return i >= 0 && i < TAHAP.length - 1 ? TAHAP[i + 1] : null; }
   function dr(p) { return getPendidikan(p).tahap === 'phd'; }
+  /* v16.81 (baris 317): gelaran "Ir." selepas lulus ujian jurutera profesional. ANDAIAN: umur, bayaran dan peluang ialah angka permainan. */
+  var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03 };
+  function ir(p) { var x = p && p.pendidikan && p.pendidikan.ir; return !!(x && x.sah); }
+  function irAda(p) { return asli(p).some(function (x) { return x.bidang === 'jurutera' && indeks(x.tahap) >= indeks('ijazah'); }); }
+  function irPeluang(p) { var x = getPendidikan(p).ir || {}, k = p.pro && Array.isArray(p.pro.riwayat) ? p.pro.riwayat : [], w = p.pro && p.pro.kerja; return Math.min(IR.maks, IR.asas + (IR.tahap[getPendidikan(p).tahap] || 0) + ((w && w.id === 'jurutera') || k.some(function (z) { return z && z.id === 'jurutera'; }) ? IR.kerja : 0) + IR.cuba * (Number(x.gagal) || 0)); }
+  function semakIr(p) {
+    if (!irAda(p)) { return 'Perlu Ijazah Kejuruteraan.'; } if (ir(p)) { return 'Anda sudah bergelar Ir.'; } var H = modul('MyPolitikHayat', 'hayat.js'), u = H ? H.umurSemasa(p) : 30, x = getPendidikan(p).ir || {}, kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
+    if (u < IR.umur) { return 'Umur minimum ' + IR.umur + ' tahun.'; } if (x.i && kini - x.i < IR.tunggu) { return 'Boleh cuba semula dalam ' + (IR.tunggu - kini + x.i) + ' bulan.'; } if ((Number(p.ap) || 0) < IR.ap) { return 'AP tidak mencukupi.'; } return (Number(p.myr) || 0) < IR.myr ? 'Dana tidak mencukupi.' : '';
+  }
+  function ujianIr(o) {
+    var p = S().loadPlayer(), e = semakIr(p); if (e) { return { ok: false, ralat: e }; } var d = getPendidikan(p), lulus = ((o && o.rng) || rngS(p, 'ir'))() * 100 < irPeluang(p), kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
+    d.ir = { sah: lulus, i: kini, tahun: p.tahun, gagal: ((d.ir && d.ir.gagal) || 0) + (lulus ? 0 : 1) }; if (lulus) { rekod(d, p, 'Lulus ujian jurutera profesional (Ir.)'); }
+    var h = simpan(d, Object.assign({ ap: -IR.ap, myr: -IR.myr }, lulus ? { ip: IR.ip, reputasi: IR.reputasi } : {}), { tindakan: 'pendidikan_ir', nama: lulus ? 'Lulus ujian jurutera profesional' : 'Gagal ujian jurutera profesional', peringkat: 'ahli' });
+    return h.ok ? { ok: true, lulus: lulus, mesej: lulus ? 'Anda lulus! Gelaran Ir. kini berada di hadapan nama anda. IP +' + IR.ip + ', Reputasi +' + IR.reputasi + '.' : 'Anda belum lulus kali ini. Cuba semula selepas ' + IR.tunggu + ' bulan. Peluang seterusnya +' + IR.cuba + '%.' } : { ok: false, ralat: h.ralat };
+  }
   /** Bonus peluang lobi portfolio (pecahan). */
   function bonusLobi(p, def) {
     var n = cari(getPendidikan(p).tahap).lobi || 0, ins = instDimiliki(p);   // v14.76: + institusi (Oxford / Cambridge / LSE +3%) + bidang sepadan portfolio (+3%)
     if (ins.some(function (i) { return i.lobi; })) { n += 0.03; }
+    if (def && def.kategori === 'infra' && ir(p)) { n += IR.lobi; }   // v16.81
     if (def && def.kategori && asli(p).some(function (x) { return cariB(x.bidang).kategori === def.kategori; })) { n += 0.03; }
     return n;
   }
@@ -397,7 +413,7 @@
       bidangDimiliki: BIDANG.filter(function (b) { return !b.tersembunyi && asli(p).some(function (x) { return x.bidang === b.kod; }); }), instDimiliki: instDimiliki(p).filter(function (v, i, a) { return !v.tersembunyi && a.indexOf(v) === i; }),
       bonusDebat: Math.round(bonusDebat(p) * 100), terpelajar: terpelajar(p), kedua: tahapKedua(p), siasat: d.siasat || null, risikoPalsu: Math.round(risikoPalsu(p, d) * 1200), bonusLantikan: bonusLantikan(p), kilang: d.ijazah.some(function (x) { return x.kilang; }), terbongkar: d.terbongkar || null, biasiswa: statusBiasiswa(p) };
   }
-  return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, dr: dr, bonusLobi: bonusLobi,
+  return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, dr: dr, IR: IR, ir: ir, irAda: irAda, irPeluang: irPeluang, semakIr: semakIr, ujianIr: ujianIr, bonusLobi: bonusLobi,
     statusSambung: statusSambung, sambung: sambung, tangguh: tangguh, prosesBulan: prosesBulan, ringkasan: ringkasan,
     terpelajar: terpelajar, tahapKedua: tahapKedua, risikoPalsu: risikoPalsu, jawabSiasat: jawabSiasat,
     BIDANG: BIDANG, INSTITUSI: INSTITUSI, PDK: PDK, PERISTIWA: PERISTIWA, pilihanSambung: pilihanSambung, statusKilang: statusKilang, beliKilang: beliKilang, perluTopik: perluTopik, pilihTopik: pilihTopik,

@@ -20,7 +20,7 @@
   /* ---------- kad mula ---------- */
   function kadTubuh(p) {
     try {
-      if (!p || p.tamat || M.adalah(p) || p.partiSendiri) { return ''; } var s = M.sekatan(p), l = M.syarat(p), ok = l.filter(function (x) { return x.ok; }).length;
+      if (!p || p.tamat || M.adalah(p) || (p.partiSendiri && p.partiSendiri.status !== 'bekas')) { return ''; } var s = M.sekatan(p), l = M.syarat(p), ok = l.filter(function (x) { return x.ok; }).length;
       return '<section class="card pse-mula"><h2 class="card__title" style="margin:0 0 4px">🏛️ Tubuh Parti Sendiri</h2><p class="note">Reka nama dan logo, daftar dengan ROS, dan pimpin parti anda sendiri sebagai Presiden.</p>' + (s ? '<p class="note">🔒 ' + esc(s) + '</p>' : '<p class="note"><span>Syarat dipenuhi</span>: <b>' + ok + '/' + l.length + '</b></p>' + btn('borang', 'Lihat syarat dan mula', 'btn--gold btn--block')) + '</section>';
     } catch (e) { return ''; }
   }
@@ -109,13 +109,13 @@
         pil('rekrut', null, 'Rekrut ahli', C.REKRUT.ap + ' AP', sr || 'Ahli +' + fmt(C.REKRUT.ahli) + ', Kekuatan +' + M.naikRekrut(k), !!sr) + pil('ceramah', null, 'Ceramah perdana', C.CERAMAH.ap + ' AP', sc || 'Kekuatan +' + C.CERAMAH.kekuatan + ', sekali setahun', !!sc);
       h += '<div class="pse-bk"><label for="pse-bhg"><b>Buka Bahagian baharu</b><small>' + (sb && sb !== 'Dana tidak mencukupi.' ? esc(sb) : kb.ap + ' AP, RM ' + fmt(kb.myr) + '. Kekuatan +' + M.naikBuka(k)) + '</small></label>' + (bb ? '<div><select id="pse-bhg" data-pse-bhg' + (M.semakTindakan(p, 'buka') ? ' disabled' : '') + '><option value="">Pilih kawasan</option>' + bb.map(function (g) { return '<optgroup label="' + esc(g.negeri) + '">' + g.senarai.map(function (z) { return '<option value="' + z.kod + '"' + (pilihB === z.kod ? ' selected' : '') + ' data-i18n-skip>' + esc(z.kod + ' ' + z.nama) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>' + btn('buka', 'Buka', 'btn--sm btn--primary', !!sb || !pilihB) + '</div>' : '<p class="note">Memuat senarai kawasan…</p>') + '</div>'; if (W.NusaPartiSarawakUI) { h += W.NusaPartiSarawakUI.bahagian(p, pil); }
       h += '<p class="pse-r"><span>Tempoh jawatan Presiden</span><b>' + M.kitaran(p) + ' tahun</b></p>'; if (M.kitaran(p) === 3) { var sT = M.semakPindaTempoh(p); h += pil('tempoh', null, 'Pinda perlembagaan: 5 tahun', '2 AP', sT || 'Pemilihan parti setiap 5 tahun', !!sT); }   // v16.43
-      var GU = W.NusaGabunganSendiriUI, ahliG = GU && (GU.gab(p) || GU.gs(p)); if (ahliG) { return h + '<p class="note">Kekuatan susut 1 sebulan jika tiada rekrut, ceramah atau Bahagian baharu.</p></section>' + GU.kad(p); }   // v16.13
+      var GU = W.NusaGabunganSendiriUI, ahliG = GU && (GU.gab(p) || GU.gs(p)); if (ahliG) { return h + (W.NusaPartiTamatUI ? W.NusaPartiTamatUI.bahagian(p) : '') + '<p class="note">Kekuatan susut 1 sebulan jika tiada rekrut, ceramah atau Bahagian baharu.</p></section>' + GU.kad(p); }   // v16.13
       h += '<h3>Bendera</h3>' + bendera(x) + pil('bdt', null, 'Tukar bendera', '1 AP', M.semakBendera(p) || 'Sekali setahun', !!M.semakBendera(p));   // v16.57
       h += '<h3>Hala tuju PRU</h3>' + pil('solo', !(pk && pk.jaya), 'Bertanding sendiri', '', 'Anda boleh bertanding di mana-mana Bahagian yang sudah dibuka.') ;
       if (pk) { h += pil('pk', pk.jaya, 'Pakatan kerusi', sk(pk.gab), pk.jaya ? 'Berjaya: tiada pertembungan di ' + pk.kerusi + ' kerusi' : 'Rundingan gagal. Parti bertanding sendiri.', true); }
       else { h += '<div class="pse-bk"><b>Pakatan kerusi</b><small>' + (sp ? esc(sp) : P0.ap + ' AP. Peluang ' + M.peluangPakatan(p) + '%, hingga ' + M.kerusiPakatan(p) + ' kerusi tanpa pertembungan') + '</small><div class="pse-3">' + P0.gab.map(function (g) { return '<button type="button" class="btn btn--sm" data-pse="pakat:' + g + '"' + (sp ? ' disabled' : '') + ' data-i18n-skip data-jenama-skip>' + g + '</button>'; }).join('') + '</div></div>'; }
       h += (GU ? GU.pilihan(p, pil) : '') + (GU ? GU.pilihanGS(p) : '');
-      return h + '<p class="note">Kekuatan susut 1 sebulan jika tiada rekrut, ceramah atau Bahagian baharu.</p></section>';
+      return h + (W.NusaPartiTamatUI ? W.NusaPartiTamatUI.bahagian(p) : '') + '<p class="note">Kekuatan susut 1 sebulan jika tiada rekrut, ceramah atau Bahagian baharu.</p></section>';
     } catch (e) { return ''; }
   }
 

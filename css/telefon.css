@@ -7,7 +7,7 @@
    - Butang bulan seterusnya sentiasa di atas navigasi bawah.
    - Kad tindakan ringkas dengan butang AP tersendiri.
    ========================================================================== */
-.tf-l, .tf-tog, .tn-apc, .fx-tel, .menu-tel { display: none; }
+.tf-l, .tf-tog, .tn-apc, .fx-tel, .menu-tel, .tf-umur { display: none; }
 .dash-bulan { display: contents; }
 .tn-kad { position: relative; display: grid; min-width: 0; }
 
@@ -71,6 +71,7 @@
   .dash-profile .meter:first-child .meter__head span { order: 1; font-size: .74rem; color: var(--text-muted); text-transform: none; letter-spacing: 0; }
   .dash-profile .meter:first-child .meter__track { order: 2; flex: 1; height: 10px; margin: 0; }
   .dash-profile .meter:first-child .meter__head b { order: 3; font-size: .78rem; }
+  .dash-profile .meter:first-child .tf-umur:not([hidden]) { display: inline; order: 3; padding: 0 0 0 8px; border-left: 2px solid var(--border); font-size: .78rem; font-style: normal; font-weight: 700; color: var(--text); text-transform: none; letter-spacing: 0; white-space: nowrap; } .dash-profile .meter:first-child .tf-umur.is-risiko { color: #B3261E; }
   .dash-profile .meter:first-child small, .dash-profile .meter:first-child .m-cuti { order: 4; flex: 1 1 100%; }
   .dash-profile .acara-tunggu { grid-column: 1 / -1; margin-top: 4px; }
   .dash-profile:not(.is-buka) .dp-sayap, .dash-profile:not(.is-buka) .dash-loc, .dash-profile:not(.is-buka) .meter + .meter, .dash-profile:not(.is-buka) .m-cuti,

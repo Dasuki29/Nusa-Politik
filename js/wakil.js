@@ -62,10 +62,10 @@
   function kunciBlok(k) { return k === 'BN' ? 'PARTI' : k; }
   /** Padankan jumlah kerusi setiap blok dengan 222 kawasan. ids = kod kawasan; tetap = { i, blok }. Pulang indeks blok bagi setiap ids (sama untuk mana-mana susunan ids / blok). */
   function padan(ids, d, B, p, tetap, masa) {
-    var m = masa || p, bn = (p.id || '') + '|undi3d|' + m.tahun + '|' + m.bulan + '|', baki = B.blok.map(function (b) { return b.n; }), out = [], L = [], jarak = [];
+    var PKw = modul('MyPolitikPartiKecil', 'parti-kecil.js'), m = masa || p, bn = (p.id || '') + '|undi3d|' + m.tahun + '|' + m.bulan + '|', baki = B.blok.map(function (b) { return b.n; }), out = [], L = [], jarak = [];
     if (tetap && baki[tetap.blok] > 0) { out[tetap.i] = tetap.blok; baki[tetap.blok]--; }
     ids.forEach(function (id, i) {
-      var s = d.parlimen[id], v = B.blok.map(function (b) { return skor(b, p, s, B.gab) + (acak(bn + id + '|' + kunciBlok(b.kod)) - 0.5) * 34; }), u = v.slice().sort(function (x, y) { return y - x; });
+      var s = d.parlimen[id], v = B.blok.map(function (b) { return skor(b, p, s, B.gab) + (kunciBlok(b.kod) === 'PARTI' && PKw ? PKw.condong(p, id, s, m) : 0) + (acak(bn + id + '|' + kunciBlok(b.kod)) - 0.5) * 34; }), u = v.slice().sort(function (x, y) { return y - x; });
       jarak[i] = Math.max(0, u[0] - (u[1] || 0)); v.forEach(function (x, n) { L.push([x, i, n]); });
     });
     L.sort(function (x, y) { return y[0] - x[0] || (ids[x[1]] < ids[y[1]] ? -1 : ids[x[1]] > ids[y[1]] ? 1 : 0); }).forEach(function (x) { if (out[x[1]] === undefined && baki[x[2]] > 0) { out[x[1]] = x[2]; baki[x[2]]--; } });
@@ -108,7 +108,7 @@
   function data() { var K = KP(); return K && K.dataSegera ? K.dataSegera() : null; }
   function susun(p) {
     var d = data(); if (!p || !d || !p.kerusiNasional) { return null; } var b = blokKini(p); if (!b) { return null; }
-    var st = statusMP(p), k = JSON.stringify([p.id, p.parti, kodP(p), b, p.kerusiNasional.tahun, p.kerusiNasional.bulan, p.kerusiNasional.perubahan, st, (p.kerusiSejarah || []).length, p.kerusiNasional.lompatDari, kodG(p)]);
+    var st = statusMP(p), k = JSON.stringify([p.id, p.parti, kodP(p), b, p.kerusiNasional.tahun, p.kerusiNasional.bulan, p.kerusiNasional.perubahan, st, (p.kerusiSejarah || []).length, p.kerusiNasional.lompatDari, kodG(p), p.pkecil ? [p.pkecil.sasar, p.pkecil.kubu] : 0]);
     if (cS.k !== k) { cS = { k: k, v: susunSebenar(p, d, b) }; } return cS.v;
   }
 

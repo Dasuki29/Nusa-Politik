@@ -199,6 +199,8 @@ Modul utama dalam `js/`:
 | `js/papan-pemuka-ui.js` | Papan Pemuka: perkara menunggu, angka pada tab, semua bar, cara menaikkan, pengesahan pilihan besar (v16.76) |
 | `js/usul-wakil.js`, `js/usul-wakil-ui.js` | Usul rakyat oleh mana-mana Ahli Parlimen atau ADUN (v16.78) |
 | `js/prestasi-calon.js`, `js/prestasi-calon-ui.js` | Kecekapan dan Kesetiaan calon pemilihan parti, pasukan pilihan pemain (v16.79) |
+| `js/parti-tamat.js`, `-ui.js` | Parti sendiri: tukar logo, serah kepada Timbalan, bubarkan |
+| `js/parti-kecil.js`, `-ui.js` | Parti kecil: tahap negeri, kubu, pelan bertanding, kerusi sasaran, unjuran |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -424,6 +426,7 @@ node tools/ujian-pkr-kecuali.js   # v16.77: pengecualian Presiden PKR
 node tools/ujian-usul-wakil.js   # v16.78: Usul rakyat dan ansuran rizab
 node tools/ujian-prestasi-exco.js   # v16.79: prestasi EXCO dan pasukan
 node tools/ujian-aduan-kecil.js   # hubungan adik-beradik, rekod disiplin, butang manifesto
+node tools/ujian-parti-tamat.js   # logo, bubar dan serah parti sendiri, pelan PRU parti kecil, Ir.
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

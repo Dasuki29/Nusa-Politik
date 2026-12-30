@@ -24,7 +24,7 @@
       h += '<div class="gk-pilih"><h3>' + esc(sel.nama) + '</h3><div class="jm-meter__t"><span>Kekuatan Parti</span><b>' + sel.asas + ' + ' + sel.gerakan + ' = ' + sel.jumlah + ' / 100</b></div>' +
         '<div class="prkl-bar gk-bar"><i style="width:' + sel.asas + '%"></i><u style="left:' + sel.asas + '%;width:' + sel.gerakan + '%"></u></div>' +
         (sel.gerakan ? '<div class="note" style="margin:4px 0 0"><span>Gerakan kekal +' + sel.kekal + '</span> · <span>Gerakan sementara +' + sel.sementara + '</span></div>' : '') +
-        '<small class="note">Had Gerakan +' + C.HAD + ' setiap negeri. Susut 1 setiap ' + C.SUSUT_BULAN + ' bulan. Negeri lemah naik lebih cepat (×' + C.GANDA_LEMAH + ').</small>';
+        '<small class="note">Had Gerakan +' + sel.had + (sel.had !== C.HAD || (W.MyPolitikPartiKecil && W.MyPolitikPartiKecil.kecil(p)) ? ' di negeri ini.' : ' setiap negeri.') + ' Susut 1 setiap ' + C.SUSUT_BULAN + ' bulan. Negeri lemah naik lebih cepat (×' + C.GANDA_LEMAH + ').</small>';
       var KP = W.MyPolitikKewanganParti, kp = KP ? KP.keadaan(p) : null; kp = kp && kp.urus ? kp : null;   // v16.40 (baris 142)
       if (kp) { h += '<div class="kv"><span>🏦 Dana parti</span><b>' + rm(kp.dana) + '</b></div>'; }
       Object.keys(C.PROGRAM).forEach(function (k) {

@@ -18,7 +18,7 @@
         if (!(PS && PS.adalah(p))) { o.push({ nama: 'Peluang dicalonkan dalam PRU', nilai: tanda(d * KADAR.calon) + '%', baik: w }); }
         o.push({ nama: 'Peluang lobi jawatan kabinet', nilai: tanda(d * KADAR.kabinet) + '%', baik: w });
       }
-      if (PS && !p.partiSendiri) { var m = PS.CONFIG.SYARAT.reputasi, ok = nilai(p) >= m; o.push({ nama: 'Tubuh parti sendiri (perlu ' + m + ')', nilai: ok ? 'Cukup' : 'Belum cukup', baik: ok }); }
+      if (PS && (!p.partiSendiri || p.partiSendiri.status === 'bekas')) { var m = PS.CONFIG.SYARAT.reputasi, ok = nilai(p) >= m; o.push({ nama: 'Tubuh parti sendiri (perlu ' + m + ')', nilai: ok ? 'Cukup' : 'Belum cukup', baik: ok }); }
     }
     return o;
   }

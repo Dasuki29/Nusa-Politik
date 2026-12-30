@@ -738,6 +738,7 @@
     if (KLm && KLm.prosesBulan) { peristiwa = peristiwa.concat(KLm.prosesBulan({ apAkhir: asal.ap }).peristiwa || []); }   // v14.64: AP habis pada akhir bulan menjejaskan Keharmonian
     var GKm = muat('MyPolitikGerakan', 'gerakan.js');                                          // v14.10: Gerakan Parti Negeri (susut bonus)
     if (GKm && GKm.prosesBulan) { peristiwa = peristiwa.concat(GKm.prosesBulan().peristiwa || []); }
+    var PKm = muat('MyPolitikPartiKecil', 'parti-kecil.js'); if (PKm) { peristiwa = peristiwa.concat(PKm.prosesBulan().peristiwa || []); }   // v16.82
     var MJm = muat('MyPolitikMeja', 'meja.js');                             // v16.26: janji gabungan
     if (MJm && MJm.prosesBulan) { peristiwa = peristiwa.concat(MJm.prosesBulan().peristiwa || []); }
     ['MyPolitikKeluargaPolitik|keluarga-politik.js', 'MyPolitikSaudara|saudara.js', 'MyPolitikPegawai|pegawai.js', 'MyPolitikKeluargaPilihan|keluarga-pilihan.js'].forEach(function (z) { var q = z.split('|'), M = muat(q[0], q[1]); if (M && M.prosesBulan) { peristiwa = peristiwa.concat(M.prosesBulan().peristiwa || []); } });   // v16.29

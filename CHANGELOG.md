@@ -1,5 +1,16 @@
 # Catatan Perubahan
 
+## v16.82 — Parti kecil boleh menjadi besar
+- Baris 283, 294: had Gerakan 15 / 20 / 25 / 30 ikut tahap di setiap negeri; kubu +5 hingga +15 (js/parti-kecil.js).
+- Baris 289: Presiden memilih pelan bertanding (30, 80, 165 kerusi) dan lima kerusi sasaran; unjuran sebelum PRU.
+- Parti kecil dengan majoriti sendiri di DUN atau Parlimen dikira sebagai kerajaan.
+
+## v16.81 — Tukar logo dan bubarkan parti sendiri
+- Baris 278: tukar logo atau muat naik gambar (js/parti-tamat.js).
+- Baris 297: bubarkan parti (undian dua pertiga) atau serah kepada Timbalan; parti baharu selepas 24 bulan.
+- Baris 317: gelaran Ir. selepas ujian jurutera profesional.
+- Baris 319: umur di bahagian atas skrin telefon.
+
 ## v16.80 — Enam aduan kecil dan 12 projek mega
 - Baris 254: hubungan adik-beradik (Abang, Kakak, Adik lelaki, Adik perempuan) boleh dibetulkan; Bin atau Binti ikut jantina.
 - Baris 272: pemain tanpa "bin" dalam nama: adik-beradik ikut nama bapa yang tercatat.

@@ -17,6 +17,17 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.82', t:'2026-12-30', r:['Parti kecil boleh menjadi besar.','Small parties can grow big.'], b:[
+      { i:'📈', w:1, ke:'tindakan:parti', t:['Had Gerakan sehingga +30','Movement limit up to +30'], d:['Had naik apabila parti kecil menang kerusi atau memerintah negeri itu.','The limit rises when a small party wins seats in or governs a state.'] },
+      { i:'🏰', w:2, ke:'tindakan:parti', t:['Kubu baharu','New strongholds'], d:['Menang di negeri yang sama dalam dua PRU berturut-turut menaikkan asas negeri itu.','Winning in the same state in two elections in a row raises its base.'] },
+      { i:'🎯', w:3, ke:'tindakan:parti', t:['Pelan bertanding','Contest plan'], d:['Presiden memilih 30, 80 atau 165 kerusi, dan lima kerusi sasaran.','The President chooses 30, 80 or 165 seats, plus five target seats.'] },
+      { i:'🔭', w:5, ke:'tindakan:parti', t:['Unjuran kerusi','Seat projection'], d:['Lihat julat kerusi parti anda sebelum PRU dan puncanya.','See your party\'s seat range before the election and what drives it.'] }
+    ], f:[['Parti kecil yang mendapat majoriti sendiri kini membentuk kerajaan negeri.','A small party that wins its own majority now forms the state government.']] },
+    { v:'v16.81', t:'2026-12-30', r:['Tukar logo dan bubarkan parti sendiri.','Change the logo of your own party, or dissolve it.'], b:[
+      { i:'🎨', w:1, ke:'tindakan:parti', t:['Tukar logo parti','Change party logo'], d:['Reka semula atau muat naik gambar sendiri, sekali setiap dua tahun.','Redesign it or upload your own image, once every two years.'] },
+      { i:'🗑️', w:2, ke:'tindakan:parti', t:['Bubarkan atau serah parti','Dissolve or hand over'], d:['Bubar melalui undian dan kekalkan kerusi, atau serah kepada Timbalan.','Dissolve by vote and keep your seat, or hand over to the Deputy.'] },
+      { i:'📐', w:3, ke:'profil:peribadi', t:['Gelaran Ir.','The Ir. title'], d:['Lulusan Kejuruteraan boleh mengambil ujian jurutera profesional.','Engineering graduates can sit the professional engineer exam.'] }
+    ], f:[['Umur anda kini dipaparkan di bahagian atas skrin telefon.','Your age now shows at the top of the phone screen.']] },
     { v:'v16.80', t:'2026-12-30', r:['Enam aduan kecil dibaiki dan 12 projek mega baharu.','Six small complaints fixed and 12 new mega projects.'], b:[
       {i:'👨‍👩‍👧',w:2,ke:'profil:keluarga',t:['Adik-beradik sebapa','Siblings share a father'],d:['Pilih Abang, Kakak atau Adik. Bin atau Binti dan nama bapa dibetulkan sendiri.','Choose elder or younger brother or sister. Bin or Binti and the father\'s name follow.']},
       {i:'🏗️',w:3,ke:'tindakan:kerajaan',t:['12 projek mega baharu','12 new mega projects'],d:['Enam projek negara untuk Perdana Menteri dan enam projek negeri untuk kerajaan negeri.','Six national projects for the Prime Minister and six state projects for state governments.']},

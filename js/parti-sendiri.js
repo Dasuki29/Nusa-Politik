@@ -132,14 +132,14 @@
   }
   function sekatan(p) {
     if (!p || p.tamat) { return 'Tiada profil aktif.'; }
-    if (p.partiSendiri) { return 'Anda sudah menubuhkan atau memohon parti sendiri.'; }
+    if (p.partiSendiri && p.partiSendiri.status !== 'bekas') { return 'Anda sudah menubuhkan atau memohon parti sendiri.'; } var PTm = modul('MyPolitikPartiTamat', 'parti-tamat.js'), bb = PTm ? PTm.bakiBaharu(p) : 0; if (bb) { return 'Parti baharu boleh ditubuhkan dalam ' + bb + ' bulan.'; }   // v16.81
     if (p.lompatTertunda) { return 'Lompat parti sedang diproses.'; }
     if ((p.tyt && p.tyt.aktif) || (p.duta && p.duta.aktif)) { return 'Jawatan anda sekarang tidak berparti.'; }
     return '';
   }
   function bolehMohon(p) { var s = sekatan(p); return s ? { boleh: false, sebab: s } : { boleh: syarat(p).every(function (x) { return x.ok; }), sebab: 'Syarat belum dipenuhi.' }; }
   /** Kerusi yang hilang sebaik memohon (menang atas tiket parti) dan kerusi Bebas (dikosongkan hanya apabila parti dilancarkan). */
-  function kesan(p) { var P = PRU(), l = P && P.semuaStatus ? P.semuaStatus(p).filter(function (s) { return s.jenis === 'MP' || s.jenis === 'ADUN'; }) : [], dp = !!(p.etika && p.etika.status === 'dipecat'); return { dipecat: dp, parti: dp ? [] : l.filter(function (s) { return !s.bebas; }), bebas: dp ? l.filter(function (s) { return s.bebas; }) : [], ip: Math.round(((Number(p.ip) || 0) - CONFIG.PENAJA * CONFIG.PENAJA_IP) * CONFIG.IP_KEKAL) }; }
+  function kesan(p) { var P = PRU(), l = P && P.semuaStatus ? P.semuaStatus(p).filter(function (s) { return s.jenis === 'MP' || s.jenis === 'ADUN'; }) : [], dp = !!(p.etika && p.etika.status === 'dipecat'); return { dipecat: dp, parti: dp ? [] : l.filter(function (s) { return !s.bebas; }), bebas: dp ? l.filter(function (s) { return s.bebas && !s.bubar; }) : [], ip: Math.round(((Number(p.ip) || 0) - CONFIG.PENAJA * CONFIG.PENAJA_IP) * CONFIG.IP_KEKAL) }; }
   /** 6 calon penaja (nama tetap bagi setiap watak). */
   function calonPenaja(p) {
     var D = modul('MyPolitikData', 'data.js'), r = S().rngBerbenih(String(p.id) + '|' + p.nama + '|penaja'), elak = {}; elak[p.nama] = true;

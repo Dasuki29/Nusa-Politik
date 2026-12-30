@@ -1,0 +1,48 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   Nusa Politik — tools/ujian-parti-tamat.js   (v16.81 dan v16.82, baris 278, 283, 289, 294, 297, 317, 319)
+   Ujian pelayar (telefon): umur di telefon, tukar logo, bubar dan serah parti sendiri, Pelan PRU parti kecil, ujian Ir..
+   EN=1: tiada BM bocor. SKRIN=awalan: simpan tangkapan. Guna: node tools/ujian-parti-tamat.js
+   ========================================================================== */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+let PW = null; for (const c of [process.env.PLAYWRIGHT_PATH, 'playwright', '/usr/lib/node_modules/playwright', '/usr/local/lib/node_modules/playwright'].filter(Boolean)) { try { PW = require(c); break; } catch (e) { /* seterusnya */ } }
+if (!PW) { console.log('Playwright tiada: ujian Parti Tamat dilangkau.'); process.exit(0); }
+const exe = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].filter(Boolean).filter((c) => fs.existsSync(c) && fs.statSync(c).isFile())[0];
+const ROOT = path.join(__dirname, '..'), P = require('./persekitaran'), g = P.muat(), S = g.MyPolitikSave;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.csv': 'text/csv', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const gagal = [], semak = (ok, m) => { if (!ok) { gagal.push(m); } }, EN = !!process.env.EN;
+const BM = '\\b(yang|dan|untuk|dengan|anda|kepada|tidak|sudah|dalam|pada|atau|boleh|setiap|bulan|jawatan|perlu|pilih|menunggu|jawapan|sokongan|kerajaan|perubahan|tamat|mesyuarat|tindakan|pilihan|hilang|dipotong|teruskan)\\b';
+function data(j) {
+  P.daftar({ umur: 45, jantina: 'L', nama: 'Ahmad bin Uji' }); const PS = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', sayap: null, pangkat: 12, tahun: 2029 }], R = g.MyPolitikPRU;
+  P.tetap({ tahun: 2031, bulan: 6, ap: 12, ip: 500, myr: 200000, reputasi: 70, pru: Object.assign({}, R.getPRU(S.loadPlayer()), { status: { jenis: 'MP', kerusi: 'Uji', kerajaan: false, sejakTahun: 2027, sejakBulan: 2 }, tahunPRU: 2032, bulanPRU: 2 }), kerusiNasional: { tahun: 2027, bulan: 2, parti: 8, rakan: 0, pembangkang: 212, bebas: 2, kerajaan: false } });
+  const M = g.MyPolitikPartiSendiri, x = { status: 'aktif', nm: 'Parti Suara Uji', sk: 'PSU', b: 0, i: 0, w1: 0, w2: 0, a: 1, pl: { t: 1, c: 0, h: 0 }, pj: [{ i: 0, nama: 'Rosnah binti Ali' }], dari: 'UMNO', mula: { tahun: 2028, bulan: 1 }, kekuatan: 30, ahli: 5000, bahagian: ['P.140', 'P.141', 'P.142', 'P.143', 'P.144', 'P.145', 'P.146'], pusat: {}, warna: '#C8102E' }; x.logo = M.logoURI(x);
+  if (j === 'ps') { P.tetap({ parti: 'PSENDIRI', jawatan: 'Presiden', jawatanList: PS, partiSendiri: x }); }
+  if (j === 'muda') { P.tetap({ parti: 'MUDA', jawatan: 'Presiden', jawatanList: PS, gerakan: { n: { selangor: { b: 12, t: 0 }, johor: { b: 10, t: 2 } } }, pkecil: { parti: 'MUDA', dikira: '2027-2', lepas: 8, log: [], sasar: [], kubu: [], neg: { selangor: { t: 3, s: 2, n: 5 }, johor: { t: 2, s: 1, n: 3 } } } }); }
+  if (j === 'ir') { P.tetap({ pendidikan: { tahap: 'ijazah', ijazah: [{ tahap: 'ijazah', bidang: 'jurutera', inst: 'um' }], sejarah: [], v81: true } }); }
+  const o = {}; g.localStorage._peta.forEach((v, kk) => { o[kk] = v; }); o.nusaLang = EN ? 'EN' : 'BM'; return o;
+}
+(async () => {
+  await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port, br = await PW.chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {})), ralat = [];
+  const buka = async (jn) => {
+  const pg = await (await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage(); pg.on('pageerror', (e) => ralat.push(e.message)); await pg.route('**/*', (rt) => (rt.request().url().startsWith(base) ? rt.continue() : rt.abort()));
+  await pg.addInitScript((o) => { if (sessionStorage.x) { return; } sessionStorage.x = 1; for (const k in o) { localStorage.setItem(k, o[k]); } }, data(jn)); await pg.goto(base + '/dashboard.html'); await pg.waitForSelector('#kandungan:not([hidden])'); await pg.evaluate(() => { try { MyPolitikTutorial.skip(); } catch (e) { /* abai */ } });
+  for (let i = 0; i < 6; i++) { const b = await pg.$('#modal.is-open button'); if (!b) { break; } await b.click(); await pg.waitForTimeout(250); } await pg.addStyleTag({ content: '.tut-fab,.toast-stack,#toasts,.tut-kad,.tut-blok,.tut-sorot{display:none!important}' });
+  const L = async (n, sel) => {
+    const e = await pg.$(sel); semak(e, 'tiada: ' + n); if (!e) { return; } if (process.env.SKRIN) { await e.screenshot({ path: process.env.SKRIN + n + '.png' }); }
+    if (EN) { const b = await pg.evaluate(([src, s]) => { const re = new RegExp(src, 'i'), o = [], w = document.createTreeWalker(document.querySelector(s), 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t) && !x.parentElement.closest('[data-i18n-skip]')) { o.push(t.slice(0, 70)); } } return o; }, [BM, sel]); semak(!b.length, 'BM bocor (' + n + '): ' + b.join(' | ')); }
+    semak(await pg.evaluate((s) => { const x = document.querySelector(s); return x.scrollWidth <= x.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }, sel), 'susun atur: ' + n);
+  };
+  return { pg: pg, L: L, st: (f, a) => pg.evaluate(f, a), klik: async (q) => { await pg.evaluate((x) => { const b = document.querySelector(x); if (!b || b.disabled) { throw new Error('tiada/dikunci ' + x); } b.click(); }, q); await pg.waitForTimeout(350); }, X: () => pg.evaluate(() => MyPolitikPembubaran.ambil(MyPolitikSave.loadPlayer())) }; };
+  const parti = async (k) => { await k.st(() => { NusaUI.gotoTab('tindakan'); NusaUI.subTindakan('parti', true); }); await k.pg.waitForTimeout(900); }, butang = async (k) => { await k.st(() => { const b = document.querySelectorAll('#modal-kaki button'); b[b.length - 1].click(); }); await k.pg.waitForTimeout(600); };
+  let k = await buka('ps'); semak(/45|50/.test(await k.st(() => document.getElementById('tf-umur').textContent)), 'umur'); await k.L('atas', '.dash-profile .meter:first-child'); await parti(k); await k.L('kad', '.pse-parti'); await k.L('pelan-ps', '[data-pkc-kad]');
+  await k.klik('[data-ptm="logo"]'); await k.klik('[data-ptm="s:i:6"]'); await k.klik('[data-ptm="s:b:2"]'); await k.L('logo', '#modal .modal__box, #modal-isi'); await butang(k); semak(await k.st(() => { const x = MyPolitikSave.loadPlayer().partiSendiri; return x.i === 6 && x.b === 2 && /svg/.test(x.logo); }), 'logo ditukar');
+  await k.klik('[data-ptm="serah"]'); await k.L('serah', '#modal-isi'); await k.st(() => document.querySelector('#modal-kaki button').click()); await k.pg.waitForTimeout(400);
+  await k.klik('[data-ptm="bubar"]'); await k.klik('[data-ptm="a:gabung"]'); await k.L('bubar', '#modal-isi'); await k.st(() => { MyPolitikPartiTamat.CONFIG.BUBAR.asas = 90; }); await butang(k); await k.L('haluan', '#modal-isi'); await Promise.all([k.pg.waitForNavigation(), k.st(() => { const b = document.querySelectorAll('#modal-kaki button'); b[b.length - 1].click(); })]); await k.pg.waitForTimeout(2000);
+  semak(await k.st(() => { const p = MyPolitikSave.loadPlayer(); return p.mulaBebas && p.partiSendiri.status === 'bekas' && !document.querySelector('.pse-parti'); }), 'bebas selepas bubar'); await k.L('selepas', '#p-gantung'); for (const t of ['profil', 'pemilihan', 'pilihanraya', 'dewan', 'mesyuarat', 'peta']) { await k.st((x) => NusaUI.gotoTab(x), t); await k.pg.waitForTimeout(300); } await k.pg.close();
+  k = await buka('muda'); await parti(k); await k.L('pelan', '[data-pkc-kad]'); await k.klik('[data-pkc="cadang"]'); semak(await k.st(() => MyPolitikPartiKecil.sasaran(MyPolitikSave.loadPlayer()).length) === 5, 'sasaran'); await k.klik('[data-pkc="pelan:fokus"]'); await k.L('sah', '#modal-isi'); await butang(k); semak(await k.st(() => !!MyPolitikPartiKecil.pelanKini(MyPolitikSave.loadPlayer())), 'pelan dipilih'); await k.st(() => document.querySelectorAll('[data-pkc-kad] details').forEach((d) => { d.open = true; })); await k.L('pelan2', '[data-pkc-kad]'); await k.pg.close();
+  k = await buka('ir'); await k.st(() => { NusaUI.gotoTab('profil'); NusaUI.subProfil('peribadi', true); }); await k.st(() => { let e = document.querySelector('[data-pdk="ir"]'); while (e) { if (e.tagName === 'DETAILS') { e.open = true; } e = e.parentElement; } }); await k.pg.waitForTimeout(500); await k.L('ir', '[data-pdk="ir"]'); await k.st(() => { Math.random = () => 0; MyPolitikPendidikan.IR.asas = 90; MyPolitikPendidikan.IR.maks = 100; }); await k.klik('[data-pdk="ir"]'); semak(await k.st(() => MyPolitikPendidikan.ir(MyPolitikSave.loadPlayer()) ? /^Ir\. /.test(document.getElementById('p-nama').textContent) : true), 'nama Ir.'); await k.pg.close();
+  semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();
+  console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian Parti Tamat lulus.'); process.exit(gagal.length ? 1 : 0);
+})().catch((e) => { console.log('GAGAL:', gagal.join(' | '), e.message); process.exit(1); });

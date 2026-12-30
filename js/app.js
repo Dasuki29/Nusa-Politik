@@ -863,7 +863,8 @@
   function bannerPecat(p, sa) {
     if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { return '<strong>🎓 <span>Sebelum politik</span></strong><span>Bina pengajian dan kerjaya dahulu.</span>'; }   // v16.49
     if (p.mulaBebas && !(W.MyPolitikPartiSendiri && W.MyPolitikPartiSendiri.menunggu(p))) {   // v16.41 (baris 137)
-      return '<strong>🧍 <span>Ahli Politik Bebas</span></strong><span>Anda tidak berparti. Bina nama di Pejabat Khidmat, kemudian bertanding di kawasan anda.</span><span class="ban-btns"><button type="button" class="btn btn--gold btn--sm" data-act="ke-sub" data-v="tindakan:kawasan">🏠 <span>Pejabat Khidmat</span></button><button type="button" class="btn btn--sm" data-act="ke-sub" data-v="profil:kerjaya">🚩 <span>Sertai parti</span></button></span>';
+      var xT = W.MyPolitikLompat && W.MyPolitikLompat.prkTerhenti ? W.MyPolitikLompat.prkTerhenti(p)[0] : null;   // v16.81: PRK selepas menyerahkan parti sendiri
+      return '<strong>🧍 <span>Ahli Politik Bebas</span></strong><span>Anda tidak berparti. Bina nama di Pejabat Khidmat, kemudian bertanding di kawasan anda.</span>' + (xT ? ' <span>PRK ' + esc(xT.nama) + ' pada ' + (((xT.i - 1) % 12) + 1) + '/' + Math.floor((xT.i - 1) / 12) + '.</span>' + (xT.bebas ? ' <span>Anda calon Bebas.</span>' : '') : '') + '<span class="ban-btns">' + (xT && !xT.bebas ? '<button type="button" class="btn btn--gold btn--sm" data-act="prk-bebas">🗳️ <span>Bertanding PRK sebagai Bebas</span></button><button type="button" class="btn btn--sm" data-act="prk-tidak">Tidak bertanding</button>' : '') + '<button type="button" class="btn btn--gold btn--sm" data-act="ke-sub" data-v="tindakan:kawasan">🏠 <span>Pejabat Khidmat</span></button><button type="button" class="btn btn--sm" data-act="ke-sub" data-v="profil:kerjaya">🚩 <span>Sertai parti</span></button></span>';
     }
     var ry = sa.rg && sa.rg.rayuan, th = p.etika && p.etika.terhenti;
     if (W.MyPolitikPartiSendiriUI && W.MyPolitikPartiSendiri.menunggu(p)) { return W.MyPolitikPartiSendiriUI.banner(p, th && W.MyPolitikLompat ? W.MyPolitikLompat.prkTerhenti(p)[0] : null); }   // v16.11: keluar untuk menubuhkan parti
@@ -945,6 +946,7 @@
       um.textContent = hr && hr.umur !== null ? hr.umur + ' tahun' + (hr.nampakRisiko ? ' · risiko kesihatan ' + hr.label.toLowerCase() : '') : '–';
       um.title = hr && hr.nampakRisiko ? 'Risiko tamat kerjaya (kesihatan) tahun depan: ' + hr.peratus + '%' : '';
       um.parentNode.classList.toggle('is-risiko', !!(hr && hr.label === 'Tinggi'));
+      var tu = $('tf-umur'); if (tu) { tu.hidden = !hr || hr.umur === null; tu.textContent = hr && hr.umur !== null ? hr.umur + ' tahun' : ''; tu.classList.toggle('is-risiko', !!(hr && hr.label === 'Tinggi')); }   // v16.81 (baris 319)
     }
     $('p-negeri').textContent = p.negeri || '–'; $('p-bahagian').textContent = p.bahagian || '–';
     $('p-dun').textContent = p.dun || '–'; if ($('p-dun-li')) { $('p-dun-li').hidden = !p.dun || esSW(p.parti); } $('p-cawangan').textContent = p.cawangan || '–';
@@ -1172,7 +1174,7 @@
     var gMedia = (W.MyPolitikSosialUI ? W.MyPolitikSosialUI.kad(p) : '') + PB.media + ui('NusaMedia_UI') + ui('NusaIntegriti_UI');   // v14.95: Media Sosial
     var gGerak = ui('NusaGerakan_UI');
     var misiAh = statusAhli(p).pecat ? '' : kadMisi(p) + kadSayap(p);                               // v16.74 (baris 268)
-    var gParti = (W.NusaJatuhRakanUI ? W.NusaJatuhRakanUI.kad(p) : '') + (W.MyPolitikTukarGabunganUI ? W.MyPolitikTukarGabunganUI.kad(p) : '') + (W.MyPolitikPejuangUI ? W.MyPolitikPejuangUI.kadTindakan(p) : '') + (W.MyPolitikMudaUI ? W.MyPolitikMudaUI.kadTindakan(p) : '') + (W.MyPolitikBersamaUI ? W.MyPolitikBersamaUI.kadTindakan(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kad(p) : '') + misiAh + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kad(p) : '') + (W.MyPolitikBadanUI ? W.MyPolitikBadanUI.kad(p) : '') + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
+    var gParti = (W.NusaJatuhRakanUI ? W.NusaJatuhRakanUI.kad(p) : '') + (W.MyPolitikTukarGabunganUI ? W.MyPolitikTukarGabunganUI.kad(p) : '') + (W.NusaPartiKecilUI ? W.NusaPartiKecilUI.kad(p) : '') + (W.MyPolitikPejuangUI ? W.MyPolitikPejuangUI.kadTindakan(p) : '') + (W.MyPolitikMudaUI ? W.MyPolitikMudaUI.kadTindakan(p) : '') + (W.MyPolitikBersamaUI ? W.MyPolitikBersamaUI.kadTindakan(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kad(p) : '') + misiAh + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kad(p) : '') + (W.MyPolitikBadanUI ? W.MyPolitikBadanUI.kad(p) : '') + PB.parti + (gGerak ? lipat('tn-gerakan', '<span>📣 Gerakan Parti Negeri</span>', gGerak, { buka: true }) : '');
     var gKawasan = gKaw + ui('NusaProjekKawasan_UI') + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');
     if (gKerajaan && W.MyPolitikPRU && W.MyPolitikPRU.adalahPresiden && W.MyPolitikPRU.adalahPresiden(p) && W.MyPolitikPejabatPM && !W.MyPolitikPejabatPM.keadaan(p).aktif) { gKerajaan += '<p class="note">🔒 Projek mega negara dan ucapan di PBB dibuka apabila anda menjadi Perdana Menteri.</p>'; }   // v16.74 (baris 234)   // v14.92: Dana Rizab
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */

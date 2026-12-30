@@ -42,7 +42,10 @@
   function getG(p) { var g = p && p.gerakan && typeof p.gerakan === 'object' ? salin(p.gerakan) : {}; g.n = g.n || {}; return g; }
   function rekod(g, kod) { var x = g.n[kod] || {}; x.b = Number(x.b) || 0; x.t = Number(x.t) || 0; x.ahli = Number(x.ahli) || 0; g.n[kod] = x; return x; }
   /** Jumlah mata Gerakan bagi negeri (kod peta). */
-  function mata(p, kod) { var x = p && p.gerakan && p.gerakan.n && p.gerakan.n[kod]; return x ? clamp((Number(x.b) || 0) + (Number(x.t) || 0), 0, CONFIG.HAD) : 0; }
+  function mata(p, kod) { var x = p && p.gerakan && p.gerakan.n && p.gerakan.n[kod]; return x ? clamp((Number(x.b) || 0) + (Number(x.t) || 0), 0, had(p, kod)) : 0; }
+  /** v16.82: parti kecil: had Gerakan dan asas kubu ikut kejayaan di negeri itu (js/parti-kecil.js). */
+  function PKc() { return modul('MyPolitikPartiKecil', 'parti-kecil.js'); }
+  function had(p, kod) { var M = PKc(); return M && p ? M.had(p, kod) : CONFIG.HAD; }
   function ahliTambah(p, kod) { var x = p && p.gerakan && p.gerakan.n && p.gerakan.n[kod]; return x ? Number(x.ahli) || 0 : 0; }
   function kodNegeri(nama) { var m = MP(); var d = m && m.padanNegeri ? m.padanNegeri(nama) : null; return d ? d.kod : null; }
   function negeriOperasi(p) {
@@ -53,7 +56,7 @@
     if (p.parti === 'BERJASA' || p.parti === 'PSM' || p.parti === 'BERSAMA' || p.parti === 'MUDA' || p.parti === 'PEJUANG') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
     return semua;
   }
-  function asas(p, kod) { var m = MP(); return m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50; }
+  function asas(p, kod) { var m = MP(), M = PKc(); return (m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50) + (M ? M.kubu(p, kod) : 0); }
   function status(n) { return n < CONFIG.LEMAH ? 'Lemah' : n < CONFIG.KUBU ? 'Swing' : 'Kubu'; }
   /** Akses: 'semua' (jawatan Pusat), 'negeri' (Ketua Bahagian: negeri sendiri), atau null. */
   function akses(p) {
@@ -70,11 +73,11 @@
     var ak = luar(p) ? null : akses(p), rumah = kodNegeri(p.negeri);
     return { akses: ak, rumah: rumah, negeri: negeriOperasi(p).map(function (n) {
       var a = asas(p, n.kod), g = mata(p, n.kod), xk = (p.gerakan && p.gerakan.n && p.gerakan.n[n.kod]) || {}, kk = Math.min(g, Number(xk.t) || 0), j = clamp(a + g, 0, 100);
-      return { kod: n.kod, nama: n.nama, asas: a, gerakan: g, kekal: kk, sementara: g - kk, jumlah: j, status: status(j), lemah: a < CONFIG.LEMAH, boleh: ak === 'semua' || (ak === 'negeri' && n.kod === rumah) };
+      return { kod: n.kod, nama: n.nama, asas: a, gerakan: g, kekal: kk, sementara: g - kk, had: had(p, n.kod), jumlah: j, status: status(j), lemah: a < CONFIG.LEMAH, boleh: ak === 'semua' || (ak === 'negeri' && n.kod === rumah) };
     }) };
   }
   /** v16.21: kenaikan sebenar satu program di negeri itu (negeri lemah x1.5, had Gerakan). */
-  function naik(n, jenis) { var d = CONFIG.PROGRAM[jenis], x = Math.round(d.mata * (n.lemah ? CONFIG.GANDA_LEMAH : 1)); return n.gerakan >= CONFIG.HAD ? x : Math.min(x, CONFIG.HAD - n.gerakan); }
+  function naik(n, jenis) { var d = CONFIG.PROGRAM[jenis], x = Math.round(d.mata * (n.lemah ? CONFIG.GANDA_LEMAH : 1)); var h = n.had || CONFIG.HAD; return n.gerakan >= h ? x : Math.min(x, h - n.gerakan); }
   function KPt() { return modul('MyPolitikKewanganParti', 'kewangan-parti.js'); }   // v16.40
   /** dariParti: Presiden membayar dengan dana parti (js/kewangan-parti.js). */
   function semakProgram(p, kod, jenis, dariParti) {
@@ -86,7 +89,7 @@
     if (jenis === 'jelajah' && x.jl === kini) { return { boleh: false, sebab: 'Sudah dibuat bulan ini.' }; }
     if (jenis === 'komuniti' && x.pk === kini) { return { boleh: false, sebab: 'Sudah dibuat bulan ini.' }; }
     if (jenis === 'cawangan' && x.cw === p.tahun) { return { boleh: false, sebab: 'Sekali setahun bagi setiap negeri.' }; }
-    if (n.gerakan >= CONFIG.HAD) { return { boleh: false, sebab: 'Had Gerakan +' + CONFIG.HAD + ' dicapai.' }; }
+    if (n.gerakan >= (n.had || CONFIG.HAD)) { return { boleh: false, sebab: 'Had Gerakan +' + (n.had || CONFIG.HAD) + ' dicapai.' }; }
     if ((Number(p.ap) || 0) < d.ap) { return { boleh: false, sebab: 'AP tidak mencukupi.' }; }
     var kos = S().kosSebenar ? S().kosSebenar(p, d.myr) : d.myr;
     if (dariParti) { var gp = KPt() ? KPt().guna(p, d.myr) : { sebab: 'Hanya Presiden parti.' }; return gp.sebab ? { boleh: false, sebab: gp.sebab } : { boleh: true, kos: 0, n: n, kparti: gp.kparti }; }
@@ -116,13 +119,13 @@
   }
   /** Bonus kerusi Parlimen parti dalam PRU: +1 setiap 5 mata di negeri Lemah/Swing, maks +10. */
   function bonusKerusi(p) {
-    if (!p || !p.gerakan) { return 0; }
+    if (!p || !p.gerakan || (PKc() && PKc().kecil(p))) { return 0; }   // v16.82: parti kecil dikira dalam js/parti-kecil.js
     var t = 0; negeriOperasi(p).forEach(function (n) { if (asas(p, n.kod) < CONFIG.KUBU) { t += Math.floor(mata(p, n.kod) / CONFIG.PER_KERUSI); } });
     return Math.min(CONFIG.MAKS_KERUSI, t);
   }
   /** Bonus negeri pemain (undi kerusi sendiri +1% dan peluang kerajaan negeri +1% setiap 5 mata). */
   function bonusNegeriPemain(p) { var k = p ? kodNegeri(p.negeri) : null; return k ? Math.floor(mata(p, k) / CONFIG.PER_KERUSI) : 0; }
 
-  return { CONFIG: CONFIG, getG: getG, mata: mata, ahliTambah: ahliTambah, akses: akses, senarai: senarai, naik: naik, semakProgram: semakProgram, jalankan: jalankan,
+  return { negeriOperasi: negeriOperasi, had: had, CONFIG: CONFIG, getG: getG, mata: mata, ahliTambah: ahliTambah, akses: akses, senarai: senarai, naik: naik, semakProgram: semakProgram, jalankan: jalankan,
     prosesBulan: prosesBulan, bonusKerusi: bonusKerusi, bonusNegeriPemain: bonusNegeriPemain, status: status, kodNegeri: kodNegeri };
 });
