@@ -27,7 +27,7 @@
   var NAMA_T = { kerajaan: 'Tukar ke mesra kerajaan', berkecuali: 'Tukar ke berkecuali', pembangkang: 'Tukar ke pembangkang' };
   /** v16.56 (baris 182) */
   function kadLantikan(p) {
-    var l = B.lantikan(p); function b(k, ik, nm, sb, kn) { return '<div class="pfk-o"' + (l.skop === k ? ' aria-pressed="true" style="background:#FFF1A8"' : '') + '><i aria-hidden="true">' + ik + '</i><span class="pfk-t"><b>' + nm + '</b><small>' + sb + '</small></span><em>' + kn + '</em></div>'; }
+    var l = B.lantikan(p); function b(k, ik, nm, sb, kn) { return '<div class="pfk-o"' + (l.skop === k ? ' aria-pressed="true" style="background:var(--pilih, #FFF1A8)"' : '') + '><i aria-hidden="true">' + ik + '</i><span class="pfk-t"><b>' + nm + '</b><small>' + sb + '</small></span><em>' + kn + '</em></div>'; }
     return '<h3 style="margin:14px 0 2px">🏢 <span>Lantikan untuk wakil Bebas</span></h3>' + b('semua', '🤝', 'Menyokong kerajaan', 'Semua jawatan syarikat kerajaan', 'Peluang penuh') + b('badan', '🕊️', 'Berkecuali', 'Badan negeri dan yayasan sahaja', 'Peluang separuh') + b('swasta', '⚖️', 'Bersama pembangkang', 'Syarikat swasta sahaja', 'Tiada GLC') +
       '<ul class="um-l">' + l.syarat.map(function (z) { return '<li>' + (z.ok ? '✅' : '❌') + ' <span>' + z.teks + '</span></li>'; }).join('') + '</ul>' + (l.jawatan ? '<div class="kv"><span>Jawatan sekarang</span><b data-i18n-skip>' + esc(l.jawatan) + '</b></div>' : '') +
       '<p class="note">Tukar kedudukan menamatkan lantikan ini.</p><button type="button" class="btn btn--primary btn--block" data-bebas="lantik"' + (l.sebab ? ' disabled' : '') + '>Mohon lantikan</button>' + (l.sebab ? '<p class="note">🔒 <span>' + esc(l.sebab) + '</span></p>' : '');

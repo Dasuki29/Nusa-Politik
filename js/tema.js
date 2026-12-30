@@ -10,7 +10,7 @@
   var KUNCI = 'nusa_mod';
   var MOD = [
     { id: 'cerah', nama: 'Cerah', ikon: '☀️', ket: 'Kuning terang, paling ceria' },
-    { id: 'gelap', nama: 'Gelap', ikon: '🌙', ket: 'Hitam pekat, garis kuning' },
+    { id: 'gelap', nama: 'Gelap', ikon: '🌙', ket: 'Kelabu gelap, selesa waktu malam' },
     { id: 'auto',  nama: 'Auto',  ikon: '🌗', ket: 'Ikut tetapan peranti anda' }
   ];
   var LALAI = 'cerah';
@@ -30,7 +30,7 @@
     h.setAttribute('data-tema', 'poster');
     h.setAttribute('data-skema', skema);
     var m = doc.querySelector('meta[name="theme-color"]');
-    if (m) { m.setAttribute('content', skema === 'gelap' ? '#15151B' : /dashboard/.test(root.location && root.location.pathname || '') ? '#FFFFFF' : '#FFE45C'); }
+    if (m) { m.setAttribute('content', skema === 'gelap' ? '#12151C' : /dashboard/.test(root.location && root.location.pathname || '') ? '#FFFFFF' : '#FFE45C'); }
     return skema;
   }
   /** v8.15: togol satu ketukan Cerah/Gelap (jika mod Auto, skema semasa dibalikkan dan dikunci). Auto kekal dalam menu 🎨. */

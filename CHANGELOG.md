@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.92 — Mod gelap baharu, peringatan mesyuarat
+
+- Mod gelap (`css/tema.css`): palet kelabu kebiruan; `--pilih` menggantikan kuning cair terus. Ujian kontras `tools/ujian-gelap.js`.
+- Baris 342: mesyuarat AJK bulanan dikira dalam angka merah dan Papan Pemuka.
+
 ## v16.91 — Sebab hilang jawatan, lawatan tapak, mod gelap
 
 - Baris 339: `js/kabinet.js` hilangJawatan: sebab disimpan bagi semua laluan (rombakan, lucut, pembubaran, disiplin) dan dipaparkan 6 bulan.

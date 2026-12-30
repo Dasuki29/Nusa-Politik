@@ -8,6 +8,9 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.92 */
+  ["Belum hadir bulan ini", "Not attended this month"],
+  ["Kelabu gelap, selesa waktu malam", "Dark grey, easy on the eyes at night"],
   /* v16.91 */
   ["Kenapa anda hilang jawatan", "Why you lost your post"],
   ["Tuntut semula jawatan jika parti anda membentuk kerajaan selepas pilihan raya.", "Claim the post again if your party forms the government after the election."],

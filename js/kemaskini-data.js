@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.92', t:'2026-12-30', r:['Mod gelap baharu yang lebih lembut', 'A softer new dark mode'], b:[
+      { i:'🌙', w:1, t:['Mod gelap diwarnakan semula', 'Dark mode recoloured'], d:['Garis kuning terang diganti kelabu lembut. Kuning kekal untuk butang utama dan tab aktif.', 'Bright yellow lines are now soft grey. Yellow stays for main buttons and active tabs.'] },
+      { i:'🔴', w:2, t:['Peringatan mesyuarat bulanan', 'Monthly meeting reminder'], d:['Angka merah muncul pada tab Mesyuarat jika anda belum hadir mesyuarat bulan ini.', 'A red number appears on the Meetings tab if you have not attended this month.'] }
+    ], f:[] },
     { v:'v16.91', t:'2026-12-30', r:['Sebab hilang jawatan, lawatan tapak projek, dan mod gelap dibaiki', 'Why you lost a post, project site visits, and dark mode fixes'], b:[
       { i:'❓', w:1, ke:'tindakan:utama', t:['Kenapa anda hilang jawatan', 'Why you lost your post'], d:['Sebab dan petua dipaparkan apabila jawatan kerajaan anda hilang, sehingga anda menutupnya.', 'The reason and a tip appear when you lose a government post, until you close them.'] },
       { i:'👷', w:2, ke:'tindakan:kerajaan', t:['Lawat tapak projek negara', 'Visit national project sites'], d:['Perdana Menteri boleh melawat tapak sekali sebulan (2 AP) supaya projek siap lebih awal.', 'The Prime Minister can visit a site once a month (2 AP) to finish a project sooner.'] }

@@ -17,7 +17,7 @@
   function tanda(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }
   function pc(n) { return Math.round(n * 100) + '%'; }
   function meter(l, papar, v) { return '<div class="pd3-m"><span>' + t(l) + '<b data-i18n-skip>' + papar + '</b></span><i><i style="width:' + Math.max(0, Math.min(100, v)) + '%"></i></i></div>'; }
-  function op(a, ikon, nama, nota, kanan, sebab, on) { return '<button type="button" class="pd3-o" data-jr="' + a + '"' + (sebab ? ' disabled' : '') + (on === undefined ? '' : ' aria-pressed="' + !!on + '"' + (on ? ' style="background:#FFF1A8;color:#111"' : '')) + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + nota.concat(sebab && sebab.trim() ? [sebab] : []).map(t).join(' · ') + '</small></span>' + (kanan ? '<em>' + kanan + '</em>' : '') + '</button>'; }
+  function op(a, ikon, nama, nota, kanan, sebab, on) { return '<button type="button" class="pd3-o" data-jr="' + a + '"' + (sebab ? ' disabled' : '') + (on === undefined ? '' : ' aria-pressed="' + !!on + '"' + (on ? ' style="background:var(--pilih, #FFF1A8);color:var(--pilih-t, #111)"' : '')) + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + nota.concat(sebab && sebab.trim() ? [sebab] : []).map(t).join(' · ') + '</small></span>' + (kanan ? '<em>' + kanan + '</em>' : '') + '</button>'; }
   function ap(n) { return '<span data-i18n-skip>' + n + ' AP</span>'; }
   function h4(s) { return '<h4 class="pd-h">' + s + '</h4>'; }
   var HASIL = { lemah: '📉 Kempen selesai', rampas: '💺 Kuota kerusi dirampas', singkir: '🚪 Disingkirkan daripada gabungan', gagal: '❌ Usaha gagal', bongkar: '📰 Kempen terbongkar', batal: '↩️ Kempen dibatalkan' };

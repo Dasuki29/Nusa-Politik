@@ -46,28 +46,24 @@ html[data-tema="poster"][data-skema="cerah"] .badge--gold { background: rgba(242
 html[data-tema="poster"][data-skema="cerah"] .badge--red  { background: rgba(200, 16, 46, .12); color: var(--red-dark); }
 html[data-tema="poster"][data-skema="cerah"] .lagu-btn svg { color: #0E9F49; width: 16px; height: 16px; }
 
-/* ---------- GELAP (poster malam: hitam pekat + garis & bayang kuning) ---------- */
+/* ---------- GELAP (v16.92: kelabu kebiruan; kuning hanya untuk butang utama, tab aktif dan tindakan disyorkan) ---------- */
 html[data-tema="poster"][data-skema="gelap"] {
   color-scheme: dark;
-  --garis: #FFE45C;
-  --bg: #15151B; --bg-elev-1: #1F1F27; --bg-elev-2: #25252F; --bg-elev-3: #30303D;
-  --border: #FFE45C; --border-soft: #FFE45C;
-  --white: #FFFFFF; --text: #F7F4E8; --text-muted: #C9C5B3; --text-dim: #9A9684;
-  --gold: #FFE45C; --gold-light: #FFF08A;
-  --success: #3EE08A; --danger: #FF5468; --info: #63B3FF; --warning: #FFE45C;
-  --shadow-sm: 4px 4px 0 #FFE45C; --shadow: 6px 6px 0 #FFE45C;
-  --shadow-red: 4px 4px 0 #FFE45C; --shadow-gold: 4px 4px 0 #FFE45C;
+  --garis: #3B4254;
+  --bg: #12151C; --bg-elev-1: #1B1F29; --bg-elev-2: #222734; --bg-elev-3: #2C3242;
+  --border: #3B4254; --border-soft: #2E3443;
+  --white: #FFFFFF; --text: #ECEEF3; --text-muted: #A9B0C0; --text-dim: #8E97A9;
+  --gold: #F2C94C; --gold-light: #F7DC86;
+  --success: #4CC38A; --danger: #FF6B7A; --info: #6FB1FF; --warning: #F2C94C;
+  --shadow-sm: none; --shadow: none; --shadow-red: none; --shadow-gold: none;
+  --pilih: #3A3320; --pilih-t: #FBEFC4;   /* kotak dipilih / 'anda': ambar gelap */
 }
-html[data-tema="poster"][data-skema="gelap"] body {
-  background-color: #15151B;
-  background-image: radial-gradient(rgba(255, 228, 92, .14) 1.4px, transparent 1.6px);
-  background-size: 16px 16px;
-}
-html[data-tema="poster"][data-skema="gelap"] .app-header { background: #15151B; }
-html[data-tema="poster"][data-skema="gelap"] .bottom-nav { background: #15151B; }
-html[data-tema="poster"][data-skema="gelap"] .card { background: #1F1F27; }
-html[data-tema="poster"][data-skema="gelap"] .btn--ghost { background: #1F1F27; }
-html[data-tema="poster"][data-skema="gelap"] .btn--danger { --btn-bg: #3A1218; }
+html[data-tema="poster"][data-skema="gelap"] body { background-color: #12151C; background-image: none; }
+html[data-tema="poster"][data-skema="gelap"] .app-header { background: #171B24; }
+html[data-tema="poster"][data-skema="gelap"] .bottom-nav { background: #171B24; }
+html[data-tema="poster"][data-skema="gelap"] .card { background: #1B1F29; }
+html[data-tema="poster"][data-skema="gelap"] .btn--ghost { background: #262C3A; }
+html[data-tema="poster"][data-skema="gelap"] .btn--danger { --btn-bg: #3A1820; }
 html[data-tema="poster"][data-skema="gelap"] .btn--primary { --btn-fg: #fff; }
 
 /* ---------- Komponen poster (kedua-dua skema) ---------- */
@@ -140,3 +136,27 @@ html[data-tema="poster"] .badge-office--timbalan { --badge-fg: #111; }
 html[data-tema="poster"][data-skema="gelap"] .badge-office--ahli { --badge-c1: #E4E8F2; --badge-c2: #E4E8F2; --badge-fg: #111; }
 html[data-tema="poster"][data-skema="gelap"] .badge-office--mt { --badge-c1: #9A72F0; --badge-c2: #7A4DD8; }
 @media (prefers-reduced-motion: reduce) { html[data-tema="poster"] .progress__bar { transition: none; } }
+
+/* v16.92: garis halus dalam mod gelap (selepas peraturan poster umum) */
+html[data-tema="poster"][data-skema="gelap"] .app-header { border-bottom: 1px solid #2E3443; }
+html[data-tema="poster"][data-skema="gelap"] .bottom-nav { border-top: 1px solid #2E3443; }
+html[data-tema="poster"][data-skema="gelap"] :is(.card, .card:hover) { border: 1px solid #2E3443; box-shadow: none; transform: none; }
+html[data-tema="poster"][data-skema="gelap"] .btn { border: 1px solid #465066; box-shadow: none; }
+html[data-tema="poster"][data-skema="gelap"] .btn--gold { border-color: transparent; }
+html[data-tema="poster"][data-skema="gelap"] :is(.modal, .modal__dialog) { border: 1px solid #465066; box-shadow: 0 12px 40px rgba(0, 0, 0, .5); }
+/* v16.92: kotak pilihan yang dahulu putih walaupun dalam mod gelap */
+html[data-tema][data-skema="gelap"] :is(.pfk-o, .pse-o, .pfk-tg li) { background: #222734; color: var(--text); border-color: #3B4254; border-width: 1.5px; }
+html[data-tema][data-skema="gelap"] :is(.pfk-o, .pfk-tg) small { color: var(--text-muted); }
+html[data-tema][data-skema="gelap"] .pse-o :is(b, em, small) { color: inherit; }
+html[data-tema][data-skema="gelap"] .pfk-o em { color: #6FD9A3; }
+html[data-tema][data-skema="gelap"] :is(.pfk-o, .pse-o)[aria-pressed="true"] { background: var(--pilih); color: var(--pilih-t); border-color: var(--gold); box-shadow: none; }
+html[data-tema][data-skema="gelap"] :is(.pfk-o, .pse-o):disabled { background: #1B1F29; }
+html[data-tema][data-skema="gelap"] .pfk-tg .is-kini { background: var(--pilih); color: var(--pilih-t); border-color: var(--gold); box-shadow: none; }
+html[data-tema][data-skema="gelap"] .pfk-tg .is-siap { background: #1C3329; }
+html[data-tema][data-skema="gelap"] .pfk-tg .is-kunci { background: #1B1F29; color: var(--text-muted); }
+html[data-tema][data-skema="gelap"] .pfk-s .btn { background: #262C3A; color: var(--text); }
+html[data-tema][data-skema="gelap"] .pfk-s .btn[aria-pressed="true"] { background: var(--gold); color: #111; }
+html[data-tema][data-skema="gelap"] .is-anda small { color: inherit; opacity: .85; }
+html[data-tema][data-skema="gelap"] .badge-office--presiden { --badge-fg: #111; }
+html[data-tema][data-skema="gelap"] :is(.pd3-o, .pbr-b).is-on *, html[data-tema][data-skema="gelap"] :is(.wk-b, .pg-t, .wk-l li).is-anda :not(.badge, .jm-tag), html[data-tema][data-skema="gelap"] .pd3-o[style*="--pilih"] * { color: inherit !important; }
+html[data-tema][data-skema="gelap"] .tn-cip { background: #262C3A; color: var(--text); border-color: #465066; }
