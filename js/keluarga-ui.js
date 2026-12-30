@@ -210,11 +210,11 @@
   }
 
   /** v14.89 (baris 80): modal input nama (Simpan / 🎲 Rawak). Pulang nama atau null. */
-  async function mintaNama(tajuk, label, awal, rawak) {
+  async function mintaNama(tajuk, label, awal, rawak, had) {
     var md = UI().modal; if (!md) { return null; }
     var nilai = awal || '';
     for (var i = 0; i < 12; i++) {
-      var isi = '<label class="kl-nama"><span>' + esc(label) + '</span><input type="text" id="kl-nama-input" maxlength="40" autocomplete="off" data-i18n-skip value="' + esc(nilai) + '"></label>' +
+      var isi = '<label class="kl-nama"><span>' + esc(label) + '</span><input type="text" id="kl-nama-input" maxlength="' + (had || 40) + '" autocomplete="off" data-i18n-skip value="' + esc(nilai) + '"></label>' +
         '<ul class="acara__pil"><li><button type="button" class="acara__opsi" data-pilih="simpan"><b>💾 Simpan</b></button></li>' + (rawak ? '<li><button type="button" class="acara__opsi" data-pilih="rawak"><b>🎲 Rawak</b></button></li>' : '') + '</ul>';
       var pend = function (ev) { if (ev.target && ev.target.id === 'kl-nama-input') { nilai = ev.target.value; } };
       W.document.addEventListener('input', pend);

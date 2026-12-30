@@ -7270,6 +7270,24 @@ ujian('v16.83 baris 261, 318, 320 hingga 324, 326: parti teras, rakan DUN, WARIS
   P.daftar({ umur: 40 }); P.tetap({ mulaBebas: true }); const B = g.MyPolitikBerita; if (B && B.susun) { const ed = B.susun(L(), [], { rng: R(0.5) }); if (ed) { sama(ed.parti, 'Bebas'); } } betul(typeof PRU.namaPRN === 'function'); sama(PRU.namaPRN({ parti: 'PBB' }), 'PRN Sarawak'); S.clearPlayer();
 });
 
+ujian('v16.84: gelaran profesional, GLC, tukar nama, pencen bermula dan kutipan bersih', () => {
+  const PD = g.MyPolitikPendidikan, GL = g.MyPolitikGLC, N = g.MyPolitikNamaPemain, SB = g.MyPolitikSumbangan, PN = g.MyPolitikPencen, GR = g.MyPolitikGelaran, L = () => S.loadPlayer(), ij = (b) => ({ tahap: 'ijazah', bidang: b, inst: 'um' });
+  P.daftar({ umur: 40, nama: 'Ahmad bin Uji' }); P.tetap({ ap: 30, myr: 90000, ip: 300, reputasi: 50, pendidikan: { tahap: 'ijazah', ijazah: [ij('komputer')], sejarah: [], v81: true } });
+  betul(PD.irAda(L(), 'ts') && !PD.irAda(L(), 'ir') && !PD.irAda(L(), 'sr')); const d = GL.JAWATAN ? GL.JAWATAN.filter((z) => z.id === 'teknologi_ahli')[0] : { id: 'teknologi_ahli', tahap: 'ahli' };
+  betul(PD.ujianIr({ rng: () => 0 }, 'ts').ok); betul(PD.ir(L(), 'ts')); betul(!PD.ir(L(), 'ir')); sama(PD.bonusGLC(L(), 'teknologi'), 0.1); sama(PD.bonusGLC(L(), 'kewangan'), 0.04); sama(PD.awalanProf(L()).join(' '), 'Ts.'); betul(!PD.ujianIr({ rng: () => 0 }, 'ts').ok);
+  const PF = { ar: 'bina', tpr: 'bandar', sr: 'ukur', gs: 'geo' }; Object.keys(PF).forEach((k) => { P.tetap({ pendidikan: { tahap: 'ijazah', ijazah: [ij(PF[k])], sejarah: [], v81: true } }); betul(PD.irAda(L(), k), k); });
+  P.tetap({ pendidikan: { tahap: 'ijazah', ijazah: [ij('jurutera')], sejarah: [], v81: true, ir: { sah: true, i: 1, tahun: 2026, gagal: 0 } } }); betul(PD.ir(L(), 'ir'), 'simpanan lama Ir.');
+  /* nama */
+  P.tetap({ keluarga: Object.assign({}, L().keluarga || {}, { anak: [{ id: 'a1', nama: 'Siti binti Ahmad', j: 'P', lahir: 2020 }, { id: 'a2', nama: 'Ali bin Samad', j: 'L', lahir: 2020 }] }), ujiS: { pengerusi: { nama: 'Ahmad bin Uji', pemain: true }, l: ['Ahmad bin Uji', 'Ahmad bin Ujian'] } });
+  betul(!N.tukar('A1').ok); betul(!N.tukar('Ahmad bin Uji').ok); const id = L().id; let r = N.tukar('Khairul bin Uji'); betul(r.ok, r.ralat); sama(L().nama, 'Khairul bin Uji'); sama(L().id, id); sama(L().ujiS.pengerusi.nama, 'Khairul bin Uji'); sama(L().ujiS.l[1], 'Ahmad bin Ujian');
+  sama(L().keluarga.anak[0].nama, 'Siti binti Khairul'); sama(L().keluarga.anak[1].nama, 'Ali bin Samad'); betul(!N.tukar('Zaki bin Uji').ok, 'jeda'); P.tetap({ tahun: L().tahun + 1 }); betul(N.tukar('Zaki bin Uji').ok);
+  /* kutipan */
+  const m0 = L().myr, sp = JSON.stringify(L().sprm || null); r = SB.kutip('jamuan'); betul(r.ok, r.ralat); sama(L().myr - m0, r.jumlah); sama(JSON.stringify(L().sprm || null), sp); betul(!SB.kutip('talian').ok, 'sekali sebulan');
+  P.tetap({ bulan: L().bulan % 12 + 1, tahun: L().tahun + 1 }); betul(SB.kutip('peniaga').ok); betul(!SB.semak(Object.assign({}, L(), { bulan: L().bulan, tahun: L().tahun + 1 }), 'peniaga')); betul(/semula dalam/.test(SB.semak(Object.assign({}, L(), { sumbangan: { i: 1, a: { peniaga: L().tahun * 12 + L().bulan - 1 } } }), 'peniaga')));
+  /* pencen */
+  P.tetap({ kabinet: null, pencen: { khid: { MP: { b: 60, g: 16000 } }, akhir: '', mula: false, waris: null }, demografik: Object.assign({}, L().demografik, { umur: 55 }) }); const e = PN.prosesBulan().peristiwa; betul(e.some((z) => z.jenis === 'pencen_mula' && /mula dibayar/.test(z.mesej)), 'pencen mula'); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

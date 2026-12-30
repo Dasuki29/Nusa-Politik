@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.84 — Gelaran profesional, tukar nama, kutipan bersih, notis pencen
+
+- Baris 328: gelaran Ts., Gs., Sr., TPr. dan Ar. selain Ir. (`js/pendidikan.js` PROF); bidang baharu Ukur, Perancangan Bandar, Geospatial. Peluang lobi GLC +10% (sektor sepadan) atau +4%.
+- Baris 326: `js/nama-pemain.js`: tukar nama sekali setiap 12 bulan; salinan nama yang disimpan dan "bin / binti" anak dikemas kini.
+- Baris 325: `js/sumbangan.js`: empat kutipan dana bersih; dua pilihan derma baharu dalam Kewangan Parti. Penalti rasuah tidak diubah.
+- Baris 327: modal apabila pencen mula dibayar atau terhenti.
+
 ## v16.83 — Parti teras boleh keluar gabungan
 - Baris 261, 318: UMNO, PAS, PKR dan DAP: bersendirian, sertai gabungan lain atau tubuh gabungan baharu; dua undian; sokong kerajaan dari luar atau jadi pembangkang (js/tukar-gabungan.js).
 - Baris 318: rakan DUN dirunding berasingan pada pertengahan penggal (js/meja.js).

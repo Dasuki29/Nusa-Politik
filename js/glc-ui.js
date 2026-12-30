@@ -27,6 +27,7 @@
       }
       if (r.terhalang) { return h + '<p class="note">Anda memegang jawatan kerajaan. Jawatan GLC tidak boleh bersama jawatan Menteri atau EXCO.</p></section>'; }
       h += '<p class="note" style="font-size:.8rem"><span>' + (r.lobi.jenis === 'bebas' ? 'Lantikan untuk wakil rakyat Bebas.' : r.lobi.jenis === 'kalah' ? 'Tawaran jawatan GLC untuk calon yang tidak berjaya.' : 'Parti membentuk kerajaan: lobi jawatan GLC dibuka.') + '</span>' + ' <span>Baki percubaan: ' + r.lobi.baki + '.</span> <span>Gagal: separuh kos hilang.</span></p>';
+      var PDg = W.MyPolitikPendidikan, pm = PDg && PDg.profMilik ? PDg.profMilik(p) : []; if (pm.length) { h += '<p class="note" style="font-size:.8rem">🎓 <span data-i18n-skip>' + pm.map(function (z) { return z.awal; }).join(' ') + '</span> <span>Gelaran profesional: peluang +10% dalam sektor yang sepadan, +4% dalam sektor lain.</span></p>'; }   // v16.84 (baris 328)
       var sah = GL.SYARIKAT.some(function (s) { return s.id === pilih; });
       if (!sah) { pilih = null; }
       GL.SYARIKAT.forEach(function (s) {

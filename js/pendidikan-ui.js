@@ -64,7 +64,7 @@
       // bahasa
       h += '<h3 class="pkr-h">🗣️ Bahasa</h3>' + kv('Inggeris <span class="pdk-t">' + titik(r.bahasa.inggeris) + '</span> · Mandarin <span class="pdk-t">' + titik(r.bahasa.mandarin) + '</span> · Tamil <span class="pdk-t">' + titik(r.bahasa.tamil) + '</span>', r.kursus ? 'sedang kursus' : '');
       // gelaran akademik
-      var gl = []; if (M.ir(p)) { gl.push('📐 Jurutera Profesional (Ir.)'); } if (r.kehormat) { gl.push('🎖️ Doktor Kehormat'); } if (r.akademik.adjung) { gl.push('🎓 Profesor Adjung'); } if (r.akademik.felo) { gl.push('🏅 Felo Kehormat'); } if (r.akademik.procanselor) { gl.push('🏛️ Pro-Canselor'); }
+      var gl = []; M.profMilik(p).forEach(function (z) { gl.push(z.ikon + ' <span>' + z.nama + '</span> <span data-i18n-skip>(' + z.awal + ')</span>'); }); if (r.kehormat) { gl.push('🎖️ Doktor Kehormat'); } if (r.akademik.adjung) { gl.push('🎓 Profesor Adjung'); } if (r.akademik.felo) { gl.push('🏅 Felo Kehormat'); } if (r.akademik.procanselor) { gl.push('🏛️ Pro-Canselor'); }
       if (gl.length) { h += '<h3 class="pkr-h">🏅 Gelaran akademik</h3><p class="note">' + gl.join(' · ') + '</p>'; }
       // anak
       var an = anak(p);
@@ -73,7 +73,7 @@
       h += '<div class="pdk-btn">';
       if (!r.belajar && r.seterusnya) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="sambung">' + esc(r.seterusnya.ikon) + ' Sambung ' + esc(r.seterusnya.nama) + '</button>'; }
       if (!r.belajar) { r.kedua.forEach(function (t) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kedua" data-v="' + t.kod + '">➕ <span>' + { ijazah: 'Ijazah kedua', sarjana: 'Sarjana kedua', phd: 'PhD kedua' }[t.kod] + '</span></button>'; }); }
-      if (M.irAda(p) && !M.ir(p)) { var eI = M.semakIr(p); h += '<button type="button" class="pdk-o" data-pdk="ir"' + (eI ? ' disabled' : '') + '><i aria-hidden="true">📐</i><span><b>Ujian jurutera profesional</b><small>' + (eI ? esc(eI) : 'Peluang ' + M.irPeluang(p) + '% · gelaran Ir.') + '</small></span><em data-i18n-skip>' + M.IR.ap + ' AP · RM ' + M.IR.myr.toLocaleString('en') + '</em></button>'; }   // v16.81 (baris 317)
+      M.PROF.filter(function (z) { return M.irAda(p, z.kod) && !M.ir(p, z.kod); }).forEach(function (z) { var eI = M.semakIr(p, z.kod); h += '<button type="button" class="pdk-o" data-pdk="ir" data-v="' + z.kod + '"' + (eI ? ' disabled' : '') + '><i aria-hidden="true">' + z.ikon + '</i><span><b><span>Ujian</span> <span data-i18n-skip>' + z.awal + '</span></b><small><span>' + z.nama + '</span> · <span>' + (eI ? esc(eI) : 'Peluang ' + M.irPeluang(p, z.kod) + '%') + '</span></small></span><em data-i18n-skip>' + M.IR.ap + ' AP · RM ' + M.IR.myr.toLocaleString('en') + '</em></button>'; });   // v16.84
       h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kursus">🗣️ Kursus &amp; bahasa</button>';
       if (r.biasiswa.boleh || /sudah/.test(r.biasiswa.sebab)) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="biasiswa"' + (r.biasiswa.boleh ? '' : ' disabled') + '>🎒 Biasiswa anak kawasan (' + rm(M.PDK.BIASISWA.myr) + ')</button>'; }
       h += '</div><p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan "Dr.".</p>';
@@ -135,7 +135,7 @@
     else if (a === 'sambung') { r = U().modal ? await modalSambung() : M.sambung(); }
     else if (a === 'kursus' && U().modal) { r = await modalKursus(); }
     else if (a === 'biasiswa') { r = M.biasiswa(); }
-    else if (a === 'ir') { r = M.ujianIr(); }
+    else if (a === 'ir') { r = M.ujianIr(null, v); }
     else if (a === 'pe') { r = M.jawabPeristiwa(v); }
     else if (a === 'topik') { r = M.pilihTopik(v); }
     if (!r) { return; }

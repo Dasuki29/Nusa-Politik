@@ -55,7 +55,8 @@
   function prosesBulan() {
     var p = S().loadPlayer(), ev = []; if (!p || p.tamat) { return { peristiwa: ev }; } var x = get(p), kunci = p.tahun + '-' + p.bulan; if (x.akhir === kunci) { return { peristiwa: ev }; } x.akhir = kunci;
     semasa(p).forEach(function (z) { var h = x.khid[z.kod] || { b: 0, g: 0 }, lama = h.b; h.b += 1; h.g = z.gaji; x.khid[z.kod] = h; if (lama < CONFIG.MIN && h.b >= CONFIG.MIN) { ev.push({ jenis: 'pencen', mesej: '🏅 Anda kini layak menerima pencen ' + JAWATAN[z.kod][1] + ' selepas 36 bulan berkhidmat.' }); } });
-    var b = bayaran(Object.assign({}, p, { pencen: x })); if (b.sendiri && !x.mula) { x.mula = true; ev.push({ jenis: 'pencen', mesej: '💰 Pencen anda mula dibayar: RM ' + b.sendiri.toLocaleString('en') + ' sebulan.' }); } if (!b.sendiri) { x.mula = false; }
+    var lamaMula = !!x.mula, b = bayaran(Object.assign({}, p, { pencen: x })); if (b.sendiri && !x.mula) { x.mula = true; ev.push({ jenis: 'pencen_mula', mesej: 'Pencen anda mula dibayar: RM ' + b.sendiri.toLocaleString('en') + ' sebulan. Ia masuk ke Dana setiap bulan. Butirannya ada di Profil › Harta.' }); } if (!b.sendiri) { x.mula = false; }
+    if (lamaMula && !b.sendiri) { ev.push({ jenis: 'pencen_mula', mesej: 'Pencen anda terhenti kerana anda memegang jawatan awam semula. Ia disambung apabila anda berhenti.' }); }   // v16.84 (baris 327)
     if (b.waris) { x.waris.baki -= 1; }
     S().applyEffects(b.sendiri + b.waris ? { myr: b.sendiri + b.waris } : {}, { kiraTindakan: false, tanpaKesukaran: true, pindahan: true, patch: { pencen: x } }); return { peristiwa: ev };
   }

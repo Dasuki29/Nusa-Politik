@@ -54,6 +54,10 @@
     { kod: 'tani', nama: 'Pertanian', ikon: '🌾', kategori: 'ekonomi', kelebihan: 'lobi portfolio ekonomi +3%', topik: ['Keselamatan makanan', 'Pekebun kecil', 'Teknologi sawah padi'] },
     { kod: 'bina', nama: 'Seni Bina', ikon: '📐', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Perumahan mampu milik', 'Bandar mesra pejalan kaki', 'Bangunan warisan'] },
     { kod: 'media', nama: 'Komunikasi', ikon: '📰', kempen: 1, kelebihan: 'sokongan awal kempen +1', topik: ['Berita palsu', 'Kempen digital', 'Kebebasan media'] },
+    /* v16.84 (baris 328) */
+    { kod: 'ukur', nama: 'Ukur Tanah dan Bahan', ikon: '📏', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pentadbiran tanah', 'Kos projek awam', 'Sempadan kawasan'] },
+    { kod: 'bandar', nama: 'Perancangan Bandar', ikon: '🗺️', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pelan bandar mampan', 'Kampung dalam bandar', 'Taman awam'] },
+    { kod: 'geo', nama: 'Geospatial', ikon: '🛰️', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pemetaan banjir', 'Data satelit', 'Pemantauan hutan'] },
     { kod: 'umum', nama: 'Pengajian Am', ikon: '🎓', tersembunyi: true, kelebihan: '', topik: ['Pembangunan komuniti', 'Dasar awam', 'Kepimpinan setempat'] }   // v14.81: ijazah yang tidak dipilih pemain (tiada kelebihan)
   ];
   var INSTITUSI = [
@@ -133,26 +137,41 @@
   /** Tahap seterusnya (objek TAHAP) atau null jika sudah PhD. */
   function seterusnya(p) { var i = indeks(getPendidikan(p).tahap); return i >= 0 && i < TAHAP.length - 1 ? TAHAP[i + 1] : null; }
   function dr(p) { return getPendidikan(p).tahap === 'phd'; }
-  /* v16.81 (baris 317): gelaran "Ir." selepas lulus ujian jurutera profesional. ANDAIAN: umur, bayaran dan peluang ialah angka permainan. */
-  var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03 };
-  function ir(p) { var x = p && p.pendidikan && p.pendidikan.ir; return !!(x && x.sah); }
-  function irAda(p) { return asli(p).some(function (x) { return x.bidang === 'jurutera' && indeks(x.tahap) >= indeks('ijazah'); }); }
-  function irPeluang(p) { var x = getPendidikan(p).ir || {}, k = p.pro && Array.isArray(p.pro.riwayat) ? p.pro.riwayat : [], w = p.pro && p.pro.kerja; return Math.min(IR.maks, IR.asas + (IR.tahap[getPendidikan(p).tahap] || 0) + ((w && w.id === 'jurutera') || k.some(function (z) { return z && z.id === 'jurutera'; }) ? IR.kerja : 0) + IR.cuba * (Number(x.gagal) || 0)); }
-  function semakIr(p) {
-    if (!irAda(p)) { return 'Perlu Ijazah Kejuruteraan.'; } if (ir(p)) { return 'Anda sudah bergelar Ir.'; } var H = modul('MyPolitikHayat', 'hayat.js'), u = H ? H.umurSemasa(p) : 30, x = getPendidikan(p).ir || {}, kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
+  /* v16.81 (baris 317), v16.84 (baris 328): gelaran profesional selepas lulus ujian. ANDAIAN: umur, bayaran dan peluang ialah angka permainan; badan pendaftar sebenar mempunyai syarat sendiri. */
+  var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03, glc: { padan: 0.1, lain: 0.04 }, papar: 2 };
+  var PROF = [
+    { kod: 'ar', awal: 'Ar.', ikon: '🏛️', nama: 'Arkitek profesional', bidang: ['bina'], kerja: 'arkitek', glc: ['hartanah'], kategori: 'infra' },
+    { kod: 'ir', awal: 'Ir.', ikon: '📐', nama: 'Jurutera profesional', bidang: ['jurutera'], kerja: 'jurutera', glc: ['pengangkutan', 'teknologi'], kategori: 'infra' },
+    { kod: 'tpr', awal: 'TPr.', ikon: '🗺️', nama: 'Perancang bandar berdaftar', bidang: ['bandar'], glc: ['hartanah', 'pengangkutan'], kategori: 'infra' },
+    { kod: 'sr', awal: 'Sr.', ikon: '📏', nama: 'Juruukur profesional', bidang: ['ukur'], glc: ['hartanah', 'kewangan'], kategori: 'infra' },
+    { kod: 'ts', awal: 'Ts.', ikon: '🔧', nama: 'Teknologis profesional', bidang: ['komputer', 'jurutera', 'tani', 'geo'], kerja: 'it', glc: ['teknologi', 'pertanian'], kategori: 'ekonomi' },
+    { kod: 'gs', awal: 'Gs.', ikon: '🛰️', nama: 'Pakar geospatial profesional', bidang: ['geo'], glc: ['pertanian', 'teknologi'], kategori: 'infra' }
+  ];
+  function cariProf(k) { return PROF.filter(function (z) { return z.kod === (k || 'ir'); })[0] || null; }
+  function rekodProf(p, k) { var d = (p && p.pendidikan) || {}, r = d.prof && d.prof[k || 'ir']; return r || ((k || 'ir') === 'ir' ? d.ir : null) || {}; }
+  function ir(p, k) { return !!rekodProf(p, k).sah; }
+  /** Gelaran profesional yang dimiliki (ikut susunan paparan). */
+  function profMilik(p) { return PROF.filter(function (z) { return ir(p, z.kod); }); }
+  function awalanProf(p) { return profMilik(p).slice(0, IR.papar).map(function (z) { return z.awal; }); }
+  function irAda(p, k) { var z = cariProf(k); return !!z && asli(p).some(function (x) { return z.bidang.indexOf(x.bidang) >= 0 && indeks(x.tahap) >= indeks('ijazah'); }); }
+  function irPeluang(p, k) { var z = cariProf(k), x = rekodProf(p, k), l = p.pro && Array.isArray(p.pro.riwayat) ? p.pro.riwayat : [], w = p.pro && p.pro.kerja; return Math.min(IR.maks, IR.asas + (IR.tahap[getPendidikan(p).tahap] || 0) + (z.kerja && ((w && w.id === z.kerja) || l.some(function (y) { return y && y.id === z.kerja; })) ? IR.kerja : 0) + IR.cuba * (Number(x.gagal) || 0)); }
+  function semakIr(p, k) {
+    var z = cariProf(k); if (!z) { return 'Pilihan tidak sah.'; } if (!irAda(p, k)) { return z.kod === 'ir' ? 'Perlu Ijazah Kejuruteraan.' : 'Perlu ijazah dalam bidang ini.'; } if (ir(p, k)) { return 'Anda sudah bergelar ' + z.awal; } var H = modul('MyPolitikHayat', 'hayat.js'), u = H ? H.umurSemasa(p) : 30, x = rekodProf(p, k), kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
     if (u < IR.umur) { return 'Umur minimum ' + IR.umur + ' tahun.'; } if (x.i && kini - x.i < IR.tunggu) { return 'Boleh cuba semula dalam ' + (IR.tunggu - kini + x.i) + ' bulan.'; } if ((Number(p.ap) || 0) < IR.ap) { return 'AP tidak mencukupi.'; } return (Number(p.myr) || 0) < IR.myr ? 'Dana tidak mencukupi.' : '';
   }
-  function ujianIr(o) {
-    var p = S().loadPlayer(), e = semakIr(p); if (e) { return { ok: false, ralat: e }; } var d = getPendidikan(p), lulus = ((o && o.rng) || rngS(p, 'ir'))() * 100 < irPeluang(p), kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1);
-    d.ir = { sah: lulus, i: kini, tahun: p.tahun, gagal: ((d.ir && d.ir.gagal) || 0) + (lulus ? 0 : 1) }; if (lulus) { rekod(d, p, 'Lulus ujian jurutera profesional (Ir.)'); }
-    var h = simpan(d, Object.assign({ ap: -IR.ap, myr: -IR.myr }, lulus ? { ip: IR.ip, reputasi: IR.reputasi } : {}), { tindakan: 'pendidikan_ir', nama: lulus ? 'Lulus ujian jurutera profesional' : 'Gagal ujian jurutera profesional', peringkat: 'ahli' });
-    return h.ok ? { ok: true, lulus: lulus, mesej: lulus ? 'Anda lulus! Gelaran Ir. kini berada di hadapan nama anda. IP +' + IR.ip + ', Reputasi +' + IR.reputasi + '.' : 'Anda belum lulus kali ini. Cuba semula selepas ' + IR.tunggu + ' bulan. Peluang seterusnya +' + IR.cuba + '%.' } : { ok: false, ralat: h.ralat };
+  function ujianIr(o, k) {
+    var p = S().loadPlayer(), e = semakIr(p, k), z = cariProf(k); if (e) { return { ok: false, ralat: e }; } var d = getPendidikan(p), lulus = ((o && o.rng) || rngS(p, z.kod))() * 100 < irPeluang(p, k), kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), r0 = rekodProf(p, k);
+    d.prof = Object.assign({}, d.prof || {}); d.prof[z.kod] = { sah: lulus, i: kini, tahun: p.tahun, gagal: (Number(r0.gagal) || 0) + (lulus ? 0 : 1) }; if (z.kod === 'ir') { delete d.ir; } if (lulus) { rekod(d, p, 'Lulus ujian ' + z.nama + ' (' + z.awal + ')'); }
+    var h = simpan(d, Object.assign({ ap: -IR.ap, myr: -IR.myr }, lulus ? { ip: IR.ip, reputasi: IR.reputasi } : {}), { tindakan: 'pendidikan_ir', nama: (lulus ? 'Lulus ujian ' : 'Gagal ujian ') + z.nama, peringkat: 'ahli' });
+    return h.ok ? { ok: true, lulus: lulus, mesej: lulus ? 'Anda lulus! Gelaran ' + z.awal + ' kini berada di hadapan nama anda. IP +' + IR.ip + ', Reputasi +' + IR.reputasi + '.' : 'Anda belum lulus kali ini. Cuba semula selepas ' + IR.tunggu + ' bulan. Peluang seterusnya +' + IR.cuba + '%.' } : { ok: false, ralat: h.ralat };
   }
+  /** Bonus peluang lobi GLC (js/glc.js): gelaran yang sepadan dengan sektor, atau bonus kecil. */
+  function bonusGLC(p, sektor) { var l = profMilik(p); return !l.length ? 0 : l.some(function (z) { return z.glc.indexOf(sektor) >= 0; }) ? IR.glc.padan : IR.glc.lain; }
   /** Bonus peluang lobi portfolio (pecahan). */
   function bonusLobi(p, def) {
     var n = cari(getPendidikan(p).tahap).lobi || 0, ins = instDimiliki(p);   // v14.76: + institusi (Oxford / Cambridge / LSE +3%) + bidang sepadan portfolio (+3%)
     if (ins.some(function (i) { return i.lobi; })) { n += 0.03; }
-    if (def && def.kategori === 'infra' && ir(p)) { n += IR.lobi; }   // v16.81
+    if (def && def.kategori && profMilik(p).some(function (z) { return z.kategori === def.kategori; })) { n += IR.lobi; }   // v16.81
     if (def && def.kategori && asli(p).some(function (x) { return cariB(x.bidang).kategori === def.kategori; })) { n += 0.03; }
     return n;
   }
@@ -413,7 +432,7 @@
       bidangDimiliki: BIDANG.filter(function (b) { return !b.tersembunyi && asli(p).some(function (x) { return x.bidang === b.kod; }); }), instDimiliki: instDimiliki(p).filter(function (v, i, a) { return !v.tersembunyi && a.indexOf(v) === i; }),
       bonusDebat: Math.round(bonusDebat(p) * 100), terpelajar: terpelajar(p), kedua: tahapKedua(p), siasat: d.siasat || null, risikoPalsu: Math.round(risikoPalsu(p, d) * 1200), bonusLantikan: bonusLantikan(p), kilang: d.ijazah.some(function (x) { return x.kilang; }), terbongkar: d.terbongkar || null, biasiswa: statusBiasiswa(p) };
   }
-  return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, dr: dr, IR: IR, ir: ir, irAda: irAda, irPeluang: irPeluang, semakIr: semakIr, ujianIr: ujianIr, bonusLobi: bonusLobi,
+  return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, dr: dr, PROF: PROF, profMilik: profMilik, awalanProf: awalanProf, bonusGLC: bonusGLC, IR: IR, ir: ir, irAda: irAda, irPeluang: irPeluang, semakIr: semakIr, ujianIr: ujianIr, bonusLobi: bonusLobi,
     statusSambung: statusSambung, sambung: sambung, tangguh: tangguh, prosesBulan: prosesBulan, ringkasan: ringkasan,
     terpelajar: terpelajar, tahapKedua: tahapKedua, risikoPalsu: risikoPalsu, jawabSiasat: jawabSiasat,
     BIDANG: BIDANG, INSTITUSI: INSTITUSI, PDK: PDK, PERISTIWA: PERISTIWA, pilihanSambung: pilihanSambung, statusKilang: statusKilang, beliKilang: beliKilang, perluTopik: perluTopik, pilihTopik: pilihTopik,

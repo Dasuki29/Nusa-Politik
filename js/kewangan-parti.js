@@ -29,7 +29,7 @@
     MULA: 3000000, OPERASI: 280000, RIZAB: 6, LIHAT: 10,
     YURAN: { hidup: { ikon: '🎟️', nama: 'Seumur hidup', ket: 'Sekali bayar · ahli bertambah cepat', harga: 10, kutip: 220000, ahli: 0.5 },
       tahunan: { ikon: '📅', nama: 'Tahunan', ket: 'Pendapatan tetap · sebahagian ahli keluar', harga: 12, kutip: 320000, ahli: -0.2 }, percuma: { ikon: '🆓', nama: 'Percuma', ket: 'Ahli paling ramai', harga: 0, kutip: 0, ahli: 1 } },
-    DERMA: { ramai: { ikon: '👥', nama: 'Kutipan orang ramai', ap: 2, jumlah: 80000 }, syarikat: { ikon: '🏢', nama: 'Derma syarikat, diisytihar', ap: 1, jumlah: 250000, integriti: 1, jeda: 3 }, gelap: { ikon: '💼', nama: 'Derma tanpa resit', ap: 1, jumlah: 900000, sprm: 15 } },
+    DERMA: { ramai: { ikon: '👥', nama: 'Kutipan orang ramai', ap: 2, jumlah: 80000 }, talian: { ikon: '📲', nama: 'Tabung dalam talian', ap: 1, jumlah: 50000 }, jamuan: { ikon: '🍽️', nama: 'Jamuan dana parti', ap: 2, jumlah: 200000, jeda: 6 }, syarikat: { ikon: '🏢', nama: 'Derma syarikat, diisytihar', ap: 1, jumlah: 250000, integriti: 1, jeda: 3 }, gelap: { ikon: '💼', nama: 'Derma tanpa resit', ap: 1, jumlah: 900000, sprm: 15 } },
     BARANG: { baju: { ikon: '👕', nama: 'Baju parti', kos: 40000, untung: 60000 }, topi: { ikon: '🧢', nama: 'Topi', kos: 15000, untung: 18000 }, bendera: { ikon: '🏳️', nama: 'Bendera dan poster', kos: 20000, untung: 5000, kekuatan: 1 } },
     PERMINTAAN: { asas: 50, pru: 24, sidang: 14, rujuk: 74, rawak: 12 },
     PROGRAM: { besar: { ikon: '🏟️', nama: 'Perhimpunan agung besar', kos: 1200000, perwakilan: 8, tahunan: true }, kebajikan: { ikon: '🤝', nama: 'Kebajikan masyarakat', kos: 200000, pop: 2 },
@@ -84,10 +84,10 @@
     var p = S().loadPlayer(), e = sekat(p); if (e) { return { ok: false, ralat: e }; } var x = ambil(p), Y = CONFIG.YURAN[id]; if (!Y || x.yuran === id) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     if (x.yuranTahun === parseInt(p.tahun, 10)) { return { ok: false, ralat: 'Yuran sudah ditukar tahun ini.' }; } x.yuran = id; x.yuranTahun = parseInt(p.tahun, 10); return jawab(simpan(x, {}, 'Yuran parti ditukar'), 'Kadar yuran baharu berkuat kuasa bulan ini.');
   }
-  function semakDerma(p, x, id) { var D = CONFIG.DERMA[id]; return sekat(p) || (!D ? 'Pilihan tidak sah.' : x.dermaIdx === idx(p) ? 'Derma sudah diterima bulan ini.' : D.jeda && x.syarikatIdx && idx(p) - x.syarikatIdx < D.jeda ? 'Syarikat boleh menderma sekali setiap 3 bulan.' : (Number(p.ap) || 0) < D.ap ? 'AP tidak mencukupi.' : ''); }
+  function semakDerma(p, x, id) { var D = CONFIG.DERMA[id]; return sekat(p) || (!D ? 'Pilihan tidak sah.' : x.dermaIdx === idx(p) ? 'Derma sudah diterima bulan ini.' : D.jeda && x[id + 'Idx'] && idx(p) - x[id + 'Idx'] < D.jeda ? (id === 'syarikat' ? 'Syarikat boleh menderma sekali setiap 3 bulan.' : 'Jamuan boleh diadakan sekali setiap 6 bulan.') : (Number(p.ap) || 0) < D.ap ? 'AP tidak mencukupi.' : ''); }
   function derma(id) {
     var p = S().loadPlayer(), x = ambil(p), e = semakDerma(p, x, id); if (e) { return { ok: false, ralat: e }; } var D = CONFIG.DERMA[id], n = j(p, D.jumlah); if (id === 'ramai') { n = Math.round(n * (0.8 + x.bend.cekap / 360) / 100) * 100; }
-    x.dana += n; x.bulan.derma += n; x.dermaIdx = idx(p); if (D.jeda) { x.syarikatIdx = idx(p); } if (D.sprm) { x.gelap += n; }
+    x.dana += n; x.bulan.derma += n; x.dermaIdx = idx(p); if (D.jeda) { x[id + 'Idx'] = idx(p); } if (D.sprm) { x.gelap += n; }
     var r = simpan(x, { ap: -D.ap }, D.nama); if (!r.ok) { return jawab(r); } if (D.sprm) { var SP = modul('MyPolitikSPRM', 'sprm.js'); if (SP) { SP.tambah(D.sprm, 'rasuah', 'Derma parti tanpa resit'); } } if (D.integriti) { integriti(D.integriti, 'Derma syarikat diisytihar'); }
     return { ok: true, mesej: 'Dana parti +' + rm(n) + '.' };
   }

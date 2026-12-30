@@ -93,7 +93,8 @@
   }
   function peluang(p, d) {
     var t = TAHAP[d.tahap], lb = getGLC(p).lobi, dr = lb && lb.jenis === 'bebas' && SKOP[lb.skop] ? SKOP[lb.skop].darab : 1;
-    return dr * clamp(t.asas + ((Number(p.ip) || 0) - t.ip) / (t.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003, 0.1, 0.95);
+    var PDg = modul('MyPolitikPendidikan', 'pendidikan.js'), pf = PDg && PDg.bonusGLC ? PDg.bonusGLC(p, String(d.id).split('_')[0]) : 0;   // v16.84 (baris 328): gelaran profesional
+    return dr * clamp(pf + t.asas + ((Number(p.ip) || 0) - t.ip) / (t.ip * 8) + ((Number(p.reputasi) || 50) - 50) * 0.003, 0.1, 0.95);
   }
   function senarai(p) {
     var g = getGLC(p); if (!g.lobi) { return []; }

@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.84', t:'2026-12-30', r:['Gelaran Ts., Gs., Sr. dan TPr., tukar nama, kutipan dana bersih dan notis pencen', 'Ts., Gs., Sr. and TPr. titles, name change, clean fundraising and pension notice'], b:[
+      { i:'🎓', w:1, ke:'profil:peribadi', t:['Gelaran profesional baharu', 'New professional titles'], d:['Ts., Gs., Sr., TPr. dan Ar. selepas lulus ujian. Peluang lobi GLC naik hingga 10%.', 'Ts., Gs., Sr., TPr. and Ar. after an exam. GLC lobbying chances rise by up to 10%.'] },
+      { i:'✏️', w:2, ke:'profil:peribadi', t:['Tukar nama anda', 'Change your name'], d:['Percuma, sekali setiap 12 bulan. Nama dalam parti dan keluarga turut bertukar.', 'Free, once every 12 months. Party and family records change too.'] },
+      { i:'🤲', w:3, ke:'tindakan:media', t:['Kutipan dana bersih', 'Clean fundraising'], d:['Tabung dalam talian, barangan, jamuan dan sumbangan peniaga. Tiada Risiko SPRM.', 'Online fund, merchandise, dinners and business donations. No MACC risk.'] }
+    ], f:[['Notis dipaparkan apabila pencen anda mula dibayar atau terhenti.', 'A notice appears when your pension starts or stops.']] },
     { v:'v16.83', t:'2026-12-30', r:['Parti besar boleh keluar gabungan.','Major parties can leave their coalition.'], b:[
       { i:'🚶', w:1, ke:'tindakan:parti', t:['Keluar gabungan','Leave the coalition'], d:['Presiden UMNO, PAS, PKR dan DAP boleh bersendirian atau bertukar gabungan. Perlu dua undian.','UMNO, PAS, PKR and DAP presidents can go alone or switch coalition. Two votes are needed.'] },
       { i:'🏗️', w:2, ke:'tindakan:parti', t:['Tubuh gabungan baharu','Form a new coalition'], d:['Pilih nama dan dua atau tiga parti rakan.','Choose a name and two or three partner parties.'] },
