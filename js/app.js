@@ -1923,7 +1923,7 @@
   function render() {                                                   // v14.86: loadPlayer dikongsi sepanjang satu render (Profil lambat / lag)
     try { if (W.MyPolitikParti && W.MyPolitikParti.logoBebas) { W.MyPolitikParti.logoBebas(); } } catch (eLB) { /* abai */ }   // v15.18: jenama Bebas di bar atas
     if (S.snapshot) { S.snapshot(true); }
-    try { return renderAsal.apply(this, arguments); } finally { if (S.snapshot) { S.snapshot(false); } }
+    try { return renderAsal.apply(this, arguments); } finally { if (S.snapshot) { S.snapshot(false); } if (W.NusaPapan) { W.NusaPapan.selepasRender(); } }   // v16.76: angka tab
   }
   function renderAsal() {
     state.renderTerjadual = false;
@@ -2093,7 +2093,7 @@
   /** Papar pop-up acara & minta keputusan. Pulang selepas dijawab, atau jika ditutup acara kekal tertunggak. */
   async function tunjukAcara(acara) {
     if (!EV || !acara || acaraSibuk) { return; }
-    acaraSibuk = true;
+    acaraSibuk = true; var semula = false;
     try {
       var p = S.loadPlayer(), ps = EV.getTertunggak() || acara, abjad = ['A', 'B', 'C'];
       var senarai = ps.pilihan.map(function (c, i) {
@@ -2110,6 +2110,7 @@
         butang: []
       });
       if (!id) { toast('Acara masih menunggu keputusan anda.'); render(); return; }
+      var plS = ps.pilihan.filter(function (c) { return c.id === id; })[0]; if (plS && plS.sah && W.NusaPapan && !(await W.NusaPapan.sahkan(Object.assign({ tajuk: plS.label }, plS.sah)))) { semula = true; return; }   // v16.76 (baris 277, 298)
       var r = EV.pilih(id);
       if (!r.ok) { toast(r.ralat, 'ralat'); render(); return; }
       render();
@@ -2117,7 +2118,7 @@
         tajuk: (ps.krisis ? 'Krisis: ' : '') + r.acara.tajuk + ' — Keputusan',
         isi: '<p>' + esc(r.mesej) + '</p><p class="acara__kesan">' + esc(r.ringkas) + '</p>'
       });
-    } finally { acaraSibuk = false; render(); }
+    } finally { acaraSibuk = false; if (semula) { await tunjukAcara(acara); } else { render(); } }
   }
   async function bukaAcaraTertunggak() { var a = EV && EV.getTertunggak(); if (a) { await tunjukAcara(a); } }
 

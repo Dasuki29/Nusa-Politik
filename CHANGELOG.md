@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.76 — Papan Pemuka
+
+- Baris 257, 269, 298: butang 📊 di atas membuka satu papan dengan senarai "Menunggu jawapan" dan bar Anda, Parti dan Kerajaan (rendah di atas).
+- Angka merah pada bar bawah dan tab atas. Perkara tidak wajib (misi, pencalonan) tidak dikira.
+- Tekan satu bar: tindakan yang memperbaikinya, kos AP dan sebab perubahan bulan lalu daripada log.
+- Baris 277: pilihan peristiwa yang melepaskan jawatan mesti disahkan dan menamakan jawatan itu. Pengesahan juga muncul bagi kos lebih 25% dana dan Risiko SPRM +10 atau lebih (peristiwa, peristiwa keluarga, derma tanpa resit, dana rizab, projek Jalan pantas).
+- Modul baharu: `js/papan-pemuka-ui.js`. Ujian: `tools/ujian-papan-pemuka.js`.
+
 ## v16.75 — Pulangkan mandat kepada rakyat
 
 - Baris 214: kad baharu "Pulangkan mandat" (Tindakan › Kerajaan bagi PM dan ketua kerajaan negeri; Tindakan › Parti bagi yang lain).

@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.76', t:'2026-12-30', r:['Papan Pemuka: semua bar dan tugasan di satu tempat','Dashboard: every bar and task in one place'], b:[
+      { i:'📊', w:1, t:['Butang Papan Pemuka','Dashboard button'], d:['Tekan 📊 di atas untuk melihat semua perkara yang menunggu dan semua bar.','Tap 📊 at the top to see everything that is waiting and every bar.'] },
+      { i:'🔴', w:3, t:['Angka merah pada tab','Red numbers on tabs'], d:['Setiap tab menunjukkan bilangan perkara yang perlu dijawab.','Each tab shows how many things need an answer.'] },
+      { i:'📈', w:2, t:['Cara menaikkan bar','How to raise a bar'], d:['Tekan satu bar untuk melihat tindakan yang sesuai dan sebab perubahan bulan lalu.','Tap a bar to see suitable actions and why it changed last month.'] },
+      { i:'⚠️', w:5, t:['Pengesahan pilihan besar','Confirmation for big choices'], d:['Muncul jika jawatan akan hilang, dana dipotong lebih 25% atau Risiko SPRM naik 10 atau lebih.','Appears if a post will be lost, funds drop by more than 25% or MACC risk rises by 10 or more.'] }
+    ], f:[] },
     { v:'v16.75', t:'2026-12-30', r:['Pulangkan mandat kepada rakyat','Return the mandate to the people'], b:[
       { i:'🗳️', w:1, ke:'tindakan:parti', t:['Minta pilihan raya awal','Ask for an early election'], d:['Presiden dan Timbalan Presiden boleh memujuk PM membubarkan Parlimen. Pembangkang boleh mendesak.','Party presidents and deputies can persuade the PM to dissolve Parliament. The opposition can press for it.'] },
       { i:'👑', w:5, ke:'tindakan:kerajaan', t:['Perkenan Istana','Palace consent'], d:['PM dan Menteri Besar menghantar nasihat. Keputusan tiba pada bulan berikutnya.','The PM and Menteri Besar send advice. The decision comes the next month.'] },

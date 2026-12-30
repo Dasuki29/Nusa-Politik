@@ -70,6 +70,7 @@
       r = v === null ? M.sidang(a[1]) : M.sidang(a[1], { aras: v }); if (W.MyPolitikUndo) { W.MyPolitikUndo.rawak(); } if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); } return;
     }
     if (a[0] === 'pbb' && W.NusaPentasDunia) { await W.NusaPentasDunia.ucapan(); return; }   // v16.63: ucapan 3D, tiga pusingan
+    if (a[0] === 'projek' && a[2] === 'segera' && W.NusaPapan && !(await W.NusaPapan.sahkan({ sprm: 10, tajuk: 'Jalan pantas' }))) { return; }   // v16.76
     if (a[0] === 'syarat') { syarat[a[1]] = a[2]; } else { r = a[0] === 'lawat' ? M.lawat(a[1]) : a[0] === 'sidang' ? M.sidang(a[1]) : a[0] === 'pbb' ? M.ucapPBB() : a[0] === 'oic' ? M.sidangOIC() : a[0] === 'runding' ? M.rundingPelabur(a[1], a[2]) : a[0] === 'projek' ? M.mulaProjek(a[1], a[2]) : null; }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); }
     if (a[0] === 'projek' && r && r.ok && W.NusaPentasDunia) { await W.NusaPentasDunia.majlis('pecah', a[1]); }   // v16.63

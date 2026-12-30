@@ -42,7 +42,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await keKerajaan();
   let t = await pg.evaluate(() => (document.querySelector('.rz-kad') || {}).textContent || '');
   semak(/Dana Rizab Kerajaan/.test(t) && /Rizab Negeri/.test(t) && /Seksyen 409/.test(t), 'kad Dana Rizab: ' + t.slice(0, 120));
-  await pg.evaluate(() => document.querySelector('[data-rizab="terus"]').click()); await pg.waitForTimeout(500);
+  await pg.evaluate(() => document.querySelector('[data-rizab="terus"]').click()); await pg.waitForTimeout(500); await pg.click('#modal.is-open .btn--ghost'); await pg.waitForTimeout(500);
   const m = await pg.evaluate(() => MyPolitikSave.loadPlayer().myr); semak(m === 310000, 'ambil terus: myr ' + m);
   await keKerajaan(); t = await pg.evaluate(() => (document.querySelector('.rz-kad') || {}).textContent || '');
   semak(/Pulangkan dana/.test(t), 'butang pulangkan muncul');

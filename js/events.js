@@ -176,6 +176,7 @@
       else if (p.myr < kos.myr) { boleh = false; sebab = 'Dana tidak mencukupi (perlu RM ' + kos.myr.toLocaleString('ms-MY') + ').'; }
       var ringkas = S.ringkasPerubahan({ ip: kp.ip || 0, myr: kp.myr || 0, ap: kp.ap || 0, reputasi: kp.reputasi || 0, kesetiaan: kp.kesetiaan || {} });
       var o = { id: c.id, label: c.label, huraian: c.huraian || '', ringkas: ((ringkas || '') + (c.stres && c.stres.stress ? (ringkas ? ', ' : '') + 'Stress ' + (c.stres.stress > 0 ? '+' : '') + c.stres.stress : '') + ((c.lepasJawatan || c.lucut) ? (ringkas || (c.stres && c.stres.stress) ? ', ' : '') + (c.lucut ? 'Jawatan dilucutkan' : 'Lepas jawatan') : '')) || 'Tiada kos', berisiko: !!c.hasil, kos: kos, boleh: boleh, sebab: sebab, pengganda: f !== 1 && adaMyr(c) ? f : 0 };
+      if (c.lepasJawatan || c.lucut || kos.myr || (c.lain && c.lain.sprm > 0)) { var STn = modul('MyPolitikStres', 'stress.js'); o.sah = { jawatan: c.lucut ? true : c.lepasJawatan && STn && STn.namaLepas ? STn.namaLepas(p, c.lepasJawatan === 'terendah') : '', myr: kos.myr, sprm: c.lain ? c.lain.sprm || 0 : 0 }; }   // v16.76: pengesahan pilihan besar
       if (c.lain) { o.ringkas = (o.ringkas === 'Tiada kos' ? '' : o.ringkas + ', ') + teksLain(c.lain); }   // v14.43
       return o;
     });

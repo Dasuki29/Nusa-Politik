@@ -44,9 +44,9 @@
         op('audit:dedah', '📖', 'Dedahkan semuanya', ['Pulangkan wang', 'Integriti +' + A.dedah.integriti], 'Perwakilan ' + A.dedah.perwakilan) + op('audit:sembunyi', '🤫', 'Sembunyikan', ['40% terbongkar: siasatan SPRM'], 'Risiko') + op('audit:salah', '👤', 'Salahkan Bendahari', ['Kesetiaan AJK ' + A.salah.ajk, '25% beliau membuka cerita'], 'Risiko') + '</div><p class="note">Jawab bulan ini. Jika tidak, penyata dianggap disembunyikan.</p></div></section>';
     } catch (e) { return ''; }
   }
-  D.addEventListener('click', function (ev) {
+  D.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-kwp]') : null; if (!b || b.disabled) { return; } var x = b.getAttribute('data-kwp').split(':'), r = null;
-    if (x[0] === 'tab') { tab = x[1]; } else if (x[0] === 'yuran') { if (b.getAttribute('aria-pressed') === 'true') { return; } r = K.tukarYuran(x[1]); } else if (x[0] === 'derma') { r = K.derma(x[1]); } else if (x[0] === 'barang') { r = K.tempah(x[1]); } else if (x[0] === 'program') { r = K.program(x[1]); } else if (x[0] === 'calon') { r = K.calon(); } else if (x[0] === 'audit') { r = K.audit(x[1]); }
+    if (x[0] === 'tab') { tab = x[1]; } else if (x[0] === 'yuran') { if (b.getAttribute('aria-pressed') === 'true') { return; } r = K.tukarYuran(x[1]); } else if (x[0] === 'derma') { if (W.NusaPapan && !(await W.NusaPapan.sahkan({ sprm: K.CONFIG.DERMA[x[1]] && K.CONFIG.DERMA[x[1]].sprm, tajuk: 'Derma tanpa resit' }))) { return; } r = K.derma(x[1]); } else if (x[0] === 'barang') { r = K.tempah(x[1]); } else if (x[0] === 'program') { r = K.program(x[1]); } else if (x[0] === 'calon') { r = K.calon(); } else if (x[0] === 'audit') { r = K.audit(x[1]); }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); } if (U().render) { U().render(); }
   });
   W.NusaKewanganPartiUI = { kad: kad, segera: segera };

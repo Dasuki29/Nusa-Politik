@@ -222,6 +222,10 @@
   }
 
   /** Lepaskan jawatan secara sukarela. kod = jawatan tertentu; 'semua' = semua; tiada = jawatan paling membebankan. */
+  /** v16.76 (baris 277): nama jawatan yang akan dilepaskan oleh lepasJawatan() tanpa mengubah simpanan. */
+  function namaLepas(p, rendah) {
+    var l = senaraiJawatan(p).slice(); if (!l.length) { return ''; } l.sort(rendah ? function (a, b) { return (a.pangkat || 0) - (b.pangkat || 0); } : function (a, b) { return bebanSatu(b) - bebanSatu(a) || (b.pangkat || 0) - (a.pangkat || 0); }); return l[0].jawatan || '';
+  }
   function lepasJawatan(kod) {
     return buangJawatan(function (l) {
       if (!l.length) { return []; }
@@ -268,6 +272,6 @@
 
   return { AP_JAWATAN: AP_JAWATAN, apJawatan: apJawatan, bilJawatan: bilJawatan, semakLebih: semakLebih, kerjaLebih: kerjaLebih,
     CONFIG: CONFIG, peranan: peranan, hadKesihatan: hadKesihatan, semakRehat: semakRehat, tandaRehat: tandaRehat, semakCuti: semakCuti, percutian: percutian, ringkasan: ringkasan, bebanJawatan: bebanJawatan, bebanEfektif: bebanEfektif, kadarKesihatan: kadarKesihatan, risikoTambahan: risikoTambahan,
-    labelStress: labelStress, labelKesihatan: labelKesihatan, laras: laras, lepasJawatan: lepasJawatan, lucutJawatan: lucutJawatan, pecahanBeban: pecahanBeban, bebanSatu: bebanSatu, prosesBulan: prosesBulan
+    labelStress: labelStress, labelKesihatan: labelKesihatan, laras: laras, lepasJawatan: lepasJawatan, namaLepas: namaLepas, lucutJawatan: lucutJawatan, pecahanBeban: pecahanBeban, bebanSatu: bebanSatu, prosesBulan: prosesBulan
   };
 });

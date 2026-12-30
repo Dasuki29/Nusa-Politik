@@ -282,7 +282,7 @@
     if (a.indexOf('pegawai:') === 0) { lapor(K.lantikPegawai(a.slice(8))); return; }
     if (a.indexOf('berhenti:') === 0) { lapor(K.berhentiPegawai(a.slice(9))); return; }
     if (a.indexOf('sokong:') === 0) { lapor(K.sokongAnak(a.slice(7))); return; }
-    if (a.indexOf('peristiwa:') === 0) { lapor(K.jawabPeristiwa(a.slice(10))); return; }
+    if (a.indexOf('peristiwa:') === 0) { var kP = K.kesanPeristiwa(W.MyPolitikSave.loadPlayer(), a.slice(10)); if (W.NusaPapan && !(await W.NusaPapan.sahkan({ sprm: kP.sprm, myr: kP.myr < 0 ? -kP.myr : 0 }))) { return; } lapor(K.jawabPeristiwa(a.slice(10))); return; }
     if (a.indexOf('bimbing:') === 0) { lapor(K.bimbing(a.slice(8))); return; }
     if (a.indexOf('daftar:') === 0) { lapor(K.daftar(a.slice(7))); return; }
     if (a === 'psayap') { lapor(K.pasanganSertai()); return; }

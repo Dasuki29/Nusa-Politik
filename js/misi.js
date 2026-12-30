@@ -141,7 +141,7 @@
       ringkas: s.ringkasPerubahan({ ip: kp.ip || 0, myr: kp.myr || 0, ap: kp.ap || 0, reputasi: kp.reputasi || 0, kesetiaan: kp.kesetiaan || {} }) +
         (d.stres ? ', Stress ' + (d.stres.stress > 0 ? '+' : '') + d.stres.stress : '') + (d.khas ? ', ahli baharu dan +1 kerusi perwakilan' : '') + (d.risiko ? ' (risiko ' + Math.round(d.risiko.peluang * 100) + '%)' : ''),
       selesai: !!(p.misi && p.misi.terakhir === indeks(p)), rentetan: m.rentetan, sasaranRentetan: CONFIG.RENTETAN_BONUS,
-      boleh: st.boleh, sebab: st.sebab
+      boleh: st.boleh, sebab: st.sebab, kesan: salin(d.kesan), stres: d.stres ? salin(d.stres) : null
     };
   }
 

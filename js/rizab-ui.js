@@ -36,9 +36,10 @@
     return h + '</section>';
   }
 
-  W.document.addEventListener('click', function (ev) {
+  W.document.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-rizab]') : null; if (!b || b.disabled) { return; }
-    var id = b.getAttribute('data-rizab'), r = id === 'pulang' ? RZ.pulang() : RZ.ambil(id);
+    var id = b.getAttribute('data-rizab'), cS = (RZ.CONFIG.CARA || {})[id]; if (cS && W.NusaPapan && !(await W.NusaPapan.sahkan({ sprm: cS.risiko, tajuk: cS.nama }))) { return; }   // v16.76
+    var r = id === 'pulang' ? RZ.pulang() : RZ.ambil(id);
     if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (U().render) { U().render(); }
   });
