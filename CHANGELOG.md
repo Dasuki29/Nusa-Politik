@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.83 — Parti teras boleh keluar gabungan
+- Baris 261, 318: UMNO, PAS, PKR dan DAP: bersendirian, sertai gabungan lain atau tubuh gabungan baharu; dua undian; sokong kerajaan dari luar atau jadi pembangkang (js/tukar-gabungan.js).
+- Baris 318: rakan DUN dirunding berasingan pada pertengahan penggal (js/meja.js).
+- Baris 324: WARISAN boleh menyertai BN, PH atau PN.
+- Baris 320: tender terbuka dipercepat dan butang Percepatkan (js/legasi-pm.js).
+- Baris 321, 322, 323, 326: akhbar dan riwayat pemain Bebas, calon Pengerusi Perhubungan negeri sendiri, label PRN Sarawak, "Ir." berganda.
+
 ## v16.82 — Parti kecil boleh menjadi besar
 - Baris 283, 294: had Gerakan 15 / 20 / 25 / 30 ikut tahap di setiap negeri; kubu +5 hingga +15 (js/parti-kecil.js).
 - Baris 289: Presiden memilih pelan bertanding (30, 80, 165 kerusi) dan lima kerusi sasaran; unjuran sebelum PRU.

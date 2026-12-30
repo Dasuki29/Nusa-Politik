@@ -61,7 +61,7 @@
         var k = clamp(Math.round(K[x.kod] + adj), 5, 95), sebab = '';
         if (restu !== null && restu < CONFIG.PAS.restu) { k = 0; sebab = 'Perlu Restu Majlis Syura sekurang-kurangnya ' + CONFIG.PAS.restu + ' (Perlembagaan PAS, Fasal 39(9)(k)).'; }
         else if (restu !== null && x.kod === 'PH' && restu < CONFIG.PAS.restuPH) { k = 0; sebab = 'Kerjasama dengan PH perlu Restu Majlis Syura sekurang-kurangnya ' + CONFIG.PAS.restuPH + '.'; }
-        return { kod: x.kod, slot: x.slot, nama: CONFIG.NAMA[x.kod], n: x.n, kesediaan: k, akarUmbi: (CONFIG.TRADISI[g] || {})[x.kod] || 0, sebab: sebab };
+        return { kod: x.kod, slot: x.slot, nama: x.kod === 'BEBAS' && p.tg && p.tg.kini && p.tg.kini.kod === 'SOLO' ? 'Bebas dan bekas rakan' : CONFIG.NAMA[x.kod], n: x.n, kesediaan: k, akarUmbi: (CONFIG.TRADISI[g] || {})[x.kod] || 0, sebab: sebab };
       });
   }
   /** Calon rakan bagi pemain Presiden (keputusan nasional menunggu). */

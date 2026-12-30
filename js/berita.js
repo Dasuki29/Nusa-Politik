@@ -233,6 +233,8 @@
     var s = String(n || '').trim(), s0 = s, i; for (i = 0; i < 4; i++) { s = s.replace(/^(YB|YAB|Tun|Toh Puan|Tan Sri|Puan Sri|Pehin Sri|Datuk Patinggi|Datuk Amar|Dato Sri|Tuan Guru|Datin Paduka|Datuk Seri|Dato' Sri|Dato' Seri|Dato' Paduka|Datuk|Dato'|Datin|Haji|Hajah|Dr\.?|Ir\.?|Ts\.?|Prof\.?|Ustaz|Ustazah)\s+/i, ''); }
     s = s.split(/\s+(?:bin|binti|bt\.?|b\.|a\/l|a\/p|anak)\s+/i)[0].trim(); return s || s0;
   }
+  /** v16.83 (baris 321): pemain tidak berparti (mula Bebas atau dipecat). */
+  function bebasP(p) { return !!(p && (p.mulaBebas || (p.etika && p.etika.status === 'dipecat'))); }
   function pihakKerajaan(p) {
     var k = p.kerusiNasional; if (k && typeof k.kerajaan === 'boolean') { var B = modul('MyPolitikBebas', 'bebas.js'), sk = B && B.sikap ? B.sikap(p) : null; return sk ? sk === 'kerajaan' : k.kerajaan; }
     return !/^(PAS|BERSATU|PSM|BERJASA|WARISAN|PSB|PSENDIRI|BERSAMA|MUDA|PEJUANG|TGSOLO)$/.test((modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js') || { wakilKod: function (z) { return z.parti; } }).wakilKod(p) || 'UMNO');
@@ -302,7 +304,7 @@
     });
     if (L.some(function (x) { return /^pru_(menang|kalah)$/.test(x.k); })) {
       L = L.filter(function (x) { return x.k !== 'calon' && x.k !== 'pru_isytihar'; }); var kn = p.kerusiNasional;
-      if (kn && kn.tahun === p.tahun && kn.bulan === p.bulan && (p.pru.sejarah || []).some(function (r) { return r.tahun === p.tahun && r.bulan === p.bulan && r.jenis === 'PARLIMEN'; })) { L.push({ k: 'nasional', d: { x: kn.parti + (kn.rakan || 0), y: kn.kerajaan ? 1 : 0 }, s: 98 }); }
+      if (kn && kn.tahun === p.tahun && kn.bulan === p.bulan && (p.pru.sejarah || []).some(function (r) { return r.tahun === p.tahun && r.bulan === p.bulan && r.jenis === 'PARLIMEN'; })) { L.push({ k: 'nasional', d: { x: kn.parti + (kn.rakan || 0), y: kn.kerajaan ? 1 : 0, z: bebasP(p) ? 'BN' : undefined }, s: 98 }); }
     }
     L.sort(function (a, b) { return b.s - a.s || (a.i || 0) - (b.i || 0); });
     var isi = Object.keys(K).filter(function (k) { return K[k].isi && !(k === 'sawah' && /Kuala Lumpur|Putrajaya|Labuan|Pinang|Selangor/.test(p.negeri || '')); }), mula = (p.tahun * 12 + p.bulan) * 5 % isi.length, n = 0, lain = Math.floor(rng() * LAIN.length);
@@ -311,7 +313,7 @@
     var ringkas = baki.slice(CONFIG.SAMPING, CONFIG.SAMPING + CONFIG.RINGKAS); for (var q = 0; ringkas.length < 2; q++) { ringkas.push({ k: 'lain', d: { n: (lain + q * 3) % LAIN.length } }); }
     function bersih(x) { return { k: x.k, d: x.d }; }
     var A = modul('MyPolitikAvatar', 'avatar.js');
-    return { t: p.tahun, b: p.bulan, kj: pihakKerajaan(p), nama: pendek(p.nama), tempat: p.bahagian || p.dun || p.negeri || 'Malaysia', negeri: p.negeri || 'Malaysia', parti: p.parti === 'PSENDIRI' && p.partiSendiri ? p.partiSendiri.sk : p.parti || 'UMNO', skor: utama.s,
+    return { t: p.tahun, b: p.bulan, kj: pihakKerajaan(p), nama: pendek(p.nama), tempat: p.bahagian || p.dun || p.negeri || 'Malaysia', negeri: p.negeri || 'Malaysia', parti: bebasP(p) ? 'Bebas' : p.parti === 'PSENDIRI' && p.partiSendiri ? p.partiSendiri.sk : p.parti || 'UMNO', skor: utama.s,
       av: { kod: p.avatar || (p.demografik && p.demografik.kategoriKod) || 'pemuda', jantina: p.demografik && p.demografik.jantina, rasmi: A && A.rasmiDari ? A.rasmiDari(p) : null }, u: bersih(utama), s: samping.map(bersih), r: ringkas.map(bersih) };
   }
   function getB(p) { var b = p && p.berita && typeof p.berita === 'object' ? p.berita : {}; return { edisi: Array.isArray(b.edisi) ? b.edisi : [], keratan: Array.isArray(b.keratan) ? b.keratan : [] }; }
@@ -328,7 +330,7 @@
   function sisi(ed, akhbar) { return akhbar === 'suara' ? 'n' : (akhbar === 'warta') === !!ed.kj ? 'p' : 'k'; }
   function sudut(x, ed, akhbar) { return K[x.k] && (K[x.k].isi || /^(ruu_|tumbang|selamat|pru_isytihar|prk_luar)/.test(x.k)) ? (akhbar === 'suara' ? 'n' : akhbar === 'warta' ? 'p' : 'k') : sisi(ed, akhbar); }   // berita tentang kerajaan / kawasan: ikut akhbar, bukan pemain
   function isiTempat(s, x, ed, en) {
-    var d = x.d || {}, v = { o: ed.nama, k: ed.tempat, w: d.w || ed.negeri, z: ed.parti, m: d.m == null ? '0' : Number(d.m).toLocaleString('en'), u: d.u == null ? '0' : d.u, x: d.x == null ? '' : d.x, y: d.y == null ? '' : d.y };
+    var d = x.d || {}, v = { o: ed.nama, k: ed.tempat, w: d.w || ed.negeri, z: d.z || (x.k === 'nasional' && ed.parti === 'Bebas' ? 'BN' : ed.parti), m: d.m == null ? '0' : Number(d.m).toLocaleString('en'), u: d.u == null ? '0' : d.u, x: d.x == null ? '' : d.x, y: d.y == null ? '' : d.y };
     if (x.k === 'disiplin') { v.x = en ? HUKUM[d.x] || d.x : String(d.x).toLowerCase(); } else if (x.k === 'gelaran') { v.x = d.g ? (en ? 'the title ' : 'gelaran ') + d.x : istilah(d.x, en); }
     else if (x.k === 'prk_luar') { v.y = en ? (d.y === 'M' ? 'won' : 'lost') : (d.r ? 'rakan gabungan' : ed.parti) + (d.y === 'M' ? ' menang' : ' tewas'); }
     else if (/^(lantik|gugur|letak|parti_|projek|mega_|pm_|fta|kln_|dasar|ruu_|bajet|isu|keluhan|aktiviti|krisis)/.test(x.k)) { v.x = istilah(d.x, en); if (!en && /^(parti_|letak)/.test(x.k)) { var PTb = root.MyPolitikParti; if (PTb && PTb.ke) { v.x = PTb.ke(String(d.x)); } } }   // v16.73 (baris 260): Perhimpunan Agung UMNO -> nama perhimpunan parti pemain

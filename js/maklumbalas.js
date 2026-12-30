@@ -8,7 +8,7 @@
 (function (W) {
   'use strict';
   var CONFIG = {
-    VERSI: 'v16.82',                                            // v13.18: mesti sama dengan sw.js VERSI (diuji dalam tools/ujian.js)
+    VERSI: 'v16.83',                                            // v13.18: mesti sama dengan sw.js VERSI (diuji dalam tools/ujian.js)
     URL: 'https://docs.google.com/forms/d/e/1FAIpQLSdMYHB_QE3WRwJk5NhWVjbsprlpAOURtiT-LXsXHuEYNTgD5g/viewform',   // pautan borang (viewform)
     ENTRY: 'entry.624898804'   // kod soalan "Maklumat permainan", cth. 'entry.123456789'
   };
@@ -19,7 +19,7 @@
     try { p = S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { p = null; }
     var bhs = W.MyPolitikI18n && W.MyPolitikI18n.getLanguage ? W.MyPolitikI18n.getLanguage() : 'BM';
     var lebar = W.innerWidth || 0, peranti = lebar < 700 ? 'telefon' : lebar < 1100 ? 'tablet' : 'komputer';
-    var t = CONFIG.VERSI + (p ? ' · ' + (p.parti || 'UMNO') + ' · ' + p.tahun + ', bulan ' + p.bulan + ' · ' + (p.jawatan || 'Ahli Biasa') : ' · menu utama') + ' · ' + bhs + ' · ' + peranti;
+    var t = CONFIG.VERSI + (p ? ' · ' + (p.mulaBebas ? 'Bebas' : p.parti || 'UMNO') + ' · ' + p.tahun + ', bulan ' + p.bulan + ' · ' + (p.jawatan || 'Ahli Biasa') : ' · menu utama') + ' · ' + bhs + ' · ' + peranti;
     return t;
   }
   function pautan() {

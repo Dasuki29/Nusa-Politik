@@ -121,7 +121,7 @@
     if (r && r.ok && UI().modal) { await UI().modal({ tajuk: r.berjaya ? '🤝 Kerajaan Negeri Dibentuk' : r.guna ? '❌ Rundingan Gagal' : '🪧 Pembangkang', isi: '<p>' + (r.ayat || [r.mesej]).map(function (s) { return '<span>' + esc(s) + '</span>'; }).join(' ') + '</p>', butang: [{ label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }); }
     return r;
   }
-  function banner(p) { var w = M.wakil(p); if (!w && M.adaNegeri(p)) { return '<div class="banner banner--gold"><strong>🏛️ DUN tergantung</strong><span>Cari rakan untuk membentuk kerajaan negeri bulan ini.</span> <button type="button" class="btn btn--sm btn--gold" data-mj-buka="negeri">Buka rundingan</button></div>'; } return w ? '<div class="banner banner--gold"><strong>🤝 Anda wakil runding</strong>Presiden menugaskan anda mendapatkan rakan gabungan bulan ini. <button type="button" class="btn btn--sm btn--gold" data-mj-buka="wakil">Buka rundingan</button></div>' : ''; }
+  function banner(p) { var w = M.wakil(p); if (!w && M.adaNegeri(p) && !M.tengah(p)) { return '<div class="banner banner--gold"><strong>🏛️ DUN tergantung</strong><span>Cari rakan untuk membentuk kerajaan negeri bulan ini.</span> <button type="button" class="btn btn--sm btn--gold" data-mj-buka="negeri">Buka rundingan</button></div>'; } return w ? '<div class="banner banner--gold"><strong>🤝 Anda wakil runding</strong>Presiden menugaskan anda mendapatkan rakan gabungan bulan ini. <button type="button" class="btn btn--sm btn--gold" data-mj-buka="wakil">Buka rundingan</button></div>' : ''; }
   /** Kad janji gabungan (tab Tindakan › Kerajaan). */
   function kadJanji(p) {
     var l = M.janji(p), J = C.JANJI; if (!l.length) { return ''; }

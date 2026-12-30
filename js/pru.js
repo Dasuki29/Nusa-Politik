@@ -432,6 +432,7 @@
     if (diSWPH(p) && jenis === 'ADUN' && !adunNegeriLain(p, 'sarawak')) { return pru.sarawakPRN ? !!pru.sarawakPRN.kerajaanPH : false; }   // v14.38: GPS membentuk kerajaan negeri Sarawak
     var A = modul('NusaPaparan', 'paparan.js'), g = A && A.kerusiGabungan ? A.kerusiGabungan(p) : null; if (!g) { return null; }
     var tambah = opts.rampas ? 1 : 0;                                                // kerusi PRK yang dirampas belum dikira
+    if (jenis === 'MP' && p.tg && p.tg.parti === p.parti && p.tg.kini && p.tg.kini.sokong) { return true; }   // v16.83: sokongan dari luar
     if (jenis === 'MP') { return (g.BN + tambah) >= g.ambang; }
     if (jenis === 'ADUN') { return g.dun ? (g.dun.BN + tambah) >= g.dun.ambang : null; }
     return null;
@@ -1506,6 +1507,7 @@
     var rakan = Math.min(N.JUMLAH - parti, bulat(N.JUMLAH * antara(r, 0.14, 0.26)));
     var PASn = p && kodP(p) === 'TGSOLO' ? modul('MyPolitikTukarGabungan', 'tukar-gabungan.js').SOLO : p && kodP(p) === 'BERSATU' ? modul('MyPolitikBersatu', 'bersatu.js') : p && kodG(p) === 'PAS' ? modul('MyPolitikPAS', 'pas.js') : p && kodG(p) === 'PKR' ? modul('MyPolitikPKR', 'pkr.js') : p && kodP(p) === 'DAP' ? modul('MyPolitikDAP', 'dap.js') : p && kodP(p) === 'AMANAH' ? modul('MyPolitikAmanah', 'amanah.js') : p && kodG(p) === 'PSENDIRI' ? modul('MyPolitikPartiSendiri', 'parti-sendiri.js') : p && kodP(p) === 'PSM' ? modul('MyPolitikPSM', 'psm.js') : p && kodP(p) === 'BERSAMA' ? modul('MyPolitikBersama', 'bersama.js') : p && kodP(p) === 'MUDA' ? modul('MyPolitikMuda', 'muda.js') : p && kodP(p) === 'BERJASA' ? modul('MyPolitikBERJASA', 'berjasa.js') : p && kodP(p) === 'WARISAN' ? modul('MyPolitikWarisan', 'warisan.js') : null;   // v13.53: BERJASA (parti kecil); v13.34: PKR (PH) juga; v13.37: DAP
     if (PASn && PASn.kerusiParlimen) { var kpN = PASn.kerusiParlimen(pop, r), PKn = modul('MyPolitikPartiKecil', 'parti-kecil.js'); if (PKn) { kpN = PKn.kerusi(p, kpN, r); } parti = kpN.parti; rakan = kpN.rakan; if (adaMP && parti < 1) { parti = 1; } }   // v13.31: PN (PAS + rakan) ikut formula PAS
+    var TGs = p && p.tg ? modul('MyPolitikTukarGabungan', 'tukar-gabungan.js') : null, tsN = TGs && TGs.soloTeras(p) ? TGs.kerusiSolo(p, { parti: parti, rakan: rakan }, p.tahun, p.bulan) : null; if (tsN) { parti = tsN.parti; rakan = tsN.rakan; }   // v16.83
     var KB_N = { MCA: [0.08, 0.16], MIC: [0.03, 0.07], PPP: [0, 0.015] }[kodP(p)];             // v14.57 (audit PRU): MCA / MIC / PPP = bahagian kecil kerusi BN; selebihnya rakan BN
     if (KB_N) { var jumBN = parti, sendiriBN = bulat(jumBN * antara(r, KB_N[0], KB_N[1])); parti = sendiriBN; rakan = Math.min(N.JUMLAH - parti, rakan + jumBN - sendiriBN); }
     var PBm = modul('MyPolitikPembangkang', 'pembangkang.js'), bkN = PBm && PBm.bonusKerusi ? PBm.bonusKerusi(p) : 0;   // v13.50: Naratif Pembangkang (+1 kerusi setiap 5 mata melebihi 50)
@@ -1525,7 +1527,7 @@
     var penyandang = !!(pru.pmPenyandang && status === 'GABUNGAN' && adaMP);
     if (penyandang) { peluangPM = kongsi >= 0.5 ? 1 : clamp(peluangPM + N.PENYANDANG_PM, 0, 0.97); }
     var hasilN = { tahun: p.tahun, bulan: p.bulan, jumlah: N.JUMLAH, majoriti: N.MAJORITI, parti: parti, rakan: rakan, pembangkang: N.JUMLAH - parti - rakan,
-      status: status, bolehPM: !!adaMP, peluangPM: Math.round(peluangPM * 100), penyandang: penyandang, hubungan: Number(pru.hubunganGabungan) || 50, selesai: false, hasil: null };
+      status: status, bolehPM: !!adaMP, peluangPM: Math.round(peluangPM * 100), penyandang: penyandang, hubungan: Number(pru.hubunganGabungan) || 50, selesai: false, hasil: null }; if (tsN) { hasilN.lain = tsN.lain; }
     var GSn = p && p.parti === 'PSENDIRI' ? modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js') : null;
     if (GSn && GSn.gs(p)) {   // v16.14: gabungan sendiri: kerusi parti rakan dan tiga blok lain
       var rkS = GSn.kerusiRakan(p, p.tahun, p.bulan); hasilN.rakan = rkS.reduce(function (t, z) { return t + z.n; }, 0); var sS = parti + hasilN.rakan;
@@ -1718,6 +1720,7 @@
   }
 
   return {
+    namaPRN: namaPRN,
     CONFIG: CONFIG, PROFIL: PROFIL, IKON_PROFIL: IKON_PROFIL, PENGGANDA: PENGGANDA, JANJI: JANJI, TINDAKAN: TINDAKAN, FINAL: FINAL, KEJUTAN: KEJUTAN, KEJUTAN_PARTI: KEJUTAN_PARTI, KEJUTAN_PARTI_PELUANG: KEJUTAN_PARTI_PELUANG, pilihKejutan: pilihKejutan, KOS_RUNDING: KOS_RUNDING,
     setRng: function (f) { rngLalai = f || Math.random; },
     janaNasionalUji: function (p) { return janaNasional(p, getPRU(p), null, null, true); },      // v13.11: untuk ujian

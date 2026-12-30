@@ -63,7 +63,7 @@
     { id: 'kanser', ikon: '🧬', nama: 'Institut kanser dan jantung nasional', kos: 16, bulan: 32, kesan: { kesihatan: 8, pendidikan: 1 } }, { id: 'pesisir', ikon: '🌊', nama: 'Benteng pesisir dan tebatan banjir negara', kos: 22, bulan: 36, kesan: { alam: 8, ekonomi: 2 } },
     { id: 'digitalkerajaan', ikon: '📲', nama: 'Kerajaan digital sepenuhnya', kos: 7, bulan: 18, kesan: { integriti: 7, ekonomi: 1 } }, { id: 'hidrogen', ikon: '💧', nama: 'Hab hidrogen hijau', kos: 25, bulan: 34, kesan: { alam: 6, ekonomi: 4 } }
   ];
-  var CARA = { buka: { nama: 'Tender terbuka', kadar: 1, integriti: 1 }, segera: { nama: 'Jalan pantas', kadar: 1.3, integriti: -4, risiko: 10 } };
+  var CARA = { buka: { nama: 'Tender terbuka', kadar: 1, integriti: 1 }, laju: { nama: 'Tender terbuka dipercepat', kadar: 1.25, kos: 1.25, integriti: 1 }, segera: { nama: 'Jalan pantas', kadar: 1.3, integriti: -4, risiko: 10 } };
   function cari(L, id) { return L.filter(function (x) { return x.id === id; })[0] || null; }
 
   function tahap(p) { var K = KB(), k = K ? K.getKabinet(p) : {}; return k.hasGovernmentRole ? k.roleLevel : ''; }
@@ -140,9 +140,15 @@
   }
   function mulaProjek(id, cara) {
     var c = sedia(0), z = cari(PROJEK, id), C = CARA[cara]; if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (!z || !C) { return { ok: false, ralat: 'Projek tidak sah.' }; } var s = sebabProjek(c.p, c.x, z); if (s) { return { ok: false, ralat: s }; }
-    c.x.dana = b1(c.x.dana - z.kos * CONFIG.DANA.mulaKadar); c.x.projek.push({ id: id, cara: cara, maju: 0 }); guna(c.x, { integriti: C.integriti });
+    var awal = b1(z.kos * CONFIG.DANA.mulaKadar * (C.kos || 1)); if (c.x.dana < awal) { return { ok: false, ralat: 'Dana pembangunan tidak cukup.' }; } c.x.dana = b1(c.x.dana - awal); c.x.projek.push({ id: id, cara: cara, maju: 0 }); guna(c.x, { integriti: C.integriti });
     var r = simpan(c.x, { ap: -CONFIG.PROJEK_AP, ip: 15 }, 'Projek negara dilancarkan: ' + z.nama); if (!r.ok) { return r; } if (C.risiko) { var I = modul('MyPolitikIntegriti', 'integriti.js'); if (I && I.tambahRisiko) { I.tambahRisiko(C.risiko, 'projek negara tanpa tender terbuka'); } }
     return { ok: true, mesej: z.nama + ' dilancarkan (' + C.nama + ').' };
+  }
+
+  /** v16.83 (baris 320): percepatkan projek tender terbuka yang sedang berjalan. */
+  function percepat(id) {
+    var c = sedia(1), j = c.x && c.x.projek.filter(function (z) { return z.id === id; })[0], z = cari(PROJEK, id); if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (!j || !z || j.cara !== 'buka') { return { ok: false, ralat: 'Projek ini tidak boleh dipercepat.' }; }
+    j.cara = 'laju'; var r = simpan(c.x, { ap: -1 }, 'Projek negara dipercepat: ' + z.nama); return r.ok ? { ok: true, mesej: z.nama + ' dipercepat: siap 25% lebih cepat, kos bulanan lebih tinggi.' } : r;
   }
 
   /* ---------- 📜 Rekod penggal ---------- */
@@ -184,7 +190,7 @@
     if (p.tahun > (x.tahunDana || 0)) { x.tahunDana = p.tahun; x.dana = Math.min(CONFIG.DANA.had, b1(x.dana + CONFIG.DANA.setahun)); }
     /* projek terus berjalan walaupun PM bertukar */ var siapNama = '';
     x.projek = x.projek.filter(function (j) {
-      var z = cari(PROJEK, j.id), kos = z ? b1(z.kos * (1 - CONFIG.DANA.mulaKadar) / z.bulan) : 0; if (!z) { return false; }
+      var z = cari(PROJEK, j.id), kos = z ? z.kos * (1 - CONFIG.DANA.mulaKadar) / z.bulan * (CARA[j.cara].kos || 1) : 0; if (!z) { return false; }
       if (x.dana < kos) { if (pm && !j.henti) { ev.push({ jenis: 'legasi_pm', mesej: '🏗️ ' + z.nama + ' tergendala: dana pembangunan persekutuan habis.' }); } j.henti = true; return true; } j.henti = false;
       if (j.cara !== 'segera' && r() < CONFIG.LEWAT) { if (pm) { ev.push({ jenis: 'legasi_pm', mesej: '🏗️ ' + z.nama + ' lewat sebulan.' }); } return true; }
       x.dana = Math.max(0, b1(x.dana - kos * CARA[j.cara].kadar)); j.maju = b1(Math.min(100, j.maju + 100 / z.bulan * CARA[j.cara].kadar)); if (j.maju < 99.5) { return true; }
@@ -213,6 +219,6 @@
   /** Bilangan perkara yang menunggu (lencana sub-tab). */
   function menunggu(p) { if (!adalahPM(p) || !p.lpm) { return 0; } var x = getL(p); return (sidangBuka(p, x) ? 0 : 1) + (x.tawar ? 1 : 0) + (sebabPBB(p, x) ? 0 : 1) + (sebabOIC(p, x) ? 0 : 1) + (modul('MyPolitikPentasDunia', 'pentas-dunia.js') ? modul('MyPolitikPentasDunia', 'pentas-dunia.js').menunggu(p) : 0); }
 
-  return { CONFIG: CONFIG, UKURAN: UKURAN, NEGARA: NEGARA, AGENDA: AGENDA, PELABUR: PELABUR, SYARAT: SYARAT, PROJEK: PROJEK, CARA: CARA, adalahPM: adalahPM, adalahMB: adalahMB, getL: getL, kedudukan: kedudukan, lawat: lawat, ucapPBB: ucapPBB, sidangOIC: sidangOIC, tahunOIC: tahunOIC, sidang: sidang, pilihanAgenda: pilihanAgenda, rundingPelabur: rundingPelabur,
+  return { percepat: percepat, CONFIG: CONFIG, UKURAN: UKURAN, NEGARA: NEGARA, AGENDA: AGENDA, PELABUR: PELABUR, SYARAT: SYARAT, PROJEK: PROJEK, CARA: CARA, adalahPM: adalahPM, adalahMB: adalahMB, getL: getL, kedudukan: kedudukan, lawat: lawat, ucapPBB: ucapPBB, sidangOIC: sidangOIC, tahunOIC: tahunOIC, sidang: sidang, pilihanAgenda: pilihanAgenda, rundingPelabur: rundingPelabur,
     mulaProjek: mulaProjek, semasa: semasa, gred: gred, ayat: ayat, bonusKempen: bonusKempen, bonusWaris: bonusWaris, warisi: warisi, ketuaNegeri: ketuaNegeri, prosesBulan: prosesBulan, ringkasan: ringkasan, menunggu: menunggu };
 });

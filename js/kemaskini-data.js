@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.83', t:'2026-12-30', r:['Parti besar boleh keluar gabungan.','Major parties can leave their coalition.'], b:[
+      { i:'🚶', w:1, ke:'tindakan:parti', t:['Keluar gabungan','Leave the coalition'], d:['Presiden UMNO, PAS, PKR dan DAP boleh bersendirian atau bertukar gabungan. Perlu dua undian.','UMNO, PAS, PKR and DAP presidents can go alone or switch coalition. Two votes are needed.'] },
+      { i:'🏗️', w:2, ke:'tindakan:parti', t:['Tubuh gabungan baharu','Form a new coalition'], d:['Pilih nama dan dua atau tiga parti rakan.','Choose a name and two or three partner parties.'] },
+      { i:'🗺️', w:3, ke:'tindakan:parti', t:['Rakan di DUN','State assembly partners'], d:['Runding atau tamatkan kerjasama di DUN, berasingan daripada Parlimen.','Negotiate or end a state partnership, separately from Parliament.'] },
+      { i:'⏩', w:5, ke:'tindakan:kerajaan', t:['Projek negara lebih cepat','Faster national projects'], d:['Tender terbuka boleh dipercepat 25% dengan kos 25% lebih tinggi.','Open tenders can be sped up by 25% for 25% more cost.'] }
+    ], f:[['WARISAN kini boleh menyertai BN, PH atau PN.','WARISAN can now join BN, PH or PN.'],['Ahli Politik Bebas tidak lagi disebut sebagai ahli UMNO dalam akhbar.','Independents are no longer called UMNO members in the newspaper.'],['Calon Pengerusi Perhubungan kini datang dari negeri yang betul.','State liaison chairman candidates now come from the right state.'],['PRN Sarawak tidak lagi dipaparkan sebagai PRN Sabah.','The Sarawak state election is no longer shown as Sabah.']] },
     { v:'v16.82', t:'2026-12-30', r:['Parti kecil boleh menjadi besar.','Small parties can grow big.'], b:[
       { i:'📈', w:1, ke:'tindakan:parti', t:['Had Gerakan sehingga +30','Movement limit up to +30'], d:['Had naik apabila parti kecil menang kerusi atau memerintah negeri itu.','The limit rises when a small party wins seats in or governs a state.'] },
       { i:'🏰', w:2, ke:'tindakan:parti', t:['Kubu baharu','New strongholds'], d:['Menang di negeri yang sama dalam dua PRU berturut-turut menaikkan asas negeri itu.','Winning in the same state in two elections in a row raises its base.'] },

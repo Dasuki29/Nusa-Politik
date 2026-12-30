@@ -2710,7 +2710,8 @@
         var k = nz(p.negeri) + '|' + nz(p.bahagian); if (cache[k]) { return cache[k]; }
         var wp = /kuala lumpur|putrajaya|labuan|wilayah/i.test(p.negeri || ''), kod = null;
         var sendiri = fs.filter(function (f) { return nz(f.nama).indexOf(nz(p.bahagian)) >= 0 || (nz(p.bahagian) && nz(p.bahagian).indexOf(nz(f.nama)) >= 0); })[0];
-        if (sendiri) { kod = sendiri.negeri; }
+        var nfS = wp ? null : G.getFitur('negeri').filter(function (f) { return nz(f.nama) === nz(p.negeri); })[0];   // v16.83 (baris 322): negeri pemain dahulu, kemudian nama Bahagian
+        if (wp) { kod = '14'; } else if (nfS) { kod = nfS.id; } else if (sendiri) { kod = sendiri.negeri; }
         var WPK = ['14', '15', '16'];
         var senarai = fs.filter(function (f) { return kod ? (WPK.indexOf(kod) >= 0 ? WPK.indexOf(f.negeri) >= 0 : f.negeri === kod) : (wp && WPK.indexOf(f.negeri) >= 0); }).map(function (f) { return f.nama; });
         if (senarai.length) { cache[k] = senarai; }

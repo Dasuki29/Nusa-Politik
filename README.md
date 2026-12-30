@@ -427,6 +427,7 @@ node tools/ujian-usul-wakil.js   # v16.78: Usul rakyat dan ansuran rizab
 node tools/ujian-prestasi-exco.js   # v16.79: prestasi EXCO dan pasukan
 node tools/ujian-aduan-kecil.js   # hubungan adik-beradik, rekod disiplin, butang manifesto
 node tools/ujian-parti-tamat.js   # logo, bubar dan serah parti sendiri, pelan PRU parti kecil, Ir.
+node tools/ujian-parti-teras.js   # parti teras keluar gabungan, rakan DUN, WARISAN, projek dipercepat
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

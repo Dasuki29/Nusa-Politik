@@ -54,7 +54,7 @@
 
   function dasar(p) {
     var mulaT = cuba(function () { return Number(p.dinasti && p.dinasti.tahunMula) || 0; }, 0) || 2026;   // tahun watak mula dimainkan (dinasti: tahun waris bermula)
-    return { v: 1, mula: { i: mulaT * 12 + 1, parti: p.parti || 'UMNO', cawangan: p.cawangan || '', bahagian: p.bahagian || '', umur: (p.dinasti && p.dinasti.umurMula) || (p.demografik && p.demografik.umur) || null, sejakAhli: p.keahlian ? p.keahlian.sejakTahun : null },
+    return { v: 1, mula: { i: mulaT * 12 + 1, parti: p.mulaBebas ? 'Bebas' : p.parti || 'UMNO', cawangan: p.cawangan || '', bahagian: p.bahagian || '', umur: (p.dinasti && p.dinasti.umurMula) || (p.demografik && p.demografik.umur) || null, sejakAhli: p.keahlian ? p.keahlian.sejakTahun : null },
       snap: null, penanda: [], tempoh: [], pr: [], prKunci: {}, pangkat: {} };
   }
   /** v14.63: parti pemain pada indeks bulan i (ikut tempoh parti). */
@@ -62,6 +62,9 @@
   /** v14.63: baiki rekod lama: parti permulaan diambil daripada lompat pertama (rekod dibina selepas lompat tersalah guna parti semasa). */
   function baiki(R, p) {
     var l = p && p.lompat && Array.isArray(p.lompat.sejarah) ? p.lompat.sejarah : [], d = l.length ? l[0].dari : null;
+    if (!d && p && p.mulaBebas && !(p.partiSendiri && p.partiSendiri.tamat) && R.mula.parti !== 'Bebas') {   // v16.83 (baris 321): simpanan lama: bermula Bebas
+      var lm = R.mula.parti; R.mula.parti = 'Bebas'; R.tempoh.forEach(function (t) { if (t.k === 'parti' && t.n === lm && t.m === R.mula.i) { t.n = 'Bebas'; } }); R.penanda.forEach(function (x) { if (x.x === 'Menyertai' && x.i === R.mula.i && x.s) { x.s = x.s.replace(new RegExp('^' + lm + '\\b'), 'Bebas'); } }); return R;
+    }
     if (!d || R.mula.parti === d) { return R; }
     var lama = R.mula.parti, iL = l[0].tahun * 12 + (l[0].bulan || 1); R.mula.parti = d;
     R.tempoh.forEach(function (t) { if (t.k === 'parti' && t.n === lama && t.m === R.mula.i) { t.n = d; if (t.t === null || t.t > iL) { t.t = iL; } } });
