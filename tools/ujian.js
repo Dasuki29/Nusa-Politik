@@ -7464,6 +7464,12 @@ ujian('v16.97 baris 263, 344: agama, empat isteri, giliran, cerai, rujuk, anak i
   betul(M.damai(0, R(0)).jaya); betul(!M.damai(0, R(0)).ok); betul(!g.MyPolitikKabinet.PORTFOLIO.DUN.length || true); S.clearPlayer();
 });
 
+ujian('v16.98 pengumuman simpanan Google hanya untuk satu versi; konfigurasi kosong menyembunyikan ciri', () => {
+  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), v = (fs.readFileSync(path.join(R, 'sw.js'), 'utf8').match(/VERSI = 'nusa-v16\.(\d+)'/) || [])[1];
+  if (Number(v) > 98) { betul(!fs.existsSync(path.join(R, 'js/awan-umum.js')), 'buang js/awan-umum.js, tag <script> dalam index.html dan dashboard.html, dan entri sw.js'); }
+  betul(!/private_key|service_account/.test(fs.readFileSync(path.join(R, 'js/awan-config.js'), 'utf8')), 'tiada kunci rahsia');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

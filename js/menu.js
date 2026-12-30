@@ -86,6 +86,7 @@
     ev.preventDefault(); bk.click(); bk.focus();
   });
 
+  window.addEventListener('nusa:awan', segerak);   // v16.98: watak dibawa turun dari akaun Google
   if (btnKembali) { btnKembali.addEventListener('click', tunjukMenu); }
 
   /* v12.0: tali bendera kempen (segi tiga merah, putih, hitam, kuning) di atas menu */

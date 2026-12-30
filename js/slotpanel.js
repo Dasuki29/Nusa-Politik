@@ -83,7 +83,7 @@
     else if (a === 'import') { importWatak(); }
     else if (a === 'padam') {
       var ri = Sl.ringkasan(n);
-      if (window.confirm('Padam watak "' + (ri ? ri.nama : 'slot ' + n) + '" di slot ' + n + '? Tindakan ini tidak boleh dibatalkan.')) { Sl.padam(n); lukis('Slot ' + n + ' telah dipadam.'); }
+      if (window.confirm('Padam watak "' + (ri ? ri.nama : 'slot ' + n) + '" di slot ' + n + '? Tindakan ini tidak boleh dibatalkan.')) { Sl.padam(n); if (window.NusaAwan) { window.NusaAwan.selepasPadam(n); } lukis('Slot ' + n + ' telah dipadam.'); }
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { tutup(); } });
