@@ -8,6 +8,16 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.87 */
+  ["Anda sakit dan belum dirawat", "You are ill and untreated"],
+  ["Watak ini meninggal tanpa amaran", "This character died without warning"],
+  ["Pepijat dalam versi lepas menyembunyikan notis penyakit. Anda boleh menyambung watak ini.", "A bug in an earlier version hid the illness notices. You can continue this character."],
+  ["Sambung watak ini", "Continue this character"],
+  ["Watak anda disambung semula dan sudah sembuh.", "Your character continues and has recovered."],
+  ["Watak disambung semula", "Character restored"],
+  ["Anda sakit: {a} Tahap {b}. Pilih rawatan di Profil › Peribadi.", "You are ill: {a}, Stage {b}. Choose a treatment in Profile › Personal."],
+  ["Dimasukkan ke unit rawatan rapi", "Admitted to intensive care"],
+  ["Anda dimasukkan ke unit rawatan rapi kerana {a}. Dapatkan rawatan segera di Klinik. Jika berlaku lagi, anda boleh meninggal dunia.", "You are in intensive care because of {a}. Get treatment at the Clinic now. If this happens again, you could die."],
   /* v16.85 */
   ["had penyakit {a}", "illness limit {a}"],
   ["Risiko jatuh sakit bermula pada umur 40 dan naik jika Stres tinggi.", "The risk of illness starts at age 40 and rises with high Stress."],

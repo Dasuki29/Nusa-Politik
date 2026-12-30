@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.87', t:'2026-12-30', r:['Tiada lagi kematian mengejut akibat penyakit', 'No more sudden deaths from illness'], b:[
+      { i:'🏥', w:1, ke:'profil:peribadi', t:['Sambung watak yang mati mengejut', 'Continue a character who died suddenly'], d:['Watak yang meninggal akibat penyakit dalam v16.85 atau v16.86 boleh disambung dari rumusan kerjaya.', 'Characters who died of illness in v16.85 or v16.86 can be continued from the career summary.'] },
+      { i:'⚠️', w:2, t:['Amaran dahulu', 'Warning first'], d:['Penyakit hanya merebak selepas anda dimaklumkan. Kali pertama kritikal ialah amaran, bukan kematian.', 'Illness only spreads after you are told. The first critical event is a warning, not death.'] }
+    ], f:[['Laluan Profesional kini memaparkan notis penyakit apabila beberapa bulan berlalu.', 'The Professional path now shows illness notices when several months pass.']] },
     { v:'v16.86', t:'2026-12-30', r:['Simbol rosak dalam simpanan dipulihkan', 'Broken symbols in saves are repaired'], b:[], f:[['Simpanan yang memaparkan "â" menggantikan ✓ atau anak panah kini pulih sendiri apabila dibuka.', 'Saves that show "â" instead of ✓ or arrows now repair themselves when opened.']] },
     { v:'v16.85', t:'2026-12-30', r:['Klinik, penyakit dan rawatan; waris bertanding dalam PRK', 'Clinic, illness and treatment; heirs contest a by-election'], b:[
       { i:'🏥', w:1, ke:'profil:peribadi', t:['Klinik dan penyakit', 'Clinic and illness'], d:['Mulai umur 40, watak boleh jatuh sakit. Pilih rawatan sebelum penyakit merebak. Boleh dimatikan.', 'From age 40 your character can fall ill. Treat it before it spreads. You can turn this off.'] },

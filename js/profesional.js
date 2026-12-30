@@ -285,13 +285,14 @@
   }
   /** Maju satu giliran: tiga bulan takwim tanpa acara politik. Pilihan raya dilangkau (pemain mengundi sahaja). */
   function maju(o) {
-    var K = modul('MyPolitikCalendar', 'calendar.js'), P = modul('MyPolitikPRU', 'pru.js'), n = 0, m0 = Number(S().loadPlayer().myr) || 0, nb = tempo(get(S().loadPlayer())).bulan;
+    var K = modul('MyPolitikCalendar', 'calendar.js'), P = modul('MyPolitikPRU', 'pru.js'), n = 0, sk = [], m0 = Number(S().loadPlayer().myr) || 0, nb = tempo(get(S().loadPlayer())).bulan;
     for (var i = 0; i < nb; i++) {
       var p = S().loadPlayer(); if (!aktif(p)) { break; } if (p.pru && p.pru.aktif) { P.tidakBertanding({}); p = S().loadPlayer(); if (p.pru && p.pru.aktif) { p.pru.aktif = null; S().savePlayer(p); } } if (p.prk && p.prk.aktif) { p.prk.aktif = null; S().savePlayer(p); } if (p.harta && p.harta.menunggu) { p.harta.menunggu = null; S().savePlayer(p); }
       var r = K.majuBulan(); if (!r.ok) { return { ok: false, ralat: r.ralat, bulan: n }; } n++; p = S().loadPlayer(); if (p.tamat) { return { ok: true, tamat: true, bulan: n, peristiwa: [] }; }
+      sk = sk.concat((r.peristiwa || []).filter(function (z) { return z && (z.jenis === 'sakit' || z.jenis === 'hayat_amaran'); }));   // v16.87: notis kesihatan tidak dibuang
     }
     var p2 = S().loadPlayer(); if (p2.pru && p2.pru.aktif) { P.tidakBertanding({}); p2 = S().loadPlayer(); if (p2.pru && p2.pru.aktif) { p2.pru.aktif = null; S().savePlayer(p2); } }
-    var g = prosesGiliran(o), p3 = S().loadPlayer(); return { ok: true, bulan: n, peristiwa: g.peristiwa, dana: Math.round((Number(p3.myr) || 0) - m0) };
+    var g = prosesGiliran(o), p3 = S().loadPlayer(); return { ok: true, bulan: n, peristiwa: sk.concat(g.peristiwa), dana: Math.round((Number(p3.myr) || 0) - m0) };
   }
 
   /* ---------- masuk politik ---------- */

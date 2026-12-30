@@ -976,6 +976,7 @@
       }
     }
     $('r-tahun').textContent = labelTahun(p.tahun);
+    if (W.NusaPenyakitUI) { W.NusaPenyakitUI.jalur(p); }   // v16.87
     var seterusnya = E ? E.tahunPemilihanSeterusnya(p.tahun) : p.tahun;
     $('r-tahun-sub').textContent = (tk ? 'Bulan ' + tk.bulan + ' (' + tk.namaBulan + ') · ' : '') + (pem ? 'Pertandingan & kempen dibuka' : 'Perwakilan tahunan dibuka · jawatan ' + seterusnya);
     renderTakwim(p, tk);
@@ -1992,7 +1993,7 @@
       stat.push(['Integriti', (RW.sprm.dakwa ? RW.sprm.dakwa + ' kes SPRM' + (RW.sprm.penjara ? ' \u00B7 dipenjara' : RW.sprm.bebas ? ' \u00B7 dibebaskan' : '') : 'Tiada kes SPRM') + ' \u00B7 Hukuman disiplin ' + (t.hukumanDisiplin || 0) + (RW.pecat ? ' \u00B7 pernah dipecat' : '')]);
       baris.filter(function (b) { return /^(Gelaran kurniaan|Pendidikan|Gaya kepimpinan|Sokongan akar umbi)/.test(b[0]); }).forEach(function (b) { stat.push(b); });
       l.innerHTML = '<div class="legasi__kepala"><p class="legasi__kecil">Rumusan Kerjaya \u00B7 ' + esc(t.tajuk) + ' \u00B7 ' + RW.mula + '\u2013' + RW.akhir + '</p><h1>' + esc((W.MyPolitikGelaran && W.MyPolitikGelaran.awalan ? W.MyPolitikGelaran.awalan(p) : '') + p.nama) + '</h1><p class="legasi__gelaran">' + esc(gel[0].nama) + '</p></div>' +
-        '<div class="lg-cerita">' + RW.ceritaAyat.map(function (x, n) { return '<span' + jen((RW.ceritaJenama || [])[n]) + '>' + esc(x) + '</span>'; }).join(' ') + '</div>' + kenapaTamat(t) +   // v16.85: dahulu tertinggal dalam rumusan penuh
+        '<div class="lg-cerita">' + RW.ceritaAyat.map(function (x, n) { return '<span' + jen((RW.ceritaJenama || [])[n]) + '>' + esc(x) + '</span>'; }).join(' ') + '</div>' + kenapaTamat(t) + (W.NusaPenyakitUI ? W.NusaPenyakitUI.sambung(p) : '') +   // v16.85: dahulu tertinggal dalam rumusan penuh
         '<div class="lg-puncak">' + kad('Puncak parti', pk ? '<span' + jen(pk.pt) + '>' + esc(pk.n) + '</span>' : '\u2013', pk ? pk.l + ' \u00B7 ' + pk.tahun + ' thn' : '') + kad('Puncak kerajaan', gk ? esc(gk.n) : '\u2013', gk ? gk.l + ' \u00B7 ' + gk.tahun + ' thn' : '') +
           kad('Pilihan raya', prw.jumlah ? prw.menang + ' / ' + prw.jumlah + ' <span>menang</span>' : '<span>Tidak pernah bertanding</span>', prx.join(' \u00B7 ')) + '</div>' +
         (W.NusaPencapaian_UI && W.NusaPencapaian_UI.ringkas ? W.NusaPencapaian_UI.ringkas(S.loadPlayer()) : '') +   // v14.48: trofi kerjaya
@@ -2007,7 +2008,7 @@
         '<p class="legasi__nota">Simulasi permainan. Umur dan risiko kesihatan ialah angka permainan, bukan ramalan sebenar.</p>';
     } else
     l.innerHTML = '<div class="legasi__kepala"><p class="legasi__kecil">Rumusan Kerjaya \u00B7 ' + esc(t.tajuk) + '</p><h1>' + esc((W.MyPolitikGelaran && W.MyPolitikGelaran.awalan ? W.MyPolitikGelaran.awalan(p) : '') + p.nama) + '</h1><p class="legasi__gelaran">' + esc(gel[0].nama) + '</p></div>' +
-      '<p class="legasi__mesej">' + esc(t.mesej) + '</p>' + kenapaTamat(t) +
+      '<p class="legasi__mesej">' + esc(t.mesej) + '</p>' + kenapaTamat(t) + (W.NusaPenyakitUI ? W.NusaPenyakitUI.sambung(p) : '') +
       '<h2 class="legasi__sub">Gelaran Politik</h2><ul class="legasi__gelar">' + gel.map(function (g) { return '<li><span aria-hidden="true">' + g.ikon + '</span><div><b>' + esc(g.nama) + '</b><small>' + esc(g.huraian) + '</small></div></li>'; }).join('') + '</ul>' +
       '<h2 class="legasi__sub">Statistik Kerjaya</h2><div class="legasi__jadual">' + baris.map(function (b) { return '<div class="kv"><span>' + esc(b[0]) + '</span><b' + (b[2] ? ' data-jenama-parti="' + esc(b[2]) + '"' : '') + '>' + esc(b[1]) + '</b></div>'; }).join('') + '</div>' +   // v14.63
       (t.gayaHuraian ? '<p class="note" style="margin-top:12px">' + esc(t.gayaHuraian) + '</p>' : '') +

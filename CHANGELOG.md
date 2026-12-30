@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.87 — Penyakit: amaran sebelum kematian
+
+- Pepijat (Threads): laluan Profesional dan langkau bulan membuang notis `majuBulan`, jadi pemain meninggal tanpa tahu mereka sakit. Notis kini dipaparkan; jalur amaran di atas semua tab.
+- Merebak dan risiko dikira selepas pemain dimaklumkan (12 bulan tangguh); kali pertama kritikal = rawatan rapi. Risiko penyakit umur 40-an dikurangkan.
+- Watak yang meninggal tanpa amaran boleh disambung.
+
 ## v16.86 — Simbol rosak dalam simpanan
 
 - Baris 332: `js/save.js` pulihTeks: teks UTF-8 yang tersalah baca dipulihkan semasa memuatkan dan mengimport simpanan.

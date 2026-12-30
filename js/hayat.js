@@ -215,7 +215,7 @@
       if (ra && ra.ok) { peristiwa.push({ jenis: 'hayat_amaran', mesej: 'Anda dimasukkan ke hospital beberapa hari. Doktor menasihatkan anda berehat. Kesihatan −' + AM.turun + '. Jika berlaku lagi dalam tiga tahun, kerjaya anda boleh tamat.' }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; }
     }
     /* v16.85 (baris 328): penyakit tahap 2 dan 3 yang tidak sembuh */
-    var PYh = tryPenyakit(), rP = PYh ? PYh.risiko(p) : 0, akibat = ''; if (!sebab && rP > 0) { q = Math.min(0.95, q + rP); if (rng() < rP) { sebab = 'meninggal'; akibat = PYh.namaKini(p); } }
+    var PYh = tryPenyakit(), rP = PYh ? PYh.risiko(p) : 0, akibat = ''; if (!sebab && rP > 0) { q = Math.min(0.95, q + rP); if (rng() < rP) { var am = PYh.kritikal(); if (am) { peristiwa.push({ jenis: 'sakit', mesej: am }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; } sebab = 'meninggal'; akibat = PYh.namaKini(p); } }
     if (sebab) {
       var legasi = bina(p, sebab); if (akibat) { legasi.penyakit = akibat; } if (sebab !== 'had_umur') { legasi.risikoAkhir = Math.round(q * 1000) / 10; legasi.kesihatanAkhir = Number(p.kesihatan === undefined ? 100 : p.kesihatan); }   // v16.77 (baris 239): sebab dijelaskan
       var r = s.applyEffects({}, { kiraTindakan: false, patch: { tamat: legasi }, log: { tindakan: 'hayat', nama: legasi.tajuk + ' pada usia ' + umur, peringkat: 'hayat' } });

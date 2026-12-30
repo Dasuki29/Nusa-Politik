@@ -2,7 +2,8 @@
    Nusa Politik — js/penyakit.js   (v16.85, maklum balas baris 328 dan 330, mockup dipersetujui)
    🏥 Klinik, penyakit dan rawatan.
      - Klinik: pemeriksaan tahunan, rawatan biasa (Kesihatan +10), rehat di hospital (Kesihatan +25).
-     - Empat penyakit, satu pada satu masa, tiga tahap. Tahap 1 naik ke 2 selepas 8 bulan, 2 ke 3 selepas 10 bulan jika tidak dirawat.
+     - Empat penyakit, satu pada satu masa, tiga tahap. Tahap 1 naik ke 2 selepas 12 bulan, 2 ke 3 selepas 18 bulan jika tidak dirawat.
+       v16.87: kiraan bermula hanya selepas pemain dimaklumkan; kali pertama kritikal = amaran, bukan kematian.
      - Rawatan: hospital swasta, hospital kerajaan (5% kos), ubat dan rehat (tidak merebak). Kos naik ikut umur dan tahap.
      - Ahli Parlimen dan Menteri bayar separuh; insurans menanggung 60% penyakit yang bermula sekurang-kurangnya 3 bulan selepas dibeli.
      - Risiko meninggal (hayat.js, setiap Januari): Tahap 2 8%, Tahap 3 25%; separuh semasa dirawat.
@@ -26,8 +27,8 @@
     paru: { ikon: '🫁', nama: 'Penyakit paru-paru', umur: 50 }, ahmar: { ikon: '🧠', nama: 'Angin ahmar', umur: 55 }
   };
   var CONFIG = {
-    KADAR: [[70, 0.2], [60, 0.14], [50, 0.08], [40, 0.04]], STRES: 1.6, LEMAH: 1.5, GEJALA: 4, JEDA: 24,
-    TAHAP: { 1: { had: 70, rosak: 2, naik: 8, mati: 0, ap: 0 }, 2: { had: 55, rosak: 3, naik: 10, mati: 0.08, ap: 0 }, 3: { had: 40, rosak: 4, naik: 0, mati: 0.25, ap: 4 } },
+    KADAR: [[70, 0.2], [60, 0.14], [50, 0.07], [40, 0.025]], STRES: 1.6, LEMAH: 1.5, GEJALA: 4, JEDA: 24, TANGGUH: 12, KRITIKAL: 25,
+    TAHAP: { 1: { had: 70, rosak: 2, naik: 12, mati: 0, ap: 0 }, 2: { had: 55, rosak: 3, naik: 18, mati: 0.08, ap: 0 }, 3: { had: 40, rosak: 4, naik: 0, mati: 0.25, ap: 4 } },
     PERIKSA: 300, BIASA: { myr: 800, sihat: 10 }, WAD: { myr: 6000, ap: 4, sihat: 25, jeda: 6 },
     KOS: 20000, SIHAT: 20, INSURANS: { myr: 250, tanggung: 0.6, tunggu: 3 },
     RAWAT: { swasta: { ikon: '🏥', nama: 'Hospital swasta', bulan: 1, jaya: [85, 70, 50], kos: 1 }, kerajaan: { ikon: '🏛️', nama: 'Hospital kerajaan', bulan: 3, jaya: [70, 55, 35], kos: 0.05 }, ubat: { ikon: '🌿', nama: 'Ubat dan rehat', bulanan: 600 } },
@@ -39,7 +40,19 @@
   function had(p) { var k = kini(p); return k ? CONFIG.TAHAP[k.tahap].had : 100; }
   function rosak(p) { var k = kini(p); return k && !k.rawat ? CONFIG.TAHAP[k.tahap].rosak : 0; }
   /** js/hayat.js: risiko meninggal setahun (0-1). */
-  function risiko(p) { var k = kini(p); return k ? CONFIG.TAHAP[k.tahap].mati * (k.rawat ? 0.5 : 1) : 0; }
+  function risiko(p) { var k = kini(p); return k && k.kesan && k.sedar && idx(p) - k.sedar >= CONFIG.TANGGUH ? CONFIG.TAHAP[k.tahap].mati * (k.rawat ? 0.5 : 1) : 0; }
+  /** v16.87: pemain dimaklumkan; tempoh merebak dan risiko dikira dari sekarang. */
+  function tandaSedar(k, i) { if (k.sedar) { return; } k.kesan = true; k.sedar = i; if (CONFIG.TAHAP[k.tahap].naik) { k.naik = i + CONFIG.TAHAP[k.tahap].naik; } }
+  /** js/hayat.js: kali pertama kritikal menjadi amaran. Pulang mesej, atau '' jika amaran sudah diberi. */
+  function kritikal() {
+    var p = S().loadPlayer(), x = get(p), k = x.kini; if (!k || k.amaran) { return ''; } k.amaran = idx(p); var sht = Number(p.kesihatan === undefined ? 100 : p.kesihatan), r = simpan(x, {}, 'Dimasukkan ke unit rawatan rapi', { kesihatan: Math.max(5, sht - CONFIG.KRITIKAL) });
+    return r.ok ? 'Anda dimasukkan ke unit rawatan rapi kerana ' + JENIS[k.id].nama + '. Dapatkan rawatan segera di Klinik. Jika berlaku lagi, anda boleh meninggal dunia.' : '';
+  }
+  /** v16.87: watak yang meninggal akibat penyakit tanpa amaran (pepijat v16.85 dan v16.86) boleh disambung sekali. */
+  function bolehPulih(p) { var t = p && p.tamat, k = p && p.sakit && p.sakit.kini; return !!(t && t.penyakit && !(k && k.amaran)); }
+  function pulih() {
+    var p = S().loadPlayer(); if (!bolehPulih(p)) { return { ok: false, ralat: 'Tidak tersedia.' }; } var x = get(p); x.kini = null; x.jeda = idx(p) + CONFIG.JEDA; x.akhir = idx(p); return Object.assign(simpan(x, {}, 'Watak disambung semula', { tamat: null, kesihatan: 80 }), { mesej: 'Watak anda disambung semula dan sudah sembuh.' });
+  }
   function namaKini(p) { var k = kini(p); return k ? JENIS[k.id].nama : ''; }
   function bantuan(p) { var P = modul('MyPolitikPRU', 'pru.js'), K = modul('MyPolitikKabinet', 'kabinet.js'), k = K && K.getKabinet ? K.getKabinet(p) : null; return !!((P && P.pegang && P.pegang(p, 'MP')) || (k && k.hasGovernmentRole && /MENTERI/.test(k.roleLevel))); }
   function insuransSah(p) { var x = get(p); return !!(x.insurans && x.kini && x.insurans <= x.kini.mula - CONFIG.INSURANS.tunggu); }
@@ -59,7 +72,7 @@
   function klinik(a) {
     var p = S().loadPlayer(), e = semak(p, a), x, r; if (e) { return { ok: false, ralat: e }; } x = get(p);
     if (a === 'periksa') {
-      x.periksa = parseInt(p.tahun, 10); var ada = !!x.kini; if (ada) { x.kini.kesan = true; } r = simpan(x, { myr: -CONFIG.PERIKSA }, 'Pemeriksaan kesihatan'); if (!r.ok) { return r; }
+      x.periksa = parseInt(p.tahun, 10); var ada = !!x.kini; if (ada) { tandaSedar(x.kini, idx(p)); } r = simpan(x, { myr: -CONFIG.PERIKSA }, 'Pemeriksaan kesihatan'); if (!r.ok) { return r; }
       return { ok: true, sakit: ada, mesej: ada ? 'Doktor mengesan ' + JENIS[x.kini.id].nama + ' Tahap ' + x.kini.tahap + '. Pilih rawatan.' : 'Keputusan baik. Tiada penyakit dikesan.' };
     }
     if (a === 'biasa') { x.biasa = idx(p); r = simpan(x, { myr: -CONFIG.BIASA.myr }, 'Rawatan biasa di klinik'); if (r.ok) { sihatkan(CONFIG.BIASA.sihat); } return r.ok ? { ok: true, mesej: 'Rawatan selesai. Kesihatan bertambah.' } : r; }
@@ -86,19 +99,20 @@
         var jaya = r() * 100 < CONFIG.RAWAT[k.rawat.cara].jaya[k.tahap - 1];
         if (jaya) { x.kini = null; x.jeda = i + CONFIG.JEDA; patch.kesihatan = Math.min(100, sht + CONFIG.SIHAT); kata('Rawatan berjaya. Anda sembuh daripada ' + nm + '.'); } else { k.rawat = null; k.naik = Math.max(k.naik, i + 3); kata('Rawatan ' + nm + ' belum berjaya. Anda boleh mencuba lagi.'); }
       } else if (k.rawat) { patch.ap = Math.max(0, apB - CONFIG.DIRAWAT.ap); patch.stress = Math.max(0, (Number(p.stress) || 0) + CONFIG.DIRAWAT.stres); k.naik += 1; }
+      if (x.kini && k.kesan && !k.sedar) { tandaSedar(k, i); kata('Anda sakit: ' + nm + ' Tahap ' + k.tahap + '. Pilih rawatan di Profil › Peribadi.'); }   // simpanan v16.85
       if (x.kini && !k.rawat) {
         patch.kesihatan = Math.max(1, sht - T.rosak); if (T.ap) { patch.ap = Math.max(0, apB - T.ap); }
-        if (!k.kesan && i - k.mula >= CONFIG.GEJALA) { k.kesan = true; kata('Anda jatuh sakit. Doktor mengesahkan ' + nm + ' Tahap ' + k.tahap + '. Pilih rawatan di Profil › Peribadi.'); }
-        if (T.naik && i >= k.naik) { k.tahap += 1; k.naik = i + CONFIG.TAHAP[k.tahap].naik; k.kesan = true; kata(nm + ' anda merebak ke Tahap ' + k.tahap + '. Risiko meninggal ' + Math.round(CONFIG.TAHAP[k.tahap].mati * 100) + '% setahun jika tidak dirawat.'); }
+        if (!k.kesan && i - k.mula >= CONFIG.GEJALA) { tandaSedar(k, i); kata('Anda jatuh sakit. Doktor mengesahkan ' + nm + ' Tahap ' + k.tahap + '. Pilih rawatan di Profil › Peribadi.'); }
+        if (T.naik && k.sedar && i >= k.naik) { k.tahap += 1; k.naik = i + CONFIG.TAHAP[k.tahap].naik; k.kesan = true; kata(nm + ' anda merebak ke Tahap ' + k.tahap + '. Risiko meninggal ' + Math.round(CONFIG.TAHAP[k.tahap].mati * 100) + '% setahun jika tidak dirawat.'); }
       }
     }
     simpan(x, kes, '', patch); return { peristiwa: ev };
   }
   function keadaan(p) {
     var x = get(p), k = kini(p), u = umur(p), nampak = k && k.kesan ? k : null;
-    return { padam: !!x.padam, insurans: !!x.insurans, sah: insuransSah(p), bantuan: bantuan(p), umur: u, sakit: nampak ? { id: k.id, ikon: JENIS[k.id].ikon, nama: JENIS[k.id].nama, tahap: k.tahap, naik: CONFIG.TAHAP[k.tahap].naik && !k.rawat ? Math.max(1, k.naik - idx(p)) : 0, rawat: k.rawat ? { nama: CONFIG.RAWAT[k.rawat.cara].nama, baki: k.rawat.siap ? Math.max(1, k.rawat.siap - idx(p)) : 0 } : null, T: CONFIG.TAHAP[k.tahap], risiko: risiko(p) } : null,
+    return { padam: !!x.padam, insurans: !!x.insurans, sah: insuransSah(p), bantuan: bantuan(p), umur: u, sakit: nampak ? { id: k.id, ikon: JENIS[k.id].ikon, nama: JENIS[k.id].nama, tahap: k.tahap, naik: CONFIG.TAHAP[k.tahap].naik && k.sedar && !k.rawat ? Math.max(1, k.naik - idx(p)) : 0, rawat: k.rawat ? { nama: CONFIG.RAWAT[k.rawat.cara].nama, baki: k.rawat.siap ? Math.max(1, k.rawat.siap - idx(p)) : 0 } : null, T: CONFIG.TAHAP[k.tahap], risiko: risiko(p) } : null,
       semak: { periksa: semak(p, 'periksa'), biasa: semak(p, 'biasa'), wad: semak(p, 'wad'), insurans: semak(p, 'insurans') },
       rawatan: nampak ? Object.keys(CONFIG.RAWAT).map(function (a) { var R = CONFIG.RAWAT[a]; return { id: a, ikon: R.ikon, nama: R.nama, bulan: R.bulan || 0, jaya: R.jaya ? R.jaya[k.tahap - 1] : 0, kos: kos(p, a), sebab: semak(p, a) }; }) : [] };
   }
-  return { CONFIG: CONFIG, JENIS: JENIS, get: get, kini: kini, had: had, rosak: rosak, risiko: risiko, namaKini: namaKini, kosPenuh: kosPenuh, kos: kos, semak: semak, klinik: klinik, togol: togol, peluangSebulan: peluangSebulan, prosesBulan: prosesBulan, keadaan: keadaan, rm: rm };
+  return { kritikal: kritikal, bolehPulih: bolehPulih, pulih: pulih, CONFIG: CONFIG, JENIS: JENIS, get: get, kini: kini, had: had, rosak: rosak, risiko: risiko, namaKini: namaKini, kosPenuh: kosPenuh, kos: kos, semak: semak, klinik: klinik, togol: togol, peluangSebulan: peluangSebulan, prosesBulan: prosesBulan, keadaan: keadaan, rm: rm };
 });

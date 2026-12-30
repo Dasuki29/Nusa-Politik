@@ -63,7 +63,7 @@
     while (n < 24) {
       p = S.loadPlayer(); if (!p || p.tamat || SL.idx(p) >= sas || (p.tyt && (p.tyt.tawaran || p.tyt.aktif)) || !SL.sasaranLangkau(p)) { break; }
       var r = K.majuBulan(); n++; if (!r.ok) { lapor({ ok: false, ralat: r.ralat }); return; }
-      if (r.profil && r.profil.tamat) { break; }
+      if (r.profil && r.profil.tamat) { break; } var skt = (r.peristiwa || []).filter(function (z) { return z && (z.jenis === 'sakit' || z.jenis === 'hayat_amaran'); }); if (skt.length) { if (UI().render) { UI().render(); } await UI().modal({ tajuk: '🏥 Klinik', isi: skt.map(function (z) { return '<p>' + z.mesej + '</p>'; }).join('') }); break; }   // v16.87
     }
     p = S.loadPlayer();
     var msg = p && p.tyt && p.tyt.tawaran ? 'Tawaran Istana diterima: lihat kad Laluan Yang di-Pertua Negeri.' : p && p.selepas && p.selepas.limbo ? 'Laluan Yang di-Pertua Negeri tidak berjaya. Pilih Duta Malaysia (jika layak) atau bersara sepenuhnya di kad Selepas Politik (tab Profil).' : 'Masa berlalu ' + n + ' bulan.';
