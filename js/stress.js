@@ -106,6 +106,9 @@
   function bebanJawatan(p) { return Math.round(pecahanBeban(p).reduce(function (m, x) { return m + x.efektif; }, 0)) + apJawatan(p) * AP_JAWATAN.stress; }
   /** v14.49: had kesihatan maksimum ikut umur. */
   function hadKesihatan(u) { for (var i = 0; i < CONFIG.HAD_UMUR.length; i++) { if (u && u >= CONFIG.HAD_UMUR[i][0]) { return CONFIG.HAD_UMUR[i][1]; } } return 100; }
+  /** v16.85: penyakit menurunkan had dan kesihatan bulanan (js/penyakit.js). */
+  function PYk() { return modul('MyPolitikPenyakit', 'penyakit.js'); }
+  function hadP(p, u) { var Y = PYk(); return Math.min(hadKesihatan(u), Y ? Y.had(p) : 100); }
   function hadkan(asal, baru, had) { return baru > asal ? Math.min(baru, Math.max(asal, had)) : baru; }
   function idxB(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function getRehat(p) { var r = p && p.rehat && typeof p.rehat === 'object' ? p.rehat : {}; return { bulan: Number(r.bulan) || 0, cuti: Number(r.cuti) || 0 }; }
@@ -179,9 +182,10 @@
 
   /** Ringkasan untuk UI. */
   function ringkasan(p) {
-    var n = nilai(p), beban = bebanEfektif(p), u = umur(p), pulih = pemulihanEfektif(p), pj = dipenjara(p), had = hadKesihatan(u), kk = kadarKesihatan(n.stress, u);
+    var n = nilai(p), beban = bebanEfektif(p), u = umur(p), pulih = pemulihanEfektif(p), pj = dipenjara(p), had = hadP(p, u), kk = kadarKesihatan(n.stress, u);
     if (pj) { beban = CONFIG.PENJARA; pulih = 0; kk = Math.min(0, kk); }
     if (kk > 0 && n.kesihatan >= had) { kk = 0; }
+    var Yk = PYk(); if (Yk) { kk -= Yk.rosak(p); }
     return {
       stress: n.stress, kesihatan: n.kesihatan, labelStress: labelStress(n.stress), labelKesihatan: labelKesihatan(n.kesihatan),
       bilJawatan: senaraiJawatan(p).length, pecahan: pecahanBeban(p), beban: beban, pulih: pulih, bersih: beban - pulih, kadarKesihatan: kk, risikoTambahan: risikoTambahan(p),
@@ -200,7 +204,7 @@
     var s = S(), p = s && s.loadPlayer();
     if (!p) { return { ok: false }; }
     var ds = Number(d && d.stress) || 0, R = root.MyPolitikRival; if (R && ds > 0) { ds = Math.round(ds * R.pengali(p, 'stress')); }   // v7.28: hanya kenaikan stress dilaras
-    var n = nilai(p), ns = clamp(n.stress + ds, 0, 100), nk = hadkan(n.kesihatan, clamp(n.kesihatan + (Number(d && d.kesihatan) || 0), 0, 100), hadKesihatan(umur(p)));   // v14.49: had umur
+    var n = nilai(p), ns = clamp(n.stress + ds, 0, 100), nk = hadkan(n.kesihatan, clamp(n.kesihatan + (Number(d && d.kesihatan) || 0), 0, 100), hadP(p, umur(p)));   // v14.49: had umur
     var r = s.applyEffects({}, { kiraTindakan: false, patch: { stress: ns, kesihatan: nk } });
     return { ok: !!(r && r.ok), stress: ns, kesihatan: nk };
   }
@@ -255,7 +259,7 @@
     if (!p || p.tamat) { return { peristiwa: ev, tamat: (p && p.tamat) || null }; }
     var n = nilai(p), pj = dipenjara(p), beban = pj ? CONFIG.PENJARA : bebanEfektif(p), baruS = clamp(n.stress + beban - (pj ? 0 : pemulihanEfektif(p)), 0, 100);
     var u = umur(p), dK = kadarKesihatan(baruS, u); if (pj) { dK = Math.min(0, dK); }                 // v14.49: penjara
-    var baruK = hadkan(n.kesihatan, clamp(n.kesihatan + dK, 0, 100), hadKesihatan(u));
+    var baruK = hadkan(n.kesihatan, clamp(n.kesihatan + dK, 0, 100), hadP(p, u));
     s.applyEffects({}, { kiraTindakan: false, patch: { stress: baruS, kesihatan: baruK } });
 
     var T = CONFIG.AMBANG_STRESS;

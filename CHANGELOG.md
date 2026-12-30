@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.85 — Klinik, penyakit dan PRK waris
+
+- Baris 328 dan 330: `js/penyakit.js`, `js/penyakit-ui.js`: klinik, empat penyakit tiga tahap, rawatan, insurans, togol. Had Kesihatan dan risiko disambung ke `js/stress.js` dan `js/hayat.js`.
+- `js/keluarga.js` prkWaris, `js/prk.js`: kerusi pemain yang tamat dikosongkan; waris bertanding dalam PRK selepas 2 bulan. Jawatan ADUN yang waris menangi sendiri kekal.
+- Pepijat: "Kenapa?" (baris 239) tidak muncul dalam rumusan kerjaya penuh.
+
 ## v16.84 — Gelaran profesional, tukar nama, kutipan bersih, notis pencen
 
 - Baris 328: gelaran Ts., Gs., Sr., TPr. dan Ar. selain Ir. (`js/pendidikan.js` PROF); bidang baharu Ukur, Perancangan Bandar, Geospatial. Peluang lobi GLC +10% (sektor sepadan) atau +4%.

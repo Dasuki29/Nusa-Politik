@@ -120,6 +120,7 @@
     o = o || {};
     var p = S().loadPlayer(), prk = getPRK(p), pru = PRU().getPRU(p), r = rng(o);
     if (!p || p.tamat) { return { ok: false, peristiwa: [] }; }
+    if (p.prkWaris && !o.waris) { return { ok: false, peristiwa: [], ralat: 'PRK kerusi keluarga menunggu.' }; }   // v16.85
     if (pru.aktif || prk.aktif) { return { ok: false, peristiwa: [], ralat: 'Pilihan raya lain sedang berlangsung.' }; }
     if (!o.paksa) {
       var now = idx(p), jadual = pru.tahunPRU * 12 + pru.bulanPRU;
@@ -145,6 +146,7 @@
       hari: 0, hariBaki: CONFIG.HARI, voterSupport: 0, campaignFunds: 0, jentera: 70, dermaGuna: 0, log: [],
       partiPopulariti: clamp(Math.round(45 + ((Number(p.reputasi) || 50) - 50) * 0.3 + sentimenNasional(p) * 0.3), 25, 75), sentimenSemasa: sentimenNasional(p)
     };
+    if (o.waris) { prk.aktif.waris = { restu: o.waris.restu, simpati: o.waris.simpati }; if (o.waris.nama) { prk.aktif.nama = o.waris.nama; } }   // v16.85
     if (o.lompat) { prk.aktif.lompat = true; }
     if (o.bebas) { prk.aktif.bebas = true; prk.aktif.pertahan = false; prk.aktif.partiPopulariti = popBebas(p); }   // v14.66: keahlian terhenti, bertanding Bebas                                  // v13.51: kerusi dikosongkan selepas lompat parti (pencalonan dijamin)
     var kes = simpan(prk, {}, { log: { tindakan: 'prk_isytihar', nama: 'Kekosongan kerusi ' + (jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + prk.aktif.nama + ': ' + SEBAB[sebab], peringkat: 'bulan' } });
@@ -159,6 +161,11 @@
     var prk = getPRK(p), r = rng(o);
     prk.sentimen = r1(clamp((Number(prk.sentimen) || 0) * CONFIG.SENTIMEN_SUSUT + antara(r, -CONFIG.SENTIMEN_RAWAK, CONFIG.SENTIMEN_RAWAK), -CONFIG.SENTIMEN_MAKS, CONFIG.SENTIMEN_MAKS));
     simpan(prk, {});
+    var w = p.prkWaris; if (w) {   // v16.85 (baris 328): kerusi yang dikosongkan ibu atau bapa
+      if (idx(p) < w.i) { return { peristiwa: [] }; }
+      var t = PRU().getPRU(p).aktif ? { peristiwa: [] } : triggerByElection({ paksa: true, jenis: w.jenis, sebab: w.sebab, pertahan: true, waris: w, rng: o && o.rng });
+      S().applyEffects({}, { kiraTindakan: false, patch: { prkWaris: null } }); return { peristiwa: t.peristiwa };
+    }
     return { peristiwa: triggerByElection(o).peristiwa };
   }
 
@@ -169,6 +176,7 @@
     var prk = getPRK(p), a = prk.aktif;
     if (!a) { return null; }
     var kl = PRU().kelayakan(p)[a.jenis], c = CONFIG[a.jenis];
+    if (a.waris && !a.bebas) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: 0, peluang: a.waris.restu, waris: true }; }   // v16.85
     if (a.lompat || a.bebas) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100, bebas: !!a.bebas }; }
     if (dipecatK(p)) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100, bebas: true, bebasBaru: true }; }   // v15.16: dipecat -> bertanding Bebas (dahulu tiada pilihan)   // v13.51: bekas penyandang yang lompat parti
     return { boleh: kl.boleh, sebab: kl.sebab, ipMin: kl.ipMin, minPeruntukan: c.minPeruntukan, peluang: clamp(kl.peluang + Math.round(CONFIG.TERIMA_BONUS * 100), 20, 95) };
@@ -186,8 +194,8 @@
       return { ok: true, diluluskan: true, mesej: 'Anda menghantar borang pencalonan sebagai calon Bebas untuk PRK ' + a.nama + '. Tetapkan peruntukan kempen kilat.' };
     }
     if (rng(o)() * 100 < kl.peluang) {
-      a.fasa = 'calon';
-      simpan(prk, {}, { log: { tindakan: 'prk_calon', nama: 'Dicalonkan PRK ' + a.nama, peringkat: 'ahli' } });
+      a.fasa = 'calon'; var kr = a.waris ? Math.max(0, CONFIG[a.jenis].minPeruntukan - (Number(p.myr) || 0)) : 0;   // v16.85: parti menanggung kekurangan kempen waris
+      simpan(prk, kr ? { myr: kr } : {}, { pindahan: true, log: { tindakan: 'prk_calon', nama: 'Dicalonkan PRK ' + a.nama, peringkat: 'ahli' } });
       return { ok: true, diluluskan: true, mesej: 'Anda dicalonkan untuk PRK ' + a.nama + '. Tetapkan peruntukan kempen kilat.' };
     }
     var rek = { jenis: a.jenis, kerusi: a.nama, hasil: 'ditolak', tahun: p.tahun, bulan: p.bulan };
@@ -395,7 +403,7 @@
     s1 += (to - P78.TURNOUT[a.candidateType]) * M78.kesan * (s1 >= 50 ? 1 : -1);
     if (a.mengundi.arahan === 'gerak') { s1 += M78.gerak.s1; }
     if (!Pk.adaPACA(a) && (Number(a.jentera) || 0) < M78.tanpaPaca.jentera) { s1 += M78.tanpaPaca.s1; }
-    s1 = clamp(s1 - Pk.potongKhas(a), 5, 95);
+    s1 = clamp(s1 - Pk.potongKhas(a) + (a.waris ? Number(a.waris.simpati) || 0 : 0), 5, 95);
     var lawan = 100 - s1, menang = s1 > lawan, c = CONFIG[a.jenis];
     var jumlah = Math.round(antara(r, c.pengundi[0], c.pengundi[1]) * 0.7 / 100) * 100;     // keluar mengundi PRK lebih rendah
     var majPct = Math.abs(s1 - lawan);

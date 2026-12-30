@@ -61,10 +61,11 @@
 
   /** Ringkasan untuk UI: { umur, risiko (0-1), peratus, label, tamat }. */
   function ringkasan(p) {
-    var u = umurSemasa(p), st = St(), tb = st && st.risikoTambahan ? st.risikoTambahan(p) : 0, r = Math.min(0.95, risikoTahunan(u) + tb);   // v5.6: kesihatan lemah menambah risiko
+    var u = umurSemasa(p), st = St(), tb = st && st.risikoTambahan ? st.risikoTambahan(p) : 0, PYr = tryPenyakit(); if (PYr) { tb += PYr.risiko(p); } var r = Math.min(0.95, risikoTahunan(u) + tb);   // v5.6: kesihatan lemah menambah risiko
     return { umur: u, risiko: r, peratus: Math.round(r * 1000) / 10, label: labelRisiko(r), nampakRisiko: u !== null && (u >= CONFIG.UMUR_RISIKO_MULA || tb > 0), tamat: (p && p.tamat) || null };
   }
 
+  function tryPenyakit() { return root.MyPolitikPenyakit || (typeof require === 'function' ? tryReq('./penyakit.js') : null); }
   function sudahTamat(p) { return !!(p && p.tamat); }
 
   /* ------------------------------------------------------------------------
@@ -213,8 +214,10 @@
       var ra = s.applyEffects({}, { kiraTindakan: false, patch: { amaranSihat: parseInt(p.tahun, 10), kesihatan: Math.max(0, sht - AM.turun) }, log: { tindakan: 'hayat_amaran', nama: 'Amaran kesihatan: dimasukkan ke hospital', peringkat: 'hayat' } });
       if (ra && ra.ok) { peristiwa.push({ jenis: 'hayat_amaran', mesej: 'Anda dimasukkan ke hospital beberapa hari. Doktor menasihatkan anda berehat. Kesihatan −' + AM.turun + '. Jika berlaku lagi dalam tiga tahun, kerjaya anda boleh tamat.' }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; }
     }
+    /* v16.85 (baris 328): penyakit tahap 2 dan 3 yang tidak sembuh */
+    var PYh = tryPenyakit(), rP = PYh ? PYh.risiko(p) : 0, akibat = ''; if (!sebab && rP > 0) { q = Math.min(0.95, q + rP); if (rng() < rP) { sebab = 'meninggal'; akibat = PYh.namaKini(p); } }
     if (sebab) {
-      var legasi = bina(p, sebab); if (sebab !== 'had_umur') { legasi.risikoAkhir = Math.round(q * 1000) / 10; legasi.kesihatanAkhir = Number(p.kesihatan === undefined ? 100 : p.kesihatan); }   // v16.77 (baris 239): sebab dijelaskan
+      var legasi = bina(p, sebab); if (akibat) { legasi.penyakit = akibat; } if (sebab !== 'had_umur') { legasi.risikoAkhir = Math.round(q * 1000) / 10; legasi.kesihatanAkhir = Number(p.kesihatan === undefined ? 100 : p.kesihatan); }   // v16.77 (baris 239): sebab dijelaskan
       var r = s.applyEffects({}, { kiraTindakan: false, patch: { tamat: legasi }, log: { tindakan: 'hayat', nama: legasi.tajuk + ' pada usia ' + umur, peringkat: 'hayat' } });
       peristiwa.push({ jenis: 'hayat', mesej: legasi.mesej });
       return { peristiwa: peristiwa, tamat: legasi, umur: umur, risiko: q, ralat: r && r.ok ? null : (r && r.ralat) };

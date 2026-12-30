@@ -203,6 +203,7 @@ Modul utama dalam `js/`:
 | `js/parti-kecil.js`, `-ui.js` | Parti kecil: tahap negeri, kubu, pelan bertanding, kerusi sasaran, unjuran |
 | `js/nama-pemain.js` | v16.84 tukar nama pemain |
 | `js/sumbangan.js`, `js/sumbangan-ui.js` | v16.84 kutipan dana bersih, kad nama |
+| `js/penyakit.js`, `js/penyakit-ui.js` | v16.85 klinik, penyakit dan rawatan |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -431,6 +432,7 @@ node tools/ujian-aduan-kecil.js   # hubungan adik-beradik, rekod disiplin, butan
 node tools/ujian-parti-tamat.js   # logo, bubar dan serah parti sendiri, pelan PRU parti kecil, Ir.
 node tools/ujian-parti-teras.js   # parti teras keluar gabungan, rakan DUN, WARISAN, projek dipercepat
 node tools/ujian-nama-gelaran.js   # tukar nama, gelaran profesional, kutipan dana bersih
+node tools/ujian-penyakit.js   # klinik, rawatan, togol, PRK waris
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

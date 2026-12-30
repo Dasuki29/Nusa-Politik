@@ -7288,6 +7288,27 @@ ujian('v16.84: gelaran profesional, GLC, tukar nama, pencen bermula dan kutipan 
   P.tetap({ kabinet: null, pencen: { khid: { MP: { b: 60, g: 16000 } }, akhir: '', mula: false, waris: null }, demografik: Object.assign({}, L().demografik, { umur: 55 }) }); const e = PN.prosesBulan().peristiwa; betul(e.some((z) => z.jenis === 'pencen_mula' && /mula dibayar/.test(z.mesej)), 'pencen mula'); S.clearPlayer();
 });
 
+ujian('v16.85 baris 328, 330: penyakit, klinik, risiko, togol dan PRK waris', () => {
+  const Y = g.MyPolitikPenyakit, ST = g.MyPolitikStres, H = g.MyPolitikHayat, K = g.MyPolitikKeluarga, PRU = g.MyPolitikPRU, PK = g.MyPolitikPRK, L = () => S.loadPlayer(), R = (n) => () => n, maju = (n) => { const m = L().tahun * 12 + L().bulan - 1 + (n || 1); P.tetap({ tahun: Math.floor(m / 12), bulan: m % 12 + 1 }); };
+  sama(Y.kosPenuh(40, 1), 20000); sama(Y.kosPenuh(58, 1), 38000); sama(Y.kosPenuh(70, 1), 50000); sama(Y.kosPenuh(70, 3), 200000);
+  P.daftar({ umur: 30 }); P.tetap({ stress: 90 }); sama(Y.peluangSebulan(L()), 0); Y.prosesBulan({ rng: R(0) }); betul(!Y.kini(L()), 'bawah 40 tidak sakit');
+  P.daftar({ umur: 58 }); P.tetap({ myr: 300000, ap: 20, stress: 10, kesihatan: 90, kabinet: null }); betul(Y.klinik('periksa').ok); betul(!Y.klinik('periksa').ok);
+  Y.prosesBulan({ rng: R(0) }); const k = Y.kini(L()); betul(k && k.tahap === 1 && !k.kesan); sama(Y.had(L()), 70); betul(!Y.klinik('swasta').ok, 'belum dikesan'); sama(ST.ringkasan(L()).hadKesihatan, 70);
+  for (let i = 0; i < 4; i++) { maju(); Y.prosesBulan({ rng: R(0.99) }); } betul(Y.kini(L()).kesan); sama(L().kesihatan, 82); sama(Y.kos(L(), 'swasta'), 38000); sama(Y.kos(L(), 'kerajaan'), 1900);
+  for (let i = 0; i < 4; i++) { maju(); Y.prosesBulan({ rng: R(0.99) }); } sama(Y.kini(L()).tahap, 2); sama(Y.risiko(L()), 0.08); for (let i = 0; i < 10; i++) { maju(); Y.prosesBulan({ rng: R(0.99) }); } sama(Y.kini(L()).tahap, 3); sama(Y.had(L()), 40); betul(L().kesihatan >= 1);
+  betul(Y.klinik('ubat').ok); let m0 = L().myr; maju(); Y.prosesBulan({ rng: R(0.99) }); sama(m0 - L().myr, 600); sama(Y.kini(L()).tahap, 3); sama(Y.risiko(L()), 0.125); betul(Y.klinik('swasta').ok, 'ubat boleh diganti'); betul(!Y.klinik('kerajaan').ok); maju(); let e = Y.prosesBulan({ rng: R(0) }).peristiwa; betul(!Y.kini(L()) && e.some((z) => /berjaya/.test(z.mesej)));
+  maju(); Y.prosesBulan({ rng: R(0) }); betul(!Y.kini(L()), 'jeda selepas sembuh'); betul(Y.klinik('insurans').ok); m0 = L().myr; maju(); Y.prosesBulan({ rng: R(0.99) }); sama(m0 - L().myr, 250);
+  /* had dan togol */
+  P.tetap({ sakit: { kini: { id: 'jantung', tahap: 3, mula: 1, naik: 9e9, kesan: true, rawat: null } }, kesihatan: 90, amaranSihat: L().tahun }); const h0 = H.ringkasan(L()).risiko; betul(Y.togol().ok); betul(!Y.kini(L())); sama(Y.had(L()), 100); betul(H.ringkasan(L()).risiko < h0); Y.prosesBulan({ rng: R(0) }); betul(!Y.kini(L())); betul(Y.togol().ok);
+  /* meninggal, PRK waris */
+  P.tetap({ sakit: { kini: { id: 'jantung', tahap: 3, mula: 1, naik: 9e9, kesan: true, rawat: null } }, reputasi: 70 }); const pr = PRU.getPRU(L()), T0 = L().tahun * 12 + L().bulan; pr.aktif = null; pr.status = { jenis: 'MP', kerusi: 'Uji Raya', kerajaan: true, sejakTahun: L().tahun, sejakBulan: 1 }; pr.tahunPRU = L().tahun + 3; pr.bulanPRU = 1; pr.mulaIdx = T0 - 20;
+  P.tetap({ pru: pr, prk: null, keluarga: Object.assign({}, K.getK(L()), { anak: [{ id: 'a1', nama: 'Aisyah binti Uji', j: 'P', lahir: L().tahun - 31, minat: 80, didik: 60, aras: 0, sayap: null }] }) });
+  let n = 0, r = H.prosesTahunBaharu({ rng: () => (n++ ? 0.2 : 0.999) }); betul(r.tamat && r.tamat.sebab === 'meninggal' && r.tamat.penyakit === 'Penyakit jantung', 'meninggal akibat penyakit');
+  const c = K.calonWaris(L())[0], w = K.prkWaris(L(), c); betul(w && w.jenis === 'PARLIMEN' && w.sebab === 'kematian' && w.simpati === 6); r = K.teruskan(0); betul(r.ok, r.ralat); betul(L().prkWaris && !PRU.semuaStatus(L()).length, 'waris belum ada kerusi'); PK.prosesBulan({ rng: R(0) }); betul(!PK.getPRK(L()).aktif, 'belum 2 bulan'); maju(2); P.tetap({ myr: 100 });
+  e = PK.prosesBulan({ rng: R(0) }).peristiwa; const a = PK.getPRK(L()).aktif; betul(a && a.waris && a.nama === 'Uji Raya' && a.pertahan); betul(!L().prkWaris); r = PK.mohonCalon({ rng: R(0) }); betul(r.ok && r.diluluskan, r.ralat); betul(L().myr >= 8000, 'parti menanggung kempen'); betul(PK.byElectionCampaign(8000).ok);
+  P.tetap({ prk: Object.assign({}, L().prk, { aktif: Object.assign({}, L().prk.aktif, { hariBaki: 0, voterSupport: 90 }) }) }); r = PK.selesaikan({ rng: R(0.6) }); betul(r.ok && r.keputusan.menang, r.ralat); sama(PRU.semuaStatus(L())[0].jenis, 'MP'); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

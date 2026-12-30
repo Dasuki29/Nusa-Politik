@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.85', t:'2026-12-30', r:['Klinik, penyakit dan rawatan; waris bertanding dalam PRK', 'Clinic, illness and treatment; heirs contest a by-election'], b:[
+      { i:'🏥', w:1, ke:'profil:peribadi', t:['Klinik dan penyakit', 'Clinic and illness'], d:['Mulai umur 40, watak boleh jatuh sakit. Pilih rawatan sebelum penyakit merebak. Boleh dimatikan.', 'From age 40 your character can fall ill. Treat it before it spreads. You can turn this off.'] },
+      { i:'🛡️', w:2, ke:'profil:peribadi', t:['Kos rawatan dan insurans', 'Treatment costs and insurance'], d:['Kos naik mengikut umur dan tahap. Insurans menanggung 60% jika dibeli sebelum sakit.', 'Costs rise with age and stage. Insurance covers 60% if bought before you fall ill.'] },
+      { i:'🕊️', w:3, t:['Kerusi keluarga melalui PRK', 'Family seat by by-election'], d:['Apabila kerjaya tamat, kerusi dikosongkan. Waris perlu memenangi PRK dua bulan kemudian.', 'When a career ends, the seat falls vacant. The heir must win a by-election two months later.'] }
+    ], f:[['Sebab kerjaya tamat kini dipaparkan dalam rumusan kerjaya penuh.', 'The reason a career ended now appears in the full career summary.']] },
     { v:'v16.84', t:'2026-12-30', r:['Gelaran Ts., Gs., Sr. dan TPr., tukar nama, kutipan dana bersih dan notis pencen', 'Ts., Gs., Sr. and TPr. titles, name change, clean fundraising and pension notice'], b:[
       { i:'🎓', w:1, ke:'profil:peribadi', t:['Gelaran profesional baharu', 'New professional titles'], d:['Ts., Gs., Sr., TPr. dan Ar. selepas lulus ujian. Peluang lobi GLC naik hingga 10%.', 'Ts., Gs., Sr., TPr. and Ar. after an exam. GLC lobbying chances rise by up to 10%.'] },
       { i:'✏️', w:2, ke:'profil:peribadi', t:['Tukar nama anda', 'Change your name'], d:['Percuma, sekali setiap 12 bulan. Nama dalam parti dan keluarga turut bertukar.', 'Free, once every 12 months. Party and family records change too.'] },

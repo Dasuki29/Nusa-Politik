@@ -542,6 +542,7 @@
     var STR = muat('MyPolitikStres', 'stress.js');                                              // v5.6: stress dan kesihatan bulanan
     if (STR) { peristiwa = peristiwa.concat(STR.prosesBulan().peristiwa || []); }
 
+    var PYc = muat('MyPolitikPenyakit', 'penyakit.js'); if (PYc) { peristiwa = peristiwa.concat(PYc.prosesBulan().peristiwa || []); }   // v16.85 (baris 328)
     var JW = muat('MyPolitikJawatan', 'jawatan.js');                                           // v6.8: penggal tamat (jawatan tidak dipertahankan luput)
     if (JW && JW.kemaskiniPenggal) { peristiwa = peristiwa.concat(JW.kemaskiniPenggal().peristiwa || []); }
     var MIS = muat('MyPolitikMisi', 'misi.js');                                                 // v6.7: Undi Tidak Percaya sayap

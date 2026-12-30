@@ -924,7 +924,7 @@
       return h + '</section>';
     }
     if (a.fasa === 'keputusan') { return '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚡ Keputusan PRK ' + kenal + '</h2><button type="button" class="btn btn--primary btn--block" data-pru="prk-keputusan">Lihat Keputusan</button></section>'; }
-    return '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚡ Pilihan Raya Kecil · ' + kenal + '</h2><p class="note">' + esc(r.sebab) + '. Bulan tidak boleh dimajukan sehingga PRK selesai.</p><button type="button" class="btn btn--primary btn--block" data-pru="prk-buka">Teruskan</button>' + (a.fasa === 'calon' ? '<button type="button" class="btn btn--ghost btn--block" style="margin-top:8px" data-pru="prk-tarik">Tarik diri (tidak bertanding)</button>' : '') + '</section>';
+    return '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚡ Pilihan Raya Kecil · ' + kenal + '</h2><p class="note">' + esc(r.sebab) + '. Bulan tidak boleh dimajukan sehingga PRK selesai.</p>' + (a.waris ? '<p class="note">🕊️ <span>Kerusi keluarga anda. Parti menanggung kekurangan dana kempen.</span> <span>Restu parti</span> <b data-i18n-skip>' + a.waris.restu + '%</b></p>' : '') + '<button type="button" class="btn btn--primary btn--block" data-pru="prk-buka">Teruskan</button>' + (a.fasa === 'calon' ? '<button type="button" class="btn btn--ghost btn--block" style="margin-top:8px" data-pru="prk-tarik">Tarik diri (tidak bertanding)</button>' : '') + '</section>';
   }
   /* v14.81: ciri v14.78 dalam kempen kilat PRK */
   function panelPRK81(p, a) {

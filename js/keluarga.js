@@ -747,6 +747,15 @@
     var nilai = a.reduce(function (t, z) { return t + z.harga; }, 0);
     return { dana: 1000 + Math.round(W0.danaKadar * (Math.max(0, Number(p.myr) || 0) + bank)) + (Number(k.amanah) || 0), aset: a, tunaiAset: Math.round(nilai * W0.asetKadar), ip: Math.min(W0.ipMaks, Math.round((Number(p.ip) || 0) * W0.ipKadar)), rumah: k.rumah || null, yayasan: k.yayasan || null, skandal: sab ? W0.skandal.rep : 0 };
   }
+  /** v16.85 (baris 328): kerusi pemain yang tamat dikosongkan; waris bertanding dalam PRK selepas 2 bulan. Pulang { jenis, nama, sebab, restu } atau null. */
+  var PRKW = { bulan: 2, simpati: 6, sebelumPRU: 6 };
+  function prkWaris(p, c) {
+    var R = modul('MyPolitikPRU', 'pru.js'), pr = R && p && p.tamat ? R.getPRU(salin(p)) : null; if (!pr || pr.aktif) { return null; }
+    var s = [pr.status, pr.statusKedua].filter(function (z) { return z && (z.jenis === 'MP' || z.jenis === 'ADUN') && !z.bebas && !(z.jenis === 'ADUN' && c.wakil); }).sort(function (a) { return a.jenis === 'MP' ? -1 : 1; })[0]; if (!s || (R.dipecat && R.dipecat(p))) { return null; }
+    var t = p.tamat, i = (parseInt(t.tahun || p.tahun, 10) || 0) * 12 + (parseInt(t.bulan || p.bulan, 10) || 1); if (pr.tahunPRU * 12 + pr.bulanPRU - i < PRKW.sebelumPRU) { return null; }
+    var ks = c.kesediaan == null ? 20 : c.kesediaan;
+    return { jenis: s.jenis === 'MP' ? 'PARLIMEN' : 'DUN', nama: s.kerusi || (s.jenis === 'MP' ? p.bahagian : p.dun), sebab: t.sebab === 'meninggal' ? 'kematian' : 'peletakan', restu: clamp(Math.round(30 + 0.4 * ks + 0.2 * (Number(p.reputasi) || 0) + (c.sayap || c.aras ? 5 : -5)), 20, 95), simpati: t.sebab === 'meninggal' ? PRKW.simpati : 0, i: i + PRKW.bulan };
+  }
   /** Teruskan permainan sebagai waris (indeks dalam calonWaris). Pulang { ok, profil, mesej }. */
   function teruskan(i, simpanAset) {
     var Sv = S(), p = Sv.loadPlayer(); if (!p || !p.tamat) { return { ok: false, ralat: 'Kerjaya belum tamat.' }; }
@@ -780,6 +789,7 @@
     h.keluarga = { kaum: k.kaum || kaumKeluarga(p), pasangan: null, anak: [], tahunProses: tahun,
       adik: k.anak.filter(function (a) { return a.id !== c.id; }).map(function (a) { return a.nama; }) };
     if (k.rumah) { h.keluarga.rumah = salin(k.rumah); } if (k.yayasan) { h.keluarga.yayasan = salin(k.yayasan); }   // v16.67
+    var pw = prkWaris(p, c); if (pw) { h.prkWaris = pw; } if (p.sakit && p.sakit.padam) { h.sakit = { padam: true }; }   // v16.85
     warisiDunia(p, h, c, k);
     keluargaWaris(p, k, c, h.keluarga, tahun);                                // v15.20: ibu bapa = generasi lalu, adik-beradik = anak lain
     h.dicipta = new Date().toISOString();
@@ -1308,7 +1318,7 @@
   }
 
   return { kesanPeristiwa: kesanPeristiwa, pusaka: pusaka, arasUmur: arasUmur, peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
-    prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
+    prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, prkWaris: prkWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, lahirBaru: lahirBaru, jawabLahir: jawabLahir, calonPasangan: calonPasangan, KUMP_UMUR: KUMP_UMUR, kumpUmur: kumpUmur, setCalonUmur: setCalonUmur, imejBeza: imejBeza, bolehPoligami: bolehPoligami, semakPoligami: semakPoligami, mohonPoligami: mohonPoligami, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,
     berhentiPegawai: berhentiPegawai, sokongAnak: sokongAnak, jawabPeristiwa: jawabPeristiwa, tambahHarmoni: tambahHarmoni, belanja: belanja, pendapatanPasangan: pendapatanPasangan, kesediaan: kesediaan, warisTerkuat: warisTerkuat, musimKempen: musimKempen,
