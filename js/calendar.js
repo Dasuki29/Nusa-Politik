@@ -633,6 +633,8 @@
     if (KKW && KKW.prosesBulan) { peristiwa = peristiwa.concat(KKW.prosesBulan().peristiwa || []); }
     var PMO = muat('MyPolitikPM', 'pm.js');                                                      // v13.75: Pejabat Perdana Menteri (sebelum Dewan Rakyat)
     if (PMO && PMO.prosesBulan) { peristiwa = peristiwa.concat(PMO.prosesBulan().peristiwa || []); }
+    var DSA = muat('MyPolitikDisiplinAhli', 'disiplin-ahli.js'); if (DSA) { peristiwa = peristiwa.concat(DSA.prosesBulan().peristiwa || []); }   // v16.95
+    var MPG = muat('MyPolitikMPGoyah', 'mp-goyah.js'); if (MPG) { peristiwa = peristiwa.concat(MPG.prosesBulan().peristiwa || []); }   // v16.93 (baris 338)
     var KNg = muat('MyPolitikKrisisNegara', 'krisis-negara.js');                                 // v16.33: Krisis Negara (selepas pm.js)
     if (KNg) { peristiwa = peristiwa.concat(KNg.prosesBulan().peristiwa || []); }
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)

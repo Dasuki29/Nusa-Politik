@@ -213,7 +213,7 @@
     if (r() < C.ACARA_PELUANG && !KNg) { var a = ACARA[Math.floor(r() * ACARA.length)]; m.nationalCrisisLevel = clamp(m.nationalCrisisLevel + C.ACARA_KRISIS, 0, 100); ev.push({ jenis: 'kabinet', mesej: 'Krisis nasional: ' + a + ' (krisis +' + C.ACARA_KRISIS + ').' }); }
     if (m.nationalCrisisLevel >= C.KRISIS_TINGGI) { d.pop += C.KRISIS_POP; m.cabinetStability = clamp(m.cabinetStability + C.KRISIS_STABIL, 0, 100); }
     if (m.cabinetStability < C.STABIL_RENDAH) { m.goyah += C.GOYAH_TAMBAH; ev.push({ jenis: 'kabinet', mesej: 'Puak dalam kerajaan mula berpaling: ' + C.GOYAH_TAMBAH + ' lagi MP goyah.' }); }
-    else if (m.goyah > 0 && m.cabinetStability >= 50) { m.goyah = Math.max(0, m.goyah - 1); }
+    else if (m.goyah > (p.mpGoyah && p.mpGoyah.l ? p.mpGoyah.l.filter(function (z) { return z.ingkar; }).length : 0) && m.cabinetStability >= 50 && (!p.mpGoyah || S().rngBerbenih(p.id + '|' + idx(p) + '|pulihGoyah')() < 0.35)) {   /* v16.93 */ m.goyah = Math.max(0, m.goyah - 1); }
     BLOK.forEach(function (x) {
       if (!kb || !kb[x.kod]) { return; }
       var b = m.blok[x.kod]; b.kepuasan = clamp(b.kepuasan - C.BLOK_SUSUT, 0, 100);

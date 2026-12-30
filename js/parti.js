@@ -404,6 +404,13 @@
     [/\(Persidangan Perwakilan\)/g, '(Delegates Conference)'], [/\b(Month \d+|the|to) Persidangan Perwakilan\b/g, '$1 Delegates Conference'], [/the the Delegates Conference/g, 'the Delegates Conference'], [/to Delegates Conference/g, 'to the Delegates Conference']]);
   SENARAI.SUPP.istilahSongsang = (SENARAI.SUPP.istilahSongsang || []).concat([[/Jawatankuasa Pusat \(JK Pusat\)/g, 'Majlis Kerja Tertinggi (MKT)'], [/Jawatankuasa Pusat/g, 'Majlis Kerja Tertinggi'], [/\bJK Pusat\b/g, 'MKT'],
     [/Persidangan Perwakilan SUPP/g, 'Perhimpunan Agung SUPP (PAU)'], [/SUPP Delegates Conference/g, 'SUPP General Assembly (PAU)'], [/Persidangan Perwakilan(?! SUPP)/g, 'PAU']]);
+  /* v16.95: nama badan disiplin PAS (Jawatankuasa Tatatertib), AMANAH (Lembaga Tatatertib, Fasal 22) dan SUPP (Jawatankuasa Disiplin). */
+  SENARAI.PAS.istilah = SENARAI.PAS.istilah.concat([[/Lembaga Disiplin/g, 'Jawatankuasa Tatatertib'], [/Disciplinary Board/g, 'Disciplinary Committee']]);
+  SENARAI.AMANAH.istilah = SENARAI.AMANAH.istilah.concat([[/Lembaga Disiplin/g, 'Lembaga Tatatertib']]);
+  SENARAI.SUPP.istilah = SENARAI.SUPP.istilah.concat([[/Lembaga Disiplin/g, 'Jawatankuasa Disiplin'], [/Disciplinary Board/g, 'Disciplinary Committee']]);
+  SENARAI.PAS.istilahSongsang = [[/Jawatankuasa Tatatertib/g, 'Lembaga Disiplin']].concat(SENARAI.PAS.istilahSongsang);
+  SENARAI.AMANAH.istilahSongsang = [[/Lembaga Tatatertib/g, 'Lembaga Disiplin']].concat(SENARAI.AMANAH.istilahSongsang);
+  SENARAI.SUPP.istilahSongsang = SENARAI.SUPP.istilahSongsang.concat([[/Jawatankuasa Disiplin/g, 'Lembaga Disiplin']]);
   SENARAI.BERJASA = { kod: 'BERJASA', nama: 'BERJASA', penuh: 'Barisan Jemaah Islamiah Se-Malaysia', logo: 'assets/images/logo-berjasa.png', sayap: ['pemuda', 'puteri', 'wanita'], negeriTetap: null, data: 'data/berjasa-semenanjung.csv', bahagianJenis: 'Parlimen', berjasa: true, gabungan: null,
     istilah: [[/\bPuteri\b/g, 'Pemudi ANGKASA'], [/Majlis Kerja Tertinggi \(MKT\)/g, 'Jawatankuasa Pusat (AJK Pusat)'], [/Majlis Kerja Tertinggi/g, 'Jawatankuasa Pusat'], [/\bMKT\b/g, 'AJK Pusat'], [/Supreme Council \(MKT\)/g, 'Central Committee (AJK Pusat)'], [/Supreme Council/g, 'Central Committee'],
       [/Perhimpunan Agung BERJASA \(PAU\)/g, 'Muktamar BERJASA'], [/Perhimpunan Agung UMNO \(PAU\)/g, 'Muktamar BERJASA'], [/Perhimpunan Agung \(PAU\)/g, 'Muktamar BERJASA'], [/Perhimpunan Agung BERJASA/g, 'Muktamar BERJASA'],
@@ -548,9 +555,14 @@
   var beku = 0, kiniBeku = null;
   function bekukan(b) { beku = Math.max(0, beku + (b ? 1 : -1)); kiniBeku = null; }
   function kini() { if (!beku) { return bacaKini(); } if (kiniBeku === null) { kiniBeku = bacaKini(); } return kiniBeku; }
+  /* v16.95 (baris 346): hanya medan parti dan status dipecat diperlukan; simpanan yang tidak berubah tidak dibaca semula. */
+  var cTeks = null, cP = null;
+  function profilCache(S) {
+    try { if (!S || !S.loadPlayer) { return null; } var t = S.teksMentah ? S.teksMentah() : null; if (t !== null && t === cTeks) { return cP; } var p = S.loadPlayer(), PR = W.MyPolitikPRU, bebas; if (!p) { return null; } bebas = !!(PR && PR.dipecat && PR.dipecat(p)); cP = { parti: p.parti, partiSendiri: p.partiSendiri, lompatTertunda: p.lompatTertunda, bebas: bebas }; cTeks = PR ? t : null; return cP; } catch (e) { return null; }
+  }
   function bacaKini() {
     var S = W.MyPolitikSave, p = null;
-    try { p = S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { p = null; }
+    p = profilCache(S);
     if (p && p.lompatTertunda && sah(p.lompatTertunda.ke) && W.document && W.document.getElementById && W.document.getElementById('reg-form')) { return p.lompatTertunda.ke; }   // v13.51: borang lompat parti
     selaraskanSendiri(p);
     return p ? kod(p) : (pilihan() || 'UMNO');
@@ -636,7 +648,7 @@
     D.head.appendChild(st);
   }
   /** v15.18: pemain dipecat (Bebas): jenama parti di bar atas diganti logo Nusa Politik + "Bebas". */
-  function bebasKini() { var Sx = W.MyPolitikSave, PRx = W.MyPolitikPRU, p = null; try { p = Sx && Sx.loadPlayer ? Sx.loadPlayer() : null; return !!(p && PRx && PRx.dipecat && PRx.dipecat(p)); } catch (e) { return false; } }
+  function bebasKini() { var p = profilCache(W.MyPolitikSave); return !!(p && p.bebas); }
   function logoBebas() {
     if (!D || !D.querySelector) { return; }
     var b = D.querySelector('img.brand__img'), sub = D.querySelector('.brand__sub'), on = bebasKini();
@@ -689,11 +701,13 @@
         if (kini() === 'UMNO' && !kunciSendiri && !D.querySelector('[data-jenama-parti]:not([data-jenama-parti="UMNO"])')) { return; }   // v14.63: pemain UMNO masih perlu jenama rekod parti lama
         pemerhati.disconnect(); bekukan(true);
         try {
+          var perluLogo = false;
           muts.forEach(function (m) {
-            if (m.type === 'childList') { for (var i = 0; i < m.addedNodes.length; i++) { imbas(m.addedNodes[i]); } logo(); }
+            if (m.type === 'childList') { for (var i = 0; i < m.addedNodes.length; i++) { imbas(m.addedNodes[i]); } perluLogo = true; }
             else if (m.type === 'characterData') { nod(m.target); }
             else if (m.type === 'attributes') { attr(m.target); }
           });
+          if (perluLogo) { logo(); }
         } finally { bekukan(false); sambung(); }
       });
     }

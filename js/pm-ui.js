@@ -33,7 +33,7 @@
     h += '<h3 class="mof-h">🤝 Blok gabungan</h3><table class="mof-bj"><thead><tr><th>Blok</th><th>Kerusi</th><th>Kepuasan</th><th>Status</th></tr></thead><tbody>' + r.blok.map(function (b) {
       var st = b.kepuasan === null ? ['Setia', ''] : STATUS[b.status];
       return '<tr><td>' + esc(b.nama) + '</td><td>' + b.kerusi + '</td><td>' + (b.kepuasan === null ? '—' : '<span class="mof-hub' + (b.kepuasan < 35 ? ' marah' : '') + '"><i style="width:' + b.kepuasan + '%"></i></span>' + b.kepuasan) + '</td><td><span class="md-tag' + st[1] + '">' + st[0] + '</span></td></tr>';
-    }).join('') + (r.goyah ? '<tr><td>MP goyah</td><td>−' + r.goyah + '</td><td>—</td><td><span class="md-tag x">Mungkin lompat</span></td></tr>' : '') + '</tbody></table>';
+    }).join('') + (r.goyah ? '<tr><td>MP goyah <button type="button" class="btn btn--sm" data-ppm="tab" data-id="goyah">Lihat</button></td><td>−' + r.goyah + '</td><td>—</td><td><span class="md-tag x">Mungkin lompat</span></td></tr>' : '') + '</tbody></table>';
     if (r.tuntutan) {
       var t = r.tuntutan;
       h += '<div class="banner banner--warn" role="alert"><strong>📜 Tuntutan: ' + esc(t.nama) + ' ' + esc(t.teks) + '</strong>Jika kepuasan blok jatuh bawah ' + C.TARIK + ', blok menarik sokongan: majoriti −' + t.kerusi + ' kerusi. Kepuasan semasa ' + t.kepuasan + '.</div>';

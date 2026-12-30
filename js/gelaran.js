@@ -335,7 +335,7 @@
     /** v16.06: data istiadat 3D bagi peristiwa terakhir: gelaran baharu, awalan nama sebelum dan selepas. */
     function istiadat3D(nama, ng, aras, rep) { var kini = awalan(Object.assign({}, p, { gelaran: d })); ev[ev.length - 1].kurnia = { nama: nama, negeri: ng || null, aras: aras, reputasi: rep, dulu: namaDulu, kini: kini }; namaDulu = kini; }
     if (d.pulihBaru) { ev.push({ jenis: 'gelaran_kurniaan', mesej: '🎖️ Gelaran anda dipulihkan (' + d.pulihBaru + '): darjah kebesaran tidak ditarik balik kerana disiplin parti.' }); rekod(d, p, 'Gelaran dipulihkan'); delete d.pulihBaru; ubah = true; }
-    var pj = p.sprm && p.sprm.penjara, pjI = pj ? Number(pj.mula) || 0 : 0;                  // v14.87: sabitan mahkamah -> Istana menarik balik semua gelaran
+    var pj = p.sprm && !p.sprm.rayu && p.sprm.penjara, pjI = pj ? Number(pj.mula) || 0 : 0;                  // v14.87: sabitan mahkamah -> Istana menarik balik semua gelaran
     if (d.sabitIdx === undefined) { d.sabitIdx = pjI; ubah = true; }                     // garis dasar: sabitan sebelum v14.87 tidak dikenakan semula
     else if (pjI && pjI > (Number(d.sabitIdx) || 0)) {
       d.sabitIdx = pjI; ubah = true;

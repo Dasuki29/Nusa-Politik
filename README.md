@@ -205,6 +205,8 @@ Modul utama dalam `js/`:
 | `js/sumbangan.js`, `js/sumbangan-ui.js` | v16.84 kutipan dana bersih, kad nama |
 | `js/penyakit.js`, `js/penyakit-ui.js` | v16.85 klinik, penyakit dan rawatan |
 | `js/diplomatik.js`, `js/diplomatik-ui.js` | v16.88 kedudukan diplomatik negara |
+| `js/mp-goyah.js`, `js/mp-goyah-ui.js` | MP goyah: nama, sebab, perbincangan, akuan setia |
+| `js/disiplin-ahli.js`, `js/disiplin-ahli-ui.js` | Presiden: surat tunjuk sebab, gantung, pecat ahli |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -437,6 +439,7 @@ node tools/ujian-penyakit.js   # klinik, rawatan, togol, PRK waris
 node tools/ujian-diplomatik.js   # kad dunia, soal di Dewan, rapor lima ukuran
 node tools/ujian-hilang-jawatan.js   # sebab hilang jawatan, lawatan tapak projek negara
 node tools/ujian-gelap.js   # mod gelap: kontras tulisan semua tab
+node tools/ujian-goyah-rayuan-disiplin.js   # MP goyah, Mahkamah Rayuan, tindakan disiplin
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

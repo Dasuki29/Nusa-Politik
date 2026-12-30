@@ -305,6 +305,7 @@
         else if (!lama || !sah(lama) || lama.id !== profil.id) { s.removeItem(KEY_BAK); }                          // watak berbeza: jangan simpan sandaran watak lain
       } catch (eB) { /* sandaran tidak muat: simpanan utama kekal */ }
       masaSimpan = new Date(); tandaGagal(false);
+      bersihAsal = bersih = sr.teks;
     } catch (e) {
       tandaGagal(true);
       try { if (sebelum === null) { s.removeItem(KEY); } else { s.setItem(KEY, sebelum); } } catch (x) { /* abaikan */ }   // pulihkan nilai lama
@@ -348,6 +349,9 @@
       if (b === t) { break; } t = b;
     } return t;
   }
+  /* v16.95 (baris 346): semakan ini membaca seluruh teks simpanan; dahulu diulang pada setiap loadPlayer (beratus kali sebulan). Kini hanya bagi teks yang belum pernah dilihat. */
+  var bersih = null, bersihAsal = null;   // teks terakhir yang sudah disemak (atau ditulis oleh savePlayer)
+  function teksBersih(t) { if (t === bersihAsal) { return bersih; } var b = pulihTeks(t); bersihAsal = t; bersih = b; return b; }
   function loadPlayer() {
     var s = storan();
     if (!s) { return null; }
@@ -355,7 +359,7 @@
     try { mentah = s.getItem(KEY); } catch (e) { return null; }
     if (mentah === null) { return null; }
     if (snapAras && snapCache && snapCache.mentah === mentah) { return snapCache.p; }
-    try { var p = JSON.parse(pulihTeks(mentah)); if (sah(p)) { if (snapAras) { var pn = normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); snapCache = { mentah: mentah, p: pn }; return pn; } return normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); } } catch (e) { /* rosak: cuba sandaran */ }
+    try { var p = JSON.parse(teksBersih(mentah)); if (sah(p)) { if (snapAras) { var pn = normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); snapCache = { mentah: mentah, p: pn }; return pn; } return normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); } } catch (e) { /* rosak: cuba sandaran */ }
     return pulihDariSandaran(s);
   }
 
@@ -557,7 +561,8 @@
     };
   }
 
-  return { pulihTeks: pulihTeks,
+  function teksMentah() { try { var s = storan(); return s ? s.getItem(KEY) : null; } catch (e) { return null; } }   // v16.95: untuk cache pembaca (js/parti.js)
+  return { teksMentah: teksMentah, pulihTeks: pulihTeks,
     KEY: KEY,
     gagalSimpan: gagalSimpan,
     rngBerbenih: rngBerbenih,

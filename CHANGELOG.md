@@ -1,5 +1,18 @@
 # Catatan Perubahan
 
+## v16.95 — Tindakan disiplin
+
+- Komen Threads: `js/disiplin-ahli.js`, `js/disiplin-ahli-ui.js`; diputuskan badan disiplin parti, bukan MKT. Istilah PAS, AMANAH dan SUPP dibetulkan dalam `js/parti.js`.
+- Baris 346: `js/save.js` semakan simbol rosak (v16.86) berjalan pada setiap `loadPlayer`; kini hanya bagi teks baharu. 24 bulan pertama: 416 ms sebulan menjadi 97 ms (Node). `js/parti.js` tidak lagi membaca simpanan bagi setiap perubahan paparan: 796 bacaan menjadi 337 (`tools/ujian-laju-en.js`).
+
+## v16.94 — Mahkamah Rayuan
+
+- Baris 333: `js/sprm.js` rayuan dua peringkat (tiga hakim), tangguh hukuman, bicara semula; kerusi dan jawatan kekal sehingga rayuan terakhir. Pengakuan bersalah masih guna rayuan sekali.
+
+## v16.93 — MP goyah dan akuan setia
+
+- Baris 338: `js/mp-goyah.js`, `js/mp-goyah-ui.js` (tab Pejabat PM); lompat parti membuka PRK, atau MP kekal sebagai ingkar.
+
 ## v16.92 — Mod gelap baharu, peringatan mesyuarat
 
 - Mod gelap (`css/tema.css`): palet kelabu kebiruan; `--pilih` menggantikan kuning cair terus. Ujian kontras `tools/ujian-gelap.js`.

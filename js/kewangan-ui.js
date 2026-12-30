@@ -122,15 +122,16 @@
       baris('🙅 Enggan bekerjasama', 'Risiko SPRM +' + C.AUDIT.enggan + ' · Reputasi ' + C.AUDIT.reputasi, btn('audit', 'enggan', 'Pilih', true, 'ht-btn--jual')); }
     var ST_ = { baik: 'Baik', digantung: 'Digantung', dilarang: 'Dilarang bertanding', dipecat: 'Dipecat' };
     h += '<h3 class="mof-h">📋 <span>Status</span></h3>' + kv('Lembaga Disiplin parti', esc(ST_[k.statusParti] || k.statusParti) + (k.siasatanParti ? ' · <span>aduan disiasat</span>' : ''), k.statusParti !== 'baik' ? 'kw-dn' : '') +
-      kv('Kes mahkamah', k.kes ? '<span>Ada</span>' : (k.penjara ? '<span>Dipenjara</span>' : '<span>Tiada</span>'), k.kes || k.penjara ? 'kw-dn' : '') + kv('Tempoh tenang audit', k.tenang ? k.tenang + ' <span>bulan</span>' : '—');
+      kv('Kes mahkamah', W.MyPolitikSPRM.keadaanRayu(p) ? '<span>Sedang dirayu</span>' : k.kes ? '<span>Ada</span>' : (k.penjara ? '<span>Dipenjara</span>' : '<span>Tiada</span>'), k.kes || k.penjara ? 'kw-dn' : '') + kv('Tempoh tenang audit', k.tenang ? k.tenang + ' <span>bulan</span>' : '—');
     if (k.hilangLayak) { h += '<div class="ht-tunggu"><b>⛔ <span>' + esc(k.hilangLayak) + '</span></b></div>'; }
+    if (W.MyPolitikSPRM.keadaanRayu(p)) { h += rayuanUI(p, W.MyPolitikSPRM.keadaanRayu(p), C); if (!k.penjara) { return h + '<p class="note">Kerusi dan jawatan kekal sehingga rayuan terakhir. Anda tidak boleh bertanding selagi sabitan belum dibatalkan.</p></section>'; } }
     if (k.penjara) {
       var P = C.PENJARA;
       h += '<div class="ht-tunggu"><b>🔒 <span>Dipenjara</span> · <span>' + k.penjara.tahun + ' tahun</span> · <span>bebas</span> ' + esc(k.bebasLabel) + '</b><p style="margin:4px 0 0"><span>Baki hukuman</span> <b>' + k.bakiBulan + '</b> <span>bulan</span></p></div>' +
-        baris('📜 Rayuan', rm(P.rayuan.kos) + ' · peluang ' + Math.round(P.rayuan.peluang * 100) + '% · sekali', btn('rayuan', null, 'Failkan', !k.penjara.rayuan)) +
+        (k.penjara.rayuan ? '' : baris('📜 Rayuan', rm(P.rayuan.kos) + ' · peluang ' + Math.round(P.rayuan.peluang * 100) + '% · sekali', btn('rayuan', null, 'Failkan', true))) +
         baris('👑 Pengampunan', k.ampunSebab || ('Peluang ' + k.peluangAmpun + '% · sekali setahun'), btn('ampun', null, 'Mohon', !k.ampunSebab)) +
         baris('✍️ Memoir penjara', 'Reputasi +' + P.memoir.reputasi + ' · Sokongan Akar Umbi +' + P.memoir.akar + ' · sekali', btn('memoir', null, 'Tulis', !k.penjara.memoir));
-      return h + '<p class="note">Teruskan bulan untuk menjalani hukuman. Tiada AP, elaun atau jawatan kerajaan semasa dipenjara.</p></section>';
+      return h + (W.MyPolitikSPRM.keadaanRayu(p) ? '<p class="note">Tiada AP semasa dipenjara. Kerusi dan jawatan kekal sehingga rayuan terakhir.</p></section>' : '<p class="note">Teruskan bulan untuk menjalani hukuman. Tiada AP, elaun atau jawatan kerajaan semasa dipenjara.</p></section>');
     }
     if (k.tawaran) {
       var T = C.TAWARAN; h += '<div class="ht-tunggu"><b>' + k.tawaran.ikon + ' <span>' + esc(k.tawaran.nama) + '</span></b><p style="margin:4px 0 0"><span>Tawaran</span> <b>' + rm(k.tawaran.nilai) + '</b> · <span>jawab bulan ini</span></p></div>' +
@@ -151,6 +152,22 @@
     }
     if (k.kes && k.kes.tahap === 'bicara') { h += '<p class="note">' + bh('Perbicaraan · keputusan ' + k.tbLabel(k.kes.tamat) + (k.kes.bela === 'tawar' ? '' : ' · peluang bebas ' + k.peluangBebas + '%')) + '</p>'; }
     return h + '<p class="note">Bersalah dengan penjara: kerusi dilucutkan dan hilang kelayakan bertanding ' + C.HUKUM.layak + ' tahun selepas bebas (Perkara 48). Simulasi, bukan prosedur sebenar.</p></section>';
+  }
+  /* ---------- v16.94 (baris 333): ⚖️ rayuan ---------- */
+  var ra = 'lemah', rg = 'tiada';
+  function pilR(a, id, ikon, nama, ket, kanan, on) { return '<button type="button" class="pdk-o" data-kw="' + a + '" data-id="' + id + '" aria-pressed="' + on + '"' + (on ? ' style="background:var(--pilih,#FFF1A8);color:var(--pilih-t,#111)"' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + esc(nama) + '</b>' + (ket ? '<small' + (on ? ' style="color:inherit"' : '') + '>' + ket + '</small>' : '') + '</span><em data-i18n-skip style="white-space:nowrap;font-style:normal;margin-left:auto">' + kanan + '</em></button>'; }
+  function rayuanUI(p, y, C) {
+    var R = C.RAYU, h = '<h3 class="mof-h">⚖️ <span>' + esc(y.nama) + '</span></h3>' + kv('Hukuman Mahkamah Tinggi', '<span>' + y.tahun + ' tahun</span>') + kv('Kos rayuan', rm(y.kos));
+    if (y.tahap === 'pilih') {
+      if (y.izin) { h += kv('Peluang kebenaran merayu', '<span data-i18n-skip>' + y.izin(rg) + '%</span>'); }
+      h += '<p class="note">Pilih satu alasan. Dua daripada tiga hakim mesti bersetuju.</p>' + Object.keys(R.alasan).map(function (a) { var z = R.alasan[a]; return pilR('rayu-a', a, z.ikon, z.nama, '<span>' + esc(z.ket) + '</span>', y.peluang(a, rg) + '%', ra === a); }).join('') +
+        '<p class="note"><b>Peguam</b></p>' + C.PEGUAM.map(function (g) { return pilR('rayu-g', g.id, '👤', g.nama, '', g.kos ? rm(g.kos) : 'RM 0', rg === g.id); }).join('');
+      var sb = y.semak(rg), kos = y.kos + C.PEGUAM.filter(function (g) { return g.id === rg; })[0].kos;
+      return h + baris('📜 Failkan rayuan', sb || ('Jumlah kos ' + rm(kos)), btn('rayu-fail', null, 'Failkan', !sb)) + baris('🔒 Terima hukuman', 'Penjara bermula sekarang. Kerusi dan jawatan dilucutkan.', btn('rayu-terima', null, 'Terima', true, 'ht-btn--jual'));
+    }
+    h += kv('Alasan', '<span>' + esc((R.alasan[y.alasan] || {}).nama || '') + '</span>') + kv('Keputusan dijangka', esc(y.siap)) + kv('Hukuman', '<span>' + (y.bebas ? 'Ditangguhkan dengan jaminan' : y.penjara ? 'Sedang dijalani' : 'Bermula bulan depan') + '</span>', y.bebas ? '' : 'kw-dn');
+    if (!y.bebas && !y.penjara) { h += baris('⏸️ Mohon tangguh hukuman', y.tangguh || ('Peluang ' + Math.round(R.tangguh.asas * 100) + '% · jaminan ' + rm(R.tangguh.jaminan)), btn('rayu-tangguh', null, 'Mohon', !y.tangguh)); }
+    return h;
   }
   /** Dipanggil oleh harta-ui.js panel(): aset = kandungan tab Harta sedia ada. */
   function bungkus(p, aset) {
@@ -177,6 +194,11 @@
     else if (a === 'beli') { var kB = KW.keadaan(W.MyPolitikSave.loadPlayer()), xB = kB.kaunter.filter(function (z) { return z.id === id; })[0]; r = KW.beliSaham(id, lotBeli === 'maks' && xB ? lotMaks(kB, xB) : lotBeli); } else if (a === 'lot') { lotBeli = id === 'maks' ? id : Number(id); } else if (a === 'jual') { r = KW.jualSaham(id, 'semua'); }
     else if (a === 'halang') { var Uh = W.NusaUI || {}, kh = W.MyPolitikSPRM.keadaan(W.MyPolitikSave.loadPlayer()); if (Uh.modal && !(await Uh.modal({ tajuk: '⚠️ Teruskan?', isi: '<p><span>Jika gagal, anda ditahan dan boleh dipenjara ' + kh.hukumGagal + ' tahun.</span></p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }))) { return; } r = W.MyPolitikSPRM.halang(id); }
     else if (a === 'tawaran') { r = W.MyPolitikSPRM.jawabTawaran(id); } else if (a === 'surat') { r = W.MyPolitikSPRM.jawabSurat(id); } else if (a === 'audit') { r = W.MyPolitikSPRM.jawabAudit(id); } else if (a === 'rayuan') { r = W.MyPolitikSPRM.rayuan(); } else if (a === 'ampun') { r = W.MyPolitikSPRM.pengampunan(); } else if (a === 'memoir') { r = W.MyPolitikSPRM.memoir(); }
+    else if (a === 'rayu-a') { ra = id; } else if (a === 'rayu-g') { rg = id; }
+    else if (/^rayu-/.test(a)) {
+      if (a === 'rayu-terima') { var Ut = W.NusaUI || {}; if (Ut.modal && !(await Ut.modal({ tajuk: '🔒 Terima hukuman?', isi: '<p>Kerusi, jawatan kerajaan dan keahlian parti akan hilang. Keputusan ini tidak boleh ditarik balik.</p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Terima', nilai: true, kelas: 'btn--gold' }] }))) { return; } }
+      r = a === 'rayu-fail' ? W.MyPolitikSPRM.failRayu(ra, rg) : a === 'rayu-tangguh' ? W.MyPolitikSPRM.mohonTangguh() : W.MyPolitikSPRM.laksana(); if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); }
+    }
     else if (a === 'bela') { var bl = W.document.querySelector('input[name=kw-bela]:checked'), pg = W.document.querySelector('input[name=kw-peguam]:checked'); r = W.MyPolitikSPRM.pilihBela(bl ? bl.value : 'bicara', pg ? pg.value : 'tiada'); }
     else if (a === 'ceramah') { r = KW.ceramah(); } else if (a === 'buku') { r = KW.tulisBuku(); } else if (a === 'togol') { r = KW.togol(id); }
     if (r && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }

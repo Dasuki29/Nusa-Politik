@@ -76,7 +76,7 @@
   function pastikan(p) {
     var r = p.rival && typeof p.rival === 'object' ? p.rival : { siri: 1, tahunReset: p.tahun, senaraiPencabar: {}, amaran: [] };
     r.senaraiPencabar = r.senaraiPencabar || {};
-    peringkatPemain(p).forEach(function (lv) { if (!r.senaraiPencabar[lv]) { r.senaraiPencabar[lv] = baru(p, lv, r.siri || 1); } });
+    peringkatPemain(p).forEach(function (lv) { if (r.rehat && r.rehat[lv]) { if (idx(p) < r.rehat[lv]) { return; } delete r.rehat[lv]; }   /* v16.95: pencabar baru sahaja dikenakan tindakan disiplin */ if (!r.senaraiPencabar[lv]) { r.senaraiPencabar[lv] = baru(p, lv, r.siri || 1); } });
     Object.keys(r.senaraiPencabar).forEach(function (lv) { if (peringkatPemain(p).indexOf(lv) < 0) { delete r.senaraiPencabar[lv]; } else if (!GAYA[r.senaraiPencabar[lv].gaya]) { r.senaraiPencabar[lv].gaya = gayaRawak(p, lv, r.siri || 1); } });   // v14.50: simpanan lama diberi personaliti
     return r;
   }
@@ -214,6 +214,7 @@
     var r = p.rival && p.rival.senaraiPencabar ? p.rival : null, c = cfg(p);
     var h = '<section class="card pp-rival" aria-label="Pencabar Utama"><h2 class="stats-panel__title">⚠️ Pencabar Utama <small>· Bulan ' + esc(root.MyPolitikCalendar && root.MyPolitikCalendar.bulanTeks ? root.MyPolitikCalendar.bulanTeks(p.bulan) : p.bulan) + ' · ' + esc(c.label) + ' (dikunci)</small></h2>';
     if (!r) { return h + '<p class="note">Pencabar mula muncul apabila bulan bertukar. ' + esc(c.lalaiAI) + '.</p></section>'; }
+    if (!Object.keys(r.senaraiPencabar).length) { h += '<p class="note">Tiada pencabar buat masa ini.</p>'; }
     Object.keys(r.senaraiPencabar).forEach(function (lv) {
       var pen = r.senaraiPencabar[lv], a = peratusAnda(p, pen, lv), b = 100 - a, an = ancaman(pen, p, lv), kelas = an === 'TINGGI' ? 'b' : an === 'SEDERHANA' ? 'k' : 'o';
       var tren = Math.round(pen.tren || 0), dekat = tahunPemilihan(p) && bulanKeMusim(p, lv) <= 2;

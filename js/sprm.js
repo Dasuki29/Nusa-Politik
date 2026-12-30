@@ -7,6 +7,7 @@
      Kes 5 peringkat: siasatan -> ditahan reman (Stress +15, Reputasi -3) -> didakwa (v16.70: bercuti, jawatan kekal sehingga sabitan; pilih pembelaan dan peguam)
         -> perbicaraan 3-6 bulan -> keputusan. Bebas: Risiko -30, Reputasi +3. Bersalah: denda 5 x nilai rasuah (min RM 10,000) dan penjara
         (1-15 tahun; tawar pengakuan = separuh, segera); penjara >= 1 tahun: hilang kerusi dan hilang kelayakan bertanding 5 tahun selepas bebas (Perkara 48).
+     ⚖️ v16.94: sabitan selepas bicara boleh dirayu (Mahkamah Rayuan, Mahkamah Persekutuan); kerusi dan jawatan kekal sehingga rayuan terakhir. Rayuan lama hanya bagi pengakuan bersalah.
      🔒 Penjara: AP 0 setiap bulan, tiada elaun / jawatan kerajaan; rayuan (RM 100,000, sekali, 25%), pengampunan (selepas separuh hukuman,
         sekali setahun), memoir penjara (sekali: Reputasi +2, Sokongan Akar Umbi +3).
    v14.47 (audit integriti, mockup dipersetujui): SATU meter Risiko SPRM (0-100) dengan pecahan sumber (rasuah, aset disembunyikan,
@@ -60,6 +61,9 @@
     HUKUM: { denda: 5, dendaMin: 10000, tahunPer: 200000, tahunMin: 1, tahunMaks: 15, layak: 5 },
     HALANG: { jeda: 6, risiko: 25, tahunJaya: 2, tahunGagal: 5, bebas: -0.15, tahunMaks: 20, reputasi: -5,
       cara: { musnah: { ap: 2, kadar: 0.2, min: 20000, peluang: 0.4, risiko: -10 }, dalam: { ap: 2, kadar: 0.4, min: 100000, peluang: 0.3, risiko: -30 } } },
+    /* v16.94 (baris 333): Mahkamah Rayuan dan Mahkamah Persekutuan */
+    RAYU: { rayuan: { nama: 'Mahkamah Rayuan', kos: 100000, min: 4, maks: 8, hakim: 0 }, persekutuan: { nama: 'Mahkamah Persekutuan', kos: 250000, min: 6, maks: 10, hakim: -0.05, izin: 0.4 }, tangguh: { asas: 0.6, jaminan: 500000 }, peguam: 0.5, halang: -0.1, semula: 0.2,
+      alasan: { lemah: { ikon: '🔎', nama: 'Bukti lemah', ket: 'Lebih kuat jika bukti sedikit' }, undang: { ikon: '📜', nama: 'Kesilapan undang-undang', ket: 'Lebih kuat dengan peguam yang baik' }, berat: { ikon: '⚖️', nama: 'Hukuman terlalu berat', ket: 'Mengurangkan tempoh, bukan membebaskan' }, baharu: { ikon: '🆕', nama: 'Bukti baharu', ket: 'Tidak pasti, tambah tiga bulan' } } },
     PENJARA: { rayuan: { kos: 100000, peluang: 0.25 }, ampun: { asas: 0.15, kerajaan: 0.15, istana: 0.2 }, memoir: { reputasi: 2, akar: 3 } }
   };
 
@@ -108,7 +112,7 @@
   function nilaiRasuah(x) { return x.bukti.reduce(function (t, b) { return t + (Number(b.nilai) || 0); }, 0); }
   function dipenjara(p) { var x = p && p.sprm; return !!(x && x.penjara && idx(p) < x.penjara.hingga); }
   /** v16.70: didakwa atau sedang dibicarakan: bercuti daripada tugas, jawatan kekal. */
-  function bercuti(p) { var x = p && p.sprm; return !!(x && x.kes && /^(dakwa|bicara)$/.test(x.kes.tahap)); }
+  function bercuti(p) { var x = p && p.sprm; if (x && x.rayu && !x.penjara) { return true; } return !!(x && x.kes && /^(dakwa|bicara)$/.test(x.kes.tahap)); }
   /** v16.70 (baris 218, 228, 242): sebab Risiko SPRM naik sendiri setiap bulan: [{ nama, n }]. */
   function punca(p) {
     var l = [], GL = modul('MyPolitikGLC', 'glc.js'), j = GL && GL.getGLC(p).jawatan, kj = !!kab(p).hasGovernmentRole; if (j && !kj && risiko(p) < CONFIG.HAD_GLC) { l.push({ nama: 'Jawatan GLC', n: (j.da || GL.CONFIG.AUDIT) + 1 }); }
@@ -117,7 +121,7 @@
   /** Sebab hilang kelayakan bertanding (js/pru.js kelayakan), atau ''. */
   function hilangLayak(p) {
     var x = p && p.sprm; if (!x) { return ''; }
-    if (dipenjara(p)) { return 'Sedang menjalani hukuman penjara'; }
+    if (dipenjara(p)) { return 'Sedang menjalani hukuman penjara'; } if (x.rayu) { return 'Sabitan sedang dirayu: belum boleh bertanding (Perkara 48)'; }
     return x.hilangLayak && idx(p) < x.hilangLayak.hingga ? 'Hilang kelayakan bertanding hingga ' + tb(x.hilangLayak.hingga) + ' (Perkara 48)' : '';
   }
 
@@ -201,12 +205,59 @@
     var r = simpan(x, { myr: -R.kos }, { tindakan: 'sprm_rayuan', nama: 'Rayuan Mahkamah', peringkat: 'ahli' });
     return r.ok ? { ok: true, berjaya: jaya, mesej: jaya ? 'Mahkamah Rayuan membatalkan sabitan! Anda dibebaskan dan kelayakan bertanding dipulihkan.' : 'Rayuan ditolak. Hukuman dikekalkan.' } : r;
   }
+  /* ---------- v16.94: ⚖️ rayuan dua peringkat ---------- */
+  function peguamR(id) { return CONFIG.PEGUAM.filter(function (g) { return g.id === id; })[0] || CONFIG.PEGUAM[0]; }
+  /** Peluang setiap hakim membenarkan rayuan (0-1). */
+  function peluangHakim(y, alasan, peguam) {
+    var R = CONFIG.RAYU, b = peguamR(peguam).bonus, q = alasan === 'lemah' ? 0.5 - 0.1 * y.bukti + (y.bukti ? 0 : 0.15) : alasan === 'undang' ? 0.22 + b * 0.5 : alasan === 'berat' ? 0.5 : 0.35;
+    return clamp(q + b * R.peguam * 0.6 + R[y.per].hakim + (y.halang ? R.halang : 0), 0.05, 0.85);
+  }
+  function peluangRayu(q) { return q * q * q + 3 * q * q * (1 - q); }   // sekurang-kurangnya 2 daripada 3 hakim
+  function semakRayu(p, peguam) { var x = getSPRM(p), y = x.rayu; if (!y || y.tahap !== 'pilih') { return 'Tiada rayuan untuk difailkan.'; } return (Number(p.myr) || 0) < CONFIG.RAYU[y.per].kos + peguamR(peguam).kos ? 'Dana tidak mencukupi.' : ''; }
+  function failRayu(alasan, peguam, o) {
+    var p = S().loadPlayer(), e = semakRayu(p, peguam), x = getSPRM(p), y = x.rayu, R = CONFIG.RAYU, r = rng(o); if (e) { return { ok: false, ralat: e }; } if (!R.alasan[alasan]) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } var P = R[y.per], kos = P.kos + peguamR(peguam).kos;
+    if (P.izin && r() >= clamp(P.izin + peguamR(peguam).bonus * R.peguam, 0, 0.9)) { y.tahap = 'tamat'; rekod(x, p, 'Kebenaran merayu ditolak'); var t = simpan(x, { myr: -kos }, { tindakan: 'sprm_rayu', nama: 'Kebenaran merayu ditolak', peringkat: 'ahli' }); if (!t.ok) { return t; } var l = laksana(); return { ok: true, jaya: false, mesej: 'Mahkamah Persekutuan tidak memberi kebenaran merayu. ' + l.mesej }; }
+    y.alasan = alasan; y.peguam = peguam; y.tahap = 'tunggu'; y.siap = idx(p) + P.min + Math.floor(r() * (P.maks - P.min + 1)) + (alasan === 'baharu' ? 3 : 0); rekod(x, p, 'Rayuan difailkan: ' + P.nama);
+    var h = simpan(x, { myr: -kos }, { tindakan: 'sprm_rayu', nama: 'Rayuan: ' + P.nama, peringkat: 'ahli' }); return h.ok ? { ok: true, jaya: true, mesej: 'Rayuan difailkan di ' + P.nama + '. Keputusan dijangka ' + tb(y.siap) + '.' } : h;
+  }
+  function semakTangguh(p) { var y = getSPRM(p).rayu; return !y || y.tahap !== 'tunggu' || y.bebas || y.cubaT || dipenjara(p) ? 'Tidak tersedia.' : (Number(p.myr) || 0) < CONFIG.RAYU.tangguh.jaminan ? 'Dana tidak mencukupi.' : ''; }
+  function mohonTangguh(o) {
+    var p = S().loadPlayer(), e = semakTangguh(p), x = getSPRM(p), y = x.rayu, T = CONFIG.RAYU.tangguh; if (e) { return { ok: false, ralat: e }; } y.cubaT = true; var ya = rng(o)() < T.asas; if (ya) { y.bebas = true; y.jamin = T.jaminan; } rekod(x, p, ya ? 'Hukuman ditangguhkan' : 'Permohonan tangguh hukuman ditolak');
+    var h = simpan(x, ya ? { myr: -T.jaminan } : {}, { tindakan: 'sprm_tangguh', nama: 'Permohonan tangguh hukuman', peringkat: 'ahli' }); if (!h.ok) { return h; } if (!ya) { masukPenjara(); } return { ok: true, jaya: ya, mesej: ya ? 'Hukuman ditangguhkan. Jaminan ' + rm(T.jaminan) + ' dipulangkan selepas keputusan.' : 'Permohonan ditolak. Anda menunggu keputusan rayuan dari penjara.' };
+  }
+  /** Mula menjalani hukuman sementara rayuan belum selesai (kerusi dan jawatan kekal). */
+  function masukPenjara() { var p = S().loadPlayer(), x = getSPRM(p), y = x.rayu; if (!y || x.penjara) { return; } x.penjara = { mula: idx(p), hingga: idx(p) + y.tahun * 12, tahun: y.tahun, rayuan: true, ampun: 0, memoir: false }; rekod(x, p, 'Dipenjara sementara menunggu rayuan'); simpan(x, {}); }
+  /** Semua rayuan tamat: hukuman, kerusi, jawatan kerajaan dan keahlian parti. */
+  function laksana() {
+    var p = S().loadPlayer(), x = getSPRM(p), y = x.rayu, ini = idx(p), patch = {}; if (!y) { return { ok: false, ralat: 'Tiada hukuman.', mesej: '' }; } var hilang = lucutKerusi(p, patch), mula = x.penjara ? x.penjara.mula : ini, pulang = y.jamin || 0;
+    x.penjara = Object.assign({ ampun: 0, memoir: false }, x.penjara || {}, { mula: mula, hingga: Math.max(ini + 1, mula + y.tahun * 12), tahun: y.tahun, rayuan: true }); x.hilangLayak = { hingga: x.penjara.hingga + CONFIG.HUKUM.layak * 12 }; x.rayu = null; rekod(x, p, 'Rayuan tamat: hukuman ' + y.tahun + ' tahun');
+    var r = simpan(x, { myr: pulang }, { tindakan: 'sprm_laksana', nama: 'Hukuman penjara bermula', peringkat: 'ahli' }, patch); if (!r.ok) { return r; } lucutKerajaan('Disabitkan kesalahan rasuah'); var pt = ikutMahkamah('pecat');
+    return { ok: true, mesej: 'Hukuman penjara ' + y.tahun + ' tahun dikuatkuasakan (bebas ' + tb(x.penjara.hingga) + ').' + (hilang.length ? ' Kerusi dilucutkan: ' + hilang.join(', ') + '.' : '') + (pt ? ' ' + pt : '') };
+  }
+  function prosesRayu(o) {
+    var p = S().loadPlayer(), x = getSPRM(p), y = x.rayu, ini = idx(p), ev = [], r = rng(o), kata = function (m) { ev.push({ jenis: 'sprm_sabit', mesej: m }); }; if (!y) { return ev; }
+    if (y.tahap === 'pilih' && ini > y.i) { kata('🔒 Tiada rayuan difailkan. ' + laksana().mesej); return ev; }
+    if (y.tahap === 'tunggu' && !y.bebas && !x.penjara && ini > y.i) { masukPenjara(); kata('🔒 Hukuman tidak ditangguhkan. Anda menunggu keputusan rayuan dari penjara.'); return ev; }
+    if (y.tahap !== 'tunggu' || ini < y.siap) { return ev; }
+    var q = peluangHakim(y, y.alasan, y.peguam); if (y.alasan === 'baharu') { q = clamp(q + (r() * 2 - 1) * 0.3, 0.05, 0.85); } var hk = [0, 1, 2].map(function () { return r() < q; }), ya = hk.filter(Boolean).length, P = CONFIG.RAYU[y.per], kira = ya + ' lawan ' + (3 - ya);
+    if (ya >= 2) {
+      if (y.alasan === 'berat') { y.tahun = Math.max(1, Math.floor(y.tahun / 2)); x.rayu = y; simpan(x, {}); kata('⚖️ ' + P.nama + ' mengurangkan hukuman anda (' + kira + '). ' + laksana().mesej); return ev; }
+      var semula = r() < CONFIG.RAYU.semula, balik = (y.jamin || 0) + y.bayar; x.penjara = null; x.hilangLayak = null; x.rayu = null; if (semula) { x.kes = { tahap: 'dakwa', mula: ini, dakwa: ini, cuti: true, nilai: 0 }; x.bukti = y.asalBukti || []; }
+      rekod(x, p, semula ? 'Rayuan: bicara semula diperintahkan' : 'Rayuan berjaya: sabitan dibatalkan'); simpan(x, { myr: balik, reputasi: semula ? 0 : 3 }); kata(semula ? '⚖️ ' + P.nama + ' memerintahkan perbicaraan semula (' + kira + '). Pilih pembelaan sekali lagi.' : '🎉 ' + P.nama + ' membatalkan sabitan (' + kira + '). Anda bebas. Denda dipulangkan dan Reputasi +3.'); return ev;
+    }
+    if (y.per === 'rayuan') { y.per = 'persekutuan'; y.tahap = 'pilih'; y.i = ini; y.alasan = null; rekod(x, p, 'Mahkamah Rayuan menolak rayuan'); simpan(x, {}); kata('❌ Mahkamah Rayuan menolak rayuan anda (' + kira + '). Mohon kebenaran merayu ke Mahkamah Persekutuan bulan ini, atau terima hukuman.'); return ev; }
+    kata('❌ Mahkamah Persekutuan menolak rayuan terakhir anda (' + kira + '). ' + laksana().mesej); return ev;
+  }
+  function keadaanRayu(p) {
+    var x = getSPRM(p), y = x.rayu; if (!y) { return null; } var P = CONFIG.RAYU[y.per];
+    return { per: y.per, nama: P.nama, tahap: y.tahap, tahun: y.tahun, denda: y.denda, kos: P.kos, izin: P.izin ? function (g) { return Math.round(clamp(P.izin + peguamR(g).bonus * CONFIG.RAYU.peguam, 0, 0.9) * 100); } : null, siap: y.siap ? tb(y.siap) : '', bebas: !!y.bebas, penjara: !!x.penjara, tangguh: semakTangguh(p), alasan: y.alasan, peluang: function (a, g) { return Math.round(peluangRayu(peluangHakim(y, a, g)) * 100); }, semak: function (g) { return semakRayu(p, g); } };
+  }
   function peluangAmpun(p) {
     var A = CONFIG.PENJARA.ampun, R = PRU(), gov = R && R.kerajaanSemasa ? R.kerajaanSemasa(p, 'MP') !== false : false, P = PPM(), hub = 50;
     try { if (P && P.getPPM && p.ppm) { hub = P.getPPM(p).istana.hub; } } catch (e) { /* tiada */ }
     return clamp(A.asas + (gov ? A.kerajaan : 0) + A.istana * hub / 100, 0, 0.6);
   }
-  function bolehAmpun(p, x) { if (!dipenjara(p)) { return 'Anda tidak dipenjara.'; } var j = x.penjara; if (idx(p) - j.mula < (j.hingga - j.mula) / 2) { return 'Pengampunan selepas separuh hukuman (' + tb(Math.ceil(j.mula + (j.hingga - j.mula) / 2)) + ').'; } if (j.ampun === p.tahun) { return 'Permohonan pengampunan sekali setahun.'; } return ''; }
+  function bolehAmpun(p, x) { if (!dipenjara(p)) { return 'Anda tidak dipenjara.'; } if (x.rayu) { return 'Selepas semua rayuan tamat.'; } var j = x.penjara; if (idx(p) - j.mula < (j.hingga - j.mula) / 2) { return 'Pengampunan selepas separuh hukuman (' + tb(Math.ceil(j.mula + (j.hingga - j.mula) / 2)) + ').'; } if (j.ampun === p.tahun) { return 'Permohonan pengampunan sekali setahun.'; } return ''; }
   function pengampunan(o) {
     var p = S().loadPlayer(), x = getSPRM(p), sb = bolehAmpun(p, x); if (sb) { return { ok: false, ralat: sb }; }
     x.penjara.ampun = p.tahun; var jaya = rng(o)() < peluangAmpun(p);
@@ -227,6 +278,7 @@
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat) { return { peristiwa: ev }; }
+    ev = prosesRayu(o); if (ev.length) { p = Sv.loadPlayer(); if (p.tamat) { return { peristiwa: ev }; } }   // v16.94
     var x = getSPRM(p), r = rng(o), C = CONFIG, ini = idx(p), kesan = {}, patch = {}, lucut = '', parti = '';
     /* penjara */
     if (x.penjara) {
@@ -244,7 +296,7 @@
       x.tawaran = { id: sn.id, nilai: nilai, bulan: ini }; ev.push({ jenis: 'sprm', mesej: '💼 Tawaran rasuah: ' + sn.nama + ' menawarkan ' + rm(nilai) + '. Jawab di tab Harta › Integriti bulan ini.' });
     }
     /* kes */
-    if (bercuti(p) && x.kes.gantungParti) { parti = 'pulih'; x.kes.gantungParti = false; x.kes.cuti = true; }   // v16.70: simpanan lama yang digantung sebelum sabitan dipulihkan
+    if (bercuti(p) && x.kes && x.kes.gantungParti) { parti = 'pulih'; x.kes.gantungParti = false; x.kes.cuti = true; }   // v16.70: simpanan lama yang digantung sebelum sabitan dipulihkan
     if (bercuti(p)) { kesan.ap = -Math.min(CONFIG.CUTI_AP, Number(p.ap) || 0); }
     /* v14.47 rantaian: surat / audit tidak dijawab */
     if (x.surat && x.surat.bulan < ini) { x.surat = null; ubahRisiko(x, C.SURAT.lewat, 'lain'); rekod(x, p, 'Surat SPRM tidak dijawab'); ev.push({ jenis: 'sprm', mesej: 'Anda tidak menjawab surat SPRM: Risiko SPRM +' + C.SURAT.lewat + '.' }); }
@@ -265,6 +317,11 @@
     } else if (x.kes.tahap === 'bicara' && ini >= x.kes.tamat) {
       var tawar = x.kes.bela === 'tawar', bebas = !tawar && r() < peluangBebas(x);
       if (bebas) { kesan.reputasi = (kesan.reputasi || 0) + 3; ubahRisiko(x, -30); x.bukti = []; x.halang = null; if (x.kes.gantungParti) { parti = 'pulih'; } x.kes = null; ev.push({ jenis: 'sprm', mesej: '🎉 Mahkamah membebaskan anda daripada semua pertuduhan. Reputasi +3.' }); rekod(x, p, 'Dibebaskan oleh mahkamah'); }
+      else if (!tawar) {   // v16.94 (baris 333): sabitan boleh dirayu; jawatan kekal sehingga rayuan terakhir
+        var h9 = hukuman(x, false), by9 = Math.min(Math.max(0, Number(p.myr) || 0), h9.denda + h9.rampas); if (h9.s409 && p.rizab) { patch.rizab = Object.assign({}, p.rizab, { yayasan: 0 }); } kesan.myr = -by9;
+        x.rayu = { per: 'rayuan', tahap: 'pilih', i: ini, tahun: h9.tahun, denda: h9.denda, bayar: by9, bukti: x.bukti.length, halang: !!(x.halang && x.halang.gagal), peguam: x.kes.peguam || 'tiada', bebas: false, asalBukti: salin(x.bukti) }; x.kes = null; x.bukti = []; x.risiko = 0; x.halang = null; x.sumber = {};
+        ev.push({ jenis: 'sprm_sabit', mesej: '🔒 Mahkamah Tinggi mendapati anda BERSALAH' + (h9.s409 ? ' (Pecah Amanah Jenayah, Seksyen 409; ' + rm(h9.rampas) + ' wang rizab dilucut hak)' : '') + ': denda ' + rm(h9.denda) + ' dan penjara ' + h9.tahun + ' tahun. Failkan rayuan bulan ini di tab Harta › Integriti, atau hukuman bermula bulan depan.' }); rekod(x, p, 'Bersalah: penjara ' + h9.tahun + ' tahun');
+      }
       else {
         var hk = hukuman(x, tawar), bayar = Math.min(Math.max(0, Number(p.myr) || 0), hk.denda + hk.rampas), hilang = lucutKerusi(p, patch);
         if (hk.s409 && p.rizab) { patch.rizab = Object.assign({}, p.rizab, { yayasan: 0 }); }
@@ -347,7 +404,7 @@
   /** v16.65 (baris 205): buka siasatan terus (penyalahgunaan kuasa terbongkar). */
   function bukaSiasat(sebab) { var p = S().loadPlayer(), x = p && getSPRM(p); if (!x || x.kes || x.penjara) { return false; } x.kes = { tahap: 'siasat', mula: (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), nilai: nilaiRasuah(x) }; x.surat = null; x.audit = null; rekod(x, p, 'Siasatan SPRM dibuka'); return S().applyEffects({}, { kiraTindakan: false, patch: { sprm: x } }).ok; }
   /** v16.67 (baris 192): pernah disabitkan rasuah dan sabitan tidak dibatalkan melalui rayuan. */
-  function pernahSabit(p) { var x = getSPRM(p), s = false; if (x.penjara) { return true; } x.sejarah.forEach(function (z) { var t = String(z && (z.mesej || z.nama || z.teks || z.e) || ''); if (/^Bersalah/.test(t)) { s = true; } else if (/^Rayuan berjaya/.test(t)) { s = false; } }); return s; }
-  return { pernahSabit: pernahSabit, bercuti: bercuti, punca: punca, bukaSiasat: bukaSiasat, CONFIG: CONFIG, SUMBER: SUMBER, tambah: tambah, jawabSurat: jawabSurat, jawabAudit: jawabAudit, jumlahAudit: jumlahAudit, setRng: function (f) { rngLalai = f || Math.random; }, getSPRM: getSPRM, risiko: risiko, dipenjara: dipenjara, hilangLayak: hilangLayak, keadaan: keadaan,
+  function pernahSabit(p) { var x = getSPRM(p), s = false; if (x.penjara) { return true; } x.sejarah.forEach(function (z) { var t = String(z && (z.mesej || z.nama || z.teks || z.e) || ''); if (/^Bersalah/.test(t)) { s = true; } else if (/^Rayuan( berjaya|: bicara semula)/.test(t)) { s = false; } }); return s; }
+  return { failRayu: failRayu, mohonTangguh: mohonTangguh, laksana: laksana, keadaanRayu: keadaanRayu, semakRayu: semakRayu, peluangHakim: peluangHakim, pernahSabit: pernahSabit, bercuti: bercuti, punca: punca, bukaSiasat: bukaSiasat, CONFIG: CONFIG, SUMBER: SUMBER, tambah: tambah, jawabSurat: jawabSurat, jawabAudit: jawabAudit, jumlahAudit: jumlahAudit, setRng: function (f) { rngLalai = f || Math.random; }, getSPRM: getSPRM, risiko: risiko, dipenjara: dipenjara, hilangLayak: hilangLayak, keadaan: keadaan,
     jawabTawaran: jawabTawaran, semakHalang: semakHalang, halang: halang, pilihBela: pilihBela, rayuan: rayuan, pengampunan: pengampunan, memoir: memoir, prosesBulan: prosesBulan, tb: tb };
 });

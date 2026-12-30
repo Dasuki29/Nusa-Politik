@@ -5477,7 +5477,7 @@ ujian('v14.92 Dana Rizab: hukuman Seksyen 409 (2-20 tahun, wang rizab dilucut ha
   const ini = S.loadPlayer().tahun * 12 + S.loadPlayer().bulan;
   P.tetap({ sprm: { v2: true, risiko: 90, sumber: { rizab: 90 }, bukti: [{ nilai: 3000000, jenis: 'rizab', tahun: 2026, bulan: 1, sumber: 'x' }], kes: { tahap: 'bicara', bela: 'bicara', peguam: 'tiada', tamat: ini, dakwa: ini - 2 } } });
   const ev = SPx.prosesBulan({ rng: () => 0.99 }).peristiwa, p = S.loadPlayer();
-  betul(ev.some((e) => /Seksyen 409/.test(e.mesej)), 'mesej s.409'); sama(p.sprm.penjara.tahun, 5, '2 + 3 juta');
+  betul(ev.some((e) => /Seksyen 409/.test(e.mesej)), 'mesej s.409'); sama(p.sprm.rayu.tahun, 5, '2 + 3 juta');
   sama(p.myr, 0, 'denda + rampas melebihi tunai');
   S.clearPlayer();
 });
@@ -7376,7 +7376,7 @@ ujian('v16.86 baris 332: simbol rosak dalam simpanan dipulihkan', () => {
   const rosak = (t) => Buffer.from(t, 'utf8').toString('latin1'), asal = '✓ Jalan raya → 🏥 RM 5 − 2 · “ujian” – José', L = () => S.loadPlayer();
   sama(S.pulihTeks(asal), asal); sama(S.pulihTeks(rosak(asal)), asal); sama(S.pulihTeks(rosak(rosak(asal))), asal); sama(S.pulihTeks('âœ“ Klinik â€” dâ€™oh'), '✓ Klinik — d’oh'); sama(S.pulihTeks('Café “Ômega”… É “x”'), 'Café “Ômega”… É “x”');
   const turki = (t) => rosak(t).replace(/\u00f0/g, 'ğ'); sama(S.pulihTeks(turki('🕌 EXCO Agama ✓')), '🕌 EXCO Agama ✓'); sama(S.pulihTeks('Erdoğan … dağ'), 'Erdoğan … dağ'); { const f = g.MyPolitikSlot.teksFail({ a: '🕌 ✓ é' }); betul(/^[\x00-\x7e]*$/.test(f)); sama(JSON.parse(f).a, '🕌 ✓ é'); }
-  P.daftar({ umur: 40 }); P.tetap({ ujiT: rosak('✗ Klinik') }); sama(L().ujiT, '✗ Klinik'); const SL = g.MyPolitikSlot; if (SL) { const o = SL.eksport(), t = SL.kod(o); betul(SL.urai(t).ok); const r = SL.urai(rosak(JSON.stringify(Object.assign({}, o, { player: Object.assign({}, o.player, { ujiT: '→ ✓' }) })))); betul(r.ok); sama(r.data.player.ujiT, '→ ✓'); } S.clearPlayer();
+  P.daftar({ umur: 40 }); P.tetap({ ujiT: 'ZZ' }); g.localStorage._peta.forEach((v, kk) => { if (/ZZ/.test(v)) { g.localStorage.setItem(kk, v.replace('ZZ', rosak('✗ Klinik'))); } }); sama(L().ujiT, '✗ Klinik'); const SL = g.MyPolitikSlot; if (SL) { const o = SL.eksport(), t = SL.kod(o); betul(SL.urai(t).ok); const r = SL.urai(rosak(JSON.stringify(Object.assign({}, o, { player: Object.assign({}, o.player, { ujiT: '→ ✓' }) })))); betul(r.ok); sama(r.data.player.ujiT, '→ ✓'); } S.clearPlayer();
 });
 
 ujian('v16.87: tiada kematian tanpa amaran; notis penyakit dalam laluan Profesional; sambung watak', () => {
@@ -7406,6 +7406,45 @@ ujian('v16.91 baris 337, 339: lawatan tapak projek negara; sebab hilang jawatan 
   P.daftar({ umur: 50 }); P.tetap({ ap: 20, tahun: 2030, bulan: 4 }); jaw('PERDANA_MENTERI', 'Perdana Menteri'); betul(LP.mulaProjek('sekolah', 'buka').ok); const d0 = LP.getL(L()).dana, r = LP.lawatTapak('sekolah'); betul(r.ok, r.ralat); betul(LP.getL(L()).projek[0].maju > 0); betul(LP.getL(L()).dana < d0); betul(!LP.lawatTapak('sekolah').ok, 'sekali sebulan'); betul(!LP.lawatTapak('tiada').ok); betul(LP.ringkasan(L()).projek[0].tapak);
   jaw('MENTERI_BESAR', 'Menteri Besar'); KB.lucutJawatan('Menteri Besar hilang kepercayaan majoriti ADUN.'); betul(/kepercayaan/.test(KB.hilang(L()).sebab)); sama(KB.hilang(L()).nama, 'Menteri Besar'); P.tetap({ tahun: 2031 }); sama(KB.hilang(L()), null, 'luput 6 bulan');
   jaw('MENTERI_BESAR', 'Menteri Besar'); KB.tutupHilang(); KB.lucutJawatan('Anda meletak jawatan.'); sama(KB.hilang(L()), null, 'sukarela tidak dicatat'); jaw('EXCO_NEGERI', 'EXCO'); KB.tamatPenggal(); betul(/dibubarkan/.test(KB.hilang(L()).sebab)); betul(KB.tutupHilang().ok); sama(KB.hilang(L()), null); S.clearPlayer();
+});
+
+ujian('v16.93 MP goyah: nama kekal, perbincangan, akuan sekali sepenggal, janji luput, lompat', () => {
+  const M = g.MyPolitikMPGoyah || require('../js/mp-goyah.js'), PMx = g.MyPolitikPM; P.daftar({}); P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }, ap: 12, myr: 900000 });
+  let p = S.loadPlayer(); if (!p.kerusiNasional) { P.tetap({ kerusiNasional: { tahun: p.tahun, bulan: p.bulan } }); } const m = JSON.parse(JSON.stringify(PMx.getPM(S.loadPlayer()))); m.goyah = 2; P.tetap({ pm: m });
+  const a = M.kini(S.loadPlayer()).l.map((z) => z.nama), b = M.kini(S.loadPlayer()).l.map((z) => z.nama); sama(a.length, 2); sama(JSON.stringify(a), JSON.stringify(b), 'nama stabil');
+  let z = M.kini(S.loadPlayer()).l[0], c = M.SEBAB[z.sebab].padan[0], r = M.bincang(z.id, c, { rng: () => 0.99 }); betul(r.ok && !r.jaya && r.ke > r.dari, 'gagal'); betul(!M.bincang(z.id, c).ok, 'sekali sebulan');
+  z = M.kini(S.loadPlayer()).l[1]; r = M.bincang(z.id, M.SEBAB[z.sebab].padan[0], { rng: () => 0.01 }); betul(r.ok && r.jaya && r.ke < r.dari, 'berjaya'); sama(PMx.getPM(S.loadPlayer()).goyah, M.get(S.loadPlayer()).l.length, 'segerak');
+  P.tetap({ ap: 12 }); r = M.mintaAkuan('semua'); betul(r.ok, r.ralat); betul(!M.mintaAkuan('rakan').ok, 'sekali sepenggal');
+  p = S.loadPlayer(); const x = M.get(p); x.janji = { i: p.tahun * 12 + p.bulan - 8, tr: (p.jemaah && p.jemaah.tahunRombak) || 0 }; const n = x.l.length; P.tetap({ mpGoyah: x }); let ev = M.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((e) => /tidak ditunaikan/.test(e.mesej))); sama(M.get(S.loadPlayer()).l.length, n + 3);
+  p = S.loadPlayer(); const y = M.get(p); y.l.forEach((q) => { q.i = 0; q.r = 95; q.sebab = 'dasar'; }); y.akhir = 0; P.tetap({ mpGoyah: y }); let k = 0; ev = M.prosesBulan({ rng: () => [0.99, 0.01, 0.99][Math.min(2, k++)] }).peristiwa; betul(ev.some((e) => /kekal dalam parti/.test(e.mesej)), JSON.stringify(ev));
+  const ig = M.get(S.loadPlayer()).l.filter((q) => q.ingkar)[0]; betul(ig); betul(!M.bincang(ig.id, 'dengar').ok); betul(M.buang(ig.id)); betul(!M.get(S.loadPlayer()).l.some((q) => q.ingkar)); S.clearPlayer();
+});
+ujian('v16.94 Rayuan: jawatan kekal, tangguh hukuman, bebas, dikurangkan, bicara semula, ditolak dua peringkat', () => {
+  const SP = g.MyPolitikSPRM, K = g.MyPolitikKabinet; const sabit = (o) => { P.daftar({}); P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI', portfolioName: 'Pengangkutan' }, myr: 5000000 }); const p = S.loadPlayer(), i = p.tahun * 12 + p.bulan; P.tetap({ sprm: { v2: true, risiko: 60, sumber: {}, bukti: (o && o.bukti) || [], kes: { tahap: 'bicara', bela: 'bicara', peguam: 'tiada', tamat: i, dakwa: i - 2 } } }); return SP.prosesBulan({ rng: () => 0.99 }).peristiwa; };
+  const maju = (i) => P.tetap({ tahun: Math.floor((i - 1) / 12), bulan: ((i - 1) % 12) + 1 }), ini = () => S.loadPlayer().tahun * 12 + S.loadPlayer().bulan, gov = () => K.getKabinet(S.loadPlayer()).hasGovernmentRole;
+  let ev = sabit(); betul(ev.some((e) => e.jenis === 'sprm_sabit')); betul(gov(), 'jawatan kekal'); betul(SP.bercuti(S.loadPlayer())); betul(!SP.dipenjara(S.loadPlayer())); betul(/dirayu/.test(SP.hilangLayak(S.loadPlayer())));
+  P.tetap({ myr: 2000000 }); let r = SP.failRayu('lemah', 'tiada', { rng: () => 0 }); betul(r.ok, r.ralat); sama(S.loadPlayer().myr, 1900000); r = SP.mohonTangguh({ rng: () => 0.1 }); betul(r.ok && r.jaya); sama(S.loadPlayer().myr, 1400000);
+  maju(ini() + 1); SP.prosesBulan({ rng: () => 0.99 }); betul(!SP.dipenjara(S.loadPlayer()), 'ditangguh'); maju(SP.getSPRM(S.loadPlayer()).rayu.siap); let k = 0; ev = SP.prosesBulan({ rng: () => (k++ < 3 ? 0 : 0.99) }).peristiwa; betul(ev.some((e) => /membatalkan sabitan/.test(e.mesej)), JSON.stringify(ev)); betul(gov()); betul(S.loadPlayer().myr >= 1900000, 'jaminan dipulangkan'); betul(!SP.pernahSabit(S.loadPlayer())); sama(SP.hilangLayak(S.loadPlayer()), '');
+  /* tangguh ditolak, dikurangkan */
+  sabit({ bukti: [{ nilai: 900000, jenis: 'x', tahun: 2026, bulan: 1, sumber: 'x' }] }); const asal = SP.getSPRM(S.loadPlayer()).rayu.tahun; P.tetap({ myr: 2000000 }); SP.failRayu('berat', 'tiada', { rng: () => 0 }); r = SP.mohonTangguh({ rng: () => 0.9 }); betul(r.ok && !r.jaya); betul(SP.dipenjara(S.loadPlayer())); betul(gov(), 'jawatan kekal walaupun dipenjara'); maju(SP.getSPRM(S.loadPlayer()).rayu.siap); ev = SP.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /mengurangkan hukuman/.test(e.mesej))); sama(SP.getSPRM(S.loadPlayer()).penjara.tahun, Math.max(1, Math.floor(asal / 2))); betul(!gov());
+  /* bicara semula */
+  sabit(); P.tetap({ myr: 2000000 }); SP.failRayu('undang', 'tiada', { rng: () => 0 }); maju(ini() + 1); SP.prosesBulan({ rng: () => 0.99 }); betul(SP.dipenjara(S.loadPlayer()), 'tiada permohonan tangguh'); maju(SP.getSPRM(S.loadPlayer()).rayu.siap); ev = SP.prosesBulan({ rng: () => 0 }).peristiwa; betul(ev.some((e) => /perbicaraan semula/.test(e.mesej))); sama(SP.getSPRM(S.loadPlayer()).kes.tahap, 'dakwa'); betul(SP.pilihBela('bicara', 'tiada').ok);
+  /* ditolak dua peringkat */
+  sabit(); P.tetap({ myr: 2000000 }); SP.failRayu('lemah', 'tiada', { rng: () => 0 }); SP.mohonTangguh({ rng: () => 0 }); maju(SP.getSPRM(S.loadPlayer()).rayu.siap); SP.prosesBulan({ rng: () => 0.99 }); sama(SP.keadaanRayu(S.loadPlayer()).per, 'persekutuan'); betul(gov()); r = SP.failRayu('lemah', 'tiada', { rng: () => 0.1 }); betul(r.ok && r.jaya, r.mesej); maju(SP.getSPRM(S.loadPlayer()).rayu.siap); ev = SP.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((e) => /rayuan terakhir/.test(e.mesej))); betul(!gov()); betul(SP.dipenjara(S.loadPlayer()));
+  /* tiada rayuan */
+  sabit(); maju(ini() + 1); SP.prosesBulan({ rng: () => 0.99 }); betul(SP.dipenjara(S.loadPlayer())); betul(!gov()); S.clearPlayer();
+});
+
+ujian('v16.95 Tindakan disiplin: Presiden sahaja, undian badan disiplin, jeda, pencabar berehat, istilah parti', () => {
+  const M = g.MyPolitikDisiplinAhli, PT = g.MyPolitikParti, RV = g.MyPolitikRival, rv = () => RV.pastikan(JSON.parse(JSON.stringify(S.loadPlayer()))); P.daftar({}); betul(M.keadaan(S.loadPlayer()) === null, 'bukan Presiden');
+  P.tetap({ jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat' }], ap: 12, bulan: 2, tahun: 2027, kesetiaan: { perwakilan: 60, ajk: 60, akarUmbi: 60, ketuaCawangan: 60 } }); P.tetap({ rival: rv() });
+  let k = M.keadaan(S.loadPlayer()); betul(k && k.sasaran.length >= 3); const k0 = S.loadPlayer().rival.senaraiPencabar.pusat.kuasa; let r = M.mula('surat', 'pencabar', 'pusat'); betul(r.ok, r.ralat); sama(S.loadPlayer().rival.senaraiPencabar.pusat.kuasa, Math.max(10, k0 - 8)); betul(!M.mula('surat', 'pencabar', 'pusat').ok);
+  r = M.mula('pecat', 'pencabar', 'pusat'); betul(r.ok, r.ralat); const s0 = M.keadaan(S.loadPlayer()).kes.sokong; M.pujuk(); sama(M.keadaan(S.loadPlayer()).kes.sokong, s0 + 6); betul(!M.mula('gantung', 'pemimpin', 'l0').ok, 'satu kes');
+  const x = M.get(S.loadPlayer()); x.kes.rekod = true; x.kes.pujuk = 3; P.tetap({ disiplinAhli: x, bulan: 3 }); let ev = M.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(/dipecat daripada parti/.test(ev[0].mesej), JSON.stringify(ev)); betul(!rv().senaraiPencabar.pusat, 'tiada pencabar'); betul(RV.htmlKad(S.loadPlayer()).includes('Tiada pencabar buat masa ini'));
+  betul(/Kes seterusnya/.test(M.semak(S.loadPlayer(), 'gantung', 'pemimpin', 'l0'))); P.tetap({ bulan: 4 }); ev = M.prosesBulan({ rng: () => 0.1 }).peristiwa; betul(/serpihan/.test(ev[0].mesej)); P.tetap({ tahun: 2028, bulan: 6 }); betul(rv().senaraiPencabar.pusat, 'pencabar baharu');
+  /* kalah */ P.tetap({ ap: 12, bulan: 2, tahun: 2028 }); r = M.mula('pecat', 'pemimpin', 'l1'); betul(r.ok, r.ralat); const y = M.get(S.loadPlayer()); y.kes.rekod = false; P.tetap({ bulan: 3, disiplinAhli: y, kesetiaan: { perwakilan: 50, ajk: 5, akarUmbi: 50, ketuaCawangan: 50 } }); ev = M.prosesBulan({ rng: () => 0 }).peristiwa; betul(/menolak kes/.test(ev[0].mesej)); sama(S.loadPlayer().kesetiaan.perwakilan, 42);
+  const nm = (z) => { P.tetap({ parti: z }); return PT.ke('Lembaga Disiplin'); }; sama(nm('PAS'), 'Jawatankuasa Tatatertib'); sama(nm('AMANAH'), 'Lembaga Tatatertib'); sama(nm('DAP'), 'Jawatankuasa Tatatertib'); sama(nm('SUPP'), 'Jawatankuasa Disiplin'); sama(nm('PKR'), 'Lembaga Disiplin'); sama(nm('UMNO'), 'Lembaga Disiplin');
+  /* MIC: Presiden menggantung terus */ P.tetap({ parti: 'MIC', ap: 12, tahun: 2029, bulan: 1, disiplinAhli: null }); r = M.mula('gantung', 'pemimpin', 'l0'); betul(r.ok && /kuasa Presiden/.test(r.mesej), r.ralat || r.mesej); S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

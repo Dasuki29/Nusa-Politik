@@ -181,6 +181,6 @@
     return { ok: true, mesej: 'Dana kempen disumbang untuk PRK ' + a.kerusi + ': undi calon +' + g + '%. Anggaran undi kini ' + anggaran(a) + '%.' };
   }
 
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getPL: getPL, pengganda: pengganda, buka: buka, selesai: selesai, prosesBulan: prosesBulan,
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getPL: getPL, namaKerusi: namaKerusi, pengganda: pengganda, buka: buka, selesai: selesai, prosesBulan: prosesBulan,
     keadaan: keadaan, bantu: bantu, sumbangDana: sumbangDana, anggaran: anggaran };
 });
