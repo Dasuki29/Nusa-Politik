@@ -38,7 +38,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => { try { NusaUI.subProfil('keluarga', true); } catch (e) { /* abaikan */ } }); await pg.waitForTimeout(500);
   const kad = await pg.textContent('.kl-kad').catch(() => '');
   semak(/Tengku Nur Farhana binti Tengku Roslan Redzuan/.test(kad) && /Tengku Muhammad Ikhwan bin Tengku Roslan Redzuan/.test(kad), 'anak mewarisi "Tengku" (' + (kad.match(/[A-Z][a-z]+ [A-Za-z ]+ bin(ti)? Tengku Roslan Redzuan/g) || []).join(' | ') + ')');
-  const b = await pg.$('.kl-kad button[disabled][title]');
+  await pg.evaluate(() => document.querySelectorAll('.kl-kad details').forEach((d) => { d.open = true; })); const b = await pg.$('.kl-kad button[disabled][title]');
   semak(!!b, 'ada butang lumpuh bertitle dalam kad Keluarga');
   if (b) {
     await b.scrollIntoViewIfNeeded(); const t = await b.getAttribute('title'), r = await b.boundingBox();

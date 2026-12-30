@@ -739,6 +739,7 @@
     if (KRBm && KRBm.prosesBulan) { peristiwa = peristiwa.concat(KRBm.prosesBulan().peristiwa || []); }
     var KLm = muat('MyPolitikKeluarga', 'keluarga.js');                                        // v14.18: Keluarga dan Dinasti Politik
     if (KLm && KLm.prosesBulan) { peristiwa = peristiwa.concat(KLm.prosesBulan({ apAkhir: asal.ap }).peristiwa || []); }   // v14.64: AP habis pada akhir bulan menjejaskan Keharmonian
+    var RTm = muat('MyPolitikRumahTangga', 'rumah-tangga.js'); if (RTm) { peristiwa = peristiwa.concat(RTm.prosesBulan().peristiwa || []); }   // v16.97
     var GKm = muat('MyPolitikGerakan', 'gerakan.js');                                          // v14.10: Gerakan Parti Negeri (susut bonus)
     if (GKm && GKm.prosesBulan) { peristiwa = peristiwa.concat(GKm.prosesBulan().peristiwa || []); }
     var PKm = muat('MyPolitikPartiKecil', 'parti-kecil.js'); if (PKm) { peristiwa = peristiwa.concat(PKm.prosesBulan().peristiwa || []); }   // v16.82

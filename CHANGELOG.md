@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.97 — Agama dan perceraian
+
+- Baris 263, 344: `js/rumah-tangga.js`, `js/rumah-tangga-ui.js`; poligami sehingga empat isteri dalam `js/keluarga.js` (`pasangan`, `pasangan2`–`pasangan4`, Keharmonian `h` setiap isteri, `anak.ibu`). `p.agama`; portfolio Hal Ehwal Agama Islam ditutup kepada pemain bukan Islam.
+
+## v16.96 — Pembaikan penjara, stres, umur
+
+- Threads (jackfadhil): stres dalam penjara naik +3 sebulan tanpa pemulihan sehingga kesihatan habis, jadi hukuman panjang pasti membawa maut. Kini stres menuju 55 (`js/stress.js`). Tiada kelahiran selepas 9 bulan dipenjara (`js/keluarga.js`).
+- Baris 350: pemulihan stres tambahan 5% daripada stres semasa. Baris 348: umur dipaparkan pada skrin 900 px ke atas.
+
 ## v16.95 — Tindakan disiplin
 
 - Komen Threads: `js/disiplin-ahli.js`, `js/disiplin-ahli-ui.js`; diputuskan badan disiplin parti, bukan MKT. Istilah PAS, AMANAH dan SUPP dibetulkan dalam `js/parti.js`.

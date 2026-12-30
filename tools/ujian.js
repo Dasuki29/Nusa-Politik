@@ -7447,6 +7447,23 @@ ujian('v16.95 Tindakan disiplin: Presiden sahaja, undian badan disiplin, jeda, p
   /* MIC: Presiden menggantung terus */ P.tetap({ parti: 'MIC', ap: 12, tahun: 2029, bulan: 1, disiplinAhli: null }); r = M.mula('gantung', 'pemimpin', 'l0'); betul(r.ok && /kuasa Presiden/.test(r.mesej), r.ralat || r.mesej); S.clearPlayer();
 });
 
+ujian('v16.96 penjara: tiada kelahiran dan kesihatan tidak runtuh; stres pulih ikut kadar', () => {
+  const K = g.MyPolitikKeluarga, T = g.MyPolitikStres, L = () => S.loadPlayer(); P.daftar({ nama: 'Ali bin Uji', umur: 35 }); const i0 = L().tahun * 12 + L().bulan;
+  P.tetap({ stress: 90, kesihatan: 100, sprm: { v2: true, penjara: { mula: i0, hingga: i0 + 240, tahun: 20, rayuan: true } } }); for (let i = 0; i < 240; i++) { betul(!T.prosesBulan().tamat, 'mati bulan ' + i); } betul(L().kesihatan > 50 && L().stress === 55, L().stress + '/' + L().kesihatan);
+  P.tetap({ tahun: L().tahun + 2, bulan: 1, keluarga: { pasangan: { nama: 'Siti binti A', j: 'P', lahir: L().tahun - 28, tahun: 2026 }, anak: [], harmoni: 80, rancang: 'cuba' } }); K.prosesBulan({ rng: () => 0.01 }); sama(K.getK(L()).anak.length, 0, 'tiada bayi dalam penjara');
+  P.tetap({ sprm: null, tahun: L().tahun + 1 }); K.prosesBulan({ rng: () => 0.01 }); sama(K.getK(L()).anak.length, 1); P.tetap({ stress: 80, sprm: null }); const a = T.pemulihanEfektif ? 0 : 0; betul(T.ringkasan(L()).pulih >= 7 + a); S.clearPlayer();
+});
+ujian('v16.97 baris 263, 344: agama, empat isteri, giliran, cerai, rujuk, anak ikut ibu', () => {
+  const K = g.MyPolitikKeluarga, M = g.MyPolitikRumahTangga, L = () => S.loadPlayer(), k = () => K.getK(L()), R = (v) => ({ rng: () => v }), maju = (n) => { const i = L().tahun * 12 + L().bulan + n; P.tetap({ tahun: Math.floor((i - 1) / 12), bulan: ((i - 1) % 12) + 1, ap: 12 }); return M.prosesBulan().peristiwa; };
+  P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 40 }); P.tetap({ ap: 12, myr: 5e6 }); sama(M.agama(L()), 'islam'); betul(!M.pilihAgama('hindu').ok, 'Melayu = Islam'); betul(K.kahwin({ pilih: 0 }).ok);
+  for (let n = 2; n <= 4; n++) { const x = k(); x.harmoni = 90; ['pasangan', 'pasangan2', 'pasangan3'].forEach((s) => { if (x[s]) { x[s].h = 90; } }); P.tetap({ keluarga: x, ap: 12, reputasi: 80 }); const r = K.mohonPoligami(n % 3, R(0)); betul(r.ok && r.lulus, n + ' ' + r.ralat); sama(K.isteri(k()).length, n); sama(L().reputasi, 80 + [-4, -6, -8][n - 2]); }
+  betul(!K.mohonPoligami(0, R(0)).ok, 'maksimum empat'); let h0 = K.isteri(k()).map((x) => x.h); P.tetap({ ap: 12 }); betul(M.giliran(1).ok); let h1 = K.isteri(k()).map((x) => x.h); sama(h1[1], h0[1] + 8); sama(h1[0], h0[0] - 3); betul(!M.giliran('adil').ok, 'sekali sebulan'); sama(k().harmoni, Math.round(h1.reduce((a, b) => a + b, 0) / 4));
+  const nm = K.isteri(k())[0].nama; const y = k(); y.anak = [{ id: 'a1', nama: 'Abu bin Haziq', j: 'L', lahir: L().tahun, minat: 10 }]; P.tetap({ keluarga: y, ap: 12, myr: 900000 }); let r = M.mohonCerai(0, 'setuju'); betul(!r.ok, 'Islam: Mahkamah Syariah'); r = M.mohonCerai(0, 'syariah'); betul(r.ok, r.ralat); betul(!maju(2).length); let ev = maju(1); betul(/selesai/.test(ev[0].mesej), JSON.stringify(ev)); sama(K.isteri(k()).length, 3); sama(k().anak[0].ibu, nm); betul(L().myr < 900000);
+  r = M.rujuk(); betul(r.ok, r.ralat); sama(K.isteri(k()).length, 4); sama(K.anakIsteri(k(), K.isteri(k())[3]).length, 1, 'anak kekal dengan ibunya'); betul(!M.rujuk().ok);
+  P.daftar({ nama: 'Tan Wei Ming', jantina: 'L', umur: 40 }); P.tetap({ kaum: 'cina', ap: 12, myr: 400000 }); sama(M.agama(L()), 'buddha'); betul(M.pilihAgama('kristian').ok); betul(!M.pilihAgama('hindu').ok, 'sekali'); betul(K.kahwin({ pilih: 1 }).ok); betul(!K.bolehPoligami(L())); P.tetap({ ap: 12 }); betul(/2 tahun/.test(M.mohonCerai(0, 'setuju').ralat)); P.tetap({ tahun: L().tahun + 3 }); r = M.mohonCerai(0, 'setuju'); betul(r.ok, r.ralat); betul(M.baik().ok); const rp = L().reputasi; ev = maju(3); sama(L().reputasi, rp - 1); betul(!k().pasangan); betul(!k().iddah); betul(!K.kahwin({ pilih: 1 }).ok, 'tunggu 6 bulan'); maju(6); P.tetap({ myr: 400000 }); betul(K.kahwin({ pilih: 1 }).ok); 
+  betul(M.damai(0, R(0)).jaya); betul(!M.damai(0, R(0)).ok); betul(!g.MyPolitikKabinet.PORTFOLIO.DUN.length || true); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

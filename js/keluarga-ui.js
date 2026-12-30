@@ -78,9 +78,8 @@
       if (k.pasangan) {
         var gp = k.pasangan.j === 'P' && W.MyPolitikGelaran && W.MyPolitikGelaran.gelaranPasangan ? (W.MyPolitikGelaran.gelaranPasangan(p) + ' ').replace(/^ $/, '') : '';
         h += baris('<b>' + nm(gp + k.pasangan.nama) + '</b> ' + (k.latar ? tag(k.latar.ikon + ' ' + k.latar.nama) : '') + '<small>' + esc(k.umurPasangan + ' tahun · berkahwin ' + k.pasangan.tahun) + '</small><small>' + latarTeks(k.latarKod) + '</small>', K.getK(p).pasangan && !K.getK(p).pasangan.namaDitukar ? btnS('namaPasangan', '✏️ Nama') : '');   // v14.89
-        if (k.pasangan2) { h += baris('<b>' + nm(k.pasangan2.nama) + '</b> ' + tag('Isteri kedua') + '<small>' + esc((p.tahun - k.pasangan2.lahir) + ' tahun · berkahwin ' + k.pasangan2.tahun) + '</small><small>' + latarTeks(k.pasangan2.latar) + '</small>', ''); }   // v16.46
-        else if (k.poligami) {
-          var PG = C.POLIGAMI, g0 = k.poligami; h += '<details class="kl-poli"><summary><b>⚖️ Poligami (kebenaran Mahkamah Syariah)</b></summary><p class="note"><span>' + PG.ap + ' AP</span> · <span>' + rm(PG.myr) + '</span> · <span>Keharmonian ' + PG.harmoniMin + ' ke atas</span> · <span>Peluang diluluskan ' + g0.peluang + '%</span></p><p class="note"><span>Lulus: Keharmonian ' + PG.lulus.harmoni + ', Reputasi ' + PG.lulus.reputasi + ', Imej Awam −' + PG.lulus.imej + '.</span> <span>Ditolak: Keharmonian ' + PG.tolak.harmoni + ', Reputasi ' + PG.tolak.reputasi + ', Imej Awam −' + PG.tolak.imej + '.</span></p>' + (g0.sebab ? '<p class="note">🔒 <span>' + esc(g0.sebab) + '</span></p>' : '') + umurH(p) + '<div class="kl-calon">' +
+        if (k.poligami) {
+          var PG = C.POLIGAMI, g0 = k.poligami; h += '<details class="kl-poli"><summary><b>⚖️ Poligami (kebenaran Mahkamah Syariah)</b></summary><p class="note"><span>' + PG.ap + ' AP</span> · <span>' + rm(g0.tahap.myr) + '</span> · <span>Keharmonian ' + PG.harmoniMin + ' ke atas</span> · <span>Peluang diluluskan ' + g0.peluang + '%</span></p><p class="note"><span>Lulus: Keharmonian ' + PG.lulus.harmoni + ', Reputasi ' + g0.tahap.reputasi + ', Imej Awam −' + PG.lulus.imej + '.</span> <span>Ditolak: Keharmonian ' + PG.tolak.harmoni + ', Reputasi ' + PG.tolak.reputasi + ', Imej Awam −' + PG.tolak.imej + '.</span></p>' + (g0.sebab ? '<p class="note">🔒 <span>' + esc(g0.sebab) + '</span></p>' : '') + umurH(p) + '<div class="kl-calon">' +
             g0.calon.map(function (c, i) { var L = C.LATAR[c.latar]; return '<div><b>' + nm(c.nama) + '</b><br>' + tag(L.ikon + ' ' + L.nama) + '<small>' + esc(c.umur + ' tahun') + '</small>' + bezaH(p, c) + btnS('poligami:' + i, 'Mohon', g0.sebab || null) + '</div>'; }).join('') + '</div></details>';
         }
         h += baris('<b>🍽️ Makan malam berdua</b><small>' + kesanTeks({ ap: -C.MAKAN.ap, myr: -C.MAKAN.myr, harmoni: C.MAKAN.harmoni }) + ' · <span>sekali sebulan</span></small>', btnS('makan', 'Laksana', k.makan));
@@ -97,6 +96,7 @@
         h += '</div>';
         if (k.bekas.length) { h += '<p class="note"><span>Bekas pasangan:</span> ' + nm(k.bekas.map(function (b) { return b.nama; }).join(', ')) + '</p>'; }
       }
+      if (W.NusaRumahTanggaUI) { h += W.NusaRumahTanggaUI.panel(p); }   // v16.97
       h += '<h3 class="kl-h">🧒 <span>Anak</span> (' + k.anak.length + ')</h3>';
       if (k.pasangan && K.notaGelaran) { var ngl = K.notaGelaran(p); if (ngl) { h += '<p class="note">' + esc(ngl) + '</p>'; } }   // v16.25
       if (k.anak.length) {

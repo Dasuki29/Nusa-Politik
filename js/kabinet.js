@@ -134,6 +134,9 @@
   var PORTFOLIO_MB = { id: 'exco_tanah', tahap: 'MENTERI_BESAR', nama: 'Tanah, Mineral, Perhutanan & Kewangan', kategori: 'ekonomi', ikon: '🏞️' };
   /* v13.69: portfolio Agama Islam tidak dibuka untuk parti berasaskan bukan Islam (ANDAIAN). PBS: hanya komuniti Bumiputera Islam. */
   var TANPA_AGAMA = { MCA: 1, MIC: 1, DAP: 1, PPP: 1, LDP: 1, UPKO: 1, PBRS: 1, PCS: 1, PHRS: 1 };
+  /** v16.97 (baris 344): portfolio Hal Ehwal Agama Islam hanya untuk pemain Islam. */
+  function bukanIslam(p) { var L = p && modul9(); if (!L || !L.agama) { return false; } try { return p.agama ? L.agama(p) !== 'islam' : /^(cina|india)$/.test(L.kaumKeluarga(p)); } catch (e) { return false; } }
+  function modul9() { return root.MyPolitikKeluarga || (typeof require === 'function' ? (function () { try { return require('./keluarga.js'); } catch (e) { return null; } })() : null); }
   function bolehAgama(p) { if (!p) { return true; } if (p.parti === 'PBS') { return p.komunitiPBS === 'bi'; } return !TANPA_AGAMA[p.parti]; }
   /** v13.81: pemain di Sabah (bukan parti Sarawak) menggunakan Kabinet Negeri Sabah. */
   function SB(p) { return !!(p && !SW(p.parti) && String(p.negeri || '').toLowerCase() === 'sabah'); }
@@ -262,8 +265,8 @@
   function kolamSumber(p, sumber) {
     if (sumber === 'DUN' && p && SW(p.parti)) { return PORTFOLIO.SARAWAK; }
     if (sumber === 'DUN' && SB(p)) { return PORTFOLIO.SABAH; }                     // v13.81
-    if (sumber === 'DUN') { return PORTFOLIO.DUN.filter(function (d) { return !d.islam || bolehAgama(p); }); }   // v13.69
-    return PORTFOLIO[sumber === 'SENAT' ? 'PARLIMEN' : sumber];
+    if (sumber === 'DUN') { return PORTFOLIO.DUN.filter(function (d) { return !d.islam || (bolehAgama(p) && !bukanIslam(p)); }); }   // v13.69
+    var LP = PORTFOLIO[sumber === 'SENAT' ? 'PARLIMEN' : sumber]; return LP && bukanIslam(p) ? LP.filter(function (d) { return !/Hal Ehwal Agama/.test(d.nama); }) : LP;
   }
   function kolamPaparan(p, sumber) {
     var semua = kolamSumber(p, sumber);

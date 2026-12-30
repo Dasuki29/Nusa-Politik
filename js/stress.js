@@ -27,6 +27,7 @@
 
   var CONFIG = {
     PEMULIHAN: 3,                 // pemulihan Stress semula jadi sebulan
+    PULIH_KADAR: 0.05,            // v16.96 (baris 350): tambahan 5% daripada Stress semasa, percuma
     BEBAN: [                      // v5.7 per jawatan: [pangkat minimum, beban sebulan]; semua jawatan dijumlahkan
       [12, 7], [10, 6], [8, 5],   // Pusat / Nasional: berat
       [6, 4], [4, 3],             // Bahagian: sederhana
@@ -43,7 +44,7 @@
       ADUN: 2, MP: 3, SENATOR: 1, SPEAKER: 3, TIMBALAN_SPEAKER: 2, PEMBANGKANG: 4, DUTA: 3, TYT: 2, GLC: 1 },
     PERTINDIHAN: 0.3,             // beban selain yang terbesar dikira 30%
     HAD_UMUR: [[85, 60], [75, 75], [65, 90]],
-    PENJARA: 3,
+    PENJARA: 3, PENJARA_HAD: 55,
     REHAT: { stress: -15, kesihatan: 4 },
     PERCUTIAN: { ap: 3, myr: 3000, stress: -30, kesihatan: 8 },
     LEBIH: { stress: [5, 8, 12], had: 80 }   // v16.19: kerja lebih masa: +1 AP setiap kali; ditutup jika Stress akan melepasi had
@@ -164,7 +165,9 @@
   function SY() { return root.MyPolitikSayap || (typeof require === 'function' ? tryReq('./sayap.js') : null); }
   /** v5.9: beban bulanan selepas kelebihan sayap (Pemuda +10%, Wanita -20%). */
   function bebanEfektif(p) { var b = bebanJawatan(p), y = SY(); b = y ? y.bebanStres(p, b) : b; var R = root.MyPolitikRival; return R ? Math.round(b * R.pengali(p, 'stress')) : b; }   // v7.28: tahap kesukaran
-  function pemulihanEfektif(p) { var y = SY(); return CONFIG.PEMULIHAN + (y ? y.pemulihanStres(p) : 0); }
+  function pemulihanEfektif(p) { var y = SY(); return CONFIG.PEMULIHAN + Math.round(nilai(p).stress * CONFIG.PULIH_KADAR) + (y ? y.pemulihanStres(p) : 0); }
+  /** v16.96 (Threads jackfadhil): dalam penjara Stress menuju 55, tidak lagi naik tanpa had sehingga kesihatan habis. */
+  function bebanPenjara(s) { var h = CONFIG.PENJARA_HAD; return s < h ? Math.min(CONFIG.PENJARA, h - s) : -Math.min(CONFIG.PENJARA, s - h); }
 
   function umur(p) { var h = H(); return h && h.umurSemasa ? h.umurSemasa(p) : null; }
 
@@ -183,7 +186,7 @@
   /** Ringkasan untuk UI. */
   function ringkasan(p) {
     var n = nilai(p), beban = bebanEfektif(p), u = umur(p), pulih = pemulihanEfektif(p), pj = dipenjara(p), had = hadP(p, u), kk = kadarKesihatan(n.stress, u);
-    if (pj) { beban = CONFIG.PENJARA; pulih = 0; kk = Math.min(0, kk); }
+    if (pj) { beban = bebanPenjara(n.stress); pulih = 0; kk = Math.min(0, kk); }
     if (kk > 0 && n.kesihatan >= had) { kk = 0; }
     var Yk = PYk(); if (Yk) { kk -= Yk.rosak(p); }
     return {
@@ -257,7 +260,7 @@
   function prosesBulan() {
     var s = S(), p = s && s.loadPlayer(), ev = [];
     if (!p || p.tamat) { return { peristiwa: ev, tamat: (p && p.tamat) || null }; }
-    var n = nilai(p), pj = dipenjara(p), beban = pj ? CONFIG.PENJARA : bebanEfektif(p), baruS = clamp(n.stress + beban - (pj ? 0 : pemulihanEfektif(p)), 0, 100);
+    var n = nilai(p), pj = dipenjara(p), beban = pj ? bebanPenjara(n.stress) : bebanEfektif(p), baruS = clamp(n.stress + beban - (pj ? 0 : pemulihanEfektif(p)), 0, 100);
     var u = umur(p), dK = kadarKesihatan(baruS, u); if (pj) { dK = Math.min(0, dK); }                 // v14.49: penjara
     var baruK = hadkan(n.kesihatan, clamp(n.kesihatan + dK, 0, 100), hadP(p, u));
     s.applyEffects({}, { kiraTindakan: false, patch: { stress: baruS, kesihatan: baruK } });
