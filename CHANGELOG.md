@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v16.78 — Usul rakyat, amaran kesihatan, ansuran rizab
+
+- Baris 316: kad Usul rakyat di tab Dewan (sepuluh usul, tiga ditawarkan setiap sidang) untuk semua Ahli Parlimen dan ADUN, dan sepuluh RUU baharu yang juga menjadi Enakmen di DUN.
+- Baris 239: bawah 60 tahun dengan Kesihatan 50 ke atas: amaran dahulu (Kesihatan −25). Perlindungan pulih selepas tiga tahun.
+- Baris 242: dana rizab boleh dipulangkan 25%, 50% atau penuh. Jumlah bayaran dan pengurangan risiko sama seperti bayaran penuh.
+- Baris 314: pilih kaum semasa bermula sebagai Pelajar atau Profesional.
+- Baris 315: kotak untuk menaip bilangan lot di Bursa Nusa.
+- Modul baharu: `js/usul-wakil.js`, `js/usul-wakil-ui.js`. Ujian: `tools/ujian-usul-wakil.js`.
+
 ## v16.77 — Saham, pengecualian PKR dan penjelasan
 
 - Baris 312: pilih 1, 10, 100 atau Maks lot bagi setiap tekan beli di Bursa Nusa.

@@ -168,7 +168,7 @@
 
   /* ---------- Nama keluarga ---------- */
   function kaumKeluarga(p) {
-    var n = String(p.nama || '');
+    var n = String(p.nama || ''); if (/^(melayu|cina|india|dayak|kdm)$/.test(p.kaum || '')) { return p.kaum; }   // v16.78 (baris 314): dipilih semasa mendaftar
     if (/\b(bin|binti|bt|bte)\b/i.test(n)) { return 'melayu'; }
     if (/\ba\/[lp]\b/i.test(n)) { return 'india'; }
     var D = Dt(), w = D && D.KAUM_PARTI ? D.KAUM_PARTI[p.parti] : null, m = null, t = -1;

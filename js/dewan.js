@@ -73,7 +73,18 @@
     { id: 'ruu_tenaga',       kategori: 'alam',       tajuk: 'RUU Tenaga Boleh Baharu', huraian: 'Insentif tenaga solar dan hidro.', asas: 0.82, silang: 0.07, ekstra: {} },
     { id: 'ruu_sisa',         kategori: 'alam',       tajuk: 'RUU Pengurusan Sisa Pepejal', huraian: 'Pengasingan dan pelupusan sisa.', asas: 0.84, silang: 0.08, ekstra: {} },
     { id: 'ruu_politik',      kategori: 'integriti',  tajuk: 'RUU Pembiayaan Politik', huraian: 'Kawalan sumbangan dan perbelanjaan parti.', asas: 0.62, silang: 0.12, ekstra: { reputasi: 3 } },
-    { id: 'ruu_sprm',         kategori: 'integriti',  tajuk: 'RUU Pindaan Akta SPRM', huraian: 'Memperkukuh kuasa dan kebebasan SPRM.', asas: 0.66, silang: 0.15, ekstra: { reputasi: 3 } }
+    { id: 'ruu_sprm',         kategori: 'integriti',  tajuk: 'RUU Pindaan Akta SPRM', huraian: 'Memperkukuh kuasa dan kebebasan SPRM.', asas: 0.66, silang: 0.15, ekstra: { reputasi: 3 } },
+    /* v16.78 (baris 316): sepuluh RUU baharu; DUN menggunakannya sebagai Enakmen */
+    { id: 'ruu_gaji', kategori: 'ekonomi', tajuk: 'RUU Gaji Minimum (Pindaan)', huraian: 'Gaji minimum disemak setiap dua tahun.', asas: 0.70, silang: 0.12, ekstra: { akarUmbi: 3 } },
+    { id: 'ruu_pks', kategori: 'ekonomi', tajuk: 'RUU Bantuan Peniaga Kecil', huraian: 'Geran dan pinjaman mudah untuk peniaga kecil.', asas: 0.88, silang: 0.14, ekstra: { akarUmbi: 2 } },
+    { id: 'ruu_makan', kategori: 'pendidikan', tajuk: 'RUU Makanan Percuma di Sekolah', huraian: 'Sarapan percuma untuk murid sekolah rendah.', asas: 0.84, silang: 0.16, ekstra: { akarUmbi: 3 } },
+    { id: 'ruu_tvet', kategori: 'pendidikan', tajuk: 'RUU Latihan Kemahiran Kebangsaan', huraian: 'Menyatukan semua institut kemahiran.', asas: 0.83, silang: 0.09, ekstra: {} },
+    { id: 'ruu_mental', kategori: 'kesihatan', tajuk: 'RUU Kesihatan Mental', huraian: 'Kaunseling di setiap klinik kerajaan.', asas: 0.86, silang: 0.14, ekstra: { reputasi: 1 } },
+    { id: 'ruu_oku', kategori: 'kesihatan', tajuk: 'RUU Hak Orang Kurang Upaya', huraian: 'Kemudahan awam mesti mesra OKU.', asas: 0.90, silang: 0.18, ekstra: { reputasi: 1 } },
+    { id: 'ruu_air', kategori: 'infra', tajuk: 'RUU Bekalan Air Bersih', huraian: 'Menggantikan paip lama di semua negeri.', asas: 0.87, silang: 0.12, ekstra: { akarUmbi: 2 } },
+    { id: 'ruu_hutan', kategori: 'alam', tajuk: 'RUU Perlindungan Hutan Simpan', huraian: 'Hutan simpan tidak boleh ditukar guna tanpa kelulusan Dewan.', asas: 0.70, silang: 0.15, ekstra: { reputasi: 2 } },
+    { id: 'ruu_maklumat', kategori: 'integriti', tajuk: 'RUU Kebebasan Maklumat', huraian: 'Rakyat boleh meminta dokumen kerajaan.', asas: 0.58, silang: 0.18, ekstra: { reputasi: 3 } },
+    { id: 'ruu_perolehan', kategori: 'integriti', tajuk: 'RUU Tender Terbuka Kerajaan', huraian: 'Projek besar mesti melalui tender terbuka.', asas: 0.64, silang: 0.16, ekstra: { reputasi: 3 } }
   ];
   function bajet(tahun) { return { id: 'bajet', kategori: 'bajet', tajuk: 'Bajet Negara ' + (Number(tahun) + 1), huraian: 'Peruntukan tahunan negara.', asas: 0.80, silang: 0.04, ekstra: {}, jenis: 'bajet' }; }
   function cariRUU(id, tahun) { if (id === 'bajet') { return bajet(tahun); } for (var i = 0; i < RUU.length; i++) { if (RUU[i].id === id) { return RUU[i]; } } return null; }

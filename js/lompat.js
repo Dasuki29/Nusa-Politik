@@ -118,7 +118,7 @@
       n.media.sidang = null; n.media.berita = null;
     }
     n.demografik = Object.assign({}, baru.demografik, { umur: lama.demografik ? lama.demografik.umur : baru.demografik.umur });   // umur permulaan watak
-    n.avatar = baru.avatar || lama.avatar;
+    n.avatar = baru.avatar || lama.avatar; if (lama.kaum) { n.kaum = lama.kaum; }   // v16.78
     n.ip = bk ? (Number(lama.ip) || 0) + bk.ip : Math.round((Number(lama.ip) || 0) * CONFIG.IP_KEKAL);
     n.reputasi = clamp((Number(lama.reputasi) || 50) + (bk ? bk.reputasi : dp ? 0 : CONFIG.REPUTASI), 0, 100);
     n.kesetiaan = Object.assign({}, baru.kesetiaan, { akarUmbi: CONFIG.AKAR_UMBI - (t.jemput === 'calon' ? PFj.CONFIG.JEMPUT.akar : 0) });

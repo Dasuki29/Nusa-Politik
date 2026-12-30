@@ -75,23 +75,34 @@
     var r = S().applyEffects(kes, { kiraTindakan: true, pindahan: true, patch: patch, log: { tindakan: 'rizab_' + id, nama: 'Dana rizab: ' + c.nama, peringkat: 'ahli' } });
     return r.ok ? { ok: true, mesej: c.ikon + ' ' + rm(nilai) + (id === 'yayasan' ? ' disalur ke "yayasan" (dana kempen PRU).' : ' masuk ke akaun anda.') + ' Risiko SPRM +' + c.risiko + '.' } : { ok: false, ralat: r.ralat };
   }
-  function semakPulang(p) {
+  function semakPulang(p, kos) {
     var n = buktiRizab(p), Sp = SP(), k0 = Sp ? Sp.getSPRM(p).kes : null; if (!n) { return 'Tiada dana rizab untuk dipulangkan.'; }
     if (k0 && /^(dakwa|bicara)$/.test(k0.tahap)) { return 'Terlambat: anda sudah didakwa.'; }
     if (Sp && Sp.dipenjara && Sp.dipenjara(p)) { return 'Anda dipenjara.'; }
-    var bayar = kosPulang(p); if ((Number(p.myr) || 0) < bayar) { return 'Dana tidak mencukupi (perlu ' + rm(bayar) + ').'; }
+    var bayar = kos === undefined ? kosPulang(p) : kos; if ((Number(p.myr) || 0) < bayar) { return 'Dana tidak mencukupi (perlu ' + rm(bayar) + ').'; }
     return '';
   }
   function kosPulang(p) { var x = getR(p), n = buktiRizab(p); return Math.max(0, Math.round(n * (1 + CONFIG.PULANG.tambah)) - x.yayasan); }
-  function pulang() {
-    var p = S().loadPlayer(), e = semakPulang(p); if (e) { return { ok: false, ralat: e }; }
-    var bayar = kosPulang(p), x = getR(p), s = salin(SP().getSPRM(p));
-    s.bukti = s.bukti.filter(function (b) { return b.jenis !== 'rizab'; }); s.risiko = clamp(s.risiko + CONFIG.PULANG.risiko, 0, 100);
-    if (s.sumber) { s.sumber.rizab = Math.max(0, (Number(s.sumber.rizab) || 0) + CONFIG.PULANG.risiko); }
+  /** v16.78 (baris 242): ansuran. Bahagian dikira daripada jumlah asal, jadi beberapa ansuran memberi pengurangan risiko yang sama seperti bayaran penuh. */
+  function ansuran(p, bhg) {
+    var n = buktiRizab(p), x = getR(p), asas = Math.max(n, Number(p.rizab && p.rizab.asas) || 0), f = [0.25, 0.5].indexOf(Number(bhg)) >= 0 ? Number(bhg) : 1, nilai = f === 1 ? n : Math.min(n, Math.round(asas * f)), kos = n ? Math.round(kosPulang(p) * nilai / n) : 0;
+    return { nilai: nilai, baki: n - nilai, asas: asas, kos: kos, risiko: asas ? -Math.round(Math.abs(CONFIG.PULANG.risiko) * nilai / asas) : 0, sebab: semakPulang(p, kos) };
+  }
+  function pulang(bhg) {
+    var p = S().loadPlayer(), a = ansuran(p, bhg), e = a.sebab; if (e) { return { ok: false, ralat: e }; }
+    var bayar = a.kos, x = getR(p), s = salin(SP().getSPRM(p));
+    if (a.baki > 0) {
+      var tolak = a.nilai; s.bukti = s.bukti.filter(function (b) { if (b.jenis !== 'rizab' || !tolak) { return true; } var t = Math.min(tolak, Number(b.nilai) || 0); b.nilai = (Number(b.nilai) || 0) - t; tolak -= t; return b.nilai > 0; }); s.risiko = clamp(s.risiko + a.risiko, 0, 100); if (s.sumber) { s.sumber.rizab = Math.max(0, (Number(s.sumber.rizab) || 0) + a.risiko); }
+      s.sejarah = (s.sejarah || []).concat([{ tahun: p.tahun, bulan: p.bulan, teks: 'Ansuran dana rizab dipulangkan (' + rm(bayar) + ')' }]).slice(-12); x.asas = a.asas; x.yayasan = Math.round((Number(x.yayasan) || 0) * a.baki / (a.baki + a.nilai));
+      var ra = S().applyEffects({ myr: -bayar }, { kiraTindakan: true, pindahan: true, patch: { sprm: s, rizab: x }, log: { tindakan: 'rizab_pulang', nama: 'Ansuran dana rizab', peringkat: 'ahli' } });
+      return ra.ok ? { ok: true, mesej: '🔙 Ansuran dibayar: ' + rm(bayar) + '. Baki bukti ' + rm(a.baki) + '. Risiko SPRM −' + Math.abs(a.risiko) + '.' } : { ok: false, ralat: ra.ralat };
+    }
+    s.bukti = s.bukti.filter(function (b) { return b.jenis !== 'rizab'; }); s.risiko = clamp(s.risiko + a.risiko, 0, 100); x.asas = 0;
+    if (s.sumber) { s.sumber.rizab = Math.max(0, (Number(s.sumber.rizab) || 0) + a.risiko); }
     s.sejarah = (s.sejarah || []).concat([{ tahun: p.tahun, bulan: p.bulan, teks: 'Dana rizab dipulangkan (' + rm(bayar) + ')' }]).slice(-12);
     x.yayasan = 0;
     var r = S().applyEffects({ myr: -bayar }, { kiraTindakan: true, pindahan: true, patch: { sprm: s, rizab: x }, log: { tindakan: 'rizab_pulang', nama: 'Pulangkan dana rizab', peringkat: 'ahli' } });
-    return r.ok ? { ok: true, mesej: '🔙 Dana rizab dipulangkan: ' + rm(bayar) + '. Risiko SPRM ' + CONFIG.PULANG.risiko + '.' } : { ok: false, ralat: r.ralat };
+    return r.ok ? { ok: true, mesej: '🔙 Dana rizab dipulangkan: ' + rm(bayar) + '. Risiko SPRM −' + Math.abs(a.risiko) + '.' } : { ok: false, ralat: r.ralat };
   }
   /** Bonus sokongan kempen PRU daripada dana "yayasan" (js/pru.js): +1 setiap RM 100,000, maks +5. */
   function bonusYayasan(p) { var x = getR(p); return Math.min(CONFIG.YAYASAN.maks, Math.floor(x.yayasan / CONFIG.YAYASAN.per)); }
@@ -121,9 +132,10 @@
     var Sp = SP(), k = kab(p), x = getR(p), n = buktiRizab(p), e = semakPulang(p);
     return { had: h, sumber: sumber(p), jawatan: k.portfolioName || '', risiko: Sp ? Sp.risiko(p) : 0, bukti: n, yayasan: x.yayasan, bonusYayasan: bonusYayasan(p), jeda: CONFIG.JEDA,
       cara: Object.keys(CONFIG.CARA).map(function (id) { var c = CONFIG.CARA[id], s = semak(p, id); return Object.assign({ id: id, nilai: Math.round(h * c.kadar), boleh: !s, sebab: s }, c); }),
+      ansuran: n ? [0.25, 0.5].map(function (f) { var a = ansuran(p, f); return { f: f, kos: a.kos, baki: a.baki, risiko: a.risiko, sebab: a.sebab }; }).filter(function (a) { return a.baki > 0; }) : [],
       pulang: { boleh: !!n && !e, sebab: n ? e : '', kos: n ? kosPulang(p) : 0 }, peluangAudit: Math.round(peluangAudit(p) * 100) };
   }
 
-  return { CONFIG: CONFIG, getR: getR, had: had, sumber: sumber, buktiRizab: buktiRizab, semak: semak, ambil: ambil, semakPulang: semakPulang, kosPulang: kosPulang, pulang: pulang,
+  return { CONFIG: CONFIG, getR: getR, had: had, sumber: sumber, buktiRizab: buktiRizab, semak: semak, ambil: ambil, semakPulang: semakPulang, kosPulang: kosPulang, pulang: pulang, ansuran: ansuran,
     bonusYayasan: bonusYayasan, habiskanYayasan: habiskanYayasan, peluangAudit: peluangAudit, prosesBulan: prosesBulan, ringkasan: ringkasan };
 });

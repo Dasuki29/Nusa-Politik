@@ -38,6 +38,7 @@
     [['MyPolitikDewan', 'Dewan Rakyat'], ['MyPolitikDUN', 'Dewan Undangan Negeri']].forEach(function (z) {
       cuba(function () { var M = W[z[0]]; if (!M.aktif(p)) { return; } if (M.tpSemasa(p)) { T(0, z[1], 'Usul undi percaya menunggu anda', 'dewan'); } else if (M.undiSemasa(p)) { T(1, z[1], 'Rang undang-undang sedang dibahas', 'dewan'); } else if (M.soalanSemasa(p)) { T(1, z[1], 'Soalan menunggu jawapan anda', 'dewan'); } });
     });
+    ['RAKYAT', 'DUN'].forEach(function (z) { var u = cuba(function () { return W.MyPolitikUsulWakil.keadaan(p, z); }, null); if (u && !u.sebab) { T(2, 'Usul rakyat', z === 'DUN' ? 'Dewan Undangan Negeri' : 'Dewan Rakyat', 'dewan', '', '.uw-kad'); } });   // v16.78
     cuba(function () {   // semua kad "Perlu perhatian" pada tab Tindakan
       var h = W.NusaPRU_UI.bahagianTindakan(p).segera, e = D.createElement('template'); e.innerHTML = h || ''; Array.prototype.filter.call(e.content.children, function (k) { return k.tagName === 'SECTION' && k.classList.contains('card'); }).forEach(function (k, n) {
         var a = k.querySelector('h2, h3') || k.querySelector('.isu-label'); if (!a) { return; } var nm = (k.getAttribute('data-ss-t') || a.textContent).trim().replace(/^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\uFE0F\u200D])+\s*/u, ''); T(/tawaran|lobi|kuota|barisan|jemaah/i.test(nm) ? 1 : 0, nm, k.getAttribute('data-ss-k') || 'Perlu keputusan', 'tindakan', 'menu', '', { segera: n });

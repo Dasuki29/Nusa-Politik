@@ -36,7 +36,7 @@
   function saham(k) {
     var L = KW.CONFIG.SAHAM, h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">📈 Bursa Nusa</h2><p class="note">' + bh('6 kaunter rekaan · lot ' + L.lot + ' unit · yuran broker ' + (L.yuran * 100).toFixed(1) + '% · dividen setiap Disember') + '</p>';
     if (k.tip) { h += '<div class="ht-tunggu"><b>🤫 <span>Maklumat dalaman</span></b><p style="margin:4px 0 0">' + bh('Dasar kerajaan akan menguntungkan ' + k.tip.nama + ' bulan depan. · Membeli kaunter ini bulan ini: Risiko SPRM +' + L.risikoDalam) + '</p></div>'; }
-    h += '<div class="kw-lot" role="group" aria-label="Lot setiap tekan"><span>Lot setiap tekan</span>' + [1, 10, 100, 'maks'].map(function (n) { return '<button type="button" class="tn-seg__b' + (n === lotBeli ? ' is-on' : '') + '" aria-pressed="' + (n === lotBeli) + '" data-kw="lot" data-id="' + n + '">' + (n === 'maks' ? '<span>Maks</span>' : '<span data-i18n-skip>' + n + '</span>') + '</button>'; }).join('') + '</div>';
+    h += '<div class="kw-lot" role="group" aria-label="Lot setiap tekan"><span>Lot setiap tekan</span>' + [1, 10, 100, 'maks'].map(function (n) { return '<button type="button" class="tn-seg__b' + (n === lotBeli ? ' is-on' : '') + '" aria-pressed="' + (n === lotBeli) + '" data-kw="lot" data-id="' + n + '">' + (n === 'maks' ? '<span>Maks</span>' : '<span data-i18n-skip>' + n + '</span>') + '</button>'; }).join('') + '<label class="kw-lot__l"><span>Taip bilangan lot</span><input type="number" class="input" inputmode="numeric" min="1" max="1000000" step="1" data-kw-lot value="' + (lotBeli === 'maks' || [1, 10, 100].indexOf(lotBeli) >= 0 ? '' : lotBeli) + '"></label></div>';
     h += '<table class="ht-jadual kw-saham"><tr><th>Kaunter</th><th class="r">Harga</th><th class="r">Bulan ini</th><th class="r">Pegangan</th><th></th></tr>' + k.kaunter.map(function (x) {
       return '<tr' + (x.tip ? ' class="kw-tip"' : '') + '><td>' + x.ikon + ' <span data-i18n-skip>' + esc(x.nama) + '</span><small>' + esc(x.sektor) + '</small></td><td class="r">' + x.harga.toFixed(2) + '</td><td class="r ' + (x.ubah >= 0 ? 'kw-up' : 'kw-dn') + '">' + (x.ubah > 0 ? '+' : '') + x.ubah.toFixed(1) + '%</td>' +
         '<td class="r">' + (x.unit ? x.unit.toLocaleString('en') + '<small class="' + (x.untung >= 0 ? 'kw-up' : 'kw-dn') + '">' + (x.untung >= 0 ? '+' : '−') + rm(Math.abs(x.untung)) + '</small>' : '—') + '</td>' +
@@ -165,6 +165,9 @@
       return h + (tab === 'bank' ? bank(k) : tab === 'saham' ? saham(k) : tab === 'pendapatan' ? pendapatan(k) : tab === 'sprm' ? sprm(p) : aset) + '</div>';
     } catch (e) { return aset; }
   }
+  W.document.addEventListener('change', function (ev) {   // v16.78 (baris 315)
+    var t = ev.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-kw-lot')) { return; } var n = Math.floor(Number(t.value)); if (n >= 1) { lotBeli = Math.min(1000000, n); } var Uk = W.NusaUI || {}; if (Uk.render) { Uk.render(); }
+  });
   W.document.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-kw]') : null; if (!b || b.disabled) { return; }
     var a = b.getAttribute('data-kw'), id = b.getAttribute('data-id'), r = null, f = b.closest('.kw-borang'), n = f ? Number(f.querySelector('.kw-n').value) : 0;

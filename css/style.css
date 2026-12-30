@@ -1366,7 +1366,7 @@ html[data-skema="gelap"] .ex-ok { color: #6EE7A8; }
 .kw-up { color: #1E7F4F; font-weight: 800; } .kw-dn { color: var(--red, #C8102E); font-weight: 800; }
 html[data-skema="gelap"] .kw-up { color: #5BD48F; }
 .kw-saham td small { display: block; font-size: .7rem; color: var(--text-muted, #666); }
-.kw-lot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; font-size: .85rem; } .kw-lot > span { width: 100%; } .kw-lot .tn-seg__b { min-height: 40px; flex: 1; }   /* v16.77 */
+.kw-lot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; font-size: .85rem; } .kw-lot > span { width: 100%; } .kw-lot__l { display: flex; align-items: center; gap: 8px; width: 100%; } .kw-lot__l > span { flex: 1; } .kw-lot__l input { width: 130px; min-height: 40px; } .kw-lot .tn-seg__b { min-height: 40px; flex: 1; }   /* v16.77 */
 .kw-saham .kw-ak { white-space: nowrap; } .kw-saham .ht-btn { min-height: 32px; padding: 3px 8px; font-size: .74rem; margin-left: 3px; }
 .kw-saham tr.kw-tip td { background: rgba(242, 183, 5, .15); }
 @media (max-width: 480px) { .kw-saham th:nth-child(3), .kw-saham td:nth-child(3) { display: none; } }

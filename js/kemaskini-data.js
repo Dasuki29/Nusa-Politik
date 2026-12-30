@@ -17,6 +17,13 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.78', t:'2026-12-30', r:['20 usul baharu dan amaran kesihatan','20 new motions and a health warning'], b:[
+      { i:'📢', w:1, ke:'dewan', t:['Usul rakyat','People\'s motions'], d:['Semua Ahli Parlimen dan ADUN boleh mengemukakan satu usul setiap sidang.','Every MP and state representative can table one motion each sitting.'] },
+      { i:'📜', w:3, ke:'dewan', t:['Sepuluh RUU baharu','Ten new bills'], d:['Gaji minimum, makanan sekolah, air bersih, tender terbuka dan banyak lagi. DUN juga boleh guna.','Minimum wage, school meals, clean water, open tenders and more. State assemblies can use them too.'] },
+      { i:'🏥', w:5, t:['Amaran kesihatan','Health warning'], d:['Pemain sihat bawah 60 tahun menerima amaran dahulu sebelum kerjaya boleh tamat.','Healthy players under 60 get a warning before their career can end.'] },
+      { i:'🔙', w:2, ke:'tindakan:kerajaan', t:['Pulangkan dana rizab secara ansuran','Return reserve funds in instalments'], d:['Bayar 25%, 50% atau penuh.','Pay 25%, 50% or in full.'] },
+      { i:'👤', w:1, t:['Pilih kaum','Choose ethnicity'], d:['Untuk pemain yang bermula sebagai Pelajar atau Profesional.','For players who start as a Student or Professional.'] }
+    ], f:[['Bursa Nusa: taip sendiri bilangan lot.','Bursa Nusa: type the number of lots yourself.']] },
     { v:'v16.77', t:'2026-12-30', r:['Beli saham lebih cepat dan penjelasan baharu','Faster share buying and clearer answers'], b:[
       { i:'📈', w:2, ke:'profil:peribadi', t:['Beli 10 atau 100 lot sekali tekan','Buy 10 or 100 lots in one tap'], d:['Pilih 1, 10, 100 atau Maks di Bursa Nusa.','Choose 1, 10, 100 or Max in Bursa Nusa.'] },
       { i:'📝', w:3, t:['PKR: pengecualian Presiden','PKR: President\'s exemption'], d:['Ahli baharu boleh memohon untuk bertanding jawatan parti sebelum cukup 3 tahun.','New members can ask to contest party posts before 3 years.'] },

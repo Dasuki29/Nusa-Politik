@@ -7173,7 +7173,21 @@ ujian('v16.77 baris 313: PKR: pengecualian Presiden bagi syarat 3 tahun; baris 2
   st(); betul(/3 tahun/.test(sb()), 'dikunci: ' + sb()); let k = K.statusKecuali(L()); betul(k.boleh && k.peluang > 40, JSON.stringify(k)); let r = K.mohonKecuali({ rng: () => 0.99 }); betul(r.ok && !r.jaya, r.ralat); sama(L().ap, 8); betul(/3 tahun/.test(sb())); betul(!K.mohonKecuali({ rng: () => 0 }).ok, 'jeda 12 bulan');
   P.tetap({ tahun: 2029 }); r = K.mohonKecuali({ rng: () => 0 }); betul(r.jaya, r.ralat); betul(!/3 tahun/.test(sb()), 'dibuka: ' + sb());
   P.tetap({ keahlian: { sejakTahun: 2029, sejakBulan: 1 } }); betul(/3 tahun/.test(sb()), 'keahlian baharu: mohon semula'); st({ keahlian: { sejakTahun: 2020, sejakBulan: 1 } }); sama(K.statusKecuali(L()), null); st({ parti: 'UMNO' }); sama(K.statusKecuali(L()), null);
-  const H = g.MyPolitikHayat; P.daftar({ umur: 50 }); r = H.prosesTahunBaharu({ rng: () => 0 }); betul(r.tamat && r.tamat.risikoAkhir > 0 && r.tamat.risikoAkhir < 5 && r.tamat.kesihatanAkhir > 0, JSON.stringify(r.tamat && r.tamat.risikoAkhir)); S.clearPlayer();
+  const H = g.MyPolitikHayat; P.daftar({ umur: 50 }); const k0 = Number(L().kesihatan === undefined ? 100 : L().kesihatan); r = H.prosesTahunBaharu({ rng: () => 0 }); betul(r.amaran && !r.tamat, 'v16.78 amaran dahulu'); sama(L().kesihatan, k0 - 25); P.tetap({ tahun: Number(L().tahun) + 1 }); r = H.prosesTahunBaharu({ rng: () => 0 }); betul(r.tamat && r.tamat.risikoAkhir > 0 && r.tamat.risikoAkhir < 5 && r.tamat.kesihatanAkhir > 0, JSON.stringify(r.tamat && r.tamat.risikoAkhir)); S.clearPlayer();
+});
+
+ujian('v16.78: ansuran dana rizab (242), kaum (314), usul wakil rakyat dan RUU (316)', () => {
+  const RZ = g.MyPolitikRizab, SP = g.MyPolitikSPRM, KB = g.MyPolitikKabinet, K = g.MyPolitikKeluarga, U = g.MyPolitikUsulWakil, D = g.MyPolitikDewan, N = g.MyPolitikDUN, L = () => S.loadPlayer();
+  const mb = (myr) => { P.daftar({ umur: 45 }); P.tetap({ tahun: 2030, bulan: 5, ap: 20, myr: 0, kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR' }) }); const r = RZ.ambil('terus'); betul(r.ok, r.ralat); P.tetap({ myr: myr }); };
+  mb(1500000); betul(!RZ.pulang().ok, 'penuh tidak mampu'); const b0 = RZ.buktiRizab(L()), r0 = SP.getSPRM(L()).risiko; let r = RZ.pulang(0.5); betul(r.ok, r.ralat); sama(RZ.buktiRizab(L()), b0 / 2); sama(L().myr, 1500000 - Math.round(b0 * 1.1 / 2)); sama(SP.getSPRM(L()).risiko, r0 - 10);
+  P.tetap({ myr: 9000000 }); r = RZ.pulang(0.25); betul(r.ok); sama(RZ.buktiRizab(L()), b0 / 4, '25% daripada jumlah asal'); r = RZ.pulang(1); betul(r.ok); sama(RZ.buktiRizab(L()), 0); sama(SP.getSPRM(L()).risiko, r0 - 20, 'jumlah risiko sama seperti bayaran penuh'); sama(L().myr, 9000000 - Math.round(b0 * 1.1 / 2), 'jumlah bayaran sama');
+  P.daftar({ umur: 30 }); P.tetap({ nama: 'Lim Wei Jie', kaum: 'cina' }); sama(K.kaumKeluarga(L()), 'cina'); P.tetap({ kaum: 'dayak' }); sama(K.kaumKeluarga(L()), 'dayak'); P.tetap({ kaum: undefined, nama: 'Ali bin Abu' }); sama(K.kaumKeluarga(L()), 'melayu');
+  /* usul */
+  const st = (jn, b, kj) => { P.daftar({ umur: 45 }); P.tetap({ tahun: 2030, bulan: b, ap: 10, reputasi: 50, pru: Object.assign({}, PRU.getPRU(L()), { aktif: null, tahunPRU: 2032, status: { jenis: jn, kerusi: 'X', kerajaan: kj, sejakTahun: 2027, sejakBulan: 1 } }) }); };
+  st('MP', 4); betul(/tidak bersidang/.test(U.keadaan(L(), 'RAKYAT').sebab)); sama(U.keadaan(L(), 'DUN'), null); st('MP', 7, true); let k = U.keadaan(L(), 'RAKYAT'); sama(k.usul.length, 3); sama(k.sebab, ''); betul(k.usul[0].silang > k.usul[0].peluang); const id = k.usul[0].id, ip0 = L().ip; r = U.kemuka('RAKYAT', id, 'silang', { rng: () => 0 }); betul(r.lulus, r.ralat); sama(L().ap, 8); sama(L().reputasi, 52); betul(L().ip > ip0); betul(!U.kemuka('RAKYAT', k.usul[1].id, 'sendiri').ok, 'sekali setiap sidang');
+  for (let i = 0; i < 12; i++) { P.tetap({ tahun: 2031 + (i % 3), bulan: 10 }); betul(!U.tawaran(L(), 'RAKYAT').some((u) => u.id === id), 'usul lulus tidak diulang'); }
+  st('ADUN', 9, false); k = U.keadaan(L(), 'DUN'); betul(k && !k.sebab); r = U.kemuka('DUN', k.usul[0].id, 'sendiri', { rng: () => 0.999 }); betul(r.ok && !r.lulus); sama(L().reputasi, 50); sama(U.USUL.length, 10);
+  sama(D.RUU.length, 22); sama(new Set(D.RUU.map((x) => x.id)).size, 22); betul(D.RUU.every((x) => D.KATEGORI[x.kategori])); S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

@@ -27,6 +27,7 @@
     ASAS: 0.0008,                // kebarangkalian tahunan pada umur 30 (garis dasar), digandakan mengikut GANDA
     SETIAP: 7.5,                 // risiko berganda setiap 7.5 tahun (kenaikan beransur-ansur)
     NISBAH_MENINGGAL: 0.35,      // selebihnya = bersara paksa atas sebab kesihatan
+    AMARAN: { umur: 60, sihat: 50, jeda: 3, turun: 25 },   // v16.78
     AMBANG: { sederhana: 0.03, tinggi: 0.10 }
   };
 
@@ -207,6 +208,11 @@
       else if (x < q) { sebab = 'bersara_kesihatan'; }
     }
 
+    /* v16.78 (baris 239): bawah 60 tahun dan sihat: amaran dahulu. Perlindungan pulih selepas 3 tahun. */
+    var AM = CONFIG.AMARAN, sht = Number(p.kesihatan === undefined ? 100 : p.kesihatan); if (sebab && sebab !== 'had_umur' && umur < AM.umur && sht >= AM.sihat && !(p.amaranSihat && p.tahun - p.amaranSihat < AM.jeda)) {
+      var ra = s.applyEffects({}, { kiraTindakan: false, patch: { amaranSihat: parseInt(p.tahun, 10), kesihatan: Math.max(0, sht - AM.turun) }, log: { tindakan: 'hayat_amaran', nama: 'Amaran kesihatan: dimasukkan ke hospital', peringkat: 'hayat' } });
+      if (ra && ra.ok) { peristiwa.push({ jenis: 'hayat_amaran', mesej: 'Anda dimasukkan ke hospital beberapa hari. Doktor menasihatkan anda berehat. Kesihatan −' + AM.turun + '. Jika berlaku lagi dalam tiga tahun, kerjaya anda boleh tamat.' }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; }
+    }
     if (sebab) {
       var legasi = bina(p, sebab); if (sebab !== 'had_umur') { legasi.risikoAkhir = Math.round(q * 1000) / 10; legasi.kesihatanAkhir = Number(p.kesihatan === undefined ? 100 : p.kesihatan); }   // v16.77 (baris 239): sebab dijelaskan
       var r = s.applyEffects({}, { kiraTindakan: false, patch: { tamat: legasi }, log: { tindakan: 'hayat', nama: legasi.tajuk + ' pada usia ' + umur, peringkat: 'hayat' } });

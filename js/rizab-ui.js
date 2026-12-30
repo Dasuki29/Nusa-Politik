@@ -27,6 +27,7 @@
           '+' + rm(c.nilai) + (c.id === 'yayasan' ? ' dana kempen PRU' : ' tunai') + ' · ' + c.ap + ' AP · Risiko SPRM +' + c.risiko + ' · Tadbir Urus ' + c.tadbir + (c.akar ? ' · Akar Umbi +' + c.akar : '') + '</small>' +
           (c.boleh ? '' : '<small class="rz-sebab">' + esc(c.sebab) + '</small>') + '</button>';
       }).join('') +
+      (r.ansuran || []).map(function (a) { return '<button type="button" class="btn btn--ghost rz-btn" data-rizab="pulang:' + a.f + '"' + (a.sebab ? ' disabled' : '') + '><b>🔙 <span>Pulangkan ansuran</span> <span data-i18n-skip>' + a.f * 100 + '%</span></b><small>Bayar ' + rm(a.kos) + ' · Risiko SPRM −' + Math.abs(a.risiko) + '</small>' + (a.sebab ? '<small class="rz-sebab">' + esc(a.sebab) + '</small>' : '') + '</button>'; }).join('') +
       (r.bukti ? '<button type="button" class="btn btn--gold rz-btn" data-rizab="pulang"' + (r.pulang.boleh ? '' : ' disabled') + '><b>🔙 Pulangkan dana (sebelum didakwa)</b><small>Bayar ' + rm(r.pulang.kos) + ' · Risiko SPRM ' + C.PULANG.risiko + ' · bukti rizab dipadam</small>' +
         (r.pulang.sebab ? '<small class="rz-sebab">' + esc(r.pulang.sebab) + '</small>' : '') + '</button>' : '') + '</div>' +
       '<p class="rz-h">Pendedahan & hukuman</p>' +
@@ -39,14 +40,14 @@
   W.document.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-rizab]') : null; if (!b || b.disabled) { return; }
     var id = b.getAttribute('data-rizab'), cS = (RZ.CONFIG.CARA || {})[id]; if (cS && W.NusaPapan && !(await W.NusaPapan.sahkan({ sprm: cS.risiko, tajuk: cS.nama }))) { return; }   // v16.76
-    var r = id === 'pulang' ? RZ.pulang() : RZ.ambil(id);
+    var r = id.indexOf('pulang') === 0 ? RZ.pulang(Number(id.split(':')[1]) || 1) : RZ.ambil(id);
     if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (U().render) { U().render(); }
   });
   var st = W.document.createElement('style');
   st.textContent = '.rz-kad{padding:10px 12px}.rz-h{font-weight:800;font-size:.85rem;margin:10px 0 4px}.rz-kad .neg{color:#c0392b}' +
     '.rz-bar{height:10px;border:2px solid var(--border,#111);border-radius:6px;background:#ddd;overflow:hidden;margin:4px 0}.rz-bar i{display:block;height:100%;background:#c0392b}' +
-    '.rz-pil{display:grid;gap:6px}.rz-btn{display:block;text-align:left;white-space:normal;height:auto;padding:6px 8px}.rz-btn small{display:block;font-weight:400;font-size:.74rem}.rz-sebab{color:#c0392b}';
+    '.rz-btn.btn--ghost:hover{color:var(--text)}.rz-pil{display:grid;gap:6px}.rz-btn{display:block;text-align:left;white-space:normal;height:auto;padding:6px 8px}.rz-btn small{display:block;font-weight:400;font-size:.74rem}.rz-sebab{color:#c0392b}';
   W.document.head.appendChild(st);
   W.MyPolitikRizabUI = { kad: kad };
 })(window);
