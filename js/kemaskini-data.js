@@ -17,6 +17,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.90', t:'2026-12-30', r:['Simpanan tidak lagi "hilang" apabila storan pelayar penuh', 'Saves no longer "disappear" when browser storage is full'], b:[], f:[['Storan pelayar penuh tidak lagi membuat permainan meminta anda mendaftar semula.', 'Full browser storage no longer makes the game ask you to register again.'], ['Ruang dilapangkan sendiri supaya kemajuan terus disimpan.', 'Space is freed automatically so your progress keeps saving.']] },
     { v:'v16.89', t:'2026-12-30', r:['Lagi simbol rosak dalam simpanan dipulihkan', 'More broken symbols in saves are repaired'], b:[], f:[['Ikon yang bertukar menjadi "ğ" kini pulih sendiri. Fail simpanan baharu tidak rosak apabila dipindahkan.', 'Icons that turned into "ğ" now repair themselves. New save files no longer break when moved.']] },
     { v:'v16.88', t:'2026-12-30', r:['Kedudukan diplomatik negara', 'The country\'s diplomatic standing'], b:[
       { i:'🌐', w:1, t:['Malaysia di mata dunia', 'Malaysia in the eyes of the world'], d:['Kad baharu di bawah peta: kedudukan diplomatik, hubungan empat blok dan perubahan terkini.', 'New card below the map: diplomatic standing, four blocs and recent changes.'] },

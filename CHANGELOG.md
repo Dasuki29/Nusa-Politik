@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v16.90 — Simpanan tidak hilang apabila storan penuh
+
+- Baris 53, 64, 305 (simpanan hilang, diminta daftar semula): `js/save.js` `storan()` membuat ujian tulis kecil sebelum setiap bacaan pertama. Apabila storan pelayar penuh, ujian itu gagal dan `loadPlayer()` pulang `null`, jadi halaman utama meminta pemain mendaftar semula walaupun simpanan masih ada. Kini storan yang penuh masih dibaca.
+- Apabila storan penuh semasa menyimpan, gambar Undo (`myPolitik_undo`, dua salinan simpanan) dibuang dan simpanan dicuba sekali lagi.
+- Jika hanya sandaran (`myPolitik_player_bak`) tidak muat, simpanan utama tidak lagi diundur; sandaran lama kekal.
+- Ujian: 4 ujian `simpanan: storan penuh …` dalam `tools/ujian.js`.
+
 ## v16.89 — Simbol "ğ" dalam simpanan
 
 - Baris 340: pulihTeks mengenali ISO-8859-9; fail eksport JSON kini ASCII sahaja.
