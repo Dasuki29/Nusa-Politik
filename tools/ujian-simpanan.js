@@ -29,7 +29,7 @@ const btn=await pg.$$('#modal.is-open .modal__actions button, #modal.is-open but
 semak(!!nanti,'butang Nanti');if(nanti){await nanti.click();await pg.waitForTimeout(400);}
 semak(await pg.evaluate(()=>!MyPolitikSlot.kesihatan(MyPolitikSave.loadPlayer(),{ringan:true}).perluPeringatan),'Nanti menyenyapkan peringatan');
 /* 2. kad Kesihatan Simpanan di Menu */
-await pg.click('#btn-menu');await pg.waitForTimeout(400);
+await pg.click('#btn-menu');await pg.waitForTimeout(400);await pg.evaluate(()=>{document.getElementById('menu-lain').open=true;});
 const kad=await pg.$eval('#pindah-kesihatan',e=>e.textContent).catch(()=>'');
 semak(/20 (hari lalu|days ago)/.test(kad),'sandaran 20 hari lalu: '+kad);semak(/2030 B4/.test(kad),'masa permainan sandaran 2030 B4');const pgt=await pg.$$eval('#pindah-kesihatan .ks__baris',x=>x.map(e=>e.textContent));semak(pgt.some(t=>/^(Pingat dalam sandaran|Medals in backup)3$/.test(t)),'3 pingat: '+pgt.join(' | '));
 semak(/Perlu sandaran|Backup needed/.test(kad),'status oren');

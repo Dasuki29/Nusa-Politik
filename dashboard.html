@@ -425,13 +425,13 @@
           <button type="button" class="btn btn--gold" data-maklumbalas hidden style="grid-column:1/-1">💬 Hantar Maklum Balas (tanpa nama)</button>
         </div>
         <h3 class="menu-sub">Simpanan Permainan</h3>
+        <button type="button" class="btn btn--gold btn--block" data-awan-buka hidden style="margin:12px 0;text-align:left"><b>☁️ <span data-awan-tajuk></span></b><small data-awan-teks style="display:block;font-weight:400"></small></button>
         <div id="menu-slot" class="menu-slot"></div>
         <p id="menu-simpan" class="note" style="margin:6px 0 0"></p>
-        <button type="button" class="btn btn--gold btn--block" data-awan-buka hidden style="margin:12px 0;text-align:left"><b>☁️ <span data-awan-tajuk></span></b><small data-awan-teks style="display:block;font-weight:400"></small></button>
-        <h3 class="menu-sub">Pindah Career ke Peranti Lain</h3>
-        <p class="note" style="margin:0 0 8px">Simpanan hanya wujud dalam pelayar ini. Eksport watak, kemudian import di fon atau laptop lain. Tiada akaun diperlukan.</p>
-        <p class="note" style="margin:0 0 8px">Simpanan boleh hilang jika data pelayar dipadam, mod peribadi, atau pelayar dalam-aplikasi (Instagram, Threads). Eksport sandaran dengan kerap.</p>
         <div id="pindah-kesihatan" class="ks" aria-live="polite"></div>
+        <details class="menu-lain" id="menu-lain" style="margin:12px 0"><summary style="cursor:pointer;padding:11px 0;font-weight:700">Cara lain: kod atau fail</summary>
+        <h3 class="menu-sub">Pindah Career ke Peranti Lain</h3>
+        <p class="note" style="margin:0 0 8px">Eksport watak, kemudian import di fon atau laptop lain. Tiada akaun diperlukan.</p>
         <div class="menu-grid" id="pindah-eksport">
           <button type="button" class="btn btn--gold" data-pindah="salin">📋 Salin Kod Simpanan</button>
           <button type="button" class="btn btn--ghost" data-pindah="fail">⬇️ Muat Turun Fail</button>
@@ -449,6 +449,7 @@
           <div id="pindah-ganti" class="menu-slot" hidden></div>
           <input type="file" id="pindah-fail" accept=".json,application/json,text/plain" hidden>
         </div>
+        </details>
         <div class="menu-kaki"><button type="button" class="btn btn--primary" id="btn-menu-utama">🏠 Menu Utama</button></div>
       </div>
     </div>

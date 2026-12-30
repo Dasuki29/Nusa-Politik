@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.99 — Simpanan Google dibuka kepada semua
+
+- `UMUM = true` dalam `js/awan-config.js`; pengumuman sekali `js/awan-umum.js` (BUANG pada versi berikutnya).
+- Menu: kod, fail dan import dilipat dalam "Cara lain"; kad Kesihatan Simpanan, titik dan peringatan mingguan dimatikan apabila slot aktif disegerakkan dalam 14 hari (`NusaAwan.terlindung`).
+
 ## v16.98 — Simpanan Google (pratonton pembangun)
 
 - Baris 3, 53, 59, 64, 84, 226, 292, 305: `js/awan.js`, `js/awan-ui.js`, `js/firebase-nusa.js` (Firebase 13.5.1, sumber dalam `tools/sumber/`), `privasi.html`. Hanya kelihatan selepas membuka laman dengan `?awan=1`; `UMUM` dalam `js/awan-config.js` membukanya kepada semua.

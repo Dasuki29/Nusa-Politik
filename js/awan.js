@@ -59,7 +59,7 @@
     }
     dok = L.dok; c = awan ? awan[dok] : await A.baca(dok); if (awan && c === undefined) { c = null; }
     if (!c || !c.d) { ubahSlot(n, { lepas: true }); return 'lepas'; }
-    var ubahS = tanda(p) !== L.tanda, ubahA = (Number(c.n) || 0) !== L.n; if (!ubahS && !ubahA) { return 'sama'; } if (ubahA && c.m && c.m.tanda === tanda(p)) { ubahSlot(n, { n: Number(c.n) || 0, tanda: tanda(p) }); return 'sama'; }
+    var ubahS = tanda(p) !== L.tanda, ubahA = (Number(c.n) || 0) !== L.n; if (!ubahS && !ubahA) { ubahSlot(n, { masa: Date.now() }); return 'sama'; } if (ubahA && c.m && c.m.tanda === tanda(p)) { ubahSlot(n, { n: Number(c.n) || 0, tanda: tanda(p) }); return 'sama'; }
     if (ubahA) { var p1 = pemain(n); if (p1 && tanda(p1) !== L.tanda) { ubahS = true; } }   // pemain bertindak semasa bacaan awan berjalan
     if (ubahS && ubahA) { konflik[n] = { dok: dok, c: c }; return 'konflik'; } if (ubahA) { await ambil(n, dok, c); return 'ambil'; }
     var r = await hantar(n, p, dok, L.n, c); if (!r.ok) { konflik[n] = { dok: dok, c: await A.baca(dok) }; return 'konflik'; } delete konflik[n]; return 'hantar';
@@ -122,7 +122,9 @@
   async function masuk() { var u = await A.masuk(); pengguna = u; var o = baca(); o.uid = u.uid; tulis(o); return u; }
   async function keluar() { segera(); try { await sibuk; } catch (e) { /* abaikan */ } konflik = {}; await A.keluar(); pengguna = null; var o = baca(); o.uid = null; tulis(o); siar('keluar'); }
   async function padamSemua() { var l = []; DOK.forEach(function (k) { l.push(k, k + '_v1', k + '_v2', k + '_v3'); }); return kunciJalan(async function () { for (var i = 0; i < l.length; i++) { await A.padam(l[i]); } var o = baca(); Object.keys(o.slot).forEach(function (n) { if (o.slot[n].uid === pengguna.uid) { delete o.slot[n]; } }); o.uid = null; tulis(o); konflik = {}; await A.padamAkaun(); pengguna = null; siar('keluar'); return { ok: true }; }); }
+  /** Slot aktif disalin ke awan dalam 14 hari lepas: peringatan sandaran lama tidak diperlukan. */
+  function terlindung() { var o = baca(), L = o.slot[SL().aktif()]; return !!(o.uid && L && L.dok && L.uid === o.uid && !L.lepas && Date.now() - (Number(L.masa) || 0) < 14 * 86400000); }
   function pernahMasuk() { return !!baca().uid; }
   function keadaan() { return { status: status, pengguna: pengguna, sedia: !!A, masa: masaAkhir, konflik: Object.keys(konflik).map(function (n) { return { n: Number(n), awan: konflik[n].c && konflik[n].c.m, masa: konflik[n].c && konflik[n].c.t && konflik[n].c.t.seconds ? konflik[n].c.t.seconds * 1000 : 0, peranti: pemain(n) ? ringkas(pemain(n)) : null }; }), slot: [1, 2, 3, 4, 5].map(function (n) { var p = pemain(n), L = baca().slot[n]; return { n: n, m: p ? ringkas(p) : null, st: !p ? 'kosong' : konflik[n] ? 'konflik' : !L ? 'belum' : pengguna && L.uid !== pengguna.uid ? 'lain' : L.lepas ? 'lepas' : L.tanda === tanda(p) ? 'ok' : 'belum' }; }) }; }
-  return { sambung: sambung, masuk: masuk, keluar: keluar, padamSemua: padamSemua, segerakSemua: segerakSemua, segerakAktif: segerakAktif, sentuh: sentuh, segera: segera, selesaiKonflik: selesaiKonflik, versiLama: versiLama, pulihVersi: pulihVersi, selepasPadam: selepasPadam, pautSemula: pautSemula, pernahMasuk: pernahMasuk, keadaan: keadaan, dengar: function (f) { dengar.push(f); }, tanda: tanda, KUNCI: KUNCI };
+  return { sambung: sambung, masuk: masuk, keluar: keluar, padamSemua: padamSemua, segerakSemua: segerakSemua, segerakAktif: segerakAktif, sentuh: sentuh, segera: segera, selesaiKonflik: selesaiKonflik, versiLama: versiLama, pulihVersi: pulihVersi, selepasPadam: selepasPadam, pautSemula: pautSemula, pernahMasuk: pernahMasuk, terlindung: terlindung, keadaan: keadaan, dengar: function (f) { dengar.push(f); }, tanda: tanda, KUNCI: KUNCI };
 });

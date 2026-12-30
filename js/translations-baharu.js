@@ -8,6 +8,13 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.99 */
+  ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
+  ["Cara lain: kod atau fail", "Other ways: code or file"],
+  ["Eksport watak, kemudian import di fon atau laptop lain. Tiada akaun diperlukan.", "Export your character, then import it on another phone or laptop. No account needed."],
+  ["☁️ Simpan ke Google", "☁️ Save to Google"],
+  ["Simpanan hanya dalam pelayar ini. Log masuk Google di Menu supaya watak tidak hilang.", "Saves are only in this browser. Sign in with Google in the Menu so your character is not lost."],
+  ["Notis privasi", "Privacy notice"],
   /* v16.97 */
   ["💔 Perceraian", "💔 Divorce"],
   ["Agama", "Religion"],

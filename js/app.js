@@ -2603,6 +2603,9 @@
     }
     /* v14.52: Kesihatan Simpanan (kad di Menu, titik pada butang Menu, modal selepas PRU, jalur amaran gagal simpan) */
     function dalamApp() { return /Instagram|FBAN|FBAV|FB_IAB|Threads|Barcelona|TikTok|Snapchat|MicroMessenger|; wv\)/i.test(W.navigator.userAgent || ''); }
+    /* v16.99: pemain yang disegerakkan ke akaun Google tidak lagi melihat kad dan peringatan sandaran kod */
+    function awanAda() { return !!(W.NusaAwanUI && W.NusaAwan); }
+    function awanLindung() { try { return awanAda() && W.NusaAwan.terlindung(); } catch (e) { return false; } }
     var kekal = null;
     try { var NSk = W.navigator && W.navigator.storage; if (NSk && NSk.persisted) { NSk.persisted().then(function (x) { kekal = !!x; kemasKesihatan(); }).catch(function () { /* abaikan */ }); } } catch (eK) { /* abaikan */ }
     function kemasTitik(h) {
@@ -2613,6 +2616,7 @@
     function kemasKesihatan() {
       var p = S.loadPlayer(), el = sahaja('pindah-kesihatan');
       if (!p || !SLT.kesihatan) { kemasTitik(null); if (el) { el.hidden = true; } return null; }
+      if (awanLindung()) { kemasTitik(null); if (el) { el.hidden = true; } return null; }
       var h = SLT.kesihatan(p, { dalamApp: dalamApp() });
       kemasTitik(h);
       if (!el) { return h; }
@@ -2637,14 +2641,16 @@
     function semakPeringatan() {
       var p = S.loadPlayer(), L = W.MyPolitikLatihan;
       if (!p || !SLT.kesihatan || dipapar || (L && L.aktif && L.aktif())) { return; }
+      if (awanLindung()) { kemasTitik(null); return; }
       var h = SLT.kesihatan(p, { ringan: true, dalamApp: dalamApp() }); kemasTitik(h);
       if (!h.perluPeringatan) { return; }
       if (document.querySelector('#modal.is-open') || document.querySelector('.tut-lubang')) { if (cubaLagi++ < 20) { setTimeout(semakPeringatan, 3000); } return; }   // v14.54: tunggu modal / tutorial ditutup
       dipapar = true;
       modal({ tajuk: h.sebab === 'minggu' ? '💾 Simpan kod sandaran' : '🗳️ Penggal baharu bermula', isi: h.sebab === 'minggu' ? '<p>Simpanan hanya ada dalam pelayar ini. Telefon boleh memadamnya jika permainan lama tidak dibuka.</p><p>Salin kod dan simpan dalam WhatsApp atau nota anda.</p>' : '<p>' + esc('Sebuah PRU telah berlalu sejak sandaran terakhir watak ini. Simpan sandaran supaya watak tidak hilang jika data pelayar dipadam.') + '</p>',
-        butang: [{ label: 'Nanti', nilai: 'nanti' }, { label: '⬇️ Muat turun', nilai: 'fail' }, { label: '📋 Salin kod', nilai: 'salin', kelas: 'btn--gold' }] }).then(function (v) {
+        butang: awanAda() && !dalamApp() ? [{ label: 'Nanti', nilai: 'nanti' }, { label: '📋 Salin kod', nilai: 'salin' }, { label: '☁️ Simpan ke Google', nilai: 'awan', kelas: 'btn--gold' }] : [{ label: 'Nanti', nilai: 'nanti' }, { label: '⬇️ Muat turun', nilai: 'fail' }, { label: '📋 Salin kod', nilai: 'salin', kelas: 'btn--gold' }] }).then(function (v) {
         dipapar = false;
-        if (v === 'salin') { salinSekarang(); } else if (v === 'fail') { muatTurun(); } else { SLT.tundaPeringatan(S.loadPlayer() || p); kemasTitik(SLT.kesihatan(p, { ringan: true, dalamApp: dalamApp() })); }
+        if (v === 'awan') { SLT.tundaPeringatan(S.loadPlayer() || p); W.NusaAwanUI.buka(); }
+        else if (v === 'salin') { salinSekarang(); } else if (v === 'fail') { muatTurun(); } else { SLT.tundaPeringatan(S.loadPlayer() || p); kemasTitik(SLT.kesihatan(p, { ringan: true, dalamApp: dalamApp() })); }
       });
     }
     var tPer = null;
@@ -2804,7 +2810,7 @@
       var dalamApp = /Instagram|FBAN|FBAV|FB_IAB|Threads|Barcelona|TikTok|Snapchat|MicroMessenger|; wv\)/i.test(W.navigator.userAgent || '');
       var ts = Number(localStorage.getItem('nusa_sandaran_ts')) || 0, lama = !ts || (Date.now() - ts) > 14 * 86400000;
       if (dalamApp) { sessionStorage.setItem('nusa_ingat_simpan', '1'); toast('Anda membuka permainan dalam pelayar dalam-aplikasi. Simpanan mungkin hilang apabila ditutup. Buka di Chrome atau Safari, atau eksport sandaran di Menu.', 'ralat'); }
-      else if (lama && (Number(p.bulan) || 1) >= 3) { sessionStorage.setItem('nusa_ingat_simpan', '1'); toast('Simpanan hanya dalam pelayar ini. Eksport sandaran di Menu, bahagian Pindah Career.', 'ok'); }
+      else if (lama && (Number(p.bulan) || 1) >= 3 && !(W.NusaAwan && W.NusaAwan.pernahMasuk())) { sessionStorage.setItem('nusa_ingat_simpan', '1'); toast(W.NUSA_FIREBASE ? 'Simpanan hanya dalam pelayar ini. Log masuk Google di Menu supaya watak tidak hilang.' : 'Simpanan hanya dalam pelayar ini. Eksport sandaran di Menu, bahagian Pindah Career.', 'ok'); }
     } catch (e) { /* abaikan */ }
   }
   /* v15.07: skrin sentuh tiada 'hover', jadi sebab butang dilumpuhkan (atribut title) tidak pernah kelihatan.

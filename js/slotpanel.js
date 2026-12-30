@@ -39,7 +39,7 @@
   function esc(t) { return String(t === undefined || t === null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   function lukis(nota) {
-    document.getElementById('slp-nota').textContent = nota || 'Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Simpanan disimpan dalam pelayar ini sahaja.';
+    document.getElementById('slp-nota').textContent = nota || (window.NUSA_FIREBASE && window.NusaAwan && window.NusaAwan.pernahMasuk() ? 'Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.' : 'Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Simpanan disimpan dalam pelayar ini sahaja.');
     document.getElementById('slp-senarai').innerHTML = Sl.senarai().map(function (x) {
       var r = x.ringkas, tag = x.aktif ? '<span class="slp__tag">Dimainkan</span>' : '';
       if (!r) {
