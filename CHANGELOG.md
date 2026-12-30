@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v16.98 — Simpanan Google (pratonton pembangun)
+
+- Baris 3, 53, 59, 64, 84, 226, 292, 305: `js/awan.js`, `js/awan-ui.js`, `js/firebase-nusa.js` (Firebase 13.5.1, sumber dalam `tools/sumber/`), `privasi.html`. Hanya kelihatan selepas membuka laman dengan `?awan=1`; `UMUM` dalam `js/awan-config.js` membukanya kepada semua.
+- `js/awan-umum.js`: pengumuman sekali; buang pada versi selepas log masuk dibuka kepada umum.
+
 ## v16.97 — Agama dan perceraian
 
 - Baris 263, 344: `js/rumah-tangga.js`, `js/rumah-tangga-ui.js`; poligami sehingga empat isteri dalam `js/keluarga.js` (`pasangan`, `pasangan2`–`pasangan4`, Keharmonian `h` setiap isteri, `anak.ibu`). `p.agama`; portfolio Hal Ehwal Agama Islam ditutup kepada pemain bukan Islam.
