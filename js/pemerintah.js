@@ -24,17 +24,19 @@
   var ETNIK = { DAP: 'cina', MCA: 'cina', MIC: 'india', GPS: 'melayu', SUPP: 'cina' }, MAKS_SEJARAH = 40;
   function ng(p) { return String((p && p.negeri) || ''); }
   function wilayah(p) { return /wilayah|kuala lumpur|putrajaya|labuan/i.test(ng(p)); }
-  function lawan(p, kod) { var A = modul('NusaPaparan', 'paparan.js'), l = A && A.lawanGab ? A.lawanGab(p)[kod] : null; return l ? l.pendek || l.nama : kod; }
+  function lawan(p, kod, dun) { var A = modul('NusaPaparan', 'paparan.js'), l = A && A.lawanGab ? A.lawanGab(p, dun)[kod] : null; return l ? l.pendek || l.nama : kod; }
   function labelSendiri(p, dun) { var W = WK(), g = W ? W.labelGab(p) : 'BN'; if (!dun || g !== 'Perpaduan') { return g; } return /sarawak/i.test(ng(p)) ? 'GPS' : 'GRS'; }
   /** Gabungan yang memerintah: { gab, rakan:[], kerusi, jumlah, kami } atau null. */
   function kuasa(p, dun) {
     var kn = p && p.kerusiNasional; if (!kn) { return null; } var k = KS(), b = k && k.blok ? k.blok(p, dun) : null; if (!b) { return null; }
     var P = PR(), n = P && P.getPRU ? P.getPRU(p).nasional : null, sendiri = b.PARTI + b.RAKAN, kami = P && P.kerajaanSemasa ? P.kerajaanSemasa(p, dun ? 'ADUN' : 'MP') : null; if (kami === null) { kami = sendiri >= b.ambang; }
+    var JK = !dun && !kami ? J() : null; if (JK && JK.dalamKerajaan(p) && sendiri >= b.ambang) { return { gab: labelSendiri(p, dun), rakan: kn.gabungan ? kn.gabungan.slice() : [], kerusi: sendiri, jumlah: b.jumlah, ambang: b.ambang, kami: true }; }   // v16.70 (baris 287): pemain dalam kabinet = gabungannya memerintah
     if (!dun && n && n.selesai && n.hasil === 'PEMBANGKANG' && n.tahun === kn.tahun && n.bulan === kn.bulan) { kami = false; }
     var MJ = dun ? modul('MyPolitikMeja', 'meja.js') : null, pj = kami && MJ && MJ.perjanjianNegeri ? MJ.perjanjianNegeri(p) : null;   // v16.28
     if (pj) { var gs = labelSendiri(p, true); return { gab: pj.mbRakan || gs, rakan: (pj.mbRakan ? [gs] : []).concat(pj.rakan.filter(function (x) { return x !== pj.mbRakan; })), kerusi: sendiri, jumlah: b.jumlah, ambang: b.ambang, kami: true, mbRakan: !!pj.mbRakan }; }
     if (kami) { return { gab: labelSendiri(p, dun), rakan: !dun && kn.gabungan ? kn.gabungan.slice() : [], kerusi: sendiri, jumlah: b.jumlah, ambang: b.ambang, kami: true, rakanPM: !dun && !!(n && n.rakanPM && n.tahun === kn.tahun) }; }
-    var ph = b.PH >= b.PN; return { gab: lawan(p, ph ? 'PH' : 'PN'), rakan: (ph ? b.PH : b.PN) >= b.ambang ? [] : [lawan(p, ph ? 'PN' : 'PH')], kerusi: Math.max(b.PH, b.PN) >= b.ambang ? Math.max(b.PH, b.PN) : b.jumlah - sendiri, jumlah: b.jumlah, ambang: b.ambang, kami: false };
+    var ph = b.PH >= b.PN, mx = Math.max(b.PH, b.PN); if (mx < b.ambang && mx + b.LAIN >= b.ambang) { return { gab: lawan(p, ph ? 'PH' : 'PN', dun), rakan: ['Bebas'], kerusi: mx + b.LAIN, jumlah: b.jumlah, ambang: b.ambang, kami: false }; }   // v16.70 (baris 296, 308): bukan semua gabungan masuk kerajaan
+    return { gab: lawan(p, ph ? 'PH' : 'PN', dun), rakan: (ph ? b.PH : b.PN) >= b.ambang ? [] : [lawan(p, ph ? 'PN' : 'PH', dun)], kerusi: Math.max(b.PH, b.PN) >= b.ambang ? Math.max(b.PH, b.PN) : b.jumlah - sendiri, jumlah: b.jumlah, ambang: b.ambang, kami: false };
   }
   function nama(p, garam, gab) {
     var d = D(), r = S().rngBerbenih(String(p.id || '') + '|pemerintah|' + garam), et = ETNIK[gab] || 'melayu', j = r() < 0.86 ? 'L' : 'P'; if (!d || !d.janaNama) { return 'Pemimpin NPC'; }

@@ -71,6 +71,7 @@
   function getB(p) {
     var x = p && p.badan && typeof p.badan === 'object' ? salin(p.badan) : {};
     x.siswa = x.siswa || {}; x.kuln = x.kuln || {}; x.ulama = x.ulama || {}; x.kali = x.kali || {}; x.pernah = x.pernah || {}; x.presiden = x.presiden || {};
+    if (x.lantikan && presiden(p)) { x.lantikan = null; x.kesDisiplin = null; }   // v16.70 (baris 266, 301): Presiden melantik orang lain; lantikan sendiri tamat
     x.siswa.nilai = Number(x.siswa.nilai) || 0; x.kuln.pengaruh = Number(x.kuln.pengaruh) || 0; x.kuln.apprentice = Number(x.kuln.apprentice) || 0;
     x.ulama.tahap = Number(x.ulama.tahap) || 0; x.ulama.halaqah = Number(x.ulama.halaqah) || 0; x.ulama.muzakarah = Number(x.ulama.muzakarah) || 0;
     return x;

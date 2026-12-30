@@ -342,11 +342,20 @@
   /** Jana & simpan anggaran bagi PRU terakhir jika belum ada (idempotent). Pulang p.kerusiNasional atau null. */
   /** v16.53 (baris 167): PRN satu negeri: kerusi Parlimen lama kekal, hanya kerusi DUN diganti. */
   function gabungPRN(lama, baru) { if (!lama || typeof lama.parti !== 'number') { return baru; } return Object.assign({}, lama, { tahun: baru.tahun, bulan: baru.bulan, tahunPL: lama.tahunPL || lama.tahun, dun: baru.dun || lama.dun }); }
+  /** v16.70 (baris 286): Presiden menolak membentuk kerajaan walaupun gabungannya cukup kerusi: rakan gabungan keluar lalu menyokong kerajaan lain (dikira Bebas & lain-lain). */
+  function tolakKerajaan(k) {
+    var o = JSON.parse(JSON.stringify(k)), u = o.ubah || {}, balik = o.gabungan ? Math.max(0, -(Number(u.PH) || 0) - (Number(u.PN) || 0)) : 0, r = Math.max(0, o.rakan - balik);
+    o.bebas = (Number(o.bebas) || 0) + r; o.rakan = 0; if (balik) { o.ubah = { PH: 0, PN: 0 }; } delete o.gabungan; o.pembangkang = CONFIG.JUMLAH_PARLIMEN - o.parti - o.bebas; o.kerajaan = o.parti >= CONFIG.MAJORITI; o.tolakKerajaan = true; return o;
+  }
+  function perluTolak(p, k) {
+    var n = p && p.pru && p.pru.nasional, kb = p && p.kabinet; if (!k || k.gs || k.tolakKerajaan || typeof k.parti !== 'number' || !n || !n.selesai || n.hasil !== 'PEMBANGKANG' || n.tahun !== k.tahun || n.bulan !== k.bulan) { return false; }
+    if (kb && kb.hasGovernmentRole && /^(TIMBALAN_MENTERI|MENTERI_PENUH|TIMBALAN_PM|PERDANA_MENTERI)$/.test(kb.roleLevel)) { return false; } return k.parti < CONFIG.MAJORITI && k.parti + k.rakan >= CONFIG.MAJORITI;
+  }
   function kemaskiniKerusi(p) {
     if (!p || !S()) { return null; }
     var r = kunciRekod(p); if (!r) { return null; }
     var k = p.kerusiNasional;
-    if (k && k.tahun === r.tahun && k.bulan === r.bulan) { return k; }
+    if (k && k.tahun === r.tahun && k.bulan === r.bulan) { if (perluTolak(p, k)) { var kt = tolakKerajaan(k), ht = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: kt } }); return ht && ht.ok ? kt : k; } return k; }
     var baru = p.lompatKerusi ? tukarLompat(p, r) : null;                                // v13.85: lompat parti: kerusi sama, perspektif parti baharu
     if (baru) { var hl = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: baru, lompatKerusi: null } }); return hl && hl.ok ? baru : null; }
     baru = anggarKerusi(p, r); if (r.prn) { baru = gabungPRN(k, baru); }
@@ -381,7 +390,7 @@
   }
   /** v13.53: BERJASA (tanpa gabungan): slot 'PH' = Kerajaan Perpaduan (PH + BN), slot 'PN' = Perikatan Nasional. */
   function adalahBERJASA(p) { return !!p && (kodP(p) === 'BERJASA' || kodP(p) === 'PSM' || kodP(p) === 'BERSAMA' || kodP(p) === 'MUDA' || kodG(p) === 'PSENDIRI' || kodP(p) === 'TGSOLO' || kodP(p) === 'WARISAN'); }   // v13.55: Warisan juga parti tanpa gabungan
-  function lawanGab(p) { if (p && p.parti === 'WARISAN') { return { PH: { nama: 'GRS & Kerajaan Perpaduan', pendek: 'Kerajaan', warna: '#1E5AA8' }, PN: GABUNGAN.PN }; } if (p && GRSk(p.parti)) { return { PH: { nama: 'Warisan', pendek: 'Warisan', warna: '#1E9E8A' }, PN: GABUNGAN.PN }; } if (p && p.kerusiNasional && p.kerusiNasional.gs && (p.kerusiNasional.gabungan || []).indexOf('BN') >= 0) { return { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; } if (adalahBERJASA(p)) { return { PH: { nama: 'Kerajaan Perpaduan (PH + BN)', pendek: 'PH+BN', warna: GABUNGAN.PH.warna }, PN: GABUNGAN.PN }; } return adalahPN(p) ? { PH: GABUNGAN.PH, PN: GABUNGAN.BN } : adalahPH(p) ? { PH: GABUNGAN.BN, PN: GABUNGAN.PN } : { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; }
+  function lawanGab(p, dun) { if (dun && p && p.parti === 'PSENDIRI' && /sarawak/i.test(String(p.negeri || ''))) { return { PH: { nama: 'Gabungan Parti Sarawak', pendek: 'GPS', warna: '#C98A00' }, PN: { nama: 'Parti kecil (PH, PSB)', pendek: 'Kecil', warna: '#D7263D' } }; } if (p && p.parti === 'WARISAN') { return { PH: { nama: 'GRS & Kerajaan Perpaduan', pendek: 'Kerajaan', warna: '#1E5AA8' }, PN: GABUNGAN.PN }; } if (p && GRSk(p.parti)) { return { PH: { nama: 'Warisan', pendek: 'Warisan', warna: '#1E9E8A' }, PN: GABUNGAN.PN }; } if (p && p.kerusiNasional && p.kerusiNasional.gs && (p.kerusiNasional.gabungan || []).indexOf('BN') >= 0) { return { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; } if (adalahBERJASA(p)) { return { PH: { nama: 'Kerajaan Perpaduan (PH + BN)', pendek: 'PH+BN', warna: GABUNGAN.PH.warna }, PN: GABUNGAN.PN }; } return adalahPN(p) ? { PH: GABUNGAN.PH, PN: GABUNGAN.BN } : adalahPH(p) ? { PH: GABUNGAN.BN, PN: GABUNGAN.PN } : { PH: GABUNGAN.PH, PN: GABUNGAN.PN }; }
   /** Pecah kerusi pembangkang kepada PH/PN (anggaran deterministik). Jika parti anda kalah, PH diberi bahagian lebih besar (gabungan pembangkang utama). */
   function pecahPembangkang(p, k, jumlah, kerajaan, kunci) {
     var u = kunci === 'dun' ? (k.dun && k.dun.ubah) : k.ubah, uPH = u ? Number(u.PH) || 0 : 0, uPN = u ? Number(u.PN) || 0 : 0;   // v13.26: pelarasan PRK (js/kerusi-semasa.js)
@@ -420,6 +429,7 @@
     bn = bn || GABUNGAN.BN; var G = lw || { PH: GABUNGAN.PH, PN: GABUNGAN.PN };
     if (n.BN >= ambang) { return '<b>' + tajuk + ': ' + bn.nama + '</b> (' + n.BN + ' kerusi, majoriti ' + ambang + ').'; }
     var ketua = n.PH >= n.PN ? 'PH' : 'PN', lain = ketua === 'PH' ? 'PN' : 'PH', opp = n.PH + n.PN + n.LAIN;
+    if (n[ketua] >= ambang || n[ketua] + n.LAIN >= ambang) { var sj = n[ketua] >= ambang ? n[ketua] : n[ketua] + n.LAIN; return '<b>' + tajuk + ': ' + G[ketua].nama + (n[ketua] >= ambang ? '' : ' + Bebas') + '</b> (' + sj + ' kerusi, majoriti ' + ambang + '). ' + bn.nama + ' menjadi pembangkang (' + n.BN + ' kerusi).'; }   // v16.70 (baris 296, 308)
     if (opp >= ambang) {
       return '<b>' + tajuk + ': gabungan pembangkang diketuai ' + G[ketua].nama + '</b> (' + G[ketua].pendek + ' ' + n[ketua] + ' + ' + G[lain].pendek + ' ' + n[lain] + ' + lain-lain ' + n.LAIN + ' = ' + opp + ' kerusi, majoriti ' + ambang + '). ' +
         bn.nama + ' menjadi pembangkang (' + n.BN + ' kerusi).';
@@ -451,9 +461,9 @@
       var amb = Math.floor(k.dun.jumlah / 2) + 1, pd = pecahPembangkang(p, k, k.dun.pembangkang, k.dun.kerajaan >= amb, 'dun'), nd = { BN: k.dun.kerajaan, PH: pd.PH, PN: pd.PN, LAIN: k.dun.bebas }, jumDun = k.dun.jumlah;
       var SWp = SW(p.parti) ? (root.MyPolitikSarawak || (typeof require === 'function' ? require('./sarawak.js') : null)) : null;                          // v9.5: PBB: kerusi DUN Sarawak (82) sama dengan sidang DUN
       if (SWp && SWp.kerusiDewan) { var PRp = root.MyPolitikPRU, sta = PRp && PRp.semuaStatus ? PRp.semuaStatus(p).filter(function (x) { return x.jenis === 'ADUN'; })[0] : null, kd = SWp.kerusiDewan(p, sta ? sta.kerajaan : true); if (kd) { nd = { BN: kd.BN, PH: kd.PH, PN: kd.PN, LAIN: kd.LAIN }; amb = kd.ambang; jumDun = kd.jumlah; } }
-      var sd = segGabungan(nd, labelBN(p, true), lawanGab(p));
+      var sd = segGabungan(nd, labelBN(p, true), lawanGab(p, true));
       h += '<h4 class="pp-sub">Kerusi DUN <small>' + esc(k.dun.negeri || p.negeri) + ' · ' + jumDun + ' kerusi · anggaran</small></h4>' + bar(sd, amb) + legend(sd) +
-        '<p class="pp-nota">' + ayatKerajaan('Kerajaan negeri', nd, amb, labelBN(p, true), lawanGab(p)) + '</p>';
+        '<p class="pp-nota">' + ayatKerajaan('Kerajaan negeri', nd, amb, labelBN(p, true), lawanGab(p, true)) + '</p>';
       if (root.NusaWakilUI && root.NusaWakilUI.bukaDUN) { h += '<button type="button" class="btn btn--sm btn--block" data-wkd="buka">🏛️ <span>Lihat ' + jumDun + ' ADUN</span></button>'; }   // v16.43
     }
     return h;
@@ -504,5 +514,5 @@
   }
   if (dok()) { if (dok().readyState === 'loading') { dok().addEventListener('DOMContentLoaded', function () { try { mula(); } catch (e) { /* abaikan */ } }); } else { try { mula(); } catch (e) { /* abaikan */ } } }
 
-  return { CONFIG: CONFIG, toast: toast, toastImpak: toastImpak, chipDaripada: chipDaripada, render: render, anggarKerusi: anggarKerusi, gabungPRN: gabungPRN, kemaskiniKerusi: kemaskiniKerusi, htmlKerusi: htmlKerusi, kerusiGabungan: kerusiGabungan, lawanGab: lawanGab, labelBN: labelBN, pecahPembangkang: pecahPembangkang, htmlSentimen: htmlSentimen, bukaLog: bukaLog, tutupLog: tutupLog, senyap: senyap, setSenyap: setSenyap, mula: mula };
+  return { CONFIG: CONFIG, toast: toast, toastImpak: toastImpak, chipDaripada: chipDaripada, render: render, anggarKerusi: anggarKerusi, gabungPRN: gabungPRN, tolakKerajaan: tolakKerajaan, perluTolak: perluTolak, kemaskiniKerusi: kemaskiniKerusi, htmlKerusi: htmlKerusi, kerusiGabungan: kerusiGabungan, lawanGab: lawanGab, labelBN: labelBN, pecahPembangkang: pecahPembangkang, htmlSentimen: htmlSentimen, bukaLog: bukaLog, tutupLog: tutupLog, senyap: senyap, setSenyap: setSenyap, mula: mula };
 });

@@ -334,7 +334,7 @@
     return p && (SW(p.parti) || SB(p)) && tahap === 'EXCO_NEGERI' ? 'Menteri Negeri' : t.nama;   // v13.81: Sabah juga Menteri Negeri
   }
   function SWk() { return modul('MyPolitikSarawak', 'sarawak.js'); }
-  function labelKetua(p) { if (p && SW(p.parti)) { return 'Premier'; } var n = String((p && p.negeri) || '').toLowerCase(); return KETUA_MENTERI.indexOf(n) >= 0 ? 'Ketua Menteri' : 'Menteri Besar'; }
+  function labelKetua(p) { var n = String((p && p.negeri) || '').toLowerCase(); if (p && (SW(p.parti) || n === 'sarawak')) { return 'Premier'; } return KETUA_MENTERI.indexOf(n) >= 0 ? 'Ketua Menteri' : 'Menteri Besar'; }
   /** Syarat: lobi DUN dibuka (parti membentuk kerajaan negeri), pemain ADUN, Pengerusi Badan Perhubungan Negeri (induk), bukan Sarawak. */
   /** v13.17: status ADUN pemain (atau null). */
   function statusADUN(p) { var PR = modul('MyPolitikPRU', 'pru.js'); if (!PR || !PR.getPRU) { return null; } var pr = PR.getPRU(p); return [pr.status, pr.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN'; })[0] || null; }
@@ -419,6 +419,8 @@
     k.sejarah = (k.sejarah || []).concat([{ tahun: p.tahun, bulan: p.bulan, nama: nama, hasil: 'dilantik' }]).slice(-10);
     return simpan(k, {}, { log: { tindakan: log, nama: 'Dilantik: ' + nama, peringkat: 'ahli' } });
   }
+  /** v16.71 (baris 208): Presiden parti sendiri yang membentuk kerajaan negeri Sarawak menjadi Premier. */
+  function lantikPremier() { var p = S().loadPlayer(), k = getKabinet(p); if (k.hasGovernmentRole) { return { ok: false, ralat: 'Sudah memegang jawatan kerajaan.' }; } var r = lantikDi(p, k, 'MENTERI_BESAR', 'Premier Sarawak', 'lantik_premier'); return { ok: !!(r && r.ok), ralat: r && r.ralat }; }
   /** v13.53: lantikan terus Timbalan Menteri (BERJASA: tawaran sokongan Penentu kerajaan diterima). */
   function lantikTM(nama) { var p = S().loadPlayer(), k = getKabinet(p); if (k.hasGovernmentRole) { return { ok: false, ralat: 'Sudah memegang jawatan kerajaan.' }; } var r = lantikDi(p, k, 'TIMBALAN_MENTERI', nama || TAHAP.TIMBALAN_MENTERI.nama, 'lantik_tm'); return { ok: !!(r && r.ok), ralat: r && r.ralat }; }
   /** Tuntut Menteri Besar (v13.41: tiada kos AP atau Dana; angkat sumpah tidak boleh tersekat kerana AP habis). Majoriti sendiri = terus; gabungan = peluang. Gagal: hubungan gabungan -10 dan EXCO Kanan. */
@@ -827,7 +829,7 @@
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
     kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },
-    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, warisJawatan: warisJawatan, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
+    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, warisJawatan: warisJawatan, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikPremier: lantikPremier, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
     laras: laras, tamatPenggal: tamatPenggal, lucutJawatan: lucutJawatan, prosesBulan: prosesBulan, acaraSemasa: acaraSemasa, jawabAcara: jawabAcara, ringkasan: ringkasan
   };
 });

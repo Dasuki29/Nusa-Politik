@@ -22,6 +22,7 @@
         h += '<div class="kv"><span>Jawatan</span><b>' + esc(j.nama) + '</b></div><div class="kv"><span>Ganjaran bulanan</span><b>' + esc(rm(j.gaji)) + '</b></div><div class="kv"><span>IP sebulan</span><b>+' + j.ip + '</b></div><div class="kv"><span>Baki tempoh</span><b>' + r.bulanBaki + ' bulan</b></div>';
         h += bar('Risiko Konflik Kepentingan', r.konflik, r.konflik >= 60) + (W.MyPolitikSPRM ? bar('Risiko SPRM', W.MyPolitikSPRM.risiko(p), W.MyPolitikSPRM.risiko(p) >= 60) : '');   // v14.47: meter tunggal
         if (r.bolehBaharui) { h += '<button type="button" class="btn btn--sm" data-act="glc-baharui" style="margin-top:8px">Perbaharui 3 tahun (' + esc(rm(r.kosBaharui)) + ')</button>'; }
+        h += '<button type="button" class="btn btn--sm btn--ghost" data-act="glc-letak" style="margin-top:8px">Letak jawatan</button>';
         return h + '<p class="note" style="font-size:.78rem">Boleh bersama jawatan parti dan kerusi ADUN/MP. Tamat jika anda dilantik ke jawatan Menteri atau EXCO. Audit SPRM boleh melepaskan jawatan ini jika Risiko Konflik Kepentingan 60+.</p></section>';
       }
       if (r.terhalang) { return h + '<p class="note">Anda memegang jawatan kerajaan. Jawatan GLC tidak boleh bersama jawatan Menteri atau EXCO.</p></section>'; }

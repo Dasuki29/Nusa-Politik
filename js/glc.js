@@ -147,6 +147,9 @@
     return r.ok ? { ok: true, mesej: 'Jawatan ' + g.jawatan.nama + ' diperbaharui 3 tahun (kos ' + rm(kos) + ').' } : { ok: false, ralat: r.ralat };
   }
 
+  /** v16.70 (baris 228): letak jawatan GLC bila-bila masa, tanpa penalti. */
+  function letak() { var p = S().loadPlayer(), g = getGLC(p); if (!g.jawatan) { return { ok: false, ralat: 'Tiada jawatan GLC.' }; } var nm = g.jawatan.nama, r = tamatkan(g, p, 'letak', {}, 'glc_letak'); return r.ok ? { ok: true, mesej: 'Anda meletak jawatan ' + nm + '.' } : { ok: false, ralat: r.ralat }; }
+
   function ringkasan(p) {
     var g = getGLC(p), j = g.jawatan;
     return { lobi: g.lobi, jawatan: j, konflik: g.konflik, audit: g.audit, senarai: g.lobi && !j ? senarai(p) : [],
@@ -167,7 +170,7 @@
     if (kerajaan(p)) { tamatkan(g, p, 'menteri', {}, 'glc_tamat'); ev.push({ jenis: 'glc_tamat', mesej: 'Jawatan GLC tamat kerana anda dilantik ke jawatan kerajaan.' }); return { peristiwa: ev }; }
     var j = g.jawatan;
     g.konflik = clamp(g.konflik + (j.dk || CONFIG.KONFLIK), 0, 100);
-    var SPg = modul('MyPolitikSPRM', 'sprm.js'); if (SPg && SPg.tambah) { SPg.tambah((j.da || CONFIG.AUDIT) + 1, 'konflik'); p = S().loadPlayer(); }   // v14.47: Audit GLC digabung ke Risiko SPRM
+    var SPg = modul('MyPolitikSPRM', 'sprm.js'); if (SPg && SPg.tambah && SPg.risiko(p) < SPg.CONFIG.HAD_GLC) { SPg.tambah((j.da || CONFIG.AUDIT) + 1, 'konflik'); p = S().loadPlayer(); }   // v14.47: Audit GLC digabung ke Risiko SPRM
     var ig = IG(), skor = ig && ig.getIntegriti ? Number(ig.getIntegriti(p).skor) : 50;
     var kes = { myr: gajiSemasa(p).bersih, ip: j.ip, reputasi: j.reputasi || 0 };
     if (j.akarUmbi) { kes.kesetiaan = { akarUmbi: j.akarUmbi }; }
@@ -193,5 +196,5 @@
   }
   /** v13.28 (maklum balas pemain): jangkaan gaji bulanan (RM) jawatan GLC untuk pratonton tukar bulan. */
   function jangkaanBulanan(p) { var g = getGLC(p); var x = gajiSemasa(p); return x ? x.bersih : 0; }
-  return { CONFIG: CONFIG, TAHAP: TAHAP, SYARIKAT: SYARIKAT, JAWATAN: JAWATAN, getGLC: getGLC, jangkaanBulanan: jangkaanBulanan, gajiSemasa: gajiSemasa, bukaBebas: bukaBebas, tutupBebas: tutupBebas, bukaLobi: bukaLobi, senarai: senarai, lobi: lobi, baharui: baharui, ringkasan: ringkasan, prosesBulan: prosesBulan };
+  return { CONFIG: CONFIG, TAHAP: TAHAP, SYARIKAT: SYARIKAT, JAWATAN: JAWATAN, getGLC: getGLC, jangkaanBulanan: jangkaanBulanan, gajiSemasa: gajiSemasa, bukaBebas: bukaBebas, tutupBebas: tutupBebas, bukaLobi: bukaLobi, senarai: senarai, lobi: lobi, baharui: baharui, letak: letak, ringkasan: ringkasan, prosesBulan: prosesBulan };
 });

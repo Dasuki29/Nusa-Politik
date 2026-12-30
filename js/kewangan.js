@@ -154,7 +154,8 @@
     var p = S().loadPlayer(), x = getKW(p); if (jenis !== 'pengarah' && jenis !== 'perunding') { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     var on = !x.pendapatan[jenis];
     if (on && jenis === 'perunding' && kerajaan(p)) { return { ok: false, ralat: 'Pemegang jawatan kerajaan tidak boleh menjadi perunding swasta.' }; }
-    x.pendapatan[jenis] = on; var nm = jenis === 'pengarah' ? 'Pengarah syarikat' : 'Perunding swasta';
+    // v16.70: pengarahTahu = diterima dengan amaran semasa berjawatan kerajaan
+    x.pendapatan[jenis] = on; if (jenis === 'pengarah') { x.pendapatan.pengarahTahu = !!(on && kerajaan(p)); } var nm = jenis === 'pengarah' ? 'Pengarah syarikat' : 'Perunding swasta';
     var r = simpan(x, {}, { tindakan: 'kw_' + jenis, nama: (on ? 'Mula: ' : 'Berhenti: ') + nm, peringkat: 'ahli' });
     return r.ok ? { ok: true, mesej: on ? 'Anda kini ' + nm.toLowerCase() + '.' + (jenis === 'pengarah' && kerajaan(p) ? ' Amaran: pemegang jawatan kerajaan dilarang (Kod Etika); Risiko SPRM naik setiap bulan.' : '') : 'Anda berhenti sebagai ' + nm.toLowerCase() + '.' } : r;
   }
@@ -200,7 +201,9 @@
     /* pendapatan */
     var pd = x.pendapatan;
     if (pd.buku && pd.buku.baki > 0) { kesan.myr += P.buku.royalti; pd.buku.baki -= 1; log.push('royalti ' + rm(P.buku.royalti)); if (!pd.buku.baki) { pd.buku = null; } }
-    if (pd.pengarah) { kesan.myr += P.pengarah.gaji; log.push('pengarah ' + rm(P.pengarah.gaji)); if (kerajaan(p) && IG() && IG().tambahRisiko) { IG().tambahRisiko(P.pengarah.risiko, 'pemegang jawatan kerajaan menjadi pengarah syarikat'); p = Sv.loadPlayer(); } }
+    if (pd.pengarah && kerajaan(p) && !pd.pengarahTahu) { pd.pengarah = false; ev.push({ jenis: 'kewangan', mesej: 'Anda kini pemegang jawatan kerajaan: jawatan pengarah syarikat ditamatkan supaya Risiko SPRM tidak naik.' }); }   // v16.70 (baris 218)
+    if (pd.pengarah && kerajaan(p) && IG() && IG().tambahRisiko) { IG().tambahRisiko(P.pengarah.risiko, 'pemegang jawatan kerajaan menjadi pengarah syarikat'); p = Sv.loadPlayer(); }
+    if (pd.pengarah) { kesan.myr += P.pengarah.gaji; log.push('pengarah ' + rm(P.pengarah.gaji)); }
     if (pd.perunding) { if (kerajaan(p)) { pd.perunding = false; ev.push({ jenis: 'kewangan', mesej: 'Anda kini pemegang jawatan kerajaan: khidmat perunding swasta ditamatkan.' }); } else { kesan.myr += P.perunding.gaji; kesan.kesetiaan = { akarUmbi: P.perunding.akar }; log.push('perunding ' + rm(P.perunding.gaji)); } }
     x.akhir = kunci; kesan.myr = Math.round(kesan.myr);
     Sv.applyEffects(kesan, { kiraTindakan: false, pindahan: true, tanpaKesukaran: true, patch: Object.assign({ kw: x }, patch), log: log.length ? { tindakan: 'kw_bulanan', nama: 'Kewangan: ' + log.join(', '), peringkat: 'bulan' } : undefined });
@@ -210,7 +213,7 @@
   function keadaan(p) {
     var x = getKW(p), s = x.saham, ini = idx(p), B = CONFIG.BANK, pd = x.pendapatan, P = CONFIG.PENDAPATAN;
     var kaunterL = CONFIG.KAUNTER.map(function (k) { var u = s.pegang[k.id] || 0, n = wang(u * s.harga[k.id]); return Object.assign({}, k, { harga: s.harga[k.id], ubah: s.ubah[k.id], unit: u, nilai: n, untung: u ? Math.round(n - (s.kos[k.id] || 0)) : 0, tip: !!(s.tip && s.tip.id === k.id && s.tip.bulan === ini) }); });
-    var bulanan = (pd.buku ? P.buku.royalti : 0) + (pd.pengarah ? P.pengarah.gaji : 0) + (pd.perunding ? P.perunding.gaji : 0) + Math.round(x.bank.simpanan * B.simpanan / 12);
+    var bulanan = (pd.buku ? P.buku.royalti : 0) + (pd.pengarah && !(kerajaan(p) && !pd.pengarahTahu) ? P.pengarah.gaji : 0) + (pd.perunding ? P.perunding.gaji : 0) + Math.round(x.bank.simpanan * B.simpanan / 12);
     return { tunai: tunai(p), bank: x.bank, had: hadPinjaman(p), nilaiSaham: nilaiSaham(x), kaunter: kaunterL, tip: s.tip && s.tip.bulan === ini ? kaunter(s.tip.id) : null,
       menteri: menteri(p), kerajaan: kerajaan(p), pendapatan: pd, ceramahBoleh: pd.ceramah !== ini, bayaranCeramah: bayaranCeramah(p), bulanan: bulanan, bersih: nilaiBersih(p),
       sewa: H() ? H().sewaBulanan(p) : 0 };

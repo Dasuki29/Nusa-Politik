@@ -34,6 +34,7 @@
       var k = LP.keadaan(p), h = '<section class="card lp-kad"><h2 class="card__title" style="margin:0 0 4px">🔀 Lompat Parti</h2>';
       if (k.katak) { h += '<p class="note">🐸 Label "Katak Politik" aktif.</p>'; }
       if (k.lompat.sejarah.length) { h += '<p class="note" data-jenama-skip>Rekod: ' + esc(k.lompat.sejarah.map(function (x) { return x.dari + ' → ' + x.ke + ' (' + x.tahun + ')'; }).join(' · ')) + '</p>'; }
+      if (p.lompatTertunda) { return h + '<p class="note"><span>Pendaftaran parti baharu belum selesai.</span></p><a class="btn btn--primary btn--block" href="index.html#daftar">Sambung pendaftaran</a><button type="button" class="btn btn--ghost btn--block" data-lp="batal" style="margin-top:8px">Batal tukar parti</button></section>'; }   // v16.70 (baris 264, 300)
       if (!k.boleh) { return h + '<p class="note">🔒 ' + esc(k.sebab) + '</p></section>'; }
       h += '<p class="note" style="margin:0 0 4px">Keluar parti dan sertai parti lain di negeri anda. Watak dan harta kekal; kerjaya parti bermula semula. Sekali setiap ' + LP.CONFIG.JEDA_TAHUN + ' tahun.</p>';
       // v13.90: grid cip ikut gabungan; parti yang tidak bergerak di negeri anda dilipat
@@ -64,6 +65,7 @@
     pilih = t.value; if (UI().render) { UI().render(); }
   });
   W.document.addEventListener('click', function (ev) {
+    var bt = ev.target && ev.target.closest ? ev.target.closest('[data-lp="batal"]') : null; if (bt) { LP.batal(); if (UI().render) { UI().render(); } if (UI().toast) { UI().toast('Tukar parti dibatalkan. Anda boleh memilih parti lain.'); } return; }
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-lp="sah"]') : null; if (!b || b.disabled || !pilih) { return; }
     var p = S.loadPlayer(), c = LP.pilihan(p).filter(function (x) { return x.kod === pilih; })[0]; if (!c) { return; }
     var jalan = function () { var r = LP.mula(pilih); if (!r.ok) { if (UI().toast) { UI().toast(r.ralat, 'ralat'); } return; } W.location.assign(r.url); };

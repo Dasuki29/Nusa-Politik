@@ -1422,7 +1422,7 @@
     if (kerusiAnggar && kerusiAnggar.parti < 1 && !a.bebas && ((k.menang && a.candidateType === 'PARLIMEN') || (k.kedua && k.kedua.menang && k.kedua.jenis === 'PARLIMEN'))) { kerusiAnggar.parti = 1; kerusiAnggar.pembangkang = Math.max(0, kerusiAnggar.pembangkang - 1); }   // v16.11: parti kecil: kerusi pemain sendiri dikira
     var luarPRN = !!(a.calonImport && !a.calonImport.negeriSama && a.candidateType === 'DUN');   // v14.86: calon DUN negeri lain: tiada anggaran PRN Sabah / Sarawak
     if (diSabah(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); pru.sabahPRN = a.sabahPRN; }
-    if (diSWPH(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sarawakPRN = swph().kerusiPRN(p, a.partiPopulariti); pru.sarawakPRN = a.sarawakPRN; }   // v14.38: anggaran 82 DUN Sarawak      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
+    if (diSWPH(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sarawakPRN = swph().kerusiPRN(p, a.partiPopulariti, k.menang && a.candidateType === 'DUN' && !a.bebas); pru.sarawakPRN = a.sarawakPRN; }   // v14.38: anggaran 82 DUN Sarawak      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
     var g1 = ganjaran(k, a.candidateType, false), wins = [], rekods = [];
     ipD = g1.ip; kes.reputasi = g1.rep; siasatMsg = g1.msg;
     if (a.bebas) {                                                              // v13.87: deposit dipulangkan kecuali undi < 1/8
@@ -1636,6 +1636,7 @@
       if (st.jenis === 'MP') { st.kerajaan = hasil !== 'PEMBANGKANG'; }
       else if (st.jenis === 'ADUN' && !st.lain && kaN && kaN.dun) { st.kerajaan = kaN.dun.kerajaan >= Math.floor(kaN.dun.jumlah / 2) + 1; }
     });
+    if (kaN && PPn.perluTolak && PPn.perluTolak(Object.assign({}, p, { pru: Object.assign({}, pru, { nasional: n }), kabinet: null }), kaN)) { kaN = PPn.tolakKerajaan(kaN); }   // v16.70 (baris 286)
     if (kaN) { patchN.kerusiNasional = kaN; }
     if (hasil === 'PEMBANGKANG') {                                                          // v13.17: pembangkang di Parlimen tetapi parti membentuk kerajaan negeri: lobi DUN (MB / EXCO)
       var stA = [pru.status, pru.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN' && x.kerajaan; })[0];

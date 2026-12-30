@@ -1,5 +1,22 @@
 # Catatan Perubahan
 
+## v16.72 — Dua ijazah dan ijazah palsu (baris 210)
+- `js/pendidikan.js`: ijazah, Sarjana dan PhD kedua dalam bidang lain (tempoh ×0.75, maksimum dua setiap tahap); `terpelajar(p)` 0–100 (60 ke atas: undi bandar +2%, debat +3%, jemputan ceramah).
+- Ijazah palsu: risiko 12% setahun setiap satu, berganda untuk Menteri; siasatan 2 bulan dan hukuman parti (`jawabSiasat`).
+- Ujian: `tools/ujian-pendidikan.js`.
+
+## v16.71 — Parti sendiri di Sarawak (baris 208)
+- `js/parti-sarawak.js`, `js/parti-sarawak-ui.js`: kerusi DUN yang layak, tumpuan calon, keputusan 82 kerusi, haluan (GPS, rakan bebas, ketua pembangkang) dan kerajaan negeri (42 kerusi, Premier).
+- `js/parti-sendiri.js`: dasar Hak Sarawak, penaja dari 2 kawasan, Bahagian merentas Sarawak perlu Kekuatan 50.
+- Ujian: `tools/ujian-parti-sarawak.js` (BM dan EN).
+
+## v16.70 — SPRM lebih adil dan pembetulan kerajaan
+- `js/sprm.js`: didakwa = bercuti (−2 AP sebulan); jawatan parti dan kerajaan hanya hilang selepas sabitan (baris 255, 267, 271). Pemain yang digantung semasa kes berjalan dipulihkan.
+- Risiko SPRM (218, 228, 242): jawatan GLC sahaja tidak menaikkan risiko melebihi 55; punca kenaikan dipaparkan; butang letak jawatan GLC; pengarah syarikat tamat apabila memegang jawatan kerajaan.
+- Kerajaan sepadan (253, 286, 287, 296, 308): `js/paparan.js` `tolakKerajaan`, `js/pemerintah.js` `kuasa`, `js/pejabat-pm.js` `kerajaanNegeri`.
+- Tukar parti tersangkut (264, 300): sambung atau batal di Profil › Kerjaya.
+- Reka bendera (307): butang menerangkan sebab. Lantikan Presiden (266, 301): lantikan sendiri tamat.
+
 ## v16.69 — Sarjana separuh masa dan naik pangkat
 - `js/profesional.js` `padanIjazah`: Sarjana / PhD daripada kad Pendidikan turut dikira dalam kerjaya (baris 221, 230, 252, 273, 276, 285, 290, 293). Ijazah universiti meragukan tidak dikira. Simpanan lama dibetulkan sendiri.
 

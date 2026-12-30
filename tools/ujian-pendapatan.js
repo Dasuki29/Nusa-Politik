@@ -5,7 +5,7 @@ const g=P.muat();P.daftar({nama:'Uji Pendapatan',umur:45,tahunAhli:20});
 P.tetap({tahun:2027,bulan:2,ap:20,myr:90000,ip:1500,pendidikan:{tahap:'ijazah'},kabinet:{hasGovernmentRole:true,roleLevel:'MENTERI_PENUH',portfolioName:'Menteri Kerja Raya',portfolioId:'x'}});
 {const S=g.MyPolitikSave,PRU=g.MyPolitikPRU,KW=g.MyPolitikKewangan;
  P.tetap({pru:Object.assign({},PRU.getPRU(S.loadPlayer()),{status:{jenis:'MP',kerusi:'Y',sejakTahun:2026,sejakBulan:1,kerajaan:true}})});
- const kw=KW.getKW(S.loadPlayer());kw.bank.simpanan=40000;kw.bank.pinjaman={baki:10000,ansuran:337,tunggak:0};kw.pendapatan.pengarah=true;kw.pendapatan.buku={baki:14};kw.saham.pegang.telekom=500;
+ const kw=KW.getKW(S.loadPlayer());kw.bank.simpanan=40000;kw.bank.pinjaman={baki:10000,ansuran:337,tunggak:0};kw.pendapatan.pengarah=true;kw.pendapatan.pengarahTahu=true;kw.pendapatan.buku={baki:14};kw.saham.pegang.telekom=500;
  const sj=[];for(let i=0;i<10;i++){const m=8000+i*700,k=i===3?12000:3000+i*100;sj.push({b:((i+4)%12)+1,t:2026,masuk:m,keluar:k,bersih:m-k});}
  P.tetap({kw:kw,harta:Object.assign({},g.MyPolitikHarta.getHarta(S.loadPlayer()),{aset:{rumah:true}}),pendapatan:{semasa:{masuk:0,keluar:0},sejarah:sj,bulanKerja:60}});}
 const BEKAL={};g.localStorage._peta.forEach((v,k)=>{BEKAL[k]=v;});BEKAL.nusaLang=process.env.BM?'BM':'EN';

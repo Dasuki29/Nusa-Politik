@@ -57,8 +57,10 @@
     { nama: 'Rakyat luar bandar', nota: 'Kuat di kampung, lemah di bandar', kesan: 'Undi luar bandar +8, bandar −4' },
     { nama: 'Belia dan pekerjaan', nota: 'Menarik minat pengundi muda', kesan: 'Sokongan Belia +8, undi +2' },
     { nama: 'Pelbagai kaum', nota: 'Seimbang di kawasan campuran', kesan: 'Undi kawasan campuran +5' },
-    { nama: 'Integriti', nota: 'Imej bersih di mata pengundi', kesan: 'Imej Awam +10' }
+    { nama: 'Integriti', nota: 'Imej bersih di mata pengundi', kesan: 'Imej Awam +10' },
+    { nama: 'Hak Sarawak', nota: 'Hanya untuk parti yang berpangkalan di Sarawak', kesan: 'Undi di Sarawak +8, luar Sarawak −10', sarawak: true }   // v16.71 (baris 208)
   ];
+  var KAWASAN_SW = ['Kuching', 'Sibu', 'Kuching', 'Kuching', 'Kuching', 'Kapit'];   // v16.71: asal penaja; perlu sekurang-kurangnya 2 kawasan
   var FASAL = [
     { k: 't', nama: 'Tempoh pemilihan parti', pilihan: [['3 tahun', 'Sokongan perwakilan +5', 6], ['5 tahun', 'Tempoh Presiden lebih lama', 2]] },
     { k: 'c', nama: 'Siapa memilih Presiden', pilihan: [['Semua ahli', 'Akar umbi +5', 5], ['Perwakilan', 'Undi anda sebagai Presiden +5', 4]] },
@@ -126,7 +128,6 @@
       { nama: 'Tiada pilihan raya sedang berlangsung', nilai: '', ok: !((pr && pr.aktif) || (pk && pk.aktif)) },
       { nama: 'Tidak digantung dan tiada kes SPRM', nilai: '', ok: e.status !== 'digantung' && !kes }
     ];
-    if (sarawak(p)) { l.push({ nama: 'Bukan di Sarawak (belum dibuka)', nilai: '', ok: false }); }
     return l;
   }
   function sekatan(p) {
@@ -142,8 +143,11 @@
   /** 6 calon penaja (nama tetap bagi setiap watak). */
   function calonPenaja(p) {
     var D = modul('MyPolitikData', 'data.js'), r = S().rngBerbenih(String(p.id) + '|' + p.nama + '|penaja'), elak = {}; elak[p.nama] = true;
-    return PENAJA.map(function (x, i) { return { i: i, ikon: x.ikon, kerja: x.kerja, kesan: x.kesan, nama: D && D.janaNama ? D.janaNama(r, x.j, null, { etnik: x.etnik, umur: 45, tahun: 2030, elak: elak, polos: true }) : x.kerja }; });
+    var sw = sarawak(p); return PENAJA.map(function (x, i) { return { i: i, ikon: x.ikon, kawasan: sw ? KAWASAN_SW[i] : '', kerja: sw && i === 5 ? 'Ketua komuniti Sarawak' : x.kerja, kesan: sw && i === 5 ? 'Kekuatan awal +3' : x.kesan, nama: D && D.janaNama ? D.janaNama(r, x.j, null, { etnik: x.etnik, umur: 45, tahun: 2030, elak: elak, polos: true }) : x.kerja }; });
   }
+  /** v16.71: di Sarawak penaja mesti dari sekurang-kurangnya 2 kawasan. */
+  function cukupKawasan(p, pj) { return !sarawak(p) || Object.keys((pj || []).reduce(function (o, i) { o[KAWASAN_SW[i]] = 1; return o; }, {})).length >= 2; }
+  function PSW() { return modul('MyPolitikPartiSarawak', 'parti-sarawak.js'); }
   function peluang(x) {
     var R = CONFIG.ROS, n = R.asas + FASAL.reduce(function (a, f) { return a + f.pilihan[x.pl && x.pl[f.k] ? 1 : 0][2]; }, 0);
     if ((x.pj || []).some(function (z) { return z.i === 0; })) { n += R.peguam; } if (x.q === 'pinda') { n += R.pinda.peluang; } else if (x.q === 'kekal') { n += R.kekal; }
@@ -154,6 +158,8 @@
     var Sv = S(), p = Sv.loadPlayer(), b = bolehMohon(p); if (!b.boleh) { return { ok: false, ralat: b.sebab }; }
     var e = semakNama(d.nm, d.sk); if (e) { return { ok: false, ralat: e }; }
     var pj = (d.pj || []).filter(function (x, n, l) { return PENAJA[x] && l.indexOf(x) === n; }); if (pj.length !== CONFIG.PENAJA) { return { ok: false, ralat: 'Pilih ' + CONFIG.PENAJA + ' penaja.' }; }
+    if (!cukupKawasan(p, pj)) { return { ok: false, ralat: 'Penaja mesti dari sekurang-kurangnya 2 kawasan.' }; }
+    if (Number(d.a) === 4 && !sarawak(p)) { return { ok: false, ralat: 'Dasar ini hanya untuk parti di Sarawak.' }; }
     function julat(v, n) { v = parseInt(v, 10) || 0; return v >= 0 && v < n ? v : 0; }
     var cal = calonPenaja(p), x = { status: 'proses', nm: String(d.nm).trim().replace(/\s+/g, ' '), sk: String(d.sk).trim().toUpperCase(), b: julat(d.b, BENTUK.length), i: julat(d.i, SIMBOL.length), w1: julat(d.w1, WARNA.length), w2: julat(d.w2, WARNA_S.length), a: julat(d.a, DASAR.length),
       pl: { t: julat(d.pl && d.pl.t, 2), c: julat(d.pl && d.pl.c, 2), h: julat(d.pl && d.pl.h, 2) }, pj: pj.map(function (n) { return { i: n, nama: cal[n].nama }; }), dari: p.parti || 'UMNO', bulan: 0, q: null, tolak: 0, rayu: false };
@@ -211,7 +217,7 @@
     var baru = Sv.buildPlayerProfile({ nama: lama.nama, demografik: { jantina: dm.jantina, umur: dm.umur, label: dm.kategori, kod: dm.kategoriKod }, cawangan: cw, parti: KOD, sayap: 'utama', avatar: lama.avatar, currentLang: se.currentLang, difficultyLevel: se.difficultyLevel, careerBackground: lama.careerBackground, tahunAhli: 0 });
     var LP = modul('MyPolitikLompat', 'lompat.js'), kali = LP.getL(lama).kali, asal = salin(lama); asal.etika = Object.assign({}, asal.etika, { status: 'dipecat' });
     var n = LP.gabung(asal, baru), t = parseInt(lama.tahun, 10); n.lompat.kali = kali; n.kod = lama.kod || n.kod; n.ip = lama.ip; n.reputasi = lama.reputasi;
-    x.status = 'aktif'; x.mula = { tahun: t, bulan: parseInt(lama.bulan, 10) || 1 }; x.kekuatan = CONFIG.KEKUATAN.awal; x.ahli = CONFIG.AHLI.awal + (ada(x, 2) ? CONFIG.AHLI.aktivis : 0); x.bahagian = [kodPL(lama)].filter(Boolean); x.pusat = {};
+    x.status = 'aktif'; x.mula = { tahun: t, bulan: parseInt(lama.bulan, 10) || 1 }; x.kekuatan = CONFIG.KEKUATAN.awal + (sarawak(lama) && ada(x, 5) ? 3 : 0); x.ahli = CONFIG.AHLI.awal + (ada(x, 2) ? CONFIG.AHLI.aktivis : 0); x.bahagian = [kodPL(lama)].filter(Boolean); x.pusat = {};
     n.partiSendiri = x; n.sayap = 'utama';
     n.jawatanList = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', sayap: null, pangkat: 12, tahun: t }]; n.jawatan = 'Presiden'; n.penggalPresiden = 1; n.pangkatUtamaLalu = 12;
     n.myr = (Number(lama.myr) || 0) + (ada(x, 1) ? CONFIG.AHLI.dana : 0);
@@ -234,8 +240,8 @@
   function naik(x, n) { var a = x.kekuatan, h = Math.max(a, had(x)); x.kekuatan = clamp(a + n, 0, h); return Math.round((x.kekuatan - a) * 10) / 10; }
   function naikRekrut(k) { return k < 20 ? 2 : 1; }
   function naikBuka(k) { return k < 20 ? 3 : 1; }
-  function semakTindakan(p, id) {
-    var x = X(p); if (!adalah(p)) { return 'Hanya untuk parti sendiri.'; } var C = CONFIG[id === 'rekrut' ? 'REKRUT' : id === 'buka' ? 'BUKA' : 'CERAMAH'];
+  function semakTindakan(p, id, kod) {
+    var x = X(p); if (!adalah(p)) { return 'Hanya untuk parti sendiri.'; } var C = id === 'buka' && kod && PSW() ? PSW().kosBuka(kod) : CONFIG[id === 'rekrut' ? 'REKRUT' : id === 'buka' ? 'BUKA' : 'CERAMAH'];
     if (id === 'rekrut' && x.rekrutI === idx(p)) { return 'Sudah dibuat bulan ini.'; } if (id === 'buka' && x.bukaI === idx(p)) { return 'Sudah dibuat bulan ini.'; } if (id === 'ceramah' && x.ceramahT === p.tahun) { return 'Sudah dibuat tahun ini.'; }
     if ((Number(p.ap) || 0) < C.ap) { return 'AP tidak mencukupi.'; } if (C.myr && (Number(p.myr) || 0) < C.myr) { return 'Dana tidak mencukupi.'; } return '';
   }
@@ -247,17 +253,17 @@
     var p = S().loadPlayer(), e = semakTindakan(p, 'ceramah'); if (e) { return { ok: false, ralat: e }; } var x = st(p), n = naik(x, CONFIG.CERAMAH.kekuatan); x.ceramahT = p.tahun;
     var r = simpanX(x, { ap: -CONFIG.CERAMAH.ap }, ['ps_ceramah', 'Ceramah perdana ' + x.sk], null, true); return r.ok ? { ok: true, mesej: 'Ceramah perdana menarik ramai orang. Kekuatan +' + n + '.' } : { ok: false, ralat: r.ralat };
   }
-  /** Kawasan yang belum dibuka: [{ negeri, senarai:[{kod,nama}] }]; Sarawak tertutup, Sabah / Labuan perlu penaja Sabah. */
+  /** Kawasan yang belum dibuka: [{ negeri, senarai:[{kod,nama}] }]; v16.71: merentas Sarawak perlu Kekuatan 50; Sabah / Labuan perlu penaja Sabah. */
   function belumBuka(p) {
     var d = data(), x = X(p), ng = {}; if (!d) { return null; }
-    Object.keys(d.parlimen).forEach(function (k) { var s = d.parlimen[k], n = String(s.negeri); if (n === '13' || ((n === '12' || n === '15') && !ada(x, 5)) || (x.bahagian || []).indexOf(k) >= 0) { return; } var nm = d.negeri[n] ? d.negeri[n].nama : n; (ng[nm] = ng[nm] || []).push({ kod: k, nama: s.nama }); });
+    Object.keys(d.parlimen).forEach(function (k) { var s = d.parlimen[k], n = String(s.negeri); if ((sarawak(p) !== (n === '13') && kekuatan(p) < PSW().CONFIG.LUAR_KEKUATAN) || ((n === '12' || n === '15') && !sarawak(p) && !ada(x, 5)) || (x.bahagian || []).indexOf(k) >= 0) { return; } var nm = d.negeri[n] ? d.negeri[n].nama : n; (ng[nm] = ng[nm] || []).push({ kod: k, nama: s.nama }); });
     return Object.keys(ng).sort(function (a, b) { return (b === p.negeri) - (a === p.negeri) || (a < b ? -1 : 1); }).map(function (n) { return { negeri: n, senarai: ng[n].sort(function (a, b) { return a.kod < b.kod ? -1 : 1; }) }; });
   }
   function buka(kod) {
-    var p = S().loadPlayer(), e = semakTindakan(p, 'buka'); if (e) { return { ok: false, ralat: e }; }
+    var p = S().loadPlayer(), e = semakTindakan(p, 'buka', kod), kos = PSW().kosBuka(kod); if (e) { return { ok: false, ralat: e }; }
     var c = null; (belumBuka(p) || []).forEach(function (g) { g.senarai.forEach(function (z) { if (z.kod === kod) { c = z; } }); }); if (!c) { return { ok: false, ralat: 'Pilih kawasan Bahagian baharu.' }; }
     var x = st(p), n; x.bahagian.push(kod); n = naik(x, naikBuka(x.kekuatan)); x.ahli += 400; x.bukaI = idx(p);
-    var r = simpanX(x, { ap: -CONFIG.BUKA.ap, myr: -CONFIG.BUKA.myr }, ['ps_bahagian', 'Bahagian ' + c.nama + ' ' + x.sk + ' dibuka'], null, true); return r.ok ? { ok: true, mesej: 'Bahagian ' + c.nama + ' dibuka. Kekuatan +' + n + '.' } : { ok: false, ralat: r.ralat };
+    var r = simpanX(x, { ap: -kos.ap, myr: -kos.myr }, ['ps_bahagian', 'Bahagian ' + c.nama + ' ' + x.sk + ' dibuka'], null, true); return r.ok ? { ok: true, mesej: 'Bahagian ' + c.nama + ' dibuka. Kekuatan +' + n + '.' } : { ok: false, ralat: r.ralat };
   }
 
   /* PRU: antara muka sama seperti js/berjasa.js */
@@ -272,13 +278,13 @@
   function sebabKuota(p) { return 'Bahagian parti anda belum dibuka di ' + (p.bahagian || 'kawasan ini'); }
   function ofsetDasar(p) {
     var x = X(p), a = getPRU(p).aktif, P0 = PRU(), t = (a && a.constituencyType) || (P0.profilKawasan ? P0.profilKawasan(p) : 'MIXED'), d = data(), s = d && d.parlimen[kodPL(p)];
-    if (x.a === 0) { return t === 'RURAL' ? 8 : t === 'URBAN' ? -4 : 0; } if (x.a === 1) { return 2; } if (x.a === 2) { return (s ? s.bumi >= 35 && s.bumi <= 70 : t === 'MIXED') ? 5 : 0; } return 0;
+    if (x.a === 0) { return t === 'RURAL' ? 8 : t === 'URBAN' ? -4 : 0; } if (x.a === 1) { return 2; } if (x.a === 4) { return sarawak(p) ? PSW().CONFIG.HAK.undi : PSW().CONFIG.HAK.luar; } if (x.a === 2) { return (s ? s.bumi >= 35 && s.bumi <= 70 : t === 'MIXED') ? 5 : 0; } return 0;
   }
   function GS() { return modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'); }
   function gabP(p) { var G = GS(); return G ? G.gab(p) : null; }   // v16.13
   function gsP(p) { var G = GS(); return G ? G.gs(p) : null; }   // v16.14
   function ofset(p) { var O = CONFIG.OFSET, k = kekuatan(p), pk = pakatanSah(p); return Math.round(((pk && pk.jaya ? O.pakatan + k * O.pakatanSkala : O.solo + k * O.soloSkala) + (gabP(p) ? GS().CONFIG.UNDI : gsP(p) ? GS().CONFIG.GS.UNDI : 0) + ofsetDasar(p)) * 10) / 10; }
-  function lawan(p) { var pk = pakatanSah(p), l = ['PN', 'BN', 'PH']; return l.filter(function (g) { return !(pk && pk.jaya && pk.gab === g) && g !== gabP(p); }).slice(0, 2); }
+  function lawan(p) { if (sarawak(p)) { return ['GPS', 'PH']; } var pk = pakatanSah(p), l = ['PN', 'BN', 'PH']; return l.filter(function (g) { return !(pk && pk.jaya && pk.gab === g) && g !== gabP(p); }).slice(0, 2); }
   function pemain() { var Sv = S(); return Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; }
   function kerusiParlimen(pop, rng) {
     var p = pemain(), x = X(p), k = kekuatan(p), pk = p ? pakatanSah(p) : null, b = Math.max(0, (x.bahagian || []).length - 1), jp = b * clamp(0.02 + k / 100 * 0.38, 0, 0.45), n = Math.floor(jp * (gsP(p) ? GS().CONFIG.GS.KUAT : 1) * (0.6 + rng() * 0.8) + rng() * 0.6);
@@ -350,12 +356,12 @@
       if (naik && t > idxT(x.mula.tahun, x.mula.bulan)) { x.kekuatan = clamp(x.kekuatan + naik, 0, 100); ev.push({ jenis: 'parti_sendiri', mesej: 'Kemenangan kerusi menarik ahli baharu: Kekuatan parti +' + naik + '.' }); }
     }
     if (x.kekuatan >= CONFIG.PAKATAN.min && !x.gab && !x.gp && !x.gs && !x.gsp && !pakatanSah(p) && idx(p) === jadualPRU(p) - CONFIG.PAKATAN.bulanSebelum) { ev.push({ jenis: 'parti_sendiri', mesej: 'PRU dijangka dalam ' + CONFIG.PAKATAN.bulanSebelum + ' bulan. Runding pakatan kerusi di tab Tindakan › Parti.' }); }
-    simpanX(x, {}); if (GS()) { ev = ev.concat(GS().prosesBulan(o)); } return { peristiwa: ev };
+    simpanX(x, {}); if (PSW()) { PSW().prosesBulan(); } if (GS()) { ev = ev.concat(GS().prosesBulan(o)); } return { peristiwa: ev };
   }
   /** Nama parti pada paparan bukan DOM (cth. gambar akhbar). */
   function namaKod(p, kod) { return kod === KOD ? (X(p).sk || 'Parti anda') : kod; }
 
-  return { CORAK: CORAK, WARNA_B: WARNA_B, LETAK: LETAK, sahGambar: sahGambar, bersihBd: bersihBd, benderaSVG: benderaSVG, benderaURI: benderaURI, benderaPemain: benderaPemain, semakBendera: semakBendera, tukarBendera: tukarBendera, kitaran: kitaran, semakPindaTempoh: semakPindaTempoh, pindaTempoh: pindaTempoh, KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
+  return { CORAK: CORAK, WARNA_B: WARNA_B, LETAK: LETAK, sahGambar: sahGambar, bersihBd: bersihBd, benderaSVG: benderaSVG, benderaURI: benderaURI, benderaPemain: benderaPemain, semakBendera: semakBendera, tukarBendera: tukarBendera, kitaran: kitaran, semakPindaTempoh: semakPindaTempoh, pindaTempoh: pindaTempoh, KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, sarawak: sarawak, cukupKawasan: cukupKawasan, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
     bolehMohon: bolehMohon, kesan: kesan, calonPenaja: calonPenaja, peluang: peluang, mohon: mohon, soalanAktif: soalanAktif, jawab: jawab, rayu: rayu, peluangRayu: peluangRayu, semakMohonSemula: semakMohonSemula, mohonSemula: mohonSemula, batal: batal, lancar: lancar,
     kekuatan: kekuatan, tahap: tahap, undiParti: undiParti, had: function (p) { return had(X(p)); }, naikRekrut: naikRekrut, naikBuka: naikBuka, semakTindakan: semakTindakan, rekrut: rekrut, ceramah: ceramah, belumBuka: belumBuka, buka: buka, kawasan: kawasan, sebabKuota: sebabKuota, ofset: ofset, ofsetDasar: ofsetDasar, lawan: lawan, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN,
     adalahTahunPemilihan: adalahTahunPemilihan, tahunSeterusnya: tahunSeterusnya, tahunLepas: tahunLepas, ringkasPusat: ringkasPusat, bonusPusat: bonusPusat, pakatanSah: pakatanSah, peluangPakatan: peluangPakatan, kerusiPakatan: kerusiPakatan, semakPakatan: semakPakatan, runding: runding, prosesBulan: prosesBulan, namaKod: namaKod };

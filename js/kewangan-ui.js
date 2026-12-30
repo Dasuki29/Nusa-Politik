@@ -133,6 +133,8 @@
         baris('💰 Terima', 'Tunai +' + rm(k.tawaran.nilai) + ' · Risiko Siasatan +' + T.risiko + ' · bukti tersimpan', btn('tawaran', 'terima', 'Pilih', true, 'ht-btn--jual')) +
         baris('🚨 Lapor kepada SPRM', 'Integriti Parti +' + T.lapor.skor + ' · Reputasi +' + T.lapor.reputasi + ' · Penentang +' + T.lapor.penentang, btn('tawaran', 'lapor', 'Pilih'));
     }
+    var pc = W.MyPolitikSPRM.punca(p); if (pc.length) { h += '<p class="note"><b>Naik setiap bulan kerana</b>: ' + pc.map(function (z) { return '<span>' + esc(z.nama) + '</span>' + (z.n ? ' <b data-i18n-skip>+' + z.n + '</b>' : ''); }).join(' · ') + '</p>'; }
+    if (W.MyPolitikSPRM.bercuti(p)) { h += '<div class="ht-tunggu"><b>⏸️ <span>Bercuti daripada tugas</span></b><p style="margin:4px 0 0"><span>Jawatan parti dan kerajaan kekal sehingga keputusan mahkamah.</span> <b data-i18n-skip>−' + C.CUTI_AP + ' AP</b> <span>sebulan</span></p></div>'; }
     var TAHAP = [['siasat', '1️⃣ Siasatan dibuka'], ['reman', '2️⃣ Ditahan reman'], ['dakwa', '3️⃣ Didakwa di mahkamah'], ['bicara', '4️⃣ Perbicaraan'], ['keputusan', '5️⃣ Keputusan']], kini = k.kes ? k.kes.tahap : '';
     h += '<h3 class="mof-h">⚖️ <span>Kes</span></h3><table class="ht-jadual">' + TAHAP.map(function (t) { return '<tr' + (t[0] === kini ? ' class="kw-tip"' : '') + '><td>' + t[1].split(' ')[0] + ' <span>' + t[1].slice(t[1].indexOf(' ') + 1) + '</span></td><td class="r">' + (t[0] === kini ? '◀' : '') + '</td></tr>'; }).join('') + '</table>';
     if (!k.kes) { h += '<p class="note">' + bh('Tiada kes · Risiko ' + C.RISIKO.ambang + '+ boleh membuka siasatan') + '</p>'; }

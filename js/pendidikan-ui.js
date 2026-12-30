@@ -32,6 +32,15 @@
         h += '<div class="pdk-pe"><b>' + esc(r.peristiwa.ikon) + ' ' + esc(r.peristiwa.tajuk) + '</b><p class="note" style="margin:2px 0 6px">' + esc(r.peristiwa.teks) + '</p>' +
           r.peristiwa.pilihan.map(function (x) { return '<button type="button" class="btn btn--sm btn--ghost" data-pdk="pe" data-v="' + esc(x.id) + '">' + esc(x.label) + '</button> <small class="note">' + esc(x.nota) + '</small>'; }).join('<br>') + '</div>';
       }
+      /* v16.72 (baris 210): siasatan ijazah palsu dan golongan terpelajar */
+      if (r.siasat) {
+        var SI = M.PDK.SIASAT, bk = r.siasat.hingga - ((parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1)), op = function (v, ik, nm, nt) { return '<button type="button" class="pdk-o" data-pdk="siasat" data-v="' + v + '"><i aria-hidden="true">' + ik + '</i><span><b>' + nm + '</b><small>' + nt.map(function (z) { return '<span>' + z + '</span>'; }).join(' · ') + '</small></span></button>'; };
+        h += '<div class="pdk-pe"><b>📰 <span>Ijazah anda tiada dalam rekod</span></b><p class="note" style="margin:2px 0 6px"><span>Lembaga Disiplin parti meminta penjelasan.</span> <span>Baki masa: ' + bk + ' bulan.</span></p>' +
+          op('mengaku', '🙇', 'Mengaku dan buang gelaran', ['Amaran', 'Reputasi ' + SI.mengaku.reputasi]) + op('peguam', '⚖️', 'Upah peguam', [rm(SI.peguam.myr), 'Peluang ' + Math.round(SI.peguam.peluang * 100) + '%', 'Gagal: digantung ' + SI.salah.bulan + ' bulan']) + op('sijil', '📄', 'Tunjuk sijil palsu', ['Peluang ' + Math.round(SI.sijil.peluang * 100) + '%', 'Gagal: hukuman berganda']) + '</div>';
+      }
+      var tp = r.terpelajar; h += '<h3 class="pkr-h">🧠 <span>Sokongan Golongan Terpelajar</span></h3><div class="loy__row"><div class="loy__label"><span>Sokongan</span><b data-i18n-skip>' + tp.nilai + ' / 100</b></div><div class="progress progress--sm" role="progressbar" aria-label="Sokongan" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + tp.nilai + '"><div class="progress__bar" style="width:' + tp.nilai + '%"></div></div></div>' +
+        '<p class="note">' + tp.butir.map(function (z) { return '<span>' + esc(z.nama) + '</span> <b data-i18n-skip>' + (z.n > 0 ? '+' : '−') + Math.abs(z.n) + '</b>'; }).join(' · ') + '</p><p class="note">' + (tp.nilai >= M.PDK.TERPELAJAR.ambang ? '✅ ' : '🔒 ') + '<span>Pada ' + M.PDK.TERPELAJAR.ambang + ' ke atas: undi bandar +' + M.PDK.TERPELAJAR.undi + '%, debat Dewan +' + Math.round(M.PDK.TERPELAJAR.debat * 100) + '% dan jemputan ceramah universiti.</span></p>';
+      if (r.kilang && !r.siasat) { h += kv('⚠️ <span>Risiko ijazah palsu terbongkar</span>', '<span>' + r.risikoPalsu + '% setahun</span>'); }
       // sedang belajar
       if (r.belajar) {
         var w = Math.round(r.belajar.bulan / r.belajar.jumlah * 100), bi = r.belajarInfo || {};
@@ -63,6 +72,7 @@
       // butang
       h += '<div class="pdk-btn">';
       if (!r.belajar && r.seterusnya) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="sambung">' + esc(r.seterusnya.ikon) + ' Sambung ' + esc(r.seterusnya.nama) + '</button>'; }
+      if (!r.belajar) { r.kedua.forEach(function (t) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kedua" data-v="' + t.kod + '">➕ <span>' + { ijazah: 'Ijazah kedua', sarjana: 'Sarjana kedua', phd: 'PhD kedua' }[t.kod] + '</span></button>'; }); }
       h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kursus">🗣️ Kursus &amp; bahasa</button>';
       if (r.biasiswa.boleh || /sudah/.test(r.biasiswa.sebab)) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="biasiswa"' + (r.biasiswa.boleh ? '' : ' disabled') + '>🎒 Biasiswa anak kawasan (' + rm(M.PDK.BIASISWA.myr) + ')</button>'; }
       h += '</div><p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan "Dr.".</p>';
@@ -75,23 +85,24 @@
     return kv('Yuran', rm(ps.myr)) + kv('Tempoh', ps.bulan + ' bulan') + kv('AP / Stres sebulan', '−' + ps.ap + ' / +' + ps.stres) + kv('Prestij', '★★★★★'.slice(0, ps.inst.prestij)) +
       '<p class="note">' + esc(ps.inst.kelebihan) + ' · ' + esc(ps.bidang.kelebihan) + '</p>' + (st.boleh ? '' : '<p class="note" style="color:var(--danger,#c62828)">' + esc(st.sebab) + '</p>');
   }
-  function nilai() { var g = function (id) { var el = W.document.getElementById(id); return el ? el.value : ''; }; return { bidang: g('pdk-bidang'), inst: g('pdk-inst'), mod: g('pdk-mod') }; }
-  async function modalSambung() {
-    var p = S.loadPlayer(), n = M.seterusnya(p); if (!n) { return null; }
+  var keduaKini = null;
+  function nilai() { var g = function (id) { var el = W.document.getElementById(id); return el ? el.value : ''; }; return { bidang: g('pdk-bidang'), inst: g('pdk-inst'), mod: g('pdk-mod'), kedua: keduaKini }; }
+  async function modalSambung(kedua) {
+    keduaKini = kedua || null; var p = S.loadPlayer(), n = kedua ? M.tahapKedua(p).filter(function (t) { return t.kod === kedua; })[0] : M.seterusnya(p); if (!n) { return null; } var mula = { bidang: 'politik', inst: 'ukm', mod: 'separuh', kedua: keduaKini };
     var sel = function (id, l) { return '<select id="' + id + '" class="pdk-sel">' + l + '</select>'; };
     var isi = '<p class="note">Pilih bidang, institusi dan mod. Prestij institusi menentukan Reputasi semasa tamat dan bonus alumni.</p>' +
       '<label class="pdk-lbl">Bidang ' + sel('pdk-bidang', M.BIDANG.filter(function (b) { return !b.tersembunyi; }).map(function (b) { return '<option value="' + b.kod + '"' + (b.kod === 'politik' ? ' selected' : '') + '>' + b.ikon + ' ' + esc(b.nama) + '</option>'; }).join('')) + '</label>' +
       '<label class="pdk-lbl">Institusi ' + sel('pdk-inst', M.INSTITUSI.filter(function (i) { return !i.tersembunyi; }).map(function (i) { return '<option value="' + i.kod + '"' + (i.kod === 'ukm' ? ' selected' : '') + '>' + i.ikon + ' ' + esc(i.nama) + ' ' + '★★★★★'.slice(0, i.prestij) + '</option>'; }).join('')) + '</label>' +
       '<label class="pdk-lbl">Mod ' + sel('pdk-mod', '<option value="separuh">Separuh masa</option><option value="jauh">📡 Jarak jauh (tempoh ×1.5, stres +1)</option>') + '</label>' +
-      '<div id="pdk-ringkas">' + ringkas(p, { bidang: 'politik', inst: 'ukm', mod: 'separuh' }) + '</div>';
+      '<div id="pdk-ringkas">' + ringkas(p, mula) + '</div>';
     var sk = M.statusKilang(p);
     var t = W.setTimeout(function () { ['pdk-bidang', 'pdk-inst', 'pdk-mod'].forEach(function (id) { var el = W.document.getElementById(id); if (el) { el.addEventListener('change', function () { var rb = W.document.getElementById('pdk-ringkas'); if (rb) { rb.innerHTML = ringkas(S.loadPlayer(), nilai()); } }); } }); }, 0);
-    var pil = await U().modal({ tajuk: '📚 Sambung ' + n.nama, isi: isi, butang: [{ label: 'Batal', nilai: false }, { label: '⚠️ Ijazah kilang (' + rm(Math.round(n.myr * M.PDK.KILANG.yuran)) + ')', nilai: 'kilang', nonaktif: !sk.boleh }, { label: 'Mula pengajian', nilai: 'mula', kelas: 'btn--gold' }] });
+    var pil = await U().modal({ tajuk: kedua ? '➕ ' + { ijazah: 'Ijazah kedua', sarjana: 'Sarjana kedua', phd: 'PhD kedua' }[kedua] : '📚 Sambung ' + n.nama, isi: isi, butang: [{ label: 'Batal', nilai: false }].concat(kedua ? [] : [{ label: '⚡ Ijazah segera (' + rm(Math.round(n.myr * M.PDK.KILANG.yuran)) + ')', nilai: 'kilang', nonaktif: !sk.boleh }]).concat([{ label: 'Mula pengajian', nilai: 'mula', kelas: 'btn--gold' }]) });
     W.clearTimeout(t);
     var v = nilai();
     if (pil === 'mula') { return M.sambung(v); }
     if (pil === 'kilang') {
-      var ya = await U().modal({ tajuk: '⚠️ Ijazah kilang', isi: '<p>Anda memperoleh ' + esc(n.nama) + ' serta-merta daripada universiti meragukan. Risiko terbongkar setiap bulan: ' + (M.PDK.KILANG.risiko * 100) + '% (' + (M.PDK.KILANG.risikoTinggi * 100) + '% jika Menteri / MB ke atas). Jika terbongkar: kelayakan dan gelaran ditarik, Reputasi ' + M.PDK.KILANG.reputasi + ', tular.</p>',
+      var ya = await U().modal({ tajuk: '⚡ Ijazah segera', isi: '<p>Anda memperoleh ' + esc(n.nama) + ' serta-merta daripada universiti meragukan.</p><p><b>Risiko terbongkar: ' + Math.round((M.risikoPalsu(p) + M.PDK.KILANG.risiko) * 1200) + '% setahun.</b> <span>Risiko berganda selepas anda menjadi Menteri.</span></p><p>Jika terbongkar, parti akan menyiasat dan boleh menggantung keahlian anda.</p>',
         butang: [{ label: 'Batal', nilai: false }, { label: 'Ya, beli', nilai: 'ya', kelas: 'btn--danger' }] });
       return ya === 'ya' ? M.beliKilang(v.bidang) : null;
     }
@@ -115,7 +126,12 @@
       var ya = await U().modal({ tajuk: 'Tangguh pengajian?', isi: '<p>Yuran tidak dipulangkan. Anda perlu bermula semula untuk tahap ini.</p>', butang: [{ label: 'Ya, tangguh', nilai: 'ya', kelas: 'btn--danger' }, { label: 'Batal', nilai: '', kelas: 'btn--ghost' }] });
       if (ya !== 'ya') { return; }
       r = M.tangguh();
-    } else if (a === 'sambung') { r = U().modal ? await modalSambung() : M.sambung(); }
+    } else if (a === 'kedua' && U().modal) { r = await modalSambung(v); }
+    else if (a === 'siasat') {
+      var y2 = U().modal ? await U().modal({ tajuk: 'Teruskan pilihan ini?', isi: '<p>Keputusan ini tidak boleh ditarik balik.</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }) : true; if (!y2) { return; }
+      r = M.jawabSiasat(v); if (W.MyPolitikUndo && W.MyPolitikUndo.kunci) { W.MyPolitikUndo.kunci(); }
+    }
+    else if (a === 'sambung') { r = U().modal ? await modalSambung() : M.sambung(); }
     else if (a === 'kursus' && U().modal) { r = await modalKursus(); }
     else if (a === 'biasiswa') { r = M.biasiswa(); }
     else if (a === 'pe') { r = M.jawabPeristiwa(v); }
@@ -125,7 +141,7 @@
     if (U().render) { U().render(); }
   });
   var st = W.document.createElement('style');
-  st.textContent = '.pdk-tahap{margin:4px 0 6px;font-size:1rem}.pdk-pe{border:2px solid var(--gold,#f5b400);background:rgba(245,180,0,.12);border-radius:10px;padding:8px 10px;margin:8px 0}' +
+  st.textContent = '.pdk-tahap{margin:4px 0 6px;font-size:1rem}.pdk-o{display:flex;width:100%;gap:10px;align-items:center;min-height:48px;margin-top:6px;padding:6px 10px;text-align:left;background:var(--bg-elev-1,#fff);color:var(--text,#111);border:2.5px solid var(--border,#111);border-radius:10px;font:inherit}.pdk-o i{font-style:normal;font-size:1.2rem}.pdk-o small{display:block}.pdk-pe{border:2px solid var(--gold,#f5b400);background:rgba(245,180,0,.12);border-radius:10px;padding:8px 10px;margin:8px 0}' +
     '.pdk-btn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pdk-t{letter-spacing:1px}.pdk-lbl{display:block;font-size:.8rem;font-weight:700;margin:6px 0 2px}.pdk-sel{display:block;width:100%;margin-top:2px}';
   W.document.head.appendChild(st);
   W.MyPolitikPendidikanUI = { kad: kad };

@@ -6,7 +6,7 @@
 (function (W) {
   'use strict';
   var D = W.document, M = W.MyPolitikPartiSendiri, S = W.MyPolitikSave; if (!M || !S) { return; }
-  var C = M.CONFIG, d = null, langkah = 0, pilihB = '';
+  var SWK = W.MyPolitikPartiSarawak, C = M.CONFIG, d = null, langkah = 0, pilihB = '';
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function sk(t) { return '<span data-i18n-skip data-jenama-skip>' + esc(t) + '</span>'; }
   function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en'); }
@@ -41,9 +41,9 @@
       '<h3>Simbol</h3><div class="pse-g">' + M.SIMBOL.map(function (s, i) { return '<button type="button" data-pse="s:i:' + i + '" aria-pressed="' + (d.i === i) + '" aria-label="' + s[0] + '"><svg viewBox="0 0 100 100" fill="#111" aria-hidden="true">' + s[1].replace(/@/g, '#111') + '</svg></button>'; }).join('') + '</div>' +
       '<h3>Bentuk</h3><div class="pse-g">' + M.BENTUK.map(function (s, i) { return '<button type="button" data-pse="s:b:' + i + '" aria-pressed="' + (d.b === i) + '" aria-label="' + ['Bulat', 'Segi empat', 'Perisai', 'Heksagon'][i] + '"><svg viewBox="0 0 100 100" fill="#111" aria-hidden="true">' + s + '</svg></button>'; }).join('') + '</div>' +
       '<h3>Warna parti</h3><div class="pse-w">' + M.WARNA.map(function (w, i) { return '<button type="button" data-pse="s:w1:' + i + '" aria-pressed="' + (d.w1 === i) + '" aria-label="' + w[1] + '" style="background:' + w[0] + '"></button>'; }).join('') + '</div><h3>Warna simbol</h3><div class="pse-w">' + M.WARNA_S.map(function (w, i) { return '<button type="button" data-pse="s:w2:' + i + '" aria-pressed="' + (d.w2 === i) + '" aria-label="' + w[1] + '" style="background:' + w[0] + '"></button>'; }).join('') + '</div>' +
-      '<h3>Dasar utama</h3>' + M.DASAR.map(function (x, i) { return pil('s:a:' + i, d.a === i, x.nama, x.kesan, x.nota); }).join('') +
+      '<h3>Dasar utama</h3>' + M.DASAR.map(function (x, i) { return x.sarawak && !M.sarawak(S.loadPlayer()) ? '' : pil('s:a:' + i, d.a === i, x.nama, x.kesan, x.nota); }).join('') +
       M.FASAL.map(function (f) { return '<h3>' + f.nama + '</h3><div class="pse-2">' + f.pilihan.map(function (o, i) { return pil('f:' + f.k + ':' + i, d.pl[f.k] === i, o[0], '', o[1]); }).join('') + '</div>'; }).join('') +
-      '<div class="pse-bw">' + btn('langkah:0', 'Kembali', 'btn--ghost') + btn('langkah:2', 'Reka bendera', 'btn--primary', !!e) + '</div>';
+      '<div class="pse-bw">' + btn('langkah:0', 'Kembali', 'btn--ghost') + btn('langkah:2', 'Reka bendera', 'btn--primary') + '</div>';
   }
   /* v16.57 (baris 197): editor bendera (borang dan tukar bendera) */
   var suntingan = null;   // { x: identiti parti, bd: bendera }
@@ -67,10 +67,10 @@
     im.onerror = function () { W.URL.revokeObjectURL(u); toast('Gambar ini tidak dapat dibaca.', 'ralat'); }; im.src = u;
   }
   function l2(p) {
-    var cal = M.calonPenaja(p), penuh = d.pj.length >= C.PENAJA, pel = M.peluang({ pl: d.pl, pj: d.pj.map(function (i) { return { i: i }; }) });
+    var cal = M.calonPenaja(p), penuh = d.pj.length >= C.PENAJA, kwOk = M.cukupKawasan(p, d.pj), pel = M.peluang({ pl: d.pl, pj: d.pj.map(function (i) { return { i: i }; }) });
     return '<p class="note">Pilih 4 orang. Mereka menjadi pimpinan pertama parti (40 IP setiap seorang).</p>' + cal.map(function (c) {
-      var n = d.pj.indexOf(c.i); return '<button type="button" class="pse-o" data-pse="pj:' + c.i + '" aria-pressed="' + (n >= 0) + '"' + (n < 0 && penuh ? ' disabled' : '') + '><b><span aria-hidden="true">' + c.ikon + '</span> ' + sk(c.nama) + '</b><em>' + c.kesan + '</em><small><span>' + c.kerja + '</span>' + (n >= 0 ? ' · <span>' + M.JAWATAN[n] + '</span>' : '') + '</small></button>';
-    }).join('') + '<p class="pse-r"><span>Peluang diluluskan ROS</span><b data-i18n-skip>' + pel + '%</b></p>' + '<div class="pse-bw">' + btn('langkah:2', 'Kembali', 'btn--ghost') + btn('mohon', penuh ? 'Keluar parti dan mohon (RM ' + fmt(C.YURAN) + ')' : 'Pilih ' + (C.PENAJA - d.pj.length) + ' lagi', 'btn--danger', !penuh) + '</div>';
+      var n = d.pj.indexOf(c.i); return '<button type="button" class="pse-o" data-pse="pj:' + c.i + '" aria-pressed="' + (n >= 0) + '"' + (n < 0 && penuh ? ' disabled' : '') + '><b><span aria-hidden="true">' + c.ikon + '</span> ' + sk(c.nama) + '</b><em>' + c.kesan + '</em><small><span>' + c.kerja + '</span>' + (c.kawasan ? ' · <span data-i18n-skip>' + c.kawasan + '</span>' : '') + (n >= 0 ? ' · <span>' + M.JAWATAN[n] + '</span>' : '') + '</small></button>';
+    }).join('') + (cal[0].kawasan ? '<p class="note">' + (penuh && !kwOk ? '⚠️ ' : '') + '<span>Penaja mesti dari sekurang-kurangnya 2 kawasan.</span></p>' : '') + '<p class="pse-r"><span>Peluang diluluskan ROS</span><b data-i18n-skip>' + pel + '%</b></p>' + '<div class="pse-bw">' + btn('langkah:2', 'Kembali', 'btn--ghost') + btn('mohon', penuh ? 'Keluar parti dan mohon (RM ' + fmt(C.YURAN) + ')' : 'Pilih ' + (C.PENAJA - d.pj.length) + ' lagi', 'btn--danger', !penuh || !kwOk) + '</div>';
   }
   function isi() { var p = S.loadPlayer(); return jalur() + (langkah === 0 ? l0(p) : langkah === 1 ? l1() : langkah === 2 ? lB() : l2(p)); }
   function segar(fokus) { var k = D.querySelector('[data-pse-kad]'); if (!k) { return; } k.innerHTML = isi(); var f = fokus && k.querySelector('[data-pse="' + fokus + '"]'); if (f) { f.focus({ preventScroll: true }); } }
@@ -102,12 +102,12 @@
   function kad(p) {
     try {
       if (!M.adalah(p) || !p.partiSendiri) { return ''; }
-      var x = p.partiSendiri, k = Math.round(x.kekuatan), t = M.tahap(k), had = M.had(p), w = x.warna, bb = M.belumBuka(p), sr = M.semakTindakan(p, 'rekrut'), sb = M.semakTindakan(p, 'buka'), sc = M.semakTindakan(p, 'ceramah'), sp = M.semakPakatan(p), pk = M.pakatanSah(p), P0 = C.PAKATAN;
+      var x = p.partiSendiri, k = Math.round(x.kekuatan), t = M.tahap(k), had = M.had(p), w = x.warna, bb = M.belumBuka(p), sr = M.semakTindakan(p, 'rekrut'), sb = M.semakTindakan(p, 'buka', pilihB), kb = SWK ? SWK.kosBuka(pilihB) : C.BUKA, sc = M.semakTindakan(p, 'ceramah'), sp = M.semakPakatan(p), pk = M.pakatanSah(p), P0 = C.PAKATAN;
       var h = '<section class="card pse pse-parti"><div class="pse-hp" style="background:' + esc(w) + '">' + logo(x) + '<div><h2 data-i18n-skip data-jenama-skip>' + esc(x.sk) + '</h2><p data-i18n-skip data-jenama-skip>' + esc(x.nm) + '</p><p>' + M.DASAR[x.a].nama + '</p></div></div>' +
         '<p class="pse-r"><span><span>Kekuatan parti</span> · <b>' + t.nama + '</b></span><b data-i18n-skip>' + k + ' / 100</b></p>' + meter(k, w) + '<p class="note">' + (t.seterusnya ? '<span>' + t.seterusnya[0] + ' pada ' + t.seterusnya[1] + '.</span> ' : '') + '<span>Had sekarang ' + had + ': buka lebih banyak Bahagian untuk menaikkannya.</span></p>' +
         '<div class="pse-st"><div><b data-i18n-skip>' + fmt(x.ahli) + '</b>ahli</div><div><b data-i18n-skip>' + x.bahagian.length + '</b>Bahagian</div><div><b data-i18n-skip>' + M.undiParti(p) + '%</b>undi parti</div></div><h3>Bina parti</h3>' +
         pil('rekrut', null, 'Rekrut ahli', C.REKRUT.ap + ' AP', sr || 'Ahli +' + fmt(C.REKRUT.ahli) + ', Kekuatan +' + M.naikRekrut(k), !!sr) + pil('ceramah', null, 'Ceramah perdana', C.CERAMAH.ap + ' AP', sc || 'Kekuatan +' + C.CERAMAH.kekuatan + ', sekali setahun', !!sc);
-      h += '<div class="pse-bk"><label for="pse-bhg"><b>Buka Bahagian baharu</b><small>' + (sb && sb !== 'Dana tidak mencukupi.' ? esc(sb) : C.BUKA.ap + ' AP, RM ' + fmt(C.BUKA.myr) + '. Kekuatan +' + M.naikBuka(k)) + '</small></label>' + (bb ? '<div><select id="pse-bhg" data-pse-bhg' + (sb ? ' disabled' : '') + '><option value="">Pilih kawasan</option>' + bb.map(function (g) { return '<optgroup label="' + esc(g.negeri) + '">' + g.senarai.map(function (z) { return '<option value="' + z.kod + '"' + (pilihB === z.kod ? ' selected' : '') + ' data-i18n-skip>' + esc(z.kod + ' ' + z.nama) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>' + btn('buka', 'Buka', 'btn--sm btn--primary', !!sb || !pilihB) + '</div>' : '<p class="note">Memuat senarai kawasan…</p>') + '</div>';
+      h += '<div class="pse-bk"><label for="pse-bhg"><b>Buka Bahagian baharu</b><small>' + (sb && sb !== 'Dana tidak mencukupi.' ? esc(sb) : kb.ap + ' AP, RM ' + fmt(kb.myr) + '. Kekuatan +' + M.naikBuka(k)) + '</small></label>' + (bb ? '<div><select id="pse-bhg" data-pse-bhg' + (M.semakTindakan(p, 'buka') ? ' disabled' : '') + '><option value="">Pilih kawasan</option>' + bb.map(function (g) { return '<optgroup label="' + esc(g.negeri) + '">' + g.senarai.map(function (z) { return '<option value="' + z.kod + '"' + (pilihB === z.kod ? ' selected' : '') + ' data-i18n-skip>' + esc(z.kod + ' ' + z.nama) + '</option>'; }).join('') + '</optgroup>'; }).join('') + '</select>' + btn('buka', 'Buka', 'btn--sm btn--primary', !!sb || !pilihB) + '</div>' : '<p class="note">Memuat senarai kawasan…</p>') + '</div>'; if (W.NusaPartiSarawakUI) { h += W.NusaPartiSarawakUI.bahagian(p, pil); }
       h += '<p class="pse-r"><span>Tempoh jawatan Presiden</span><b>' + M.kitaran(p) + ' tahun</b></p>'; if (M.kitaran(p) === 3) { var sT = M.semakPindaTempoh(p); h += pil('tempoh', null, 'Pinda perlembagaan: 5 tahun', '2 AP', sT || 'Pemilihan parti setiap 5 tahun', !!sT); }   // v16.43
       var GU = W.NusaGabunganSendiriUI, ahliG = GU && (GU.gab(p) || GU.gs(p)); if (ahliG) { return h + '<p class="note">Kekuatan susut 1 sebulan jika tiada rekrut atau Bahagian baharu.</p></section>' + GU.kad(p); }   // v16.13
       h += '<h3>Bendera</h3>' + bendera(x) + pil('bdt', null, 'Tukar bendera', '1 AP', M.semakBendera(p) || 'Sekali setahun', !!M.semakBendera(p));   // v16.57
@@ -124,6 +124,9 @@
   D.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-pse]') : null; if (!b || b.disabled) { return; } var v = b.getAttribute('data-pse'), a = v.split(':');
     if (a[0] === 'borang') { buka(); }
+    else if (a[0] === 'langkah' && langkah === 1 && a[1] === '2' && M.semakNama(d.nm, d.sk)) {   // v16.70 (baris 307): terangkan sebab, bukan butang mati
+      var ke = D.querySelector('[data-pse-er]'), sb = M.semakNama(d.nm, d.sk); if (ke) { ke.textContent = sb; ke.scrollIntoView({ block: 'center' }); } var ki = D.querySelector('[data-pse-in="' + (/ingkatan/.test(sb) ? 'sk' : 'nm') + '"]'); if (ki) { ki.focus({ preventScroll: true }); } if (U().toast) { U().toast(sb, 'ralat'); }
+    }
     else if (a[0] === 'langkah') { langkah = Number(a[1]); segar(); var k = D.querySelector('[data-pse-kad]'); if (k) { k.scrollIntoView({ block: 'start' }); var f = k.querySelector('input,button:not([disabled])'); if (f) { f.focus({ preventScroll: true }); } } }
     else if (a[0] === 'bd' && suntingan) { suntingan.bd[a[1]] = Number(a[2]); delete suntingan.bd.g; segarBd(v); } else if (a[0] === 'bdm' && suntingan) { suntingan.muat = a[1] === '1'; segarBd(v); } else if (a[0] === 'bdb' && suntingan) { delete suntingan.bd.g; segarBd(); } else if (a[0] === 'bdt') { tukarBd(); }
     else if (a[0] === 's') { d[a[1]] = Number(a[2]); segar(v); } else if (a[0] === 'f') { d.pl[a[1]] = Number(a[2]); segar(v); }
@@ -137,9 +140,9 @@
   D.addEventListener('input', function (ev) {
     var t = ev.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-pse-in') || !d) { return; } var n = t.getAttribute('data-pse-in'), k = t.closest('[data-pse-kad]');
     if (n === 'sk') { var s = t.value.toUpperCase().replace(/[^A-Z]/g, ''); if (s !== t.value) { t.value = s; } d.sk = s; } else { d.nm = t.value; }
-    var e = M.semakNama(d.nm, d.sk); k.querySelector('[data-pse-sk]').textContent = d.sk || '–'; k.querySelector('[data-pse-nm]').textContent = d.nm || 'Parti …'; k.querySelector('[data-pse-er]').textContent = d.nm && d.sk ? e : ''; k.querySelector('[data-pse="langkah:2"]').disabled = !!e;
+    var e = M.semakNama(d.nm, d.sk); k.querySelector('[data-pse-sk]').textContent = d.sk || '–'; k.querySelector('[data-pse-nm]').textContent = d.nm || 'Parti …'; k.querySelector('[data-pse-er]').textContent = d.nm && d.sk ? e : '';
   });
-  D.addEventListener('change', function (ev) { var t = ev.target; if (t && t.hasAttribute && t.hasAttribute('data-pse-gambar')) { bacaGambar(t.files && t.files[0]); return; } if (!t || !t.hasAttribute || !t.hasAttribute('data-pse-bhg')) { return; } pilihB = t.value; Array.prototype.forEach.call(D.querySelectorAll('[data-pse="buka"]'), function (b) { b.disabled = !pilihB; }); });
+  D.addEventListener('change', function (ev) { var t = ev.target; if (t && t.hasAttribute && t.hasAttribute('data-pse-gambar')) { bacaGambar(t.files && t.files[0]); return; } if (!t || !t.hasAttribute || !t.hasAttribute('data-pse-bhg')) { return; } pilihB = t.value; if (SWK && SWK.CONFIG.PEDALAMAN.indexOf(pilihB) >= 0 && U().render) { U().render(); return; } Array.prototype.forEach.call(D.querySelectorAll('[data-pse="buka"]'), function (b) { b.disabled = !pilihB; }); });
   var K = W.MyPolitikKerusiParti; if (K && K.muat) { var p0 = S.loadPlayer(); if (p0 && p0.partiSendiri && !K.dataSegera()) { K.muat().then(function () { if (U().render) { U().render(); } }); } }
   W.addEventListener('load', function () {                                            // selepas pelancaran: halaman dimuat semula dengan jenama parti baharu
     var ada = null; try { ada = W.sessionStorage.getItem('nusa-ps-lancar'); W.sessionStorage.removeItem('nusa-ps-lancar'); } catch (e) { /* abai */ } var p = S.loadPlayer(); if (!ada || !M.adalah(p)) { return; }

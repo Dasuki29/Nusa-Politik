@@ -65,6 +65,7 @@
   function kerajaanNegeri(p, n) {
     var P = PRU(), v = null;
     if (P && P.kerajaanSemasa && P.negeriADUN && String(P.negeriADUN(p)).toLowerCase() === n.toLowerCase() && P.pegang(p, 'ADUN')) { v = P.kerajaanSemasa(p, 'ADUN'); }
+    var kn = p && p.kerusiNasional, dn = kn && kn.dun; if (v === null && dn && String(dn.negeri || p.negeri || '').toLowerCase() === n.toLowerCase() && !/^(Sabah|Sarawak)$/.test(n)) { v = dn.kerajaan >= Math.floor(dn.jumlah / 2) + 1; }   // v16.70 (baris 253): ikut kad Kerusi DUN
     if (v === true) { return 'sekutu'; } if (v === false) { return 'pembangkang'; }
     var pn = CONFIG.NEGERI_PN.indexOf(n) >= 0; return pn === blokPN(p) ? 'sekutu' : 'pembangkang';
   }

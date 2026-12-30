@@ -4,7 +4,7 @@
         Tolak (Integriti Parti +3) · Terima (tunai, Risiko Siasatan +30, bukti tersimpan) · Lapor SPRM (Integriti +10, Reputasi +4, Penentang +5).
      ⚖️ Risiko Siasatan = risiko sendiri (rasuah, susut 1 sebulan) + 30% Risiko Audit harta (aset disembunyikan) + 30% risiko tadbir urus
         (maklumat dalaman, pengarah syarikat, jalan pintas kabinet). Risiko >= 50: peluang siasatan dibuka = (risiko - 40) / 200 sebulan.
-     Kes 5 peringkat: siasatan -> ditahan reman (Stress +15, Reputasi -3) -> didakwa (jawatan kerajaan dilucutkan; pilih pembelaan dan peguam)
+     Kes 5 peringkat: siasatan -> ditahan reman (Stress +15, Reputasi -3) -> didakwa (v16.70: bercuti, jawatan kekal sehingga sabitan; pilih pembelaan dan peguam)
         -> perbicaraan 3-6 bulan -> keputusan. Bebas: Risiko -30, Reputasi +3. Bersalah: denda 5 x nilai rasuah (min RM 10,000) dan penjara
         (1-15 tahun; tawar pengakuan = separuh, segera); penjara >= 1 tahun: hilang kerusi dan hilang kelayakan bertanding 5 tahun selepas bebas (Perkara 48).
      🔒 Penjara: AP 0 setiap bulan, tiada elaun / jawatan kerajaan; rayuan (RM 100,000, sekali, 25%), pengampunan (selepas separuh hukuman,
@@ -53,7 +53,7 @@
     SURAT: { ap: 1, kerjasama: -10, lewat: 5 },
     AUDIT: { yuran: 2500, denda: 1, kerjasama: -25, skor: 8, enggan: 15, reputasi: -5, konflikGLC: 60 },
     MIGRASI: { tadbir: 0.5, harta: 0.5, glc: 0.3 },
-    REMAN: { stress: 15, reputasi: -3 },
+    REMAN: { stress: 15, reputasi: -3 }, CUTI_AP: 2, HAD_GLC: 55,   // v16.70: jawatan GLC sahaja tidak menaikkan Risiko SPRM melebihi 55 (bawah paras audit)
     PEGUAM: [{ id: 'tiada', nama: 'Peguam bela percuma', kos: 0, bonus: 0 }, { id: 'biasa', nama: 'Firma guaman', kos: 50000, bonus: 0.1 }, { id: 'kanan', nama: 'Peguam kanan', kos: 150000, bonus: 0.2 }, { id: 'ternama', nama: 'Peguam ternama', kos: 400000, bonus: 0.3 }],
     BELA: [{ id: 'bicara', nama: 'Bicara penuh' }, { id: 'tawar', nama: 'Tawar pengakuan' }, { id: 'politik', nama: 'Dakwa "pendakwaan politik"', akar: 5, reputasi: -5 }],
     BICARA: { min: 3, maks: 6, asas: 0.35, tanpaBukti: 0.3, perBukti: 0.1, min_: 0.05, maks_: 0.9 },
@@ -107,6 +107,13 @@
   function risiko(p) { return Math.round(getSPRM(p).risiko); }   // v14.47: satu meter
   function nilaiRasuah(x) { return x.bukti.reduce(function (t, b) { return t + (Number(b.nilai) || 0); }, 0); }
   function dipenjara(p) { var x = p && p.sprm; return !!(x && x.penjara && idx(p) < x.penjara.hingga); }
+  /** v16.70: didakwa atau sedang dibicarakan: bercuti daripada tugas, jawatan kekal. */
+  function bercuti(p) { var x = p && p.sprm; return !!(x && x.kes && /^(dakwa|bicara)$/.test(x.kes.tahap)); }
+  /** v16.70 (baris 218, 228, 242): sebab Risiko SPRM naik sendiri setiap bulan: [{ nama, n }]. */
+  function punca(p) {
+    var l = [], GL = modul('MyPolitikGLC', 'glc.js'), j = GL && GL.getGLC(p).jawatan, kj = !!kab(p).hasGovernmentRole; if (j && !kj && risiko(p) < CONFIG.HAD_GLC) { l.push({ nama: 'Jawatan GLC', n: (j.da || GL.CONFIG.AUDIT) + 1 }); }
+    if (nilaiRasuah(getSPRM(p))) { l.push({ nama: 'Bukti rasuah masih wujud', n: 0 }); } return l;
+  }
   /** Sebab hilang kelayakan bertanding (js/pru.js kelayakan), atau ''. */
   function hilangLayak(p) {
     var x = p && p.sprm; if (!x) { return ''; }
@@ -237,6 +244,8 @@
       x.tawaran = { id: sn.id, nilai: nilai, bulan: ini }; ev.push({ jenis: 'sprm', mesej: '💼 Tawaran rasuah: ' + sn.nama + ' menawarkan ' + rm(nilai) + '. Jawab di tab Harta › Integriti bulan ini.' });
     }
     /* kes */
+    if (bercuti(p) && x.kes.gantungParti) { parti = 'pulih'; x.kes.gantungParti = false; x.kes.cuti = true; }   // v16.70: simpanan lama yang digantung sebelum sabitan dipulihkan
+    if (bercuti(p)) { kesan.ap = -Math.min(CONFIG.CUTI_AP, Number(p.ap) || 0); }
     /* v14.47 rantaian: surat / audit tidak dijawab */
     if (x.surat && x.surat.bulan < ini) { x.surat = null; ubahRisiko(x, C.SURAT.lewat, 'lain'); rekod(x, p, 'Surat SPRM tidak dijawab'); ev.push({ jenis: 'sprm', mesej: 'Anda tidak menjawab surat SPRM: Risiko SPRM +' + C.SURAT.lewat + '.' }); }
     if (x.audit && x.audit.bulan < ini) { x.audit = null; ubahRisiko(x, C.AUDIT.enggan, 'lain'); kesan.reputasi = (kesan.reputasi || 0) + C.AUDIT.reputasi; rekod(x, p, 'Audit SPRM tidak dijawab'); ev.push({ jenis: 'sprm', mesej: 'Anda tidak memberi kerjasama kepada Audit SPRM: Risiko SPRM +' + C.AUDIT.enggan + ', Reputasi ' + C.AUDIT.reputasi + '.' }); }
@@ -249,8 +258,8 @@
       if (x.bukti.length || rs >= 60 || r() >= C.RISIKO.tutup) { x.kes.tahap = 'reman'; kesan.reputasi = C.REMAN.reputasi; ev.push({ jenis: 'sprm', mesej: '🚔 Anda ditahan reman oleh SPRM. Stress +' + C.REMAN.stress + ', Reputasi ' + C.REMAN.reputasi + '.' }); rekod(x, p, 'Ditahan reman'); if (ST() && ST().laras) { ST().laras({ stress: C.REMAN.stress }); p = Sv.loadPlayer(); } }
       else { x.kes = null; x.risiko = clamp(x.risiko - C.RISIKO.tutupTolak, 0, 100); ev.push({ jenis: 'sprm', mesej: 'SPRM menutup siasatan: tiada kes untuk didakwa.' }); rekod(x, p, 'Siasatan ditutup'); }
     } else if (x.kes.tahap === 'reman') {
-      x.kes.tahap = 'dakwa'; x.kes.dakwa = ini; lucut = 'Didakwa di mahkamah (SPRM)'; parti = 'gantung';
-      ev.push({ jenis: 'sprm', mesej: '⚖️ Anda didakwa di mahkamah. Jawatan kerajaan dilucutkan. Pilih pembelaan di tab Harta › Integriti.' }); rekod(x, p, 'Didakwa di mahkamah');
+      x.kes.tahap = 'dakwa'; x.kes.dakwa = ini; x.kes.cuti = true;   // v16.70 (baris 255, 267, 271): jawatan hanya hilang selepas sabitan; semasa kes berjalan pemain bercuti
+      ev.push({ jenis: 'sprm', mesej: '⚖️ Anda didakwa di mahkamah. Anda bercuti daripada tugas; semua jawatan kekal sehingga keputusan. Pilih pembelaan di tab Harta › Integriti.' }); rekod(x, p, 'Didakwa di mahkamah');
     } else if (x.kes.tahap === 'dakwa' && ini - x.kes.dakwa >= 1) {
       x.kes.bela = 'bicara'; x.kes.peguam = 'tiada'; x.kes.tahap = 'bicara'; x.kes.tamat = ini + C.BICARA.min; ev.push({ jenis: 'sprm', mesej: 'Tiada pembelaan dipilih: perbicaraan bermula dengan peguam bela percuma.' });
     } else if (x.kes.tahap === 'bicara' && ini >= x.kes.tamat) {
@@ -339,6 +348,6 @@
   function bukaSiasat(sebab) { var p = S().loadPlayer(), x = p && getSPRM(p); if (!x || x.kes || x.penjara) { return false; } x.kes = { tahap: 'siasat', mula: (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), nilai: nilaiRasuah(x) }; x.surat = null; x.audit = null; rekod(x, p, 'Siasatan SPRM dibuka'); return S().applyEffects({}, { kiraTindakan: false, patch: { sprm: x } }).ok; }
   /** v16.67 (baris 192): pernah disabitkan rasuah dan sabitan tidak dibatalkan melalui rayuan. */
   function pernahSabit(p) { var x = getSPRM(p), s = false; if (x.penjara) { return true; } x.sejarah.forEach(function (z) { var t = String(z && (z.mesej || z.nama || z.teks || z.e) || ''); if (/^Bersalah/.test(t)) { s = true; } else if (/^Rayuan berjaya/.test(t)) { s = false; } }); return s; }
-  return { pernahSabit: pernahSabit, bukaSiasat: bukaSiasat, CONFIG: CONFIG, SUMBER: SUMBER, tambah: tambah, jawabSurat: jawabSurat, jawabAudit: jawabAudit, jumlahAudit: jumlahAudit, setRng: function (f) { rngLalai = f || Math.random; }, getSPRM: getSPRM, risiko: risiko, dipenjara: dipenjara, hilangLayak: hilangLayak, keadaan: keadaan,
+  return { pernahSabit: pernahSabit, bercuti: bercuti, punca: punca, bukaSiasat: bukaSiasat, CONFIG: CONFIG, SUMBER: SUMBER, tambah: tambah, jawabSurat: jawabSurat, jawabAudit: jawabAudit, jumlahAudit: jumlahAudit, setRng: function (f) { rngLalai = f || Math.random; }, getSPRM: getSPRM, risiko: risiko, dipenjara: dipenjara, hilangLayak: hilangLayak, keadaan: keadaan,
     jawabTawaran: jawabTawaran, semakHalang: semakHalang, halang: halang, pilihBela: pilihBela, rayuan: rayuan, pengampunan: pengampunan, memoir: memoir, prosesBulan: prosesBulan, tb: tb };
 });

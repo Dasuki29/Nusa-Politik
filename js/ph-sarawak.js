@@ -81,11 +81,12 @@
     return { jenis: 'PRU', tahun: pru.tahunPRU, bulan: pru.bulanPRU };                  // simpanan lama: PRU sedia ada diteruskan, PRN Sarawak selepasnya
   }
   /** Anggaran 82 DUN Sarawak selepas PRN: GPS membentuk kerajaan negeri; PH ikut populariti. */
-  function kerusiPRN(p, pop) {
+  function kerusiPRN(p, pop, menang) {
     var h = hash((p && (p.id || p.nama)) + '|' + (p && p.tahun)), A = CONFIG.ANGGARAN;
     var gps = A.GPS[0] + h % (A.GPS[1] - A.GPS[0] + 1), psb = A.PSB[0] + (h >> 4) % (A.PSB[1] - A.PSB[0] + 1);
     var ph = clamp(Math.round(4 + ((Number(pop) || 45) - 45) / 5), 2, CONFIG.JUMLAH - gps - psb);
     var lain = Math.max(0, CONFIG.JUMLAH - gps - psb - ph);
+    var PSw = p && p.parti === 'PSENDIRI' ? modul('MyPolitikPartiSarawak', 'parti-sarawak.js') : null; if (PSw && PSw.adalah(p)) { return PSw.kerusiPRN(p, { tahun: parseInt(p.tahun, 10), PSB: psb }, menang); }   // v16.71
     return { tahun: parseInt(p.tahun, 10), GPS: gps, PH: ph, PSB: psb, lain: lain, kerajaanPH: false };
   }
 
