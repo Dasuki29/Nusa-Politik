@@ -227,7 +227,8 @@
     if (p && p.parti === 'MUDA') { perluAhli = 0; }                             // v16.16: tiada syarat tempoh keahlian (ANDAIAN)
     if (Et && perluAhli) {                                     // Fasal 15.5: ahli sekurang-kurangnya 3 tahun
       var kh = Et.semakKeahlian(p, perluAhli, d.fasal);
-      if (!kh.sah) { return { terbuka: false, sebab: kh.sebab, tunggu: kh.baki }; }
+      var PKk = !kh.sah && p && p.parti === 'PKR' ? ((typeof globalThis !== 'undefined' && globalThis.MyPolitikPKR) || (typeof require === 'function' ? require('./pkr.js') : null)) : null;   // v16.77 (baris 313): pengecualian Presiden
+      if (!kh.sah && !(PKk && PKk.dikecualikan(p))) { return { terbuka: false, sebab: kh.sebab, tunggu: kh.baki }; }
     }
     if (Et && d.penggal && !(p.parti && p.parti !== 'UMNO')) {                                     // Fasal 9.5: satu penggal AJK Bahagian/MKT
       var pg = Et.semakPenggal(p, { getJawatan: getJawatan });

@@ -14,6 +14,15 @@
     var w = Math.max(0, Math.min(100, Math.round(n))), warna = w >= 50 ? 'var(--success)' : w >= 35 ? 'var(--warning)' : 'var(--danger)';
     return '<div class="loy__row"><div class="loy__label"><span>' + esc(label) + '</span><b>' + esc(nilai) + '</b></div><div class="progress progress--sm" role="progressbar" aria-label="' + esc(label) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + w + '"><div class="progress__bar" style="width:' + w + '%;background:' + warna + '"></div></div></div>';
   }
+  /** v16.77 (baris 313): kad pengecualian syarat 3 tahun keahlian (tab Pemilihan). */
+  function kadKecuali(p) {
+    try {
+      var k = M.statusKecuali(p); if (!k) { return ''; }
+      return '<section class="card pkr-kec"><h2 class="card__title" style="margin:0 0 4px">📝 <span>Pengecualian Presiden</span></h2>' + (k.lulus ? '<p class="note">✅ <span>Diluluskan. Anda boleh bertanding jawatan parti walaupun belum 3 tahun menjadi ahli.</span></p>' :
+        '<p class="note">Jawatan parti perlu 3 tahun keahlian. Presiden boleh mengecualikan ahli baharu.</p>' + kv('Baki tempoh keahlian', k.baki + ' <span>bulan</span>') + kv('Peluang diluluskan', '<span data-i18n-skip>' + k.peluang + '%</span>') + '<p class="note">IP, Reputasi dan jawatan wakil rakyat menaikkan peluang.</p>' + (k.sebab ? '<p class="note">🔒 <span>' + esc(k.sebab) + '</span></p>' : '') +
+        '<button type="button" class="btn btn--primary" data-pkr="kecuali"' + (k.boleh ? '' : ' disabled') + '><span>Mohon pengecualian</span> <span data-i18n-skip>(' + k.ap + ' AP)</span></button>') + '</section>';
+    } catch (e) { return ''; }
+  }
   var pilihKw = null, isi = { calon: null, wanita: null, minoriti: null };
   function kad(p) {
     try {
@@ -98,12 +107,12 @@
   });
   W.document.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-pkr]') : null; if (!b || b.disabled) { return; }
-    var a = b.getAttribute('data-pkr'), r = a === 'jelajah' ? M.jelajah(pilihKw) : a === 'forum' ? M.forum() : a === 'tangguh' ? M.tangguh()
+    var a = b.getAttribute('data-pkr'), r = a === 'jelajah' ? M.jelajah(pilihKw) : a === 'forum' ? M.forum() : a === 'tangguh' ? M.tangguh() : a === 'kecuali' ? M.mohonKecuali()
       : a === 'kem' ? M.pilihKem(b.getAttribute('data-kem') || null) : a === 'pasukan' ? (function () {
         var bx = b.closest('.pkr-kad'), v = function (k) { var e = bx && bx.querySelector('[data-pkr-isi="' + k + '"]'); return e ? parseInt(e.value, 10) || 0 : 0; };
         return M.susunPasukan(v('calon'), v('wanita'), v('minoriti')); })() : null;
     if (!r) { return; }
-    if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
+    if (U().toast) { if (a === 'kecuali' && W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } U().toast(r.ok ? r.mesej : r.ralat, r.ok ? r.jaya === false ? 'info' : 'ok' : 'ralat'); }
     if (U().render) { U().render(); }
   });
   var st = W.document.createElement('style');
@@ -112,5 +121,5 @@
     '.pkr-borang{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin:6px 0}.pkr-borang label{display:flex;flex-direction:column;gap:3px}.pkr-borang input{width:100%}' +
     '.pkr-kem{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}.pkr-kem__k{border:2px solid var(--garis,var(--border));border-radius:10px;padding:6px 8px;display:flex;flex-direction:column}.pkr-kem__k--anda{border-color:#00AEEF;background:rgba(0,174,239,.08)}';
   W.document.head.appendChild(st);
-  W.MyPolitikPKRUI = { kad: kad };
+  W.MyPolitikPKRUI = { kad: kad, kadKecuali: kadKecuali };
 })(window);

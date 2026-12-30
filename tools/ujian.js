@@ -7167,6 +7167,15 @@ ujian('v16.75 baris 214: pulangkan mandat: siapa, had, hujah, Istana, serentak, 
   const q = M.sedia(st('', 'timbalan_presiden')); betul(q.dari <= q.hingga && q.dari > 0, JSON.stringify(q)); S.clearPlayer();
 });
 
+ujian('v16.77 baris 313: PKR: pengecualian Presiden bagi syarat 3 tahun; baris 239: sebab tamat', () => {
+  const K = g.MyPolitikPKR, J = g.MyPolitikJawatan, L = () => S.loadPlayer(), d = J.cariDef('ajk_bahagian'), sb = () => J.semakKelayakan(L(), d).sebab || '';
+  const st = (x) => { P.daftar({ umur: 40, parti: 'PKR' }); P.tetap(Object.assign({ parti: 'PKR', tahun: 2028, bulan: 2, ap: 10, ip: 400, reputasi: 70, keahlian: { sejakTahun: 2027, sejakBulan: 6 } }, x || {})); };
+  st(); betul(/3 tahun/.test(sb()), 'dikunci: ' + sb()); let k = K.statusKecuali(L()); betul(k.boleh && k.peluang > 40, JSON.stringify(k)); let r = K.mohonKecuali({ rng: () => 0.99 }); betul(r.ok && !r.jaya, r.ralat); sama(L().ap, 8); betul(/3 tahun/.test(sb())); betul(!K.mohonKecuali({ rng: () => 0 }).ok, 'jeda 12 bulan');
+  P.tetap({ tahun: 2029 }); r = K.mohonKecuali({ rng: () => 0 }); betul(r.jaya, r.ralat); betul(!/3 tahun/.test(sb()), 'dibuka: ' + sb());
+  P.tetap({ keahlian: { sejakTahun: 2029, sejakBulan: 1 } }); betul(/3 tahun/.test(sb()), 'keahlian baharu: mohon semula'); st({ keahlian: { sejakTahun: 2020, sejakBulan: 1 } }); sama(K.statusKecuali(L()), null); st({ parti: 'UMNO' }); sama(K.statusKecuali(L()), null);
+  const H = g.MyPolitikHayat; P.daftar({ umur: 50 }); r = H.prosesTahunBaharu({ rng: () => 0 }); betul(r.tamat && r.tamat.risikoAkhir > 0 && r.tamat.risikoAkhir < 5 && r.tamat.kesihatanAkhir > 0, JSON.stringify(r.tamat && r.tamat.risikoAkhir)); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

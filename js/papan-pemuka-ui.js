@@ -88,11 +88,18 @@
   /* ---------- Paparan ---------- */
   var IK = ['🔴', '🟠', '🟢'];
   function barisBar(b) { var buruk = b.songsang ? b.v >= 60 : b.v < 40; return '<button type="button" class="pg3-b' + (buruk ? ' is-w' : '') + '" data-papan="bar:' + b.id + '"><span>' + t(b.nama) + '<b data-i18n-skip>' + b.v + '</b></span><i><i style="width:' + Math.max(0, Math.min(100, b.v)) + '%"></i></i></button>'; }
+  /** v16.77 (baris 223): semua janji pemain: manifesto dan gabungan. */
+  function janji(p) {
+    var j = cuba(function () { return W.MyPolitikPRU.janjiStatus(p); }, null), g = cuba(function () { return W.MyPolitikMeja.janji(p); }, []) || [], h = '', wk = p.pru && (p.pru.status || p.pru.statusKedua);
+    if (j && !j.dinilai) { h += '<div class="kv"><span>Janji manifesto dinilai dalam</span><b>' + t(j.baki + ' bulan') + '</b></div>' + j.senarai.map(function (x) { return '<button type="button" class="pg3-b' + (x.kemajuan < 60 ? '' : ' is-ok') + '" data-papan="janji:kawasan"><span>' + t(x.nama) + '<b data-i18n-skip>' + Math.round(x.kemajuan) + '%</b></span><i><i style="width:' + Math.min(100, x.kemajuan) + '%"></i></i></button>'; }).join(''); }
+    if (g.length) { h += '<div class="kv"><span>Janji gabungan</span><b data-i18n-skip>' + g.length + '</b></div>' + g.map(function (x) { return '<button type="button" class="pg3-b" data-papan="janji:kerajaan"><span>' + t(x.nama) + '<b data-i18n-skip>' + x.maju + ' / ' + x.langkah + '</b></span><i><i style="width:' + Math.round(x.maju / x.langkah * 100) + '%"></i></i></button>'; }).join(''); }
+    return h || wk ? '<h3>📜 <span>Janji anda</span></h3>' + (h || '<p class="note">Tiada janji aktif.</p>') : '';
+  }
   function utama(p) {
     senaraiAkhir = tugas(p); var B = bar(p), h = '<div class="pg3" data-papan-isi><h3>📌 <span>Menunggu jawapan</span></h3>';
     h += senaraiAkhir.length ? senaraiAkhir.map(function (z, n) { return '<button type="button" class="pg3-t" data-papan="buka:' + n + '"><i aria-hidden="true">' + IK[z.aras] + '</i><span><b>' + t(z.tajuk) + '</b><small>' + t(z.nota) + (z.aras === 2 ? ' · <span>Tidak wajib</span>' : '') + '</small></span><em>Buka</em></button>'; }).join('') : '<p class="note">✅ <span>Tiada perkara menunggu.</span></p>';
     h += '<h3>👤 <span>Anda</span></h3>' + B.anda.map(barisBar).join(''); if (B.parti.length) { h += '<h3>🚩 <span>Parti</span></h3>' + B.parti.map(barisBar).join(''); } if (B.kerajaan.length) { h += '<h3>🏛️ <span>Kerajaan</span></h3>' + B.kerajaan.map(barisBar).join(''); }
-    return h + '<p class="note">Tekan satu bar untuk melihat cara memperbaikinya.</p></div>';
+    h += janji(p); return h + '<p class="note">Tekan satu bar untuk melihat cara memperbaikinya.</p></div>';
   }
   var caraAkhir = [];
   function butiran(p, id) {
@@ -132,11 +139,11 @@
   }
   D.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('#btn-papan, [data-papan]') : null; if (!b || b.disabled) { return; } if (b.id === 'btn-papan') { buka(); return; } var a = b.getAttribute('data-papan').split(':'), p = S.loadPlayer();
-    if (a[0] === 'bar') { tulis(butiran(p, a[1])); } else if (a[0] === 'balik') { tulis(utama(p)); } else if (a[0] === 'buka') { pergi(senaraiAkhir[Number(a[1])]); } else if (a[0] === 'cara') { pergi(caraAkhir[Number(a[1])]); }
+    if (a[0] === 'bar') { tulis(butiran(p, a[1])); } else if (a[0] === 'balik') { tulis(utama(p)); } else if (a[0] === 'buka') { pergi(senaraiAkhir[Number(a[1])]); } else if (a[0] === 'janji') { pergi({ tab: 'tindakan', sub: a[1], teks: /Janji|Pledge|promise/i }); } else if (a[0] === 'cara') { pergi(caraAkhir[Number(a[1])]); }
   });
   var st = D.createElement('style'); st.textContent = '.nav-n{position:absolute;top:2px;right:calc(50% - 24px);min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#C8102E;color:#fff;border:1.5px solid #fff;font:800 .68rem/15px inherit;font-family:inherit;font-style:normal;text-align:center;box-sizing:border-box;z-index:1}#bottom-nav button{position:relative}.tab{position:relative}.tab .nav-n{top:-6px;right:-4px}.tab:has(.nav-n) .dot{display:none}' +
     '#btn-papan{position:relative}#btn-papan em{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:99px;background:#C8102E;color:#fff;border:1.5px solid #fff;font:800 .68rem/15px inherit;font-family:inherit;font-style:normal;text-align:center;box-sizing:border-box}#btn-papan em[hidden]{display:none}' +
     '.pg3 h3{margin:14px 0 4px;font-size:1.02rem}.pg3 h3:first-child{margin-top:0}.pg3-t{display:flex;width:100%;align-items:center;gap:10px;margin-top:7px;min-height:48px;padding:6px 11px;text-align:left;background:var(--bg-elev-1,#fff);color:var(--text,#111);border:2px solid var(--border,#111);border-radius:11px;font:inherit;cursor:pointer}.pg3-t:disabled{cursor:default}.pg3-t>i{font-style:normal;font-size:1.1rem}.pg3-t>span{flex:1;min-width:0;line-height:1.3}.pg3-t b{display:block;font-size:.92rem}.pg3-t small{font-size:.8rem}.pg3-t em{font-style:normal;font-weight:800;font-size:.85rem;white-space:nowrap}.pg3-t:hover:not(:disabled),.pg3-t:focus-visible{background:#FFF1A8;color:#111}' +
-    '.pg3-b{display:block;width:100%;min-height:44px;padding:5px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.pg3-b>span{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}.pg3-b>i{display:block;height:11px;margin-top:3px;border:1.5px solid var(--border,#111);border-radius:6px;background:var(--bg-elev-3,#e4e2da);overflow:hidden}.pg3-b>i>i{display:block;height:100%;background:#F2B705}.pg3-b.is-w>i>i{background:#C8102E}.pg3-b:focus-visible,.pg3-b:hover{background:rgba(245,180,0,.18);border-radius:8px}.pg3-kilat{outline:4px solid #F2B705;outline-offset:2px}'; D.head.appendChild(st);
+    '.pg3-b{display:block;width:100%;min-height:44px;padding:5px 2px;background:none;border:0;color:inherit;font:inherit;text-align:left;cursor:pointer}.pg3-b>span{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}.pg3-b>i{display:block;height:11px;margin-top:3px;border:1.5px solid var(--border,#111);border-radius:6px;background:var(--bg-elev-3,#e4e2da);overflow:hidden}.pg3-b>i>i{display:block;height:100%;background:#F2B705}.pg3-b.is-w>i>i{background:#C8102E}.pg3-b.is-ok>i>i{background:#159A50}.pg3-b:focus-visible,.pg3-b:hover{background:rgba(245,180,0,.18);border-radius:8px}.pg3-kilat{outline:4px solid #F2B705;outline-offset:2px}'; D.head.appendChild(st);
   W.NusaPapan = { tugas: tugas, bar: bar, cara: cara, ubah: ubah, buka: buka, pergi: pergi, sahkan: sahkan, selepasRender: selepasRender, HAD: HAD };
 })(window);

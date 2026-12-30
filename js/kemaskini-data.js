@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.77', t:'2026-12-30', r:['Beli saham lebih cepat dan penjelasan baharu','Faster share buying and clearer answers'], b:[
+      { i:'📈', w:2, ke:'profil:peribadi', t:['Beli 10 atau 100 lot sekali tekan','Buy 10 or 100 lots in one tap'], d:['Pilih 1, 10, 100 atau Maks di Bursa Nusa.','Choose 1, 10, 100 or Max in Bursa Nusa.'] },
+      { i:'📝', w:3, t:['PKR: pengecualian Presiden','PKR: President\'s exemption'], d:['Ahli baharu boleh memohon untuk bertanding jawatan parti sebelum cukup 3 tahun.','New members can ask to contest party posts before 3 years.'] },
+      { i:'📜', w:1, t:['Janji anda dalam Papan Pemuka','Your promises in the Dashboard'], d:['Janji manifesto dan janji gabungan kini di satu tempat.','Manifesto and coalition promises are now in one place.'] },
+      { i:'📉', w:5, ke:'profil:peribadi', t:['Cara menurunkan Risiko SPRM','How to lower MACC Risk'], d:['Panduan ringkas di Harta › Integriti.','A short guide in Assets › Integrity.'] }
+    ], f:[['Skrin tamat kerjaya kini menerangkan sebab dan risiko pada tahun itu.','The end-of-career screen now explains why and the risk that year.']] },
     { v:'v16.76', t:'2026-12-30', r:['Papan Pemuka: semua bar dan tugasan di satu tempat','Dashboard: every bar and task in one place'], b:[
       { i:'📊', w:1, t:['Butang Papan Pemuka','Dashboard button'], d:['Tekan 📊 di atas untuk melihat semua perkara yang menunggu dan semua bar.','Tap 📊 at the top to see everything that is waiting and every bar.'] },
       { i:'🔴', w:3, t:['Angka merah pada tab','Red numbers on tabs'], d:['Setiap tab menunjukkan bilangan perkara yang perlu dijawab.','Each tab shows how many things need an answer.'] },

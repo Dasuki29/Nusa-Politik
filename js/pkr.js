@@ -57,6 +57,7 @@
     PASUKAN: { setiap: 10, ap: 2, myr: 500, kuotaWanita: 0.3, denda: -5, asasLain: 40, rng: 8 },          // v13.36: Fasal 17.2B (ANDAIAN angka)
     REFORMASI: { asas: 50, integritiTinggi: 70, integritiRendah: 40, naik: 1, turun: -2, hukum: -10, tangguh: -10, forum: 4, forumAP: 1, forumMYR: 300, undi: 5, calon: 0.1 },
     KEM: { asasA: 55, ubah: 5, bonus: 8, lantikan: -0.2, risiko: 3, NAMA: { A: 'Kem A', B: 'Kem B' } },
+    KECUALI: { ahli: 36, ap: 2, jeda: 12, asas: 25, ip: 25, ipBahagi: 20, rep: 0.4, wakil: 15, min: 5, maks: 85 },   // v16.77 (baris 313, ANDAIAN): pengecualian Presiden bagi syarat 3 tahun keahlian
     PRESIDEN_PENGGAL: 3, TANGGUH_BULAN: 2,                                  // Fasal 21.11; tangguh hanya sebelum musim Ranting (bulan 3)
     /* ANDAIAN: peratus kerusi DUN blok kerajaan (PH + rakan Kerajaan Perpaduan) asas setiap negeri (kod negeri data peta), dipermudahkan. */
     DUN_ASAS: { '10': 0.64, '7': 0.72, '5': 0.86, '8': 0.56, '4': 0.93, '1': 0.93, '6': 0.6, '12': 0.45, '2': 0.08, '3': 0.04, '11': 0.02, '9': 0.07, '13': 0.05 },
@@ -229,6 +230,24 @@
   }
 
   /* ---------- v13.36: Presiden (Fasal 21.11) & tangguh pemilihan (Fasal 47.3) ---------- */
+  /* ---------- v16.77 (baris 313): pengecualian Presiden bagi syarat 3 tahun keahlian ---------- */
+  function bulanAhli(p) { var E = modulE(); return E && E.bulanKeahlian ? E.bulanKeahlian(p) : 999; }
+  function modulE() { var R = typeof globalThis !== 'undefined' ? globalThis : {}; if (R.MyPolitikEtika) { return R.MyPolitikEtika; } try { return typeof require === 'function' ? require('./etika.js') : null; } catch (e) { return null; } }
+  function kunciAhli(p) { var k = p && p.keahlian || {}; return (k.sejakTahun || 0) + '-' + (k.sejakBulan || 0); }
+  /** Pengecualian sah bagi keahlian semasa sahaja. */
+  function dikecualikan(p) { var x = adalah(p) && st(p).kecuali; return !!(x && x.lulus && x.ahli === kunciAhli(p)); }
+  function statusKecuali(p) {
+    var K = CONFIG.KECUALI; if (!adalah(p) || p.tamat) { return null; } var b = bulanAhli(p), x = st(p).kecuali, kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); if (b >= K.ahli) { return null; }
+    var s = p.pru || {}, wk = [s.status, s.statusKedua].some(function (z) { return z && /^(MP|ADUN)$/.test(z.jenis); }), pl = Math.round(K.asas + Math.min(K.ip, (Number(p.ip) || 0) / K.ipBahagi) + ((Number(p.reputasi) || 50) - 50) * K.rep + (wk ? K.wakil : 0));
+    var sama = x && x.ahli === kunciAhli(p), sb = sama && x.lulus ? '' : pegangPresiden(p) ? 'Anda sendiri Presiden parti.' : sama && kini - x.idx < K.jeda ? 'Cuba lagi 12 bulan selepas permohonan lalu.' : (Number(p.ap) || 0) < K.ap ? 'AP tidak mencukupi.' : '';
+    return { bulan: b, baki: K.ahli - b, peluang: Math.max(K.min, Math.min(K.maks, pl)), lulus: !!(sama && x.lulus), boleh: !sb && !(sama && x.lulus), sebab: sb, ap: K.ap, wakil: wk };
+  }
+  function mohonKecuali(o) {
+    var p = S().loadPlayer(), k = statusKecuali(p); if (!k) { return { ok: false, ralat: 'Anda tidak memerlukan pengecualian.' }; } if (!k.boleh) { return { ok: false, ralat: k.sebab || 'Pengecualian sudah diluluskan.' }; }
+    var m = st(p), ya = ((o && o.rng) || Math.random)() * 100 < k.peluang; m.kecuali = { ahli: kunciAhli(p), idx: (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), lulus: ya };
+    var r = simpan(p, m, { ap: -CONFIG.KECUALI.ap }, { tindakan: 'pkr_kecuali', nama: ya ? 'Presiden meluluskan pengecualian keahlian' : 'Presiden menolak pengecualian keahlian', kira: true }); if (!r || !r.ok) { return { ok: false, ralat: r && r.ralat || 'Gagal menyimpan.' }; }
+    return { ok: true, jaya: ya, mesej: ya ? 'Presiden meluluskan pengecualian. Anda boleh bertanding jawatan parti.' : 'Presiden menolak permohonan anda.' };
+  }
   function penggalPresiden(p) { return Number(st(p).penggal) || 0; }
   function sekatanJawatan(p, d) {
     if (!adalah(p) || !d || d.kod !== 'presiden') { return null; }
@@ -297,5 +316,6 @@
     reformasi: reformasi, bonusUndi: bonusUndi, adjCalon: adjCalon, statusForum: statusForum, forum: forum,
     kekuatanKem: kekuatanKem, kemCabang: kemCabang, statusKem: statusKem, pilihKem: pilihKem, adjLantikan: adjLantikan,
     kerusiPasukan: kerusiPasukan, kuotaPasukan: kuotaPasukan, kosPasukan: kosPasukan, statusPasukan: statusPasukan, susunPasukan: susunPasukan, anggaranPasukan: anggaranPasukan,
+    dikecualikan: dikecualikan, statusKecuali: statusKecuali, mohonKecuali: mohonKecuali,
     penggalPresiden: penggalPresiden, sekatanJawatan: sekatanJawatan, statusTangguh: statusTangguh, tangguh: tangguh };
 });

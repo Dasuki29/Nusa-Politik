@@ -1585,7 +1585,7 @@
     state.cabaran = I && I.getCabaranAktif ? I.getCabaranAktif() : null;          // v8.0: untuk lencana "Dicabar" pada pertandingan
     h += '<div class="banner ' + (f.fasa === 'pemilihan' ? 'banner--gold' : '') + '"><strong>' + esc(p.tahun + ': ' + f.tajuk + (K ? ' · Bulan ' + p.bulan : '')) + '</strong>' + esc(f.fokus.join(' · ')) +
       (f.fasa === 'pemilihan' ? '' : '. Pertandingan jawatan seterusnya pada ' + f.pemilihanBerikutnya + '.') + '</div>';
-    h += PUIh(p, 'pemilihan') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
+    h += (W.MyPolitikPKRUI && W.MyPolitikPKRUI.kadKecuali ? W.MyPolitikPKRUI.kadKecuali(p) : '') + PUIh(p, 'pemilihan') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
     if (f.fasa !== 'pemilihan') {
       h += '<div class="banner"><strong>Pertandingan jawatan ditutup</strong>' + (tanpaStr(p) ? 'Tahun pentadbiran: kumpul Mata Kancil di Tindakan › Parti.' : 'Tahun pentadbiran: hanya pemilihan perwakilan tahunan yang dibuka.') + ' Pertandingan jawatan dan kempen dibuka semula pada tahun ' + f.pemilihanBerikutnya + '.</div>';
     }
@@ -1939,6 +1939,11 @@
     var bt = $('acara-tunggu'); if (bt) { bt.hidden = !(EV && EV.getTertunggak()); }
     kemaskiniUndo();                                                    // v8.15
   }
+  /** v16.77 (baris 239): kenapa kerjaya tamat secara tiba-tiba. */
+  function kenapaTamat(t) {
+    if (t.risikoAkhir === undefined) { return ''; }
+    return '<p class="note legasi__kenapa"><b>Kenapa?</b> <span>Mulai usia 45, setiap Januari ada risiko kecil untuk tamat kerjaya. Risiko naik bersama usia dan jika Kesihatan di bawah 50%.</span><br><span>Risiko anda tahun ini</span>: <b data-i18n-skip>' + t.risikoAkhir + '%</b> · <span>Kesihatan</span>: <b data-i18n-skip>' + Math.round(t.kesihatanAkhir) + '%</b></p>';
+  }
   /** v5.0: Legacy Summary apabila kerjaya tamat (meninggal, bersara paksa atau had umur). */
   function paparLegasi(p) {
     var t = p.tamat, k = $('kandungan'), l = $('legasi');
@@ -1997,7 +2002,7 @@
         '<p class="legasi__nota">Simulasi permainan. Umur dan risiko kesihatan ialah angka permainan, bukan ramalan sebenar.</p>';
     } else
     l.innerHTML = '<div class="legasi__kepala"><p class="legasi__kecil">Rumusan Kerjaya \u00B7 ' + esc(t.tajuk) + '</p><h1>' + esc((W.MyPolitikGelaran && W.MyPolitikGelaran.awalan ? W.MyPolitikGelaran.awalan(p) : '') + p.nama) + '</h1><p class="legasi__gelaran">' + esc(gel[0].nama) + '</p></div>' +
-      '<p class="legasi__mesej">' + esc(t.mesej) + '</p>' +
+      '<p class="legasi__mesej">' + esc(t.mesej) + '</p>' + kenapaTamat(t) +
       '<h2 class="legasi__sub">Gelaran Politik</h2><ul class="legasi__gelar">' + gel.map(function (g) { return '<li><span aria-hidden="true">' + g.ikon + '</span><div><b>' + esc(g.nama) + '</b><small>' + esc(g.huraian) + '</small></div></li>'; }).join('') + '</ul>' +
       '<h2 class="legasi__sub">Statistik Kerjaya</h2><div class="legasi__jadual">' + baris.map(function (b) { return '<div class="kv"><span>' + esc(b[0]) + '</span><b' + (b[2] ? ' data-jenama-parti="' + esc(b[2]) + '"' : '') + '>' + esc(b[1]) + '</b></div>'; }).join('') + '</div>' +   // v14.63
       (t.gayaHuraian ? '<p class="note" style="margin-top:12px">' + esc(t.gayaHuraian) + '</p>' : '') +

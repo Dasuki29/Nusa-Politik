@@ -30,13 +30,17 @@
     h += borang('Jumlah pinjaman', btn('pinjam', null, 'Pinjam'));
     return h + '</section>';
   }
+  /** v16.77 (baris 312): lot bagi setiap tekan butang beli: 1, 10, 100 atau 'maks'. */
+  var lotBeli = 1;
+  function lotMaks(k, x) { var L = KW.CONFIG.SAHAM; return Math.max(0, Math.floor(k.tunai / (x.harga * L.lot * (1 + L.yuran)))); }
   function saham(k) {
     var L = KW.CONFIG.SAHAM, h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">📈 Bursa Nusa</h2><p class="note">' + bh('6 kaunter rekaan · lot ' + L.lot + ' unit · yuran broker ' + (L.yuran * 100).toFixed(1) + '% · dividen setiap Disember') + '</p>';
     if (k.tip) { h += '<div class="ht-tunggu"><b>🤫 <span>Maklumat dalaman</span></b><p style="margin:4px 0 0">' + bh('Dasar kerajaan akan menguntungkan ' + k.tip.nama + ' bulan depan. · Membeli kaunter ini bulan ini: Risiko SPRM +' + L.risikoDalam) + '</p></div>'; }
+    h += '<div class="kw-lot" role="group" aria-label="Lot setiap tekan"><span>Lot setiap tekan</span>' + [1, 10, 100, 'maks'].map(function (n) { return '<button type="button" class="tn-seg__b' + (n === lotBeli ? ' is-on' : '') + '" aria-pressed="' + (n === lotBeli) + '" data-kw="lot" data-id="' + n + '">' + (n === 'maks' ? '<span>Maks</span>' : '<span data-i18n-skip>' + n + '</span>') + '</button>'; }).join('') + '</div>';
     h += '<table class="ht-jadual kw-saham"><tr><th>Kaunter</th><th class="r">Harga</th><th class="r">Bulan ini</th><th class="r">Pegangan</th><th></th></tr>' + k.kaunter.map(function (x) {
       return '<tr' + (x.tip ? ' class="kw-tip"' : '') + '><td>' + x.ikon + ' <span data-i18n-skip>' + esc(x.nama) + '</span><small>' + esc(x.sektor) + '</small></td><td class="r">' + x.harga.toFixed(2) + '</td><td class="r ' + (x.ubah >= 0 ? 'kw-up' : 'kw-dn') + '">' + (x.ubah > 0 ? '+' : '') + x.ubah.toFixed(1) + '%</td>' +
         '<td class="r">' + (x.unit ? x.unit.toLocaleString('en') + '<small class="' + (x.untung >= 0 ? 'kw-up' : 'kw-dn') + '">' + (x.untung >= 0 ? '+' : '−') + rm(Math.abs(x.untung)) + '</small>' : '—') + '</td>' +
-        '<td class="r kw-ak">' + btn('beli', x.id, '+1 lot', k.tunai >= x.harga * L.lot * (1 + L.yuran)) + (x.unit ? btn('jual', x.id, 'Jual', true, 'ht-btn--jual') : '') + '</td></tr>';
+        '<td class="r kw-ak">' + (function () { var m = lotMaks(k, x), n = lotBeli === 'maks' ? m : lotBeli; return btn('beli', x.id, '<span data-i18n-skip>+' + n.toLocaleString('en') + (n < 10 ? ' lot' : '') + '</span>', n > 0 && n <= m); })() + (x.unit ? btn('jual', x.id, 'Jual', true, 'ht-btn--jual') : '') + '</td></tr>';
     }).join('') + '</table>';
     return h + kv('Nilai portfolio saham', rm(k.nilaiSaham)) + '<p class="note">Harga bergerak setiap bulan ikut sektor dan turun naik pasaran. "Jual" menjual semua unit kaunter itu.</p></section>';
   }
@@ -110,6 +114,7 @@
       h += '<div class="ht-tunggu"><b>🗑️ <span>Halang siasatan</span></b><p style="margin:4px 0 0"><span>Jika gagal, anda terus ditahan.</span> <span>Jangkaan penjara ' + k.hukumJika + ' tahun menjadi ' + k.hukumGagal + ' tahun.</span></p></div>' +
         k.pilihHalang.map(function (z) { return baris(z.id === 'musnah' ? '🔥 Musnahkan bukti' : '🕴️ Orang dalam SPRM', rm(z.kos) + ' · ' + z.ap + ' AP · peluang ' + z.peluang + '%' + (z.sebab ? ' · ' + z.sebab : ''), btn('halang', z.id, 'Cuba', !z.sebab, 'ht-btn--jual')); }).join('');
     }
+    h += '<details class="pg-det"' + (k.risiko >= R.surat ? ' open' : '') + '><summary><span>📉 Cara menurunkan Risiko SPRM</span></summary>' + kv('Setiap bulan, dengan sendiri', '<span data-i18n-skip>−' + R.susut + '</span>') + kv('Beri kerjasama kepada surat SPRM', '<span data-i18n-skip>−' + Math.abs(C.SURAT.kerjasama) + '</span>') + kv('Kerjasama penuh dalam Audit SPRM', '<span data-i18n-skip>−' + Math.abs(C.AUDIT.kerjasama) + '</span>') + kv('Pulangkan dana rizab', '<span data-i18n-skip>−20</span>') + '<p class="note">Selagi ada bukti, siasatan boleh dibuka walaupun Risiko SPRM rendah. Bukti dana rizab hanya hilang selepas wang dipulangkan.</p><p class="note">Projek negeri melalui tender terbuka tidak menambah Risiko SPRM. Rundingan terus menambahnya jika audit menemui masalah.</p></details>';   // v16.77 (baris 242)
     if (k.surat) { h += '<div class="ht-tunggu"><b>✉️ <span>Surat permintaan maklumat SPRM</span></b><p style="margin:4px 0 0"><span>Jawab bulan ini.</span></p></div>' +
       baris('🤝 Beri kerjasama', C.SURAT.ap + ' AP · Risiko SPRM ' + C.SURAT.kerjasama, btn('surat', 'kerjasama', 'Pilih', (Number(p.ap) || 0) >= C.SURAT.ap)) + baris('⏳ Lewatkan', 'Risiko SPRM +' + C.SURAT.lewat, btn('surat', 'lewat', 'Pilih', true, 'ht-btn--jual')); }
     if (k.audit) { h += '<div class="ht-tunggu"><b>🟠 <span>Audit SPRM sedang berjalan</span></b><p style="margin:4px 0 0">' + bh('Cukai dielak + denda ' + rm(k.audit.cukai) + ' · yuran audit ' + rm(k.audit.yuran)) + '</p></div>' +
@@ -166,7 +171,7 @@
     if (a === 'tab') { tab = id; }
     else if (a === 'simpan') { r = KW.simpanWang(n); } else if (a === 'keluar') { r = KW.keluarWang(n); } else if (a === 'tetap') { r = KW.bukaTetap(n); } else if (a === 'keluar-tetap') { r = KW.keluarTetap(); }
     else if (a === 'pinjam') { r = KW.pinjam(n); } else if (a === 'lunas') { r = KW.bayarPinjaman(); }
-    else if (a === 'beli') { r = KW.beliSaham(id, 1); } else if (a === 'jual') { r = KW.jualSaham(id, 'semua'); }
+    else if (a === 'beli') { var kB = KW.keadaan(W.MyPolitikSave.loadPlayer()), xB = kB.kaunter.filter(function (z) { return z.id === id; })[0]; r = KW.beliSaham(id, lotBeli === 'maks' && xB ? lotMaks(kB, xB) : lotBeli); } else if (a === 'lot') { lotBeli = id === 'maks' ? id : Number(id); } else if (a === 'jual') { r = KW.jualSaham(id, 'semua'); }
     else if (a === 'halang') { var Uh = W.NusaUI || {}, kh = W.MyPolitikSPRM.keadaan(W.MyPolitikSave.loadPlayer()); if (Uh.modal && !(await Uh.modal({ tajuk: '⚠️ Teruskan?', isi: '<p><span>Jika gagal, anda ditahan dan boleh dipenjara ' + kh.hukumGagal + ' tahun.</span></p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }))) { return; } r = W.MyPolitikSPRM.halang(id); }
     else if (a === 'tawaran') { r = W.MyPolitikSPRM.jawabTawaran(id); } else if (a === 'surat') { r = W.MyPolitikSPRM.jawabSurat(id); } else if (a === 'audit') { r = W.MyPolitikSPRM.jawabAudit(id); } else if (a === 'rayuan') { r = W.MyPolitikSPRM.rayuan(); } else if (a === 'ampun') { r = W.MyPolitikSPRM.pengampunan(); } else if (a === 'memoir') { r = W.MyPolitikSPRM.memoir(); }
     else if (a === 'bela') { var bl = W.document.querySelector('input[name=kw-bela]:checked'), pg = W.document.querySelector('input[name=kw-peguam]:checked'); r = W.MyPolitikSPRM.pilihBela(bl ? bl.value : 'bicara', pg ? pg.value : 'tiada'); }

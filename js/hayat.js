@@ -208,7 +208,7 @@
     }
 
     if (sebab) {
-      var legasi = bina(p, sebab);
+      var legasi = bina(p, sebab); if (sebab !== 'had_umur') { legasi.risikoAkhir = Math.round(q * 1000) / 10; legasi.kesihatanAkhir = Number(p.kesihatan === undefined ? 100 : p.kesihatan); }   // v16.77 (baris 239): sebab dijelaskan
       var r = s.applyEffects({}, { kiraTindakan: false, patch: { tamat: legasi }, log: { tindakan: 'hayat', nama: legasi.tajuk + ' pada usia ' + umur, peringkat: 'hayat' } });
       peristiwa.push({ jenis: 'hayat', mesej: legasi.mesej });
       return { peristiwa: peristiwa, tamat: legasi, umur: umur, risiko: q, ralat: r && r.ok ? null : (r && r.ralat) };

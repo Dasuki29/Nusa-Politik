@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v16.77 — Saham, pengecualian PKR dan penjelasan
+
+- Baris 312: pilih 1, 10, 100 atau Maks lot bagi setiap tekan beli di Bursa Nusa.
+- Baris 313: PKR: ahli yang belum 3 tahun boleh memohon pengecualian Presiden (tab Pemilihan, 2 AP, peluang ikut IP, Reputasi dan kerusi, sekali setiap 12 bulan).
+- Baris 223: Papan Pemuka menunjukkan janji manifesto dan janji gabungan; tekan untuk membuka kadnya.
+- Baris 239: skrin tamat kerjaya menerangkan risiko tahunan (mulai usia 45) dan Kesihatan pada masa itu.
+- Baris 242: panduan "Cara menurunkan Risiko SPRM" di Harta › Integriti.
+
 ## v16.76 — Papan Pemuka
 
 - Baris 257, 269, 298: butang 📊 di atas membuka satu papan dengan senarai "Menunggu jawapan" dan bar Anda, Parti dan Kerajaan (rendah di atas).
