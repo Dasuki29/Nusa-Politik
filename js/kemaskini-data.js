@@ -17,6 +17,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.88', t:'2026-12-30', r:['Simpanan tidak lagi "hilang" apabila storan pelayar penuh', 'Saves no longer "disappear" when browser storage is full'], b:[], f:[['Storan pelayar penuh tidak lagi membuat permainan meminta anda mendaftar semula.', 'Full browser storage no longer makes the game ask you to register again.'], ['Ruang dilapangkan sendiri supaya kemajuan terus disimpan.', 'Space is freed automatically so your progress keeps saving.']] },
     { v:'v16.87', t:'2026-12-30', r:['Tiada lagi kematian mengejut akibat penyakit', 'No more sudden deaths from illness'], b:[
       { i:'🏥', w:1, ke:'profil:peribadi', t:['Sambung watak yang mati mengejut', 'Continue a character who died suddenly'], d:['Watak yang meninggal akibat penyakit dalam v16.85 atau v16.86 boleh disambung dari rumusan kerjaya.', 'Characters who died of illness in v16.85 or v16.86 can be continued from the career summary.'] },
       { i:'⚠️', w:2, t:['Amaran dahulu', 'Warning first'], d:['Penyakit hanya merebak selepas anda dimaklumkan. Kali pertama kritikal ialah amaran, bukan kematian.', 'Illness only spreads after you are told. The first critical event is a warning, not death.'] }

@@ -55,17 +55,48 @@
   function clamp(n, lo, hi) { return Math.max(lo, Math.min(hi, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
 
+  /* v16.88 (maklum balas baris 53, 64, 305: simpanan "hilang", diminta daftar semula): storan yang PENUH masih boleh dibaca.
+     Dahulu ujian tulis yang gagal kerana kuota penuh membuat storan() pulang null, jadi loadPlayer() tidak nampak watak
+     walaupun simpanan masih ada, dan halaman utama meminta pemain mendaftar semula. Kini ralat kuota tidak menyembunyikan
+     storan: bacaan diteruskan, dan tulisan cuba melapangkan ruang dahulu (lapangkan). */
   var storanSah = null;                        // v8.0: ujian tulis dibuat sekali sahaja, bukan pada setiap bacaan
+  /** Data yang boleh dibuang tanpa kehilangan kemajuan apabila storan penuh: gambar Undo (dua salinan simpanan). */
+  var BOLEH_BUANG = ['myPolitik_undo'];
+  function kuotaPenuh(e) {
+    return !!(e && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED' || e.code === 22 || e.code === 1014));
+  }
+  /** Buang data yang boleh dibuang. Pulang true jika ada yang dibuang. */
+  function lapangkan(s) {
+    var ada = false;
+    BOLEH_BUANG.forEach(function (k) { try { if (s.getItem(k) !== null) { s.removeItem(k); ada = true; } } catch (e) { /* abaikan */ } });
+    return ada;
+  }
   function storan() {
+    var s = null;
     try {
-      var s = typeof localStorage !== 'undefined' ? localStorage : null;
+      s = typeof localStorage !== 'undefined' ? localStorage : null;
       if (!s) { return null; }
       if (storanSah === s) { return s; }
       var ujian = '__mp_ujian__';
-      s.setItem(ujian, '1'); s.removeItem(ujian);
+      try { s.setItem(ujian, '1'); }
+      catch (eT) {
+        if (!kuotaPenuh(eT)) { throw eT; }
+        if (!lapangkan(s)) { s.getItem(ujian); return s; }      // penuh tetapi boleh dibaca: jangan sembunyikan simpanan; jangan cache
+        s.setItem(ujian, '1');
+      }
+      s.removeItem(ujian);
       storanSah = s;
       return s;
-    } catch (e) { storanSah = null; return null; }
+    } catch (e) {
+      storanSah = null;
+      if (s && kuotaPenuh(e)) { try { s.getItem('__mp_ujian__'); return s; } catch (x) { /* tidak boleh dibaca */ } }
+      return null;
+    }
+  }
+  /** setItem; jika storan penuh, buang data yang boleh dibuang dan cuba sekali lagi. */
+  function tulisLapang(s, k, v) {
+    try { s.setItem(k, v); }
+    catch (e) { if (!kuotaPenuh(e) || !lapangkan(s)) { throw e; } s.setItem(k, v); }
   }
 
   function boleh() { return !!storan(); }
@@ -263,12 +294,16 @@
       normalisasi(profil);
       var sr = selamatSerial(profil);
       sebelum = s.getItem(KEY);
-      s.setItem(KEY, sr.teks);
+      tulisLapang(s, KEY, sr.teks);                                                                              // v16.88: storan penuh: lapangkan ruang dan cuba lagi
       var balik = JSON.parse(s.getItem(KEY));
       if (!sah(balik) || balik.id !== profil.id) { throw new Error('semakan gagal'); }
       var lama = null; try { lama = sebelum ? JSON.parse(sebelum) : null; } catch (x) { lama = null; }
-      if (lama && sah(lama) && lama.id === profil.id && sebelum !== sr.teks) { s.setItem(KEY_BAK, sebelum); }   // sandaran = simpanan sah terakhir watak yang sama
-      else if (!lama || !sah(lama) || lama.id !== profil.id) { s.removeItem(KEY_BAK); }                          // watak berbeza: jangan simpan sandaran watak lain
+      /* v16.88: simpanan utama sudah ditulis dan disahkan. Jika sandaran gagal ditulis (storan penuh), sandaran lama kekal
+         dan simpanan utama TIDAK diundur (dahulu kemajuan terkini dibuang hanya kerana sandaran tidak muat). */
+      try {
+        if (lama && sah(lama) && lama.id === profil.id && sebelum !== sr.teks) { tulisLapang(s, KEY_BAK, sebelum); }   // sandaran = simpanan sah terakhir watak yang sama
+        else if (!lama || !sah(lama) || lama.id !== profil.id) { s.removeItem(KEY_BAK); }                          // watak berbeza: jangan simpan sandaran watak lain
+      } catch (eB) { /* sandaran tidak muat: simpanan utama kekal */ }
       masaSimpan = new Date(); tandaGagal(false);
     } catch (e) {
       tandaGagal(true);
@@ -347,7 +382,7 @@
     if (!n) { return savePlayer(profil || loadPlayer()); }
     if (!sah(profil)) { return { ok: false, ralat: 'Profil pemain tidak lengkap.' }; }
     if (!s) { return { ok: false, ralat: 'Pelayar menyekat storan setempat.' }; }
-    try { normalisasi(profil); var k = modulSlot().kunci(n, 'player'), t = selamatSerial(profil).teks; s.setItem(k, t); if (!sahTeks(s.getItem(k))) { throw new Error('semakan gagal'); } return { ok: true }; }
+    try { normalisasi(profil); var k = modulSlot().kunci(n, 'player'), t = selamatSerial(profil).teks; tulisLapang(s, k, t); if (!sahTeks(s.getItem(k))) { throw new Error('semakan gagal'); } return { ok: true }; }
     catch (e) { return { ok: false, ralat: 'Profil tidak dapat disimpan (storan penuh atau disekat).' }; }
   }
 
