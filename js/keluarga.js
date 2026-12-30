@@ -61,7 +61,7 @@
     BIMBING: { ap: 1, minat: 5, umurMin: 10 },
     DAFTAR: { umur: 18, minat: 30 },
     NAIK: { asas: 0.25, nepotisme: 0.30, pangkatTinggi: 8, reputasi: -3 },
-    WARIS: { umur: 21, reputasiAsas: 30, reputasiKadar: 0.25, danaKadar: 0.25, ipAras: 15, tokohTahun: 5, tokohBonus: 5, tokohNepotisme: 0.10 },
+    WARIS: { umur: 21, reputasiAsas: 30, reputasiKadar: 0.25, danaKadar: 0.25, ipAras: 15, tokohTahun: 5, tokohBonus: 5, tokohNepotisme: 0.10, asetKadar: 0.5, ipKadar: 0.1, ipMaks: 100, skandal: { rep: -10, tahun: 5 } },   // v16.67 (baris 192)
     TAHUN_MULA: 2026,
     /* v14.64 */
     HARMONI: { awal: 70, apHabis: -2, stres: 60, stresTurun: -1, tinggi: 70, pulih: 1, rendah: 30, stresNaik: 3, skandal: 0.10, skandalRep: -4, cerai: 15, ceraiBulan: 3, ceraiRep: -6, ceraiDana: 0.2, selepasCerai: 40, cuti: 15 },
@@ -438,6 +438,7 @@
       tahunanAnak(p, k, kesan, ev);   // v14.64: Pendidikan, universiti, kerjaya umur 23
       tahunan77(p, k, kesan, ev, r);   // v14.77: cucu, ibu bapa, besan, yayasan, menantu peniaga, modal anak
     }
+    if (p.dinasti && dn.skandalHingga && p.tahun >= dn.skandalHingga) { delete dn.skandalHingga; ubah = true; kesan.reputasi = (kesan.reputasi || 0) - CONFIG.WARIS.skandal.rep; ev.push({ jenis: 'keluarga', mesej: '🕊️ Rakyat sudah melupakan skandal lama keluarga anda. Reputasi +' + (-CONFIG.WARIS.skandal.rep) + '.' }); }   // v16.67
     if (p.dinasti && dn.anakTokohHingga && p.tahun <= dn.anakTokohHingga && parseInt(p.bulan, 10) === 1 && dn.tahunNepotisme !== p.tahun) {
       dn.tahunNepotisme = p.tahun; ubah = true;
       if (r() < CONFIG.WARIS.tokohNepotisme) { kesan.reputasi = (kesan.reputasi || 0) + CONFIG.NAIK.reputasi; ev.push({ jenis: 'keluarga', mesej: '⚠️ Tuduhan nepotisme: lawan politik mempersoalkan status anda sebagai anak tokoh. Reputasi ' + CONFIG.NAIK.reputasi + '.' }); }
@@ -735,8 +736,17 @@
     h.pru = n;
     if (c.lantik && c.lantik.kod === 'menteri') { var SN = modul('MyPolitikSenat', 'senat.js'); if (SN) { var sn = SN.getSN(h); sn.aktif = SN.baharu(h, 'pm'); h.senat = sn; } }   // Menteri bukan Ahli Parlimen: Senator
   }
+  /** v16.67 (baris 192): pusaka = wang (tunai, bank dan saham 25%), aset (jual semua 50% atau simpan satu), IP 10% (maks 100), rumah, yayasan, kesan skandal. */
+  function pusaka(p) {
+    var W0 = CONFIG.WARIS, H = modul('MyPolitikHarta', 'harta.js'), KW = modul('MyPolitikKewangan', 'kewangan.js'), X = SPRM(), k = getK(p), a = [], bank = 0, sab = false;
+    try { var h = H.getHarta(p); a = H.ASET.filter(function (z) { return h.aset[z.id]; }).map(function (z) { return { id: z.id, ikon: z.ikon, nama: z.nama, harga: z.harga }; }); } catch (e) { a = []; }
+    try { bank = Math.max(0, Number(KW.nilaiBersih(p)) || 0); } catch (e) { bank = 0; }
+    try { sab = !!(X && X.pernahSabit && X.pernahSabit(p)); } catch (e) { sab = false; }
+    var nilai = a.reduce(function (t, z) { return t + z.harga; }, 0);
+    return { dana: 1000 + Math.round(W0.danaKadar * (Math.max(0, Number(p.myr) || 0) + bank)) + (Number(k.amanah) || 0), aset: a, tunaiAset: Math.round(nilai * W0.asetKadar), ip: Math.min(W0.ipMaks, Math.round((Number(p.ip) || 0) * W0.ipKadar)), rumah: k.rumah || null, yayasan: k.yayasan || null, skandal: sab ? W0.skandal.rep : 0 };
+  }
   /** Teruskan permainan sebagai waris (indeks dalam calonWaris). Pulang { ok, profil, mesej }. */
-  function teruskan(i) {
+  function teruskan(i, simpanAset) {
     var Sv = S(), p = Sv.loadPlayer(); if (!p || !p.tamat) { return { ok: false, ralat: 'Kerjaya belum tamat.' }; }
     var c = calonWaris(p)[i]; if (!c) { return { ok: false, ralat: 'Waris tidak sah.' }; }
     var D = Dt(), Y = SY(), W0 = CONFIG.WARIS, dn = getDn(p), k = getK(p);
@@ -756,15 +766,18 @@
     h.reputasi = clamp(Math.round(W0.reputasiAsas + W0.reputasiKadar * (Number(p.reputasi) || 0)), 0, 100);
     var PNw = modul('MyPolitikPencen', 'pencen.js'); if (PNw) { h.pencen = PNw.warisi(p); }   // v16.51: pencen terbitan
     var LG = modul('MyPolitikLegasiPM', 'legasi-pm.js'); if (LG) { h.reputasi = clamp(h.reputasi + LG.bonusWaris(p), 0, 100); var lw = LG.warisi(p); if (lw) { h.lpm = lw; } }   // v16.44
-    h.myr = 1000 + Math.round(W0.danaKadar * Math.max(0, Number(p.myr) || 0)) + (Number(k.amanah) || 0);   // v14.77: amanah keluarga 100%
+    var ps = pusaka(p), sa = ps.aset.filter(function (z) { return z.id === simpanAset; })[0]; h.myr = ps.dana + (sa ? 0 : ps.tunaiAset);   // v14.77: amanah keluarga 100%; v16.67: aset
+    if (sa) { h.harta = { aset: {} }; h.harta.aset[sa.id] = true; }
+    if (ps.skandal) { h.reputasi = clamp(h.reputasi + ps.skandal, 0, 100); dn.skandalHingga = tahun + W0.skandal.tahun; } else { delete dn.skandalHingga; }
     var kekal = c.sayap && c.sayap === h.sayap && c.aras > 0, d = kekal ? jawatanAras(c) : null;
-    h.ip = 10 + (d ? c.aras * W0.ipAras : 0);
+    h.ip = 10 + (d ? c.aras * W0.ipAras : 0) + ps.ip;
     h.keahlian = { sejakTahun: c.sayap ? (c.sayapTahun || tahun) : tahun, sejakBulan: 1 };
     if (d) { h.jawatanList = [{ kod: d.kod, jawatan: d.jawatan, peringkat: d.peringkat, kumpulan: d.kumpulan, sayap: d.sayap, pangkat: d.pangkat, tahun: tahun }]; h.jawatan = d.jawatan; }
     dn.tahunMula = tahun; dn.umurMula = c.umur; dn.anakTokohHingga = tahun + W0.tokohTahun - 1; dn.tahunNepotisme = tahun;
     h.dinasti = dn; if (p.partiSendiri) { h.partiSendiri = p.partiSendiri; } if (p.tg && p.tg.parti === h.parti) { h.tg = p.tg; }   // v16.11: waris mewarisi parti sendiri
     h.keluarga = { kaum: k.kaum || kaumKeluarga(p), pasangan: null, anak: [], tahunProses: tahun,
       adik: k.anak.filter(function (a) { return a.id !== c.id; }).map(function (a) { return a.nama; }) };
+    if (k.rumah) { h.keluarga.rumah = salin(k.rumah); } if (k.yayasan) { h.keluarga.yayasan = salin(k.yayasan); }   // v16.67
     warisiDunia(p, h, c, k);
     keluargaWaris(p, k, c, h.keluarga, tahun);                                // v15.20: ibu bapa = generasi lalu, adik-beradik = anak lain
     h.dicipta = new Date().toISOString();
@@ -1290,7 +1303,7 @@
       waris: warisTerkuat(p, k), bekas: k.bekas || [], kerajaan: kerajaan(p), v77: ringkas77(p, k) };
   }
 
-  return { arasUmur: arasUmur, peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
+  return { pusaka: pusaka, arasUmur: arasUmur, peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
     skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
     /* v14.64 */ PERISTIWA: PERISTIWA, lahirBaru: lahirBaru, jawabLahir: jawabLahir, calonPasangan: calonPasangan, KUMP_UMUR: KUMP_UMUR, kumpUmur: kumpUmur, setCalonUmur: setCalonUmur, imejBeza: imejBeza, bolehPoligami: bolehPoligami, semakPoligami: semakPoligami, mohonPoligami: mohonPoligami, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,

@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.68', t:'2026-12-30', r:['Jatuhkan parti rakan dalam gabungan','Bring down a partner party in your coalition'], b:[{i:'🎯',w:1,ke:'tindakan:parti',t:['Rakan gabungan','Coalition partners'],d:['Lemahkan, rampas kerusi atau singkirkan parti rakan melalui tiga langkah kempen.','Weaken a partner party, take its seats or expel it in a three-step campaign.']},{i:'🗳️',w:3,ke:'tindakan:parti',t:['Usul singkir','Expulsion motion'],d:['Perlu dua pertiga undi. Kerajaan anda boleh tumbang jika hilang majoriti.','Needs two-thirds of the votes. Your government can fall if it loses its majority.']}], f:[['Penantian Yang di-Pertua Negeri tidak lagi tersangkut; Duta boleh dipilih semasa menunggu.','Waiting for the Governor post no longer gets stuck; Ambassador can be chosen while waiting.'],['Ketik dua kali tidak lagi membesarkan skrin.','Double-tapping no longer zooms the screen.'],['Hubungan gabungan kini dipaparkan di tab Pemilihan.','Coalition relations now show in the Elections tab.'],['Satu sasaran setiap penggal; kempen boleh terbongkar dalam berita.','One target per term; the campaign can be exposed in the news.']] },
+    { v:'v16.67', t:'2026-12-30', r:['Lebih AP untuk Presiden dan PM, pusaka keluarga','More AP for Presidents and PMs, family inheritance'], b:[
+      { i:'⚡', w:1, ke:'tindakan:utama', t:['Presiden +3 AP, PM +5 AP','President +3 AP, PM +5 AP'], d:['Presiden parti yang juga Perdana Menteri kini menerima sekurang-kurangnya 15 AP sebulan.','A party President who is also Prime Minister now gets at least 15 AP a month.'] },
+      { i:'🏠', w:2, ke:'profil:keluarga', t:['Waris menerima pusaka','Heirs receive an inheritance'], d:['Simpan satu aset atau jual semua. Rumah, yayasan dan kenalan keluarga turut diwarisi.','Keep one asset or sell them all. The home, foundation and family contacts pass on too.'] },
+      { i:'📰', w:5, ke:'profil:keluarga', t:['Skandal ibu bapa diingati','A parent\'s scandal is remembered'], d:['Jika anda disabitkan rasuah, waris bermula dengan Reputasi −10 selama 5 tahun.','If you are convicted of bribery, your heir starts with Reputation −10 for 5 years.'] }
+    ], f:[] },
     { v:'v16.66', t:'2026-12-25', r:['Mod Inggeris lebih laju','English mode is faster'], b:[], f:[
       ['Klik butang dalam mod Inggeris tidak lagi tersekat beberapa saat.','Clicking buttons in English mode no longer freezes for several seconds.']
     ] },

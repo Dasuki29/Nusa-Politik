@@ -190,6 +190,7 @@ Modul utama dalam `js/`:
 | `js/kahwin-3d.js` | Majlis persandingan 3D (v16.58) |
 | `js/pentas-dunia.js`, `js/pentas-dunia-ui.js` | Majlis projek 3D, konflik dunia, undian dan ucapan PBB (v16.63) |
 | `js/ip-jawatan.js` | IP bulanan daripada jawatan, had 45 (v16.62) |
+| `js/jatuh-rakan.js`, `js/jatuh-rakan-ui.js` | Kempen terhadap parti rakan dan usul singkir (v16.68) |
 | `js/saudara.js`, `js/saudara-ui.js` | Pengajian, kerjaya, sakit, kes dan penjara adik-beradik serta ibu bapa (v16.65) |
 | `js/keluarga-politik.js` | Ibu bapa dan adik-beradik ahli politik (v16.59) |
 | `js/keluarga-politik-ui.js` | Kad dan modal keluarga politik (v16.59) |
@@ -409,6 +410,7 @@ node tools/ujian-keluarga-politik.js      # ibu bapa dan adik-beradik ahli polit
 node tools/ujian-pentas-dunia.js   # majlis projek 3D, undian dan ucapan PBB
 node tools/ujian-saudara.js   # hidup adik-beradik: 18 tahun, sakit, kes, penjara
 node tools/ujian-laju-en.js   # kelajuan mod EN: bacaan simpanan bagi satu paparan
+node tools/ujian-jatuh-rakan.js   # jatuhkan parti rakan
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

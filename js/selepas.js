@@ -88,8 +88,10 @@
       { ok: integriti(p) >= CS.INTEGRITI && u >= CS.SELEPAS.umur && !!(SNx && SNx.penggalDigunakan(p) < CS.MAKS_PENGGAL), teks: 'Integriti ' + CS.INTEGRITI + '+, umur ' + CS.SELEPAS.umur + '+, belum ' + CS.MAKS_PENGGAL + ' penggal Senator' },
       { ok: sl.senatTahun !== p.tahun, teks: 'Belum ditolak PM tahun ini' }
     ];
+    var tawar = !!(p.tyt && p.tyt.tawaran);   // v16.68 (baris 216): semasa menunggu TYT, Duta dan Senator masih boleh dipilih selagi tiada tawaran Istana
+    if (sl.jalur === 'tyt' && T() && T().NEGERI[sl.negeri]) { iT.push({ ok: false, teks: 'Anda sudah menunggu kekosongan ' + T().NEGERI[sl.negeri].nama + ', Januari ' + sl.kosong }); }
     var bolehT = !sedangTYT && sl.jalur !== 'tyt' && iT.every(function (x) { return x.ok; });
-    return { tyt: { item: iT, boleh: bolehT, kosong: kos, peluang: TY ? TY.peluang(p) : 0 }, duta: { item: iD, boleh: !sedangDuta && !sedangTYT && sl.jalur !== 'tyt' && iD.every(function (x) { return x.ok; }), pos: D ? D.tawaran(p) : [] }, senat: { item: iS, boleh: !!SNx && !sedangSenat && !sedangTYT && !sedangDuta && sl.jalur !== 'tyt' && iS.every(function (x) { return x.ok; }), peluang: CS.SELEPAS.peluang }, limbo: !!sl.limbo };
+    return { tyt: { item: iT, boleh: bolehT, kosong: kos, peluang: TY ? TY.peluang(p) : 0 }, duta: { item: iD, boleh: !sedangDuta && !sedangTYT && !tawar && iD.every(function (x) { return x.ok; }), pos: D ? D.tawaran(p) : [] }, senat: { item: iS, boleh: !!SNx && !sedangSenat && !sedangTYT && !sedangDuta && !tawar && iS.every(function (x) { return x.ok; }), peluang: CS.SELEPAS.peluang }, limbo: !!sl.limbo };
   }
   /** Lepaskan semua jawatan parti dan kerajaan serta kerusi (PRK calon parti melalui js/letak.js). */
   function lepasSemua(sebab) {
@@ -161,7 +163,7 @@
     var t = T() ? T().getT(p) : {};
     if (t.aktif) { sl.jalur = null; simpan(sl); return { peristiwa: ev }; }
     if (t.tawaran) { return { peristiwa: ev }; }
-    if (t.tolak && t.tolak[sl.negeri] === sl.kosong) {
+    if ((t.tolak && t.tolak[sl.negeri] === sl.kosong) || idx(p) >= (Number(sl.kosong) || 0) * 12 + 1) {   // v16.68: tidak layak pada Januari itu = tiada tawaran; dahulu penantian tersangkut
       sl.jalur = null; sl.limbo = true; simpan(sl);
       ev.push({ jenis: 'selepas', mesej: 'Laluan Yang di-Pertua Negeri tidak berjaya. Pilih Duta Malaysia (jika layak) atau bersara sepenuhnya di kad Selepas Politik (tab Profil).' });
     }

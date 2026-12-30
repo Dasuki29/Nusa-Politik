@@ -252,13 +252,21 @@
     return { jumlah: jumlah, butiran: d.butiran };
   }
 
+  var AP_UTAMA = { PRESIDEN: 3, PM: 5 };
+  function apUtama(p) {
+    if (!p || p.tamat) { return 0; } var R = muat('MyPolitikPRU', 'pru.js'), KBt = muat('MyPolitikKabinet', 'kabinet.js'), n = 0, ST0 = muat('MyPolitikStres', 'stress.js');
+    if (ST0 && ST0.dipenjara && ST0.dipenjara(p)) { return 0; }
+    if (R && R.adalahPresiden && R.adalahPresiden(p)) { n += AP_UTAMA.PRESIDEN; }
+    var kb = KBt ? KBt.getKabinet(p) : null; if (kb && kb.hasGovernmentRole && kb.roleLevel === 'PERDANA_MENTERI') { n += AP_UTAMA.PM; } return n;
+  }
   /** v8.27: AP sebulan = asas (ikut kesukaran) + bonus jawatan (wakil rakyat/EXCO +1, Menteri ke atas +2); had simpanan ikut kesukaran. */
   function apTetapan(profil) {
     var p = profil || S.loadPlayer(), lvl = p && p.settings && p.settings.difficultyLevel, t = CONFIG.AP_IKUT_KESUKARAN[lvl] || CONFIG.AP_IKUT_KESUKARAN.NORMAL;
     var KJ = muat('MyPolitikKerjaya', 'kerjaya.js'), f = KJ && KJ.faktorKerjaya ? KJ.faktorKerjaya(p) : 1;
     var bonus = f === 0 ? CONFIG.AP_BONUS.menteri : (f < 1 ? CONFIG.AP_BONUS.wakil : 0);
     var STa = muat('MyPolitikStres', 'stress.js'), banyak = STa && STa.apJawatan && p ? STa.apJawatan(p) : 0;   // v16.60
-    return { asas: t.bulanan, bonus: bonus, banyak: banyak, bulanan: t.bulanan + bonus + banyak, maks: t.maks };
+    var utama = apUtama(p);                                              // v16.67 (baris 207, 209): Presiden parti +3, Perdana Menteri +5
+    return { asas: t.bulanan, bonus: bonus, banyak: banyak, utama: utama, bulanan: t.bulanan + bonus + banyak + utama, maks: t.maks };
   }
 
   /** Perubahan AP dan MYR pada permulaan bulan baharu. */

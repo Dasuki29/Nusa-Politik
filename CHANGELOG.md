@@ -1,5 +1,21 @@
 # Catatan Perubahan
 
+## v16.68 — Jatuhkan parti rakan (baris 190)
+- `js/jatuh-rakan.js`, `js/jatuh-rakan-ui.js`: kad "Rakan gabungan" (Tindakan › Parti). Matlamat: lemahkan, rampas kerusi, singkirkan.
+- Usul singkir perlu dua pertiga undi; kerajaan tumbang jika hilang majoriti.
+- Hanya BN, PH dan PN. Parti utama gabungan (UMNO, PKR, PAS) tidak boleh menjadi sasaran.
+- Baris 216: penantian Yang di-Pertua Negeri tidak lagi tersangkut; Duta dan Senator boleh dipilih semasa menunggu.
+- Baris 215: ketik dua kali tidak lagi membesarkan skrin.
+- Baris 217: Hubungan gabungan dipaparkan di tab Pemilihan.
+- Ujian: `tools/ujian-jatuh-rakan.js` (BM dan EN).
+
+## v16.67 — AP pemimpin utama, pusaka waris, nota BERSATU
+
+- AP (baris 207, 209): Presiden parti +3 dan Perdana Menteri +5 sebulan (`apUtama` dalam calendar.js). Presiden yang juga PM sekurang-kurangnya 15 dalam semua kesukaran. Had simpanan kekal.
+- Pusaka (baris 192, `keluarga.js pusaka`): aset dijual pada 50% nilai atau satu aset disimpan; bank dan saham kini turut dikira dalam pusaka wang 25%; IP 10% (maksimum 100); rumah keluarga dan yayasan kekal.
+- Sabitan rasuah yang tidak dibatalkan melalui rayuan: Reputasi waris −10, pulih selepas 5 tahun.
+- Skrin mula: nota status BERSATU dalam PN (baris 212). Ujian unit: 423.
+
 ## v16.66 — Prestasi mod EN (baris 213)
 
 - `js/parti.js`: `kini()` membaca seluruh simpanan bagi setiap nod teks. Kini satu kelompok penukaran teks membaca simpanan sekali sahaja (`bekukan`), digunakan oleh pemerhati jenama dan `js/i18n.js` (`kelompok`).

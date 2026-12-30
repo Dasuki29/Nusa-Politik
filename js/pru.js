@@ -897,8 +897,9 @@
     var VTk = modul('MyPolitikVeteran', 'veteran.js'), vtN = VTk && VTk.bonusKempen ? VTk.bonusKempen(p) : 0; if (vtN) { a.bonusVeteran = vtN; }   // v15.03: Veteran UMNO
     var BDk = modul('MyPolitikBadan', 'badan.js'), bdN = BDk && BDk.bonusKempen ? BDk.bonusKempen(p, a) : 0; if (bdN) { a.bonusBadan = bdN; }   // v15.04: Badan UMNO
     var LGk = modul('MyPolitikLegasiPM', 'legasi-pm.js'), lgN = LGk && !a.bebas ? LGk.bonusKempen(p) : 0; if (lgN) { a.bonusLegasi = lgN; }   // v16.44: prestasi penggal PM / MB
+    var JRk = modul('MyPolitikJatuhRakan', 'jatuh-rakan.js'), jrK = JRk && !a.bebas ? JRk.bonusKempen(p, profil) : 0; if (jrK) { a.bonusRakan = jrK; }   // v16.68 (baris 190)
     var PNk = modul('MyPolitikPrestasi', 'prestasi.js'), pnN = PNk ? PNk.bonusKempen(p, a) : 0; if (pnN) { a.bonusNegeri = pnN; }   // v16.08: Prestasi Negeri (kerusi DUN, parti dalam kerajaan negeri)
-    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + dhN + yyN + soN + vtN + bdN + lgN + pnN + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
+    a.voterSupport = clamp(bulat(asas * 0.8) + gbN + dhN + yyN + soN + vtN + bdN + lgN + pnN + jrK + (bkM ? bkM.jumlah : 0), 15, 70); if (bkM) { a.bonusMedia = bkM; }
     a.campaignFunds = dana; a.jentera = clamp(55 + bulat((Number(p.kesetiaan && p.kesetiaan.akarUmbi) || 50) * 0.35), 40, 85);
     if (pil.bawahMin) { a.voterSupport = clamp(a.voterSupport - pil.penalti.sokongan, 10, 70); a.jentera = clamp(a.jentera - pil.penalti.jentera, 25, 85); a.bajetRendah = true; }
     if (a.calonImport) {                                                       // v8.17: calon import: penalti awal (hilang jika pernah menang kerusi itu) dan tahap kerusi
@@ -1507,6 +1508,7 @@
     if (gkN) { parti = clamp(parti + gkN, 0, 150); rakan = Math.min(N.JUMLAH - parti, rakan); }
     var KPn = modul('MyPolitikKerusiParti', 'kerusi-parti.js'), fkN = KPn && KPn.faktorNasional ? KPn.faktorNasional(p) : 1;   // v14.89: Rundingan Kerusi Gabungan (+-8% kerusi parti, bertukar dengan rakan)
     if (fkN !== 1 && rakan > 0) { var pB = clamp(bulat(parti * fkN), 0, parti + rakan); rakan = Math.max(0, rakan - (pB - parti)); parti = pB; }
+    var JRn = p && modul('MyPolitikJatuhRakan', 'jatuh-rakan.js'); if (JRn) { var jrN = JRn.faktorNasional(p, parti, rakan); parti = jrN.parti; rakan = jrN.rakan; }   // v16.68 (baris 190)
     if (p && modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').ahliKecil(p)) { var sG = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').asing(p, parti, rakan, pop, p.tahun, p.bulan, adaMP); parti = sG.parti; rakan = sG.rakan; }   // v16.13
     var status = parti >= N.MAJORITI ? 'MAJORITI' : (parti + rakan >= N.MAJORITI ? 'GABUNGAN' : 'PEMBANGKANG');
     var kongsi = rakan > 0 ? parti / (parti + rakan) : 1;

@@ -337,6 +337,8 @@
 
   /** v16.65 (baris 205): buka siasatan terus (penyalahgunaan kuasa terbongkar). */
   function bukaSiasat(sebab) { var p = S().loadPlayer(), x = p && getSPRM(p); if (!x || x.kes || x.penjara) { return false; } x.kes = { tahap: 'siasat', mula: (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), nilai: nilaiRasuah(x) }; x.surat = null; x.audit = null; rekod(x, p, 'Siasatan SPRM dibuka'); return S().applyEffects({}, { kiraTindakan: false, patch: { sprm: x } }).ok; }
-  return { bukaSiasat: bukaSiasat, CONFIG: CONFIG, SUMBER: SUMBER, tambah: tambah, jawabSurat: jawabSurat, jawabAudit: jawabAudit, jumlahAudit: jumlahAudit, setRng: function (f) { rngLalai = f || Math.random; }, getSPRM: getSPRM, risiko: risiko, dipenjara: dipenjara, hilangLayak: hilangLayak, keadaan: keadaan,
+  /** v16.67 (baris 192): pernah disabitkan rasuah dan sabitan tidak dibatalkan melalui rayuan. */
+  function pernahSabit(p) { var x = getSPRM(p), s = false; if (x.penjara) { return true; } x.sejarah.forEach(function (z) { var t = String(z && (z.mesej || z.nama || z.teks || z.e) || ''); if (/^Bersalah/.test(t)) { s = true; } else if (/^Rayuan berjaya/.test(t)) { s = false; } }); return s; }
+  return { pernahSabit: pernahSabit, bukaSiasat: bukaSiasat, CONFIG: CONFIG, SUMBER: SUMBER, tambah: tambah, jawabSurat: jawabSurat, jawabAudit: jawabAudit, jumlahAudit: jumlahAudit, setRng: function (f) { rngLalai = f || Math.random; }, getSPRM: getSPRM, risiko: risiko, dipenjara: dipenjara, hilangLayak: hilangLayak, keadaan: keadaan,
     jawabTawaran: jawabTawaran, semakHalang: semakHalang, halang: halang, pilihBela: pilihBela, rayuan: rayuan, pengampunan: pengampunan, memoir: memoir, prosesBulan: prosesBulan, tb: tb };
 });

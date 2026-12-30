@@ -183,7 +183,7 @@
     } catch (e) { return ''; }
   }
 
-  var pilihan = 0;
+  var pilihan = 0, simpanAset = '';
   /** Bahagian 🏛️ Teruskan Dinasti pada skrin Legasi. */
   function legasi(p) {
     try {
@@ -196,8 +196,9 @@
         var kk = (w.wakil ? '<span class="badge">🏛️ ADUN ' + esc(w.wakil) + '</span> ' : '') + (w.lantik ? '<span class="badge">' + esc(w.lantik.nama) + '</span>' : '');   // v16.39 (baris 136)
         h += '<label class="sl-pil' + (i === pilihan ? ' is-on' : '') + '" data-kl="waris:' + i + '" style="display:block;cursor:pointer"><b>' + (w.j === 'L' ? '👦 ' : '👧 ') + nm(w.nama) + '</b> <span class="badge">umur ' + w.umur + '</span>' + (w.hubungan !== 'anak' ? ' <span class="badge">Anak saudara</span>' : '') + (kk ? '<div style="margin:4px 0"><small>Jawatan dikekalkan</small> ' + kk + '</div>' : '') + '<small>' + info + '</small></label>';
       });
-      var W0 = C.WARIS, rep = Math.round(W0.reputasiAsas + W0.reputasiKadar * (Number(p.reputasi) || 0)), dana = 1000 + Math.round(W0.danaKadar * Math.max(0, Number(p.myr) || 0));
-      h += '</div><div class="legasi__jadual"><div class="kv"><span>Parti dan bahagian</span><b>' + esc(p.parti || '') + ' · ' + esc(p.bahagian || '') + '</b></div><div class="kv"><span>Reputasi</span><b>' + rep + '% (' + W0.reputasiAsas + ' + ' + Math.round(W0.reputasiKadar * 100) + '%)</b></div><div class="kv"><span>Dana peribadi (pusaka ' + Math.round(W0.danaKadar * 100) + '%)</span><b>' + rm(dana) + '</b></div><div class="kv"><span>Jawatan</span><b>Jawatan yang waris pegang sendiri</b></div><div class="kv"><span>⭐ Anak Tokoh (' + W0.tokohTahun + ' tahun)</span><b>Pemilihan cawangan dan bahagian +' + W0.tokohBonus + '; risiko tuduhan nepotisme</b></div></div>';
+      var W0 = C.WARIS, rep = Math.round(W0.reputasiAsas + W0.reputasiKadar * (Number(p.reputasi) || 0)), ps = K.pusaka(p), dana = ps.dana; rep = Math.max(0, rep + ps.skandal); if (!ps.aset.some(function (z) { return z.id === simpanAset; })) { simpanAset = ''; }
+      h += '</div><div class="legasi__jadual"><div class="kv"><span>Parti dan bahagian</span><b>' + esc(p.parti || '') + ' · ' + esc(p.bahagian || '') + '</b></div><div class="kv"><span>Reputasi</span><b>' + rep + '% (' + W0.reputasiAsas + ' + ' + Math.round(W0.reputasiKadar * 100) + '%)</b></div>' + (ps.skandal ? '<div class="kv"><span>Skandal rasuah keluarga</span><b class="neg">Reputasi ' + ps.skandal + ' selama ' + W0.skandal.tahun + ' tahun</b></div>' : '') + (ps.ip ? '<div class="kv"><span>Kenalan keluarga</span><b>+' + ps.ip + ' IP</b></div>' : '') + (ps.rumah ? '<div class="kv"><span>Rumah keluarga</span><b>Diwarisi</b></div>' : '') + (ps.yayasan ? '<div class="kv"><span>Yayasan keluarga</span><b>Diwarisi</b></div>' : '') + '<div class="kv"><span>Dana peribadi (pusaka ' + Math.round(W0.danaKadar * 100) + '%)</span><b>' + rm(dana) + '</b></div><div class="kv"><span>Jawatan</span><b>Jawatan yang waris pegang sendiri</b></div><div class="kv"><span>⭐ Anak Tokoh (' + W0.tokohTahun + ' tahun)</span><b>Pemilihan cawangan dan bahagian +' + W0.tokohBonus + '; risiko tuduhan nepotisme</b></div></div>';
+      if (ps.aset.length) { h += '<h3 class="kl-h">🏠 <span>Aset keluarga</span></h3>' + [{ id: '', ikon: '💰', nama: 'Jual semua', nota: 'Terima ' + rm(ps.tunaiAset) }].concat(ps.aset.map(function (z) { return { id: z.id, ikon: z.ikon, nama: z.nama, nota: 'Simpan aset ini sahaja' }; })).map(function (z) { return '<button type="button" class="sl-pil' + (z.id === simpanAset ? ' is-on' : '') + '" data-kl="pusaka:' + z.id + '" aria-pressed="' + (z.id === simpanAset) + '" style="display:block;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit"><b>' + z.ikon + ' <span>' + esc(z.nama) + '</span></b><br><small>' + esc(z.nota) + '</small></button>'; }).join(''); }
       h += '<div class="legasi__butang">' + '<button type="button" class="btn btn--sm btn--gold" data-kl="teruskan"><span>🏛️ Teruskan sebagai</span> ' + nm(c[pilihan].nama) + '</button>' + '</div>';
       return '<div class="kl-legasi">' + h + '</div>';
     } catch (e) { return ''; }
@@ -297,8 +298,9 @@
     if (a === 'wawancara') { lapor(K.wawancara()); return; }
     if (a.indexOf('jodoh:') === 0) { jodoh(a.slice(6)); return; }
     if (a.indexOf('waris:') === 0) { pilihan = parseInt(a.slice(6), 10) || 0; pasangLegasi(W.document.getElementById('legasi'), S.loadPlayer()); return; }
+    if (a.indexOf('pusaka:') === 0) { simpanAset = a.slice(7); pasangLegasi(W.document.getElementById('legasi'), S.loadPlayer()); return; }   // v16.67
     if (a === 'teruskan') {
-      var r = K.teruskan(pilihan);
+      var r = K.teruskan(pilihan, simpanAset);
       if (!r.ok) { if (UI().toast) { UI().toast(r.ralat, 'ralat'); } return; }
       try { if (W.MyPolitikEvents && W.MyPolitikEvents.reset) { W.MyPolitikEvents.reset(); } W.sessionStorage.setItem('nusa_dinasti_mesej', r.mesej); } catch (e) { /* abaikan */ }
       W.location.reload();
