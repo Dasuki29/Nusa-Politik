@@ -8,6 +8,21 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v16.90 */
+  ["Kenapa anda hilang jawatan", "Why you lost your post"],
+  ["Tuntut semula jawatan jika parti anda membentuk kerajaan selepas pilihan raya.", "Claim the post again if your party forms the government after the election."],
+  ["Kestabilan kerajaan negeri jatuh ke 0. Lain kali, naikkan kestabilan di Pejabat ketua kerajaan negeri sebelum ia di bawah 30.", "State government stability fell to 0. Next time, raise it in the state leader's office before it drops below 30."],
+  ["KPI anda terlalu rendah beberapa bulan berturut-turut. Jawab isu kementerian setiap bulan.", "Your KPI was too low for several months in a row. Answer ministry issues every month."],
+  ["Risiko rombakan terlalu tinggi. Ia turun apabila KPI baik.", "Your reshuffle risk was too high. It falls when your KPI is good."],
+  ["Kerajaan memerlukan majoriti kerusi. Jaga hubungan dengan parti rakan.", "The government needs a majority of seats. Look after your coalition partners."],
+  ["Dewan dibubarkan untuk pilihan raya. Semua jawatan kerajaan tamat bersama penggal.", "The House was dissolved for an election. All government posts ended with the term."],
+  ["Anda dipecat daripada parti, jadi jawatan kerajaan turut hilang.", "You were expelled from the party, so you lost your government post too."],
+  ["Keahlian parti anda digantung, jadi jawatan kerajaan turut hilang.", "Your party membership was suspended, so you lost your government post too."],
+  ["Kerajaan hilang majoriti.", "The government lost its majority."],
+  ["👷 Lawat tapak (2 AP)", "👷 Visit site (2 AP)"],
+  ["Satu lawatan tapak sebulan.", "One site visit a month."],
+  ["Lawatan memendekkan masa kira-kira enam minggu. Kos RM {a} bilion.", "A visit cuts about six weeks off the schedule. Cost RM {a} billion."],
+  ["Anda melawat tapak {a}. Kerja dipercepat kira-kira enam minggu. Populariti +{b}.", "You visited the {a} site. Work sped up by about six weeks. Popularity +{b}."],
   /* v16.88 */
   ["🌐 Malaysia di mata dunia", "🌐 Malaysia in the eyes of the world"],
   ["Berpengaruh", "Influential"],

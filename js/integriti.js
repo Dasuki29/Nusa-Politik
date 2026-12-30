@@ -171,7 +171,7 @@
     rekod(d, p, 'disiplin', (jenis === 'dipecat' ? 'Dipecat parti' : 'Digantung keahlian') + ': ' + perkara);
     simpan(d, {}, {});
     var E = ET(), hk = E && E.hukum ? E.hukum(jenis, perkara, jenis === 'dipecat' ? 'Fasal 20.10(d)' : 'Fasal 20.10(b)') : null;
-    var K = KB(); if (K && K.tamatPenggal) { K.tamatPenggal(); }                                     // jawatan Kabinet/EXCO hilang
+    var K = KB(); if (K && K.tamatPenggal) { K.tamatPenggal(jenis === 'dipecat' ? 'Anda dipecat daripada parti, jadi jawatan kerajaan turut hilang.' : 'Keahlian parti anda digantung, jadi jawatan kerajaan turut hilang.'); }                                     // jawatan Kabinet/EXCO hilang
     if (henti) { var hs = LH.henti(); return { ok: true, hukuman: 'dipecat', terhenti: true, bebas: false, mesej: 'Keahlian ' + p.parti + ' anda TERHENTI secara automatik (Perlembagaan ' + p.parti + ', pindaan 2022). Kerusi ' + (hs.kerusi || []).join(', ') + ' dikosongkan (Perkara 49A); PRK dalam 2 bulan. Pilih: bertanding sebagai Bebas, sertai parti lain, atau tidak bertanding.', hukumanMesej: hk && hk.mesej }; }
     var mesej = jenis === 'dipecat'
       ? 'Anda DIPECAT daripada parti (disahkan MKT).' + (wk ? ' Anda kini Ahli Politik Bebas; kerusi wakil rakyat kekal sehingga PRU (Perkara 49A), tetapi jawatan Kabinet/EXCO hilang.' : '')

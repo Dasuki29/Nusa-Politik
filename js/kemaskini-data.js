@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.90', t:'2026-12-30', r:['Sebab hilang jawatan, lawatan tapak projek, dan mod gelap dibaiki', 'Why you lost a post, project site visits, and dark mode fixes'], b:[
+      { i:'❓', w:1, ke:'tindakan:utama', t:['Kenapa anda hilang jawatan', 'Why you lost your post'], d:['Sebab dan petua dipaparkan apabila jawatan kerajaan anda hilang, sehingga anda menutupnya.', 'The reason and a tip appear when you lose a government post, until you close them.'] },
+      { i:'👷', w:2, ke:'tindakan:kerajaan', t:['Lawat tapak projek negara', 'Visit national project sites'], d:['Perdana Menteri boleh melawat tapak sekali sebulan (2 AP) supaya projek siap lebih awal.', 'The Prime Minister can visit a site once a month (2 AP) to finish a project sooner.'] }
+    ], f:[['Tulisan butang dalam mesyuarat, pidato dan debat 3D kini jelas dalam mod gelap.', 'Button text in 3D meetings, speeches and debates is now readable in dark mode.']] },
     { v:'v16.89', t:'2026-12-30', r:['Lagi simbol rosak dalam simpanan dipulihkan', 'More broken symbols in saves are repaired'], b:[], f:[['Ikon yang bertukar menjadi "ğ" kini pulih sendiri. Fail simpanan baharu tidak rosak apabila dipindahkan.', 'Icons that turned into "ğ" now repair themselves. New save files no longer break when moved.']] },
     { v:'v16.88', t:'2026-12-30', r:['Kedudukan diplomatik negara', 'The country\'s diplomatic standing'], b:[
       { i:'🌐', w:1, t:['Malaysia di mata dunia', 'Malaysia in the eyes of the world'], d:['Kad baharu di bawah peta: kedudukan diplomatik, hubungan empat blok dan perubahan terkini.', 'New card below the map: diplomatic standing, four blocs and recent changes.'] },

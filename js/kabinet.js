@@ -469,14 +469,14 @@
     simpan(k, {});
     return { ok: true };
   }
-  function tamatPenggal() {
+  function tamatPenggal(sebab) {
     var p = S() && S().loadPlayer();
     if (!p) { return null; }
     var k = getKabinet(p);
     if (!k.hasGovernmentRole && !k.lobi) { return null; }
-    var nama = k.portfolioName;
+    var nama = k.portfolioName, ph = k.hasGovernmentRole ? catatHilang(p, k, sebab || 'Dewan dibubarkan untuk pilihan raya. Semua jawatan kerajaan tamat bersama penggal.') : {};
     k.hasGovernmentRole = false; k.roleLevel = 'NONE'; k.portfolioName = ''; k.portfolioId = ''; k.acara = null; k.lobi = null; k.senatorMenteri = false; k.bulanBerjawatan = 0; k.ratingRendah = 0;
-    simpan(k, {}, { log: { tindakan: 'kabinet_tamat', nama: 'Penggal tamat' + (nama ? ': ' + nama : ''), peringkat: 'ahli' } });
+    simpan(k, {}, { patch: ph, log: { tindakan: 'kabinet_tamat', nama: 'Penggal tamat' + (nama ? ': ' + nama : ''), peringkat: 'ahli' } });
     return { mesej: nama ? 'Parlimen/Dewan dibubarkan. Jawatan ' + nama + ' tamat bersama penggal.' : '' };
   }
   function jana(k, o) {
@@ -492,11 +492,15 @@
   }
   /* ---------- KPI ---------- */
   function labelKPI(n) { return n >= 80 ? 'Cemerlang' : n >= 60 ? 'Baik' : n >= 40 ? 'Sederhana' : n >= CONFIG.RATING_RENDAH ? 'Lemah' : 'Kritikal'; }
+  /** v16.90 (baris 339): sebab hilang jawatan disimpan supaya pemain sentiasa nampak, walaupun notis terlepas. */
+  function catatHilang(p, k, sebab) { return { hilangJawatan: { nama: k.portfolioName || (TAHAP[k.roleLevel] || {}).nama || '', tahap: k.roleLevel, sebab: sebab, i: (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), tahun: p.tahun, bulan: p.bulan, bulanJawatan: k.bulanBerjawatan || 0, lihat: false } }; }
+  function hilang(p) { var x = p && p.hilangJawatan; return x && x.sebab && !getKabinet(p).hasGovernmentRole && (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1) - x.i <= 6 ? x : null; }
+  function tutupHilang() { var p = S().loadPlayer(); if (!p || !p.hilangJawatan) { return { ok: false }; } return S().applyEffects({}, { kiraTindakan: false, patch: { hilangJawatan: null } }); }
   function gugurkan(p, k, sebab) {
-    var nama = k.portfolioName;
+    var nama = k.portfolioName, ph = catatHilang(p, k, sebab);
     k.sejarah = (k.sejarah || []).concat([{ tahun: p.tahun, bulan: p.bulan, nama: nama, hasil: 'digugurkan' }]).slice(-10);
     k.hasGovernmentRole = false; k.roleLevel = 'NONE'; k.portfolioName = ''; k.portfolioId = ''; k.bulanBerjawatan = 0; k.ratingRendah = 0; k.acara = null; k.risikoRombak = 0; k.cdfBaki = 0; k.cdfBulan = 0;
-    simpan(k, { reputasi: CONFIG.ROMBAK.reputasi }, { log: { tindakan: 'rombakan', nama: 'Rombakan kabinet: digugurkan daripada ' + nama, peringkat: 'ahli' } });
+    simpan(k, { reputasi: CONFIG.ROMBAK.reputasi }, { patch: ph, log: { tindakan: 'rombakan', nama: 'Rombakan kabinet: digugurkan daripada ' + nama, peringkat: 'ahli' } });
     return { jenis: 'kabinet_rombak', mesej: 'Rombakan kabinet! ' + sebab + ' Anda digugurkan daripada ' + nama + '. Elaun dihentikan dan Reputasi -5.' };
   }
   /** v8.0: tamatkan jawatan kerajaan tanpa penalti tambahan (cth. dipecat daripada parti). Pulang { mesej } atau null. */
@@ -535,10 +539,10 @@
     if (!p) { return null; }
     var k = getKabinet(p);
     if (!k.hasGovernmentRole && !k.lobi) { return null; }
-    var adaJawatan = k.hasGovernmentRole, nama = k.portfolioName;
+    var adaJawatan = k.hasGovernmentRole, nama = k.portfolioName, rela = /^(Anda meletak jawatan|Kerusi dilepaskan|Dilantik Yang)/.test(sebab || ''), ph = adaJawatan && !rela ? catatHilang(p, k, sebab || 'Jawatan kerajaan anda ditamatkan.') : {};
     if (nama) { k.sejarah = (k.sejarah || []).concat([{ tahun: p.tahun, bulan: p.bulan, nama: nama, hasil: 'dilucut' }]).slice(-10); }
     k.hasGovernmentRole = false; k.roleLevel = 'NONE'; k.portfolioName = ''; k.portfolioId = ''; k.acara = null; k.lobi = null; k.senatorMenteri = false; k.bulanBerjawatan = 0; k.ratingRendah = 0; k.risikoRombak = 0; k.cdfBaki = 0; k.cdfBulan = 0;
-    simpan(k, {}, { log: { tindakan: 'kabinet_lucut', nama: adaJawatan ? 'Jawatan kerajaan dilucutkan' + (nama ? ': ' + nama : '') : 'Lobi portfolio ditutup', peringkat: 'ahli' } });
+    simpan(k, {}, { patch: ph, log: { tindakan: 'kabinet_lucut', nama: adaJawatan ? 'Jawatan kerajaan dilucutkan' + (nama ? ': ' + nama : '') : 'Lobi portfolio ditutup', peringkat: 'ahli' } });
     if (!adaJawatan) { return null; }                                          // hanya lobi terbuka: ditutup tanpa makluman
     return { jenis: 'kabinet_rombak', mesej: (sebab || 'Jawatan kerajaan anda ditamatkan.') + (nama ? ' Anda tidak lagi memegang jawatan ' + nama + '.' : '') };
   }
@@ -825,7 +829,7 @@
       isStateLeader: kepimpinanNegeri(p).isStateLeader, stateExcoPortfolio: kepimpinanNegeri(p).stateExcoPortfolio, pejabat: pejabatEXCO(p) };   // v13.69
   }
 
-  return { gajiJawatan: gajiJawatan,
+  return { hilang: hilang, tutupHilang: tutupHilang, gajiJawatan: gajiJawatan,
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
     kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },

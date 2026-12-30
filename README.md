@@ -435,6 +435,7 @@ node tools/ujian-parti-teras.js   # parti teras keluar gabungan, rakan DUN, WARI
 node tools/ujian-nama-gelaran.js   # tukar nama, gelaran profesional, kutipan dana bersih
 node tools/ujian-penyakit.js   # klinik, rawatan, togol, PRK waris
 node tools/ujian-diplomatik.js   # kad dunia, soal di Dewan, rapor lima ukuran
+node tools/ujian-hilang-jawatan.js   # sebab hilang jawatan, lawatan tapak projek negara
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

@@ -33,7 +33,7 @@
 
   var CONFIG = {
     LAWAT: { ap: 2, hub: 8, ip: 10 }, PBB: { ap: 2, bulan: 9, kedudukan: 4, semua: 2, ip: 15 }, OIC: { ap: 2, bulan: 11, setiap: 3, mula: 2028, oic: 10, pop: 3 },
-    SIDANG: { ap: 3, bulan: [5, 10], gagal: -2 }, PELABUR: { peluang: 0.3, luput: 3, ap: 2, asas: 0.5, rizab: 0.05, ekonomi: 0.25 },
+    TAPAK: { ap: 2, bulan: 1.5, pop: 1, ip: 5 }, SIDANG: { ap: 3, bulan: [5, 10], gagal: -2 }, PELABUR: { peluang: 0.3, luput: 3, ap: 2, asas: 0.5, rizab: 0.05, ekonomi: 0.25 },
     DANA: { mula: 30, setahun: 25, had: 120, mulaKadar: 0.1 }, SERENTAK: 2, PROJEK_AP: 3, LEWAT: 0.06, ASAS: 58, ALIR: 0.06
   };
   var UKURAN = { ekonomi: { ikon: '💹', nama: 'Ekonomi' }, integriti: { ikon: '⚖️', nama: 'Integriti' }, kesihatan: { ikon: '🏥', nama: 'Kesihatan' }, pendidikan: { ikon: '🎓', nama: 'Pendidikan' }, alam: { ikon: '🌳', nama: 'Alam sekitar' } };
@@ -146,6 +146,17 @@
     return { ok: true, mesej: z.nama + ' dilancarkan (' + C.nama + ').' };
   }
 
+  /** v16.90 (baris 337): lawatan tapak: kemajuan sebulan setengah lebih awal, kos bahagian itu dibayar sekarang. Sekali sebulan. */
+  function sebabTapak(p, x, j) {
+    var T = CONFIG.TAPAK, z = cari(PROJEK, j.id); return x.tapak === idx(p) ? 'Satu lawatan tapak sebulan.' : (Number(p.ap) || 0) < T.ap ? 'AP tidak mencukupi.' : x.dana < kosTapak(z, j) ? 'Dana pembangunan tidak cukup.' : '';
+  }
+  function kosTapak(z, j) { return !z ? 0 : b1(z.kos * (1 - CONFIG.DANA.mulaKadar) / z.bulan * (CARA[j.cara].kos || 1) * CONFIG.TAPAK.bulan); }
+  function lawatTapak(id) {
+    var T = CONFIG.TAPAK, c = sedia(T.ap), j = c.x && c.x.projek.filter(function (z) { return z.id === id; })[0], z = cari(PROJEK, id); if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (!j || !z) { return { ok: false, ralat: 'Projek tidak sah.' }; } var s = sebabTapak(c.p, c.x, j); if (s) { return { ok: false, ralat: s }; }
+    c.x.tapak = idx(c.p); c.x.dana = b1(c.x.dana - kosTapak(z, j)); j.maju = b1(Math.min(99, j.maju + 100 / z.bulan * T.bulan));
+    var r = simpan(c.x, { ap: -T.ap, ip: T.ip }, 'Lawatan tapak: ' + z.nama); if (!r.ok) { return r; } lpop(T.pop); return { ok: true, mesej: 'Anda melawat tapak ' + z.nama + '. Kerja dipercepat kira-kira enam minggu. Populariti +' + T.pop + '.' };
+  }
+
   /** v16.83 (baris 320): percepatkan projek tender terbuka yang sedang berjalan. */
   function percepat(id) {
     var c = sedia(1), j = c.x && c.x.projek.filter(function (z) { return z.id === id; })[0], z = cari(PROJEK, id); if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (!j || !z || j.cara !== 'buka') { return { ok: false, ralat: 'Projek ini tidak boleh dipercepat.' }; }
@@ -215,11 +226,11 @@
     return { x: x, blok: KL().BLOK.map(function (b) { return { kod: b.kod, ikon: b.ikon, nama: b.nama, nilai: Math.round(m.hubungan[b.kod]) }; }), ap: ap, lawatBoleh: x.lawat !== idx(p) && ap >= CONFIG.LAWAT.ap, sebabPBB: sebabPBB(p, x), sebabOIC: sebabOIC(p, x), sebabSidang: sidangBuka(p, x),
       agenda: pilihanAgenda(p).map(function (a) { return Object.assign({ peluang: Math.round(peluangAgenda(p, a) * 100) }, a); }), tawaran: x.tawar ? x.tawar.ids.map(function (i) { var z = cari(PELABUR, i); return Object.assign({ pel: { biasa: Math.round(peluangPelabur(p, z, 'biasa') * 100), tempatan: Math.round(peluangPelabur(p, z, 'tempatan') * 100), cukai: Math.round(peluangPelabur(p, z, 'cukai') * 100) } }, z); }) : [], tawarBaki: x.tawar ? CONFIG.PELABUR.luput - (idx(p) - x.tawar.idx) : 0, rundingBoleh: x.runding !== idx(p) && ap >= CONFIG.PELABUR.ap,
       fdi: x.fdi.reduce(function (t, z) { return t + z.rm; }, 0), jadual: jadual(x), kedudukan: kedudukan(x), kd: x.kd, purata: Math.round(pu), ukuran: KU.map(function (k) { return { kod: k, ikon: UKURAN[k].ikon, nama: UKURAN[k].nama, nilai: Math.round(x.v[k]) }; }), dana: x.dana,
-      projek: x.projek.map(function (j) { return Object.assign({ maju: Math.round(j.maju), henti: j.henti, cara: j.cara }, { def: cari(PROJEK, j.id) }); }), pilihan: PROJEK.filter(function (z) { return !x.projek.some(function (j) { return j.id === z.id; }); }).map(function (z) { return Object.assign({ mula: b1(z.kos * CONFIG.DANA.mulaKadar), sebab: sebabProjek(p, x, z), siap: !!x.siap[z.id] }, z); }), semasa: semasa(p), rekod: x.rekod.slice() };
+      projek: x.projek.map(function (j) { return Object.assign({ tapak: sebabTapak(p, x, j), kosTapak: kosTapak(cari(PROJEK, j.id), j), maju: Math.round(j.maju), henti: j.henti, cara: j.cara }, { def: cari(PROJEK, j.id) }); }), pilihan: PROJEK.filter(function (z) { return !x.projek.some(function (j) { return j.id === z.id; }); }).map(function (z) { return Object.assign({ mula: b1(z.kos * CONFIG.DANA.mulaKadar), sebab: sebabProjek(p, x, z), siap: !!x.siap[z.id] }, z); }), semasa: semasa(p), rekod: x.rekod.slice() };
   }
   /** Bilangan perkara yang menunggu (lencana sub-tab). */
   function menunggu(p) { if (!adalahPM(p) || !p.lpm) { return 0; } var x = getL(p); return (sidangBuka(p, x) ? 0 : 1) + (x.tawar ? 1 : 0) + (sebabPBB(p, x) ? 0 : 1) + (sebabOIC(p, x) ? 0 : 1) + (modul('MyPolitikPentasDunia', 'pentas-dunia.js') ? modul('MyPolitikPentasDunia', 'pentas-dunia.js').menunggu(p) : 0); }
 
-  return { percepat: percepat, CONFIG: CONFIG, UKURAN: UKURAN, NEGARA: NEGARA, AGENDA: AGENDA, PELABUR: PELABUR, SYARAT: SYARAT, PROJEK: PROJEK, CARA: CARA, adalahPM: adalahPM, adalahMB: adalahMB, getL: getL, kedudukan: kedudukan, lawat: lawat, ucapPBB: ucapPBB, sidangOIC: sidangOIC, tahunOIC: tahunOIC, sidang: sidang, pilihanAgenda: pilihanAgenda, rundingPelabur: rundingPelabur,
+  return { lawatTapak: lawatTapak, percepat: percepat, CONFIG: CONFIG, UKURAN: UKURAN, NEGARA: NEGARA, AGENDA: AGENDA, PELABUR: PELABUR, SYARAT: SYARAT, PROJEK: PROJEK, CARA: CARA, adalahPM: adalahPM, adalahMB: adalahMB, getL: getL, kedudukan: kedudukan, lawat: lawat, ucapPBB: ucapPBB, sidangOIC: sidangOIC, tahunOIC: tahunOIC, sidang: sidang, pilihanAgenda: pilihanAgenda, rundingPelabur: rundingPelabur,
     mulaProjek: mulaProjek, semasa: semasa, gred: gred, ayat: ayat, bonusKempen: bonusKempen, bonusWaris: bonusWaris, warisi: warisi, ketuaNegeri: ketuaNegeri, prosesBulan: prosesBulan, ringkasan: ringkasan, menunggu: menunggu };
 });

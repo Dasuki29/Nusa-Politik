@@ -45,6 +45,9 @@ function data() {
   /* malam kira undi */
   const kj = { kod: 'ketua_bahagian', jawatan: 'Ketua Bahagian', peringkat: 'bahagian', tarikh: 't', menang: true, kedudukan: 1, jadual: [{ nama: 'Haziq bin Bakri', undi: 655, pemain: true }, { nama: 'Idris bin Osman', undi: 528 }, { nama: 'Mariam binti Ali', undi: 412 }] };
   await pg.evaluate((k) => { NusaMini3D.kira(k); }, kj); await L('kira0'); await K('mula'); await siap('kira1');
+  /* v16.90: mod gelap: tulisan butang mesti kontras dengan latar */
+  const kontras = await pg.evaluate(() => { const h = document.documentElement, t = h.getAttribute('data-tema'), k = h.getAttribute('data-skema'); h.setAttribute('data-tema', 'poster'); h.setAttribute('data-skema', 'gelap'); const e = document.createElement('div'); e.className = 'mg'; e.innerHTML = '<button class="btn btn--ghost mg-x">x</button><div class="mg-bawah"><button class="btn btn--ghost">a<small>b</small></button><button class="btn">c</button></div>'; document.body.appendChild(e); const o = [...e.querySelectorAll('.btn')].map((b) => { b.style.transition = 'none'; const c = getComputedStyle(b); return c.color + c.backgroundColor; }); e.remove(); if (t) { h.setAttribute('data-tema', t); } if (k) { h.setAttribute('data-skema', k); } return o; });
+  semak(kontras.every((x) => x === 'rgb(17, 17, 17)rgb(255, 255, 255)'), 'mod gelap: ' + kontras.join(' / '));
   /* enjin gagal: masih boleh dimainkan */
   await pg.evaluate(() => { NusaDewan3D.muat = () => Promise.reject(new Error('x')); NusaMini3D.pau('uji2', 60).then((v) => { window.__z = v; }); }); await K('undi'); await siap('tanpa3d'); semak(await p(() => window.__z !== undefined), 'tanpa enjin');
   semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();

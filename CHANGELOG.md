@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v16.90 — Sebab hilang jawatan, lawatan tapak, mod gelap
+
+- Baris 339: `js/kabinet.js` hilangJawatan: sebab disimpan bagi semua laluan (rombakan, lucut, pembubaran, disiplin) dan dipaparkan 6 bulan.
+- Baris 337: `js/legasi-pm.js` lawatTapak.
+- Threads: butang babak `js/mini-3d.js` tidak terbaca dalam mod gelap; ujian kontras ditambah.
+
 ## v16.89 — Simbol "ğ" dalam simpanan
 
 - Baris 340: pulihTeks mengenali ISO-8859-9; fail eksport JSON kini ASCII sahaja.

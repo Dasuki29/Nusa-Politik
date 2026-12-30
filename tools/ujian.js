@@ -7338,6 +7338,13 @@ ujian('v16.88 baris 331: kedudukan diplomatik, Menteri Luar NPC, rapor lima ukur
   P.tetap({ ap: 20, tahun: 2029, bulan: 9, kabinet: Object.assign({}, g.MyPolitikKabinet.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI' }) }); betul(LP.ucapPBB().ok); betul(/PBB/.test(L().dunia.log[0].t) && L().dunia.log[0].n === 4, 'tindakan PM direkod'); LP.prosesBulan({ rng: () => 0.9 }); sama(L().lpm.penggal.PM.dp, D.nilai(L())); sama(LP.semasa(L()).d1, D.nilai(L())); S.clearPlayer();
 });
 
+ujian('v16.90 baris 337, 339: lawatan tapak projek negara; sebab hilang jawatan disimpan', () => {
+  const LP = g.MyPolitikLegasiPM, L = () => S.loadPlayer(), jaw = (t, n) => P.tetap({ kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: t, portfolioName: n }) });
+  P.daftar({ umur: 50 }); P.tetap({ ap: 20, tahun: 2030, bulan: 4 }); jaw('PERDANA_MENTERI', 'Perdana Menteri'); betul(LP.mulaProjek('sekolah', 'buka').ok); const d0 = LP.getL(L()).dana, r = LP.lawatTapak('sekolah'); betul(r.ok, r.ralat); betul(LP.getL(L()).projek[0].maju > 0); betul(LP.getL(L()).dana < d0); betul(!LP.lawatTapak('sekolah').ok, 'sekali sebulan'); betul(!LP.lawatTapak('tiada').ok); betul(LP.ringkasan(L()).projek[0].tapak);
+  jaw('MENTERI_BESAR', 'Menteri Besar'); KB.lucutJawatan('Menteri Besar hilang kepercayaan majoriti ADUN.'); betul(/kepercayaan/.test(KB.hilang(L()).sebab)); sama(KB.hilang(L()).nama, 'Menteri Besar'); P.tetap({ tahun: 2031 }); sama(KB.hilang(L()), null, 'luput 6 bulan');
+  jaw('MENTERI_BESAR', 'Menteri Besar'); KB.tutupHilang(); KB.lucutJawatan('Anda meletak jawatan.'); sama(KB.hilang(L()), null, 'sukarela tidak dicatat'); jaw('EXCO_NEGERI', 'EXCO'); KB.tamatPenggal(); betul(/dibubarkan/.test(KB.hilang(L()).sebab)); betul(KB.tutupHilang().ok); sama(KB.hilang(L()), null); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
