@@ -7143,6 +7143,30 @@ ujian('v16.73 enam pepijat: Kekuatan (219), keluarga dalam kabinet (241), sejara
   P.kosongkan(); P.daftar({}); const pr = PRU.getPRU(L()); pr.prnSatu = { negeri: 'Perak', tahun: 2045, bulan: 3, mulaIdx: 5, krisisSudah: false, jenis: null }; pr.aktif = null; P.tetap({ tahun: 2042, bulan: 2, pru: pr }); betul(PRU.kelayakan(L()).PARLIMEN.sebab.some((z) => /bukan PRN/.test(z))); PRU.prosesBulan({ rng: () => 0.9 }); betul(!PRU.getPRU(L()).prnSatu); sama(PRU.getPRU(L()).tahunPRU, 2045); betul(!PRU.kelayakan(L()).PARLIMEN.sebab.some((z) => /bukan PRN/.test(z)));
 });
 
+ujian('v16.75 baris 214: pulangkan mandat: siapa, had, hujah, Istana, serentak, kesan', () => {
+  const M = g.MyPolitikPembubaran, KB = g.MyPolitikKabinet, C = g.MyPolitikCalendar, L = () => S.loadPlayer(), X = () => M.ambil(L());
+  const st = (gov, kod, x, kr) => { P.daftar({ umur: 50 }); const pr = PRU.getPRU(L()); P.tetap(Object.assign({ tahun: 2029, bulan: 6, ap: 10, reputasi: 60, kerusiNasional: { tahun: 2027, bulan: 2, jumlah: 222, parti: 70, rakan: 56, kerajaan: kr !== false }, jawatanList: kod ? [{ kod: kod, jawatan: kod === 'presiden' ? 'Presiden' : 'Timbalan Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2028 }] : [], pru: Object.assign({}, pr, { aktif: null, tahunPRU: 2032, bulanPRU: 2, mulaIdx: 2027 * 12 + 2, riwayat: [{ tahun: 2027, bulan: 2, jenis: 'PRU' }], krisisSudah: true }) }, x || {})); if (gov) { P.tetap({ kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: gov }) }); } return L(); };
+  sama(M.laluan(st('', '')).join(), ''); sama(M.laluan(st('PERDANA_MENTERI', 'presiden')).join(), 'pm'); sama(M.laluan(st('MENTERI_BESAR', 'timbalan_presiden')).join(), 'mb,mohon'); sama(M.laluan(st('', 'timbalan_presiden')).join(), 'mohon'); sama(M.laluan(st('', 'presiden', {}, false)).join(), 'desak');
+  /* had */
+  st('PERDANA_MENTERI', 'presiden'); sama(M.sebab(L(), 'pm'), ''); P.tetap({ tahun: 2027, bulan: 12 }); betul(/12 bulan/.test(M.sebab(L(), 'pm'))); betul(!M.nasihat().ok);
+  /* PM: nasihat, perkenan, umum serentak */
+  st('PERDANA_MENTERI', 'presiden'); let r = M.nasihat(); betul(r.ok, r.ralat); betul(!PRU.getPRU(L()).aktif, 'belum bubar'); betul(!M.nasihat().ok, 'satu permohonan'); betul(!M.umum([]).ok, 'belum diperkenan'); P.tetap({ bulan: 7 }); let e = M.prosesBulan({ rng: () => 0 }).peristiwa; betul(/memperkenan/.test(e[0].mesej)); sama(X().mohon.fasa, 'tarikh');
+  const N = M.negeri(L()); sama(N.length, 13); sama(N.filter((z) => z.negeri === 'Sarawak')[0].jawapan, 'asing'); const sk = N.filter((z) => z.jawapan === 'setuju').map((z) => z.negeri); betul(sk.length > 0); r = M.umum(sk.concat(['Kelantan', 'Sarawak'])); betul(r.ok, r.ralat); const a = PRU.getPRU(L()).aktif; sama(a.sebab, 'pm'); betul(!a.serentak.includes('Sarawak')); sama(a.serentak.length, sk.length); sama(M.kosKempen(a, 5000), 4000); sama(M.kosKempen({}, 5000), 5000);
+  /* tarikh tidak diumumkan: diumumkan sendiri */
+  st('PERDANA_MENTERI', 'presiden'); M.nasihat(); P.tetap({ bulan: 7 }); M.prosesBulan({ rng: () => 0 }); P.tetap({ bulan: 8 }); M.prosesBulan({ rng: () => 0 }); betul(PRU.getPRU(L()).aktif, 'auto');
+  /* Istana menolak */
+  st('PERDANA_MENTERI', 'presiden'); M.nasihat(); P.tetap({ bulan: 7 }); M.prosesBulan({ rng: () => 0.999 }); sama(L().reputasi, 57); betul(!PRU.getPRU(L()).aktif); betul(/Sekali setahun/.test(M.sebab(L(), 'pm'))); betul(M.peluangIstana(L(), 'pru', 'pm') > M.peluangIstana(Object.assign({}, L(), { kerusiNasional: { parti: 50, rakan: 40, kerajaan: true } }), 'pru', 'pm'), 'hilang majoriti');
+  /* Timbalan Presiden memohon */
+  st('', 'timbalan_presiden'); betul(M.peluangHujah(L(), 'mandat') > 30, 'majoriti tipis sesuai'); r = M.mohon('mandat', { rng: () => 0.99 }); betul(r.ok && !r.jaya); sama(X().hub, 40); sama(L().ap, 8); betul(!M.mohon('mandat').ok, 'jeda');
+  st('', 'timbalan_presiden'); r = M.mohon('popular', { rng: () => 0 }); betul(r.jaya); P.tetap({ bulan: 7 }); M.prosesBulan({ rng: () => 0 }); sama(PRU.getPRU(L()).aktif.sebab, 'mandat'); sama(X().nilai.kerusi, 126);
+  /* kesan mandat */
+  const tamat = (n, kj) => { P.tetap({ tahun: 2029, bulan: 9, reputasi: 60, kerusiNasional: { tahun: 2029, bulan: 7, jumlah: 222, parti: n, rakan: 0, kerajaan: kj }, pru: Object.assign({}, PRU.getPRU(L()), { aktif: null, nasional: null, wakilBuka: null, hubunganGabungan: 50 }), pembubaran: { nilai: { jenis: 'pru', cara: 'mohon', kerusi: 126, idx: 2029 * 12 + 7 } } }); return M.prosesBulan().peristiwa[0].mesej; };
+  betul(/diperkukuh/.test(tamat(140, true))); sama(L().reputasi, 65); sama(PRU.getPRU(L()).hubunganGabungan, 60); betul(!X().nilai); betul(/kurang/.test(tamat(118, true))); sama(L().reputasi, 60); betul(/memakan diri/.test(tamat(90, false))); sama(L().reputasi, 52);
+  /* pembangkang mendesak; MB: PRN sahaja */
+  st('', 'presiden', {}, false); r = M.desak({ rng: () => 0.99 }); betul(r.ok && !r.jaya); sama(L().reputasi, 61); st('MENTERI_BESAR', ''); r = M.nasihat(); betul(r.ok, r.ralat); sama(X().mohon.jenis, 'prn'); P.tetap({ bulan: 7 }); M.prosesBulan({ rng: () => 0 }); r = M.umum([]); betul(r.ok, r.ralat); betul(PRU.getPRU(L()).aktif, 'PRN');
+  const q = M.sedia(st('', 'timbalan_presiden')); betul(q.dari <= q.hingga && q.dari > 0, JSON.stringify(q)); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -709,8 +709,8 @@
       if (!(kbN && kbN.hasGovernmentRole && ((mPBB === 'PRU' && tahapNeg) || (mPBB === 'PRN' && !tahapNeg)))) { tamatKab = K.tamatPenggal(); }
     }       // Parlimen / Dewan dibubarkan: peranan kerajaan tamat
     p = S().loadPlayer();
-    var kes = simpanPRU(pru, {}, { log: { tindakan: 'pru_isytihar', nama: 'Pilihan raya diisytiharkan (' + (sebab === 'pm' ? 'Parlimen dibubarkan PM' : sebab === 'krisis' ? 'Krisis Pembubaran Dewan' : 'tamat penggal') + ')', peringkat: 'bulan' } });
-    var ev = [{ jenis: 'pru_isytihar', mesej: pru.prnSatu ? 'DUN ' + pru.prnSatu.negeri + ' dibubarkan. PRN diadakan di negeri ini sahaja dalam 14 hari; Parlimen kekal.' : sebab === 'pm' ? 'Parlimen dibubarkan atas nasihat anda. Mandat dipulangkan kepada rakyat; hari mengundi dalam 14 hari.' : sebab === 'krisis' ? 'Krisis politik memaksa pembubaran Dewan. Pilihan raya dalam 14 hari!' : 'Penggal tamat. Pilihan raya diisytiharkan; hari mengundi dalam 14 hari.' }];
+    var kes = simpanPRU(pru, {}, { log: { tindakan: 'pru_isytihar', nama: 'Pilihan raya diisytiharkan (' + (sebab === 'pm' || sebab === 'mandat' ? 'Parlimen dibubarkan PM' : sebab === 'krisis' ? 'Krisis Pembubaran Dewan' : 'tamat penggal') + ')', peringkat: 'bulan' } });
+    var ev = [{ jenis: 'pru_isytihar', mesej: pru.prnSatu ? 'DUN ' + pru.prnSatu.negeri + ' dibubarkan. PRN diadakan di negeri ini sahaja dalam 14 hari; Parlimen kekal.' : sebab === 'mandat' ? 'Parlimen dibubarkan atas nasihat Perdana Menteri. Pilihan raya dalam 14 hari.' : sebab === 'pm' ? 'Parlimen dibubarkan atas nasihat anda. Mandat dipulangkan kepada rakyat; hari mengundi dalam 14 hari.' : sebab === 'krisis' ? 'Krisis politik memaksa pembubaran Dewan. Pilihan raya dalam 14 hari!' : 'Penggal tamat. Pilihan raya diisytiharkan; hari mengundi dalam 14 hari.' }];
     if (tamatKab && tamatKab.mesej) { ev.push({ jenis: 'kabinet', mesej: tamatKab.mesej }); }
     return { ok: !!(kes && kes.ok), peristiwa: ev };
   }
@@ -939,11 +939,12 @@
   function faktorTurun(vs) { return clamp(1 - Math.max(0, vs - 60) / 80, 0.35, 1); }
   function hariFinal(a) { return a.hari >= CONFIG.HARI - CONFIG.HARI_FINAL && a.hari < CONFIG.HARI; }
 
+  function kosT(a, t) { var PBr = modul('MyPolitikPembubaran', 'pembubaran.js'); return PBr ? PBr.kosKempen(a, t.dana) : t.dana; }   // v16.75: PRN serentak, kos −20%
   function statusTindakan(a, t, final) {
     if (a.kejutanAktif) { return { boleh: false, sebab: 'Selesaikan kejutan kempen dahulu.' }; }
     if (a.campaignDaysLeft <= 0) { return { boleh: false, sebab: 'Kempen tamat.' }; }
     if (final && !hariFinal(a)) { return { boleh: false, sebab: 'Dibuka pada hari ke-13 dan ke-14.' }; }
-    if (t.dana > a.campaignFunds) { return { boleh: false, sebab: 'Dana tidak cukup (RM ' + t.dana.toLocaleString('ms-MY') + ').' }; }
+    if (kosT(a, t) > a.campaignFunds) { return { boleh: false, sebab: 'Dana tidak cukup (RM ' + kosT(a, t).toLocaleString('ms-MY') + ').' }; }
     if (t.perluJentera && a.jentera < CONFIG.JENTERA_MIN) { return { boleh: false, sebab: 'Jentera terlalu letih (min ' + CONFIG.JENTERA_MIN + '%).' }; }
     if (t.jentera < 0 && a.jentera < -t.jentera / 2 && !t.perluJentera) { return { boleh: false, sebab: 'Jentera terlalu letih.' }; }
     if (t.id === 'derma' && a.dermaGuna >= CONFIG.DERMA_MAKS) { return { boleh: false, sebab: 'Had derma (' + CONFIG.DERMA_MAKS + ' kali) dicapai.' }; }
@@ -958,7 +959,7 @@
     function baris(t, final) {
       var st = statusTindakan(a, t, final), m = t.pengganda ? pg[t.pengganda] : 1;
       var ul = !final && t.gain && t.gain[1] > 0 && a.ulang && a.ulang.id === t.id ? faktorUlang(a.ulang.n + 1) : 1;   // v14.57
-      return { id: t.id, ikon: t.ikon, nama: t.nama, dana: t.dana, jentera: t.jentera, gain: t.gain, stress: t.stress, pengganda: m, ulang: ul, final: !!final,
+      return { id: t.id, ikon: t.ikon, nama: t.nama, dana: kosT(a, t), jentera: t.jentera, gain: t.gain, stress: t.stress, pengganda: m, ulang: ul, final: !!final,
         risiko: t.risiko || 0, jenisRisiko: t.jenisRisiko || null, boleh: st.boleh, sebab: st.sebab,
         hasil: t.id === 'derma' ? [1000, 3000] : null };
     }
@@ -982,7 +983,7 @@
 
   function guna(a, t, final, o) {
     var r = rng(o), pg = PENGGANDA[a.constituencyType], m = t.pengganda ? pg[t.pengganda] : 1, mesej;
-    a.campaignFunds -= t.dana; belanjaKempen(a, t.dana); a.jentera = clamp(a.jentera + t.jentera, 0, 100);   // v14.78: jejak perbelanjaan
+    a.campaignFunds -= kosT(a, t); belanjaKempen(a, kosT(a, t)); a.jentera = clamp(a.jentera + t.jentera, 0, 100);   // v14.78: jejak perbelanjaan
     var gain = 0, fu = 1;
     if (t.gain[1] > 0 && !final) { a.ulang = a.ulang && a.ulang.id === t.id ? { id: t.id, n: a.ulang.n + 1 } : { id: t.id, n: 1 }; fu = faktorUlang(a.ulang.n); }   // v14.57: kesan berkurang jika berulang
     var smb = t.id === 'ceramah' && o && typeof o.sambutan === 'number' && isFinite(o.sambutan) ? clamp(o.sambutan, 0, 100) / 100 : null;   // v16.04: sambutan Ceramah 3D menentukan kedudukan dalam julat yang sama

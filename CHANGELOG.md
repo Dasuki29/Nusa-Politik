@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v16.75 — Pulangkan mandat kepada rakyat
+
+- Baris 214: kad baharu "Pulangkan mandat" (Tindakan › Kerajaan bagi PM dan ketua kerajaan negeri; Tindakan › Parti bagi yang lain).
+- PM dan MB / KM / Premier menghantar nasihat. Presiden dan Timbalan Presiden parti kerajaan memujuk PM (2 AP, tiga hujah). Presiden parti pembangkang dan Ketua Pembangkang melancarkan kempen desakan.
+- Had: 12 bulan pertama penggal, sekali setahun, tiada pilihan raya atau darurat.
+- Kesediaan parti: populariti, dana, jentera, kerusi sekarang dan julat anggaran daripada 20 simulasi enjin pilihan raya.
+- Istana memutuskan pada bulan berikutnya. PM mengumumkan tarikh dan negeri sekutu yang serentak (kos tindakan kempen −20%).
+- Selepas pilihan raya: menang lebih besar, menang lebih kecil atau kalah mengubah Reputasi, Hubungan gabungan dan Tekanan Politik.
+- Modul baharu: `js/pembubaran.js`, `js/pembubaran-ui.js`. Ujian: `tools/ujian-pembubaran.js`.
+
 ## v16.74 — Caruman parti 15% dan empat pepijat
 
 - Baris 222, 236, 279: caruman kepada parti 15% (dahulu 25%), dan hanya daripada gaji wakil rakyat (ADUN, Ahli Parlimen, Senator). Gaji jawatan kerajaan dan GLC tidak dipotong.

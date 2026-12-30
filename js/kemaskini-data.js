@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v16.75', t:'2026-12-30', r:['Pulangkan mandat kepada rakyat','Return the mandate to the people'], b:[
+      { i:'🗳️', w:1, ke:'tindakan:parti', t:['Minta pilihan raya awal','Ask for an early election'], d:['Presiden dan Timbalan Presiden boleh memujuk PM membubarkan Parlimen. Pembangkang boleh mendesak.','Party presidents and deputies can persuade the PM to dissolve Parliament. The opposition can press for it.'] },
+      { i:'👑', w:5, ke:'tindakan:kerajaan', t:['Perkenan Istana','Palace consent'], d:['PM dan Menteri Besar menghantar nasihat. Keputusan tiba pada bulan berikutnya.','The PM and Menteri Besar send advice. The decision comes the next month.'] },
+      { i:'🗺️', w:3, t:['Pilihan raya serentak','Simultaneous elections'], d:['PM mengajak negeri sekutu mengadakan PRN serentak: kos kempen −20%.','The PM invites allied states to vote together: campaign costs −20%.'] }
+    ], f:[] },
     { v:'v16.74', t:'2026-12-30', r:['Caruman parti lebih adil dan empat pembaikan','Fairer party contribution and four fixes'], b:[
       { i:'💰', w:2, t:['Caruman parti 15%','15% party contribution'], d:['Hanya daripada gaji wakil rakyat. Gaji jawatan kerajaan dan GLC tidak dipotong lagi.','Only from the elected representative salary. Government and GLC pay is no longer deducted.'] },
       { i:'🏗️', w:1, ke:'tindakan:kerajaan', t:['Pejabat PM pada telefon','PM Office on phones'], d:['Tab Dunia, Projek dan Legasi kini kelihatan tanpa perlu ditatal.','The World, Projects and Legacy tabs now show without scrolling.'] }

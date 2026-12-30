@@ -38,8 +38,9 @@ function data() {
   await st(() => { const b = document.querySelector('[data-pru="exco-tab"][data-id="pm"]'); if (b) { b.click(); } }); await pg.waitForTimeout(300);
   await st(() => { const b = document.querySelector('[data-ppm="tab"][data-id="kuasa"]'); if (b) { b.click(); } }); await pg.waitForTimeout(300);
   semak(await pg.$('[data-pm="bubar"]:not([disabled])'), 'butang bubar'); await st(() => { document.querySelector('[data-pm="bubar"]').closest('.kdn-ag').id = 'uj-b'; }); await L('bubar', '#uj-b');
-  await st(() => { MyPolitikPejabatPM.perkenanDarurat = () => true; document.querySelector('[data-pm="bubar"]').click(); }); await pg.waitForSelector('#modal.is-open'); await pg.waitForTimeout(300); await L('sah', '#modal');
-  await pg.click('#modal .btn--danger'); await pg.waitForTimeout(800); semak(await st(() => { const a = MyPolitikPRU.getPRU(MyPolitikSave.loadPlayer()).aktif; return !!a && a.sebab === 'pm'; }), 'PRU bermula'); semak(await pg.$('#modal.is-open'), 'aliran PRU dibuka'); await L('pru', '#modal');
+  await st(() => { document.querySelector('[data-pm="bubar"]').click(); }); await pg.waitForTimeout(400); semak(await st(() => !!document.querySelector('.pbr-kad[open]')), 'v16.75: butang membuka kad Pulangkan mandat');
+  await st(() => { const p = MyPolitikSave.loadPlayer(), x = MyPolitikPembubaran.ambil(p); x.mohon = { jenis: 'pru', cara: 'pm', idx: p.tahun * 12 + p.bulan, fasa: 'tarikh' }; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { pembubaran: x } }); NusaUI.render(); document.querySelector('[data-pbr="umum"]').click(); }); await pg.waitForSelector('#modal.is-open'); await pg.waitForTimeout(300); await L('sah', '#modal');
+  await pg.click('#modal .btn--primary'); await pg.waitForTimeout(800); semak(await st(() => { const a = MyPolitikPRU.getPRU(MyPolitikSave.loadPlayer()).aktif; return !!a && a.sebab === 'pm'; }), 'PRU bermula'); semak(await pg.$('#modal.is-open'), 'aliran PRU dibuka'); await L('pru', '#modal');
   semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();
   console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian bubar Parlimen lulus.'); process.exit(gagal.length ? 1 : 0);
 })().catch((e) => { console.log('GAGAL:', gagal.join(' | '), e.message); process.exit(1); });

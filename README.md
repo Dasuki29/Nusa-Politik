@@ -195,6 +195,7 @@ Modul utama dalam `js/`:
 | `js/saudara.js`, `js/saudara-ui.js` | Pengajian, kerjaya, sakit, kes dan penjara adik-beradik serta ibu bapa (v16.65) |
 | `js/keluarga-politik.js` | Ibu bapa dan adik-beradik ahli politik (v16.59) |
 | `js/keluarga-politik-ui.js` | Kad dan modal keluarga politik (v16.59) |
+| `js/pembubaran.js`, `js/pembubaran-ui.js` | Pulangkan mandat: permohonan pembubaran, perkenan Istana, pilihan raya serentak, kesan mandat (v16.75) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -414,6 +415,7 @@ node tools/ujian-laju-en.js   # kelajuan mod EN: bacaan simpanan bagi satu papar
 node tools/ujian-jatuh-rakan.js   # jatuhkan parti rakan
 node tools/ujian-parti-sarawak.js   # parti sendiri di Sarawak
 node tools/ujian-kertas-undi.js   # v16.74: kertas undi parti pantas
+node tools/ujian-pembubaran.js   # v16.75: Pulangkan mandat
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

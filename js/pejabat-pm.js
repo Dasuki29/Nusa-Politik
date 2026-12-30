@@ -326,7 +326,7 @@
     };
   }
 
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getPPM: getPPM, keadaan: keadaan, perkenanDarurat: perkenanDarurat,
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getPPM: getPPM, keadaan: keadaan, perkenanDarurat: perkenanDarurat, kerajaanNegeri: kerajaanNegeri,
     jawabTitah: jawabTitah, menghadap: menghadap, istiadat: istiadat, nasihatLantik: nasihatLantik,
     jawabNegeri: jawabNegeri, peruntukan: peruntukan, mkn: mkn,
     senaraiMenteri: senaraiMenteri, arahan: arahan, teguran: teguran, calonGanti: calonGanti, ganti: ganti, mesyJemaah: mesyJemaah,
