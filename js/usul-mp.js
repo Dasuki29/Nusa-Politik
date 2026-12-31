@@ -66,7 +66,7 @@
 
   function hantar(id, jenis, o) {
     var p = S().loadPlayer(), h = halang(p); if (h === null) { return { ok: false, ralat: 'Hanya Ahli Parlimen boleh mengemukakan usul.' }; } if (h) { return { ok: false, ralat: h }; }
-    var s = sasaran(p).filter(function (z) { return z.id === id; })[0], ap = CONFIG.AP[jenis]; if (!s || !ap) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } if ((Number(p.ap) || 0) < ap) { return { ok: false, ralat: 'AP tidak mencukupi.' }; }
+    var s = sasaran(p).filter(function (z) { return z.id === id; })[0], ap = CONFIG.AP[jenis]; if (!s || !ap) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } if (id === 'pm' && jenis === 'tidak' && PR().bulanMandat && PR().bulanMandat(p) < 12) { return { ok: false, ralat: 'Tunggu 12 bulan selepas pilihan raya.' }; } if ((Number(p.ap) || 0) < ap) { return { ok: false, ralat: 'AP tidak mencukupi.' }; }   // v17.00
     var x = getU(p), r = rng(o), a = Object.assign({ sasaran: id, portfolio: s.portfolio, nama: s.nama, jenis: jenis, hari: 1 }, mula(p, s, jenis)); x.tahun = p.tahun;
     if (r() >= peluangSpeaker(id, jenis)) { x.sejarah = x.sejarah.concat([{ tahun: p.tahun, bulan: p.bulan, portfolio: s.portfolio, jenis: jenis, hasil: 'tolak' }]).slice(-8); var t = simpan(x, { ap: -ap }, label(a) + ': ditolak Speaker'); return t.ok ? { ok: true, terima: false, mesej: 'Speaker menolak usul anda. Cuba lagi tahun depan.' } : t; }
     x.aktif = a; var g = simpan(x, { ap: -ap }, label(a) + ' dikemukakan'); if (!g.ok) { return g; } var hilang = null;

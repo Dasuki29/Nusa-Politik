@@ -1,11 +1,12 @@
 /* ==========================================================================
-   Nusa Politik — js/awan-umum.js   (versi yang membuka log masuk Google kepada umum SAHAJA)
-   Pengumuman khas sekali: simpanan Google. BUANG fail ini, tag <script> dan entri sw.js pada kemas kini berikutnya (diuji dalam tools/ujian.js).
+   Nusa Politik — js/awan-umum.js   (pengumuman 7 hari: tamat sendiri selepas 7 Januari 2027)
+   Pengumuman khas sekali: simpanan Google. BUANG fail ini, tag <script> dan entri sw.js pada kemas kini pertama selepas tarikh itu (diuji dalam tools/ujian.js).
    ========================================================================== */
 (function (W) {
   'use strict';
   var D = W.document, K = 'nusa_umum_awan'; if (!W.NusaAwanUI) { return; }
   try { if (W.localStorage.getItem(K)) { return; } if (W.navigator.webdriver && !W.__UJI_UMUM__) { return; } } catch (e) { return; }
+  if (Date.now() >= Date.UTC(2027, 0, 7, 16) && !W.__UJI_UMUM__) { return; }   // 8 Januari 2027, 12 tengah malam waktu Malaysia
   var ada = false; try { ada = !!(W.MyPolitikSave && W.MyPolitikSave.loadPlayer()); } catch (e) { ada = false; } if (!ada) { return; }
   function en() { return !!(W.MyPolitikI18n && W.MyPolitikI18n.getLanguage && W.MyPolitikI18n.getLanguage() === 'EN'); }
   function T(a, b) { return en() ? b : a; }

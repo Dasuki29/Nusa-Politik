@@ -8,6 +8,8 @@
   var T = root.MyPolitikTranslations;
   if (!T || !T.tambah) { return; }
   T.tambah([
+  /* v17.00 */
+  ["Kerajaan kehilangan majoriti: {a} kerusi (ambang {b}). Usul tidak percaya hanya boleh dibentang 12 bulan selepas PRU.", "The government has lost its majority: {a} seats (threshold {b}). A no confidence motion can only be tabled 12 months after a general election."],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

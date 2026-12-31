@@ -28,7 +28,7 @@
     var p = S().loadPlayer(); if (!p || !AGAMA[a]) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } var e = semakAgama(p); if (e) { return { ok: false, ralat: e }; }
     var h = S().applyEffects({}, { kiraTindakan: false, patch: { agama: a } }); return h.ok ? { ok: true, mesej: 'Agama watak: ' + AGAMA[a].nama + '.' } : h;
   }
-  function semakAgama(p) { return p.agama ? 'Agama sudah dipilih.' : (K().getK(p).kaum || K().kaumKeluarga(p)) === 'melayu' ? 'Watak Melayu ditetapkan sebagai Islam (Perkara 160).' : ''; }
+  function semakAgama(p) { return p.agama ? 'Agama sudah dipilih.' : K().agama(p) === 'islam' && (K().getK(p).kaum || K().kaumKeluarga(p)) === 'melayu' ? 'Watak Melayu ditetapkan sebagai Islam (Perkara 160).' : ''; }
   function simpan(k, kes, log) { var r = S().applyEffects(kes || {}, { kiraTindakan: !!(kes && kes.ap), patch: { keluarga: k }, log: { tindakan: 'rumah_tangga', nama: log, peringkat: 'ahli' } }); return r && r.ok ? { ok: true } : { ok: false, ralat: r && r.ralat || 'Gagal.' }; }
   function cari(k, i) { return K().isteri(k)[Number(i) || 0] || null; }
   /* ---------- 📅 Giliran ---------- */

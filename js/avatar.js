@@ -609,5 +609,11 @@
     if (p.senat && p.senat.aktif && p.senat.aktif.jawatan === 'ydp') { return 'ydp'; }   // v14.23
     var sb = p.tamat && p.tamat.sebab; return sb === 'tyt' ? 'tyt' : sb === 'duta' ? 'duta' : sb === 'senator' && p.senat && p.senat.ydpPernah ? 'ydp' : null;
   }
-  return { rasmiDari: rasmiDari, LIST: LIST, senarai: senarai, svg: svg, pasang: pasang, cadangan: cadangan, adaKod: adaKod };
+  /** v17.00 (baris 364): avatar pemain untuk paparan. Bukan Islam: tidak dipakaikan tudung secara automatik; Ahli Politik Bebas bukan Islam tidak memakai pakaian parti. Pulang { kod, parti }. */
+  function untuk(p) {
+    var kod = p && (p.avatar || (p.demografik && p.demografik.kategoriKod)) || 'pemuda', G = typeof globalThis !== 'undefined' ? globalThis : {}, K = G.MyPolitikKeluarga, o = { kod: kod }; if (!p) { return o; }
+    var islam = true; try { islam = !K || K.agama(p) === 'islam'; } catch (e) { islam = true; } if (islam) { return o; }
+    if (p.mulaBebas) { o.parti = 'BEBAS'; } else if (kod === 'wanita' && (p.parti === 'PKR' || (KHAS[p.parti] && KHAS[p.parti].w2))) { o.kod = 'wanita2'; } return o;
+  }
+  return { untuk: untuk, rasmiDari: rasmiDari, LIST: LIST, senarai: senarai, svg: svg, pasang: pasang, cadangan: cadangan, adaKod: adaKod };
 });

@@ -144,8 +144,10 @@
   function statusEtika(p) { var E = ET(); return E ? E.getEtika(p).status : 'baik'; }
   function skorIntegriti(p) { var I = IG(); return I ? I.getIntegriti(p).skor : 70; }
   function tahunBerkhidmat(p) { var m = p && p.dinasti && Number(p.dinasti.tahunMula) ? Number(p.dinasti.tahunMula) : CONFIG.TAHUN_MULA; return Math.max(0, (parseInt(p.tahun, 10) || m) - m); }   // v14.18: waris dinasti
-  /** v13.88: bilangan gelaran tahap Datuk (Datuk persekutuan + Dato' negeri sendiri + Dato' negeri lain, maks. 5). */
-  function kiraDatuk(d) { return (d.dato ? 1 : 0) + gelaranNegeriSemua(d).length; }   // v14.55: setiap negeri bergelar dikira sekali
+  /** v13.88: bilangan gelaran tahap Datuk (Datuk persekutuan + gelaran negeri). v17.00 (baris 350): setiap gelaran negeri dikira, termasuk dua gelaran daripada negeri yang sama (Dato' dan Dato' Pahlawan). */
+  function kiraDatuk(d) {
+    var nN = d.negeriN || {}; return (d.dato ? 1 : 0) + gelaranNegeriSemua(d).reduce(function (a, x) { var r = nN[x.negeri] || {}, n = ['t1', 'ts', 't2', 't3', 't4'].filter(function (k) { return r[k] && tahapNama(x.negeri, k); }).length; return a + Math.max(1, n); }, 0);
+  }
   function cukupDatuk(d) { return kiraDatuk(d) >= CONFIG.TAHAP_DATUK; }
   function bersihRekod(p) { var E = ET(); return !E || (E.getEtika(p).salah || 0) === 0; }
 

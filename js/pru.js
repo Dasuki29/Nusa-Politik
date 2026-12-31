@@ -687,6 +687,8 @@
   /* ------------------------------------------------------------------------
      PENGISYTIHARAN
      ------------------------------------------------------------------------ */
+  /** v17.00 (baris 369, 370): bulan sejak pilihan raya terakhir (999 = belum pernah). jenis 'prn' mengira PRN juga. */
+  function bulanMandat(p, jenis) { var l = (getPRU(p).riwayat || []).filter(function (x) { return x && (jenis === 'prn' || x.jenis !== 'PRN'); }).pop(); return l ? Math.max(0, idx(p) - (l.tahun * 12 + l.bulan)) : 999; }
   function isytihar(sebab, o) {
     var p = S().loadPlayer(), pru = getPRU(p), K = modul('MyPolitikKabinet', 'kabinet.js'), r = rng(o);
     var satu = sebab === 'prn'; if (satu) { sebab = 'krisis'; if (musimPBB(p, pru) !== 'PRN' && p.dun) { pru.prnSatu = { negeri: String(p.negeri || ''), tahun: pru.tahunPRU, bulan: pru.bulanPRU, mulaIdx: pru.mulaIdx, krisisSudah: !!pru.krisisSudah, jenis: pru.jenisPBB || null }; p.pru = Object.assign({}, p.pru || {}, { prnSatu: pru.prnSatu }); } }   // v16.53
@@ -1719,7 +1721,7 @@
       bulanKePRU: pru.tahunPRU * 12 + pru.bulanPRU - idx(p), janji: janjiStatus(p), penyata: pru.penyata || null, petisyen: pru.petisyenTunggu || null };
   }
 
-  return {
+  return { bulanMandat: bulanMandat,
     namaPRN: namaPRN,
     CONFIG: CONFIG, PROFIL: PROFIL, IKON_PROFIL: IKON_PROFIL, PENGGANDA: PENGGANDA, JANJI: JANJI, TINDAKAN: TINDAKAN, FINAL: FINAL, KEJUTAN: KEJUTAN, KEJUTAN_PARTI: KEJUTAN_PARTI, KEJUTAN_PARTI_PELUANG: KEJUTAN_PARTI_PELUANG, pilihKejutan: pilihKejutan, KOS_RUNDING: KOS_RUNDING,
     setRng: function (f) { rngLalai = f || Math.random; },

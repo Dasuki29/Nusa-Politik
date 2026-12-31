@@ -38,10 +38,10 @@
     if (n.duplikat.length) { h += '<p class="note jm-amaran">⚠️ Seorang hanya boleh memegang satu jawatan: ' + esc(n.duplikat.join(', ')) + '.</p>'; }
     return h;
   }
-  function labelCalon(c) { return (c.jenis === 'anda' ? c.jawatan + ': ' : '') + c.nama + ' · K' + c.kecekapan + ' · S' + c.kesetiaan + (c.pencabar ? ' · Pencabar' : ''); }
+  function labelCalon(c) { return (c.jenis === 'anda' || /^ketua_/.test(c.kat) ? c.jawatan + ': ' : '') + c.nama + ' · K' + c.kecekapan + ' · S' + c.kesetiaan + (c.pencabar ? ' · Pencabar' : ''); }
   function pilihan(k, nilaiKini, auto, nm) {
     var agama = J.portfolioAgama(nm);   // v16.25
-    var kump = [['anda', k.parti], ['rakan', k.rakan], ['borneo', k.borneo]];
+    var kt = function (j) { return (k.tpm || []).filter(function (c) { return c.jenis === j; }); }, kump = [['anda', k.parti], ['rakan', kt('rakan').concat(k.rakan)], ['borneo', kt('borneo').concat(k.borneo)]];   // v17.00 (baris 369): ketua parti rakan yang tidak menjadi TPM boleh dilantik menteri
     return '<option value="">' + (auto ? 'Automatik' : '— Pilih —') + '</option>' + kump.map(function (g) {
       return '<optgroup label="' + esc(J.JENIS_LABEL[g[0]]) + '">' + g[1].filter(function (c) { return !agama || J.orangIslam(c.nama); }).map(function (c) { return '<option value="' + esc(c.id) + '"' + (nilaiKini === c.id ? ' selected' : '') + '>' + esc(labelCalon(c)) + '</option>'; }).join('') + '</optgroup>';
     }).join('');

@@ -30,7 +30,7 @@
   function SW(k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }
   function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
-  var CONFIG = {
+  var CONFIG = { MIN_KEDUA: 0.3,
     MAJORITI: 112,
     KESEDIAAN: { BN: { PH: 60, PN: 45, GPS: 90, GRS: 80, BEBAS: 70 }, PN: { BN: 55, PH: 15, GPS: 60, GRS: 60, BEBAS: 70 }, PH: { BN: 70, PN: 10, BEBAS: 70 } },
     TRADISI: { BN: { PH: -6, PN: -3 }, PN: { PH: -6 }, PH: { BN: -4, PN: -8 } },
@@ -51,6 +51,7 @@
     var r = S().rngBerbenih(hash((p.id || '') + '|rundingan|' + ka.tahun + '|' + ka.bulan));
     var pp = A.pecahPembangkang(p, ka, ka.pembangkang, false, 'parlimen'), gps = antara(r, CONFIG.GPS[0], CONFIG.GPS[1]), grs = antara(r, CONFIG.GRS[0], CONFIG.GRS[1]);
     var lain = Math.max(0, pp.PN - gps - grs); if (pp.PN < gps + grs) { gps = Math.min(gps, pp.PN); grs = Math.max(0, pp.PN - gps); }
+    if (g !== 'PH' && pp.PN > 0) { var had = Math.max(1, Math.round(pp.PN * CONFIG.MIN_KEDUA)); if (lain < had) { var bk = pp.PN - had, js = gps + grs; gps = js ? Math.round(bk * gps / js) : 0; grs = bk - gps; lain = had; } }   // v17.00 (baris 369): BN (atau PN) sentiasa ada dalam rundingan
     var kedua = g === 'PN' ? 'BN' : 'PN', K = CONFIG.KESEDIAAN[g], gabung = ka.parti + ka.rakan;
     var adj = ((Number(hub) || 50) - 50) * CONFIG.ADJ.hubungan + ((Number(p.reputasi) || 50) - 50) * CONFIG.ADJ.reputasi + (gabung - CONFIG.ADJ.saizAsas) * CONFIG.ADJ.saiz;
     var restu = g === 'PN' && p.parti !== 'PSENDIRI' && PASm() && PASm().restu ? PASm().restu(p) : null;

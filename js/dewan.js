@@ -44,7 +44,7 @@
     LULUS: { ip: 200, rating: 15, kestabilan: 5 },
     GAGAL: { rating: -20, kestabilan: -15, tekanan: 8 },
     GAGAL_BAJET: { rating: -30, kestabilan: -25, tekanan: 15 },
-    TP: { TUNGGAL: { asas: 0.05, min: 0.05, maks: 0.12 }, AMBANG: 30, HARI: 3, JEDA_BULAN: 12, GOYAH_ASAS: 0.42, BAHAGIAN_GOYAH: 0.25, SELAMAT: { rating: 10, kestabilan: 25, tekanan: -10 } },
+    TP: { TUNGGAL: { asas: 0.05, min: 0.05, maks: 0.12 }, AMBANG: 30, HARI: 3, MANDAT: 12, JEDA_BULAN: 12, GOYAH_ASAS: 0.42, BAHAGIAN_GOYAH: 0.25, SELAMAT: { rating: 10, kestabilan: 25, tekanan: -10 } },
     SOALAN_PELUANG: 0.6, SOALAN_DIAM: { rating: -4, tekanan: 5 },
     KESTABILAN_SUSUT: 3
   };
@@ -306,6 +306,7 @@
     var d = getDewan(p), P = PRU(), pr = P ? P.getPRU(p) : null;
     if (!aktif(p) || !adaKerajaan(p) || d.tp) { return false; }
     if ((pr && pr.aktif) || (p.prk && p.prk.aktif)) { return false; }
+    if (P && P.bulanMandat && P.bulanMandat(p) < CONFIG.TP.MANDAT) { return false; }     // v17.00: tiada usul dalam 12 bulan pertama selepas PRU
     var PMm = modul('MyPolitikPM', 'pm.js');                                           // v13.75: Pejabat PM
     if (PMm && PMm.daruratAktif && PMm.daruratAktif(p)) { return false; }               // darurat menyekat usul
     if (PMm && PMm.majoritiKurang && PMm.majoritiKurang(p) && idx(p) - d.tpTerakhir >= PMm.CONFIG.TP_JEDA_MAJORITI) { return true; }   // majoriti < 112

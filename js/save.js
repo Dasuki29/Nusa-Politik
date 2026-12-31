@@ -105,7 +105,7 @@
     return !!(p && typeof p === 'object' && typeof p.nama === 'string' && p.nama && typeof p.id === 'string' && p.id);
   }
 
-  var SENARAI_AVATAR = ['pemuda', 'puteri', 'wanita', 'biasa', 'veteran'];
+  var SENARAI_AVATAR = ['pemuda', 'puteri', 'wanita', 'wanita2', 'biasa', 'veteran'];   // v17.00 (baris 364): wanita2 = Wanita tanpa tudung
   var SY = root.MyPolitikSayap || (typeof module === 'object' && typeof require === 'function' ? (function () { try { return require('./sayap.js'); } catch (e) { return null; } })() : null);   // v5.9
   function avatarSah(k) { return SENARAI_AVATAR.indexOf(k) >= 0; }
 

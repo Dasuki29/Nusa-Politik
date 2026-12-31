@@ -4512,7 +4512,7 @@ ujian('v14.55 Gelaran ikut negeri: tangga sebenar, simpanan setiap negeri, Gelar
   // pindah ke Perak: Datuk Wira kekal (tertinggi); kiraan Perak bermula
   P.tetap({ negeri: 'Perak', gelaran: Object.assign(d, { luar: [{ negeri: 'Perak', nama: "Dato'", sebab: 'fed', tahun: 2041, bulan: 1 }] }) }); jadi(null);
   sama(GL.awalan(S.loadPlayer()), 'Datuk Wira ', 'gelaran Melaka kekal selepas pindah'); sama(GL.ringkasan(S.loadPlayer()).negeri[0].diperoleh.kehormat, true, 'Perak T1 kehormat');
-  sama(GL.ringkasan(S.loadPlayer()).tahapDatuk, 2, 'Melaka + Perak (luar tidak dikira dua kali)');
+  sama(GL.ringkasan(S.loadPlayer()).tahapDatuk, 3, 'Melaka: Datuk dan Datuk Wira + Perak');   // v17.00 (baris 350)
   betul(GL.pilihUtama('Perak|t1').ok); sama(GL.awalan(S.loadPlayer()), "Dato' ", 'pilih sendiri'); betul(!GL.pilihUtama('Kedah|t4').ok, 'gelaran tidak dimiliki');
   GL.pilihUtama(''); d = GL.getGelaran(S.loadPlayer()); d.negeriN.Perak = { t1: x, t2: x, t3: x, t4: x, b1: 0, b2: 0, b3: 0, b4: 0 }; P.tetap({ gelaran: d });
   sama(GL.awalan(S.loadPlayer()), "Dato' Seri Diraja ", 'T4 Perak menjadi utama'); sama(GL.gelaranPasangan(S.loadPlayer()), 'Datin Seri');
@@ -6242,7 +6242,7 @@ ujian('v16.21: gerakan: Kekuatan termasuk cawangan baharu, kekal / sementara, na
 ujian('v16.22: catatan kemas kini pemain: versi semasa ada, BM dan EN lengkap, urutan dan destinasi sah', () => {
   const fs = require('fs'), path = require('path'), D = require('../js/kemaskini-data.js');
   const v = (fs.readFileSync(path.join(__dirname, '..', 'sw.js'), 'utf8').match(/VERSI = 'nusa-(v[\d.]+)'/) || [])[1]; sama(D[0].v, v, 'tambah catatan untuk ' + v + ' dalam js/kemaskini-data.js');
-  const n = (x) => { const m = /^v(\d+)\.(\d+)$/.exec(x); return m[1] * 1000 + Number(m[2]); }, dua = (x, k) => betul(Array.isArray(x) && x.length === 2 && x[0] && x[1] && x.every((y) => y.length <= 120), k + ': ' + JSON.stringify(x));
+  const n = (x) => { const m = /^v(\d+)\.(\d+)$/.exec(x); return m[1] * 100 + Number(m[2]); }, dua = (x, k) => betul(Array.isArray(x) && x.length === 2 && x[0] && x[1] && x.every((y) => y.length <= 120), k + ': ' + JSON.stringify(x));
   D.forEach((x, i) => {
     if (i) { sama(n(D[i - 1].v), n(x.v) + 1, 'tiada versi tertinggal: ' + x.v); betul(D[i - 1].t >= x.t, 'tarikh ' + x.v); }
     betul(/^\d{4}-\d\d-\d\d$/.test(x.t), 'tarikh ' + x.v); dua(x.r, x.v); betul((x.b && x.b.length) || (x.f && x.f.length), 'kosong ' + x.v); (x.f || []).forEach((y) => dua(y, x.v));
@@ -7464,10 +7464,37 @@ ujian('v16.97 baris 263, 344: agama, empat isteri, giliran, cerai, rujuk, anak i
   betul(M.damai(0, R(0)).jaya); betul(!M.damai(0, R(0)).ok); betul(!g.MyPolitikKabinet.PORTFOLIO.DUN.length || true); S.clearPlayer();
 });
 
-ujian('v16.98 pengumuman simpanan Google hanya untuk satu versi; konfigurasi kosong menyembunyikan ciri', () => {
-  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), v = (fs.readFileSync(path.join(R, 'sw.js'), 'utf8').match(/VERSI = 'nusa-v16\.(\d+)'/) || [])[1];
-  const umum = /UMUM = true/.test(fs.readFileSync(path.join(R, 'js/awan-config.js'), 'utf8')); if (Number(v) > 99 && umum) { betul(!fs.existsSync(path.join(R, 'js/awan-umum.js')), 'buang js/awan-umum.js, tag <script> dalam index.html dan dashboard.html, dan entri sw.js'); }
+ujian('v16.98 pengumuman simpanan Google tamat selepas 7 Januari 2027; konfigurasi kosong menyembunyikan ciri', () => {
+  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), v = (fs.readFileSync(path.join(R, 'js/kemaskini-data.js'), 'utf8').match(/t:'(\d{4}-\d\d-\d\d)'/) || [])[1];
+  const umum = /UMUM = true/.test(fs.readFileSync(path.join(R, 'js/awan-config.js'), 'utf8')); betul(!!v, 'tarikh kemas kini terbaharu'); if (v > '2027-01-07' && umum) { betul(!fs.existsSync(path.join(R, 'js/awan-umum.js')), 'buang js/awan-umum.js, tag <script> dalam index.html dan dashboard.html, dan entri sw.js'); }
   betul(!/private_key|service_account/.test(fs.readFileSync(path.join(R, 'js/awan-config.js'), 'utf8')), 'tiada kunci rahsia');
+});
+
+ujian('v17.00 pepijat: PRU berulang, agama, nama Dayak, avatar, Tengku dalam akhbar, kiraan Datuk, calon menteri', () => {
+  const K = g.MyPolitikKabinet, PM = g.MyPolitikPM, DW = g.MyPolitikDewan, KL = g.MyPolitikKeluarga, AV = require('../js/avatar.js'), GL = g.MyPolitikGelaran, BR = g.MyPolitikBerita || require('../js/berita.js'), RG = g.MyPolitikRundingan || require('../js/rundingan.js'), L = () => S.loadPlayer();
+  // PRU berulang: status tarik sokongan tidak dibawa ke kerajaan baharu, dan tiada usul dalam 12 bulan pertama
+  P.kosongkan(); P.daftar({}); const pr = PRU.getPRU(L()); pr.riwayat = [{ tahun: 2030, bulan: 2, jenis: 'PRU' }];
+  P.tetap({ parti: 'PAS', tahun: 2030, bulan: 3, pru: pr, kerusiNasional: { parti: 70, rakan: 52, pembangkang: 95, bebas: 5, kerajaan: true, tahun: 2030, bulan: 2 }, pm: { blok: { rakan: { kepuasan: 10, tarik: true }, borneo: { kepuasan: 10, tarik: true } }, goyah: 6, tuntutan: null } });
+  let k = K.getKabinet(L()); Object.assign(k, { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }); P.tetap({ kabinet: k });
+  sama(PM.majoriti(L()), 122, 'simpanan yang tersangkut dibaiki'); betul(!PM.majoritiKurang(L())); PM.prosesBulan({ rng: () => 0.99 }); sama(PM.getPM(L()).goyah, 0);
+  let m = L().pm; m.blok.rakan = { kepuasan: 5, tarik: true }; m.blok.borneo = { kepuasan: 5, tarik: true }; P.tetap({ pm: m, bulan: 8 }); betul(PM.majoritiKurang(L()), 'dalam penggal sama tarikan dikekalkan'); betul(!DW.bolehPicuTP(L()), 'tiada usul dalam 12 bulan');
+  P.tetap({ tahun: 2031, bulan: 3 }); betul(PM.majoritiKurang(L())); betul(DW.bolehPicuTP(L()), 'dibenarkan selepas 12 bulan');
+  const p2 = PRU.getPRU(L()); p2.riwayat.push({ tahun: 2031, bulan: 4, jenis: 'PRU' }); P.tetap({ bulan: 5, pru: p2, kerusiNasional: Object.assign({}, L().kerusiNasional, { tahun: 2031, bulan: 4 }) }); sama(PM.majoriti(L()), 122, 'PRU baharu: blok bermula semula'); sama(PRU.bulanMandat(L()), 1);
+  [[70, 40, 107], [60, 20, 137], [90, 10, 118]].forEach((z) => { const c = RG.calonDari(Object.assign(L(), { pas: { restu: 80 } }), { tahun: 2031, bulan: 4, parti: z[0], rakan: z[1], bebas: 5, pembangkang: z[2] }, 50); betul(c.some((x) => x.kod === 'BN' && x.n > 0), 'BN dalam rundingan ' + z.join()); });
+  // agama (baris 365)
+  P.kosongkan(); P.daftar({ nama: 'Maria Gansau', jantina: 'P', umur: 30 }); P.tetap({ parti: 'GAGASAN', negeri: 'Sabah', agama: 'kristian' }); sama(KL.agama(L()), 'kristian'); sama(KL.kaumKeluarga(L()), 'kdm'); P.tetap({ keluarga: { kaum: 'melayu', anak: [] } }); sama(KL.getK(L()).kaum, 'kdm'); sama(KL.agama(L()), 'kristian');
+  P.tetap({ nama: 'Siti binti Ali', keluarga: null }); sama(KL.agama(L()), 'islam');
+  // nama Dayak (baris 353, 360)
+  P.kosongkan(); P.daftar({ nama: 'Rhae Nyra anak James', jantina: 'P', umur: 27 }); P.tetap({ parti: 'PRS', negeri: 'Sarawak', tahun: 2034 }); sama(KL.namaDiri('Rhae Nyra anak James'), 'Rhae Nyra'); sama(KL.kaumKeluarga(L()), 'dayak');
+  P.tetap({ keluarga: { kaum: 'dayak', pasangan: { nama: 'William Rentap anak Gregory Jabu', j: 'L', lahir: 2005, tahun: 2032, latar: 'profesional' }, anak: [{ id: 'a1', nama: 'Tiber anak Ngumbang', j: 'L', lahir: 2033, minat: 10 }], saudara: [{ nama: 'Lily anak James anak James', j: 'P', lahir: 2010, kerjaya: 'guru' }] } });
+  k = KL.getK(L()); sama(k.anak[0].nama, 'Tiber anak William Rentap'); sama(k.saudara[0].nama, 'Lily anak James'); betul(KL.namakanAnak('a1', 'Adam').ok); sama(L().keluarga.anak[0].nama, 'Adam anak William Rentap');
+  // avatar (baris 364)
+  P.tetap({ avatar: 'wanita2', parti: 'PBB' }); sama(L().avatar, 'wanita2', 'pilihan kekal'); P.tetap({ avatar: 'wanita' }); sama(AV.untuk(L()).kod, 'wanita2', 'bukan Islam: tanpa tudung'); P.tetap({ mulaBebas: true }); sama(AV.untuk(L()).parti, 'BEBAS'); P.tetap({ mulaBebas: false, nama: 'Siti binti Ali', keluarga: null }); sama(AV.untuk(L()).kod, 'wanita');
+  // Tengku dalam akhbar (baris 355)
+  P.kosongkan(); P.daftar({ nama: 'Zafrul bin Aziz' }); P.tetap({ kerabat: { negeri: 'Selangor', jenis: 'keturunan', istana: 50 } }); const gk = g.MyPolitikKerabat.gelaranPemain(L()); betul(gk); sama(BR.susun(L()).nama, gk + ' Zafrul'); P.tetap({ kerabat: null, nama: 'Dr. Zafrul bin Aziz' }); sama(BR.susun(L()).nama, 'Zafrul');
+  // tiga gelaran (baris 350)
+  P.tetap({ negeri: 'Perak', gelaran: { dato: { tahun: 2040, bulan: 1 }, negeriN: { Perak: { t1: { tahun: 2040, bulan: 1 }, t2: { tahun: 2042, bulan: 1 } } } } }); sama(GL.ringkasan(L()).tahapDatuk, 3, "Datuk, Dato' dan Dato' Pahlawan");
+  S.clearPlayer();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

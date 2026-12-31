@@ -233,6 +233,8 @@
     var s = String(n || '').trim(), s0 = s, i; for (i = 0; i < 4; i++) { s = s.replace(/^(YB|YAB|Tun|Toh Puan|Tan Sri|Puan Sri|Pehin Sri|Datuk Patinggi|Datuk Amar|Dato Sri|Tuan Guru|Datin Paduka|Datuk Seri|Dato' Sri|Dato' Seri|Dato' Paduka|Datuk|Dato'|Datin|Haji|Hajah|Dr\.?|Ir\.?|Ts\.?|Ar\.|Sr\.|Gs\.|TPr\.|Prof\.?|Ustaz|Ustazah)\s+/i, ''); }
     s = s.split(/\s+(?:bin|binti|bt\.?|b\.|a\/l|a\/p|anak)\s+/i)[0].trim(); return s || s0;
   }
+  /** v17.00 (baris 355): gelaran keturunan (Tengku, Tunku, Raja ...) kekal dalam akhbar; gelaran kurniaan dan profesional tidak. */
+  function namaAkhbar(p) { var K = modul('MyPolitikKerabat', 'kerabat.js'), g = K && K.gelaranPemain ? K.gelaranPemain(p) : '', n = pendek(p.nama); return g && n.indexOf(g + ' ') !== 0 ? g + ' ' + n : n; }
   /** v16.83 (baris 321): pemain tidak berparti (mula Bebas atau dipecat). */
   function bebasP(p) { return !!(p && (p.mulaBebas || (p.etika && p.etika.status === 'dipecat'))); }
   function pihakKerajaan(p) {
@@ -313,8 +315,8 @@
     var ringkas = baki.slice(CONFIG.SAMPING, CONFIG.SAMPING + CONFIG.RINGKAS); for (var q = 0; ringkas.length < 2; q++) { ringkas.push({ k: 'lain', d: { n: (lain + q * 3) % LAIN.length } }); }
     function bersih(x) { return { k: x.k, d: x.d }; }
     var A = modul('MyPolitikAvatar', 'avatar.js');
-    return { t: p.tahun, b: p.bulan, kj: pihakKerajaan(p), nama: pendek(p.nama), tempat: p.bahagian || p.dun || p.negeri || 'Malaysia', negeri: p.negeri || 'Malaysia', parti: bebasP(p) ? 'Bebas' : p.parti === 'PSENDIRI' && p.partiSendiri ? p.partiSendiri.sk : p.parti || 'UMNO', skor: utama.s,
-      av: { kod: p.avatar || (p.demografik && p.demografik.kategoriKod) || 'pemuda', jantina: p.demografik && p.demografik.jantina, rasmi: A && A.rasmiDari ? A.rasmiDari(p) : null }, u: bersih(utama), s: samping.map(bersih), r: ringkas.map(bersih) };
+    return { t: p.tahun, b: p.bulan, kj: pihakKerajaan(p), nama: namaAkhbar(p), tempat: p.bahagian || p.dun || p.negeri || 'Malaysia', negeri: p.negeri || 'Malaysia', parti: bebasP(p) ? 'Bebas' : p.parti === 'PSENDIRI' && p.partiSendiri ? p.partiSendiri.sk : p.parti || 'UMNO', skor: utama.s,
+      av: { kod: A && A.untuk ? A.untuk(p).kod : p.avatar || 'pemuda', jantina: p.demografik && p.demografik.jantina, rasmi: A && A.rasmiDari ? A.rasmiDari(p) : null }, u: bersih(utama), s: samping.map(bersih), r: ringkas.map(bersih) };
   }
   function getB(p) { var b = p && p.berita && typeof p.berita === 'object' ? p.berita : {}; return { edisi: Array.isArray(b.edisi) ? b.edisi : [], keratan: Array.isArray(b.keratan) ? b.keratan : [] }; }
   /** Simpan edisi (calendar.js, hujung majuBulan). */

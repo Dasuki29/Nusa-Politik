@@ -40,7 +40,7 @@
     TEGAS: { krisis: -15, pop: -3, bebas: -8 },
     RANGKAP: { elaun: 2000, stress: 2 },                                                // v14.59: PM merangkap Menteri Kewangan (sama seperti rangkap TPM)
     DARURAT: { minKrisis: 60, krisis: -35, bulan: 6, pop: -8, reputasi: -5, bebas: -20, stabil: -10 },
-    TP_JEDA_MAJORITI: 3
+    TP_JEDA_MAJORITI: 3, MANDAT: 12
   };
   var BLOK = [
     { kod: 'rakan', nama: 'Rakan gabungan (Semenanjung)' },
@@ -66,10 +66,13 @@
     return { cabinetStability: CONFIG.STABIL_AWAL, nationalCrisisLevel: CONFIG.KRISIS_AWAL, blok: { rakan: { kepuasan: CONFIG.BLOK_AWAL, tarik: false }, borneo: { kepuasan: CONFIG.BLOK_AWAL, tarik: false } },
       goyah: 0, tuntutan: null, rangkapTahun: 0, agihIdx: -99, dasarTahun: 0, tegasBulan: 0, daruratHingga: 0, daruratPenggal: '', jemaahRujuk: '', lalu: null };
   }
+  function b0() { return dasar(); }
   function getPM(p) {
     var b = dasar(), m = p && p.pm && typeof p.pm === 'object' ? p.pm : {};
     for (var f in b) { if (m[f] === undefined) { m[f] = b[f]; } }
     BLOK.forEach(function (x) { if (!m.blok[x.kod]) { m.blok[x.kod] = { kepuasan: CONFIG.BLOK_AWAL, tarik: false }; } });
+    /* v17.00 (baris 369, 370): kerajaan baharu bermula semula. Dahulu blok yang menarik sokongan kekal 'tarik' selepas PRU, jadi PRU berulang. */
+    var kn = p && p.kerusiNasional, kM = kn && isPrimeMinister(p) ? kn.tahun + '-' + kn.bulan + '|' + penggal(p) : ''; if (kM && m.mandat !== kM) { var PRm = modul('MyPolitikPRU', 'pru.js'), lamaT = BLOK.some(function (x) { return m.blok[x.kod].tarik; }); if (m.mandat || (lamaT && PRm && PRm.bulanMandat(p) < CONFIG.MANDAT)) { m.blok = b0().blok; m.goyah = 0; m.tuntutan = null; } m.mandat = kM; }
     var j = p && p.jemaah;                                                          // Jemaah baharu / selepas rombakan: kestabilan ikut Kesetiaan
     if (j && j.umum && typeof j.kesetiaan === 'number') { var kunci = (j.kunci || '') + '|' + (j.tahunRombak || 0); if (m.jemaahRujuk !== kunci) { m.jemaahRujuk = kunci; m.cabinetStability = clamp(Math.round(j.kesetiaan), 0, 100); } }
     return m;
@@ -230,7 +233,7 @@
     simpan(m, rk, null, ptR);
     lpop(d);
     var n = majoriti(S().loadPlayer());
-    if (n !== null && n < C.AMBANG) { ev.push({ jenis: 'kabinet', mesej: 'Kerajaan kehilangan majoriti: ' + n + ' kerusi (ambang ' + C.AMBANG + ').' + (daruratAktif(p) ? ' Darurat menangguhkan usul tidak percaya.' : '') }); }
+    if (n !== null && n < C.AMBANG) { ev.push({ jenis: 'kabinet', mesej: 'Kerajaan kehilangan majoriti: ' + n + ' kerusi (ambang ' + C.AMBANG + ').' + (daruratAktif(p) ? ' Darurat menangguhkan usul tidak percaya.' : modul('MyPolitikPRU', 'pru.js') && modul('MyPolitikPRU', 'pru.js').bulanMandat(p) < C.MANDAT ? ' Usul tidak percaya hanya boleh dibentang 12 bulan selepas PRU.' : '') }); }
     return { peristiwa: ev };
   }
 

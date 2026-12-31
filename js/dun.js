@@ -39,7 +39,7 @@
     LULUS: { ip: 120, rating: 12, kestabilan: 5 },
     GAGAL: { rating: -15, kestabilan: -12, tekanan: 6 },
     GAGAL_BAJET: { rating: -25, kestabilan: -20, tekanan: 12 },
-    TP: { AMBANG: 30, HARI: 3, JEDA_BULAN: 12, GOYAH_ASAS: 0.42, BAHAGIAN_GOYAH: 0.25, SELAMAT: { rating: 10, kestabilan: 25, tekanan: -10 } },
+    TP: { AMBANG: 30, HARI: 3, MANDAT: 12, JEDA_BULAN: 12, GOYAH_ASAS: 0.42, BAHAGIAN_GOYAH: 0.25, SELAMAT: { rating: 10, kestabilan: 25, tekanan: -10 } },
     SOALAN_PELUANG: 0.6, SOALAN_DIAM: { rating: -4, tekanan: 5 }, KESTABILAN_SUSUT: 3
   };
 
@@ -201,7 +201,7 @@
     var d = getSidang(p), P = PRU(), pr = P ? P.getPRU(p) : null;
     if (!aktif(p) || !adaKerajaan(p) || d.tp) { return false; }
     if ((pr && pr.aktif) || (p.prk && p.prk.aktif)) { return false; }
-    if (idx(p) - d.tpTerakhir < CONFIG.TP.JEDA_BULAN) { return false; }
+    if (idx(p) - d.tpTerakhir < CONFIG.TP.JEDA_BULAN || (P && P.bulanMandat && P.bulanMandat(p, 'prn') < CONFIG.TP.MANDAT)) { return false; }   // v17.00
     var rt = rating(p);
     return kestabilan(p) < CONFIG.TP.AMBANG || (rt !== null && rt < CONFIG.TP.AMBANG);
   }

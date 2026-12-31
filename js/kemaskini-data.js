@@ -17,6 +17,17 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.00', t:'2026-12-31', r:['PRU tidak lagi berulang beberapa kali setahun','Elections no longer repeat several times a year'], b:[], f:[
+      ['PRU berulang: tarikan sokongan lama tidak lagi dibawa ke kerajaan baharu.','Repeat elections: old withdrawn support no longer carries into a new government.'],
+      ['Tiada usul tidak percaya dalam 12 bulan pertama selepas pilihan raya.','No confidence motions in the first 12 months after an election.'],
+      ['BN sentiasa ada dalam rundingan membentuk kerajaan.','BN is always present in coalition talks.'],
+      ['Ketua parti rakan yang tidak menjadi TPM boleh dilantik sebagai menteri.','An ally party leader who is not Deputy PM can be made a minister.'],
+      ['Agama yang dipilih semasa mendaftar kini kekal dalam profil.','The religion chosen at registration now stays in your profile.'],
+      ['Nama Dayak: "anak" tidak lagi berulang, dan anak menggunakan nama bapa sebenar.','Dayak names: "anak" no longer repeats, and children carry their real father\'s name.'],
+      ['Avatar wanita tanpa tudung tidak lagi bertukar sendiri.','The avatar without a headscarf no longer changes by itself.'],
+      ['Akhbar menulis gelaran keturunan seperti Tengku.','Newspapers print hereditary titles such as Tengku.'],
+      ['Syarat 3 gelaran Datuk mengira setiap gelaran, termasuk dua dari negeri yang sama.','The 3 Datuk-title rule counts every title, including two from the same state.']
+    ] },
     { v:'v16.99', t:'2026-12-31', r:['Simpan watak dalam akaun Google','Save characters to Google'], b:[{i:'☁️',w:5,p:'cadangan',t:['Simpanan Google','Google saves'],d:['Log masuk di Menu. Watak disimpan sendiri dan ada pada semua peranti anda. Pilihan sahaja.','Sign in from the Menu. Characters save themselves and appear on all your devices. Optional.']}], f:[['Menu simpanan lebih kemas. Kod dan fail kini di bawah "Cara lain".','A tidier save menu. Codes and files are now under "Other ways".']] },
     { v:'v16.98', t:'2026-12-31', r:['Persediaan simpanan Google','Preparing Google saves'], b:[], f:[['Persediaan untuk menyimpan watak dalam akaun Google.','Preparation for saving characters to a Google account.']] },
     { v:'v16.97', t:'2026-12-31', r:['Agama dan perceraian','Religion and divorce'], b:[{i:'🕊️',w:2,ke:'profil:keluarga',t:['Pilihan agama','Choose a religion'],d:['Pilih semasa mendaftar atau di Profil › Keluarga. Hanya menentukan undang-undang keluarga.','Choose at registration or in Profile › Family. It only decides family law.']},{i:'💔',w:3,ke:'profil:keluarga',t:['Bercerai, berdamai dan rujuk','Divorce, reconcile and rujuk'],d:['Prosesnya mengikut agama watak. Anda boleh berdamai sebelum kes selesai.','The process follows the character\'s religion. You can reconcile before it ends.']},{i:'🏠',w:1,ke:'profil:keluarga',t:['Sehingga empat isteri','Up to four wives'],d:['Lelaki Islam sahaja. Setiap isteri ada Keharmonian sendiri.','Muslim men only. Each wife has her own Harmony.']}], f:[] },

@@ -1190,7 +1190,7 @@ html, body { overflow-x: clip; }
 .kl-gen.is-on { border-color: #F5C518; }
 /* v14.64: subtab Keluarga */
 .kl-ring { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 6px 0; }
-.kl-ring > div { border: 2px solid var(--border); border-radius: var(--radius); padding: 6px 8px; background: var(--pilih, #FFF6CC); color: var(--pilih-t, #111); font-size: .78rem; min-width: 0; } .kl-ring small { color: #555; }   /* v14.86: mod gelap (latar cerah, teks gelap) */
+.kl-ring > div { border: 2px solid var(--border); border-radius: var(--radius); padding: 6px 8px; background: var(--pilih, #FFF6CC); color: var(--pilih-t, #111); font-size: .78rem; min-width: 0; } .kl-ring small { color: inherit; opacity: .8; }   /* v14.86: mod gelap (latar cerah, teks gelap) */
 .kl-ring b { display: block; font-size: 1.05rem; overflow-wrap: anywhere; } .kl-ring small { display: block; }
 .kl-hbar { height: 8px !important; max-width: none !important; } .kl-hbar.is-g i { background: #22a35a; } .kl-hbar.is-r i { background: #e0533d; }
 .kl-h { margin: 12px 0 2px; font-size: .95rem; }

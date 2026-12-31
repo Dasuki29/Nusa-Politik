@@ -63,7 +63,7 @@
         var hk = k.harmoni >= H.tinggi ? 'is-g' : k.harmoni < H.rendah ? 'is-r' : '';
         h += '<div class="kl-ring"><div><span>Keharmonian</span><b>' + k.harmoni + '</b><div class="prkl-bar tyt-bar kl-hbar ' + hk + '"><i style="width:' + k.harmoni + '%"></i></div></div>' +
           '<div><span>Belanja rumah tangga</span><b>RM ' + rmT(k.belanja.jumlah) + '</b><small>' + esc('sebulan · ' + ({ sederhana: 'Sederhana', selesa: 'Selesa', mewah: 'Mewah' })[k.gaya]) + '</small></div>' +
-          '<div><span>Waris terkuat</span><b>' + (k.waris ? nm(K.getK(p).anak.filter(function (a) { return a.id === k.waris.id; })[0].nama.split(/\s+(bin|binti|a\/l|a\/p)\s+/)[0]) : '—') + '</b><small>' + (k.waris ? 'Kesediaan ' + k.waris.skor : '') + '</small></div></div>';
+          '<div><span>Waris terkuat</span><b>' + (k.waris ? nm(K.getK(p).anak.filter(function (a) { return a.id === k.waris.id; })[0].nama.split(/\s+(bin|binti|a\/l|a\/p|anak)\s+/)[0]) : '—') + '</b><small>' + (k.waris ? 'Kesediaan ' + k.waris.skor : '') + '</small></div></div>';
         h += '<p class="note">' + (k.harmoni >= H.tinggi ? 'Keluarga harmoni: Stres pulih +' + H.pulih + ' sebulan.' : k.harmoni < H.rendah ? '⚠️ Keharmonian rendah: Stres +' + H.stresNaik + ' sebulan dan risiko skandal rumah tangga.' : 'Keharmonian turun jika AP habis pada akhir bulan atau Stres tinggi.') + '</p>';
       }
       var v = k.v77 || {};
@@ -111,7 +111,7 @@
             (a.sifat === 'influencer' && a.umur >= C.DIGITAL.umur && !a.semakDigital ? ' ' + btnS('digital:' + a.id, '📱 Kempen digital', null) : '') +
             (a.umur < K.NAMA.umurAnak ? ' ' + btnS('namaAnak:' + a.id, '✏️ Nama') : '');   // v14.89
           var mn = a.menantu ? '<small>💍 <span>Menantu:</span> ' + nm(a.menantu.nama) + ' · <span>' + esc(K.LABEL_MENANTU[a.menantu.jenis] || '') + '</span>' + (a.menantu.besan ? ' · <span>Besan:</span> ' + nm(a.menantu.besan) + ' (' + esc(a.menantu.jawatanBesan) + ')' + (a.menantu.jatuh ? ' · <span class="kl-r">terpalit skandal</span>' : '') : '') + '</small>' : '';
-          var cc = a.cucu && a.cucu.length ? '<small>👶 <span>Cucu:</span> ' + a.cucu.map(function (c) { return nm(c.nama.split(/\s+(bin|binti|a\/l|a\/p)\s+/)[0]) + ' (' + c.umur + ')'; }).join(', ') + '</small>' : '';
+          var cc = a.cucu && a.cucu.length ? '<small>👶 <span>Cucu:</span> ' + a.cucu.map(function (c) { return nm(c.nama.split(/\s+(bin|binti|a\/l|a\/p|anak)\s+/)[0]) + ' (' + c.umur + ')'; }).join(', ') + '</small>' : '';
           h += baris('<b>' + (a.j === 'L' ? '👦 ' : '👧 ') + nm(a.nama) + '</b> ' + tg + '<small>' + info + '</small>' + mn + cc + bar(a.minat), b);
         });
         h += '<div class="kl-ev"><b>👨‍👩‍👧 Masa bersama anak</b> <small>' + kesanTeks({ ap: -C.MASA.ap, harmoni: C.MASA.harmoni }) + ' · <span>sekali sebulan untuk semua anak</span></small><div class="kl-calon kl-fokus">' +

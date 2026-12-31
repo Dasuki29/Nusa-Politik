@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+## v17.00 — PRU berulang dan lima pepijat (baris 350, 353, 355, 360, 364, 365, 369, 370)
+- `js/pm.js`: `p.pm.blok[].tarik`, `goyah` dan `tuntutan` kini bermula semula bagi setiap kerajaan baharu (`p.pm.mandat`). Dahulu blok yang menarik sokongan kekal selepas PRU, jadi kerajaan baharu terus hilang majoriti dan tumbang setiap tiga bulan. Simpanan yang sedang tersangkut dibaiki sendiri.
+- `js/pru.js` `bulanMandat(p, jenis)`; `dewan.js`, `dun.js`, `pembangkang.js`, `usul-mp.js`: tiada usul tidak percaya terhadap kerajaan dalam 12 bulan pertama selepas pilihan raya.
+- `js/rundingan.js`: rakan kedua (BN bagi PN, PN bagi BN) mendapat sekurang-kurangnya 30% bahagian blok (ANDAIAN), jadi tidak hilang daripada senarai rundingan.
+- `js/jemaah-ui.js`: ketua parti rakan ada dalam senarai calon portfolio.
+- `js/keluarga.js`: `bukanMelayu` (agama dipilih mengatasi andaian kaum parti); `namaDiri` mengenali "anak"; `selarasAnakDayak`.
+- `js/save.js`: `wanita2` avatar yang sah; `js/avatar.js` `untuk(p)`: pemain bukan Islam tidak dipakaikan tudung secara automatik.
+- `js/berita.js` `namaAkhbar`; `js/gelaran.js` `kiraDatuk` mengira setiap gelaran.
+- `js/awan-umum.js`: pengumuman simpanan Google tamat sendiri selepas 7 Januari 2027; ujian unit menuntut fail dibuang pada kemas kini pertama selepas itu.
+
 ## v16.99 — Simpanan Google dibuka kepada semua
 
 - `UMUM = true` dalam `js/awan-config.js`; pengumuman sekali `js/awan-umum.js` (BUANG pada versi berikutnya).

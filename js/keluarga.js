@@ -146,7 +146,9 @@
   function jantinaPemain(p) { var j = String((p && p.demografik && p.demografik.jantina) || 'L'); return /^p/i.test(j) ? 'P' : 'L'; }
   /* ---------- v16.97: agama dan senarai isteri (pasangan, pasangan2, pasangan3, pasangan4) ---------- */
   var SLOT_I = ['pasangan', 'pasangan2', 'pasangan3', 'pasangan4'], AGAMA_KAUM = { melayu: 'islam', cina: 'buddha', india: 'hindu', dayak: 'kristian', kdm: 'kristian' };
-  function agama(p) { var kk = (p.keluarga && p.keluarga.kaum) || kaumKeluarga(p); return kk === 'melayu' ? 'islam' : p.agama || AGAMA_KAUM[kk] || 'lain'; }
+  function agama(p) { var kk = (p.keluarga && p.keluarga.kaum) || kaumKeluarga(p); return kk === 'melayu' && !bukanMelayu(p) ? 'islam' : p.agama || AGAMA_KAUM[kk] || 'lain'; }
+  /** v17.00 (baris 365): agama selain Islam dipilih semasa mendaftar dan nama tanpa bin / binti: bukan keluarga Melayu walaupun partinya majoriti Melayu. */
+  function bukanMelayu(p) { return !!(p && p.agama && p.agama !== 'islam' && p.kaum !== 'melayu' && !/\b(bin|binti|bt|bte)\b/i.test(String(p.nama || ''))); }
   function isteri(k) { return SLOT_I.map(function (s) { return k[s]; }).filter(Boolean); }
   function puratakan(l) { return Math.round(l.reduce(function (a, x) { return a + x.h; }, 0) / l.length); }
   function purata(k) { var l = isteri(k); if (l.length > 1) { k.harmoni = puratakan(l); } return k; }
@@ -157,6 +159,7 @@
   function getK(p) {
     var k = p && p.keluarga && typeof p.keluarga === 'object' ? salin(p.keluarga) : {}; k.pasangan = k.pasangan || null; k.anak = Array.isArray(k.anak) ? k.anak : [];
     /* v14.64: medan baharu (simpanan lama dilengkapkan secara berbenih) */
+    if (k.kaum === 'melayu' && bukanMelayu(p)) { k.kaum = kaumKeluarga(p); }   // v17.00
     k.harmoni = isFinite(Number(k.harmoni)) && k.harmoni !== null && k.harmoni !== undefined ? clamp(Math.round(Number(k.harmoni)), 0, 100) : CONFIG.HARMONI.awal;
     k.gaya = CONFIG.BELANJA.gaya[k.gaya] ? k.gaya : 'sederhana';
     var lIs = isteri(k); if (lIs.length > 1) { lIs.forEach(function (x) { x.h = isFinite(Number(x.h)) && x.h !== null && x.h !== undefined ? clamp(Number(x.h), 0, 100) : k.harmoni; }); var bzH = k.harmoni - puratakan(lIs); if (bzH) { lIs.forEach(function (x) { x.h = clamp(x.h + bzH, 0, 100); }); } }   // v16.97
@@ -170,7 +173,7 @@
     });
     selarasBapaKeturunan(k.pasangan); k.anak.forEach(function (a) { selarasBapaKeturunan(a.menantu); });   // v15.07: "Sharifah X binti Jamal" -> "binti Syed Jamal"
     try { selarasGelaranAnak(p, k); } catch (eS) { if (typeof console !== "undefined" && globalThis.__DBG) { console.log(eS); } }   // v15.07
-    if (p) { lengkapBesar(p, k); selarasWarisLama(p, k); lengkapSaudara(p, k); }   // v14.77: ibu bapa dan adik-beradik (berbenih); v15.11: nama, hubungan
+    if (p) { selarasAnakDayak(p, k); lengkapBesar(p, k); selarasWarisLama(p, k); lengkapSaudara(p, k); }   // v14.77: ibu bapa dan adik-beradik (berbenih); v15.11: nama, hubungan
     k.amanah = Number(k.amanah) || 0;
     return k;
   }
@@ -182,12 +185,19 @@
     var n = String(p.nama || ''); if (/^(melayu|cina|india|dayak|kdm)$/.test(p.kaum || '')) { return p.kaum; }   // v16.78 (baris 314): dipilih semasa mendaftar
     if (/\b(bin|binti|bt|bte)\b/i.test(n)) { return 'melayu'; }
     if (/\ba\/[lp]\b/i.test(n)) { return 'india'; }
+    if (/\sanak\s/i.test(n)) { return 'dayak'; }   // v17.00 (baris 353)
+    var bm = bukanMelayu(p), ng = String(p.negeri || ''); if (bm) { if (p.agama === 'hindu') { return 'india'; } if (/^sabah$/i.test(ng)) { return p.agama === 'buddha' ? 'cina' : 'kdm'; } if (/^sarawak$/i.test(ng)) { return p.agama === 'buddha' ? 'cina' : 'dayak'; } }   // v17.00 (baris 365)
     var D = Dt(), w = D && D.KAUM_PARTI ? D.KAUM_PARTI[p.parti] : null, m = null, t = -1;
-    if (w) { Object.keys(w).forEach(function (k) { if (w[k] > t) { t = w[k]; m = k; } }); }
-    return m || 'melayu';
+    if (w) { Object.keys(w).forEach(function (k) { if (w[k] > t && !(bm && k === 'melayu')) { t = w[k]; m = k; } }); }
+    return m || (bm ? 'cina' : 'melayu');
   }
   function bersih(n) { return String(n || '').replace(/^(Tun|Tan Sri|Puan Sri|Toh Puan|Pehin Sri|(?:Datuk|Dato'?|Datin) (?:Seri Utama|Seri Diraja|Sri Diraja|Seri Panglima|Seri|Sri|Wira|Pahlawan|Indera|Setia|Patinggi|Amar|Paduka)|Datuk|Dato'|Datin Paduka|Datin|(?:(?:Dr|Ir|Ts|Ar|Sr|Gs|TPr)\.\s*)+)\s*/i, '').trim(); }
-  function namaDiri(n) { return bersih(n).split(/\s+(bin|binti|bt|bte|a\/l|a\/p)\s+/i)[0]; }
+  function namaDiri(n) { return bersih(n).split(/\s+(bin|binti|bt|bte|a\/l|a\/p|anak)\s+/i)[0]; }   // v17.00 (baris 353, 360): "anak" (Dayak)
+  /** v17.00 (baris 360): anak keluarga Dayak menggunakan nama bapa sebenar, bukan nama rawak. Hanya anak yang lahir dalam perkahwinan semasa. */
+  function selarasAnakDayak(p, k) {
+    if ((k.kaum || kaumKeluarga(p)) !== 'dayak' || !k.pasangan) { return; } var b = namaBapa(p, k), mula = Number(k.pasangan.tahun) || 0;
+    k.anak.forEach(function (a) { var m = /^(.+?)\s+anak\s+(.+)$/i.exec(String(a.nama || '')); if (m && !a.angkat && (jantinaPemain(p) === 'L' || Number(a.lahir) >= mula) && m[2] !== b) { a.nama = m[1] + ' anak ' + b; } });
+  }
   function namaBapa(p, k) { return jantinaPemain(p) === 'L' ? namaDiri(p.nama) : (k.pasangan ? namaDiri(k.pasangan.nama) : namaDiri(p.nama)); }
   function janaNama(r, j, kaum, umur) { var D = Dt(); try { return D && D.janaNama ? D.janaNama(r, j, null, { etnik: kaum, polos: true, umur: isFinite(Number(umur)) && umur !== null && umur !== undefined ? Number(umur) : undefined }) : (j === 'L' ? 'Ahmad' : 'Aminah'); } catch (e) { return j === 'L' ? 'Ahmad' : 'Aminah'; } }
   /** Nama anak mengikut adat penamaan keluarga (bin/binti, a/l, nama keluarga Cina). */
@@ -227,6 +237,7 @@
     if (kaum === 'melayu') { return awalAnak(p, k, j, n.split(/\s+(bin|binti)\s+/)[0]) + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
     if (kaum === 'india') { return n.split(/\s+a\/[lp]\s+/)[0] + (j === 'L' ? ' a/l ' : ' a/p ') + bapa.split(/\s+/)[0]; }
     if (kaum === 'cina') { var b = n.split(/\s+/), kel = bapa.split(/\s+/); var ix = b.length > 3 ? 1 : 0; b[ix] = kel[kel.length > 3 ? 1 : 0]; return b.join(' '); }
+    if (kaum === 'dayak') { return namaDiri(n) + ' anak ' + bapa; }   // v17.00
     return n;
   }
   function namaDinasti(p) {
@@ -277,6 +288,7 @@
     if (kaum === 'melayu') { return awalAnak(p, k, j, pertama) + (j === 'L' ? ' bin ' : ' binti ') + bapa; }
     if (kaum === 'india') { return pertama + (j === 'L' ? ' a/l ' : ' a/p ') + bapa.split(/\s+/)[0]; }
     if (kaum === 'cina') { var kel = bapa.split(/\s+/); return kel[kel.length > 3 ? 1 : 0] + ' ' + pertama; }
+    if (kaum === 'dayak') { return namaDiri(pertama) + ' anak ' + bapa; }   // v17.00
     var m = /\s+(bin|binti|a\/l|a\/p|anak)\s+.*/i.exec(String(lama || '')); return pertama + (m ? m[0] : '');
   }
   function namaPertamaAnak(p, k, a) { var kaum = k.kaum || kaumKeluarga(p), n = namaDiri(a.nama); if (kaum === 'cina') { var b = n.split(/\s+/); return b.slice(1).join(' ') || n; } return n; }

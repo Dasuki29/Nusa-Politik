@@ -94,7 +94,7 @@
       pindaBoleh: ap >= CONFIG.RUU.pinda.ap,
       bajet: st.kp ? t(true, parseInt(p.bulan, 10) !== bulanBajet ? 'Bajet Alternatif hanya pada bulan ' + bulanBajet + '.' : pb.bajetTahun === p.tahun ? 'Bajet Alternatif tahun ini sudah dibentang.' : ap < CONFIG.BAJET.ap ? 'AP tidak mencukupi.' : '') : null,
       tp: st.kp ? (pb.tp ? { aktif: pb.tp, pujuk: t(true, pb.tp.pujuk >= CONFIG.TP.pujukMaks ? 'Had pujukan dicapai.' : ap < CONFIG.TP.pujukAP ? 'AP tidak mencukupi.' : !cukup(CONFIG.TP.pujukMyr) ? 'Dana tidak mencukupi.' : '') }
-        : t(true, pb.tpTahun === p.tahun ? 'Usul Undi Tidak Percaya hanya sekali setahun.' : ap < CONFIG.TP.ap ? 'AP tidak mencukupi.' : !cukup(CONFIG.TP.myr) ? 'Dana tidak mencukupi.' : '')) : null,
+        : t(true, PRU() && PRU().bulanMandat(p) < 12 ? 'Tunggu 12 bulan selepas pilihan raya.' : pb.tpTahun === p.tahun ? 'Usul Undi Tidak Percaya hanya sekali setahun.' : ap < CONFIG.TP.ap ? 'AP tidak mencukupi.' : !cukup(CONFIG.TP.myr) ? 'Dana tidak mencukupi.' : '')) : null,
       bayangan: st.kp ? pb.bayangan : null
     };
   }
