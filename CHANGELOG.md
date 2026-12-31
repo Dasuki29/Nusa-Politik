@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## v17.27 — Lagu parti
+- `js/audio.js`: lagu PAS (dua), PKR, DAP, Bersatu dan BERSAMA disiarkan; "Jom Mengundi" bergilir untuk semua parti. Pemilik projek mengesahkan lagu ini bebas royalti. Tempat lagu BN disediakan (`lagu-bn.mp3`, `tunggu`).
+
 ## v17.26 — Muzik latar baharu
 - `js/audio.js`: mars yang dijana pelayar dibuang. Senarai bergilir: lagu parti (jika ada) dan tiga lagu latar (`assets/audio/latar-1..3.mp3`). Giliran diingati antara sesi.
 - Lagu PAS, PKR, DAP, Bersatu, BERSAMA dan BN sudah ada dalam senarai dengan `tunggu: true` sehingga kebenaran pemilik disahkan.

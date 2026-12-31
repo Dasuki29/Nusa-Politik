@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.27', t:'2026-12-31', r:['Lagu parti anda','Your party song'], b:[
+      {i:'🎶',w:5,t:['Lagu rasmi enam parti','Six official party songs'],d:['PAS, PKR, DAP, Bersatu, BERSAMA dan UMNO kini mendengar lagu parti sendiri, bergilir dengan lagu lain.','PAS, PKR, DAP, Bersatu, BERSAMA and UMNO now hear their own songs, rotating with others.']},
+      {i:'🗳️',w:2,t:['Jom Mengundi untuk semua','Jom Mengundi for everyone'],d:['Lagu ini masuk giliran untuk semua parti.','This song joins the rotation for every party.']}
+    ], f:[] },
     { v:'v17.26', t:'2026-12-31', r:['Muzik latar baharu','New background music'], b:[
       {i:'🎵',w:3,t:['Tiga lagu latar bergilir','Three rotating tracks'],d:['Mars lama dibuang. Lagu bertukar sendiri apabila tamat, dan UMNO bergilir dengan lagu partinya.','The old march is gone. Tracks change when they end, and UMNO rotates with its party song.']}
     ], f:[] },

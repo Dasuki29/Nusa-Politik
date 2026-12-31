@@ -2,8 +2,8 @@
    Nusa Politik — js/audio.js
    Pemutar muzik latar belakang (pada semua halaman).
 
-   v17.26: mars yang dijana pelayar dibuang. Setiap parti mendengar lagu partinya (jika ada) bergilir dengan tiga lagu latar umum
-     dalam assets/audio/. Lagu rasmi parti ialah hak cipta pemiliknya: siarkan hanya dengan kebenaran (lihat `tunggu` dalam LAGU_PARTI).
+   v17.26: mars yang dijana pelayar dibuang. Setiap parti mendengar lagu partinya (jika ada) bergilir dengan empat lagu umum
+     dalam assets/audio/. v17.27: pemilik projek mengesahkan lagu parti bebas royalti.
      window.MYPOLITIK_CONFIG.musicUrl mengatasi senarai ini.
 
    Pelayar menghalang main automatik. Muzik bermula apabila pemain menekan butang,
@@ -30,16 +30,15 @@
   function simpan() { try { root.localStorage.setItem(KUNCI, JSON.stringify({ on: st.on, vol: st.vol, i: st.i })); } catch (e) { /* abaikan */ } }
 
   /* ---------- v17.26: senarai lagu ----------
-     Lagu parti bergilir dengan tiga lagu latar umum. Parti BN berkongsi lagu BN; UMNO dan PAS ada lebih daripada satu lagu.
-     Entri `tunggu` belum disiarkan (fail dan kebenaran pemilik belum disahkan) dan dilangkau. */
-  var A_ = 'assets/audio/', LATAR = [{ f: 'latar-1.mp3' }, { f: 'latar-2.mp3' }, { f: 'latar-3.mp3' }], BN = { f: 'lagu-bn.mp3', tunggu: true };
+     Lagu parti bergilir dengan empat lagu umum (tiga latar dan Jom Mengundi). Parti BN berkongsi lagu BN; UMNO dan PAS ada lebih daripada satu lagu.
+     Entri `tunggu` belum disiarkan (fail belum ada) dan dilangkau. */
+  var A_ = 'assets/audio/', LATAR = [{ f: 'latar-1.mp3' }, { f: 'jom-mengundi.mp3' }, { f: 'latar-2.mp3' }, { f: 'latar-3.mp3' }], BN = { f: 'lagu-bn.mp3', tunggu: true };   // lagu BN: fail belum diterima
   var LAGU_PARTI = {
     UMNO: [{ f: 'lagu-umno.mp3' }, BN], MCA: [BN], MIC: [BN], PBRS: [BN], PPP: [BN],
-    PAS: [{ f: 'lagu-pas-1.mp3', tunggu: true }, { f: 'lagu-pas-2.mp3', tunggu: true }], PKR: [{ f: 'lagu-pkr.mp3', tunggu: true }], DAP: [{ f: 'lagu-dap.mp3', tunggu: true }],
-    BERSATU: [{ f: 'lagu-bersatu.mp3', tunggu: true }], BERSAMA: [{ f: 'lagu-bersama.mp3', tunggu: true }]
+    PAS: [{ f: 'lagu-pas-1.mp3' }, { f: 'lagu-pas-2.mp3' }], PKR: [{ f: 'lagu-pkr.mp3' }], DAP: [{ f: 'lagu-dap.mp3' }], BERSATU: [{ f: 'lagu-bersatu.mp3' }], BERSAMA: [{ f: 'lagu-bersama.mp3' }]
   };
   function partiPemain() { try { var Sv = root.MyPolitikSave, p = Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; return p ? (p.parti || 'UMNO') : ''; } catch (e) { return ''; } }
-  /** Giliran bagi satu parti: lagu parti, latar, lagu parti, latar, latar. Tanpa lagu parti: tiga lagu latar sahaja. */
+  /** Giliran bagi satu parti: lagu parti, latar, lagu parti, latar, latar. Tanpa lagu parti: lagu umum sahaja. */
   function senarai(parti) {
     var c = root.MYPOLITIK_CONFIG || {}; if (c.musicUrl) { return [c.musicUrl]; }
     var own = (LAGU_PARTI[parti] || []).filter(function (z) { return !z.tunggu; }), out = [], n = Math.max(own.length, LATAR.length); for (var i = 0; i < n; i++) { if (own[i]) { out.push(A_ + own[i].f); } if (LATAR[i]) { out.push(A_ + LATAR[i].f); } } return out;
