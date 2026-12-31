@@ -135,6 +135,6 @@
   function ringkasan(p) {
     var d = getD(p), k = d.konflik, D = k ? def(k) : null; return { peranan: peranan(p), rekod: d.rekod, konflik: k ? Object.assign({}, k, { ikon: D.ikon, usul: D.usul, pendirian: D.pendirian, baki: Math.max(0, CONFIG.BUKA - (idx(p) - k.mula)), semak: TINDAK.reduce(function (o, z) { o[z] = semak(p, z); return o; }, {}), pilihan: UNDI.map(function (v) { return { id: v, kesan: kesanUndi(k, v) }; }) }) : null };
   }
-  function menunggu(p) { var k = p && p.dunia && p.dunia.konflik; return k && !k.undi && peranan(p) ? 1 : 0; }
-  return { CONFIG: CONFIG, KONFLIK: KONFLIK, UCAP: UCAP, MAJLIS: MAJLIS, NEGARA: NEGARA, getD: getD, peranan: peranan, projek: projek, majlis: majlis, menungguRasmi: menungguRasmi, adakan: adakan, mulaKonflik: mulaKonflik, semak: semak, tindak: tindak, undi: undi, tepukan: tepukan, ucap: ucap, prosesBulan: prosesBulan, ringkasan: ringkasan, menunggu: menunggu };
+  function menunggu(p) { var k = p && p.dunia && p.dunia.konflik; var RQ = modul('MyPolitikResolusiPBB', 'resolusi-pbb.js'); return (k && !k.undi && peranan(p) ? 1 : 0) + (RQ ? RQ.menunggu(p) : 0); }
+  return { CONFIG: CONFIG, KONFLIK: KONFLIK, UCAP: UCAP, MAJLIS: MAJLIS, NEGARA: NEGARA, laras: laras, getD: getD, peranan: peranan, projek: projek, majlis: majlis, menungguRasmi: menungguRasmi, adakan: adakan, mulaKonflik: mulaKonflik, semak: semak, tindak: tindak, undi: undi, tepukan: tepukan, ucap: ucap, prosesBulan: prosesBulan, ringkasan: ringkasan, menunggu: menunggu };
 });

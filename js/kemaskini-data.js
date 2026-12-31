@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.30', t:'2027-01-01', r:['Panduan baharu, PBB dan parti','New guide, UN and party'], b:[
+      { i:'🧭', w:1, ke:'tindakan:utama', t:['Panduan 12 bulan pertama','First 12 months guide'], d:['Watak baharu mendapat satu tugasan mudah setiap bulan. Pemain lama boleh membukanya di Bantuan.','New characters get one easy task a month. Existing players can open it in Help.'] },
+      { i:'🌐', w:2, ke:'tindakan:kerajaan', t:['Malaysia di PBB','Malaysia at the UN'], d:['PM dan Menteri Luar boleh mengemukakan resolusi dan bertanding kerusi Majlis Keselamatan.','The PM and Foreign Minister can table resolutions and run for a Security Council seat.'] },
+      { i:'📜', w:3, ke:'tindakan:parti', t:['Pinda perlembagaan parti sendiri','Amend your own party constitution'], d:['Buang atau tetapkan had 3 penggal Presiden. Perlu undi 67% perwakilan dan pengesahan ROS.','Remove or set the 3-term limit for President. Needs 67% of delegates and ROS approval.'] },
+      { i:'🚪', w:5, ke:'tindakan:utama', t:['Jumpa Presiden semasa digantung','Meet the President while suspended'], d:['Minta maaf, bela diri atau guna orang tengah untuk memendekkan tempoh gantung.','Apologise, defend yourself or use a go-between to shorten the suspension.'] }
+    ], f:[['Krisis dengan negara rekaan: nota bantahan, sekatan dagangan, putus hubungan atau pasukan pengaman.','Crises with fictional countries: protest note, trade limits, cutting ties or peacekeepers.'],['Pinda tempoh jawatan Presiden parti sendiri kini juga melalui undian perwakilan.','Changing the term length of your own party President now also needs a delegate vote.']] },
     { v:'v17.29', t:'2027-01-01', r:['Pepijat pemain, haji dan umrah','Player bugs, Haj and umrah'], b:[
       { i:'✍️', w:1, ke:'tindakan:parti', t:['Presiden pilih kerusi sendiri','President picks the seat'], d:['Presiden parti menandatangani watikah sendiri untuk PRU dan PRK. Tiada lobi.','Party Presidents sign their own nomination for general and by-elections. No lobbying.'] },
       { i:'🌱', w:1, ke:'tindakan:parti', t:['Asas parti kini boleh naik','Party Base can now grow'], d:['Kekalkan Gerakan +10 ke atas. Asas naik +1 setiap 3 bulan dan tidak susut, maksimum +20.','Keep the Movement at +10 or above. Base rises +1 every 3 months and never drops, up to +20.'] },

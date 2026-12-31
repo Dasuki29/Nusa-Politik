@@ -607,7 +607,7 @@
         '<h4>Di mana saya boleh baca Perlembagaan?</h4><p>Tekan butang <b>📜 Perlembagaan</b> di bahagian atas dashboard atau pada menu utama.</p>' +
         '<h4>Bolehkah saya kembali ke bulan sebelumnya?</h4><p>Tidak. Pastikan anda sudah berpuas hati sebelum menekan butang bulan seterusnya.</p>' +
         '<h4>Kemajuan saya hilang?</h4><p>Kemajuan disimpan dalam pelayar ini sahaja dan boleh hilang jika data pelayar dipadam. Semak kad <b>🛡️ Kesihatan Simpanan</b> di Menu dan eksport sandaran (kod atau fail) dengan kerap. Butang Reset memadam semuanya.</p>' +
-        '<p style="margin-top:14px"><button type="button" class="tut-btn tut-btn--emas" data-tut-ulang="1">▶ Ulang Tutorial Interaktif</button></p>' }
+        '<p style="margin-top:14px"><button type="button" class="tut-btn tut-btn--emas" data-tut-ulang="1">▶ Ulang Tutorial Interaktif</button></p>' + (root.NusaPanduanUI ? '<p><button type="button" class="tut-btn" data-pdn-semula="1">🧭 Buka panduan 12 bulan pertama</button></p>' : '') }
     ];
   }
 
@@ -670,6 +670,7 @@
       if (ev.target === nod) { tutupBantuan(); return; }
       var b = ev.target.closest ? ev.target.closest('[data-topik]') : null;
       if (b) { cari.value = ''; pilihTopik(b.getAttribute('data-topik')); return; }
+      if (ev.target.closest && ev.target.closest('[data-pdn-semula]')) { tutupBantuan(); root.NusaPanduanUI.buat('semula'); return; }   // v17.30
       if (ev.target.closest && ev.target.closest('[data-tut-ulang]')) { tutupBantuan(); mula({ paksa: true }); }
       var bp = ev.target.closest ? ev.target.closest('[data-tut-petua]') : null;
       if (bp) { setPetua(bp.getAttribute('data-tut-petua') === '1'); kodeks.topik = topikTopik(profilSemasa()); pilihTopik('lanjutan'); return; }   // v14.53

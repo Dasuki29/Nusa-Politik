@@ -544,6 +544,7 @@
 
     var PYc = muat('MyPolitikPenyakit', 'penyakit.js'); if (PYc) { peristiwa = peristiwa.concat(PYc.prosesBulan().peristiwa || []); }   // v16.85 (baris 328)
     var IBc = muat('MyPolitikIbadah', 'ibadah.js'); if (IBc) { peristiwa = peristiwa.concat(IBc.prosesBulan().peristiwa || []); }   // v17.29
+    var PPc = muat('MyPolitikPindaPerlembagaan', 'pinda-perlembagaan.js'); if (PPc) { peristiwa = peristiwa.concat(PPc.prosesBulan().peristiwa || []); }   // v17.30 (baris 220)
     var JW = muat('MyPolitikJawatan', 'jawatan.js');                                           // v6.8: penggal tamat (jawatan tidak dipertahankan luput)
     if (JW && JW.kemaskiniPenggal) { peristiwa = peristiwa.concat(JW.kemaskiniPenggal().peristiwa || []); }
     var MIS = muat('MyPolitikMisi', 'misi.js');                                                 // v6.7: Undi Tidak Percaya sayap
@@ -657,7 +658,7 @@
     var KEM = muat('MyPolitikKementerian', 'kementerian.js');                                    // v13.77: kementerian generik (Pendidikan, Kesihatan, Ekonomi)
     [['MyPolitikKPM', 'kpm.js'], ['MyPolitikKKM', 'kkm.js'], ['MyPolitikKE', 'ke.js'], ['MyPolitikKPKT', 'kpkt.js'], ['MyPolitikSabahKM', 'sabah-km.js'], ['MyPolitikSarawakPremier', 'sarawak-premier.js'], ['MyPolitikMBKM', 'mb-km.js']].forEach(function (x) { muat(x[0], x[1]); });
     if (KEM && KEM.senarai) { KEM.senarai().forEach(function (mk) { peristiwa = peristiwa.concat(mk.prosesBulan().peristiwa || []); }); }
-    var PDn = muat('MyPolitikPentasDunia', 'pentas-dunia.js'); if (PDn) { peristiwa = peristiwa.concat(PDn.prosesBulan().peristiwa || []); }   // v16.63: konflik dunia dan undian PBB
+    var PDn = muat('MyPolitikPentasDunia', 'pentas-dunia.js'); if (PDn) { peristiwa = peristiwa.concat(PDn.prosesBulan().peristiwa || []); } var RPn = muat('MyPolitikResolusiPBB', 'resolusi-pbb.js'); if (RPn) { peristiwa = peristiwa.concat(RPn.prosesBulan().peristiwa || []); }   // v16.63: konflik dunia dan undian PBB
     var IGT = muat('MyPolitikIntegriti', 'integriti.js');                                       // v7.58: Whip, Disiplin Parti & Audit SPRM
     if (IGT && IGT.prosesBulan) { peristiwa = peristiwa.concat(IGT.prosesBulan().peristiwa || []); }
     var MDA = muat('MyPolitikMedia', 'media.js');                                                // v7.59: Jentera Media Digital (sidang media rawak, persepsi)

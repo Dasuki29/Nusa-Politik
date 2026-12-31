@@ -57,6 +57,7 @@
     { id: 'tokoh_negara', ikon: '🌏', nama: 'Tokoh Seluruh Negara', huraian: 'Gelaran daripada 3 negeri lain.' },
     { id: 'bebas_tiga', ikon: '🏠', nama: 'Tiga Penggal Bebas', huraian: 'Memegang kerusi sebagai wakil Bebas selama 3 penggal.' },
     { id: 'bebas_penentu', ikon: '⚖️', nama: 'Penentu Kerajaan', huraian: 'Menyokong kerajaan sebagai wakil Bebas ketika Dewan tergantung.' },   // v16.41
+    { id: 'orang_baharu', ikon: '🧭', nama: 'Orang Baharu', huraian: 'Selesaikan panduan 12 bulan pertama.' },   // v17.30
     { id: 'suara_dunia', ikon: '🕊️', nama: 'Suara Dunia', huraian: 'Capai kedudukan diplomatik 75 sebagai Perdana Menteri atau Menteri Luar Negeri.' },   // v16.88
     { id: 'tun', ikon: '🎖️', nama: 'Tun', huraian: 'Dikurniakan gelaran Tun.' },
     { id: 'suara_rakyat', ikon: '📢', nama: 'Suara Rakyat', huraian: 'Selesaikan 20 keluhan / isu tempatan.' },
@@ -224,6 +225,7 @@
     var gl = p.gelaran || {};
     if (p.khidmat && p.khidmat.bilPenggal >= 3) { buka('bebas_tiga'); } if (p.khidmat && p.khidmat.jumPenentu) { buka('bebas_penentu'); }   // v16.41
     if (Array.isArray(gl.luar) && gl.luar.length >= NEGERI_SASAR) { buka('tokoh_negara'); }
+    if (p.panduan && p.panduan.n >= 12) { buka('orang_baharu'); }
     if (gl.tun) { buka('tun'); }
     if (p.dunia && Number(p.dunia.puncak) >= 75) { buka('suara_dunia'); }
     if (/^(kawasan_selesai|kawasan_dana|isu_dana)$/.test(tindakan) && l0 && l0.tindakan === tindakan) { jej.keluhan += 1; }

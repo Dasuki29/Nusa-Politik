@@ -632,7 +632,7 @@
     if (!LOMPAT && window.MyPolitikKeluargaPolitik) { window.MyPolitikKeluargaPolitik.mulakan(profil); }   // v16.59 (baris 193)
     var ktEl = $('s-keturunan');   // v14.93: Keturunan (js/kerabat.js)
     if (ktEl && ktEl.value === 'kerabat' && window.MyPolitikKerabat) { var kbB = window.MyPolitikKerabat.dariBorang(profil); if (!kbB) { el.formError.textContent = 'Kerabat Diraja hanya untuk watak Melayu di negeri beraja (Perlis, Kedah, Kelantan, Terengganu, Perak, Pahang, Selangor, Negeri Sembilan, Johor).'; return; } profil.kerabat = kbB; }
-    if (!LOMPAT && S.garamBaharu) { profil.garam = S.garamBaharu(); }   // v17.29 (baris 232)
+    if (!LOMPAT && S.garamBaharu) { profil.garam = S.garamBaharu(); if (window.MyPolitikPanduan) { window.MyPolitikPanduan.mulakan(profil); } }   // v17.29 (baris 232)
     if (LOMPAT && window.MyPolitikLompat) { var lamaLp = S.loadPlayer(); if (lamaLp && lamaLp.lompatTertunda) { profil = window.MyPolitikLompat.gabung(lamaLp, profil); } }   // v13.51: lompat parti
     var hasil = S.savePlayer(profil);
     if (!hasil.ok) { el.formError.textContent = hasil.ralat; return; }
@@ -1196,7 +1196,7 @@
     var gKawasan = luarP ? '' : gKaw + ui('NusaProjekKawasan_UI') + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');
     if (gKerajaan && W.MyPolitikPRU && W.MyPolitikPRU.adalahPresiden && W.MyPolitikPRU.adalahPresiden(p) && W.MyPolitikPejabatPM && !W.MyPolitikPejabatPM.keadaan(p).aktif) { gKerajaan += '<p class="note">🔒 Projek mega negara dan ucapan di PBB dibuka apabila anda menjadi Perdana Menteri.</p>'; }   // v16.74 (baris 234)   // v14.92: Dana Rizab
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */
-    var sg = PB.segera || ''; h += PB.banner + bannerHilang(p) + bannerDisiplin(p) + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kadROS(p) : '') + (sg ? '<div class="tn-segera">' + sg + '</div>' : '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
+    var sg = PB.segera || ''; h += PB.banner + bannerHilang(p) + bannerDisiplin(p) + (W.NusaJumpaUI ? W.NusaJumpaUI.kad(p) : '') + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kadROS(p) : '') + (sg ? '<div class="tn-segera">' + sg + '</div>' : '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
     var cip = [];
     if (peg) {
       var c = I.getCabaranAktif();
@@ -1216,14 +1216,14 @@
     var LBL = { utama: '⚡ Utama', kawasan: '🏛️ Kawasan', kerajaan: '💼 Kerajaan', parti: '📣 Parti', media: gMedia ? '📡 Media &amp; Aset' : '💼 Aset' };
     var bil = { kawasan: nKel, parti: (misiAh.match(/class="choice"[^>]*data-fk="(ms|ts):[^"]*">/g) || []).length };
     var aktif = subTindakan(), menuTel = aktif === 'menu' && !!(W.NusaSusun && W.NusaSusun.menu()); if (!menuTel && !ada[aktif]) { aktif = 'utama'; }
-    if (!menuTel) { h += '<button type="button" class="tn-balik" data-act="tn-sub" data-v="menu"><span aria-hidden="true">‹</span> <span>' + LBL[aktif] + '</span></button>'; } else { h += (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + '<h2 class="ss-h">Semua tindakan</h2>'; }   // v16.50 (baris 163): akhbar terus kelihatan pada menu telefon
+    if (!menuTel) { h += '<button type="button" class="tn-balik" data-act="tn-sub" data-v="menu"><span aria-hidden="true">‹</span> <span>' + LBL[aktif] + '</span></button>'; } else { h += (W.NusaPanduanUI ? W.NusaPanduanUI.kad(p) : '') + (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + '<h2 class="ss-h">Semua tindakan</h2>'; }   // v16.50 (baris 163): akhbar terus kelihatan pada menu telefon
     h += '<div class="tn-seg tn-seg--sub' + (menuTel ? ' is-menu' : '') + '" role="tablist" aria-label="Kategori tindakan">' + SUB_TINDAKAN.filter(function (k) { return ada[k]; }).map(function (k) {
       return '<button type="button" role="tab" class="tn-seg__b' + (k === aktif ? ' is-on' : '') + '" aria-selected="' + (k === aktif) + '" data-act="tn-sub" data-v="' + k + '">' + LBL[k] + (bil[k] ? '<i>' + bil[k] + '</i>' : '') + '</button>';
     }).join('') + '</div>';
     /* Utama: tindakan teras (grid padat) */
     if (luarP) { senarai = []; }
     var syor = luarP ? '' : syorTindakan(p, senarai);
-    var u = (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + (W.NusaLebihUI ? W.NusaLebihUI.kad(p) : '') + (luarP ? panelLuarParti(p, 'Tiada aktiviti parti') : '') + '<section class="card tn-utama"' + (luarP ? ' hidden' : '') + '><h2 class="card__title" style="margin:0 0 4px">' + (peg ? 'Tindakan Pemegang Jawatan' : 'Tindakan Akar Umbi') + '</h2>' +
+    var u = (W.NusaPanduanUI ? W.NusaPanduanUI.kad(p) : '') + (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + (W.NusaLebihUI ? W.NusaLebihUI.kad(p) : '') + (luarP ? panelLuarParti(p, 'Tiada aktiviti parti') : '') + '<section class="card tn-utama"' + (luarP ? ' hidden' : '') + '><h2 class="card__title" style="margin:0 0 4px">' + (peg ? 'Tindakan Pemegang Jawatan' : 'Tindakan Akar Umbi') + '</h2>' +
       '<p class="note">' + (peg ? 'Jawatan semasa: <b>' + esc(p.jawatan) + '</b>. Jaga sokongan akar umbi dan perwakilan.' : statusAhli(p).pecat ? 'Bina nama anda sendiri di kawasan. Anda bertanding sebagai calon Bebas, tanpa jentera parti.' : 'Bina pengaruh di peringkat cawangan untuk membuka kelayakan bertanding.') + '</p><div class="choice-list tn-grid">';
     senarai.forEach(function (t) {
       var apT = t.kos && t.kos.ap ? t.kos.ap + ' AP' : 'Buat';                                // v16.19: butang AP tersendiri pada telefon (css/telefon.css, js/telefon.js)
@@ -2331,7 +2331,7 @@
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
     if (W.MyPolitikKeluargaUI && W.MyPolitikKeluargaUI.selepasBulan) { await W.MyPolitikKeluargaUI.selepasBulan(); } if (W.NusaKeluargaPolitikUI) { await W.NusaKeluargaPolitikUI.selepasBulan(); }   // v16.58 (baris 193): notis kelahiran
     if (W.NusaSaudaraUI) { await W.NusaSaudaraUI.selepasBulan(); }   // v16.65 (baris 205)
-    if (W.NusaPentasDunia) { await W.NusaPentasDunia.selepasBulan(); }   // v16.63 (baris 196): perasmian projek yang baru siap
+    if (W.NusaPentasDunia) { await W.NusaPentasDunia.selepasBulan(); if (W.NusaResolusiPBB) { await W.NusaResolusiPBB.selepasBulan(); } }   // v16.63 (baris 196): perasmian projek yang baru siap
     if (W.MyPolitikBebasUI && W.MyPolitikBebasUI.selepasBulan) { await W.MyPolitikBebasUI.selepasBulan(r.peristiwa); }     // v15.17: wakil Bebas pilih kedudukan
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)
     if (W.NusaIntegriti_UI && W.NusaIntegriti_UI.selepasBulan) { await W.NusaIntegriti_UI.selepasBulan(r.peristiwa); }     // v7.58: Whip & Audit SPRM

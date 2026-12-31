@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v17.30 — Panduan 12 bulan, Malaysia di PBB, pinda perlembagaan, jumpa Presiden (baris 220, 224, 227, 229)
+- **227** js/panduan.js, js/panduan-ui.js: 12 tugasan, satu sebulan, IP +2; watak baharu sahaja (dibuka semula di Bantuan); istilah boleh ditekan; pencapaian "Orang Baharu".
+- **220** js/pinda-perlembagaan.js: usul (2 AP), 3 bulan memujuk, undian ≥ 67%, ROS 2 bulan. Buang had: Integriti −5; tetapkan had: +5; tempoh 3 atau 5 tahun. Ditolak: Perwakilan −4, risiko dicabar +10% selama 12 bulan. Jeda 24 bulan.
+- **224** js/jumpa-presiden.js, js/jumpa-ui.js: maaf (−4 bulan), bela diri (tamat), orang tengah (−3 bulan); 2 AP, sekali 3 bulan; tidak untuk kes rasuah.
+- **229** js/resolusi-pbb.js, js/resolusi-pbb-ui.js: resolusi tahunan dengan undian 3D, kerusi Majlis Keselamatan 2 tahun, veto kuasa besar rekaan, hutang undi, krisis tanpa isytihar perang.
+- Ujian: 483 ujian unit; tools/ujian-panduan.js.
+
 ## v17.29 — Pepijat pemain dan penambahan kecil (baris 225, 232, 237, 243, 245, 250, 284, 291, 299, 405, 407, 415, 419, 420, 423, 426, 428, 429, 430, 432, 433)
 - **Presiden (433)**: menamakan diri terus di mana-mana kerusi dalam PRU dan PRK, tanpa IP minimum atau jawatankuasa. Kuota gabungan masih terpakai jika parti dalam gabungan.
 - **Solo (430)**: kuota kerusi gabungan (PAS, PKR, DAP, GPS dan lain-lain) tidak terpakai apabila parti bersendirian.
