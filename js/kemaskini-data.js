@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.31', t:'2027-01-01', r:['Pepijat PM dan Sarawak','PM and Sarawak fixes'], b:[
+      { i:'🏛️', w:1, ke:'dewan', t:['Majoriti PM kekal selepas PRN','PM majority survives state polls'], d:['Kerusi Parlimen tidak lagi berubah selepas PRN Sabah atau Sarawak. Simpanan lama dibetulkan sendiri.','Parliament seats no longer change after a Sabah or Sarawak state election. Old saves are fixed automatically.'] },
+      { i:'👑', w:2, ke:'tindakan:parti', t:['PM boleh membentuk kerajaan Sarawak','PM can form the Sarawak government'], d:['Kekal dalam Kabinet. Timbalan Presiden parti anda menjadi Premier.','Stay in the Cabinet. Your Deputy President becomes Premier.'] }
+    ], f:[['Butang tindakan yang ditutup kini kelabu dan bergaris putus.','Closed action buttons are now grey with a dashed border.']] },
     { v:'v17.30', t:'2027-01-01', r:['Panduan baharu, PBB dan parti','New guide, UN and party'], b:[
       { i:'🧭', w:1, ke:'tindakan:utama', t:['Panduan 12 bulan pertama','First 12 months guide'], d:['Watak baharu mendapat satu tugasan mudah setiap bulan. Pemain lama boleh membukanya di Bantuan.','New characters get one easy task a month. Existing players can open it in Help.'] },
       { i:'🌐', w:2, ke:'tindakan:kerajaan', t:['Malaysia di PBB','Malaysia at the UN'], d:['PM dan Menteri Luar boleh mengemukakan resolusi dan bertanding kerusi Majlis Keselamatan.','The PM and Foreign Minister can table resolutions and run for a Security Council seat.'] },

@@ -146,7 +146,7 @@
     if (U().render) { U().render(); }
   });
   var st = W.document.createElement('style');
-  st.textContent = '.pdk-tahap{margin:4px 0 6px;font-size:1rem}.pdk-o{display:flex;width:100%;gap:10px;align-items:center;min-height:48px;margin-top:6px;padding:6px 10px;text-align:left;background:var(--bg-elev-1,#fff);color:var(--text,#111);border:2.5px solid var(--border,#111);border-radius:10px;font:inherit}.pdk-o i{font-style:normal;font-size:1.2rem}.pdk-o small{display:block}.pdk-pe{border:2px solid var(--gold,#f5b400);background:rgba(245,180,0,.12);border-radius:10px;padding:8px 10px;margin:8px 0}' +
+  st.textContent = '.pdk-tahap{margin:4px 0 6px;font-size:1rem}.pdk-o{display:flex;width:100%;gap:10px;align-items:center;min-height:48px;margin-top:6px;padding:6px 10px;text-align:left;background:var(--bg-elev-1,#fff);color:var(--text,#111);border:2.5px solid var(--border,#111);border-radius:10px;font:inherit}.pdk-o i{font-style:normal;font-size:1.2rem}.pdk-o small{display:block}.pdk-o:disabled{background:#E6E6EA;color:#55555F;border-color:#85858F;border-style:dashed;cursor:not-allowed}.pdk-o:disabled small{color:var(--text,#111);opacity:.88}html[data-skema="gelap"] .pdk-o:disabled{background:#1B1F29;color:#A3A8B8;border-color:#6B7186}.pdk-o:disabled i{filter:grayscale(1);opacity:.55}.pdk-pe{border:2px solid var(--gold,#f5b400);background:rgba(245,180,0,.12);border-radius:10px;padding:8px 10px;margin:8px 0}' +
     '.pdk-btn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pdk-t{letter-spacing:1px}.pdk-lbl{display:block;font-size:.8rem;font-weight:700;margin:6px 0 2px}.pdk-sel{display:block;width:100%;margin-top:2px}';
   W.document.head.appendChild(st);
   W.MyPolitikPendidikanUI = { kad: kad };

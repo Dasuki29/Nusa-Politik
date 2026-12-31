@@ -1307,6 +1307,10 @@
   ["Panduan ditutup. Buka semula di Bantuan.", "Guide closed. Reopen it in Help."],
   ["Panduan dibuka di tab Tindakan.", "Guide opened in the Actions tab."],
   ["🧭 Buka panduan 12 bulan pertama", "🧭 Open the first 12 months guide"],
+  /* v17.31 */
+  ["Kerajaan minoriti", "Minority government"],
+  ["Timbalan Presiden menjadi Premier. Anda kekal dalam Kabinet", "Your Deputy President becomes Premier. You stay in the Cabinet"],
+  ["Kerajaan negeri baharu dibentuk. Timbalan Presiden anda menjadi Premier. Anda kekal dalam Kabinet Persekutuan.", "A new state government is formed. Your Deputy President becomes Premier. You stay in the federal Cabinet."],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.31 — Pepijat PM, Sarawak dan butang tertutup (baris 439, 440, 441)
+- **440** js/pru.js, js/paparan.js: rekod PRN Sabah / Sarawak ditanda `prn`, jadi kerusi Parlimen kekal dan hanya kerusi DUN dikira semula. `pulihParlimen` memulihkan simpanan lama (PM tanpa majoriti). js/dewan-ui.js: label "Kerajaan minoriti".
+- **441** (sebahagian) js/parti-sarawak.js: PM, TPM dan Menteri Persekutuan boleh membentuk kerajaan Sarawak; Timbalan Presiden menjadi Premier.
+- **439** js/pendidikan-ui.js: gaya `.pdk-o:disabled` (kelabu, garis putus).
+- Ujian: 484 ujian unit.
+
 ## v17.30 — Panduan 12 bulan, Malaysia di PBB, pinda perlembagaan, jumpa Presiden (baris 220, 224, 227, 229)
 - **227** js/panduan.js, js/panduan-ui.js: 12 tugasan, satu sebulan, IP +2; watak baharu sahaja (dibuka semula di Bantuan); istilah boleh ditekan; pencapaian "Orang Baharu".
 - **220** js/pinda-perlembagaan.js: usul (2 AP), 3 bulan memujuk, undian ≥ 67%, ROS 2 bulan. Buang had: Integriti −5; tetapkan had: +5; tempoh 3 atau 5 tahun. Ditolak: Perwakilan −4, risiko dicabar +10% selama 12 bulan. Jeda 24 bulan.

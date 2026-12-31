@@ -57,13 +57,15 @@
   function jumlah(p) { var z = keputusan(p); return z ? z.SENDIRI + (Number(rekod(p).tambah) || 0) : 0; }
   function peluangGps(p) { var z = keputusan(p), G = CONFIG.GPS, k = Number(X(p).kekuatan) || 0; return z ? Math.round(clamp(G.asas + (k - G.kekuatan) * 0.5 + Math.min(15, z.SENDIRI * 1.5), 5, G.maks)) : 0; }
   function sebabUmum(p) { if (!keputusan(p)) { return 'Dibuka selepas PRN Sarawak.'; } if (!presiden(p)) { return 'Hanya Presiden parti.'; } if (PRU().getPRU(p).aktif) { return 'Pilihan raya sedang berlangsung.'; } return rekod(p).hal ? 'Haluan sudah dipilih untuk penggal ini.' : ''; }
+  /** v17.31 (baris 441): PM, TPM atau Menteri Persekutuan kekal di Putrajaya; Timbalan Presiden menjadi Premier. */
+  function persekutuan(p) { var k = KB().getKabinet(p); return !!(k.hasGovernmentRole && /^(TIMBALAN_MENTERI|MENTERI_PENUH|TIMBALAN_PM|PERDANA_MENTERI)$/.test(k.roleLevel)); }
   function semak(p, h) {
     var e = sebabUmum(p); if (e) { return e; } var z = keputusan(p), G = CONFIG.GPS, w = rekod(p), ap = Number(p.ap) || 0;
     if (h === 'gps') { return w.tolakGps ? 'GPS sudah menolak permohonan anda.' : (Number(X(p).kekuatan) || 0) < G.kekuatan ? 'Perlu Kekuatan ' + G.kekuatan + '.' : z.SENDIRI < G.kerusi ? 'Perlu ' + G.kerusi + ' kerusi DUN.' : ap < G.ap ? 'AP tidak mencukupi.' : ''; }
     if (h === 'rakan') { return z.SENDIRI < 1 ? 'Perlu 1 kerusi DUN.' : ''; }
     if (h === 'lawan') { return z.SENDIRI > Math.max(z.PH, z.PSB) ? '' : 'Perlu kerusi pembangkang terbanyak.'; }
     if (h === 'kecil' || h === 'bebas') { return (w.cuba || {})[h] ? 'Sudah dicuba.' : ap < CONFIG[h === 'kecil' ? 'KECIL' : 'BEBAS'].ap ? 'AP tidak mencukupi.' : h === 'kecil' && !(z.PH + z.PSB) ? 'Tiada calon rakan.' : ''; }
-    if (h === 'kerajaan') { return jumlah(p) < CONFIG.AMBANG ? 'Perlu ' + CONFIG.AMBANG + ' kerusi.' : KB().getKabinet(p).hasGovernmentRole ? 'Letak jawatan kerajaan anda dahulu.' : ''; }
+    if (h === 'kerajaan') { return jumlah(p) < CONFIG.AMBANG ? 'Perlu ' + CONFIG.AMBANG + ' kerusi.' : KB().getKabinet(p).hasGovernmentRole && !persekutuan(p) ? 'Letak jawatan kerajaan anda dahulu.' : ''; }
     return 'Pilihan tidak sah.';
   }
   function mungkin(p) { var z = keputusan(p); return !!z && z.SENDIRI + z.PH + z.PSB + CONFIG.BEBAS.n >= CONFIG.AMBANG; }
@@ -81,7 +83,7 @@
     else if (h === 'lawan') { w.hal = 'lawan'; var md = salin(p.media || {}); md.persepsi = clamp((Number(md.persepsi) || 0) - CONFIG.LAWAN.imej, 0, 100); patch.media = md; m = 'Parti anda mengetuai pembangkang di DUN Sarawak. Imej Awam +' + CONFIG.LAWAN.imej + '.'; }
     else if (h === 'kecil' || h === 'bebas') {
       var C = CONFIG[h === 'kecil' ? 'KECIL' : 'BEBAS'], n = h === 'kecil' ? z.PH + z.PSB : CONFIG.BEBAS.n; kes.ap = -C.ap; w.cuba[h] = true; jaya = r() * 100 < peluangPujuk(p, h); if (jaya) { w.tambah = (Number(w.tambah) || 0) + n; if (h === 'kecil') { w.dapatKecil = true; } } m = jaya ? 'Mereka bersetuju. Kerusi +' + n + '.' : 'Mereka menolak tawaran anda.';
-    } else { w.hal = 'kerajaan'; kes.reputasi = CONFIG.REPUTASI; premier = !!adun(p); m = premier ? 'Kerajaan negeri baharu dibentuk. Anda Premier Sarawak!' : 'Kerajaan negeri baharu dibentuk. Timbalan Presiden anda menjadi Premier kerana anda bukan ADUN.'; }
+    } else { w.hal = 'kerajaan'; kes.reputasi = CONFIG.REPUTASI; premier = !!adun(p) && !persekutuan(p); m = premier ? 'Kerajaan negeri baharu dibentuk. Anda Premier Sarawak!' : persekutuan(p) ? 'Kerajaan negeri baharu dibentuk. Timbalan Presiden anda menjadi Premier. Anda kekal dalam Kabinet Persekutuan.' : 'Kerajaan negeri baharu dibentuk. Timbalan Presiden anda menjadi Premier kerana anda bukan ADUN.'; }
     var kj = w.hal === 'gps' || w.hal === 'kerajaan'; z.kerajaanPH = kj; [pru.status, pru.statusKedua].forEach(function (s) { if (s && s.jenis === 'ADUN') { s.kerajaan = kj; } });
     w.kunci = z.tahun; x.sw = w; patch.pru = pru; var kd = selarasDun(p, pru, w); if (kd) { patch.kerusiNasional = kd; }
     var q = simpan(x, kes, ['swk_' + h, 'Haluan parti di Sarawak'], patch); if (!q.ok) { return gagal(q); }
@@ -92,6 +94,6 @@
   function prosesBulan() {
     var p = S().loadPlayer(); if (!adalah(p) || p.tamat) { return { peristiwa: [] }; } var pru = PRU().getPRU(p), k = selarasDun(p, pru, rekod(p)); if (k) { S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: k } }); } return { peristiwa: [] };
   }
-  function keadaan(p) { var z = keputusan(p); return { layak: layak(p), peluang: peluang(p), fokus: (X(p).sw || {}).fokus || '', keputusan: z, hal: rekod(p).hal || '', jumlah: jumlah(p), mungkin: mungkin(p), gps: peluangGps(p), presiden: presiden(p), semak: ['gps', 'rakan', 'lawan', 'kecil', 'bebas', 'kerajaan'].reduce(function (o, h) { o[h] = semak(p, h); return o; }, {}), pujuk: { kecil: peluangPujuk(p, 'kecil'), bebas: peluangPujuk(p, 'bebas') } }; }
+  function keadaan(p) { var z = keputusan(p); return { kekal: persekutuan(p), layak: layak(p), peluang: peluang(p), fokus: (X(p).sw || {}).fokus || '', keputusan: z, hal: rekod(p).hal || '', jumlah: jumlah(p), mungkin: mungkin(p), gps: peluangGps(p), presiden: presiden(p), semak: ['gps', 'rakan', 'lawan', 'kecil', 'bebas', 'kerajaan'].reduce(function (o, h) { o[h] = semak(p, h); return o; }, {}), pujuk: { kecil: peluangPujuk(p, 'kecil'), bebas: peluangPujuk(p, 'bebas') } }; }
   return { CONFIG: CONFIG, sarawak: sarawak, adalah: adalah, kosBuka: kosBuka, layak: layak, peluang: peluang, tumpu: tumpu, kerusiPRN: kerusiPRN, keputusan: keputusan, semak: semak, pilih: pilih, prosesBulan: prosesBulan, keadaan: keadaan, selarasDun: selarasDun };
 });

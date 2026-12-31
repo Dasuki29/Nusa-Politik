@@ -1374,7 +1374,7 @@
   }
 
   function tamatMusim(pru, p, rekod) {
-    rekod.tahun = p.tahun; rekod.bulan = p.bulan; if (pru.prnSatu) { rekod.prn = true; }
+    rekod.tahun = p.tahun; rekod.bulan = p.bulan; if (musimPBB(p, pru) === 'PRN') { rekod.prn = true; }   // v17.31 (baris 440): PRN Sabah / Sarawak juga
     pru.sejarah = (pru.sejarah || []).concat([rekod]).slice(-10);
     var tahun = (parseInt(p.tahun, 10) || pru.tahunPRU);
     jadualSeterusnya(p, pru, tahun);
@@ -1457,7 +1457,7 @@
       siasatMsg = (hangus ? 'Deposit RM ' + a.bebas.deposit.toLocaleString('ms-MY') + ' hangus (undi kurang daripada 1/8).' : 'Deposit RM ' + a.bebas.deposit.toLocaleString('ms-MY') + ' dipulangkan.') + (siasatMsg ? ' ' + siasatMsg : '');
     }
     function rekodDari(kk, jenis, kerusi, g) {
-      return { jenis: jenis, kerusi: kerusi ? kerusi.nama : '', hasil: kk.menang && !g.petisyen ? 'menang' : (kk.menang ? 'batal' : 'kalah'), anda: kk.anda, penjuru3: kk.penjuru3, majoriti: kk.majoriti, tahun: p.tahun, bulan: p.bulan, bebas: a.bebas ? true : undefined, prn: pru.prnSatu ? true : undefined };
+      return { jenis: jenis, kerusi: kerusi ? kerusi.nama : '', hasil: kk.menang && !g.petisyen ? 'menang' : (kk.menang ? 'batal' : 'kalah'), anda: kk.anda, penjuru3: kk.penjuru3, majoriti: kk.majoriti, tahun: p.tahun, bulan: p.bulan, bebas: a.bebas ? true : undefined, prn: musimPBB(p, pru) === 'PRN' ? true : undefined };   // v17.31 (baris 440): kerusi Parlimen kekal selepas PRN Sabah / Sarawak
     }
     if (k.menang && !g1.petisyen) { wins.push({ jenis: a.candidateType, kerusi: a.kerusi ? a.kerusi.nama : '', kerajaan: g1.kerajaan }); }
     k.rekod = rekodDari(k, a.candidateType, a.kerusi, g1); rekods.push(k.rekod);

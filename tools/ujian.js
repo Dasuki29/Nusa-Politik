@@ -7175,6 +7175,9 @@ ujian('v16.71 baris 208: parti sendiri di Sarawak: penaja 2 kawasan, Hak Sarawak
   set(60, semua); prn({ SENDIRI: 9, GPS: 66, PH: 3, PSB: 3, lain: 1 }); r = W.pilih('gps', R(0.99)); betul(r.ok && !r.jaya); betul(!W.pilih('gps').ok); set(60, semua); prn({ SENDIRI: 9, GPS: 66, PH: 3, PSB: 3, lain: 1 }); r = W.pilih('gps', R(0)); betul(r.ok && r.jaya, r.ralat); betul(PRU.getPRU(L()).status.kerajaan); d = L().kerusiNasional.dun; sama(d.kerajaan, 75); sama(d.kerajaan + d.bebas + d.pembangkang, 82); betul(PRU.kerajaanSemasa(L(), 'ADUN'));
   /* Premier */
   P.tetap({ kabinet: null }); set(100, semua); prn({ SENDIRI: 36, GPS: 38, PH: 4, PSB: 3, lain: 1 }); betul(/42/.test(W.semak(L(), 'kerajaan'))); betul(W.pilih('kecil', R(0)).jaya); sama(W.keadaan(L()).jumlah, 43); r = W.pilih('kerajaan'); betul(r.ok, r.ralat); p = L(); sama(K.getKabinet(p).roleLevel, 'MENTERI_BESAR'); sama(K.getKabinet(p).portfolioName, 'Premier Sarawak'); d = p.kerusiNasional.dun; sama(d.kerajaan, 43); sama(d.pembangkang, 38); sama(d.bebas, 1); betul(g.MyPolitikPemerintah.kuasa(p, true).kami);
+  /* v17.31 baris 441: PM kekal, Timbalan Presiden menjadi Premier */
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' } }); set(100, semua); prn({ SENDIRI: 45, GPS: 30, PH: 4, PSB: 2, lain: 1 }); sama(W.semak(L(), 'kerajaan'), ''); r = W.pilih('kerajaan'); betul(r.ok && /Timbalan Presiden/.test(r.mesej), r.ralat); sama(K.getKabinet(L()).roleLevel, 'PERDANA_MENTERI'); betul(PRU.kerajaanSemasa(L(), 'ADUN')); betul(g.MyPolitikPemerintah.kuasa(L(), true).kami);
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'EXCO_NEGERI', portfolioName: 'Menteri Negeri' } }); set(100, semua); prn({ SENDIRI: 45, GPS: 30, PH: 4, PSB: 2, lain: 1 }); betul(/Letak jawatan/.test(W.semak(L(), 'kerajaan'))); P.tetap({ kabinet: null }); prn({ SENDIRI: 45, GPS: 30, PH: 4, PSB: 2, lain: 1 }); betul(W.pilih('kerajaan').ok);
   sama(W.keadaan(L()).hal, 'kerajaan'); prn(); sama(W.keadaan(Object.assign({}, L(), { pru: Object.assign({}, L().pru, { sarawakPRN: Object.assign({}, L().pru.sarawakPRN, { tahun: 2036 }) }) })).hal, '', 'penggal baharu');
 });
 
@@ -7894,6 +7897,19 @@ ujian('v17.30 baris 229: resolusi Malaysia di PBB, kerusi Majlis Keselamatan, us
   maju(1); { const x = L().pbb; x.usul = { id: 'sekat', negara: 'Karsenia', mula: L().tahun * 12 + L().bulan, veto: 'Nordia', hutang: true }; P.tetap({ pbb: x }); } const t0 = k().taraf; r = M.undiMajlis('bantah', R(0)); betul(r.ok && r.veto && !r.lulus && r.mungkir, JSON.stringify(r)); sama(k().taraf, t0 - 4 + 1); sama(k().hutang, 5); { const x = L().pbb; x.usul = { id: 'siasat', negara: 'Zentara', mula: L().tahun * 12 + L().bulan, veto: '', hutang: false }; P.tetap({ pbb: x }); } r = M.undiMajlis('sokong', R(0.9)); betul(r.lulus && r.undi >= 9); sama(k().usul, null);
   { const x = L().pbb; x.krisis = { id: 'laut', negara: 'Oskaria', mula: L().tahun * 12 + L().bulan }; P.tetap({ pbb: x }); } sama(k().krisis.jawab.map((z) => z.id).join(), 'nota,sekatan,putus,pengaman', 'tiada perang'); betul(!M.jawabKrisis('perang').ok); r = M.jawabKrisis('sekatan'); betul(r.ok, r.ralat); sama(k().krisis, null);
   maju(24); ev = M.prosesBulan(R(0.99)).peristiwa; betul(ev.some((e) => /Tempoh Malaysia/.test(e.mesej))); sama(k().kerusi, null); betul(/bulan/.test(k().semakKerusi), 'jeda'); S.clearPlayer();
+});
+
+ujian('v17.31 baris 440: PRN Sarawak berasingan tidak mengubah kerusi Parlimen; simpanan lama PM tanpa majoriti dipulihkan', () => {
+  const A = g.NusaPaparan, D = g.MyPolitikDewan, L = () => S.loadPlayer();
+  const mula = (kn, sj) => { P.kosongkan(); P.daftar({}); const p0 = L(); P.tetap({ parti: 'PKR', negeri: 'Sarawak', tahun: 2036, bulan: 9, jawatan: 'Presiden', kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }, kerusiNasional: kn, pru: Object.assign({}, PRU.getPRU(p0), { status: { jenis: 'MP', kerusi: 'Uji', kerajaan: true, sejakTahun: 2035, sejakBulan: 3 }, nasional: { tahun: 2035, bulan: 3, jumlah: 222, majoriti: 112, parti: 60, rakan: 70, pembangkang: 87, status: 'GABUNGAN', selesai: true, hasil: 'PM' }, sejarah: sj }) }); };
+  const PL = { tahun: 2035, bulan: 3, jenis: 'PARLIMEN', hasil: 'menang' }, DN = { tahun: 2036, bulan: 8, jenis: 'DUN', hasil: 'kalah' };
+  mula({ tahun: 2035, bulan: 3, parti: 60, rakan: 70, bebas: 5, pembangkang: 87, kerajaan: true }, [PL, Object.assign({ prn: true }, DN)]);
+  let k = A.kemaskiniKerusi(L()); sama(k.parti + k.rakan, 130, 'Parlimen kekal'); sama(k.tahunPL, 2035); betul(D.adaKerajaan ? D.adaKerajaan(L()) : D.ringkasan(L()).kerajaan);
+  /* simpanan lama yang sudah rosak */
+  mula({ tahun: 2036, bulan: 8, parti: 4, rakan: 20, bebas: 5, pembangkang: 193, kerajaan: false, dun: { jumlah: 82, kerajaan: 40, bebas: 2, pembangkang: 40, negeri: 'Sarawak' } }, [PL, DN]);
+  betul(!D.ringkasan(L()).kerajaan); k = A.kemaskiniKerusi(L()); betul(k.kerajaan); sama(k.parti, 60); sama(k.rakan, 70); sama(k.dun.kerajaan, 40, 'DUN kekal'); betul(D.ringkasan(L()).kerajaan); sama(A.kemaskiniKerusi(L()).parti, 60, 'sekali sahaja');
+  /* pembangkang sebenar tidak disentuh */
+  mula({ tahun: 2036, bulan: 8, parti: 4, rakan: 20, bebas: 5, pembangkang: 193, kerajaan: false }, [PL, DN]); P.tetap({ kabinet: null }); sama(A.kemaskiniKerusi(L()).parti, 4);
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

@@ -344,6 +344,12 @@
   /** Jana & simpan anggaran bagi PRU terakhir jika belum ada (idempotent). Pulang p.kerusiNasional atau null. */
   /** v16.53 (baris 167): PRN satu negeri: kerusi Parlimen lama kekal, hanya kerusi DUN diganti. */
   function gabungPRN(lama, baru) { if (!lama || typeof lama.parti !== 'number') { return baru; } return Object.assign({}, lama, { tahun: baru.tahun, bulan: baru.bulan, tahunPL: lama.tahunPL || lama.tahun, dun: baru.dun || lama.dun }); }
+  /** v17.31 (baris 440): simpanan lama: PRN Sabah / Sarawak pernah mengira semula Parlimen, jadi kerajaan PM hilang majoriti tanpa sebab. Pulihkan daripada keputusan nasional. null = tiada perubahan. */
+  function pulihParlimen(p, k) {
+    var n = p && p.pru && p.pru.nasional, kb = p && p.kabinet; if (!k || k.kerajaan || k.tahunPL || k.tolakKerajaan || !n || !n.selesai || !n.hasil || n.hasil === 'PEMBANGKANG' || typeof n.parti !== 'number' || n.parti + (Number(n.rakan) || 0) < CONFIG.MAJORITI) { return null; }
+    if (!(k.tahun * 12 + k.bulan > n.tahun * 12 + n.bulan) || !kb || !kb.hasGovernmentRole || !/^(TIMBALAN_MENTERI|MENTERI_PENUH|TIMBALAN_PM|PERDANA_MENTERI)$/.test(kb.roleLevel)) { return null; }
+    var b = anggarKerusi(p, { tahun: n.tahun, bulan: n.bulan }); return b.kerajaan ? gabungPRN(b, k) : null;
+  }
   /** v16.70 (baris 286): Presiden menolak membentuk kerajaan walaupun gabungannya cukup kerusi: rakan gabungan keluar lalu menyokong kerajaan lain (dikira Bebas & lain-lain). */
   function tolakKerajaan(k) {
     var o = JSON.parse(JSON.stringify(k)), u = o.ubah || {}, balik = o.gabungan ? Math.max(0, -(Number(u.PH) || 0) - (Number(u.PN) || 0)) : 0, r = Math.max(0, o.rakan - balik);
@@ -366,7 +372,7 @@
     if (!p || !S()) { return null; }
     var r = kunciRekod(p); if (!r) { return null; }
     var k = p.kerusiNasional;
-    if (k && k.tahun === r.tahun && k.bulan === r.bulan) { var bn0 = betulNegeri(p, k); if (bn0) { var hb = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: bn0 } }); if (hb && hb.ok) { k = bn0; p = S().loadPlayer(); } } if (perluTolak(p, k)) { var kt = tolakKerajaan(k), ht = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: kt } }); return ht && ht.ok ? kt : k; } return k; }
+    if (k && k.tahun === r.tahun && k.bulan === r.bulan) { var pl0 = pulihParlimen(p, k); if (pl0) { var hp0 = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: pl0 } }); if (hp0 && hp0.ok) { k = pl0; p = S().loadPlayer(); } } var bn0 = betulNegeri(p, k); if (bn0) { var hb = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: bn0 } }); if (hb && hb.ok) { k = bn0; p = S().loadPlayer(); } } if (perluTolak(p, k)) { var kt = tolakKerajaan(k), ht = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: kt } }); return ht && ht.ok ? kt : k; } return k; }
     var baru = p.lompatKerusi ? tukarLompat(p, r) : null;                                // v13.85: lompat parti: kerusi sama, perspektif parti baharu
     if (baru) { var hl = S().applyEffects({}, { kiraTindakan: false, patch: { kerusiNasional: baru, lompatKerusi: null } }); return hl && hl.ok ? baru : null; }
     baru = anggarKerusi(p, r); if (r.prn) { baru = gabungPRN(k, baru); }

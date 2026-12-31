@@ -216,6 +216,7 @@ Modul utama dalam `js/`:
 | `js/panduan.js`, `js/panduan-ui.js` | 🧭 Panduan 12 bulan pertama (v17.30) |
 | `js/pinda-perlembagaan.js`, `js/jumpa-presiden.js`, `js/jumpa-ui.js` | 📜 Pindaan perlembagaan parti sendiri; 🚪 jumpa Presiden semasa digantung (v17.30) |
 | `js/resolusi-pbb.js`, `js/resolusi-pbb-ui.js` | 🌐 Resolusi PBB, Majlis Keselamatan dan krisis (v17.30) |
+| `js/paparan.js` `pulihParlimen` | Kerusi Parlimen kekal selepas PRN Sabah / Sarawak (v17.31) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
