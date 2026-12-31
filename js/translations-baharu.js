@@ -638,6 +638,12 @@
   ["👑 Haluan parti", "👑 Party path"],
   ["Parti anda tidak memerintah negeri.", "Your party does not govern the state."],
   ["Hanya Presiden parti boleh menuntut jawatan Premier.", "Only the party President can claim the Premier post."],
+  /* v17.13 */
+  ["Caruman gaji anda", "Your salary contribution"],
+  ["Perdana Menteri tidak memegang jawatan ini.", "A Prime Minister does not hold this post."],
+  ["🏢 Anda melepaskan jawatan pengerusi kerana kini Perdana Menteri.", "🏢 You gave up your chair posts because you are now Prime Minister."],
+  ["Gaji, pengerusi dan pegawai", "Salary, chair posts and officers"],
+  ["Gaji dan pegawai", "Salary and officers"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

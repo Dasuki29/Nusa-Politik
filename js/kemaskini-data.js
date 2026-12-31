@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.13', t:'2026-12-31', r:['Caruman gaji masuk dana parti','Salary contributions reach the party fund'], b:[
+      {i:'🏦',w:3,ke:'tindakan:parti',t:['Caruman gaji anda','Your salary contribution'],d:['15% gaji wakil rakyat anda kini masuk ke dana parti dan dipaparkan dalam penyata.','15% of your lawmaker salary now goes into the party fund and shows in the statement.']},
+      {i:'🧑‍💼',w:1,ke:'tindakan:kerajaan',t:['Pegawai untuk Perdana Menteri','Officers for the Prime Minister'],d:['Perdana Menteri kini boleh melantik tiga pegawai, sama seperti Menteri.','The Prime Minister can now appoint three officers, just like a Minister.']}
+    ], f:[['Nama adik-beradik kini mengikut nama bapa yang anda tetapkan, termasuk dalam simpanan lama.','Sibling names now follow the father name you set, including in old saves.']] },
     { v:'v17.12', t:'2026-12-31', r:['Gerak solo untuk parti GPS dan GRS','Going solo for GPS and GRS parties'], b:[
       {i:'🚶',w:3,ke:'tindakan:parti',t:['Keluar daripada GPS atau GRS','Leave GPS or GRS'],d:['Presiden parti boleh membawa partinya keluar melalui undian. PBB dan Gagasan perlu dua undian.','A party President can take the party out by a vote. PBB and Gagasan need two votes.']},
       {i:'🎯',w:2,ke:'tindakan:parti',t:['Strategi PRN sendiri','Your own state election strategy'],d:['Pertahankan kubu, tambah pedalaman atau bertanding di seluruh negeri.','Defend strongholds, add rural seats or contest statewide.']},

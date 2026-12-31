@@ -26,7 +26,7 @@
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
 
-  var CONFIG = { MAKS: 2, STRES: 1, MESYUARAT: 3, LUPUT: 2, PRES: { mula: 60, luput: -8, tinggi: 75, rendah: 30, gugur: -2 }, KONFLIK: { sebulan: 2, ambang: 60, lepas: -30, isytihar: -15, integriti: 2, siasat: 0.3, sprm: 15, rep: -3, selepas: 35 }, HAD: { MENTERI_PENUH: 3, TIMBALAN_PM: 3, MENTERI_BESAR: 3, TIMBALAN_MENTERI: 2, EXCO_NEGERI: 2 }, SKANDAL: 0.02, SKANDAL_REP: -2 };
+  var CONFIG = { MAKS: 2, STRES: 1, MESYUARAT: 3, LUPUT: 2, PRES: { mula: 60, luput: -8, tinggi: 75, rendah: 30, gugur: -2 }, KONFLIK: { sebulan: 2, ambang: 60, lepas: -30, isytihar: -15, integriti: 2, siasat: 0.3, sprm: 15, rep: -3, selepas: 35 }, HAD: { PERDANA_MENTERI: 3, MENTERI_PENUH: 3, TIMBALAN_PM: 3, MENTERI_BESAR: 3, TIMBALAN_MENTERI: 2, EXCO_NEGERI: 2 }, SKANDAL: 0.02, SKANDAL_REP: -2 };
   var KHIDMAT = { jimat: { ikon: '🪙', nama: 'Jimat', beza: -0.2, akar: -1 }, biasa: { ikon: '⚖️', nama: 'Biasa', beza: 0, akar: 0 }, aktif: { ikon: '🌟', nama: 'Aktif', beza: 0.15, akar: 1 } };
   var BADAN = {
     tani: { ikon: '🌾', nama: 'Lembaga Tani Nusa', elaun: 3000, akar: 1, ket: 'Akar Umbi +1 sebulan' }, bandar: { ikon: '🏗️', nama: 'Perbadanan Bandar Nusa', elaun: 5000, sprm: 1, ket: 'Risiko SPRM +1 sebulan' },
@@ -44,7 +44,7 @@
   var PEGAWAI = { setpol: { ikon: '🤝', nama: 'Setiausaha Politik', ket: 'AP +1 sebulan' }, akhbar: { ikon: '📰', nama: 'Setiausaha Akhbar', ket: 'Berita buruk −25%' }, khas: { ikon: '🗂️', nama: 'Pegawai Khas', ket: 'Stres −2 sebulan' } };
 
   function kab(p) { return KB().getKabinet(p); }
-  /** Jawatan kerajaan yang layak ('' jika tiada; PM mempunyai pejabatnya sendiri). */
+  /** Jawatan kerajaan yang layak ('' jika tiada). v17.13: PM boleh melantik pegawai, tetapi bukan pengerusi badan. */
   function peranan(p) { var k = p && !p.tamat ? kab(p) : null; return k && k.hasGovernmentRole && CONFIG.HAD[k.roleLevel] ? k.roleLevel : ''; }
   function wakilRakyat(p) { if (!p || p.tamat) { return false; } var P = PR(), x = p.senat && p.senat.aktif; return !!(P && P.pegang && (P.pegang(p, 'MP') || P.pegang(p, 'ADUN')) || (x && x.sumber !== 'sbn' && !x.jawatan)); }
   function ambil(p) { var x = p && p.pjm && typeof p.pjm === 'object' ? salin(p.pjm) : {}; return { kh: KHIDMAT[x.kh] ? x.kh : 'biasa', khT: x.khT || 0, badan: (x.badan || []).filter(function (b) { return b && BADAN[b.id]; }), isu: x.isu && BADAN[x.isu.id] ? x.isu : null, konflik: clamp(Number(x.konflik) || 0, 0, 100), amaran: !!x.amaran, peg: Object.assign({}, x.peg), imej: x.imej, idx: x.idx || 0 }; }
@@ -61,8 +61,9 @@
 
   /* ---------- B. pengerusi ---------- */
   function bidang(p) { var n = String(kab(p).portfolioName || ''); return /pendidikan|pengajian|belia|sukan|sains|teknologi|digital|agama/i.test(n) ? 'pendidikan' : /kesihatan|kebajikan|wanita|keluarga|perpaduan/i.test(n) ? 'kesihatan' : /tani|ekonomi|kewangan|pelaburan|perdagangan|perindustrian|usahawan|komoditi|pelancongan/i.test(n) ? 'ekonomi' : 'infra'; }
-  function tawaran(p) { return peranan(p) ? BIDANG[bidang(p)].slice() : []; }
-  function semakBadan(p, id) { var x = ambil(p); return !peranan(p) ? 'Perlu jawatan kerajaan.' : x.badan.some(function (b) { return b.id === id; }) ? 'Anda sudah memegangnya.' : tawaran(p).indexOf(id) < 0 ? 'Tidak ditawarkan untuk portfolio anda.' : x.badan.length >= CONFIG.MAKS ? 'Paling banyak dua jawatan pengerusi.' : ''; }
+  function bolehBadan(p) { var r = peranan(p); return !!r && r !== 'PERDANA_MENTERI'; }
+  function tawaran(p) { return bolehBadan(p) ? BIDANG[bidang(p)].slice() : []; }
+  function semakBadan(p, id) { var x = ambil(p); return peranan(p) === 'PERDANA_MENTERI' ? 'Perdana Menteri tidak memegang jawatan ini.' : !peranan(p) ? 'Perlu jawatan kerajaan.' : x.badan.some(function (b) { return b.id === id; }) ? 'Anda sudah memegangnya.' : tawaran(p).indexOf(id) < 0 ? 'Tidak ditawarkan untuk portfolio anda.' : x.badan.length >= CONFIG.MAKS ? 'Paling banyak dua jawatan pengerusi.' : ''; }
   function terima(id) { var p = S().loadPlayer(), e = semakBadan(p, id), x = ambil(p); if (e) { return gagal(e); } x.badan.push({ id: id, pres: CONFIG.PRES.mula, i: idx(p), m: idx(p) }); var h = simpan(x, {}, 'Dilantik Pengerusi ' + BADAN[id].nama); return h.ok ? { ok: true, mesej: 'Anda kini Pengerusi ' + BADAN[id].nama + '.' } : gagal(h); }
   function lepas(id) { var p = S().loadPlayer(), x = ambil(p), n = x.badan.length; x.badan = x.badan.filter(function (b) { return b.id !== id; }); if (x.badan.length === n) { return gagal('Pilihan tidak sah.'); } x.konflik = clamp(x.konflik + CONFIG.KONFLIK.lepas, 0, 100); x.amaran = false; if (x.isu && x.isu.id === id) { x.isu = null; } var h = simpan(x, {}, 'Melepaskan jawatan Pengerusi ' + BADAN[id].nama); return h.ok ? { ok: true, mesej: 'Anda bukan lagi Pengerusi ' + BADAN[id].nama + '.' } : gagal(h); }
   /** Elaun pengerusi sebulan: { kasar, cukai, bersih }. */
@@ -99,6 +100,7 @@
     if (wakilRakyat(p)) { akar += KHIDMAT[x.kh].akar; } else { x.kh = 'biasa'; }
     if (!role) { if (x.badan.length || Object.keys(x.peg).length) { kata('🏢 Jawatan pengerusi dan pegawai anda tamat bersama jawatan kerajaan.'); } x.badan = []; x.peg = {}; x.isu = null; x.konflik = 0; x.amaran = false; }
     else {
+      if (!bolehBadan(p) && x.badan.length) { x.badan = []; x.isu = null; x.konflik = 0; x.amaran = false; kata('🏢 Anda melepaskan jawatan pengerusi kerana kini Perdana Menteri.'); }
       while (Object.keys(x.peg).length > had(p)) { delete x.peg[Object.keys(x.peg).pop()]; }
       var e = elaun(p); if (e.bersih) { kes.myr = e.bersih; log = 'Elaun pengerusi'; }
       if (x.isu && i - x.isu.i >= CONFIG.LUPUT) { x.badan.forEach(function (b) { if (b.id === x.isu.id) { b.pres = clamp(b.pres + CONFIG.PRES.luput, 0, 100); } }); kata('🏢 Mesyuarat ' + BADAN[x.isu.id].nama + ' ditangguhkan kerana anda tidak membuat keputusan. Prestasi ' + CONFIG.PRES.luput + '.'); x.isu = null; }
@@ -121,5 +123,5 @@
     [w, sn, k, e].forEach(function (z) { if (z) { c.caruman += z.caruman || 0; c.khidmat += z.khidmat || 0; c.cukai += z.cukai || 0; } }); if (w.mp) { l.push({ nama: 'Gaji Ahli Parlimen', n: w.mp }); } if (w.adun) { l.push({ nama: 'Gaji ADUN', n: w.adun }); } if (sn) { l.push({ nama: 'Gaji Senator', n: sn.kasar }); } if (k) { l.push({ nama: 'Gaji jawatan kerajaan', n: k.kasar }); } if (e.kasar) { l.push({ nama: 'Elaun pengerusi', n: e.kasar }); }
     if (!l.length) { return null; } if (c.caruman) { l.push({ nama: 'Caruman gaji kepada parti', n: -c.caruman }); } if (c.khidmat) { l.push({ nama: 'Kos pusat khidmat rakyat', n: -c.khidmat }); } if (c.cukai) { l.push({ nama: 'Cukai pendapatan', n: -c.cukai }); } return { l: l, bersih: l.reduce(function (a, z) { return a + z.n; }, 0) };
   }
-  return { CONFIG: CONFIG, KHIDMAT: KHIDMAT, BADAN: BADAN, ISU: ISU, PILIH: PILIH, PEGAWAI: PEGAWAI, peranan: peranan, wakilRakyat: wakilRakyat, ambil: ambil, bezaKhidmat: bezaKhidmat, semakKhidmat: semakKhidmat, setKhidmat: setKhidmat, tawaran: tawaran, semakBadan: semakBadan, terima: terima, lepas: lepas, elaun: elaun, jawabMesyuarat: jawabMesyuarat, had: had, semakPegawai: semakPegawai, lantik: lantik, tamatPegawai: tamatPegawai, apBulan: apBulan, jawabKonflik: jawabKonflik, slip: slip, prosesBulan: prosesBulan };
+  return { CONFIG: CONFIG, KHIDMAT: KHIDMAT, BADAN: BADAN, ISU: ISU, PILIH: PILIH, PEGAWAI: PEGAWAI, peranan: peranan, bolehBadan: bolehBadan, wakilRakyat: wakilRakyat, ambil: ambil, bezaKhidmat: bezaKhidmat, semakKhidmat: semakKhidmat, setKhidmat: setKhidmat, tawaran: tawaran, semakBadan: semakBadan, terima: terima, lepas: lepas, elaun: elaun, jawabMesyuarat: jawabMesyuarat, had: had, semakPegawai: semakPegawai, lantik: lantik, tamatPegawai: tamatPegawai, apBulan: apBulan, jawabKonflik: jawabKonflik, slip: slip, prosesBulan: prosesBulan };
 });

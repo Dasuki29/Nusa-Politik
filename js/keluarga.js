@@ -983,7 +983,7 @@
     }
     var lahirP = kini - umurPemain(p), n0 = bersih(p.nama), mm = n0.split(SEP), KR = KRm();
     // v16.80 (baris 272): nama pemain tanpa "bin": guna nama bapa yang tercatat supaya semua adik-beradik sebapa
-    if (mm.length < 3 && kaum !== 'cina' && b && b.ayah && b.ayah.nama) { var ma = bersih(b.ayah.nama).split(SEP); if (ma.length >= 3) { mm = [n0, ma[1], ma[0].replace(/^Haji\s+/, '')]; } }
+    if (mm.length < 3 && kaum !== 'cina' && b && b.ayah && b.ayah.nama) { var ma = bersih(b.ayah.nama).split(SEP); if (ma.length >= 3) { mm = [n0, ma[1], ma[0].replace(/^Haji\s+/, '')]; } else if (ma[0] && { melayu: 1, india: 1, dayak: 1 }[kaum]) { mm = [n0, kaum === 'india' ? 'a/l' : kaum === 'dayak' ? 'anak' : 'bin', ma[0].replace(/^Haji\s+/, '')]; } }   // v17.13 (baris 382): nama bapa ditaip tanpa "bin"
     (k.saudara || []).forEach(function (x, i) {
       // nama adik-beradik berkongsi bapa dengan pemain ("<nama> bin/binti <bapa pemain>"; Cina: nama keluarga sama)
       if (mm.length >= 3) {

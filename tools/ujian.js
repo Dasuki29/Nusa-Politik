@@ -7689,6 +7689,13 @@ ujian('v17.12 Gerak solo: PRN sebenar melalui kempen (PRS, PBB), dan tidak berta
   uji({ own: 11, lama: 62, lawan: 5, lain: 4 }, false); betul(L().sb.pilih > 0 || L().sb.dun.own < 1); sama(L().sb.dun.own + L().sb.dun.lama + L().sb.dun.lawan + L().sb.dun.lain, 82); S.clearPlayer();
 });
 
+ujian('v17.13 Nama adik-beradik ikut bapa, caruman gaji ke dana parti, pegawai untuk PM', () => {
+  const K = g.MyPolitikKeluarga, KP = g.MyPolitikKewanganParti, G = g.MyPolitikGaji, M = g.MyPolitikPejabatMenteri, KB = g.MyPolitikKabinet, L = () => S.loadPlayer(); require('../js/integriti.js');
+  P.kosongkan(); P.daftar({ nama: 'Akmal Ishak', umur: 40 }); const k = K.getK(L()); k.kaum = 'melayu'; k.ibubapa = { ayah: { nama: 'Muhammad Akmal', tetap: true, hidup: true, lahir: 1950 }, ibu: { nama: 'Amira Nabila', hidup: true, lahir: 1955 } }; k.saudara = [{ id: 's0', nama: 'Fahmi bin Shahrir', j: 'L', lahir: 1995, kerjaya: 'guru' }, { id: 's1', nama: 'Nurul Huda binti Shahrir', j: 'P', lahir: 1997, kerjaya: 'guru' }]; P.tetap({ keluarga: k }); const kk = K.getK(L()); betul(/ bin Muhammad Akmal$/.test(kk.saudara[0].nama), kk.saudara[0].nama); betul(/ binti Muhammad Akmal$/.test(kk.saudara[1].nama), kk.saudara[1].nama); sama(kk.ibubapa.ayah.nama, 'Muhammad Akmal');
+  P.kosongkan(); P.daftar({ umur: 50 }); const pr = PRU.getPRU(L()); pr.status = { jenis: 'MP', kerusi: L().bahagian, sejakTahun: 2028, sejakBulan: 3, kerajaan: true }; P.tetap({ parti: 'UMNO', tahun: 2030, bulan: 3, pru: pr, jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat', pangkat: 12 }] }); sama(KP.caruman(L()), 2400); const a = KP.keadaan(L()); sama(a.caruman, 2400); sama(a.bersih, a.yuran + a.derma + a.barang + a.operasi + a.program + 2400); const d0 = KP.ambil(L()).dana; KP.prosesBulan({ rng: () => 0.99 }); const x = KP.ambil(L()); sama(x.lepas.caruman, 2400); sama(x.dana, d0 + x.lepas.yuran + x.lepas.operasi + 2400);
+  KB.lantikKanan('PERDANA_MENTERI'); sama(M.peranan(L()), 'PERDANA_MENTERI'); sama(M.tawaran(L()).length, 0); betul(!M.terima('tani').ok); betul(M.lantik('setpol').ok); sama(M.apBulan(L()), 1); const y = M.ambil(L()); y.badan = [{ id: 'tani', pres: 60, i: 1, m: 1 }]; P.tetap({ pjm: y, bulan: 4 }); const ev = M.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((z) => /kini Perdana Menteri/.test(z.mesej))); sama(M.ambil(L()).badan.length, 0); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -73,6 +73,8 @@
 
   function operasi(p, x) { return Math.round(j(p, CONFIG.OPERASI) * (0.7 + 0.3 * x.ahli / 100) / 100) * 100; }
   function kutipYuran(p, x, id) { return Math.round(j(p, CONFIG.YURAN[id || x.yuran].kutip) * x.ahli / 100 * (0.8 + x.bend.cekap / 360) / 100) * 100; }
+  /** v17.13 (baris 385): caruman gaji pemain (js/gaji.js) benar-benar masuk ke dana parti. */
+  function caruman(p) { var G = modul('MyPolitikGaji', 'gaji.js'); if (!G || !G.berparti(p)) { return 0; } var sn = p.senat && p.senat.aktif, n = 0; try { n = G.wakil(p).caruman + (sn && sn.sumber !== 'sbn' && !sn.jawatan ? G.senator(p).caruman : 0); } catch (e) { n = 0; } return Math.round(n) || 0; }
   function bajet(p, x) { return Math.round(j(p, CONFIG.OPERASI * 12 * CONFIG.BAJET) / 1000) * 1000; }
   function permintaan(p) {
     var M = CONFIG.PERMINTAAN, q = jadualPRU(p), n = M.asas, bl = parseInt(p.bulan, 10), pp = p.popParti && Number(p.popParti.nilai); if (q && (q.aktif || q.idx - idx(p) <= 6)) { n += M.pru; }
@@ -134,8 +136,8 @@
     if (x.stok) { var B = CONFIG.BARANG[x.stok.id], M = CONFIG.PERMINTAAN, nis = clamp((x.stok.minta + (r() * 2 - 1) * M.rawak) / M.rujuk, 0, 1.3); stok = Math.round(j(p, B.kos + B.untung) * nis / 100) * 100; x.stok = null; ev.push({ jenis: 'kparti', mesej: B.ikon + ' Jualan barangan parti: ' + rm(stok) + (stok < j(p, B.kos) ? ' (rugi).' : '.') }); }
     if (x.belanjaTahun !== th) { x.belanjaTahun = th; x.belanja = 0; }
     if (!pr) { yu = Math.max(yu, op); x.gelap = 0; x.audit = null; }                                   // Presiden NPC mengurus dengan seimbang
-    x.lepas = { yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program }; x.lepas.bersih = x.lepas.yuran + x.lepas.derma + x.lepas.barang + x.lepas.operasi + x.lepas.program; x.bulan = kosong(); x.bulan.barang = stok;   // v16.64 (baris 206): hasil jualan direkod pada bulan ia diterima
-    x.dana += yu + stok; var T = CONFIG.TIRIS; if (pr && x.bend.integriti < T.had && r() < (T.had - x.bend.integriti) / T.bahagi && x.dana > 0) { var hl = Math.round(x.dana * T.kadar / 100) * 100; x.dana -= hl; ev.push({ jenis: 'kparti', mesej: '🕳️ Ketirisan dalam dana parti: ' + rm(hl) + ' hilang.' }); }
+    x.lepas = { yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p) }; x.lepas.bersih = x.lepas.caruman + x.lepas.yuran + x.lepas.derma + x.lepas.barang + x.lepas.operasi + x.lepas.program; x.bulan = kosong(); x.bulan.barang = stok;   // v16.64 (baris 206): hasil jualan direkod pada bulan ia diterima
+    x.dana += yu + stok + x.lepas.caruman; var T = CONFIG.TIRIS; if (pr && x.bend.integriti < T.had && r() < (T.had - x.bend.integriti) / T.bahagi && x.dana > 0) { var hl = Math.round(x.dana * T.kadar / 100) * 100; x.dana -= hl; ev.push({ jenis: 'kparti', mesej: '🕳️ Ketirisan dalam dana parti: ' + rm(hl) + ' hilang.' }); }
     x.ahli = b1(clamp(x.ahli + Y.ahli, 40, 200));
     if (x.dana < op) { patch = ubahKekuatan(p, x, CONFIG.KOSONG); belanja(x, Math.max(0, x.dana)); if (pr) { ev.push({ jenis: 'kparti', mesej: '⚠️ Dana parti habis. Operasi dipotong, Kekuatan parti ' + CONFIG.KOSONG + '.' }); } }
     else { belanja(x, op); if (p.parti !== 'PSENDIRI') { if (x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70) { ubahKekuatan(p, x, 0.4); } else if (x.kekuatan > 70) { ubahKekuatan(p, x, -0.2); } } }
@@ -153,10 +155,10 @@
   function keadaan(p) {
     if (!sah(p)) { return null; } var pr = presiden(p); if (!pr && pangkat(p) < CONFIG.LIHAT) { return null; } var x = ambil(p), op = operasi(p, x), yu = kutipYuran(p, x), bj = bajet(p, x), sm = {}; if (!pr) { yu = Math.max(yu, op); }
     function peta(def, fn) { return Object.keys(def).map(function (id) { return Object.assign({ id: id, ikon: def[id].ikon, nama: def[id].nama }, fn(id, def[id])); }); }
-    return { urus: pr, dana: x.dana, yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, bersih: yu + x.bulan.derma + x.bulan.barang - op + x.bulan.program, lepas: x.lepas, ahli: x.ahli, kekuatan: kekuatan(p, x), arah: x.dana < op ? CONFIG.KOSONG : p.parti !== 'PSENDIRI' && x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70 ? 0.4 : 0,
+    return { urus: pr, dana: x.dana, yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p), bersih: caruman(p) + yu + x.bulan.derma + x.bulan.barang - op + x.bulan.program, lepas: x.lepas, ahli: x.ahli, kekuatan: kekuatan(p, x), arah: x.dana < op ? CONFIG.KOSONG : p.parti !== 'PSENDIRI' && x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70 ? 0.4 : 0,
       yuranId: x.yuran, yuranKunci: x.yuranTahun === parseInt(p.tahun, 10), pilihYuran: peta(CONFIG.YURAN, function (id, d) { return { ket: d.ket, harga: d.harga, kutip: kutipYuran(p, x, id) }; }),
       pilihDerma: peta(CONFIG.DERMA, function (id, d) { return { ap: d.ap, jumlah: j(p, d.jumlah), sebab: semakDerma(p, x, id) }; }), permintaan: permintaan(p), stok: x.stok, pilihBarang: peta(CONFIG.BARANG, function (id, d) { return { kos: j(p, d.kos), untung: j(p, d.untung), kekuatan: d.kekuatan || 0, sebab: semakBarang(p, x, id) }; }),
       pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend };
   }
-  return { ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
+  return { caruman: caruman, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
 });

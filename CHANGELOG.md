@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.13 — Caruman gaji masuk dana parti (baris 382, 385, 386)
+- `js/keluarga.js`: nama bapa yang ditaip tanpa "bin" kini menjadi bin/binti semua adik-beradik; simpanan lama dibetulkan apabila dibuka.
+- `js/kewangan-parti.js`, `js/kewangan-parti-ui.js`: caruman gaji pemain (15%) masuk ke dana parti setiap bulan dan dipaparkan dalam penyata bulan ini dan bulan lepas.
+- `js/pejabat-menteri.js`, `js/pejabat-menteri-ui.js`: Perdana Menteri boleh melantik tiga pegawai; jawatan pengerusi badan kekal untuk Menteri dan dilepaskan apabila menjadi PM.
+- Ujian baharu: `tools/ujian-baiki-1713.js`.
+
 ## v17.12 — Gerak solo untuk parti GPS dan GRS (mesej pemain; mockup v17-solo-borneo)
 - `js/solo-borneo.js`, `js/solo-borneo-ui.js`: state `p.sb`. `js/gabungan-sendiri.js` `kodP` memulangkan `TGSOLO` semasa bersendirian.
 - `js/sarawak.js`, `js/grs.js`, `js/gps-parlimen.js`: tiada kuota atau rundingan gabungan; kerusi DUN daripada `p.sb.dun`. `js/paparan.js` `anggarKerusi`: sudut parti sendiri.
