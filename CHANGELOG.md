@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.03 — Label dan warna dewan negeri (baris 372)
+- `js/paparan.js` `slotDUN`, `pemerintahDUN`: satu sumber nama, warna dan kerajaan negeri bagi kad Kerusi DUN, carta Dewan (2D dan 3D), sejarah PRU dan senarai ADUN (`js/dewan-ui.js`, `js/wakil.js`, `js/wakil-ui.js`).
+- Pemain pembangkang negeri: kerusi kerajaan ialah kerusi gabungan yang mempunyai majoriti, bukan semua kerusi lawan.
+- Warna parti sendiri digunakan kecuali terlalu dekat dengan warna lawan.
+
 ## v17.02 — Pikat parti daripada gabungan lain (baris 347, mockup v16-pikat-parti)
 - `js/pikat-parti.js`, `js/pikat-parti-ui.js` (baharu): sasaran ikut Setia, empat tawaran, rundingan senyap dua bulan, undian dua pertiga gabungan sendiri, kerusi berpindah sebagai blok, janji 6 bulan selepas PRU.
 - `js/pru.js` `janaNasional`: 80% kerusi parti yang dipikat mengikut pada PRU berikutnya. `js/rundingan.js`: gabungan yang kehilangan parti −10 kesediaan.

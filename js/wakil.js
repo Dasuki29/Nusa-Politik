@@ -74,7 +74,7 @@
 
   /* ---------- pemenang semasa ---------- */
   var KOD = ['PARTI', 'RAKAN', 'LAIN', 'PH', 'PN'];
-  function namaBlok(p, kod) { return kod === 'PARTI' ? (p.parti || 'BN') : kod === 'RAKAN' ? 'Rakan gabungan' : kod === 'LAIN' ? 'Bebas/lain' : kod === 'PH' ? (PH(p) ? 'BN' : 'PH') : (PN(p) ? 'BN' : 'PN'); }
+  function namaBlok(p, kod, dun) { var A = dun && /^P[HN]$/.test(kod) ? modul('NusaPaparan', 'paparan.js') : null; if (A && A.slotDUN) { return A.slotDUN(p, kod).nama; } return kod === 'PARTI' ? (p.parti || 'BN') : kod === 'RAKAN' ? 'Rakan gabungan' : kod === 'LAIN' ? 'Bebas/lain' : kod === 'PH' ? (PH(p) ? 'BN' : 'PH') : (PN(p) ? 'BN' : 'PN'); }
   function cariKod(d, nama) { var m = /^P\.\s?(\d{3})/.exec(String(nama || '')); if (m && d.parlimen['P.' + m[1]]) { return 'P.' + m[1]; } return Object.keys(d.parlimen).filter(function (k) { return sama(d.parlimen[k].nama, nama); })[0] || null; }
   function statusMP(p) { var P = PR(); return P && P.semuaStatus ? P.semuaStatus(p).filter(function (s) { return s.jenis === 'MP'; })[0] || null : null; }
   /** { milik: {kod: blok}, asas: {kod: blok}, anda, jumlah, kj:[blok kerajaan] } atau null (belum ada PRU / data belum dimuat). */
@@ -198,7 +198,7 @@
         var g = benih(p.id + '|adun|' + kn.tahun + '-' + kn.bulan + '|' + id + '|' + bl), q = g() * 100, cn = bl === 'PN' && !PN(p) ? 0 : s.cina, et = borneo(s) ? (q < s.cina ? 'cina' : ngk === '13' ? (g() < 0.6 ? 'dayak' : 'melayu') : g() < 0.55 ? 'kdm' : 'melayu') : q < cn ? 'cina' : q < cn + s.india ? 'india' : 'melayu';
         nm = id === mbId ? rk.nama : D && D.janaNama ? D.janaNama(g, g() < 0.82 ? 'L' : 'P', null, { tahun: kn.tahun, etnik: bl === 'PARTI' && !borneo(s) ? undefined : et, umur: 34 + Math.floor(g() * 28), elak: elak, polos: true }) : 'ADUN'; elak[nm] = true;
       }
-      return { kod: s.noDun, id: id, nama: s.nama, parlimen: d.parlimen[s.parlimen] ? d.parlimen[s.parlimen].nama : '', blok: bl, blokNama: SW(p.parti) && bl === 'PARTI' ? 'GPS' : namaBlok(p, bl), mp: nm, pct: id === anda ? null : u.pct, maj: id === anda ? null : u.maj, anda: id === anda, prk: !!prk[id], ketua: id === mbId, jawatan: [] };
+      return { kod: s.noDun, id: id, nama: s.nama, parlimen: d.parlimen[s.parlimen] ? d.parlimen[s.parlimen].nama : '', blok: bl, blokNama: SW(p.parti) && bl === 'PARTI' ? 'GPS' : namaBlok(p, bl, true), mp: nm, pct: id === anda ? null : u.pct, maj: id === anda ? null : u.maj, anda: id === anda, prk: !!prk[id], ketua: id === mbId, jawatan: [] };
     });
     cD = { k: kunci, v: { negeri: b.negeri, jumlah: ids.length, ambang: b.ambang, kerusi: ks } }; return cD.v;
   }

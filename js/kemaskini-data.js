@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.03', t:'2026-12-31', r:['Dewan negeri menunjukkan parti yang betul','State assembly view shows the right parties'], b:[], f:[
+      ['Dewan negeri Sarawak dan Sabah: GPS, GRS dan Warisan tidak lagi dilabel PH atau PN.','Sarawak and Sabah assemblies: GPS, GRS and Warisan are no longer labelled PH or PN.'],
+      ['Jumlah kerusi kerajaan negeri kini sama dengan kad Kerusi DUN.','State government seat totals now match the state seats card.'],
+      ['Parti sendiri menggunakan warnanya sendiri dalam carta Dewan.','Your own party uses its own colour in the assembly chart.']
+    ] },
     { v:'v17.02', t:'2026-12-31', r:['Pikat parti daripada gabungan lain','Win over parties from other coalitions'], b:[
       {i:'🧲',w:1,ke:'tindakan:parti',t:['Pikat parti lain','Win over another party'],d:['Presiden UMNO, PAS atau PKR boleh membawa satu parti masuk. Tunaikan janji, atau mereka keluar semula.','The UMNO, PAS or PKR President can bring in a party. Keep your promises, or they leave again.']}
     ], f:[] },
