@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.14 — Keluarkan wang bank dengan mudah (baris 391)
+- `js/kewangan-ui.js`: butang "Keluar" menjadi "Keluarkan", butang baharu "Keluarkan semua", dan kotak jumlah menerima koma dan "RM".
+- `tools/ujian-baiki-1713.js`: ujian pengeluaran bank ditambah.
+
 ## v17.13 — Caruman gaji masuk dana parti (baris 382, 385, 386)
 - `js/keluarga.js`: nama bapa yang ditaip tanpa "bin" kini menjadi bin/binti semua adik-beradik; simpanan lama dibetulkan apabila dibuka.
 - `js/kewangan-parti.js`, `js/kewangan-parti-ui.js`: caruman gaji pemain (15%) masuk ke dana parti setiap bulan dan dipaparkan dalam penyata bulan ini dan bulan lepas.

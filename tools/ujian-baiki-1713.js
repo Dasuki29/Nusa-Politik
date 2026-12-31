@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* ==========================================================================
-   Nusa Politik — tools/ujian-baiki-1713.js   (v17.13)
+   Nusa Politik — tools/ujian-baiki-1713.js   (v17.13; v17.14: keluarkan simpanan bank)
    Ujian pelayar (telefon): pegawai untuk Perdana Menteri, caruman gaji dalam penyata parti, nama adik-beradik ikut bapa.
    EN=1: tiada BM bocor. SKRIN=awalan: simpan tangkapan. Guna: node tools/ujian-baiki-1713.js
    ========================================================================== */
@@ -35,6 +35,12 @@ function data() {
   await pergi(); await st(() => document.querySelectorAll('.pjm-kad details').forEach((d) => { d.open = true; })); await L('pm'); semak(!(await pg.$('.pjm-kad [data-pjm^="terima:"]')), 'PM tiada jawatan pengerusi'); await K('[data-pjm="lantik:setpol"]'); await K('[data-pjm="lantik:khas"]'); semak(Object.keys((await x()).peg).length === 2, 'dua pegawai');
   await st(() => { NusaUI.gotoTab('tindakan'); NusaUI.subTindakan('parti', true); document.querySelectorAll('details').forEach((d) => { d.open = true; }); }); await pg.waitForTimeout(400); await L('dana', '.kp-kad'); semak(new RegExp(EN ? 'Your salary contribution' : 'Caruman gaji anda').test(await st(() => (document.querySelector('.kp-kad') || {}).textContent || '')), 'baris caruman');
   await st(() => { NusaUI.gotoTab('profil'); if (NusaUI.subProfil) { NusaUI.subProfil('keluarga', true); } document.querySelectorAll('.kp2-kad details').forEach((d) => { d.open = true; }); }); await pg.waitForTimeout(400); const kt = await st(() => (document.querySelector('.kp2-kad') || {}).textContent || ''); semak(/Fahmi bin Muhammad Akmal/.test(kt) && /Nurul Huda binti Muhammad Akmal/.test(kt), 'nama adik-beradik: ' + kt.slice(0, 200)); if (await pg.isVisible('.kp2-kad')) { await L('nama', '.kp2-kad'); }
+  // v17.14 (baris 391): keluarkan simpanan bank, termasuk jumlah bertanda koma
+  await st(() => { const q = MyPolitikSave.loadPlayer(), w = MyPolitikKewangan.getKW(q); w.bank.simpanan = 3719494.45; q.kw = w; q.ap = 0; MyPolitikSave.savePlayer(q); NusaUI.gotoTab('profil'); NusaUI.subProfil('peribadi', true); const d = document.querySelector('details[data-lipat="pf-harta"]'); if (d) { d.open = true; } }); await pg.waitForTimeout(400);
+  if (!(await pg.$('.kw-isi [data-kw="keluar"]'))) { await pg.click('[data-kw="tab"][data-id="bank"]'); await pg.waitForTimeout(300); } await L('bank', '.kw-isi');
+  const duit = () => st(() => { const q = MyPolitikSave.loadPlayer(); return [Math.round(q.myr), Math.round(MyPolitikKewangan.getKW(q).bank.simpanan * 100) / 100]; }), d0 = await duit(), isi = pg.locator('.kw-borang', { has: pg.locator('[data-kw="keluar"]') }).locator('.kw-n');
+  await isi.fill('RM 100,000'); await pg.click('[data-kw="keluar"]'); await pg.waitForTimeout(300); let d1 = await duit(); semak(d1[0] === d0[0] + 100000 && d1[1] === 3619494.45, 'keluarkan 100,000: ' + d1);
+  await pg.click('[data-kw="keluar-semua"]'); await pg.waitForTimeout(300); d1 = await duit(); semak(d1[0] === d0[0] + 3719494 && d1[1] < 1, 'keluarkan semua: ' + d1);
   semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();
   console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian baiki 17.13 lulus.'); process.exit(gagal.length ? 1 : 0);
 })().catch((e) => { console.log('GAGAL:', gagal.join(' | '), e.message); process.exit(1); });

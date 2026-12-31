@@ -644,6 +644,8 @@
   ["🏢 Anda melepaskan jawatan pengerusi kerana kini Perdana Menteri.", "🏢 You gave up your chair posts because you are now Prime Minister."],
   ["Gaji, pengerusi dan pegawai", "Salary, chair posts and officers"],
   ["Gaji dan pegawai", "Salary and officers"],
+  /* v17.14 */
+  ["Keluarkan", "Withdraw"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],
