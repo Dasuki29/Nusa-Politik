@@ -17,6 +17,20 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.12', t:'2026-12-31', r:['Gerak solo untuk parti GPS dan GRS','Going solo for GPS and GRS parties'], b:[
+      {i:'🚶',w:3,ke:'tindakan:parti',t:['Keluar daripada GPS atau GRS','Leave GPS or GRS'],d:['Presiden parti boleh membawa partinya keluar melalui undian. PBB dan Gagasan perlu dua undian.','A party President can take the party out by a vote. PBB and Gagasan need two votes.']},
+      {i:'🎯',w:2,ke:'tindakan:parti',t:['Strategi PRN sendiri','Your own state election strategy'],d:['Pertahankan kubu, tambah pedalaman atau bertanding di seluruh negeri.','Defend strongholds, add rural seats or contest statewide.']},
+      {i:'👑',w:5,ke:'tindakan:parti',t:['Jadi penentu kerajaan negeri','Become the state kingmaker'],d:['Selepas PRN, sertai semula gabungan, sokong dari luar atau jadi pembangkang.','After the election, rejoin the coalition, support from outside or join the opposition.']}
+    ], f:[] },
+    { v:'v17.11', t:'2026-12-31', r:['Satu Dana Negeri','One State Fund'], b:[
+      {i:'💰',w:1,ke:'tindakan:kerajaan',t:['Dana pejabat dan dana projek digabung','Office and project funds merged'],d:['MB, Ketua Menteri dan Premier kini ada satu baki sahaja. Baki simpanan lama dicampur.','MBs, Chief Ministers and the Premier now have one balance. Old balances were added up.']},
+      {i:'🛟',w:2,ke:'tindakan:kerajaan',t:['Simpanan kecemasan','Emergency reserve'],d:['Asingkan RM 30 atau 60 juta untuk krisis. Jika dana hampir habis, pilih cara menambahnya.','Set aside RM 30 or 60 million for crises. If funds run low, choose how to top up.']}
+    ], f:[] },
+    { v:'v17.10', t:'2026-12-31', r:['Watak awan pada peranti penuh, ansuran pinjaman dan panduan gelaran','Cloud characters on a full device, loan instalments and title guide'], b:[
+      {i:'☁️',w:1,t:['Buka watak dari peranti lain','Open a character from another device'],d:['Telefon sudah ada lima watak? Simpanan Google kini membenarkan anda menukar satu slot.','Phone already has five characters? Google saves now lets you swap a slot.']},
+      {i:'🏦',w:2,ke:'profil:peribadi',t:['Ansuran sebelum meminjam','Instalments before you borrow'],d:['Isi jumlah pinjaman untuk melihat ansuran sebulan, faedah dan jumlah bayaran.','Enter a loan amount to see the monthly instalment, interest and total.']},
+      {i:'📐',w:3,ke:'profil:peribadi',t:['Panduan Ir., Ts. dan Gs.','Guide to Ir., Ts. and Gs.'],d:['Kad Pendidikan menunjukkan ijazah yang diperlukan untuk setiap gelaran.','The Education card shows which degree each title needs.']}
+    ], f:[['Kerusi DUN kini ikut negeri baharu selepas anda berpindah.','State seats now follow your new state after you move.'],['Menteri dan TPM tidak lagi melihat kad Ketua Pembangkang.','Ministers and DPMs no longer see the Opposition Leader card.']] },
     { v:'v17.09', t:'2026-12-31', r:['Slip gaji, jawatan pengerusi dan pegawai menteri','Payslip, chair posts and ministers\' officers'], b:[
       {i:'🏢',w:3,ke:'tindakan:kerajaan',t:['Jadi pengerusi badan kerajaan','Chair a government body'],d:['Menteri, EXCO dan MB boleh memegang dua jawatan. Setiap 3 bulan, pilih politik atau kepentingan awam.','Ministers, EXCO and MBs can hold two posts. Every 3 months, choose politics or public interest.']},
       {i:'💼',w:1,ke:'tindakan:kerajaan',t:['Slip gaji dan pusat khidmat','Payslip and constituency office'],d:['Lihat semua potongan gaji. Pilih belanja pusat khidmat: Jimat, Biasa atau Aktif.','See every salary deduction. Set your office spending: Frugal, Regular or Active.']},

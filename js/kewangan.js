@@ -92,6 +92,8 @@
     var n = x.bank.tetap.jumlah; x.bank.tetap = null; var r = simpan(x, { myr: n });
     return r.ok ? { ok: true, mesej: 'Simpanan tetap dikeluarkan awal: ' + rm(n) + ' (tiada faedah).' } : r;
   }
+  /** v17.10 (baris 378): ansuran sebulan jika meminjam n. */
+  function anggarAnsuran(p, n) { var x = getKW(p), B = CONFIG.BANK, baki = x.bank.pinjaman ? x.bank.pinjaman.baki : 0; n = Math.max(0, Math.round(Number(n) || 0)); var j = Math.round(baki + n * (1 + B.pinjaman * B.tempoh / 12)); return { ansuran: Math.ceil(j / B.tempoh), jumlah: j, faedah: Math.round(n * B.pinjaman * B.tempoh / 12), lebih: baki + n > hadPinjaman(p) }; }
   function pinjam(n) {
     var p = S().loadPlayer(), x = getKW(p), B = CONFIG.BANK; n = jumlahSah(n); if (!n) { return { ok: false, ralat: 'Masukkan jumlah.' }; }
     var baki = x.bank.pinjaman ? x.bank.pinjaman.baki : 0, had = hadPinjaman(p);
@@ -220,6 +222,6 @@
   }
 
   return { CONFIG: CONFIG, getKW: getKW, keadaan: keadaan, nilaiBersih: nilaiBersih, hadPinjaman: hadPinjaman,
-    simpanWang: simpanWang, keluarWang: keluarWang, bukaTetap: bukaTetap, keluarTetap: keluarTetap, pinjam: pinjam, bayarPinjaman: bayarPinjaman,
+    simpanWang: simpanWang, keluarWang: keluarWang, bukaTetap: bukaTetap, keluarTetap: keluarTetap, pinjam: pinjam, anggarAnsuran: anggarAnsuran, bayarPinjaman: bayarPinjaman,
     beliSaham: beliSaham, jualSaham: jualSaham, ceramah: ceramah, tulisBuku: tulisBuku, togol: togol, prosesBulan: prosesBulan };
 });

@@ -82,6 +82,18 @@
       } catch (e) { siar(kodRalat(e)); return { ok: false, ralat: kodRalat(e) }; }
     });
   }
+  /** v17.10 (baris 377): peranti penuh: buka watak awan `dok` dalam slot n. Watak lama dihantar ke awan dahulu; jika tidak boleh, perlu paksa. */
+  function gantiSlot(n, dok, paksa) {
+    return kunciJalan(async function () {
+      if (!A || !pengguna || DOK.indexOf(dok) < 0) { return { ok: false }; } siar('jalan');
+      try {
+        var c = await A.baca(dok); if (!c || !c.d) { siar('ok'); return { ok: false, ralat: 'tiada' }; } var p = pemain(n), h = p ? await satu(n, null) : 'kosong';
+        if (h === 'konflik') { siar('konflik'); return { ok: false, ralat: 'konflik' }; } if (p && h !== 'sama' && h !== 'hantar' && h !== 'ambil' && !paksa) { siar(h); return { ok: false, ralat: 'belum' }; }
+        ubahSlot(n, null); await ambil(n, dok, c); masaAkhir = Date.now(); siar('ok'); return { ok: true, aktif: Number(n) === SL().aktif() };
+      } catch (e) { siar(kodRalat(e)); return { ok: false, ralat: kodRalat(e) }; }
+    });
+  }
+  function fail(n) { var p = pemain(n); return p ? JSON.stringify(kemas(n, p)) : ''; }
   /** Slot aktif sahaja (semasa bermain): 1 bacaan, 1 penulisan. */
   function segerakAktif() {
     return kunciJalan(async function () {
@@ -126,5 +138,5 @@
   function terlindung() { var o = baca(), L = o.slot[SL().aktif()]; return !!(o.uid && L && L.dok && L.uid === o.uid && !L.lepas && Date.now() - (Number(L.masa) || 0) < 14 * 86400000); }
   function pernahMasuk() { return !!baca().uid; }
   function keadaan() { return { status: status, pengguna: pengguna, sedia: !!A, masa: masaAkhir, konflik: Object.keys(konflik).map(function (n) { return { n: Number(n), awan: konflik[n].c && konflik[n].c.m, masa: konflik[n].c && konflik[n].c.t && konflik[n].c.t.seconds ? konflik[n].c.t.seconds * 1000 : 0, peranti: pemain(n) ? ringkas(pemain(n)) : null }; }), slot: [1, 2, 3, 4, 5].map(function (n) { var p = pemain(n), L = baca().slot[n]; return { n: n, m: p ? ringkas(p) : null, st: !p ? 'kosong' : konflik[n] ? 'konflik' : !L ? 'belum' : pengguna && L.uid !== pengguna.uid ? 'lain' : L.lepas ? 'lepas' : L.tanda === tanda(p) ? 'ok' : 'belum' }; }) }; }
-  return { sambung: sambung, masuk: masuk, keluar: keluar, padamSemua: padamSemua, segerakSemua: segerakSemua, segerakAktif: segerakAktif, sentuh: sentuh, segera: segera, selesaiKonflik: selesaiKonflik, versiLama: versiLama, pulihVersi: pulihVersi, selepasPadam: selepasPadam, pautSemula: pautSemula, pernahMasuk: pernahMasuk, terlindung: terlindung, keadaan: keadaan, dengar: function (f) { dengar.push(f); }, tanda: tanda, KUNCI: KUNCI };
+  return { sambung: sambung, masuk: masuk, keluar: keluar, padamSemua: padamSemua, segerakSemua: segerakSemua, segerakAktif: segerakAktif, gantiSlot: gantiSlot, fail: fail, sentuh: sentuh, segera: segera, selesaiKonflik: selesaiKonflik, versiLama: versiLama, pulihVersi: pulihVersi, selepasPadam: selepasPadam, pautSemula: pautSemula, pernahMasuk: pernahMasuk, terlindung: terlindung, keadaan: keadaan, dengar: function (f) { dengar.push(f); }, tanda: tanda, KUNCI: KUNCI };
 });

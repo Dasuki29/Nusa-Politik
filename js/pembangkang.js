@@ -61,6 +61,7 @@
   function status(p) {
     var o = { mp: false, kp: false, kami: 0, lain: 0, kerajaan: 0, majoriti: 0, presiden: presiden(p) };
     if (!p || p.tamat || SW(p.parti)) { return o; }
+    var kbP = modul('MyPolitikKabinet', 'kabinet.js'), kP = kbP && kbP.getKabinet ? kbP.getKabinet(p) : null; if (kP && kP.hasGovernmentRole && /^(TIMBALAN_MENTERI|MENTERI_PENUH|TIMBALAN_PM|PERDANA_MENTERI)$/.test(kP.roleLevel)) { return o; }   // v17.10 (baris 381): ahli kabinet persekutuan bukan pembangkang
     var P = PRU(), D = DW(); if (!P || !D || !P.pegang || !P.pegang(p, 'MP')) { return o; }
     var k = D.kerusi(p); if (!k) { return o; }
     var Bb = modul('MyPolitikBebas', 'bebas.js'), sb = Bb && Bb.statusBebas ? Bb.statusBebas(p).filter(function (x) { return x.jenis === 'MP'; })[0] : null;

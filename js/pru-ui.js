@@ -385,6 +385,7 @@
       if (W.MyPolitikSenatUI) { o.segera += W.MyPolitikSenatUI.kadTawaran(p); o.kerajaan += W.MyPolitikSenatUI.kadKuota(p); }   // v14.22: tawaran Senator-Menteri, kuota Senator (PM)   // lobi / tuntutan MB (boleh bertindak) di atas
       var CPu = W.NusaCiriPemimpinUI; if (CPu) { if (CPu.perlu(p)) { o.segera += CPu.kadKerajaan(p); } else { o.kerajaan += CPu.kadKerajaan(p); } }   // v17.07: kereta rasmi, dasar ditentang
       var PJu = W.NusaPejabatMenteriUI; if (PJu) { if (PJu.perlu(p)) { o.segera += PJu.kad(p); } else { o.kerajaan += PJu.kad(p); } }   // v17.09
+      var DNu = W.NusaDanaNegeriUI; if (DNu) { if (DNu.perlu(p)) { o.segera += DNu.kad(p); } else { o.kerajaan += DNu.kad(p); } }   // v17.11
       var JM = W.MyPolitikJemaah, jk = W.MyPolitikJemaahUI ? W.MyPolitikJemaahUI.kad(p) : '';
       if (JM && JM.perluBentuk && JM.perluBentuk(p)) { o.segera += jk; } else { o.kerajaan += jk; }
       var EXm = W.MyPolitikExco, exk = W.MyPolitikExcoUI ? W.MyPolitikExcoUI.kad(p) : '';   // v14.34: Barisan EXCO Negeri

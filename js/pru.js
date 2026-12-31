@@ -426,6 +426,7 @@
     if (!p || SW(p.parti)) { return null; }
     var pru = getPRU(p);
     if (diSabah(p) && !(jenis === 'ADUN' && adunNegeriLain(p, 'sabah'))) {         // PRN Sabah: kerajaan negeri ikut anggaran 73 DUN Sabah (BN >= 3 kerusi)
+      var SBj = p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null; if (jenis === 'ADUN' && SBj && SBj.solo(p)) { return SBj.memerintah(p); }   // v17.12
       if (jenis === 'ADUN') { return pru.sabahPRN ? !!(GRSk(p.parti) ? pru.sabahPRN.kerajaanGRS !== false : p.parti === 'WARISAN' ? pru.sabahPRN.kerajaanWarisan : pru.sabahPRN.kerajaanBN) : null; }
       if (p.parti === 'PBRS') { return null; }
     }
@@ -820,7 +821,8 @@
     if (!a) { return { ok: false, ralat: 'Tiada pilihan raya aktif.' }; }
     if (a.fasa === 'kempen' || a.fasa === 'keputusan') { return { ok: false, ralat: 'Kempen sudah bermula.' }; }
     var tarik = a.candidateType !== 'NONE' && a.fasa !== 'isytihar';        // v7.18: menarik diri selepas dicalonkan menjejas reputasi
-    var kk0 = statusKekal(p, pru), tnas = tanpaNasional(p, pru);
+    var kk0 = statusKekal(p, pru), tnas = tanpaNasional(p, pru), SBt = p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null;
+    if (SBt && SBt.solo(p)) { var mT = musimPBB(p, pru) === 'PRN'; SBt.pilihanRaya(p, a.partiPopulariti, mT, false, o); if (mT && diSabah(p)) { pru.sabahPRN = SBt.sabahPRN(p, sabah().kerusiPRN(p, a.partiPopulariti)); } }   // v17.12
     pru.status = null; pru.statusKedua = null;                                                      // v7.49: tidak bertanding/menarik diri = penggal lama tamat; status ADUN/MP dilucutkan
     kk0.forEach(function (s) { if (!pru.status) { pru.status = s; } else { pru.statusKedua = s; } });   // v9.4: PBB kekal status jenis lain
     var jadi = tamatMusim(pru, p, { jenis: a.candidateType === 'NONE' ? 'NONE' : a.candidateType, hasil: 'tidak_bertanding', kerusi: a.kerusi ? a.kerusi.nama : '' });
@@ -1400,6 +1402,7 @@
         if (p.parti === 'PSB' || a.bebas) { g.kerajaan = false; kk.kerajaan = false; }   // v13.87: wakil Bebas di luar kerajaan
         if (a.bebas) { g.rep = CONFIG.BEBAS.MENANG_REP; }
         if (kodP(p) === 'TGSOLO' || kodP(p) === 'BERJASA' || kodP(p) === 'PSM' || kodP(p) === 'BERSAMA' || kodP(p) === 'MUDA' || kodG(p) === 'PSENDIRI' || (kodP(p) === 'WARISAN' && jenis !== 'DUN')) { var kM = kecilMajoriti(jenis, sekunder); g.kerajaan = kM; kk.kerajaan = kM; }   // v13.55: Warisan pembangkang persekutuan                                  // v13.53: BERJASA tanpa gabungan (Penentu kerajaan di kad BERJASA)                                      // v10.3: PSB pembangkang tidak membentuk kerajaan
+        if (SBs) { g.kerajaan = jenis === 'DUN' && !a.bebas && SBs.memerintah(p); kk.kerajaan = g.kerajaan; }   // v17.12
         if (!sekunder) {
           var siasat = a.siasatSprm || 0;
           if (siasat > 0 && r() < clamp(0.5 + 0.2 * (siasat - 1), 0.5, 0.9)) { g.petisyen = true; }
@@ -1418,8 +1421,9 @@
     }
     /* v11.4: anggaran kerusi Parlimen/DUN dijana sekali di sini dan disimpan (p.kerusiNasional), supaya "kerajaan/pembangkang" pemain
        sama dengan kad Kerusi Parlimen / DUN. Sebelum ini kedua-duanya rawak berasingan, jadi pemain boleh menjadi pembangkang walaupun parti majoriti. */
+    var SBs = p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null; if (SBs && SBs.solo(p)) { var mSB = musimPBB(p, pru) === 'PRN'; SBs.pilihanRaya(p, a.partiPopulariti, mSB, k.menang && !a.bebas && a.candidateType === (mSB ? 'DUN' : 'PARLIMEN'), o); } else { SBs = null; }   // v17.12
     var PPk = modul('NusaPaparan', 'paparan.js'), kerusiAnggar = null;
-    try { if (PPk && PPk.anggarKerusi) { kerusiAnggar = PPk.anggarKerusi(p, { tahun: p.tahun, bulan: p.bulan }, { negeri: a.kerusi && a.kerusi.lain && a.kerusi.negeri && a.candidateType === 'DUN' ? a.kerusi.negeri : null, pop: a.partiPopulariti }); } } catch (eK) { kerusiAnggar = null; }
+    try { if (PPk && PPk.anggarKerusi) { kerusiAnggar = PPk.anggarKerusi(p, { tahun: p.tahun, bulan: p.bulan }, { negeri: a.kerusi && a.kerusi.lain && a.kerusi.negeri && a.candidateType === 'DUN' ? a.kerusi.negeri : statusKekal(p, pru).some(function (s) { return s.jenis === 'ADUN'; }) ? null : p.negeri || null, pop: a.partiPopulariti }); } } catch (eK) { kerusiAnggar = null; }
     if (pru.prnSatu && kerusiAnggar && PPk.gabungPRN) { kerusiAnggar = PPk.gabungPRN(p.kerusiNasional, kerusiAnggar); }   // v16.53: hanya kerusi DUN berubah
     /** v16.82: parti kecil yang mendapat majoriti sendiri membentuk kerajaan. */
     function kecilMajoriti(jenis, sekunder) { var PKm = modul('MyPolitikPartiKecil', 'parti-kecil.js'); return !!(PKm && PKm.kecil(p) && kerusiAnggar && (jenis === 'PARLIMEN' ? kerusiAnggar.parti >= CONFIG.NASIONAL.MAJORITI : kerajaanDariKerusi(jenis, sekunder))); }
@@ -1431,7 +1435,7 @@
     }
     if (kerusiAnggar && kerusiAnggar.parti < 1 && !a.bebas && ((k.menang && a.candidateType === 'PARLIMEN') || (k.kedua && k.kedua.menang && k.kedua.jenis === 'PARLIMEN'))) { kerusiAnggar.parti = 1; kerusiAnggar.pembangkang = Math.max(0, kerusiAnggar.pembangkang - 1); }   // v16.11: parti kecil: kerusi pemain sendiri dikira
     var luarPRN = !!(a.calonImport && !a.calonImport.negeriSama && a.candidateType === 'DUN');   // v14.86: calon DUN negeri lain: tiada anggaran PRN Sabah / Sarawak
-    if (diSabah(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); pru.sabahPRN = a.sabahPRN; }
+    if (diSabah(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sabahPRN = sabah().kerusiPRN(p, a.partiPopulariti); if (SBs) { a.sabahPRN = SBs.sabahPRN(p, a.sabahPRN); } pru.sabahPRN = a.sabahPRN; }
     if (diSWPH(p) && musimPBB(p, pru) === 'PRN' && !luarPRN) { a.sarawakPRN = swph().kerusiPRN(p, a.partiPopulariti, k.menang && a.candidateType === 'DUN' && !a.bebas); pru.sarawakPRN = a.sarawakPRN; }   // v14.38: anggaran 82 DUN Sarawak      // v13.9: anggaran 73 DUN Sabah (dipaparkan walaupun pemain kalah)
     var g1 = ganjaran(k, a.candidateType, false), wins = [], rekods = [];
     ipD = g1.ip; kes.reputasi = g1.rep; siasatMsg = g1.msg;

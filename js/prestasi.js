@@ -6,7 +6,7 @@
    Kesan indeks: KPI Portfolio sebulan (+2 / +1 / 0 / -2), undi parti dalam kempen kerusi DUN (+4 / +1 / 0 / -4), dana pembangunan
    setiap Januari (ikut kedudukan), peluang lobi EXCO (+10% / 0 / -10%).
    ANDAIAN: SEMUA angka negeri ialah rekaan dan dijana rawak bagi setiap watak (bukan data atau penilaian negeri sebenar).
-   Dana pembangunan (RM juta) ialah dana negeri, berasingan daripada Dana pemain dan "dana negeri" Pejabat MB.
+   v17.11: dana (RM juta) ialah Dana Negeri tunggal, dikongsi dengan Pejabat MB / KM / Premier (js/dana-negeri.js).
    State: p.prestasi = { negeri, v:{kdnk,kerja,infra,khidmat,alam}, asas:{}, lalu:{}, sej:[], dana, tahunDana, lain:{negeri:{v,asas}},
      projek:[{id, f:'tender'|'bina', cara, tunggu, maju, audit, ev, evSudah, mula}], lulus:{tahun, n}, siap:{id: indeks bulan}, tolak: indeks bulan, baru:[id], idx }
    v16.23 (baris 103, mockup v16-projek-mega dipersetujui): ketua kerajaan negeri 3 kelulusan setahun dan 3 projek serentak; EXCO satu pada satu masa.
@@ -38,7 +38,7 @@
   var KUNCI = Object.keys(PETUNJUK);
   var CONFIG = {
     TAHAP: [{ min: 65, nama: 'Negeri cemerlang', kpi: 2, undi: 4, lobi: 0.10 }, { min: 50, nama: 'Negeri stabil', kpi: 1, undi: 1, lobi: 0 }, { min: 40, nama: 'Perlu perhatian', kpi: 0, undi: 0, lobi: 0 }, { min: 0, nama: 'Rakyat resah', kpi: -2, undi: -4, lobi: -0.10 }],
-    DANA: { mula: 60, had: 200, ikut: [[4, 80], [9, 65], [13, 50]] }, AP: 3, AP_TOLAK: 1, ULANG: 60, HAD: { ketua: { serentak: 3, tahunan: 3 }, exco: { serentak: 1, tahunan: 0 } },   // tahunan 0 = tiada had
+    DANA: { mula: 60, had: 300, ikut: [[4, 80], [9, 65], [13, 50]] }, AP: 3, AP_TOLAK: 1, ULANG: 60, HAD: { ketua: { serentak: 3, tahunan: 3 }, exco: { serentak: 1, tahunan: 0 } },   // tahunan 0 = tiada had
     LULUS: { asas: 0.35, kpi: 0.6, min: 0.35, maks: 0.95 },
     TENDER: { buka: { tunggu: 2, kpi: 3 }, terus: { kos: 0.15, audit: 0.35, risiko: 20, kpi: -8 } },
     SIAP: { ip: 20, akar: 5 }, PELUANG_EV: 0.75, SUSUT: { infra: -0.2, khidmat: -0.15, alam: -0.12 }, PULANG: 0.03
@@ -105,8 +105,9 @@
     return { negeri: n, v: v, asas: salin(v), lalu: salin(v), sej: sej, dana: CONFIG.DANA.mula, tahunDana: p.tahun, lain: lain, projek: [], lulus: { tahun: p.tahun, n: 0 }, siap: {}, tolak: 0, baru: [], idx: idx(p) };
   }
   /** Keadaan semasa (dijana jika belum ada atau pemain bertukar negeri); tidak disimpan di sini. */
+  function DN() { return modul('MyPolitikDanaNegeri', 'dana-negeri.js'); }   // v17.11: satu Dana Negeri
   function getP(p) {
-    var x = p && p.prestasi; if (!(x && x.v && x.negeri === negeriSah(p))) { return bina(p); } x = salin(x);
+    var x = p && p.prestasi, dn = DN(); if (!(x && x.v && x.negeri === negeriSah(p))) { x = bina(p); return dn ? dn.baca(p, x) : x; } x = salin(x); if (dn) { x = dn.baca(p, x); }
     if (!Array.isArray(x.projek)) { x.projek = x.proj ? [x.proj] : []; } delete x.proj;                    // simpanan sebelum v16.23: satu projek
     x.baru = Array.isArray(x.baru) ? x.baru : x.baru ? [x.baru] : []; if (!x.lulus || x.lulus.tahun !== p.tahun) { x.lulus = { tahun: p.tahun, n: 0 }; }
     return x;
@@ -117,7 +118,7 @@
     o.kod = H.tahunan && x.lulus.n >= H.tahunan ? 'tahunan' : x.projek.length >= H.serentak ? 'serentak' : ''; return o;
   }
   function cariJalan(x, id, tapis) { return x.projek.filter(function (j) { return (!id || j.id === id) && tapis(j); })[0] || null; }
-  function simpan(x, kesan, o) { return S().applyEffects(kesan || {}, Object.assign({ kiraTindakan: false, patch: { prestasi: x } }, o || {})); }
+  function simpan(x, kesan, o) { return S().applyEffects(kesan || {}, Object.assign({ kiraTindakan: false, patch: Object.assign({ prestasi: x }, DN() ? DN().tampal(x) : {}) }, o || {})); }
   function senaraiNegeri(x) { return NEGERI.map(function (n) { return { negeri: n, nilai: n === x.negeri ? indeks(x.v) : x.lain[n].v, anda: n === x.negeri }; }).sort(function (a, b) { return b.nilai - a.nilai; }); }
   function kedudukan(x) { return senaraiNegeri(x).map(function (z) { return z.anda; }).indexOf(true) + 1; }
   function danaTahunan(x) { var k = kedudukan(x); return CONFIG.DANA.ikut.filter(function (z) { return k <= z[0]; })[0][1]; }
@@ -129,7 +130,7 @@
     var rg = ruang(p, x); if (rg.kod) { return rg.kod === 'tahunan' ? 'Tiga kelulusan tahun ini sudah digunakan.' : rg.serentak === 1 ? 'Satu projek pada satu masa.' : 'Tiga projek sedang berjalan. Tunggu satu siap.'; }
     if (x.projek.some(function (j) { return j.id === z.id; })) { return 'Projek ini sedang berjalan.'; } if (x.siap[z.id] && idx(p) - x.siap[z.id] < CONFIG.ULANG) { return 'Projek ini sudah siap.'; }
     if (x.tolak === idx(p)) { return 'Cadangan bulan ini sudah ditolak. Cuba bulan depan.'; }
-    if (x.dana < z.kos) { return 'Dana pembangunan tidak cukup.'; } if ((Number(p.ap) || 0) < CONFIG.AP) { return 'AP tidak mencukupi.'; } return '';
+    var sD = DN() ? DN().sebab(p, x.dana, z.kos) : ''; if (sD) { return sD; } if ((Number(p.ap) || 0) < CONFIG.AP) { return 'AP tidak mencukupi.'; } return '';
   }
 
   function cadang(id, o) {
@@ -148,7 +149,7 @@
     var p = S().loadPlayer(), x = p ? getP(p) : null, j = x && cariJalan(x, o && o.projek, function (q) { return q.f === 'tender' && !q.cara; }), r = peranan(p); if (!j || (r !== 'exco' && r !== 'ketua')) { return { ok: false, ralat: 'Tiada tender menunggu.' }; }
     var z = cariProjek(j.id), T = CONFIG.TENDER;
     if (cara === 'buka') { j.cara = 'buka'; j.tunggu = T.buka.tunggu; }
-    else if (cara === 'terus') { var k = kosTerus(z); if (x.dana < k) { return { ok: false, ralat: 'Dana pembangunan tidak cukup.' }; } x.dana = bulat(x.dana - k, 1); j.cara = 'terus'; j.f = 'bina'; j.audit = ((o && o.rng) || Math.random)() < T.terus.audit; }
+    else if (cara === 'terus') { var k = kosTerus(z); var sT = DN() ? DN().sebab(p, x.dana, k) : ''; if (sT) { return { ok: false, ralat: sT }; } x.dana = bulat(x.dana - k, 1); j.cara = 'terus'; j.f = 'bina'; j.audit = ((o && o.rng) || Math.random)() < T.terus.audit; }
     else { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     var h = simpan(x, {}, { log: { tindakan: 'prestasi_tender', nama: (cara === 'buka' ? 'Tender terbuka: ' : 'Rundingan terus: ') + z.nama, peringkat: 'ahli' } }); if (!h.ok) { return { ok: false, ralat: h.ralat }; }
     if (cara === 'buka') { KB().laras({ rating: T.buka.kpi }); }
@@ -158,7 +159,7 @@
   function jawabKejutan(id, o) {
     var p = S().loadPlayer(), x = p ? getP(p) : null, j = x && cariJalan(x, o && o.projek, function (q) { return !!q.ev; }), r = peranan(p); if (!j || (r !== 'exco' && r !== 'ketua')) { return { ok: false, ralat: 'Tiada keputusan menunggu.' }; }
     var e = KEJUTAN[j.ev], c = e.pilihan.filter(function (q) { return q.id === id; })[0]; if (!c) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
-    if (c.kesan.dana && x.dana + c.kesan.dana < 0) { return { ok: false, ralat: 'Dana pembangunan tidak cukup.' }; }
+    if (c.kesan.dana && x.dana + c.kesan.dana < 0) { return { ok: false, ralat: 'Dana Negeri tidak cukup.' }; }
     var t = terapKejutan(x, j, c), h = simpan(x, t.kes, { log: { tindakan: 'prestasi_kejutan', nama: e.nama + ': ' + c.nama, peringkat: 'ahli' } }); if (!h.ok) { return { ok: false, ralat: h.ralat }; }
     if (t.kpi) { KB().laras({ rating: t.kpi }); } return { ok: true, mesej: e.nama + ': ' + c.nama + '.' };
   }
@@ -176,7 +177,7 @@
     v.kdnk += (x.asas.kdnk - v.kdnk) * CONFIG.PULANG + r2(0.12); v.kerja += (x.asas.kerja - v.kerja) * CONFIG.PULANG + r2(0.07);
     ['infra', 'khidmat', 'alam'].forEach(function (k) { v[k] += CONFIG.SUSUT[k] + r2(0.5); if (v[k] < x.asas[k] - 6) { v[k] += 0.3; } }); hadkan(v);
     Object.keys(x.lain).forEach(function (n) { var q = x.lain[n]; q.v = bulat(clamp(q.v + (q.asas - q.v) * 0.05 + r2(0.9), 20, 92), 1); });
-    if (p.tahun > (x.tahunDana || 0)) { var d = danaTahunan(x); x.tahunDana = p.tahun; x.dana = Math.min(CONFIG.DANA.had, bulat(x.dana + d, 1)); if (urus) { ev.push({ jenis: 'prestasi', mesej: '🏗️ Dana pembangunan negeri ' + p.tahun + ': +RM ' + d + ' juta.' }); } }
+    if (p.tahun > (x.tahunDana || 0)) { var d = danaTahunan(x); x.tahunDana = p.tahun; x.dana = Math.max(x.dana, Math.min(DN() ? DN().hadDana(p) : CONFIG.DANA.had, bulat(x.dana + d, 1))); if (urus) { ev.push({ jenis: 'prestasi', mesej: '🏗️ Bonus prestasi negeri ' + p.tahun + ': +RM ' + d + ' juta.' }); } }
     var risiko = 0, akar = function (n) { kes.kesetiaan = { akarUmbi: ((kes.kesetiaan && kes.kesetiaan.akarUmbi) || 0) + n }; };
     x.projek = x.projek.filter(function (j) {
       var z = cariProjek(j.id); if (!z) { return false; }

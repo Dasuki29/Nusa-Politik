@@ -3,7 +3,7 @@
    Pejabat Premier Sarawak (takrif untuk enjin generik js/kementerian.js), mockup dipersetujui.
    Hanya untuk Premier Sarawak (roleLevel MENTERI_BESAR, parti Sarawak). Syarat jawatan Premier dan 8 Menteri Negeri Sarawak sedia ada.
    p.premier: 5 perkara agenda MA63 (formula geran khas, autonomi kesihatan, autonomi pendidikan, kuasa alam sekitar,
-   pemilikan entiti strategik), perpaduan GPS, hubungan dengan Persekutuan, dana negeri (RM 50 juta sebulan, had RM 300 juta).
+   pemilikan entiti strategik), perpaduan GPS, hubungan dengan Persekutuan, dana negeri (RM 50 juta sebulan, had RM 400 juta).
    Agenda MA63 berunding perkara demi perkara: pilih fokus (satu perubahan sebulan), satu tindakan sebulan memajukan perkara itu;
    perkara selesai (100) memberi ganjaran kekal dan tidak boleh difokus lagi.
    Perpaduan GPS: satu tindakan sebulan; isu rawak. Perpaduan < 30 = KPI −5; perpaduan 0 = GPS pecah, Premier hilang jawatan.
@@ -41,7 +41,7 @@
       alam: meterPerkara('Kuasa alam sekitar', 40),
       entiti: meterPerkara('Pemilikan entiti strategik', 5)
     },
-    dana: { awal: 160, bulan: 50, had: 300 },
+    dana: { awal: 160, bulan: 50, had: 400 },
     ubahDana: function (tambah, m) { return m.hubungan < HUB_RENDAH ? tambah - POTONG : tambah; },
     kumpulan: { ma63: 'Agenda MA63 Sarawak', gps: 'Perpaduan GPS' },
     dasar: {

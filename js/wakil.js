@@ -216,7 +216,7 @@
         var g = benih(p.id + '|adun|' + kn.tahun + '-' + kn.bulan + '|' + id + '|' + bl), q = g() * 100, cn = bl === 'PN' && !PN(p) ? 0 : s.cina, et = borneo(s) ? (q < s.cina ? 'cina' : ngk === '13' ? (g() < 0.6 ? 'dayak' : 'melayu') : g() < 0.55 ? 'kdm' : 'melayu') : q < cn ? 'cina' : q < cn + s.india ? 'india' : 'melayu';
         nm = id === mbId ? rk.nama : kel[id] ? kel[id].nama : D && D.janaNama ? D.janaNama(g, g() < 0.82 ? 'L' : 'P', null, { tahun: kn.tahun, etnik: bl === 'PARTI' && !borneo(s) ? undefined : et, umur: 34 + Math.floor(g() * 28), elak: elak, polos: true }) : 'ADUN'; elak[nm] = true;
       }
-      return { kod: s.noDun, id: id, nama: s.nama, parlimen: d.parlimen[s.parlimen] ? d.parlimen[s.parlimen].nama : '', blok: bl, blokNama: SW(p.parti) && bl === 'PARTI' ? 'GPS' : namaBlok(p, bl, true), mp: nm, pct: id === anda ? null : u.pct, maj: id === anda ? null : u.maj, anda: id === anda, keluarga: kel[id] ? kel[id].label : '', prk: !!prk[id], ketua: id === mbId, jawatan: [] };
+      return { kod: s.noDun, id: id, nama: s.nama, parlimen: d.parlimen[s.parlimen] ? d.parlimen[s.parlimen].nama : '', blok: bl, blokNama: SW(p.parti) && bl === 'PARTI' && !(p.sb && p.sb.solo) ? 'GPS' : namaBlok(p, bl, true), mp: nm, pct: id === anda ? null : u.pct, maj: id === anda ? null : u.maj, anda: id === anda, keluarga: kel[id] ? kel[id].label : '', prk: !!prk[id], ketua: id === mbId, jawatan: [] };
     });
     cD = { k: kunci, v: { negeri: b.negeri, jumlah: ids.length, ambang: b.ambang, kerusi: ks } }; return cD.v;
   }

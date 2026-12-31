@@ -6,7 +6,7 @@
    - p.kmsj: Ketua Menteri Melaka / Pulau Pinang (tab "Pejabat Ketua Menteri", hubungan dengan Yang di-Pertua Negeri).
    Bukan Sabah (js/sabah-km.js) dan bukan Sarawak (js/sarawak-premier.js). Tab Portfolio Saya (Tanah & Kewangan) kekal.
    Meter: kestabilan kerajaan negeri (sokongan ADUN), hubungan Istana / YDP Negeri, hubungan Persekutuan (awal 65 jika parti
-   dalam Kerajaan Persekutuan, 35 jika pembangkang), dana negeri (RM 30 juta sebulan, had RM 200 juta).
+   dalam Kerajaan Persekutuan, 35 jika pembangkang), dana negeri (RM 30 juta sebulan, had RM 300 juta sejak v17.11: Dana Negeri tunggal).
    Dua kumpulan tindakan (satu sebulan setiap satu), dua dasar, isu rawak.
    Akibat: kestabilan < 30 = KPI −5; kestabilan 0 = hilang jawatan; Istana < 25 = kestabilan −2; Persekutuan < 30 = dana −RM 10 juta.
    ANDAIAN: semua nilai ialah anggaran permainan. "Sejajar dengan Persekutuan" dikira daripada status kerajaan kerusi Parlimen
@@ -60,7 +60,7 @@
       },
       mula: function (m, p) { if (!sejajar(p)) { m.persekutuan = 35; } },
       sasaran: function (k, m, p) { return k === 'persekutuan' ? (sejajar(p) ? 10 : -20) : 0; },   // sasaran 65 / 35
-      dana: { awal: 80, bulan: 30, had: 200 },
+      dana: { awal: 80, bulan: 30, had: 300 },
       ubahDana: function (tambah, m) { return m.persekutuan < PERSEKUTUAN_RENDAH ? tambah - POTONG : tambah; },
       kumpulan: { tadbir: 'Pentadbiran negeri', hubungan: km ? 'Yang di-Pertua Negeri & Persekutuan' : 'Istana & Persekutuan' },
       tindakan: [

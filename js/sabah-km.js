@@ -29,7 +29,7 @@
       kestabilan: { nama: 'Kestabilan kerajaan negeri', awal: 58, min: 0, maks: 100, asas: 55, alir: 0.08, nota: 'sokongan ADUN', bahaya: function (v) { return v < 30; } },
       hubungan: { nama: 'Hubungan dengan Persekutuan', awal: 60, min: 0, maks: 100, asas: 55, alir: 0.08, bahaya: function (v) { return v < HUB_RENDAH; } }
     },
-    dana: { awal: 90, bulan: 40, had: 250 },
+    dana: { awal: 90, bulan: 40, had: 350 },
     ubahDana: function (tambah, m) { return m.hubungan < HUB_RENDAH ? tambah - POTONG : tambah; },   // peruntukan Persekutuan tertangguh
     kumpulan: { ma63: 'Tuntutan MA63', stabil: 'Mengurus kestabilan' },
     tindakan: [

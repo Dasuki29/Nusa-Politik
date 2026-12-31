@@ -1,5 +1,22 @@
 # Catatan Perubahan
 
+## v17.12 — Gerak solo untuk parti GPS dan GRS (mesej pemain; mockup v17-solo-borneo)
+- `js/solo-borneo.js`, `js/solo-borneo-ui.js`: state `p.sb`. `js/gabungan-sendiri.js` `kodP` memulangkan `TGSOLO` semasa bersendirian.
+- `js/sarawak.js`, `js/grs.js`, `js/gps-parlimen.js`: tiada kuota atau rundingan gabungan; kerusi DUN daripada `p.sb.dun`. `js/paparan.js` `anggarKerusi`: sudut parti sendiri.
+- `js/pru.js`: `pilihanRaya` dipanggil sebelum status kerajaan dikira (bertanding atau tidak).
+- ANDAIAN: keluar menjatuhkan kerajaan negeri hanya jika gabungan lama hilang majoriti; semua angka rekaan.
+
+## v17.11 — Satu Dana Negeri (baris 367; mockup v17-dana-negeri)
+- `js/dana-negeri.js`, `js/dana-negeri-ui.js`: tabung tunggal. Semasa menjadi ketua, baki sebenar ialah `p[mb|kmsj|sabahkm|premier].dana` dan `p.prestasi.dana` ialah salinan; `p.prestasi.satu` menandakan gabungan.
+- `js/prestasi.js` `getP` / `simpan` dan `js/kementerian.js` `sebabTindakan` membaca tabung ini. Had dinaikkan: 300 (MB/KM), 350 (Sabah), 400 (Sarawak).
+- ANDAIAN: kos projek dibayar penuh semasa kelulusan (seperti sebelum ini), jadi tiada baris "komited".
+
+## v17.10 — Pepijat dan maklum balas (baris 375, 377 hingga 381)
+- `js/awan.js` `gantiSlot`, `fail`; `js/awan-ui.js`: senarai "Watak lain dalam akaun" pada peranti penuh. Watak lama dihantar ke awan dahulu; jika awan penuh, amaran dan muat turun fail. Membuka tetingkap kini menyegerakkan semua slot (dahulu hanya slot aktif dalam permainan).
+- `js/paparan.js` `betulNegeri`: `kerusiNasional.dun` dijana semula apabila negeri pemain berbeza. Punca: semasa PRU, negeri kerusi DUN lama digunakan. `js/pru.js` kini menghantar negeri baharu.
+- `js/pembangkang.js` `status`: ahli kabinet persekutuan bukan pembangkang.
+- `js/kewangan.js` `anggarAnsuran`; `js/pendidikan-ui.js` panduan gelaran profesional.
+
 ## v17.09 — Gaji, jawatan pengerusi dan pegawai menteri (baris 361, 370; mockup v17-gaji-pengerusi)
 - `js/pejabat-menteri.js`, `js/pejabat-menteri-ui.js`: kad "Gaji dan pejabat anda" di Tindakan › Kerajaan. State `p.pjm`; diproses selepas `js/pegawai.js` dalam `js/calendar.js`.
 - `js/gaji.js`: kadar pusat khidmat ditambah `bezaKhidmat(p)` (−20% / 0 / +15% gaji wakil rakyat).

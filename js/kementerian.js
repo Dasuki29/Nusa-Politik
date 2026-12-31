@@ -62,7 +62,7 @@
         else if (k === 'ip' || k === 'reputasi') { ctx.kes[k] = (ctx.kes[k] || 0) + v; }
         else if (k === 'akar') { ctx.kes.kesetiaan = { akarUmbi: ((ctx.kes.kesetiaan && ctx.kes.kesetiaan.akarUmbi) || 0) + v }; }
         else if (k === 'pop' || k === 'rating') { ctx.d[k] = (ctx.d[k] || 0) + v; }
-        else if (k === 'dana') { m.dana = clamp(m.dana + v, 0, def.dana.had); }          // v13.84: tindakan menambah dana
+        else if (k === 'dana') { m.dana = clamp(m.dana + v, 0, Math.max(def.dana.had, m.dana)); }          // v13.84: tindakan menambah dana
         else if (k === 'rizab' && p.mof && typeof p.mof === 'object') { var mf = ctx.patch.mof || p.mof; mf.nationalTreasury = Math.round(((Number(mf.nationalTreasury) || 0) - v) * 10) / 10; ctx.patch.mof = mf; }
       });
     }
@@ -82,6 +82,7 @@
       if (g ? kump[g] === ini : m.tindakanBulan === ini) { return g ? 'Satu tindakan ' + def.kumpulan[g] + ' sebulan.' : 'Satu tindakan utama sebulan.'; }
       if (t.selang && ini - (sl[t.id] == null ? -999 : sl[t.id]) < t.selang) { return 'Tindakan ini hanya sekali setiap ' + t.selang + ' bulan.'; }
       if (t.ap && (Number(p.ap) || 0) < t.ap) { return 'AP tidak mencukupi.'; }
+      var DNk = root.MyPolitikDanaNegeri; if (DNk && DNk.untuk(def.kunci) && t.kos) { var sD = DNk.sebab(p, m.dana, t.kos); if (sD) { return sD; } }   // v17.11
       if (m.dana < t.kos) { return 'Dana tidak cukup.'; }
       if (t.siap && m.projek.some(function (x) { return x.id === t.id; })) { return 'Projek ini sedang berjalan.'; }
       if (def.sebabTambahan) { return def.sebabTambahan(t, m, p) || ''; }               // v13.82: syarat khas takrif
@@ -140,7 +141,7 @@
       m.lalu = {}; for (k in def.meter) { m.lalu[k] = m[k]; }
       var tambah = def.dana.bulan + (m.danaTambah || 0); for (kod in def.dasar) { tambah += pilihanDasar(kod, m.dasar[kod]).dana || 0; }
       if (def.ubahDana) { tambah = def.ubahDana(tambah, m, p); }
-      m.dana = Math.min(def.dana.had, m.dana + tambah);
+      m.dana = Math.max(0, Math.min(Math.max(def.dana.had, m.dana), m.dana + tambah));   // v17.11: baki gabungan yang melebihi had tidak dipotong
       m.projek = m.projek.filter(function (x) {
         if (x.siapIdx > ini) { return true; }
         var t = cariTindakan(x.id); if (t) { guna(p, m, t.kesan, ctx, true); if (on) { ev.push({ jenis: 'kabinet', mesej: 'Projek siap: ' + t.nama + '.' }); } }

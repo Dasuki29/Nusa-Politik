@@ -134,7 +134,7 @@
   function modulPRU() { return typeof globalThis !== 'undefined' && globalThis.MyPolitikPRU ? globalThis.MyPolitikPRU : require('./pru.js'); }
   /** Kitaran PRN semasa: tahun PRN akan datang (atau yang baru berlalu jika belum dijadual semula). */
   function statusRunding(p) {
-    if (!adalahPresidenPBB(p)) { return null; }
+    if (!adalahPresidenPBB(p) || SBm(p)) { return null; }
     var pru = modulPRU().getPRU(p); if (pru.jenisPBB && pru.jenisPBB !== 'PRN') { return { kitar: 0, bakiBulan: 0, dalamTempoh: false, sudah: p.rundingGPS || null, boleh: false, pilihan: RUNDING.PILIHAN, bukanPRN: true }; }
     var kitar = parseInt(pru.tahunPRU, 10) || CONFIG.TAHUN_PRN, bulanPRN = parseInt(pru.bulanPRU, 10) || 1;
     var baki = (kitar * 12 + bulanPRN) - idxBulan(p), sudah = p.rundingGPS && p.rundingGPS.kitar === kitar ? p.rundingGPS : null;
@@ -165,7 +165,8 @@
   function ringan(p) { return !!(p && SW(p.parti) && p.parti !== 'PBB'); }
   /** v10.3: PSB = pembangkang (bukan rakan GPS). */
   function pembangkang(p) { return !!(p && p.parti === 'PSB'); }
-  function rakan(p) { return ringan(p) && !pembangkang(p); }
+  function SBm(p) { var r = typeof globalThis !== 'undefined' ? globalThis : {}, m = p && p.sb ? r.MyPolitikSoloBorneo || (typeof require === 'function' ? require('./solo-borneo.js') : null) : null; return m && m.solo(p) ? m : null; }   // v17.12: parti keluar GPS
+  function rakan(p) { return ringan(p) && !pembangkang(p) && !SBm(p); }
   function pengaruh(p) { var v = Number(p && p.pengaruhGPS); return isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : RINGAN.PENGARUH_MULA; }
   function kuotaAsas(p) { return KUOTA_2021[p && p.parti] || 0; }
   /** Kuota kerusi DUN parti ringan untuk PRN semasa (hasil rundingan jika dalam kitaran, jika tidak kuota asas). */
@@ -316,6 +317,7 @@
   /** Anggaran kerusi untuk tuntutan Premier. Pulang null jika bukan PBB. */
   function kerusiPremier(p) {
     if (!p || !SW(p.parti)) { return null; }
+    if (SBm(p)) { var o = p.sb.dun.own; return { jumlah: KERAJAAN.JUMLAH, ambang: KERAJAAN.AMBANG, parti: o, rakan: 0, gabungan: o, sendiri: o >= KERAJAAN.AMBANG, kongsi: 1 }; }   // v17.12
     var gps = Math.round(KERAJAAN.GPS_MIN + benih(p, 0) * (KERAJAAN.GPS_MAKS - KERAJAAN.GPS_MIN)), kongsi = KERAJAAN.KONGSI_MIN + benih(p, 1) * (KERAJAAN.KONGSI_MAKS - KERAJAAN.KONGSI_MIN);
     var rg = p.rundingGPS && p.rundingGPS.kerusi && (parseInt(p.tahun, 10) || 0) >= p.rundingGPS.kitar && (parseInt(p.tahun, 10) || 0) < p.rundingGPS.kitar + 5;   // v9.3
     if (rg) { kongsi = p.rundingGPS.kerusi / KERAJAAN.JUMLAH; }
@@ -329,7 +331,7 @@
     return (b === giliran(p.tahun) ? KERAJAAN.GILIRAN_PELARAS : -KERAJAAN.GILIRAN_PELARAS) + (sokongan(p) - BLOK_CFG.SOKONGAN_MULA) * KERAJAAN.SOKONGAN_PELARAS;
   }
   /** Sebab pemain PBB tidak boleh menuntut Premier ('' jika boleh). */
-  function sebabPremier(p) { return adalahPresidenPBB(p) ? '' : (pembangkang(p) ? 'Parti pembangkang tidak membentuk kerajaan negeri.' : ringan(p) ? 'Parti rakan GPS tidak menuntut jawatan Premier.' : 'Hanya Presiden PBB boleh menuntut jawatan Premier.'); }
+  function sebabPremier(p) { var sb = SBm(p); if (sb) { return !sb.memerintah(p) ? 'Parti anda tidak memerintah negeri.' : sb.pres(p) ? '' : 'Hanya Presiden parti boleh menuntut jawatan Premier.'; } return adalahPresidenPBB(p) ? '' : (pembangkang(p) ? 'Parti pembangkang tidak membentuk kerajaan negeri.' : ringan(p) ? 'Parti rakan GPS tidak menuntut jawatan Premier.' : 'Hanya Presiden PBB boleh menuntut jawatan Premier.'); }
 
   /** Kerusi Dewan Undangan Negeri Sarawak untuk sidang DUN (bentuk sama dengan dun.js kerusi()). BN = GPS. Pembangkang: PH separuh, selebihnya Lain (andaian). */
   /** v16.55 (baris 184, 195): kerusi yang bertukar tangan dalam PRK dikira atas keputusan asal. */
@@ -339,6 +341,7 @@
     return k;
   }
   function kerusiAsal(p, kerajaan) {
+    var sb = SBm(p); if (sb) { return sb.kerusiDUN(p); }   // v17.12
     var k = kerusiPremier(p); if (!k) { return null; }
     if (pembangkang(p)) { var o0 = k.jumlah - k.gabungan, ph0 = Math.round(o0 * 0.5); return { jumlah: k.jumlah, ambang: k.ambang, BN: k.gabungan, PH: ph0, PN: 0, LAIN: o0 - ph0, kerajaanBN: false, tahun: p.tahun, bulan: p.bulan }; }   // v10.3: PSB pembangkang: GPS (slot BN) memerintah, pemain di luar
     var gps = kerajaan ? k.gabungan : Math.round(k.ambang * 0.8), opp = k.jumlah - gps, ph = Math.round(opp * 0.5);      // kerajaan false: GPS di bawah ambang (pembangkang)

@@ -371,7 +371,7 @@
   /** Anggaran kerusi parti sendiri dalam DUN: bahagian rakan dalam BN ditentukan benih tetap (andaian 10%-30% kerusi BN). */
   function pjNegeri(p) { var M = modul('MyPolitikMeja', 'meja.js'); return M && M.perjanjianNegeri ? M.perjanjianNegeri(p) : null; }
   function kerusiMB(p) {
-    if (p && p.parti === 'PBB') { var W9 = SWk(); return W9 && W9.kerusiPremier ? W9.kerusiPremier(p) : null; }   // v9.1
+    if (p && (p.parti === 'PBB' || (SW(p.parti) && p.sb && p.sb.solo))) { var W9 = SWk(); return W9 && W9.kerusiPremier ? W9.kerusiPremier(p) : null; }   // v9.1
     var A = modul('NusaPaparan', 'paparan.js'), g = A && A.kerusiGabungan ? A.kerusiGabungan(p) : null, d = g && g.dun;
     if (!d && A && A.kemaskiniKerusi) { try { A.kemaskiniKerusi(p); g = A.kerusiGabungan(S().loadPlayer()); d = g && g.dun; } catch (e) { d = null; } }
     if (!d) { return null; }

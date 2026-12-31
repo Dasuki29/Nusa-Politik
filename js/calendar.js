@@ -640,6 +640,8 @@
     var DRT = muat('MyPolitikDarurat', 'darurat.js'); if (DRT) { peristiwa = peristiwa.concat(DRT.prosesBulan().peristiwa || []); }   // v17.01 (baris 345)
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)
     if (PPM && PPM.prosesBulan) { peristiwa = peristiwa.concat(PPM.prosesBulan().peristiwa || []); }
+    var SBb = muat('MyPolitikSoloBorneo', 'solo-borneo.js'); if (SBb) { peristiwa = peristiwa.concat(SBb.prosesBulan().peristiwa || []); }   // v17.12
+    var DNh = muat('MyPolitikDanaNegeri', 'dana-negeri.js'); if (DNh) { peristiwa = peristiwa.concat(DNh.prosesBulan().peristiwa || []); }   // v17.11 (baris 367)
     var CPb = muat('MyPolitikCiriPemimpin', 'ciri-pemimpin.js'); if (CPb) { peristiwa = peristiwa.concat(CPb.prosesBulan().peristiwa || []); }   // v17.07 (baris 373)
     var KKr = muat('MyPolitikKosongKerusi', 'kosong-kerusi.js'); if (KKr) { peristiwa = peristiwa.concat(KKr.prosesBulan().peristiwa || []); }   // v17.06 (baris 373)
     var PKt = muat('MyPolitikPikatParti', 'pikat-parti.js'); if (PKt) { peristiwa = peristiwa.concat(PKt.prosesBulan().peristiwa || []); }   // v17.02 (baris 347)
@@ -666,6 +668,7 @@
     if (KWG && KWG.prosesBulan) { peristiwa = peristiwa.concat(KWG.prosesBulan().peristiwa || []); }
     var RZB = muat('MyPolitikRizab', 'rizab.js');                                               // v14.92: dana rizab (Laporan Ketua Audit Negara, pemberi maklumat)
     if (RZB && RZB.prosesBulan) { peristiwa = peristiwa.concat(RZB.prosesBulan().peristiwa || []); }
+    var DNg = muat('MyPolitikDanaNegeri', 'dana-negeri.js'); if (DNg) { DNg.selaras(); }   // v17.11
     var PRN8 = muat('MyPolitikPrestasi', 'prestasi.js');                                        // v16.08: Prestasi Negeri (petunjuk, projek mega, KPI)
     if (PRN8 && PRN8.prosesBulan) { peristiwa = peristiwa.concat(PRN8.prosesBulan().peristiwa || []); }
     var SPR = muat('MyPolitikSPRM', 'sprm.js');                                                 // v14.40: rasuah besar, siasatan SPRM, mahkamah, penjara

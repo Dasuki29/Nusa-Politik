@@ -51,10 +51,10 @@
   /** Kod parti untuk logik yang bergantung pada gabungan (PSENDIRI dalam PH dilayan seperti PKR, dan seterusnya). */
   function TG() { return modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'); }
   /** v16.47 (baris 154): kod parti untuk semakan gabungan. Parti yang bertukar haluan memakai kod wakil gabungan baharunya ('TGSOLO' = bersendirian). */
-  function kodP(p) { var t = p && p.tg ? TG() : null; return (t && t.wakil(p)) || (p && p.parti); }
+  function kodP(p) { var sb = p && p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null; if (sb && sb.solo(p)) { return 'TGSOLO'; } var t =   /* v17.12 */ p && p.tg ? TG() : null; return (t && t.wakil(p)) || (p && p.parti); }
   /** Parti pemain ialah ahli kecil dalam gabungan yang diketuai parti lain. */
   function ahliKecil(p) { var k = p && p.tg ? kodP(p) : null; return !!p && (k && k !== p.parti ? k !== 'TGSOLO' : p.parti === 'PEJUANG' || !!gab(p)); }
-  function wakilKod(p) { var t = p && p.tg ? kodP(p) : null; if (t && t !== p.parti) { return t; } if (p && p.parti === 'PEJUANG') { return 'PAS'; } var g = gab(p); return g ? CONFIG.GAB[g].wakil : p && p.parti; }
+  function wakilKod(p) { var t = p && (p.tg || p.sb) ? kodP(p) : null; if (t && t !== p.parti) { return t; } if (p && p.parti === 'PEJUANG') { return 'PAS'; } var g = gab(p); return g ? CONFIG.GAB[g].wakil : p && p.parti; }
   function hubungan(p) { var pr = p && p.pru, h = pr ? Number(pr.hubunganGabungan) : NaN; return isFinite(h) ? h : 50; }
   /** Gabungan dalam kerajaan persekutuan sekarang? null = belum diketahui (sebelum PRU pertama). */
   function kerajaan(p, g) {

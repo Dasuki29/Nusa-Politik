@@ -38,7 +38,7 @@
   };
   var TUNTUT = { jalan: { ikon: '🛣️', nama: 'Jalan pedalaman' }, hospital: { ikon: '🏥', nama: 'Hospital dan klinik desa' }, ma63: { ikon: '⚖️', nama: 'Hak MA63' } };
 
-  function gps(p) { return !!(p && PARTI.indexOf(p.parti) >= 0); }
+  function gps(p) { var sb = p && p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null; return !!(p && PARTI.indexOf(p.parti) >= 0 && !(sb && sb.solo(p))); }   // v17.12
   function rakan(p) { return gps(p) && p.parti !== 'PBB'; }
   function pemilik(kod) { for (var k in CONFIG.KERUSI) { if (CONFIG.KERUSI[k].indexOf(kod) >= 0) { return k; } } return 'PBB'; }
   function kerusi(p) { var m = SW() && SW().maklumatParlimen(p); return m && m.kod ? { kod: m.kod, nama: m.nama, pemilik: pemilik(m.kod) } : null; }

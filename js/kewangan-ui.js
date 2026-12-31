@@ -27,9 +27,15 @@
       : '<p class="note">' + bh(B.tetapBulan + ' bulan · minimum ' + rm(B.minTetap) + ' · keluar awal = tiada faedah') + '</p>' + borang('Jumlah simpanan tetap', btn('tetap', null, 'Buka')));
     h += '<h3 class="mof-h">📄 Pinjaman peribadi</h3><p class="note">' + bh('Had ' + rm(k.had) + ' · ' + B.tempoh + ' ansuran bulanan automatik · gagal bayar ' + B.tunggak + ' bulan: Reputasi ' + B.reputasi + ', aset dilelong') + '</p>';
     if (b.pinjaman) { h += kv('Ansuran sebulan', rm(b.pinjaman.ansuran)) + (b.pinjaman.tunggak ? kv('Tertunggak', b.pinjaman.tunggak + ' / ' + B.tunggak, 'kw-dn') : '') + btn('lunas', null, 'Lunaskan (' + rm(b.pinjaman.baki) + ')', k.tunai >= b.pinjaman.baki); }
-    h += borang('Jumlah pinjaman', btn('pinjam', null, 'Pinjam'));
+    h += borang('Jumlah pinjaman', btn('pinjam', null, 'Pinjam')) + '<div class="kw-ang" data-kw-ang aria-live="polite"><p class="note">Isi jumlah untuk melihat ansuran sebulan.</p></div>';
     return h + '</section>';
   }
+  /** v17.10 (baris 378): anggaran ansuran sebelum meminjam. */
+  W.document.addEventListener('input', function (ev) {
+    var t = ev.target, f = t && t.classList && t.classList.contains('kw-n') ? t.closest('.kw-borang') : null, d = f && f.querySelector('[data-kw="pinjam"]') ? f.nextElementSibling : null; if (!d || !d.hasAttribute('data-kw-ang')) { return; }
+    var n = Number(t.value) || 0, a = n > 0 ? KW.anggarAnsuran(W.MyPolitikSave.loadPlayer(), n) : null;
+    d.innerHTML = !a ? '<p class="note">Isi jumlah untuk melihat ansuran sebulan.</p>' : a.lebih ? '<p class="note neg">Melebihi had pinjaman anda.</p>' : kv('Ansuran sebulan', rm(a.ansuran)) + kv('Faedah', rm(a.faedah)) + kv('Jumlah perlu dibayar', rm(a.jumlah));
+  });
   /** v16.77 (baris 312): lot bagi setiap tekan butang beli: 1, 10, 100 atau 'maks'. */
   var lotBeli = 1;
   function lotMaks(k, x) { var L = KW.CONFIG.SAHAM; return Math.max(0, Math.floor(k.tunai / (x.harga * L.lot * (1 + L.yuran)))); }

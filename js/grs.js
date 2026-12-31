@@ -70,7 +70,8 @@
   function pruTerakhir(p) { var r = getPRU(p).riwayat || []; var l = r[r.length - 1]; return l ? idx(l.tahun, l.bulan) : 0; }
   function prnTerakhir(p) { var r = (getPRU(p).riwayat || []).filter(function (x) { return x && x.jenis === 'PRN'; }); var l = r[r.length - 1]; return l ? idx(l.tahun, l.bulan) : 0; }
   /** Kerajaan negeri Sabah dipimpin GRS (anggaran PRN terakhir; lalai PRN 2025 = ya). */
-  function kerajaanGRS(p) { var sb = getPRU(p).sabahPRN; return sb && typeof sb.kerajaanGRS === 'boolean' ? sb.kerajaanGRS : true; }
+  function SBg(p) { var m = p && p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null; return m && m.solo(p) ? m : null; }   // v17.12: parti keluar GRS
+  function kerajaanGRS(p) { if (SBg(p)) { return SBg(p).memerintah(p); } var sb = getPRU(p).sabahPRN; return sb && typeof sb.kerajaanGRS === 'boolean' ? sb.kerajaanGRS : true; }
 
   /* ---------- Kawasan (antara muka sama seperti MCA/MIC/PPP/PBRS untuk js/pru.js) ---------- */
   function kuotaSah(p) { var m = st(p); return m.kuota && pruTerakhir(p) < m.kuota.i ? m.kuota : null; }
@@ -78,7 +79,7 @@
     var d = DATA(), I = info(p), kp = kodPL(p), pl = kp && I.ops.indexOf(kp) >= 0 ? d.parlimen[kp] : null, dn = null, kd = null;
     if (pl && p.kod && p.kod.dun && parseInt(p.kod.dun, 10) > 0) { kd = pl.ng + '_N.' + String(parseInt(p.kod.dun, 10)).padStart(2, '0'); dn = d.dun[kd] ? Object.assign({ kod: kd }, d.dun[kd]) : null; }
     var k = kecil(p) ? kuotaSah(p) : null, kw = kp && I.kaw ? I.kaw[kp] : null;
-    return { parlimen: pl ? Object.assign({ kod: kp }, pl, kw || {}) : null, dun: dn, kuotaPL: !!(pl && (I.qPL.indexOf(kp) >= 0 || (k && k.PL))), kuotaDUN: !!(dn && (I.qDUN.indexOf(kd) >= 0 || (k && k.DUN))), bilBahagian: I.ops.length };
+    return { parlimen: pl ? Object.assign({ kod: kp }, pl, kw || {}) : null, dun: dn, kuotaPL: !!(pl && (SBg(p) || I.qPL.indexOf(kp) >= 0 || (k && k.PL))), kuotaDUN: !!(dn && (SBg(p) || I.qDUN.indexOf(kd) >= 0 || (k && k.DUN))), bilBahagian: I.ops.length };
   }
   function sebabKuota(p, jenis) {
     return kecil(p) ? NAMA[p.parti] + ' belum mendapat kerusi ' + (jenis === 'DUN' ? 'DUN' : 'Parlimen') + ' ini daripada GRS (Runding kuota GRS di kad GRS, tab Profil)'
@@ -193,7 +194,7 @@
   /* ---------- Bulanan (rantaian kalendar) ---------- */
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
-    if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
+    if (!p || p.tamat || !adalah(p) || SBg(p)) { return { peristiwa: ev }; }
     var r = (o && o.rng) || Sv.rngBerbenih(String(p.id) + '|grs|bulan|' + sekarang(p)), m = st(p), K = CONFIG.KESTABILAN, now = sekarang(p), msj = [];
     // 1. Sabah untuk Sabahan: bonus luput selepas PRN Sabah
     var tPRN = prnTerakhir(p); if (m.sabahan && tPRN && (m.sabahanPRN || 0) < tPRN) { m.sabahan = 0; m.sabahanPRN = tPRN; }

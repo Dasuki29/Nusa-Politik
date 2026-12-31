@@ -6,7 +6,7 @@
 (function (W) {
   'use strict';
   var D = W.document, M = W.NusaAwan, UJI = W.__UJI_AWAN__; if (!M || !(W.NUSA_FIREBASE || UJI)) { return; }
-  var DASH = !!D.getElementById('kandungan'), ov = null, mesej = '', kerja = false, sisa = [], versi = null, tanyaPadam = false, muatkan = null;
+  var DASH = !!D.getElementById('kandungan'), ov = null, mesej = '', kerja = false, sisa = [], versi = null, tanyaPadam = false, muatkan = null, tukar = null, paksa = 0;
   function en() { var I = W.MyPolitikI18n; return !!(I && I.getLanguage && I.getLanguage() === 'EN'); }
   function T(a, b) { return en() ? b : a; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -43,13 +43,20 @@
       k.konflik.forEach(function (c) { h += '<h3>⚠️ ' + T('Dua versi watak ini', 'Two versions of this character') + '</h3><div class="aw__r"><div><b>📱 ' + esc(c.peranti && c.peranti.nama) + '</b><small>' + T('Pada peranti ini', 'On this device') + '<br>' + bila(c.peranti) + '</small></div>' + btn('guna-peranti', T('Guna', 'Use'), '', c.n) + '</div><div class="aw__r"><div><b>☁️ ' + esc(c.awan && c.awan.nama) + '</b><small>' + T('Dalam akaun', 'In your account') + (c.masa ? ' · ' + masa(c.masa) : '') + '<br>' + bila(c.awan) + '</small></div>' + btn('guna-awan', T('Guna', 'Use'), '', c.n) + '</div><small>' + T('Versi yang tidak dipilih masih boleh dipulihkan.', 'The version you do not choose can still be restored.') + '</small>'; });
       h += '<h3>' + T('Watak anda', 'Your characters') + '</h3>'; var ada = k.slot.filter(function (s) { return s.m; }); if (!ada.length) { h += '<small>' + T('Belum ada watak.', 'No characters yet.') + '</small>'; }
       ada.forEach(function (s) { h += '<div class="aw__r"><div><b>' + esc(s.m.nama) + '</b><small>' + bila(s.m) + '</small></div>' + (s.st === 'lepas' || s.st === 'lain' ? btn('paut', T('Simpan ke awan', 'Save to cloud'), '', s.n) : s.st === 'ok' ? btn('versi', T('Versi lama', 'Older versions'), '', s.n) : '<span class="aw__s">' + (s.st === 'konflik' ? '⚠️' : '⏳') + '</span>') + '</div>'; if (versi && versi.n === s.n) { h += versi.l.length ? versi.l.map(function (v) { return '<div class="aw__r"><div>⏪ <b>' + esc(v.m.nama) + '</b><small>' + bila(v.m) + (v.masa ? ' · ' + masa(v.masa) : '') + '</small></div>' + btn('pulih', T('Pulihkan', 'Restore'), '', s.n + ':' + v.v) + '</div>'; }).join('') : '<small>' + T('Belum ada versi lama. Satu versi disimpan setiap hari anda bermain.', 'No older versions yet. One is kept for each day you play.') + '</small>'; } });
-      if (sisa.length) { h += '<p class="aw__m">' + T('Peranti ini sudah penuh. Masih dalam awan: ', 'This device is full. Still in the cloud: ') + esc(sisa.map(function (x) { return x.m && x.m.nama; }).join(', ')) + '</p>'; }
+      if (sisa.length) {   // v17.10 (baris 377): peranti penuh
+        h += '<h3>☁️ ' + T('Watak lain dalam akaun', 'Other characters in your account') + '</h3><small>' + T('Peranti ini sudah ada lima watak. Pilih watak untuk dibuka di sini.', 'This device already holds five characters. Pick one to open here.') + '</small>';
+        sisa.forEach(function (x) {
+          h += '<div class="aw__r"><div><b>' + esc(x.m && x.m.nama) + '</b><small>' + bila(x.m) + '</small></div>' + btn('tukar', T('Main di sini', 'Play here'), 'aw__b--u', x.dok) + '</div>'; if (tukar !== x.dok) { return; }
+          h += '<p class="aw__m">' + T('Letak dalam slot mana?', 'Which slot should it take?') + '</p>' + k.slot.map(function (s) { var selamat = !s.m || s.st === 'ok'; return '<div class="aw__r"><div><b>' + (s.m ? esc(s.m.nama) : T('Slot kosong', 'Empty slot')) + '</b><small>' + (s.m ? bila(s.m) + '<br>' + (selamat ? T('✅ Ada salinan dalam awan', '✅ A copy is in the cloud') : T('⚠️ Hanya pada peranti ini', '⚠️ Only on this device')) : '') + '</small></div>' + btn('ganti', T('Ganti', 'Replace'), selamat ? '' : 'aw__b--p', s.n) + '</div>' +
+            (paksa === s.n ? '<p class="aw__m">' + T('Watak ini tiada salinan dalam awan. Ia akan dipadam. Muat turun failnya dahulu jika anda mahu menyimpannya.', 'This character has no cloud copy. It will be deleted. Download its file first if you want to keep it.') + '</p>' + btn('fail', T('Muat turun fail watak', 'Download the character file'), '', s.n) + btn('ganti-ya', T('Ya, ganti watak ini', 'Yes, replace this character'), 'aw__b--p', s.n) : ''); }).join('');
+        });
+      }
       h += btn('segerak', T('Segerak sekarang', 'Sync now'), 'aw__b--u') + btn('keluar', T('Log keluar', 'Sign out')) + '<small>' + T('Watak kekal pada peranti ini selepas log keluar.', 'Characters stay on this device after you sign out.') + '</small>';
       h += tanyaPadam ? '<p class="aw__m">' + T('Padam akaun dan semua simpanan awan? Tindakan ini kekal. Watak pada peranti ini tidak dipadam.', 'Delete your account and every cloud save? This is permanent. Characters on this device are not deleted.') + '</p>' + btn('padam-ya', T('Ya, padam semuanya', 'Yes, delete everything'), 'aw__b--p') + btn('padam-tidak', T('Batal', 'Cancel')) : btn('padam', T('Padam data awan', 'Delete cloud data'), 'aw__b--p');
     }
     h += '<p><a href="privasi.html" target="_blank" rel="noopener">' + T('Notis privasi', 'Privacy notice') + '</a></p></div>'; var t = ov.firstChild ? ov.firstChild.scrollTop : 0; ov.innerHTML = h; ov.firstChild.scrollTop = t;
   }
-  function buka() { pastikan(); mesej = ''; versi = null; tanyaPadam = false; ov.hidden = false; D.body.classList.add('modal-open'); lukis(); var b = ov.querySelector('button'); if (b) { b.focus(); } sediakan().catch(function () { mesej = T('Tidak dapat menghubungi Google. Semak internet anda.', 'Cannot reach Google. Check your internet.'); lukis(); }); }
+  function buka() { pastikan(); mesej = ''; versi = null; tanyaPadam = false; tukar = null; paksa = 0; ov.hidden = false; D.body.classList.add('modal-open'); lukis(); var b = ov.querySelector('button'); if (b) { b.focus(); } sediakan().then(function () { if (!M.keadaan().pengguna || M.keadaan().konflik.length || kerja) { return null; } return M.segerakSemua().then(function (r) { if (!kerja) { var m0 = mesej; selepasSemua(r); mesej = mesej || m0; lukis(); } }); }).catch(function () { mesej = T('Tidak dapat menghubungi Google. Semak internet anda.', 'Cannot reach Google. Check your internet.'); lukis(); }); }
   function tutup() { if (ov) { ov.hidden = true; if (!D.querySelector('.modal-overlay.is-open')) { D.body.classList.remove('modal-open'); } } }
   /** Muat penyesuai Firebase sekali sahaja (kira-kira 70 KB). */
   function sediakan() {
@@ -59,9 +66,11 @@
   function selepasSemua(r) { sisa = r.sisa || []; if (r.ok) { mesej = r.baharu && r.baharu.length ? T(r.baharu.length + ' watak dibawa ke peranti ini.', r.baharu.length + ' character(s) brought to this device.') : ''; } muatSemula(r.baharu && r.baharu.length || r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'ambil'; })); }
   /** Data slot aktif diganti: halaman permainan mesti dimuat semula supaya tidak menulis data lama. */
   function muatSemula(ya) { if (!ya) { return; } if (DASH) { W.location.reload(); } else { try { W.dispatchEvent(new Event('nusa:awan')); } catch (e) { /* abaikan */ } } }
+  function muatTurun(n) { var m = (M.keadaan().slot[n - 1] || {}).m || {}, u = W.URL.createObjectURL(new Blob([M.fail(n)], { type: 'application/json' })), l = D.createElement('a'); l.href = u; l.download = 'nusa-politik-' + String(m.nama || 'watak').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'; D.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { W.URL.revokeObjectURL(u); }, 5000); }
   async function klik(ev) {
     if (ev.target === ov) { tutup(); return; } var b = ev.target.closest ? ev.target.closest('[data-aw]') : null; if (!b || b.disabled) { return; } var a = b.getAttribute('data-aw'), id = b.getAttribute('data-id'), r;
     if (a === 'tutup') { tutup(); return; } if (a === 'padam') { tanyaPadam = true; lukis(); return; } if (a === 'padam-tidak') { tanyaPadam = false; lukis(); return; }
+    if (a === 'tukar') { tukar = tukar === id ? null : id; paksa = 0; lukis(); return; } if (a === 'fail') { muatTurun(Number(id)); return; }
     if (a === 'pautan') { try { await W.navigator.clipboard.writeText(W.location.origin + W.location.pathname.replace(/[^/]*$/, '')); mesej = T('Pautan disalin. Tampal di Chrome atau Safari.', 'Link copied. Paste it in Chrome or Safari.'); } catch (e) { mesej = W.location.origin + W.location.pathname.replace(/[^/]*$/, ''); } lukis(); return; }
     kerja = true; mesej = ''; lukis();
     try {
@@ -71,6 +80,10 @@
       else if (a === 'guna-peranti' || a === 'guna-awan') { r = await M.selesaiKonflik(Number(id), a === 'guna-awan' ? 'awan' : 'peranti'); if (r.ok) { mesej = T('Selesai. Versi satu lagi disimpan.', 'Done. The other version is kept.'); muatSemula(r.muat); } }
       else if (a === 'versi') { versi = versi && versi.n === Number(id) ? null : { n: Number(id), l: await M.versiLama(Number(id)) }; }
       else if (a === 'pulih') { var x = id.split(':'); r = await M.pulihVersi(Number(x[0]), Number(x[1])); versi = null; if (r.ok) { mesej = T('Versi lama dipulihkan.', 'Older version restored.'); muatSemula(true); } }
+      else if (a === 'ganti' || a === 'ganti-ya') {
+        r = await M.gantiSlot(Number(id), tukar, a === 'ganti-ya'); if (r.ok) { tukar = null; paksa = 0; selepasSemua(await M.segerakSemua()); mesej = T('Watak sudah dibuka pada peranti ini. Pilih slotnya di Menu.', 'The character is now on this device. Pick its slot in the Menu.'); if (r.aktif || !DASH) { muatSemula(true); } }
+        else if (r.ralat === 'belum') { paksa = Number(id); } else { mesej = r.ralat === 'konflik' ? T('Pilih satu versi watak itu dahulu.', 'Choose one version of that character first.') : T('Tidak berjaya. Cuba lagi.', 'That did not work. Try again.'); }
+      }
       else if (a === 'paut') { r = await M.pautSemula(Number(id)); }
       else if (a === 'padam-ya') { tanyaPadam = false; await M.padamSemua(); mesej = T('Data awan anda sudah dipadam.', 'Your cloud data has been deleted.'); }
     } catch (e) { var c = String(e && e.code || ''); mesej = /popup-closed|cancelled/.test(c) ? T('Log masuk dibatalkan.', 'Sign-in was cancelled.') : /popup-blocked/.test(c) ? T('Pelayar menyekat tetingkap Google. Benarkan popup, kemudian cuba lagi.', 'The browser blocked the Google window. Allow pop-ups, then try again.') : /unauthorized-domain/.test(c) ? T('Laman ini belum dibenarkan dalam Firebase.', 'This site is not yet authorised in Firebase.') : T('Tidak berjaya. Semak internet dan cuba lagi.', 'That did not work. Check your internet and try again.'); }

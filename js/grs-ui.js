@@ -12,6 +12,7 @@
   function btn(id, teks, t, kelas) { return '<button type="button" class="btn btn--sm' + (kelas ? ' ' + kelas : '') + '" data-grs="' + id + '"' + (t && t.boleh === false ? ' disabled' : '') + '>' + esc(teks) + '</button>'; }
   function act(tajuk, info, t, b) { return '<div class="prkl-act"><div><b>' + tajuk + '</b><small>' + esc(info) + '</small>' + (t && !t.boleh && t.sebab && !t.sudah ? '<small class="jm-amaran">' + esc(t.sebab) + '</small>' : '') + '</div>' + b + '</div>'; }
   function kad(p) {
+    var sbK = W.MyPolitikSoloBorneo; if (sbK && sbK.solo(p)) { return ''; }   // v17.12
     try {
       if (!M.adalah(p)) { return ''; }
       var C = M.CONFIG, k = M.keadaan(p), d = k.dun, kw = k.kawasan, h = '<section class="card grs-kad">';

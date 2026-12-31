@@ -192,7 +192,7 @@
 
   /* ---------- kesan pada pilihan raya ---------- */
   /** Ofset undi kerusi sendiri: parti kecil yang masuk gabungan mendapat jentera rakan; parti gabungan yang bersendirian kehilangannya. */
-  function ofset(p) { var k = kini(p); if (k === 'SOLO' && teras(p)) { return (baharu(p) ? CONFIG.TERAS.baharu.undi : 0) + undiSolo(p); } return !k ? 0 : k === 'SOLO' ? CONFIG.SOLO : CONFIG.ASAL[p.parti] === 'SOLO' ? CONFIG.MASUK : 0; }
+  function ofset(p) { var sb = p && p.sb ? modul('MyPolitikSoloBorneo', 'solo-borneo.js') : null; if (sb && sb.solo(p)) { return sb.ofset(p); } var k = kini(p); if (k === 'SOLO' && teras(p)) { return (baharu(p) ? CONFIG.TERAS.baharu.undi : 0) + undiSolo(p); } return !k ? 0 : k === 'SOLO' ? CONFIG.SOLO : CONFIG.ASAL[p.parti] === 'SOLO' ? CONFIG.MASUK : 0; }
   /** Anggaran kerusi Parlimen parti pemain selain kerusi pemain sendiri (deterministik). */
   function menangLain(p, pop, th, b) {
     var k = getT(p).kini, solo = k && k.kod === 'SOLO', n = Math.max(0, (k ? k.kuota : 0) - 1), r = S().rngBerbenih(String(p.id) + '|tg-kerusi|' + th + '|' + b), w = clamp((solo ? 0.12 : 0.38) + ((Number(pop) || 45) - 45) * 0.012, 0.03, 0.75), j = 0; for (var i = 0; i < n; i++) { if (r() < w) { j++; } } return j;
