@@ -262,7 +262,7 @@
   function kadJanji(p) {
     var j = PRU.janjiStatus(p);
     if (!j) { return ''; }
-    var h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">📜 Janji Manifesto' + (j.dinilai ? ' (telah dinilai)' : '') + '</h2>';
+    var h = '<section class="card pru-janji-kad"><h2 class="card__title" style="margin:0 0 4px">📜 Janji Manifesto' + (j.dinilai ? ' (telah dinilai)' : '') + '</h2>';
     if (j.dinilai) { return h + '<p class="note">' + esc(j.hasil && j.hasil.ringkas ? j.hasil.ringkas.join(' · ') : '') + '</p></section>'; }
     h += '<p class="note">Dinilai dalam <b>' + j.baki + ' bulan</b>. Belanjakan Dana untuk memajukan janji; pentadbir kerajaan juga menyumbang kemajuan bulanan. Kemajuan ≥ 60% dianggap ditunai.</p>';
     j.senarai.forEach(function (x) {
@@ -379,10 +379,11 @@
       if (W.NusaTukarKerajaanUI) { o.kerajaan += W.NusaTukarKerajaanUI.kad(p); }   // v16.38
       o.segera = (W.NusaPembubaranUI ? W.NusaPembubaranUI.segera(p) : '') + (W.NusaTukarKerajaanUI ? W.NusaTukarKerajaanUI.segera(p) : '') + (W.NusaKewanganPartiUI ? W.NusaKewanganPartiUI.segera(p) : '') + (W.NusaGPSParlimenUI ? W.NusaGPSParlimenUI.segera(p) : '') + (W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.kad(p) : '') + (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
       o.media = W.MyPolitikTularUI && !(W.MyPolitikMedia && W.MyPolitikMedia.ringkasan(p).aktif) ? W.MyPolitikTularUI.kad(p) : '';   // v14.51: digabung dalam kad Media & Imej
-      if (W.NusaGPSParlimenUI) { o.kerajaan += W.NusaGPSParlimenUI.kad(p); } if (W.NusaPemerintahUI) { o.kerajaan += W.NusaPemerintahUI.kad(p); } if (W.NusaUsulRaporUI) { o.kerajaan += W.NusaUsulRaporUI.kadRapor(p); } if (W.NusaPegawaiUI) { o.kerajaan += W.NusaPegawaiUI.kad(p); } o.kawasan = (W.MyPolitikKhidmatUI ? W.MyPolitikKhidmatUI.kad(p) : '') + kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26
+      if (W.NusaGPSParlimenUI) { o.kerajaan += W.NusaGPSParlimenUI.kad(p); } if (W.NusaPemerintahUI) { o.kerajaan += W.NusaPemerintahUI.kad(p); } if (W.NusaSenaraiJanjiUI) { o.kerajaan += W.NusaSenaraiJanjiUI.kad(p); } if (W.NusaUsulRaporUI) { o.kerajaan += W.NusaUsulRaporUI.kadRapor(p); } if (W.NusaPegawaiUI) { o.kerajaan += W.NusaPegawaiUI.kad(p); } o.kawasan = (W.MyPolitikKhidmatUI ? W.MyPolitikKhidmatUI.kad(p) : '') + kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26
       var kk = kadKabinet(p, true), peranan = KB && KB.ringkasan(p).hasGovernmentRole;
       if (peranan) { o.kerajaan += kk; } else { o.segera += kk; }
       if (W.MyPolitikSenatUI) { o.segera += W.MyPolitikSenatUI.kadTawaran(p); o.kerajaan += W.MyPolitikSenatUI.kadKuota(p); }   // v14.22: tawaran Senator-Menteri, kuota Senator (PM)   // lobi / tuntutan MB (boleh bertindak) di atas
+      if (W.NusaKosongKerusiUI && W.NusaKosongKerusiUI.segera) { o.segera += W.NusaKosongKerusiUI.segera(p); }   // v17.17: kerajaan negeri goyah
       var CPu = W.NusaCiriPemimpinUI; if (CPu) { if (CPu.perlu(p)) { o.segera += CPu.kadKerajaan(p); } else { o.kerajaan += CPu.kadKerajaan(p); } }   // v17.07: kereta rasmi, dasar ditentang
       var PJu = W.NusaPejabatMenteriUI; if (PJu) { if (PJu.perlu(p)) { o.segera += PJu.kad(p); } else { o.kerajaan += PJu.kad(p); } }   // v17.09
       var DNu = W.NusaDanaNegeriUI; if (DNu) { if (DNu.perlu(p)) { o.segera += DNu.kad(p); } else { o.kerajaan += DNu.kad(p); } }   // v17.11
@@ -452,6 +453,7 @@
       tajuk: 'Pengisytiharan Pilihan Raya',
       isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + sebabLawan + '.</b> Hari mengundi dalam 14 hari. Populariti parti: <b>' + a.partiPopulariti + '%</b>. <span>📋 Serahkan nama ke senarai pencalonan:</span></p>' +
         '<ul class="acara__pil">' + baris('DUN', 'DUN') + baris('PARLIMEN', 'Parlimen') + barisRunding() + (kl.DUN.boleh && kl.PARLIMEN.boleh && !a.ditolak.DUN && !a.ditolak.PARLIMEN ? opsi('KEDUA', '🏛️🏢 Kedua-dua: Parlimen + DUN (serentak)', 'Satu kempen 14 hari, dua keputusan. Tumpuan terbahagi: sokongan -3%, jentera -8. Peluang diluluskan: Parlimen ' + kl.PARLIMEN.peluang + '%, DUN ' + kl.DUN.peluang + '%. Menang kedua-dua = dua jawatan wakil rakyat.', true) : p.dun && !r.jenisPBB && !a.ditolak.DUN && !a.ditolak.PARLIMEN ? opsi('KEDUA', '🏛️🏢 Kedua-dua: Parlimen + DUN (serentak)', '🔒 Dibuka apabila anda layak untuk kedua-dua kerusi di atas.', false) : '') + barisBebas('DUN', 'DUN') + barisBebas('PARLIMEN', 'Parlimen') + opsi('NONE', 'Tidak bertanding', 'Fokus jawatan parti. Tiada risiko kehilangan IP.', true) + '</ul>' +
+        (W.NusaPencalonanUI && W.MyPolitikPencalonan.boleh(p) ? opsi('PELUANG2', '📍 Peluang kedua', 'Mohon satu kerusi lain, atau serah kepada parti untuk menempatkan anda.', true) : '') +   // v17.16 (baris 387)
         (bolehLain ? opsi('LAIN', '🗺️ Kerusi lain…', 'Bertanding di Parlimen atau DUN lain (calon dari luar). Peluang diluluskan lebih rendah, sokongan awal dan kos kempen terjejas; kerusi sukar memberi ganjaran IP lebih tinggi.', true) : '') +
         ((a.ditolak.DUN || a.ditolak.PARLIMEN) ? '<ul class="acara__pil">' + opsi('BANTU', '🤝 Bantu kempen calon parti', 'Tidak bertanding; Reputasi +1 dan sokongan akar umbi +3.', true) + '</ul>' : '') +   // v14.74
         '<p style="font-size:.8rem">Bahagian menghantar senarai nama; calon dipilih oleh ' + esc(PRU.jawatankuasaCalon ? PRU.jawatankuasaCalon(p) : 'Majlis Tertinggi') + ' (IP, reputasi, kedudukan parti). Parlimen: Ketua Bahagian diutamakan, tetapi bukan syarat mutlak.</p>',
@@ -598,6 +600,7 @@
             var rb = PRU.bertandingBebas(jb); toast(rb.mesej || rb.ralat, rb.ok ? 'ok' : 'ralat'); segarkan(); if (!rb.ok) { continue; }
             continue;
           }
+          if (j === 'PELUANG2') { var d2 = await W.NusaPencalonanUI.ditolak(''); if (d2 !== 'BANTU') { continue; } j = 'BANTU'; }   // v17.16
           if (j === 'NONE') {
             var tb = PRU.tidakBertanding(); toast(tb.mesej || tb.ralat, tb.ok ? 'ok' : 'ralat'); segarkan(); if (tb.nasional) { await nasional(); } break;
           }
@@ -607,14 +610,18 @@
           var r = PRU.pilihKerusi(j, lk ? { kerusi: lk.kerusi } : undefined);
           if (!r.ok) { toast(r.ralat, 'ralat'); continue; }
           segarkan();
-          if (r.diluluskan) { toast(r.mesej, 'ok'); } else { await modal({ tajuk: '❌ Tidak dipilih', isi: '<p>' + esc(r.mesej) + '</p><p class="note">Anda boleh menyerahkan nama bagi kerusi lain, membantu kempen calon parti, atau bertanding Bebas.</p>' }); }
+          var PCm = W.MyPolitikPencalonan, PCu = W.NusaPencalonanUI; if (!r.diluluskan && PCm && r.pilihan && j !== 'KEDUA' && !lk) { PCm.catatTolak(j, r.pilihan); }
+          if (!r.diluluskan && PCu && PCm.boleh(S.loadPlayer())) { var dk = await PCu.ditolak(r.mesej); if (dk === 'BANTU') { var bt2 = PRU.tidakBertanding({ bantu: true }); toast(bt2.mesej || bt2.ralat, bt2.ok ? 'ok' : 'ralat'); segarkan(); if (bt2.nasional) { await nasional(); } break; } if (dk && dk.diluluskan) { continue; } }
+          else if (r.diluluskan) { toast(r.mesej, 'ok'); } else { await modal({ tajuk: '❌ Tidak dipilih', isi: '<p>' + esc(r.mesej) + '</p><p class="note">Anda boleh menyerahkan nama bagi kerusi lain, membantu kempen calon parti, atau bertanding Bebas.</p>' }); }
           if (r.lain && r.diluluskan) { toast('Calon dari luar: sokongan awal lebih rendah dan kos kempen lebih tinggi.', 'ok'); }
           if (!r.diluluskan) {
             var p2 = S.loadPlayer(), k2 = PRU.kelayakan(p2), a2 = PRU.getPRU(p2).aktif;
             var kb2 = PRU.kelayakanBebas ? PRU.kelayakanBebas(p2) : null;
-            var masihBoleh = ['DUN', 'PARLIMEN'].some(function (z) { return (!a2.ditolak[z] && k2[z].boleh) || (kb2 && kb2[z].boleh); });   // v13.87: pilihan Bebas
+            var masihBoleh = ['DUN', 'PARLIMEN'].some(function (z) { return (!a2.ditolak[z] && k2[z].boleh) || (kb2 && kb2[z].boleh); }) || !!(PCm && PCm.boleh(p2));   // v13.87: pilihan Bebas; v17.16: peluang kedua
             if (!masihBoleh) { var t2 = PRU.tidakBertanding(); toast('Tiada kerusi lain yang layak. ' + (t2.mesej || ''), 'ralat'); segarkan(); if (t2.nasional) { await nasional(); } break; }
           }
+        } else if (W.NusaPencalonanUI && (W.MyPolitikPencalonan.perluUmum(p) || W.MyPolitikPencalonan.adaBantah(p))) {   // v17.16: malam pengumuman calon
+          if (!(await W.NusaPencalonanUI.umum())) { break; }
         } else if (a.fasa === 'runding') {
           var o = await modRunding(p);
           if (!o) { break; }

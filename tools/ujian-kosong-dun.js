@@ -1,0 +1,41 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   Nusa Politik — tools/ujian-kosong-dun.js   (v17.17)
+   Ujian pelayar (telefon): memujuk ADUN mengosongkan kerusi, PRK DUN, kerajaan negeri goyah dan lawan memujuk ADUN.
+   EN=1: tiada BM bocor. SKRIN=awalan: simpan tangkapan. Guna: node tools/ujian-kosong-dun.js
+   ========================================================================== */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+let PW = null; for (const c of [process.env.PLAYWRIGHT_PATH, 'playwright', '/usr/lib/node_modules/playwright', '/usr/local/lib/node_modules/playwright'].filter(Boolean)) { try { PW = require(c); break; } catch (e) { /* seterusnya */ } }
+if (!PW) { console.log('Playwright tiada: ujian kosong DUN dilangkau.'); process.exit(0); }
+const exe = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].filter(Boolean).filter((c) => fs.existsSync(c) && fs.statSync(c).isFile())[0];
+const ROOT = path.join(__dirname, '..'), P = require('./persekitaran'), g = P.muat(), S = g.MyPolitikSave;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.csv': 'text/csv', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const gagal = [], semak = (ok, m) => { if (!ok) { gagal.push(m); } }, EN = !!process.env.EN;
+const BM = '\\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|dalam|pada|atau|boleh|mesti|setiap|bulan|tahun|sebagai|daripada|kerajaan|jawatan|gaji|peluang|perlu|pilih|anak|nama|baharu|sekali|sejak|kerusi)\\b';
+function data() {
+  P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 50, sayap: 'utama', tahunAhli: 20 }); const pr = g.MyPolitikPRU.getPRU(S.loadPlayer()); pr.tahunPRU = 2032; pr.bulanPRU = 3; pr.hubunganGabungan = 10; pr.riwayat = [{ tahun: 2028, bulan: 3, jenis: 'PRU' }];
+  P.tetap({ parti: 'UMNO', tahun: 2029, bulan: 3, ap: 30, ip: 900, myr: 60000, reputasi: 60, jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat' }], pru: pr, kerusiNasional: { tahun: 2028, bulan: 3, parti: 70, rakan: 45, pembangkang: 103, bebas: 4, kerajaan: true } });
+  const o = {}; g.localStorage._peta.forEach((v, kk) => { o[kk] = v; }); o.nusaLang = EN ? 'EN' : 'BM'; if (process.env.GELAP) { o.nusa_mod = 'gelap'; } return o;
+}
+(async () => {
+  await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port, br = await PW.chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {})), ralat = [];
+  const pg = await (await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage(); pg.on('pageerror', (e) => ralat.push(e.message)); await pg.route('**/*', (rt) => (rt.request().url().startsWith(base) ? rt.continue() : rt.abort()));
+  await pg.addInitScript((o) => { if (sessionStorage.x) { return; } sessionStorage.x = 1; for (const k in o) { localStorage.setItem(k, o[k]); } }, data()); await pg.goto(base + '/dashboard.html'); await pg.waitForSelector('#kandungan:not([hidden])'); await pg.evaluate(() => { try { MyPolitikTutorial.skip(); } catch (e) { /* abai */ } });
+  for (let i = 0; i < 6; i++) { const b = await pg.$('#modal.is-open button'); if (!b) { break; } await b.click(); await pg.waitForTimeout(250); } await pg.addStyleTag({ content: '.tut-fab,.toast-stack,#toasts,.tut-kad,.tut-blok,.tut-sorot{display:none!important}' });
+  const L = async (n, sel) => {
+    sel = sel || '.pjm-kad'; const e = await pg.$(sel); semak(e, 'tiada: ' + n); if (!e) { return; } if (process.env.SKRIN) { await e.screenshot({ path: process.env.SKRIN + n + '.png' }); }
+    if (EN) { const b = await pg.evaluate(([src, s]) => { const re = new RegExp(src, 'i'), o = [], w = document.createTreeWalker(document.querySelector(s), 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t) && !x.parentElement.closest('[data-i18n-skip]')) { o.push(t.slice(0, 90)); } } return o; }, [BM.replace('nama|', 'nama|krisis|langkah|darurat|kemarahan|sebulan|penuh|katil|separa|mesyuarat|digantung|ditangguh|percuma|bertindak|tahap|bilion|dana|negeri|pilih|belanja|populariti|'), sel]); semak(!b.length, 'BM bocor ' + n + ': ' + b.join(' | ')); }
+    semak(await pg.evaluate((s) => { const x = document.querySelector(s); return x.scrollWidth <= x.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }, sel), 'susun atur: ' + n);
+  };
+  const st = (f, a) => pg.evaluate(f, a), K = async (q, kad) => { await st(() => { const d = document.querySelector('.kkr-kad'); if (d) { d.open = true; } }); await pg.waitForSelector((kad || '.kkr-kad') + ' ' + q); await pg.click((kad || '.kkr-kad') + ' ' + q); await pg.waitForTimeout(500); }, x = () => st(() => MyPolitikSave.loadPlayer().kkd || {}), pergi = (sub) => st((sub) => { NusaUI.gotoTab('tindakan'); NusaUI.subTindakan(sub || 'parti', true); const d = document.querySelector('.kkr-kad'); if (d) { d.open = true; } }, sub);
+  await st(() => { Math.random = () => 0; const q = MyPolitikSave.loadPlayer(), r = MyPolitikPRU.getPRU(q); q.kerusiNasional.kerajaan = false; q.kerusiNasional.dun = { negeri: q.negeri, jumlah: 15, kerajaan: 7, pembangkang: 8, bebas: 0 }; r.tahunPRU = 2033; r.status = { jenis: 'ADUN', kerusi: q.dun, sejakTahun: 2028, sejakBulan: 3, kerajaan: false }; q.pru = r; MyPolitikSave.savePlayer(q); NusaUI.render(); }); await pergi(); await pg.waitForTimeout(900);
+  await K('[data-kkr="dewan:dun"]'); await pg.waitForTimeout(600); await L('senarai', '.kkr-kad'); semak((await pg.$$('.kkr-kad [data-kkr^="pilih:"]')).length === 3, 'tiga ADUN'); await K('[data-kkr="tawar:calon"]'); await K('[data-kkr="tawar:jawatan"]'); await L('tawaran', '.kkr-kad'); await K('[data-kkr="hantar"]'); semak((await x()).fasa === 'kosong', 'dia setuju'); await L('kosong', '.kkr-kad'); await K('[data-kkr="calon:bekas"]'); semak((await x()).fasa === 'prk', 'PRK'); await L('prk', '.kkr-kad');
+  await st(() => NusaUI.gotoTab('pemilihan')); await pg.waitForTimeout(400); await L('prkl', '.prkl'); semak(await pg.$('.prkl img'), 'logo parti');
+  await st(() => { const q = MyPolitikSave.loadPlayer(); q.kkd.fasa = ''; q.kkd.hasil = 'menang'; q.kkd.undi = 56; q.kkd.had = q.tahun * 12 + q.bulan + 6; q.kkd.goyah = { i: q.tahun * 12 + q.bulan, dari: q.kkd.sas.blok, kerusi: q.kkd.sas.kerusi }; q.prkLuar = null; MyPolitikSave.savePlayer(q); NusaUI.render(); }); await pergi(); await pg.waitForTimeout(400); await L('goyah', '.kkd-kad'); await L('menang', '.kkr-kad');
+  await K('[data-kkr="goyah:akuan"]', '.kkd-kad'); await pg.waitForTimeout(900); semak(await st(() => MyPolitikSave.loadPlayer().kerusiNasional.dun.kerajaan) === 8, 'kerajaan negeri bertukar'); semak(await pg.$('#modal.is-open'), 'tuntut Menteri Besar'); await st(() => { for (let i = 0; i < 5 && document.querySelector('#modal.is-open'); i++) { document.getElementById('modal-tutup').click(); } }); await pg.waitForTimeout(400); await st(() => { for (let i = 0; i < 5 && document.querySelector('#modal.is-open'); i++) { document.getElementById('modal-tutup').click(); } });
+  await st(() => { const q = MyPolitikSave.loadPlayer(); q.ap = 5; q.kkd.ancam = { i: q.tahun * 12 + q.bulan, nama: 'Rosli Kamarudin', kerusi: 'N.03 Chuping' }; MyPolitikSave.savePlayer(q); NusaUI.render(); }); await pergi(); await pg.waitForTimeout(400); await L('ancam', '.kkd-kad'); await K('[data-kkr="ancam:pertahan"]', '.kkd-kad'); semak(!(await x()).ancam, 'ancaman dijawab');
+  semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();
+  console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian kosong DUN lulus.'); process.exit(gagal.length ? 1 : 0);
+})().catch((e) => { console.log('GAGAL:', gagal.join(' | '), e.message); process.exit(1); });

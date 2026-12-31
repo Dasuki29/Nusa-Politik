@@ -1,5 +1,22 @@
 # Catatan Perubahan
 
+## v17.18 — Parti solo tiada rundingan kerusi dengan bekas gabungan (baris 397)
+- `js/runding.js`, `js/pru.js`: UMNO, PKR atau PAS yang bersendirian tidak lagi ditawarkan rundingan kerusi atau pertandingan tiga penjuru dengan bekas rakan. Gabungan baharu yang ditubuhkan pemain masih boleh berunding semasa pencalonan.
+
+## v17.17 — Pujuk ADUN mengosongkan kerusi (baris 381; mockup v17-kosong-dun)
+- `js/kosong-dun.js`: tiga ADUN lawan setahun di negeri pemain, tawaran, PRK DUN, kerajaan negeri goyah (akuan sumpah, PRN, tunggu) dan lawan memujuk ADUN pemain.
+- `js/kosong-kerusi-ui.js`: togol Ahli Parlimen / ADUN; kad keputusan menunggu di atas tab Tindakan.
+- `js/prk-luar.js`: PRK DUN ini boleh menghilangkan majoriti kerajaan negeri. PRK lain kekal tidak menukar kerajaan.
+- `js/prk-luar-ui.js`: logo parti pemain, termasuk parti sendiri, pada kad PRK.
+- Ujian baharu: `tools/ujian-kosong-dun.js`.
+
+## v17.16 — Peluang kedua pencalonan (baris 387, 390, 392; mockup v17-pencalonan)
+- `js/pencalonan.js`, `js/pencalonan-ui.js`: mohon satu kerusi lain (1 AP) atau terima kerusi pilihan parti selepas ditolak; malam pengumuman calon; bantahan akar umbi terhadap calon luar.
+- `js/senarai-janji.js`, `js/senarai-janji-ui.js`: semua janji belum ditunaikan dalam satu kad dan dalam Rapor kerajaan; peringatan pada baki 6 dan 2 bulan.
+- `js/pejabat-pm.js`, `js/pejabat-pm-ui.js`, `js/exco-ui.js`, `js/jemaah-rakan.js`: parti setiap menteri dan calon pengganti.
+- `js/rapor.js`: janji dikira ditunaikan pada kemajuan 60%, sama dengan penilaian manifesto.
+- Ujian baharu: `tools/ujian-pencalonan.js`.
+
 ## v17.15 — Jimat kuota awan (hotfix)
 - `js/awan.js`: simpanan automatik setiap 15 minit (dahulu 2 minit); salinan awan tidak dimuat turun sebelum setiap penulisan; membuka semula laman dalam 10 minit tidak membaca awan; apabila kuota habis, cubaan automatik berhenti 30 minit.
 - `js/awan-ui.js`: mesej kuota menunjukkan masa ia dibuka semula (tengah malam waktu Pasifik) mengikut jam pemain.

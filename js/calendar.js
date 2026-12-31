@@ -643,6 +643,7 @@
     var SBb = muat('MyPolitikSoloBorneo', 'solo-borneo.js'); if (SBb) { peristiwa = peristiwa.concat(SBb.prosesBulan().peristiwa || []); }   // v17.12
     var DNh = muat('MyPolitikDanaNegeri', 'dana-negeri.js'); if (DNh) { peristiwa = peristiwa.concat(DNh.prosesBulan().peristiwa || []); }   // v17.11 (baris 367)
     var CPb = muat('MyPolitikCiriPemimpin', 'ciri-pemimpin.js'); if (CPb) { peristiwa = peristiwa.concat(CPb.prosesBulan().peristiwa || []); }   // v17.07 (baris 373)
+    var SJj = muat('MyPolitikSenaraiJanji', 'senarai-janji.js'); if (SJj) { peristiwa = peristiwa.concat(SJj.prosesBulan().peristiwa || []); }   // v17.16 (baris 392)
     var KKr = muat('MyPolitikKosongKerusi', 'kosong-kerusi.js'); if (KKr) { peristiwa = peristiwa.concat(KKr.prosesBulan().peristiwa || []); }   // v17.06 (baris 373)
     var PKt = muat('MyPolitikPikatParti', 'pikat-parti.js'); if (PKt) { peristiwa = peristiwa.concat(PKt.prosesBulan().peristiwa || []); }   // v17.02 (baris 347)
     var TGb = muat('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGb) { peristiwa = peristiwa.concat(TGb.prosesBulan().peristiwa || []); }   // v16.47
@@ -694,8 +695,10 @@
     if (DUNS && DUNS.prosesBulan) { peristiwa = peristiwa.concat(DUNS.prosesBulan().peristiwa || []); }
     var PRU = muat('MyPolitikPRU', 'pru.js');                                                   // v7.3: pengisytiharan PRU/PRN & penilaian manifesto
     if (PRU && PRU.prosesBulan) { peristiwa = peristiwa.concat(PRU.prosesBulan().peristiwa || []); }
+    var KDn = muat('MyPolitikKosongDUN', 'kosong-dun.js');
     var KSm = muat('MyPolitikKerusiSemasa', 'kerusi-semasa.js');                              // v13.26: PRK kawasan lain (NPC) dan arkib sejarah PRU (carta hemisikal)
     if (KSm && KSm.prosesBulan) { peristiwa = peristiwa.concat(KSm.prosesBulan().peristiwa || []); }
+    if (KDn) { peristiwa = peristiwa.concat(KDn.prosesBulan().peristiwa || []); }   // v17.17 (baris 381): selepas keputusan PRK bulan ini
     var NPCm = muat('MyPolitikNPC', 'npc.js');                                                  // v13.20: lantikan pegawai (Kekalkan / Ubah) ditutup pada akhir bulan
     if (NPCm && NPCm.prosesBulan) { peristiwa = peristiwa.concat(NPCm.prosesBulan().peristiwa || []); }
     var SBNm = muat('MyPolitikSabahBN', 'sabah-bn.js');                                         // v13.16: MCA & MIC Sabah (Pemulihan Sabah, Senator)

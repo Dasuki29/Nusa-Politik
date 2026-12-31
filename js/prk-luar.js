@@ -102,12 +102,13 @@
     var Sv = S(), p = Sv.loadPlayer(), pl = getPL(p), a = pl.aktif, r = (o && o.rng) || rngLalai, K = KS(), ev = [];
     if (!a) { return ev; }
     var undi = r1(clamp(anggaran(a) + (r() * 2 - 1) * CONFIG.ASAS.akhir, 0, 100)), menang = undi >= 50;
-    var ke = menang ? a.calon : a.lawan, dari = a.dari, tukar = ke !== dari;
+    var tunda = false, ke = menang ? a.calon : a.lawan, dari = a.dari, tukar = ke !== dari;
     if (tukar && K && K.blok) {                                                  // PRK tidak menukar kerajaan
       var b = K.blok(p, a.dun);
       if (b) {
         var kami = function (x) { return x === 'PARTI' || x === 'RAKAN' ? 1 : 0; }, kj0 = (b.PARTI + b.RAKAN) >= b.ambang, d1 = kami(ke) - kami(dari);
-        if (((b.PARTI + b.RAKAN + d1) >= b.ambang) !== kj0) { menang = a.pertahan; ke = dari; tukar = false; undi = menang ? Math.max(undi, 50) : Math.min(undi, 49.9); }
+        if (((b.PARTI + b.RAKAN + d1) >= b.ambang) !== kj0 && a.khas === 'kkd' && menang) { tukar = false; tunda = true; }   // v17.17: kerajaan negeri goyah; js/kosong-dun.js memindahkan kerusi selepas pemain memilih
+        else if (((b.PARTI + b.RAKAN + d1) >= b.ambang) !== kj0) { menang = a.pertahan; ke = dari; tukar = false; undi = menang ? Math.max(undi, 50) : Math.min(undi, 49.9); }
       }
     }
     if (tukar && K && K.geser) { K.geser({ dun: a.dun, dari: dari, ke: ke, kerusi: a.kerusi, sebab: 'prk_luar' }); }
@@ -122,7 +123,7 @@
         }
       } else { rep = CONFIG.KALAH.reputasi; kes = { reputasi: rep }; }
     }
-    var rek = { tahun: a.tahun, bulan: a.bulan, dun: a.dun, kerusi: a.kerusi, negeri: a.negeri, calon: a.calon, pertahan: a.pertahan, menang: menang, undi: undi, sumbangan: r1(a.sumbangan), reputasi: rep, hubungan: hub };
+    var rek = { tahun: a.tahun, bulan: a.bulan, dun: a.dun, kerusi: a.kerusi, negeri: a.negeri, calon: a.calon, pertahan: a.pertahan, menang: menang, undi: undi, sumbangan: r1(a.sumbangan), reputasi: rep, hubungan: hub }; if (tunda) { rek.tunda = true; }
     pl.aktif = null; pl.sejarah = pl.sejarah.concat([rek]).slice(-CONFIG.MAKS_SEJARAH); patch.prkLuar = pl;
     var h = Sv.applyEffects(kes, { kiraTindakan: false, patch: patch, log: { tindakan: 'prk_luar_keputusan', nama: 'PRK ' + a.kerusi + ': ' + (menang ? 'menang' : 'kalah'), peringkat: 'bulan' } });
     var lbl = K && K.label ? K.label : function (q, x) { return x; }, siapa = a.calon === 'PARTI' ? 'Calon parti anda' : 'Calon rakan gabungan';

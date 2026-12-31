@@ -57,7 +57,7 @@
       var kk = KP(), gg = gsK.gab(p), sk = gg ? gsK.calonTuntut(p) : null, rk = sk ? kk.CONFIG.GABUNGAN[gg].ahli.filter(function (z) { return z !== 'GERAKAN'; }).sort(function (a, b) { return kk.serasi(b, sk) - kk.serasi(a, sk); })[0] : null;
       return { jenis: jenis, kerusi: sk ? sk.nama : '', gab: gg, rakan: rk, kod: sk ? sk.kod : null, s: sk };
     }
-    var K = KP(), d = dataD(), gab = K && K.gabunganParti ? K.gabunganParti(p && p.parti) : null;
+    var K = KP(), d = dataD(), gab = K && K.gabunganParti ? K.gabunganParti(p && p.parti) : null; var TGr = p && p.tg ? modul('MyPolitikTukarGabungan', 'tukar-gabungan.js') : null; if (TGr && (TGr.soloTeras(p) || (gsK && gsK.kodP(p) === 'TGSOLO'))) { gab = null; }   // v17.18 (baris 397): bersendirian = tiada rakan untuk berunding
     var nama = jenis === 'DUN' ? p.dun : p.bahagian, out = { jenis: jenis, kerusi: nama || '', gab: gab, rakan: null, kod: null, s: null };
     if (!gab || !d || !nama) { return out; }
     var s = jenis === 'DUN' ? (function () { var u = cariDun(d, nama); return u ? d.parlimen[u.parlimen] || u : null; })() : cariParlimen(d, nama);

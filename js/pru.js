@@ -778,7 +778,7 @@
     }
     var PJK = modul('MyPolitikProjekKawasan', 'projek-kawasan.js'); if (PJK) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + PJK.bonusUndi(p, jenis, a.kerusi.nama); }   // v16.42: projek kawasan siap
     var TGK = modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGK && !lain) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + TGK.ofset(p); }   // v16.47: jentera gabungan baharu
-    a.perluRunding = kodP(p) !== 'TGSOLO' && kodP(p) !== 'PSB' && kodP(p) !== 'BERJASA' && kodP(p) !== 'PSM' && kodP(p) !== 'BERSAMA' && kodP(p) !== 'MUDA' && kodP(p) !== 'PSENDIRI' && kodP(p) !== 'WARISAN' && (jenis === 'PARLIMEN' ? rng(o)() < CONFIG.GABUNGAN.peluangRunding + 0.1 : rng(o)() < CONFIG.GABUNGAN.peluangRunding - 0.15);   // v10.3: PSB pembangkang tiada rakan gabungan: tiada rundingan kerusi / 3-penjuru
+    a.perluRunding = !soloTR(p) && kodP(p) !== 'TGSOLO' && kodP(p) !== 'PSB' && kodP(p) !== 'BERJASA' && kodP(p) !== 'PSM' && kodP(p) !== 'BERSAMA' && kodP(p) !== 'MUDA' && kodP(p) !== 'PSENDIRI' && kodP(p) !== 'WARISAN' && (jenis === 'PARLIMEN' ? rng(o)() < CONFIG.GABUNGAN.peluangRunding + 0.1 : rng(o)() < CONFIG.GABUNGAN.peluangRunding - 0.15);   // v10.3: PSB pembangkang tiada rakan gabungan: tiada rundingan kerusi / 3-penjuru
     a.fasa = a.perluRunding ? 'runding' : 'manifesto';
     simpanPRU(pru, {}, { log: { tindakan: 'pru_calon', nama: 'Dicalonkan: ' + a.kerusi.nama + ' (' + jenis + ')', peringkat: 'ahli' } });
     if (jenis === 'PARLIMEN') { letakSenat(); }   // v14.21: Senator meletak jawatan sebelum penamaan calon (Perkara 49)
@@ -786,6 +786,7 @@
   }
 
   /** v7.55: mohon kedua-dua kerusi (Parlimen + DUN) untuk satu kempen serentak. Setiap permohonan dinilai berasingan. */
+  function soloTR(p) { var T = p && p.tg ? modul('MyPolitikTukarGabungan', 'tukar-gabungan.js') : null; return !!(T && T.soloTeras(p) && !T.baharu(p)); }   // v17.18 (baris 397): UMNO, PKR atau PAS yang bersendirian tiada rakan gabungan
   function pilihDua(p, pru, a, o) {
     var kl = kelayakan(p), r = rng(o);
     if (!(kl.PARLIMEN.boleh && kl.DUN.boleh)) { return { ok: false, ralat: 'Anda tidak layak bagi kedua-dua kerusi.' }; }
@@ -809,7 +810,7 @@
     a.candidateType2 = 'DUN'; a.kerusi2 = { jenis: 'DUN', nama: p2.dun || 'DUN', kod: kodD || '' };
     var PJ2 = modul('MyPolitikProjekKawasan', 'projek-kawasan.js'); if (PJ2) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + PJ2.bonusUndi(p2, 'PARLIMEN', a.kerusi.nama); }   // v16.42
     var TG2 = modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TG2) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + TG2.ofset(p); }   // v16.47: jentera gabungan baharu
-    a.perluRunding = kodP(p) !== 'TGSOLO' && kodP(p) !== 'PSB' && kodP(p) !== 'BERJASA' && kodP(p) !== 'PSM' && kodP(p) !== 'BERSAMA' && kodP(p) !== 'MUDA' && kodP(p) !== 'PSENDIRI' && kodP(p) !== 'WARISAN' && (r() < CONFIG.GABUNGAN.peluangRunding + 0.1);   // v10.3: PSB pembangkang tiada rakan gabungan: tiada rundingan kerusi / 3-penjuru
+    a.perluRunding = !soloTR(p) && kodP(p) !== 'TGSOLO' && kodP(p) !== 'PSB' && kodP(p) !== 'BERJASA' && kodP(p) !== 'PSM' && kodP(p) !== 'BERSAMA' && kodP(p) !== 'MUDA' && kodP(p) !== 'PSENDIRI' && kodP(p) !== 'WARISAN' && (r() < CONFIG.GABUNGAN.peluangRunding + 0.1);   // v10.3: PSB pembangkang tiada rakan gabungan: tiada rundingan kerusi / 3-penjuru
     a.fasa = a.perluRunding ? 'runding' : 'manifesto';
     simpanPRU(pru, {}, { log: { tindakan: 'pru_calon', nama: 'Dicalonkan serentak: ' + a.kerusi.nama + ' (Parlimen) + ' + a.kerusi2.nama + ' (DUN)', peringkat: 'ahli' } });
     letakSenat();   // v14.21: Perkara 49

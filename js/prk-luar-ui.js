@@ -18,7 +18,8 @@
       h += '<section class="card prkl" aria-labelledby="prkl-tajuk"><h2 class="card__title" id="prkl-tajuk" style="margin:0 0 4px">🗳️ PRK Luar Kawasan</h2>';
       if (a) {
         var lw = label(p, a.lawan), kita = a.calon === 'PARTI' ? 'Calon parti anda' : 'Calon rakan gabungan';
-        h += '<div class="prkl-aktif"><b>PRK ' + (a.dun ? 'DUN ' : 'Parlimen ') + esc(a.kerusi) + '</b>' + (a.negeri ? ' (' + esc(a.negeri) + ')' : '') +
+        var lg = a.calon === 'PARTI' && W.MyPolitikParti && W.MyPolitikParti.info ? (W.MyPolitikParti.info(p.parti) || {}).logo || '' : '';   // v17.17 (baris 381): logo parti pemain
+        h += '<div class="prkl-aktif">' + (lg ? '<img src="' + esc(lg) + '" alt="" width="34" height="34" data-netral style="float:right;border-radius:8px;object-fit:contain;background:#fff">' : '') + '<b>PRK ' + (a.dun ? 'DUN ' : 'Parlimen ') + esc(a.kerusi) + '</b>' + (a.negeri ? ' (' + esc(a.negeri) + ')' : '') +
           ' <span class="jm-tag jm-tag--' + (a.calon === 'PARTI' ? 'anda' : 'rakan') + '">' + esc(kita) + '</span>' +
           '<small>' + (a.pertahan ? 'Mempertahankan kerusi' : '<span>Merampas kerusi daripada</span> <span data-jenama-skip>' + esc(label(p, a.dari)) + '</span>') + ' · <span>Keputusan pada awal bulan depan</span></small>' +
           '<div class="jm-meter__t"><span>Anggaran undi calon kita</span><b>' + k.anggaran + '%</b></div>' +

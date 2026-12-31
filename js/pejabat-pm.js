@@ -180,7 +180,7 @@
       var gn = x.menteri.ganti[r.portfolio], nama = gn ? gn.nama : r.menteri, asas = gn ? gn.kecekapan : M.min + hash(nama) % (M.maks - M.min + 1);
       var kpi = x.menteri.kpi[r.portfolio]; if (kpi === undefined) { kpi = asas; }
       var setia = x.menteri.setia[r.portfolio]; if (setia === undefined) { setia = M.setiaAwal; }
-      return { portfolio: r.portfolio, nama: nama, jenis: gn ? gn.jenis : r.jenis, asas: asas, kpi: Math.round(kpi), setia: setia, rendah: x.menteri.rendah[r.portfolio] || 0, arahan: x.menteri.arahan && x.menteri.arahan.portfolio === r.portfolio && x.menteri.arahan.hingga > idx(p) ? x.menteri.arahan : null };
+      return { portfolio: r.portfolio, nama: nama, jenis: gn ? gn.jenis : r.jenis, parti: (gn ? gn.parti : r.parti) || ((gn ? gn.jenis : r.jenis) === 'anda' ? p.parti : ''), asas: asas, kpi: Math.round(kpi), setia: setia, rendah: x.menteri.rendah[r.portfolio] || 0, arahan: x.menteri.arahan && x.menteri.arahan.portfolio === r.portfolio && x.menteri.arahan.hingga > idx(p) ? x.menteri.arahan : null };
     });
   }
   function cariMenteri(p, port) { return senaraiMenteri(p).filter(function (m) { return m.portfolio === port; })[0] || null; }
@@ -205,10 +205,12 @@
     return r.ok ? { ok: true, mesej: m.nama + ' ditegur: KPI +' + M.teguranKpi + ', Kesetiaan menteri ' + M.teguranSetia + '.' } : r;
   }
   function calonGanti(p, port) {
+    var RK = modul('MyPolitikJemaahRakan', 'jemaah-rakan.js'), lr = []; try { lr = RK ? RK.rakan(p) : []; } catch (eR) { lr = []; }
     var x = getPPM(p), D = DT(), n = (x.menteri.gantiBil || 0), r = S().rngBerbenih(String(p.id || p.nama || 'nusa') + '|ppm|' + port + '|' + n), out = [], M = CONFIG.MENTERI;
     for (var i = 0; i < 3; i++) {
       var jenis = r() < 0.6 ? 'anda' : r() < 0.6 ? 'rakan' : 'borneo', nm = D && D.janaNama ? D.janaNama(r, r() < 0.75 ? 'L' : 'P', 'dato', {}).replace(/^Datin( Paduka)? /, "Dato' ") : 'Calon ' + (i + 1);
-      out.push({ id: 'c' + i, nama: nm, jenis: jenis, kecekapan: Math.round(M.min + r() * (M.maks + 5 - M.min)) });
+      var pt = jenis === 'anda' ? p.parti : RK && RK.partiNama ? RK.partiNama(lr, jenis, nm, i + n) : ''; if (!pt) { jenis = 'anda'; pt = p.parti; }   // v17.16 (baris 390)
+      out.push({ id: 'c' + i, nama: nm, jenis: jenis, parti: pt, kecekapan: Math.round(M.min + r() * (M.maks + 5 - M.min)) });
     }
     return out;
   }
@@ -218,9 +220,9 @@
     if (!adalahPM(p)) { return { ok: false, ralat: 'Hanya Perdana Menteri.' }; } if (!m) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     var sb = bolehGanti(p) || ap(p, M.gantiAp); if (sb) { return { ok: false, ralat: sb }; }
     var c = calonGanti(p, port).filter(function (z) { return z.id === id; })[0]; if (!c) { return { ok: false, ralat: 'Calon tidak sah.' }; }
-    x.menteri.ganti[port] = { nama: c.nama, jenis: c.jenis, kecekapan: c.kecekapan }; x.menteri.gantiBil = (x.menteri.gantiBil || 0) + 1;
+    x.menteri.ganti[port] = { nama: c.nama, jenis: c.jenis, parti: c.parti, kecekapan: c.kecekapan }; x.menteri.gantiBil = (x.menteri.gantiBil || 0) + 1;
     x.menteri.kpi[port] = c.kecekapan; x.menteri.setia[port] = M.setiaAwal; x.menteri.rendah[port] = 0;
-    var j = salin(p.jemaah); (j.senarai || []).forEach(function (r) { if (r.portfolio === port) { r.menteri = c.nama; r.jenis = c.jenis; } }); patch.jemaah = j;
+    var j = salin(p.jemaah); (j.senarai || []).forEach(function (r) { if (r.portfolio === port) { r.menteri = c.nama; r.jenis = c.jenis; r.parti = c.parti; } }); patch.jemaah = j;
     kesanPM(p, patch, { stabil: M.gantiStabil });
     var r = simpan(x, { ap: -M.gantiAp }, { tindakan: 'ppm_ganti', nama: port + ': ' + c.nama + ' menggantikan ' + m.nama, peringkat: 'ahli' }, patch);
     return r.ok ? { ok: true, mesej: c.nama + ' dilantik ' + port + ' menggantikan ' + m.nama + '. Kestabilan kabinet ' + M.gantiStabil + '.' } : r;

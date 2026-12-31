@@ -46,7 +46,7 @@
   function siapN(p, x) { return x.siap + Math.max(0, (p.lpm && p.lpm.siap ? Object.keys(p.lpm.siap).length : 0) - x.siap0); }
   function janjiN(p, x) {
     var K = KB(), kb = K ? K.getKabinet(p) : {}, j = null; if (kb.hasGovernmentRole && kb.roleLevel === 'PERDANA_MENTERI') { try { j = PR().janjiStatus(p); } catch (e) { j = null; } }
-    return j && j.senarai && j.senarai.length ? { tepat: j.senarai.filter(function (z) { return z.kemajuan >= 100; }).length, jumlah: j.senarai.length } : { tepat: Math.min(CONFIG.JANJI, Math.floor(x.janji)), jumlah: CONFIG.JANJI };
+    return j && j.senarai && j.senarai.length ? { tepat: j.senarai.filter(function (z) { return z.kemajuan >= 60; }).length, jumlah: j.senarai.length } : { tepat: Math.min(CONFIG.JANJI, Math.floor(x.janji)), jumlah: CONFIG.JANJI };
   }
 
   /* ---------- prestasi Menteri ---------- */

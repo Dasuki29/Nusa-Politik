@@ -359,6 +359,7 @@ const BENAR = /(^Economy$|Wikipedia|mStar|Laman rasmi|data-i18n-skip|Cawangan Co
     S.applyEffects({}, { kiraTindakan: false, patch: { ip: 400, myr: 50000, jawatan: 'AJK Cawangan', bulan: 6, jawatanList: [{ kod: 'ajk_cawangan', jawatan: 'AJK Cawangan', peringkat: 'cawangan', kumpulan: 'utama', sayap: null, pangkat: 1, tahun: S.loadPlayer().tahun }] } });
     R.isytihar('tamat_penggal', { rng }); R.pilihKerusi('DUN', { rng });
     const a = R.getPRU(S.loadPlayer()).aktif; if (a && a.fasa === 'runding') { R.runding('abai', { rng }); }
+    if (window.MyPolitikPencalonan) { window.MyPolitikPencalonan.umum(); }   // v17.16: malam pengumuman calon
     window.__alir = window.NusaPRU_UI.alir(); window.__fasa = R.getPRU(S.loadPlayer()).aktif.fasa;
   });
   await pg.waitForTimeout(800); await imbas('modal manifesto');

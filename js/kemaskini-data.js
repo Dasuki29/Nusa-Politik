@@ -17,6 +17,19 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.18', t:'2026-12-31', r:['Parti solo tiada rakan untuk berunding','Solo parties have no partners to bargain with'], b:[
+      {i:'🚶',w:1,ke:'tindakan:parti',t:['Bergerak solo sepenuhnya','Truly going solo'],d:['Rundingan kerusi dengan bekas gabungan tidak lagi muncul.','Seat talks with your former coalition no longer appear.']}
+    ], f:[] },
+    { v:'v17.17', t:'2026-12-31', r:['Pujuk ADUN mengosongkan kerusi','Persuade assemblymen to vacate seats'], b:[
+      {i:'🏢',w:5,ke:'tindakan:parti',t:['ADUN negeri anda','State assemblymen'],d:['Pujuk seorang ADUN lawan melepaskan kerusi, kemudian menang PRK DUN.','Persuade a rival assemblyman to give up a seat, then win the by-election.']},
+      {i:'⚠️',w:2,ke:'tindakan:parti',t:['Kerajaan negeri boleh jatuh','State governments can fall'],d:['Jika lawan hilang majoriti, kumpul akuan sumpah, tuntut PRN atau tunggu.','If rivals lose their majority, gather declarations, demand an election or wait.']},
+      {i:'🛡️',w:1,ke:'tindakan:parti',t:['Lawan memujuk ADUN anda','Rivals court your assemblymen'],d:['Pertahankan dia, atau hadapi PRK.','Keep them, or face a by-election.']}
+    ], f:[] },
+    { v:'v17.16', t:'2026-12-31', r:['Peluang kedua pencalonan','A second chance at nomination'], b:[
+      {i:'📍',w:3,t:['Tidak dipilih? Cuba kerusi lain','Not selected? Try another seat'],d:['Mohon satu kerusi lain, atau serah kepada parti untuk menempatkan anda.','Apply for one more seat, or let the party place you.']},
+      {i:'🎤',w:2,t:['Malam pengumuman calon','Candidate announcement night'],d:['Senarai calon dibacakan sebelum kempen. Presiden menyusun calonnya sendiri.','The candidate list is read out before the campaign. A President arranges their own.']},
+      {i:'📌',w:1,ke:'tindakan:kerajaan',t:['Senarai janji belum ditunaikan','List of promises not yet kept'],d:['Semua janji anda dalam satu kad, dengan baki masa dan butang ke tempatnya.','All your promises in one card, with time left and a button to each place.']}
+    ], f:[['Calon pengganti menteri dan EXCO kini menunjukkan partinya.','Replacement ministers and EXCO members now show their party.']] },
     { v:'v17.15', t:'2026-12-31', r:['Simpanan Google lebih jimat','Leaner Google saves'], b:[
       {i:'☁️',w:1,ke:'profil:peribadi',t:['Awan disimpan setiap 15 minit','Cloud saves every 15 minutes'],d:['Simpanan pada peranti tetap serta-merta. Tekan Segerak sekarang sebelum bertukar peranti.','Saves on this device are still instant. Press Sync now before switching devices.']}
     ], f:[['Mesej kuota awan penuh kini menunjukkan jam ia dibuka semula.','The cloud limit message now shows the time it reopens.']] },

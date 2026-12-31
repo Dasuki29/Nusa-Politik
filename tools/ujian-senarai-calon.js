@@ -53,7 +53,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.evaluate(() => { MyPolitikI18n.setLanguage('BM'); const C = MyPolitikPRU.CONFIG; window.__tm = [C.TERIMA_MIN, C.TERIMA_MAKS]; C.TERIMA_MIN = 0; C.TERIMA_MAKS = 0; }); await pg.waitForTimeout(300);
   await pg.click('#modal button:has-text("Dengar")').catch(() => pg.click('#modal button:has-text("Hear")')); await pg.waitForTimeout(800);
   isi = await pg.textContent('#modal').catch(() => '');
-  semak(/Tidak dipilih/.test(isi) && /"Top 5" UMNO.*memilih/.test(isi), 'keputusan tidak dipilih menamakan calon (' + isi.slice(0, 300) + ')');
+  semak(/Tidak dipilih|Keputusan jawatankuasa/.test(isi) && /"Top 5" UMNO.*memilih/.test(isi), 'keputusan tidak dipilih menamakan calon (' + isi.slice(0, 300) + ')');
   if (process.env.SKRIN) { await (await pg.$('#modal .modal__kotak, #modal > *')).screenshot({ path: process.env.SKRIN.replace(/\.png$/, '-tolak.png') }).catch(() => {}); }
   await pg.evaluate(() => { const C = MyPolitikPRU.CONFIG; C.TERIMA_MIN = window.__tm[0]; C.TERIMA_MAKS = window.__tm[1]; });
   await pg.click('#modal-kaki button').catch(() => {}); await pg.waitForTimeout(700);

@@ -9,6 +9,7 @@
   var tab = 'ringkasan', pilih = null;     // pilih = { mod: 'arahan'|'ganti', port }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function UI() { return W.NusaUI || {}; }
+  function pt(k) { return k === 'RAKAN' ? '<span>Rakan</span>' : k ? nm(k === 'GERAKAN' ? 'Gerakan' : k) : ''; }   // v17.16 (baris 390)
   function nm(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }
   function tanda(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
   function btn(a, id, teks, boleh, tajuk) { return '<button type="button" class="btn btn--sm" data-ppm="' + a + '"' + (id != null ? ' data-id="' + esc(id) + '"' : '') + (boleh === false ? ' disabled' + (tajuk ? ' title="' + esc(tajuk) + '"' : '') : '') + '>' + teks + '</button>'; }
@@ -44,14 +45,14 @@
     var m = k.menteri, M = PP.CONFIG.MENTERI, F = PP.CONFIG.FOKUS, h = '';
     if (!m.senarai.length) { return '<p class="note">Bentuk Jemaah Menteri dahulu.</p>'; }
     h += '<table class="mof-bj ppm-jadual"><thead><tr><th>Portfolio</th><th>Menteri</th><th>KPI</th><th></th></tr></thead><tbody>' + m.senarai.map(function (x) {
-      return '<tr><td>' + esc(x.portfolio.replace(/^Menteri /, '')) + (x.arahan ? ' 🎯' : '') + '</td><td>' + nm(x.nama) + (x.setia < M.setiaRendah ? ' 😠' : '') + '</td><td>' + mini(x.kpi) + (x.kpi < M.rendah ? ' ⚠️' : '') + '</td><td class="ppm-ak">' +
+      return '<tr><td>' + esc(x.portfolio.replace(/^Menteri /, '')) + (x.arahan ? ' 🎯' : '') + '</td><td>' + nm(x.nama) + (x.setia < M.setiaRendah ? ' 😠' : '') + (x.parti ? '<br><small>' + pt(x.parti) + '</small>' : '') + '</td><td>' + mini(x.kpi) + (x.kpi < M.rendah ? ' ⚠️' : '') + '</td><td class="ppm-ak">' +
         btn('mod', 'arahan|' + x.portfolio, '🎯', m.arahanBoleh, 'Arahan khas sekali sebulan') + btn('tegur', x.portfolio, '🗣️') + btn('mod', 'ganti|' + x.portfolio, '🔁', !m.gantiSebab, m.gantiSebab) + '</td></tr>';
     }).join('') + '</tbody></table>';
     if (pilih && m.senarai.some(function (x) { return x.portfolio === pilih.port; })) {
       if (pilih.mod === 'arahan') { h += '<div class="banner"><strong>🎯 Arahan khas: ' + esc(pilih.port) + '</strong>Pilih fokus (' + M.arahanAp + ' AP, KPI +' + M.arahanKpi + ' selama ' + M.arahanBulan + ' bulan).</div><div class="md-sel">' + Object.keys(F).map(function (f) {
         var e = F[f].kesan; return btn('arahan', f, esc(F[f].nama) + ' (' + (e.pop ? 'Populariti +' + e.pop : e.rating ? 'Tadbir Urus +' + e.rating : 'Krisis ' + tanda(e.krisis)) + ')'); }).join('') + '</div>'; }
       else { h += '<div class="banner"><strong>🔁 Ganti ' + esc(pilih.port) + '</strong>' + M.gantiAp + ' AP · Kestabilan kabinet ' + M.gantiStabil + '. Pilih pengganti:</div>' + PP.calonGanti(W.MyPolitikSave.loadPlayer(), pilih.port).map(function (c) {
-        return baris(nm(c.nama), '<span>Kecekapan</span> ' + c.kecekapan, btn('ganti', c.id, 'Lantik')); }).join(''); }
+        return baris(nm(c.nama) + ' <span class="badge">' + pt(c.parti) + '</span>', '<span>Kecekapan</span> ' + c.kecekapan, btn('ganti', c.id, 'Lantik')); }).join(''); }
     }
     h += '<h3 class="mof-h">🪑 Jemaah Menteri</h3>' + baris('🪑 Mesyuarat Jemaah Menteri', M.mesyAp + ' AP · Kestabilan kabinet +' + M.mesyStabil + ' · sekali sebulan', btn('mesy', null, 'Pengerusi', m.mesyBoleh));
     return h + '<p class="note">🎯 = arahan khas · 🗣️ = teguran (KPI +' + M.teguranKpi + ', Kesetiaan menteri ' + M.teguranSetia + ') · 🔁 = ganti menteri · 😠 = kurang setia (Kestabilan kabinet ' + M.setiaStabil + ' sebulan). KPI purata menentukan Tadbir Urus; KPI bawah ' + M.rendah + ' selama ' + M.rendahBulan + ' bulan menjadi isu media. Nama menteri ialah watak rekaan.</p>';

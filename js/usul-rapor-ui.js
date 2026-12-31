@@ -38,16 +38,16 @@
     } catch (e) { return ''; }
   }
 
-  function isiRapor(x) {
+  function isiRapor(x, p) {
     function li(ok, s) { return '<li>' + (ok ? '✅' : x.awal ? '⏳' : '❌') + ' ' + t(s) + '</li>'; }
     var h = '<p class="note">' + t(x.ayat) + '</p>' + kv('Kerajaan', nm(x.gab)) + x.ukur.map(function (u) { return meter(u.nilai, u.ikon + ' ' + t(u.nama)).replace(/aria-label="[^"]*"/, 'aria-label="' + esc(u.nama) + ' ' + u.nilai + '"'); }).join('') + '<h3>Apa yang kerajaan buat</h3><ul class="um-l">' +
-      li(x.ruu > 0, x.ruu + ' rang undang-undang diluluskan') + li(x.siap > 0, x.siap + ' projek mega siap') + li(x.janji.tepat > 0, x.janji.tepat + ' daripada ' + x.janji.jumlah + ' janji ditunaikan') + (x.janji.tepat < x.janji.jumlah ? li(false, (x.janji.jumlah - x.janji.tepat) + ' janji belum ditunaikan') : '') + '</ul>';
+      li(x.ruu > 0, x.ruu + ' rang undang-undang diluluskan') + li(x.siap > 0, x.siap + ' projek mega siap') + li(x.janji.tepat > 0, x.janji.tepat + ' daripada ' + x.janji.jumlah + ' janji ditunaikan') + (x.janji.tepat < x.janji.jumlah ? li(false, (x.janji.jumlah - x.janji.tepat) + ' janji belum ditunaikan') : '') + '</ul>' + (p && W.NusaSenaraiJanjiUI && x.janji.tepat < x.janji.jumlah ? W.NusaSenaraiJanjiUI.senarai(W.MyPolitikSenaraiJanji.manifesto(p)) : '');
     if (x.k0 && x.k1) { h += kv('Kedudukan ASEAN', x.k0 + ' → ' + x.k1); } if (x.baik) { h += kv('Menteri terbaik', t(x.baik.pendek) + ' (' + x.baik.skor + ')'); } if (x.lemah) { h += kv('Menteri terlemah', t(x.lemah.pendek) + ' (' + x.lemah.skor + ')'); } return h;
   }
   function kadRapor(p) {
     try {
       var r = R.ringkasan(p); if (!r) { return ''; } var x = r.kini;
-      return '<section class="card pfk um-rapor"><h2 class="card__title">📊 <span>Rapor kerajaan</span> <span data-i18n-skip>' + x.dari + (x.hingga ? '–' + x.hingga : '') + '</span> <span class="badge badge--gold">' + t('Gred ' + x.gred) + '</span></h2>' + isiRapor(x) + '<p class="note">' + (x.penuh ? 'Rapor penuh sebelum PRU.' : 'Dikemas kini setiap tahun. Rapor penuh keluar sebelum PRU.') + '</p>' +
+      return '<section class="card pfk um-rapor"><h2 class="card__title">📊 <span>Rapor kerajaan</span> <span data-i18n-skip>' + x.dari + (x.hingga ? '–' + x.hingga : '') + '</span> <span class="badge badge--gold">' + t('Gred ' + x.gred) + '</span></h2>' + isiRapor(x, p) + '<p class="note">' + (x.penuh ? 'Rapor penuh sebelum PRU.' : 'Dikemas kini setiap tahun. Rapor penuh keluar sebelum PRU.') + '</p>' +
         (r.sejarah.length ? '<details class="pg-det"><summary>🗂️ <span>Rapor lepas</span></summary><ul class="dw-sej">' + r.sejarah.map(function (y) { return '<li>' + y.dari + '–' + y.hingga + ': ' + nm(y.gab) + ' · ' + t('Gred ' + y.gred) + '</li>'; }).join('') + '</ul></details>' : '') + '</section>';
     } catch (e) { return ''; }
   }

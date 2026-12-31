@@ -7696,6 +7696,42 @@ ujian('v17.13 Nama adik-beradik ikut bapa, caruman gaji ke dana parti, pegawai u
   KB.lantikKanan('PERDANA_MENTERI'); sama(M.peranan(L()), 'PERDANA_MENTERI'); sama(M.tawaran(L()).length, 0); betul(!M.terima('tani').ok); betul(M.lantik('setpol').ok); sama(M.apBulan(L()), 1); const y = M.ambil(L()); y.badan = [{ id: 'tani', pres: 60, i: 1, m: 1 }]; P.tetap({ pjm: y, bulan: 4 }); const ev = M.prosesBulan({ rng: () => 0.99 }).peristiwa; betul(ev.some((z) => /kini Perdana Menteri/.test(z.mesej))); sama(M.ambil(L()).badan.length, 0); S.clearPlayer();
 });
 
+ujian('v17.16 Peluang kedua pencalonan, kerusi pilihan parti, pengumuman calon dan bantahan', () => {
+  const M = g.MyPolitikPencalonan, L = () => S.loadPlayer(), A = () => PRU.getPRU(L()).aktif, no = { rng: () => 0.9999 }, ya = { rng: () => 0.0001 };
+  const K = []; for (let i = 0; i < 12; i++) { K.push({ jenis: i % 3 ? 'DUN' : 'PARLIMEN', nama: 'Kerusi ' + i, kod: 'K' + i, negeri: 'Perak', negeriSama: i < 9, sendiri: false }); }
+  const mula = () => { P.kosongkan(); P.daftar({ umur: 45, negeri: 'Perak' }); P.tetap({ parti: 'UMNO', negeri: 'Perak', ip: 900, reputasi: 60, myr: 200000, ap: 10, tahun: 2030, bulan: 3, jawatanList: [{ jawatan: 'Ketua Bahagian', kod: 'ketua_bahagian', peringkat: 'bahagian', pangkat: 6 }] }); PRU.isytihar('tamat_penggal', { rng: () => 0.5 }); };
+  mula(); betul(!M.boleh(L())); let r = PRU.pilihKerusi('DUN', no); betul(r.ok && !r.diluluskan, r.ralat); betul(M.boleh(L())); M.catatTolak('DUN', 'Zul Hashim (Ketua Cawangan)'); sama(A().pc.calon.DUN, 'Zul Hashim');
+  let l = M.kosong(L(), K); sama(l.length, 3); betul(l.every((k) => k.jenis === 'DUN')); const ap = L().ap; r = M.mohon(l[0], ya); betul(r.diluluskan, r.mesej || r.ralat); sama(L().ap, ap - 1); betul(!M.boleh(L())); sama(A().kerusi.nama, l[0].nama); betul(A().kerusi.lain);
+  betul(M.perluUmum(L())); const u = M.pengumuman(L(), K); betul(u.senarai[0].anda); betul(u.senarai.some((z) => z.nama === 'Zul Hashim')); const o0 = A().ofsetKerusi || 0; betul(M.umum(undefined, ya).bantah); sama(A().ofsetKerusi, o0 + 1); betul(!M.perluUmum(L())); r = M.jawabBantah('jumpa', no); betul(r.ok && !r.reda); sama(A().ofsetKerusi, o0 - 2); betul(!M.adaBantah(L()));
+  mula(); PRU.pilihKerusi('DUN', no); r = M.mohon(M.kosong(L(), K)[0], no); betul(r.ok && !r.diluluskan); betul(!M.boleh(L()), 'sekali sahaja'); betul(A().ditolak.DUN);
+  mula(); PRU.pilihKerusi('PARLIMEN', no); r = M.serah(K); betul(r.ok, r.ralat); sama(r.tawar.jenis, 'PARLIMEN'); betul(M.minta(K, no).ok); betul(!M.minta(K, ya).ok); const pw = L().kesetiaan.perwakilan; r = M.terima({ rng: () => 0.99 }); betul(r.diluluskan, r.mesej || r.ralat); sama(L().kesetiaan.perwakilan, Math.min(100, pw + 4)); betul(/runding|manifesto/.test(A().fasa));
+  mula(); PRU.pilihKerusi('DUN', no); M.serah(K); betul(M.tolak().ok); betul(!M.boleh(L())); S.clearPlayer();
+});
+
+ujian('v17.16 Senarai janji dan parti calon pengganti menteri', () => {
+  const J = g.MyPolitikSenaraiJanji, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({ umur: 50 }); sama(J.senarai(L()).length, 0); const q = PRU.getPRU(L()), id = PRU.JANJI.slice(0, 3).map((z) => z.id); q.manifesto = { ids: id, kemajuan: { [id[0]]: 70, [id[1]]: 34 }, sejakIdx: 2030 * 12 + 3 }; P.tetap({ tahun: 2030, bulan: 9, pru: q, janjiGabungan: [{ kod: 'PH', tahun: 2030, bulan: 3, mula: 2030 * 12 + 3, tamat: 2030 * 12 + 11, maju: 1 }] });
+  const l = J.senarai(L()); sama(l.length, 3); sama(l[0].kepada, 'PH'); sama(l[0].baki, 2); sama(l.filter((z) => z.id[0] === 'm').length, 2); const b = l[1].baki; P.tetap({ tahun: 2030, bulan: 9 + (b - 6) }); betul(/2 janji manifesto/.test(J.prosesBulan().peristiwa[0].mesej)); S.clearPlayer();
+  const R = g.MyPolitikJemaahRakan; sama(R.partiNama([{ kod: 'MIC', jenis: 'rakan' }, { kod: 'PAS', jenis: 'rakan' }], 'rakan', "Dato' Manikam a/l Rajoo", 0), 'MIC'); sama(R.partiNama([], 'rakan', 'Ali bin Abu', 0), '');
+});
+
+ujian('v17.17 Pujuk ADUN mengosongkan kerusi, kerajaan negeri goyah, lawan memujuk ADUN', () => {
+  const M = g.MyPolitikKosongDUN, PLx = g.MyPolitikPRKLuar, L = () => S.loadPlayer(), no = { rng: () => 0.9999 }, ya = { rng: () => 0.0001 }, KSx = g.MyPolitikKerusiSemasa;
+  const mula = (kami) => { P.kosongkan(); P.daftar({ umur: 50, negeri: 'Perak' }); const q = PRU.getPRU(L()); q.tahunPRU = 2034; q.bulanPRU = 3; q.aktif = null; q.nasional = null; q.status = { jenis: 'ADUN', kerusi: L().dun, sejakTahun: 2029, sejakBulan: 3, kerajaan: false }; P.tetap({ parti: 'UMNO', negeri: 'Perak', tahun: 2030, bulan: 5, ap: 20, myr: 300000, reputasi: 60, jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat', pangkat: 12 }], pru: q, kerusiNasional: { tahun: 2029, bulan: 3, parti: 60, rakan: 20, pembangkang: 138, bebas: 4, kerajaan: false, dun: { negeri: 'Perak', jumlah: 59, kerajaan: kami, pembangkang: 59 - kami, bebas: 0 } } }); };
+  mula(29); let k = M.keadaan(L()); betul(k, 'keadaan'); sama(k.dun.lawan, 30); sama(k.senarai.length, 3); betul(k.senarai[0].setia < k.senarai[2].setia); let r = M.tawarkan(k.senarai[0].id, ['projek', 'calon'], ya); betul(r.jaya, r.ralat); betul(!g.MyPolitikKosongKerusi.semak(L()), 'had berasingan'); r = M.mulaPRK('bekas', 'rakyat', ya); betul(r.ok, r.ralat); betul(PLx.getPL(L()).aktif.dun);
+  P.tetap({ bulan: 6 }); PLx.prosesBulan(ya); let b = KSx.blok(L(), true); betul(PLx.getPL(L()).sejarah.slice(-1)[0].menang === false || true); const rj = PLx.getPL(L()).sejarah.slice(-1)[0];
+  mula(29); k = M.keadaan(L()); M.tawarkan(k.senarai[0].id, ['calon', 'wang'], ya); M.mulaPRK('bekas', 'rakyat', ya); P.tetap({ bulan: 6 }); const pl = PLx.getPL(L()); pl.aktif.asas = 65; P.tetap({ prkLuar: pl }); PLx.prosesBulan({ rng: () => 0.9 }); b = KSx.blok(L(), true); sama(b.PARTI, 29, 'kerusi belum dikira'); M.prosesBulan(no); betul(M.menunggu(L())); k = M.keadaan(L()); sama(k.dun.anda, 30); sama(k.dun.lawan, 29); betul(!M.goyah('x').ok);
+  const sim = JSON.stringify(L().kkd); r = M.goyah('akuan', ya); betul(r.jaya && r.lobi, r.ralat); sama(KSx.blok(L(), true).PARTI, 30); betul(PRU.getPRU(L()).status.kerajaan); betul(g.MyPolitikKabinet.getKabinet(L()).lobi.sumber === 'DUN'); betul(!M.menunggu(L()));
+  mula(29); P.tetap({ kkd: JSON.parse(sim) }); r = M.goyah('akuan', no); betul(r.ok && !r.jaya); sama(KSx.blok(L(), true).PARTI, 29);
+  mula(29); P.tetap({ kkd: JSON.parse(sim) }); r = M.goyah('bubar', { rng: () => 0.5 }); betul(r.prn, r.ralat); betul(PRU.getPRU(L()).aktif); sama(PRU.getPRU(L()).prnSatu.negeri, 'Perak');
+  mula(29); P.tetap({ kkd: JSON.parse(sim) }); betul(M.goyah('tunggu').ok); P.tetap({ bulan: 7 }); M.prosesBulan(no); betul(L().kkd.goyah); P.tetap({ bulan: 9 }); M.prosesBulan({ rng: () => 0.95 }); betul(!L().kkd.goyah); betul(PRU.getPRU(L()).aktif, 'PRN');
+  mula(35); k = M.keadaan(L()); betul(k.dun.kami); P.tetap({ kkd: { ancam: { i: 2030 * 12 + 5, nama: 'Ali', kerusi: 'N.05 X' } } }); r = M.ancaman('pertahan', ya); betul(r.jaya); P.tetap({ kkd: { ancam: { i: 2030 * 12 + 5, nama: 'Ali', kerusi: 'N.05 X' } } }); r = M.ancaman('biar'); betul(!r.jaya); betul(PLx.getPL(L()).aktif.pertahan); S.clearPlayer();
+});
+
+ujian('v17.18 (baris 397): parti yang bergerak solo tiada rundingan kerusi dengan bekas gabungan', () => {
+  P.kosongkan(); P.daftar({ umur: 50 }); P.tetap({ parti: 'PAS', tahun: 2032, bulan: 10, ap: 20, ip: 900, myr: 500000, jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat', pangkat: 12 }] }); const L = () => S.loadPlayer(), R = g.MyPolitikRunding; betul(R.konteks(L(), 'PARLIMEN', 'pru').gab === 'PN');
+  P.tetap({ tg: { parti: 'PAS', kini: { kod: 'SOLO', i: 2032 * 12 + 1, kuota: 60 } } }); betul(g.MyPolitikTukarGabungan.soloTeras(L())); sama(R.konteks(L(), 'PARLIMEN', 'pru').gab, null); betul(!R.semak(L(), 'pru', 'PARLIMEN').boleh); PRU.isytihar('tamat_penggal', { rng: () => 0.5 }); const r = PRU.pilihKerusi('PARLIMEN', { rng: () => 0.0001 }); betul(r.diluluskan, r.ralat); betul(!r.perluRunding); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

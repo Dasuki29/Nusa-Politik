@@ -43,6 +43,8 @@
       k[j].forEach(function (c, i) { var km = kaumNama(c.nama), m = ps.filter(function (x) { return j === 'borneo' || !CONFIG.KAUM[x.kod] || CONFIG.KAUM[x.kod] === km; }); if (!m.length) { m = ps.filter(function (x) { return !CONFIG.KAUM[x.kod]; }); } if (!m.length) { m = ps; } m = m.slice().sort(function (a, b) { return (b.n / jum * (i + 1) - (beri[b.kod] || 0)) - (a.n / jum * (i + 1) - (beri[a.kod] || 0)); }); c.parti = m[0].kod; beri[c.parti] = (beri[c.parti] || 0) + 1; });
     }); return l;
   }
+  /** v17.16: parti bagi seorang calon tunggal, padan dengan kaum namanya. '' jika tiada rakan jenis itu. */
+  function partiNama(l, jenis, nama, i) { var ps = (l || []).filter(function (x) { return x.jenis === jenis; }), km = kaumNama(nama), m = ps.filter(function (x) { return jenis === 'borneo' || CONFIG.KAUM[x.kod] === km; }); if (!m.length) { m = ps.filter(function (x) { return !CONFIG.KAUM[x.kod]; }); } if (!m.length) { m = ps; } return m.length ? m[(Number(i) || 0) % m.length].kod : ''; }
   /** pl = pilihan dinormalkan (jemaah.js); cari(id) = calon. */
   function puas(p, pl, k, cari) {
     var l = tanda(p, k), hub = cuba(function () { return Number(modul('MyPolitikPRU', 'pru.js').getPRU(p).hubunganGabungan) || 50; }, 50), tp = [pl.tpm, pl.tpm2].map(function (i) { return i ? cari(i) : null; }), kn = pl.kanan || [];
@@ -56,5 +58,5 @@
   }
   /** Purata berwajaran kepuasan blok 'rakan' dan 'borneo'. */
   function blok(l) { var o = {}; ['rakan', 'borneo'].forEach(function (j) { var a = l.filter(function (x) { return x.jenis === j; }), n = a.reduce(function (s, x) { return s + x.n; }, 0); if (n) { o[j] = Math.round(a.reduce(function (s, x) { return s + x.puas * x.n; }, 0) / n); } }); return o; }
-  return { CONFIG: CONFIG, rakan: rakan, tanda: tanda, puas: puas, blok: blok };
+  return { CONFIG: CONFIG, rakan: rakan, tanda: tanda, puas: puas, partiNama: partiNama, blok: blok };
 });

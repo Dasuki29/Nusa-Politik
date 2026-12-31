@@ -460,6 +460,8 @@ node tools/ujian-baiki-1710.js   # pelayar: anggaran ansuran, panduan gelaran pr
 node tools/ujian-dana-negeri.js   # pelayar: satu Dana Negeri, simpanan kecemasan, dana hampir habis
 node tools/ujian-solo-borneo.js   # pelayar: parti GPS / GRS bersendirian (SABAH=1 untuk Sabah)
 node tools/ujian-baiki-1713.js   # v17.13: pegawai PM, caruman dalam penyata parti, nama adik-beradik
+node tools/ujian-pencalonan.js   # v17.16: peluang kedua, pengumuman calon, senarai janji
+node tools/ujian-kosong-dun.js   # v17.17: pujuk ADUN, kerajaan negeri goyah
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24
