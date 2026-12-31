@@ -17,6 +17,25 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.07', t:'2026-12-31', r:['Kereta rasmi, calon kerusi sukar dan U-turn dasar','Official car, hard-seat candidates and policy U-turns'], b:[
+      {i:'🚗',w:1,ke:'tindakan:kerajaan',t:['Kereta rasmi','Official car'],d:['PM, Menteri Besar, Ketua Menteri dan Premier memilih kereta setiap penggal. Kereta boleh rosak.','PM, Menteri Besar, Chief Minister and Premier pick a car each term. It can break down.']},
+      {i:'🔄',w:5,ke:'tindakan:kerajaan',t:['U-turn dasar','Policy U-turns'],d:['Dasar mega PM boleh ditentang. Teruskan, pinda atau tarik balik. Terlalu kerap melemahkan dasar baharu.','A PM\'s mega policy can be opposed. Continue, amend or withdraw. Doing it often weakens new policies.']},
+      {i:'🪂',w:2,ke:'tindakan:parti',t:['Calon kerusi sukar','Hard-seat candidate'],d:['Presiden parti menghantar calon luar sebelum PRU. Cawangan tempatan mungkin protes.','Party presidents send an outside candidate before an election. Local branches may protest.']}
+    ], f:[] },
+    { v:'v17.06', t:'2026-12-31', r:['Kosongkan kerusi lawan','Vacate a rival\'s seat'], b:[
+      {i:'🪑',w:3,ke:'tindakan:parti',t:['Kosongkan kerusi lawan','Vacate a rival\'s seat'],d:['Pujuk wakil lawan melepaskan kerusi Parlimen, kemudian menang dalam PRK. Sekali setahun.','Persuade a rival MP to give up the seat, then win the by-election. Once a year.']},
+      {i:'🗳️',w:2,ke:'tindakan:parti',t:['Pilih calon dan penjelasan','Pick a candidate and a message'],d:['Calonkan bekas wakil itu atau orang anda. Tunaikan janji dalam 6 bulan.','Field the former MP or your own person. Keep your promises within 6 months.']}
+    ], f:[] },
+    { v:'v17.05', t:'2026-12-31', r:['15 aset baharu: perniagaan, koleksi dan banyak lagi','15 new assets: businesses, collectibles and more'], b:[
+      {i:'🏪',w:1,ke:'profil:peribadi',t:['23 aset dalam 5 kategori','23 assets in 5 categories'],d:['Beli kedai kopi, stesen minyak, emas, bot dan lain-lain. Nilai aset kini naik dan turun.','Buy a coffee shop, petrol station, gold, a boat and more. Asset values now rise and fall.']},
+      {i:'📈',w:2,ke:'profil:peribadi',t:['Peristiwa aset','Asset events'],d:['Kedai boleh sesak, rumah boleh dinaiki air. Buka cawangan kedua untuk menggandakan pendapatan.','Shops get busy, houses get flooded. Open a second branch to double the income.']},
+      {i:'📰',w:3,ke:'profil:peribadi',t:['Gaya hidup pemimpin','A leader\'s lifestyle'],d:['Empat aset mewah atau lebih menjejaskan sokongan. Menteri boleh menyerah perniagaan kepada pemegang amanah.','Four or more luxury assets hurt support. Ministers can hand businesses to a trustee.']}
+    ], f:[] },
+    { v:'v17.04', t:'2026-12-31', r:['Bentuk kabinet sambil memenuhi permintaan rakan','Form a Cabinet that satisfies your partners'], b:[
+      {i:'🤝',w:1,ke:'tindakan:kerajaan',t:['Permintaan rakan','What partners want'],d:['Setiap parti rakan menyatakan jawatan yang mereka mahu. Kepuasan berubah semasa anda memilih.','Each partner says which posts it wants. Satisfaction changes as you choose.']},
+      {i:'👑',w:2,ke:'tindakan:kerajaan',t:['Anda sebagai Menteri Kewangan','You as Finance Minister'],d:['PM boleh terus memilih diri sendiri sebagai Menteri Kewangan semasa membentuk kabinet.','A PM can now pick themselves as Finance Minister while forming the Cabinet.']},
+      {i:'⭐',w:3,ke:'tindakan:kerajaan',t:['Dua TPM dan Menteri Kanan','Two Deputies and Senior Ministers'],d:['Lantik sehingga dua TPM dengan portfolio, dan sehingga empat Menteri Kanan.','Appoint up to two Deputy PMs with portfolios, and up to four Senior Ministers.']}
+    ], f:[] },
     { v:'v17.03', t:'2026-12-31', r:['Dewan negeri menunjukkan parti yang betul','State assembly view shows the right parties'], b:[], f:[
       ['Dewan negeri Sarawak dan Sabah: GPS, GRS dan Warisan tidak lagi dilabel PH atau PN.','Sarawak and Sabah assemblies: GPS, GRS and Warisan are no longer labelled PH or PN.'],
       ['Jumlah kerusi kerajaan negeri kini sama dengan kad Kerusi DUN.','State government seat totals now match the state seats card.'],

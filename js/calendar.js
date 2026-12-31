@@ -640,6 +640,8 @@
     var DRT = muat('MyPolitikDarurat', 'darurat.js'); if (DRT) { peristiwa = peristiwa.concat(DRT.prosesBulan().peristiwa || []); }   // v17.01 (baris 345)
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)
     if (PPM && PPM.prosesBulan) { peristiwa = peristiwa.concat(PPM.prosesBulan().peristiwa || []); }
+    var CPb = muat('MyPolitikCiriPemimpin', 'ciri-pemimpin.js'); if (CPb) { peristiwa = peristiwa.concat(CPb.prosesBulan().peristiwa || []); }   // v17.07 (baris 373)
+    var KKr = muat('MyPolitikKosongKerusi', 'kosong-kerusi.js'); if (KKr) { peristiwa = peristiwa.concat(KKr.prosesBulan().peristiwa || []); }   // v17.06 (baris 373)
     var PKt = muat('MyPolitikPikatParti', 'pikat-parti.js'); if (PKt) { peristiwa = peristiwa.concat(PKt.prosesBulan().peristiwa || []); }   // v17.02 (baris 347)
     var TGb = muat('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGb) { peristiwa = peristiwa.concat(TGb.prosesBulan().peristiwa || []); }   // v16.47
     var PNc = muat('MyPolitikPencen', 'pencen.js'); if (PNc) { peristiwa = peristiwa.concat(PNc.prosesBulan().peristiwa || []); }   // v16.51 (baris 160)

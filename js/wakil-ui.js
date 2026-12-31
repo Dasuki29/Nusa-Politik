@@ -35,10 +35,10 @@
   function tagAsal(j) { return W.MyPolitikJemaahUI.tag(j); }
   function senarai(p, w) {
     var J = W.MyPolitikJemaah, l = J.senarai(p), kab = w && w.kabinet, U = J.CONFIG.UTAMA, cari = {}; if (kab) { kab.forEach(function (o) { cari[o.portfolio + (o.t ? '|t' : '')] = o; }); }
-    var ut = function (r) { return r.anda || r.andaT || /Perdana Menteri$/.test(r.portfolio) || U.indexOf(r.portfolio) >= 0; }, papar = st.jm.semua ? l : l.filter(ut);
+    var ut = function (r) { return r.anda || r.andaT || /Perdana Menteri( Kedua)?$/.test(r.portfolio) || r.kanan || U.indexOf(r.portfolio) >= 0; }, papar = st.jm.semua ? l : l.filter(ut);
     return '<div class="wk-jm">' + papar.map(function (r) {
       var a = cari[r.portfolio] || { portfolio: r.portfolio, nama: r.menteri, jenis: r.jenis, jp: r.jawatanParti, anda: r.anda }, t = r.timbalan === undefined ? null : cari[r.portfolio + '|t'] || { nama: r.timbalan, jenis: r.jenisT, anda: r.andaT, t: true };
-      return '<div class="wk-b' + (r.anda || r.andaT ? ' is-anda' : '') + '"><i aria-hidden="true">' + (IKON[r.portfolio] || '🏛️') + '</i><div><span class="wk-p">' + esc(r.portfolio) + '</span>' + orang(a, w) + (t ? '<div class="wk-t"><span class="wk-p">Timbalan</span>' + orang(t, w) + '</div>' : '') + '</div></div>';
+      return '<div class="wk-b' + (r.anda || r.andaT ? ' is-anda' : '') + '"><i aria-hidden="true">' + (IKON[r.portfolio] || '🏛️') + '</i><div><span class="wk-p">' + esc(r.portfolio) + '</span>' + (r.kanan ? ' <span class="jm-tag">⭐ Menteri Kanan</span>' : '') + (r.parti ? ' <span class="jm-tag" data-i18n-skip data-jenama-skip>' + esc(r.parti === 'GERAKAN' ? 'Gerakan' : r.parti) + '</span>' : '') + orang(a, w) + (t ? '<div class="wk-t"><span class="wk-p">Timbalan</span>' + orang(t, w) + '</div>' : '') + '</div></div>';
     }).join('') + '</div><button type="button" class="btn btn--sm btn--block" data-wk="semua">' + (st.jm.semua ? 'Tunjuk portfolio utama sahaja' : 'Senarai penuh (' + l.length + ' jawatan)') + '</button>';
   }
   function warnaKerusi(z, p, w, m) {

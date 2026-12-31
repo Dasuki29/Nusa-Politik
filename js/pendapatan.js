@@ -104,7 +104,7 @@
     cuba(function () { var SM = modul('MyPolitikSampingan', 'sampingan.js'), r = SM && SM.ringkasan(p); if (r && r.pendapatan) { tambah('labur', 'Pulangan pelaburan sampingan', r.pendapatan, 'anggaran', { sayap: true }); } });
     var HT = modul('MyPolitikHarta', 'harta.js'), hr = HT && HT.ringkasan ? cuba(function () { return HT.ringkasan(p); }) : null;
     if (hr) {
-      tambah('labur', 'Sewa hartanah', hr.pasif.sewa);
+      tambah('labur', 'Sewa hartanah', hr.pasif.sewa); if (hr.pasif.niaga) { tambah('labur', 'Perniagaan (anggaran)', hr.pasif.niaga); }   // v17.05
       tambah('kos', 'Penyelenggaraan aset', -hr.pasif.kos);
       cukai = bulat(hr.cukaiTahunan / 12);
     }

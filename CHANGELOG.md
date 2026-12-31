@@ -1,5 +1,27 @@
 # Catatan Perubahan
 
+## v17.07 — Kereta rasmi, payung terjun dan U-turn dasar (baris 373; mockup v17-kereta-payung-uturn)
+- `js/ciri-pemimpin.js`, `js/ciri-pemimpin-ui.js`: tiga ciri kecil. State `p.kereta`, `p.payung`, `p.uturn`; diproses setiap bulan oleh `js/calendar.js`.
+- `js/pm.js` `umumDasar`: kesan Populariti didarab `faktorDasar` (2 U-turn = 80%, 3 ke atas = 60%).
+- ANDAIAN: semua jenama, kos dan peratus ialah rekaan; keputusan payung terjun tidak menukar jumlah kerusi parti.
+
+## v17.06 — Kosongkan kerusi lawan (baris 373; mockup v17-kosongkan-kerusi)
+- `js/kosong-kerusi.js`, `js/kosong-kerusi-ui.js`: sasaran, tawaran, kerusi kosong, PRK khas (`js/prk-luar.js` `buka(..., khas)`), keputusan dan janji. Kad di Tindakan › Parti.
+- `js/prk-luar-ui.js`: baris "Merampas kerusi daripada" kini diterjemah.
+- ANDAIAN: Parlimen sahaja; kerusi kosong tidak ditolak daripada jumlah Dewan semasa menunggu; PRK tidak menukar kerajaan.
+
+## v17.05 — Aset baharu (baris 351, 352, 356, 362, 366; mockup v17-aset-baharu)
+- `js/harta.js`: 15 aset baharu (jumlah 23), `KATEGORI`, pendapatan perniagaan berjulat, musim buah, nilai semasa (`h.nilai`), cawangan, peristiwa (`h.acara`, luput selepas sebulan), gaya hidup pemimpin, pemegang amanah.
+- Aset lama kekal. Nilai hartanah sedia ada kini naik perlahan (0.3% sebulan) dan turun semasa krisis ekonomi.
+- Perniagaan semasa memegang jawatan kerajaan tanpa pemegang amanah: Risiko SPRM +2 sebulan.
+- ANDAIAN: semua harga dan pulangan ialah angka permainan.
+
+## v17.04 — Bentuk kabinet: runding dengan rakan (baris 369, 370; mockup v17-bentuk-kabinet)
+- `js/jemaah-rakan.js` (baharu): parti rakan, permintaan, kepuasan; calon rakan dilabel ikut parti. Kepuasan menjadi kepuasan blok di Pejabat PM; dinilai semula selepas 6 bulan.
+- `js/jemaah.js`: `saya` (PM merangkap Menteri Kewangan), `tpm2`, `tpmP`, `tpm2P`, `kanan`, `timbalan`, `pujuk`. Baris baharu "Timbalan Perdana Menteri Kedua" hanya jika ada TPM kedua.
+- `js/jemaah-ui.js`: kad dilukis semula sebahagian apabila portfolio ditukar. `js/wakil.js`: TPM dan portfolionya berkongsi satu kerusi.
+- ANDAIAN: permintaan dan kepuasan rakan ialah angka permainan. Menteri Kanan menggunakan RM 0.1 bilion rizab setiap seorang, hanya jika rizab MOF ada.
+
 ## v17.03 — Label dan warna dewan negeri (baris 372)
 - `js/paparan.js` `slotDUN`, `pemerintahDUN`: satu sumber nama, warna dan kerajaan negeri bagi kad Kerusi DUN, carta Dewan (2D dan 3D), sejarah PRU dan senarai ADUN (`js/dewan-ui.js`, `js/wakil.js`, `js/wakil-ui.js`).
 - Pemain pembangkang negeri: kerusi kerajaan ialah kerusi gabungan yang mempunyai majoriti, bukan semua kerusi lawan.

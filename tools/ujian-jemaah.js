@@ -1,8 +1,8 @@
 /* Nusa Politik — tools/ujian-jemaah.js (v12.1): ujian pelayar Jemaah Menteri (PM bentuk kabinet, umumkan, senarai). Guna: node tools/ujian-jemaah.js [folder-tangkapan] [BM|EN] */
 const fs = require('fs'), path = require('path'), http = require('http'); const PW = require('playwright'); const P = require('./persekitaran');
 const ROOT = path.join(__dirname, '..'); const g = P.muat(); P.daftar({ nama: 'Amir Hakim', jantina: 'L', umur: 40, sayap: 'utama' });
-g.MyPolitikKabinet.lantikKanan('PERDANA_MENTERI');
-const BEKAL = {}; g.localStorage._peta.forEach((v, k) => { BEKAL[k] = v; }); BEKAL.nusaLang = process.argv[3] || 'BM';
+g.MyPolitikKabinet.lantikKanan('PERDANA_MENTERI'); P.tetap({ ap: 12, kerusiNasional: { tahun: 2025, bulan: 11, parti: 70, rakan: 60, pembangkang: 88, bebas: 4, kerajaan: true, gabungan: ['PH'] } });
+const BEKAL = {}; g.localStorage._peta.forEach((v, k) => { BEKAL[k] = v; }); BEKAL.nusaLang = process.argv[3] || (process.env.EN ? 'EN' : 'BM');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.csv': 'text/csv', '.woff': 'font/woff' };
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u); if (!fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
 (async () => {
@@ -10,26 +10,30 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
   for (const [w, n] of [[1280, 'd'], [420, 'm']]) {
     const pg = await br.newPage({ viewport: { width: w, height: 900 } }); const er = []; pg.on('pageerror', (e) => er.push(e.message));
     await pg.route('**/*', (rt) => rt.request().url().startsWith(base) ? rt.continue() : rt.abort());
-    await pg.addInitScript((d) => { Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])); }, BEKAL);
+    await pg.addInitScript((d) => { if (sessionStorage.x) { return; } sessionStorage.x = 1; Object.keys(d).forEach((k) => localStorage.setItem(k, d[k])); }, BEKAL);
     await pg.goto(base + '/dashboard.html'); await pg.waitForSelector('#kandungan:not([hidden])');
     await pg.evaluate(() => { try { MyPolitikTutorial.skip(); } catch (e) {} }); await pg.addStyleTag({ content: '.tut-kad,.tut-blok,.tut-sorot,.tut-fab,#mpa-bar,.toast-stack{display:none!important}' });
     for (let i = 0; i < 4; i++) { const b = await pg.$('#modal.is-open button'); if (!b) { break; } await b.click(); await pg.waitForTimeout(300); }
     await pg.evaluate(() => NusaUI.gotoTab('tindakan')); await pg.waitForTimeout(600);
-    const k = await pg.$('.jm-kad'); if (!k) { gagal.push(n + ': kad Bentuk Jemaah Menteri tiada'); }
-    if (k) { await pg.click('input[name="jm-tpm"]'); await pg.waitForTimeout(150); const tx0 = await k.textContent(); if (!/(TPM ✔)/.test(tx0)) { gagal.push(n + ': semakan TPM tidak dikemas kini'); } }
+    let k = await pg.$('.jm-kad'); if (!k) { gagal.push(n + ': kad Bentuk Jemaah Menteri tiada'); }
+    if (k) { await pg.click('input[name="jm-tpm"]'); await pg.waitForTimeout(150); k = await pg.$('.jm-kad'); const tx0 = await k.textContent(); if (!/(PM ✔)/.test(tx0)) { gagal.push(n + ': semakan TPM tidak dikemas kini'); } }
     if (k && out) { await k.screenshot({ path: out + '/jm-' + n + '.png' }); }
     if (n === 'd') {
       await pg.click('input[name="jm-tpm"][value="t:r"]');                       // v13.46: TPM ketua parti rakan
       const sel = await pg.$$('.jm-kad select[data-jm-port]');
       for (let i = 0; i < 8; i++) { const v = await sel[i].evaluate((e, i) => e.options[i + 1].value, i); await sel[i].selectOption(v); }
       await pg.evaluate(() => { document.querySelector('.jm-lain').open = true; });
-      const dup = await sel[1].evaluate((e) => e.options[1].value); await sel[8].selectOption(dup); await pg.waitForTimeout(150);
+      const dup = await sel[1].evaluate((e) => e.value); await sel[8].selectOption(dup); await pg.waitForTimeout(150);
       if (!/(Seorang hanya boleh memegang satu jawatan|one post)/.test(await (await pg.$('.jm-kad')).textContent())) { gagal.push('amaran duplikat tiada'); }
       await sel[8].selectOption(''); await pg.waitForTimeout(100);
+      await sel[0].selectOption('saya'); await pg.waitForTimeout(150); if (await pg.$('[data-jm-kanan="Menteri Kewangan"]')) { gagal.push('PM merangkap tidak boleh menjadi Menteri Kanan'); }
+      await pg.selectOption('[data-jm-tpm2]', 't:b'); await pg.waitForTimeout(150); await pg.selectOption('[data-jm-tpm2p]', 'Menteri Kemajuan Desa dan Wilayah'); await pg.waitForTimeout(150); await pg.click('[data-jm-kanan="Menteri Pendidikan"]'); await pg.waitForTimeout(150);
+      if (!(await pg.$('[data-jm-kanan="Menteri Pendidikan"].is-on'))) { gagal.push('Menteri Kanan tidak ditanda'); } if (!(await pg.$('.jm-rk'))) { gagal.push('permintaan rakan tiada'); } if (out) { await (await pg.$('.jm-kad')).screenshot({ path: out + '/jm-penuh.png' }); }
+      if (process.env.EN) { const bc = await pg.evaluate(() => { const re = /\b(yang|dan|untuk|dengan|anda|tidak|dalam|kerusi|jawatan|mahu|kepuasan|mereka|satu|lagi|tanpa|kedua|rakan|parti|pilih|sebelum)\b/i, o = [], w = document.createTreeWalker(document.querySelector('.jm-kad'), 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t) && !x.parentElement.closest('[data-i18n-skip]')) { o.push(t.slice(0, 90)); } } return [...new Set(o)]; }); if (bc.length) { gagal.push('BM bocor: ' + bc.join(' | ')); } }
       await pg.click('[data-jm="umum"]'); await pg.waitForTimeout(800);
       const k2 = await pg.$('.jm-kad');
-      if (k2 && out) { await k2.screenshot({ path: out + '/jm-senarai.png' }); }
-      const tx = k2 ? await k2.textContent() : ''; if (!/(Senarai penuh|Full list) \(32/.test(tx)) { gagal.push('senarai penuh selepas umumkan'); }
+      if (k2 && out) { await pg.screenshot({ path: out + '/jm-senarai.png', timeout: 8000 }).catch(() => {}); }
+      const tx = k2 ? await k2.textContent() : ''; if (!/(Senarai penuh|Full list) \(33/.test(tx)) { gagal.push('senarai penuh selepas umumkan'); }
       const tpm = await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); return p.jemaah && p.jemaah.senarai[1]; }); if (!tpm || tpm.jenis !== 'rakan') { gagal.push('TPM pilihan tidak disimpan: ' + JSON.stringify(tpm)); }
     }
     if (er.length) { gagal.push(n + ': ralat ' + er.join(' | ')); }

@@ -80,7 +80,7 @@
   function anggaran(a) { return r1(clamp(a.asas + a.bantuan, 0, 100)); }
 
   /** Buka PRK baharu (dipanggil oleh kerusi-semasa.prosesBulan selepas semakan peluang). */
-  function buka(p, b, dun, dari, r) {
+  function buka(p, b, dun, dari, r, khas) {   // khas (v17.06): { kerusi, negeri, calon, asas, khas }
     var K = KS(), pertahan = dari === 'PARTI' || dari === 'RAKAN';
     var calon = pertahan ? dari : (dun || r() < 0.6 || !b.RAKAN ? 'PARTI' : 'RAKAN');
     var lawan = pertahan ? (r() < 0.5 ? 'PH' : 'PN') : dari;
@@ -89,6 +89,7 @@
     var nk = namaKerusi(p, dun, r, dari);
     var a = { id: idx(p) + '-' + nk.nama, idx: idx(p), tahun: p.tahun, bulan: p.bulan, dun: dun, kerusi: nk.nama, negeri: nk.negeri, dari: dari, calon: calon, lawan: lawan,
       pertahan: pertahan, asas: r1(clamp(asas, CONFIG.ASAS.min, CONFIG.ASAS.maks)), bantuan: 0, sumbangan: 0, tindakan: {}, dana: 0 };
+    if (khas) { calon = khas.calon || calon; Object.assign(a, { kerusi: khas.kerusi, negeri: khas.negeri || '', calon: calon, asas: khas.asas, khas: khas.khas, id: idx(p) + '-' + khas.kerusi }); }
     var pl = getPL(p); pl.aktif = a;
     S().applyEffects({}, { kiraTindakan: false, patch: { prkLuar: pl }, log: { tindakan: 'prk_luar_buka', nama: 'PRK ' + (dun ? 'DUN ' : 'Parlimen ') + a.kerusi + ' diadakan', peringkat: 'bulan' } });
     var lbl = K && K.label ? K.label : function (q, x) { return x; };

@@ -211,6 +211,7 @@ Modul utama dalam `js/`:
 | `js/awan.js`, `js/awan-ui.js`, `js/awan-config.js` | Simpanan awan pilihan: log masuk Google, segerak, konflik, versi lama |
 | `js/darurat.js`, `js/darurat-ui.js` | Kemarahan rakyat, rusuhan dan darurat (v17.01) |
 | `js/pikat-parti.js`, `js/pikat-parti-ui.js` | Presiden parti ketua gabungan memikat parti lain (v17.02) |
+| `js/jemaah-rakan.js` | Permintaan dan kepuasan rakan semasa membentuk kabinet (v17.04) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -450,6 +451,9 @@ node tools/ujian-awan-ui.js   # log masuk, konflik, pengumuman
 node tools/ujian-darurat.js   # rusuhan, darurat, gelombang kedua wabak (v17.01)
 node tools/ujian-pikat-parti.js   # pikat parti lain (v17.02)
 node tools/ujian-dewan-negeri.js   # carta DUN sepadan dengan kad kerusi (v17.03)
+node tools/ujian-aset.js   # aset baharu, peristiwa, pemegang amanah (v17.05)
+node tools/ujian-kosong-kerusi.js   # pelayar: pujuk wakil lawan, PRK khas, janji
+node tools/ujian-ciri-pemimpin.js   # pelayar: kereta rasmi, U-turn dasar, calon kerusi sukar
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

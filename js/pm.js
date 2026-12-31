@@ -143,7 +143,7 @@
     if (x.reputasi) { kes.reputasi = x.reputasi; } if (x.ip) { kes.ip = x.ip; } if (x.rizab) { rizab(p, patch, x.rizab); }
     var r = simpan(m, kes, { tindakan: 'pm_dasar', nama: 'Dasar mega: ' + d.nama, peringkat: 'ahli' }, patch);
     if (!r || !r.ok) { return { ok: false, ralat: r && r.ralat }; }
-    lpop({ pop: x.pop || 0 });
+    var CPm = modul('MyPolitikCiriPemimpin', 'ciri-pemimpin.js'), fD = CPm ? CPm.faktorDasar(p) : 1; lpop({ pop: Math.round((x.pop || 0) * fD) }); if (CPm) { CPm.dasarBaharu(d); }   // v17.07: U-turn
     return { ok: true, mesej: 'Dasar mega nasional diumumkan: ' + d.nama + '.' };
   }
   /* ---------- Krisis ---------- */

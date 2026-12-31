@@ -132,8 +132,9 @@
       }
       return null;
     }
+    var duduk = {};   // v17.04: TPM yang merangkap portfolio berkongsi satu kerusi
     out.filter(function (o) { return !o.anda; }).sort(function (a, b) { return (b.jp ? 1 : 0) - (a.jp ? 1 : 0) || (a.t ? 1 : 0) - (b.t ? 1 : 0); }).forEach(function (o) {
-      o.kod = o.jenis === 'teknokrat' ? null : pilih(o, x.asas); if (o.kod) { pakai[o.kod] = 1; }
+      o.kod = o.jenis === 'teknokrat' ? null : o.nama && duduk[o.nama] || pilih(o, x.asas); if (o.nama && o.kod) { duduk[o.nama] = o.kod; } if (o.kod) { pakai[o.kod] = 1; }
       o.papar = o.kod && o.jenis === 'anda' && x.asas[o.kod] === 'RAKAN' ? 'rakan' : o.jenis;
     });
     out.forEach(function (o) { if (o.anda) { o.kod = x.anda; o.papar = 'anda'; } });
