@@ -274,7 +274,7 @@
 
     m.negeri.forEach(function (n) {
       var bn = bonus['N:' + n.id] || 0, sN = 0, kN = 0, wN = 0, ahliN = 0, cawN = 0, perwN = 0;
-      var GKr = root.MyPolitikGerakan, gN = GKr && GKr.mata && profil ? GKr.mata(profil, n.id) + (root.MyPolitikPartiKecil ? root.MyPolitikPartiKecil.kubu(profil, n.id) : 0) : 0;   // v14.10: Gerakan Parti Negeri menaikkan Kekuatan Parti
+      var GKr = root.MyPolitikGerakan, gN = GKr && GKr.mata && profil ? (GKr.mataPenuh || GKr.mata)(profil, n.id) + (root.MyPolitikPartiKecil ? root.MyPolitikPartiKecil.kubu(profil, n.id) : 0) : 0;   // v14.10: Gerakan Parti Negeri menaikkan Kekuatan Parti
       n.bonusSendiri = bn;
       n.bahagian.forEach(function (b) {
         var bb = bonus['B:' + b.id] || 0, sB = 0, kB = 0, wB = 0, ahliB = 0;

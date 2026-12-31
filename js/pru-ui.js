@@ -436,6 +436,7 @@
     var bolehLain = ['DUN', 'PARLIMEN'].some(function (z) { return kl2[z].boleh && !a.ditolak[z]; });          // v8.17
     var sebabLawan = p.pru && p.pru.prnSatu ? 'DUN ' + esc(p.pru.prnSatu.negeri) + ' dibubarkan: PRN negeri ini sahaja' : a.sebab === 'pm' ? 'Parlimen dibubarkan atas nasihat anda' : a.sebab === 'mandat' ? 'Parlimen dibubarkan atas nasihat Perdana Menteri' : a.sebab === 'krisis' ? 'Krisis Pembubaran Dewan' : 'Tamat penggal 5 tahun';
     var kb = PRU.kelayakanBebas ? PRU.kelayakanBebas(p) : null, pecat = PRU.dipecat && PRU.dipecat(p);   // v13.87: calon Bebas
+    var pres = !!(PRU.presidenCalon && PRU.presidenCalon(p));   // v17.29 (baris 433)
     function barisBebas(jenis, nama) {
       var x = kb && kb[jenis]; if (!x || (!pecat && !a.ditolak[jenis] && kl[jenis].boleh) || (jenis === 'DUN' && !p.dun)) { return ''; }
       return opsi('BEBAS_' + jenis, '🧍 Calon Bebas: ' + nama, 'Deposit RM ' + fmt(x.deposit) + ' (hangus jika undi kurang daripada 1/8) · tanpa jentera parti · pertandingan 3 penjuru' +
@@ -448,16 +449,16 @@
     function baris(jenis, nama) {
       var k = kl[jenis], ditolak = a.ditolak[jenis];
       return opsi(jenis, (jenis === 'DUN' ? '🏛️ ' : '🏢 ') + 'Kerusi ' + nama + ' <span class="badge">' + r.ikonProfil + ' ' + esc(r.profilNama) + '</span>' + (PRU.kekuatanKerusi ? lencanaKekuatan(PRU.kekuatanKerusi(p, jenis)) : ''),
-        (jenis === 'DUN' ? esc(p.dun || 'DUN') : esc(p.bahagian || 'Parlimen')) + ' · syor IP ≥ ' + k.ipMin + ' · peruntukan minimum RM ' + fmt(k.minPeruntukan) + '<br>' + (ditolak ? 'Tidak dipilih jawatankuasa.' : k.boleh ? 'Serahkan nama · peluang dipilih ± ' + k.peluang + '%' + (k.kurangTahap ? ' (−' + k.kurangTahap + ': ' + esc(k.tahap) + ')' : '') : k.sebab.map(function (z) { return '<span>' + esc(z) + '</span>'; }).join('; ')), k.boleh && !ditolak);   // v14.74: senarai pencalonan
+        (jenis === 'DUN' ? esc(p.dun || 'DUN') : esc(p.bahagian || 'Parlimen')) + ' ' + (pres ? '' : '· syor IP ≥ ' + k.ipMin + ' ') + '· peruntukan minimum RM ' + fmt(k.minPeruntukan) + '<br>' + (ditolak ? 'Tidak dipilih jawatankuasa.' : k.presiden ? '✍️ <span>Anda Presiden: anda sendiri menandatangani watikah pencalonan.</span>' : k.boleh ? 'Serahkan nama · peluang dipilih ± ' + k.peluang + '%' + (k.kurangTahap ? ' (−' + k.kurangTahap + ': ' + esc(k.tahap) + ')' : '') : k.sebab.map(function (z) { return '<span>' + esc(z) + '</span>'; }).join('; ')), k.boleh && !ditolak);   // v14.74: senarai pencalonan
     }
     return modal({
       tajuk: 'Pengisytiharan Pilihan Raya',
-      isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + sebabLawan + '.</b> Hari mengundi dalam 14 hari. Populariti parti: <b>' + a.partiPopulariti + '%</b>. <span>📋 Serahkan nama ke senarai pencalonan:</span></p>' +
+      isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + sebabLawan + '.</b> Hari mengundi dalam 14 hari. Populariti parti: <b>' + a.partiPopulariti + '%</b>. ' + (pres ? '<span>✍️ Pilih kerusi yang anda mahu tandingi:</span>' : '<span>📋 Serahkan nama ke senarai pencalonan:</span>') + '</p>' +
         '<ul class="acara__pil">' + baris('DUN', 'DUN') + baris('PARLIMEN', 'Parlimen') + barisRunding() + (kl.DUN.boleh && kl.PARLIMEN.boleh && !a.ditolak.DUN && !a.ditolak.PARLIMEN ? opsi('KEDUA', '🏛️🏢 Kedua-dua: Parlimen + DUN (serentak)', 'Satu kempen 14 hari, dua keputusan. Tumpuan terbahagi: sokongan -3%, jentera -8. Peluang diluluskan: Parlimen ' + kl.PARLIMEN.peluang + '%, DUN ' + kl.DUN.peluang + '%. Menang kedua-dua = dua jawatan wakil rakyat.', true) : p.dun && !r.jenisPBB && !a.ditolak.DUN && !a.ditolak.PARLIMEN ? opsi('KEDUA', '🏛️🏢 Kedua-dua: Parlimen + DUN (serentak)', '🔒 Dibuka apabila anda layak untuk kedua-dua kerusi di atas.', false) : '') + barisBebas('DUN', 'DUN') + barisBebas('PARLIMEN', 'Parlimen') + opsi('NONE', 'Tidak bertanding', 'Fokus jawatan parti. Tiada risiko kehilangan IP.', true) + '</ul>' +
         (W.NusaPencalonanUI && W.MyPolitikPencalonan.boleh(p) ? opsi('PELUANG2', '📍 Peluang kedua', 'Mohon satu kerusi lain, atau serah kepada parti untuk menempatkan anda.', true) : '') +   // v17.16 (baris 387)
-        (bolehLain ? opsi('LAIN', '🗺️ Kerusi lain…', 'Bertanding di Parlimen atau DUN lain (calon dari luar). Peluang diluluskan lebih rendah, sokongan awal dan kos kempen terjejas; kerusi sukar memberi ganjaran IP lebih tinggi.', true) : '') +
+        (bolehLain ? opsi('LAIN', '🗺️ Kerusi lain…', pres ? 'Bertanding di Parlimen atau DUN lain. Anda mencalonkan diri terus, tetapi sokongan awal lebih rendah dan kos kempen lebih tinggi.' : 'Bertanding di Parlimen atau DUN lain (calon dari luar). Peluang diluluskan lebih rendah, sokongan awal dan kos kempen terjejas; kerusi sukar memberi ganjaran IP lebih tinggi.', true) : '') +
         ((a.ditolak.DUN || a.ditolak.PARLIMEN) ? '<ul class="acara__pil">' + opsi('BANTU', '🤝 Bantu kempen calon parti', 'Tidak bertanding; Reputasi +1 dan sokongan akar umbi +3.', true) + '</ul>' : '') +   // v14.74
-        '<p style="font-size:.8rem">Bahagian menghantar senarai nama; calon dipilih oleh ' + esc(PRU.jawatankuasaCalon ? PRU.jawatankuasaCalon(p) : 'Majlis Tertinggi') + ' (IP, reputasi, kedudukan parti). Parlimen: Ketua Bahagian diutamakan, tetapi bukan syarat mutlak.</p>',
+        (pres ? '' : '<p style="font-size:.8rem">Bahagian menghantar senarai nama; calon dipilih oleh ' + esc(PRU.jawatankuasaCalon ? PRU.jawatankuasaCalon(p) : 'Majlis Tertinggi') + ' (IP, reputasi, kedudukan parti). Parlimen: Ketua Bahagian diutamakan, tetapi bukan syarat mutlak.</p>'),
       butang: []
     });
   }
@@ -607,7 +608,7 @@
           }
           if (j === 'BANTU') { var bt = PRU.tidakBertanding({ bantu: true }); toast(bt.mesej || bt.ralat, bt.ok ? 'ok' : 'ralat'); segarkan(); if (bt.nasional) { await nasional(); } break; }   // v14.74
           if ((j === 'PARLIMEN' || j === 'KEDUA') && W.MyPolitikSenatUI && !(await W.MyPolitikSenatUI.sahkanBertanding())) { continue; }   // v14.21: Senator perlu letak jawatan (Perkara 49)
-          if (PRU.senaraiPendek && (await modSenarai(j, lk)) !== 'dengar') { continue; }   // v14.74: senarai pendek & Jawatankuasa Pemilihan Calon
+          if (PRU.senaraiPendek && !(PRU.presidenCalon && PRU.presidenCalon(p)) && (await modSenarai(j, lk)) !== 'dengar') { continue; }   // v14.74: senarai pendek & Jawatankuasa Pemilihan Calon
           var r = PRU.pilihKerusi(j, lk ? { kerusi: lk.kerusi } : undefined);
           if (!r.ok) { toast(r.ralat, 'ralat'); continue; }
           segarkan();
@@ -987,7 +988,7 @@
             tajuk: '⚡ Pilihan Raya Kecil',
             isi: '<p class="acara__ikon" aria-hidden="true">🗳️</p><p><b>' + esc(r.sebab) + '</b> (kerusi ' + (a.jenis === 'DUN' ? 'DUN ' : 'Parlimen ') + esc(a.nama) + '). Hari mengundi dalam <b>7 hari</b>.</p><p style="font-size:.85rem">Sentimen nasional: <b>' + (r.sentimen > 0 ? '+' : '') + r.sentimen + '</b> · ' + (a.pertahan && kxP && kxP.rakan ? 'Kerusi dipertahankan oleh gabungan anda (' + esc(kxP.gab) + '); calon daripada ' + esc(W.MyPolitikRunding.namaParti(kxP.rakan)) + '.' : a.pertahan ? 'Kerusi dipertahankan oleh parti anda (kalah = penalti lebih berat).' : 'Kerusi dimenangi pihak lawan sebelum ini (menang = bonus tambahan).') + '</p><ul class="acara__pil">' +
               (kl.bebas ? opsi('calon', '🧍 Bertanding sebagai calon Bebas', 'Tanpa jentera & tokoh parti · peruntukan minimum RM ' + fmt(kl.minPeruntukan), (Number(p.myr) || 0) >= kl.minPeruntukan) :   // v15.16
-              opsi('calon', 'Mohon dicalonkan', 'Syor IP ≥ ' + kl.ipMin + ' · peruntukan minimum RM ' + fmt(kl.minPeruntukan) + '<br>' + (kl.boleh ? 'Peluang diluluskan ± ' + kl.peluang + '%' : esc(kl.sebab.join('; '))), kl.boleh && (Number(p.myr) || 0) >= kl.minPeruntukan)) +
+              opsi('calon', kl.presiden ? '✍️ Tandatangani watikah untuk diri sendiri' : 'Mohon dicalonkan', (kl.presiden ? '' : 'Syor IP ≥ ' + kl.ipMin + ' · ') + 'peruntukan minimum RM ' + fmt(kl.minPeruntukan) + '<br>' + (kl.presiden ? 'Anda Presiden: anda sendiri menandatangani watikah pencalonan.' : kl.boleh ? 'Peluang diluluskan ± ' + kl.peluang + '%' : esc(kl.sebab.join('; '))), kl.boleh && (Number(p.myr) || 0) >= kl.minPeruntukan)) +
               (rdP ? opsi('runding', rdP.tajuk, rdP.kecil, rdP.boleh) : '') +
               opsi('tidak', 'Tidak bertanding', 'Tiada risiko kehilangan IP.', true) + '</ul>', butang: [] });
           if (!j) { break; }

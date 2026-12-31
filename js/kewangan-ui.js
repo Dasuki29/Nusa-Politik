@@ -138,7 +138,7 @@
         (k.penjara.rayuan ? '' : baris('📜 Rayuan', rm(P.rayuan.kos) + ' · peluang ' + Math.round(P.rayuan.peluang * 100) + '% · sekali', btn('rayuan', null, 'Failkan', true))) +
         baris('👑 Pengampunan', k.ampunSebab || ('Peluang ' + k.peluangAmpun + '% · sekali setahun'), btn('ampun', null, 'Mohon', !k.ampunSebab)) +
         baris('✍️ Memoir penjara', 'Reputasi +' + P.memoir.reputasi + ' · Sokongan Akar Umbi +' + P.memoir.akar + ' · sekali', btn('memoir', null, 'Tulis', !k.penjara.memoir));
-      return h + (W.MyPolitikSPRM.keadaanRayu(p) ? '<p class="note">Tiada AP semasa dipenjara. Kerusi dan jawatan kekal sehingga rayuan terakhir.</p></section>' : '<p class="note">Teruskan bulan untuk menjalani hukuman. Tiada AP, elaun atau jawatan kerajaan semasa dipenjara.</p></section>');
+      return h + (W.MyPolitikSPRM.keadaanRayu(p) ? '<p class="note">Tiada AP semasa dipenjara. Kerusi kekal sehingga rayuan terakhir. Jawatan parti digantung dan jawatan kerajaan dilepaskan.</p></section>' : '<p class="note">Teruskan bulan untuk menjalani hukuman. Tiada AP, elaun atau jawatan kerajaan semasa dipenjara.</p></section>');
     }
     if (k.tawaran) {
       var T = C.TAWARAN; h += '<div class="ht-tunggu"><b>' + k.tawaran.ikon + ' <span>' + esc(k.tawaran.nama) + '</span></b><p style="margin:4px 0 0"><span>Tawaran</span> <b>' + rm(k.tawaran.nilai) + '</b> · <span>jawab bulan ini</span></p></div>' +

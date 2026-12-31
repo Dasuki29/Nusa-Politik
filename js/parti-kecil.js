@@ -69,7 +69,7 @@
   /** Anggaran sokongan (%) di satu kawasan Parlimen; deterministik. */
   function sokongan(p, kod) {
     var d = data(), s = d && d.parlimen[kod]; if (!s) { return 0; } var ng = NEG[s.negeri], M0 = enjin(p), k = M0 && M0.kekuatan ? Number(M0.kekuatan(p)) || 0 : 20, r = S().rngBerbenih(String(p.id) + '|pkecil|' + kod)();
-    return Math.round(clamp(12 + k * 0.18 + GR().mata(p, ng) * 0.5 + kubu(p, ng) * 0.5 + (r - 0.5) * 16 + (kod === kodSendiri(p) ? 6 : 0) + (sasaran(p).indexOf(kod) >= 0 ? CONFIG.SASAR.undi : 0), 5, 62));
+    return Math.round(clamp(12 + k * 0.18 + GR().mataPenuh(p, ng) * 0.5 + kubu(p, ng) * 0.5 + (r - 0.5) * 16 + (kod === kodSendiri(p) ? 6 : 0) + (sasaran(p).indexOf(kod) >= 0 ? CONFIG.SASAR.undi : 0), 5, 62));
   }
   function enjin(p) { var N = { PSENDIRI: ['MyPolitikPartiSendiri', 'parti-sendiri.js'], BERJASA: ['MyPolitikBERJASA', 'berjasa.js'], PSM: ['MyPolitikPSM', 'psm.js'], BERSAMA: ['MyPolitikBersama', 'bersama.js'], MUDA: ['MyPolitikMuda', 'muda.js'] }[p.parti]; return N ? modul(N[0], N[1]) : null; }
   function calon(p) {
@@ -87,7 +87,7 @@
   /* ---------- kerusi PRU ---------- */
   function pecahan(p) {
     var x = ambil(p), G = GR(), C = CONFIG, b = 0, at = 0, kb = 0, q = pelanKini(p), d = q ? C.PELAN[q.id] : C.TIADA, L = Number(x.lepas) || 0;
-    G.negeriOperasi(p).forEach(function (n) { var z = negeri(x, n.kod), m = Math.floor(G.mata(p, n.kod) / 5); if (z.t < 2) { b += m; } else { at += m * C.GERAKAN.kadar[z.t]; } kb += mataKubu(z.s) / 5 * C.KERUSI_KUBU * (BIL[n.kod] || 10); });
+    G.negeriOperasi(p).forEach(function (n) { var z = negeri(x, n.kod), m = Math.floor(G.mataPenuh(p, n.kod) / 5); if (z.t < 2) { b += m; } else { at += m * C.GERAKAN.kadar[z.t]; } kb += mataKubu(z.s) / 5 * C.KERUSI_KUBU * (BIL[n.kod] || 10); });
     return { gerakan: Math.round(Math.min(C.GERAKAN.bawah, b) + at), kubu: Math.round(kb), momentum: Math.round(L * C.MOMENTUM), balas: L >= C.BALAS.had ? -Math.round(C.BALAS.asas + (L - C.BALAS.had) * C.BALAS.kadar) : 0, pelan: q, def: d, bil: Math.min(q ? q.bil : d.bil, bolehTanding(p)), sasar: sasaran(p).length };
   }
   function kiraan(p, asas, r) {
@@ -100,7 +100,7 @@
     return { rendah: lo.n, tinggi: Math.max(lo.n, hi.n), asas: Math.round((a0 + a1) / 2), lepas: x.dikira ? x.lepas || 0 : null, pecahan: hi.z, lemah: lemah ? lemah.nama : '' };
   }
   /** Tambahan bahagian kerusi DUN (js/paparan.js). kod = nombor negeri. */
-  function kadarDUN(p, kod, asas) { if (!kecil(p)) { return asas; } var n = NEG[parseInt(kod, 10)], D = CONFIG.DUN; if (!n) { return asas; } return clamp(asas + Math.floor(GR().mata(p, n) / 5) * D.gerakan + kubu(p, n) / 5 * D.kubu, 0, Math.max(asas, D.maks)); }
+  function kadarDUN(p, kod, asas) { if (!kecil(p)) { return asas; } var n = NEG[parseInt(kod, 10)], D = CONFIG.DUN; if (!n) { return asas; } return clamp(asas + Math.floor(GR().mataPenuh(p, n) / 5) * D.gerakan + kubu(p, n) / 5 * D.kubu, 0, Math.max(asas, D.maks)); }
   /** Undi kerusi pemain sendiri: pelan + kerusi sasaran. */
   function undiPemain(p, a) { if (!kecil(p)) { return 0; } var q = pelanKini(p), n = q ? CONFIG.PELAN[q.id].undi : 0; if (a && a.candidateType === 'PARLIMEN' && !a.calonImport && sasaran(p).indexOf(kodSendiri(p)) >= 0) { n += CONFIG.SASAR.undi; } return n; }
   /** Kecenderungan kawasan dalam peta pemenang (js/wakil.js): sasaran dan kubu semasa PRU itu. */

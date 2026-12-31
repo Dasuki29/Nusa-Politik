@@ -35,7 +35,7 @@
     TAHAP: [{ min: 1000000, nama: 'Bintang', belia: 3, kempen: 3, ip: 4 }, { min: 100000, nama: 'Pengaruh', belia: 2, kempen: 2, ip: 2 }, { min: 10000, nama: 'Mikro', belia: 1, kempen: 1, ip: 0 }],
     TULAR: { kali: 1.5, reputasi: 2 },
     KONTRO: { maaf: { reputasi: -1, pengikut: -0.05 }, tahan: { pengikut: 0.05, polis: 0.4, integriti: -5, stres: 10 } },
-    PENGURUS: { myr: 3000 },
+    PENGURUS: { myr: 3000 }, DUIT: { min: 10000, asas: 200, kuasa: 0.8, maks: 30000 },   // v17.29 (baris 245)
     BELIA_HAD: 75
   };
 
@@ -50,6 +50,8 @@
   /** Bonus sokongan permulaan kempen PRU (js/pru.js). */
   function bonusKempen(p) { var t = tahap(getSO(p).pengikut); return t ? t.kempen : 0; }
 
+  /** Pendapatan sebulan daripada pengikut (iklan dan tajaan). Dibayar hanya jika ada hantaran bulan lalu atau pengurus. */
+  function pendapatan(p) { var D = CONFIG.DUIT, n = getSO(p).pengikut; return !p || p.tamat || !p.sosial || n < D.min ? 0 : Math.min(D.maks, Math.round(D.asas * Math.pow(n / D.min, D.kuasa) / 10) * 10); }
   function semak(p, id) {
     var x = getSO(p), h = CONFIG.HANTAR[id]; if (!h) { return 'Pilihan tidak sah.'; }
     if (p.tamat) { return 'Kerjaya tamat.'; }
@@ -114,6 +116,7 @@
       if ((Number(p.myr) || 0) >= CONFIG.PENGURUS.myr) { kes.myr = -CONFIG.PENGURUS.myr; var n = Math.max(50, Math.round(x.pengikut * CONFIG.HANTAR.kawasan.naik)); x.pengikut += n; sudah = true; kes.kesetiaan = { akarUmbi: CONFIG.HANTAR.kawasan.akar }; }
       else { x.pengurus = false; ev.push({ jenis: 'sosial', mesej: '👥 Pengurus media sosial berhenti: dana tidak mencukupi.' }); }
     }
+    var duit = sudah ? pendapatan(Object.assign({}, p, { sosial: x })) : 0; if (duit) { kes.myr = (kes.myr || 0) + duit; ev.push({ jenis: 'sosial', mesej: '📱 Pendapatan media sosial: RM ' + fmt(duit) + '.' }); }   // v17.29
     if (!sudah) { x.pengikut = Math.round(x.pengikut * (1 - CONFIG.SUSUT)); }
     var tp = tahap(x.pengikut);
     if (tp) { if (tp.ip) { kes.ip = tp.ip; } var M = modul('MyPolitikMedia', 'media.js'), d = M && M.getMedia ? salin(M.getMedia(p)) : null; if (d && (Number(d.belia) || 0) < CONFIG.BELIA_HAD) { d.belia = clamp((Number(d.belia) || 0) + tp.belia, 0, CONFIG.BELIA_HAD); patch.media = d; } }
@@ -125,9 +128,9 @@
 
   function ringkasan(p) {
     var x = getSO(p), tp = tahap(x.pengikut), nx = seterusnya(x.pengikut);
-    return { pengikut: x.pengikut, tahap: tp, seterusnya: nx, peratus: nx ? Math.round(x.pengikut / nx.min * 100) : 100, kali: kaliBulan(p, x), maks: CONFIG.MAKS_BULAN, pengurus: !!x.pengurus, kontroversi: x.kontroversi,
+    return { pendapatan: pendapatan(Object.assign({}, p, { sosial: x })), pengikut: x.pengikut, tahap: tp, seterusnya: nx, peratus: nx ? Math.round(x.pengikut / nx.min * 100) : 100, kali: kaliBulan(p, x), maks: CONFIG.MAKS_BULAN, pengurus: !!x.pengurus, kontroversi: x.kontroversi,
       hantar: Object.keys(CONFIG.HANTAR).map(function (id) { var e = semak(p, id); return Object.assign({ id: id, boleh: !e, sebab: e }, CONFIG.HANTAR[id]); }) };
   }
 
-  return { CONFIG: CONFIG, getSO: getSO, tahap: tahap, bonusKempen: bonusKempen, semak: semak, hantar: hantar, jawabKontroversi: jawabKontroversi, pengurus: pengurus, prosesBulan: prosesBulan, ringkasan: ringkasan };
+  return { CONFIG: CONFIG, getSO: getSO, tahap: tahap, bonusKempen: bonusKempen, pendapatan: pendapatan, semak: semak, hantar: hantar, jawabKontroversi: jawabKontroversi, pengurus: pengurus, prosesBulan: prosesBulan, ringkasan: ringkasan };
 });

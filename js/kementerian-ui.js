@@ -29,7 +29,7 @@
     var mod = cari(kunci); if (!mod || !mod.aktif(p)) { return ''; }
     var r = mod.ringkasan(p), h = '<div class="mof-stat">';
     h += r.meter.map(function (x) {
-      return '<div class="kdn-m' + (x.bahaya ? ' bahaya' : '') + '"><span>' + esc(x.nama) + '</span><b>' + x.nilai + x.unit + '</b><s><i style="width:' + Math.max(0, Math.min(100, Math.round(x.isi))) + '%"></i></s>' + (x.nota ? '<span>' + esc(x.nota) + '</span>' : '') + '<span>' + (x.arah > 0 ? '▲ ' : x.arah < 0 ? '▼ ' : '▬ ') + tanda(x.arah) + x.unit + ' bulan lalu</span></div>';
+      return '<div class="kdn-m' + (x.bahaya ? ' bahaya' : '') + '"><span>' + esc(x.nama) + '</span><b>' + x.nilai + x.unit + '</b><s><i style="width:' + Math.max(0, Math.min(100, Math.round(x.isi))) + '%"></i></s>' + (x.nota ? '<span>' + esc(x.nota) + '</span>' : '') + '<span>' + (x.arah > 0 ? '▲ ' : x.arah < 0 ? '▼ ' : '▬ ') + tanda(x.arah) + x.unit + ' bulan lalu</span>' + (x.cara ? '<details class="kdn-cara"' + (x.bahaya ? ' open' : '') + '><summary>Cara menaikkan</summary><span>' + esc(x.cara) + '</span></details>' : '') + '</div>';
     }).join('');
     h += '<div class="kdn-m"><span>' + (W.MyPolitikDanaNegeri && W.MyPolitikDanaNegeri.untuk(kunci) ? 'Dana Negeri' : 'Dana') + '</span><b>' + jt(r.dana) + '</b><span>+' + jt(r.danaBulan) + ' sebulan · had ' + jt(r.danaHad) + '</span></div></div>';
     function kadT(t) {                                                                 // v13.81: AP, selang, peluang dan kesan gagal

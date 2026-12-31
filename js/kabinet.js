@@ -411,6 +411,7 @@
       item.push(srt ? { ok: ada, teks: ada ? 'Anda Presiden parti' : 'Anda Presiden parti: parti serantau tiada Badan Perhubungan Negeri' }
         : { ok: true, teks: ada ? 'Anda Pengerusi Badan Perhubungan Negeri: pasti dicalonkan Presiden' : 'Dicalonkan Presiden parti: skor calon ' + (cm ? cm.skor : '?') + ', peluang ± ' + (cm ? Math.round(cm.peluang * 100) : '?') + '% (Pengerusi Badan Perhubungan pasti dicalonkan)' });
     }
+    var LLk = modul('MyPolitikLaluan', 'laluan.js'); if (!sw && LLk && LLk.sekatKaum && LLk.sekatKaum(p)) { item.push({ ok: true, teks: 'Perkenan Istana: peluang ± ' + Math.round(LLk.CONFIG.MB.istana.bukanMelayu * 100) + '% sahaja, kerana perlembagaan negeri beraja mensyaratkan Menteri Besar Melayu beragama Islam' }); }   // v17.29 (baris 284)
     var semua = item.every(function (x) { return x.ok; }), mb = (k.lobi || k.mbTertunda) && !k.hasGovernmentRole ? maklumatMB(p) : null;
     return { label: label, negeri: p.negeri || '', item: item, semua: semua, sedia: !!(mb && mb.boleh), peluang: mb ? mb.peluang : null, sendiri: !!(mb && mb.sendiri) };
   }

@@ -34,7 +34,7 @@
     PERMINTAAN: { asas: 50, pru: 24, sidang: 14, rujuk: 74, rawak: 12 },
     PROGRAM: { besar: { ikon: '🏟️', nama: 'Perhimpunan agung besar', kos: 1200000, perwakilan: 8, tahunan: true }, kebajikan: { ikon: '🤝', nama: 'Kebajikan masyarakat', kos: 200000, pop: 2 },
       latihan: { ikon: '🎓', nama: 'Latihan ahli muda', kos: 120000, kekuatan: 2 }, cawangan: { ikon: '🏠', nama: 'Bantuan cawangan', kos: 150000, akar: 4 }, semua: { ikon: '🏘️', nama: 'Sumbangan kepada semua cawangan', kos: 900000, akar: 6, kekuatan: 3, had: 3 } }, PROGRAM_AP: 1,
-    CALON: { kos: 600000, pop: 3, bulan: 12 }, BAJET: 1.6, LEBIH: -3, JIMAT: 1,
+    CALON: { kos: 600000, pop: 3, bulan: 12 }, BAJET: 1.6, BAJET_DANA: 0.6, LEBIH: -3, JIMAT: 1,
     AUDIT: { dedah: { integriti: 4, perwakilan: -3 }, sembunyi: { peluang: 0.4, sprm: 35, reputasi: -6 }, salah: { ajk: -8, peluang: 0.25, reputasi: -4 } }, TIRIS: { had: 70, bahagi: 800, kadar: 0.05 }, KOSONG: -2
   };
 
@@ -82,7 +82,8 @@
     if (k.dun && typeof k.dun.kerajaan === 'number') { var KB = modul('MyPolitikKabinet', 'kabinet.js'), m = null; try { m = KB.maklumatMB(p); if (!m.jumlah) { m = null; } } catch (e) { m = null; } o.adun = Math.max(0, (m && isFinite(m.parti) ? m.parti : k.dun.kerajaan) - s('ADUN')); }
     o.n = Math.round((o.mp * C.MP + o.adun * G.kadarADUN(p)) * C.PARTI / 100) * 100; return o;
   }
-  function bajet(p, x) { return Math.round(j(p, CONFIG.OPERASI * 12 * CONFIG.BAJET) / 1000) * 1000; }
+  /** v17.29 (baris 415): bajet mengikut dana parti pada awal tahun (60%), sekurang-kurangnya paras operasi. */
+  function bajet(p, x) { var a = x && isFinite(Number(x.danaAwal)) && x.danaAwal !== null && x.danaAwal !== undefined ? Number(x.danaAwal) : x ? (Number(x.dana) || 0) + (Number(x.belanja) || 0) : 0; return Math.round(Math.max(j(p, CONFIG.OPERASI * 12 * CONFIG.BAJET), a * CONFIG.BAJET_DANA) / 1000) * 1000; }
   function permintaan(p) {
     var M = CONFIG.PERMINTAAN, q = jadualPRU(p), n = M.asas, bl = parseInt(p.bulan, 10), pp = p.popParti && Number(p.popParti.nilai); if (q && (q.aktif || q.idx - idx(p) <= 6)) { n += M.pru; }
     var T = modul('MyPolitikMeeting', 'meeting.js'), tk = null; try { tk = T.getKeadaanMesyuarat(p).peringkat.filter(function (z) { return z.kod === 'pau'; })[0].tetingkap; } catch (e) { /* tiada */ }
@@ -141,7 +142,7 @@
     var x = ambil(p), r = rng(o, p, 'bulan'), Y = CONFIG.YURAN[x.yuran], op = operasi(p, x), yu = kutipYuran(p, x), kes = {}, patch = {}, th = parseInt(p.tahun, 10), stok = 0;
     if (x.audit && pr && idx(p) > x.audit.idx) { var au = audit('sembunyi', o); ev.push({ jenis: 'kparti', mesej: '🧾 Audit parti tidak dijawab. ' + au.mesej }); p = Sv.loadPlayer(); x = ambil(p); }
     if (x.stok) { var B = CONFIG.BARANG[x.stok.id], M = CONFIG.PERMINTAAN, nis = clamp((x.stok.minta + (r() * 2 - 1) * M.rawak) / M.rujuk, 0, 1.3); stok = Math.round(j(p, B.kos + B.untung) * nis / 100) * 100; x.stok = null; ev.push({ jenis: 'kparti', mesej: B.ikon + ' Jualan barangan parti: ' + rm(stok) + (stok < j(p, B.kos) ? ' (rugi).' : '.') }); }
-    if (x.belanjaTahun !== th) { x.belanjaTahun = th; x.belanja = 0; }
+    if (x.belanjaTahun !== th) { x.belanjaTahun = th; x.belanja = 0; x.danaAwal = Math.max(0, Number(x.dana) || 0); }
     if (!pr) { yu = Math.max(yu, op); x.gelap = 0; x.audit = null; }                                   // Presiden NPC mengurus dengan seimbang
     x.lepas = { yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p), carumanLain: carumanLain(p).n }; x.lepas.bersih = x.lepas.caruman + x.lepas.carumanLain + x.lepas.yuran + x.lepas.derma + x.lepas.barang + x.lepas.operasi + x.lepas.program; x.bulan = kosong(); x.bulan.barang = stok;   // v16.64 (baris 206): hasil jualan direkod pada bulan ia diterima
     x.dana += yu + stok + x.lepas.caruman + x.lepas.carumanLain; var T = CONFIG.TIRIS; if (pr && x.bend.integriti < T.had && r() < (T.had - x.bend.integriti) / T.bahagi && x.dana > 0) { var hl = Math.round(x.dana * T.kadar / 100) * 100; x.dana -= hl; ev.push({ jenis: 'kparti', mesej: '🕳️ Ketirisan dalam dana parti: ' + rm(hl) + ' hilang.' }); }

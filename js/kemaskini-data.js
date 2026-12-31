@@ -17,6 +17,25 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.29', t:'2027-01-01', r:['Pepijat pemain, haji dan umrah','Player bugs, Haj and umrah'], b:[
+      { i:'✍️', w:1, ke:'tindakan:parti', t:['Presiden pilih kerusi sendiri','President picks the seat'], d:['Presiden parti menandatangani watikah sendiri untuk PRU dan PRK. Tiada lobi.','Party Presidents sign their own nomination for general and by-elections. No lobbying.'] },
+      { i:'🌱', w:1, ke:'tindakan:parti', t:['Asas parti kini boleh naik','Party Base can now grow'], d:['Kekalkan Gerakan +10 ke atas. Asas naik +1 setiap 3 bulan dan tidak susut, maksimum +20.','Keep the Movement at +10 or above. Base rises +1 every 3 months and never drops, up to +20.'] },
+      { i:'🕋', w:2, ke:'profil:keluarga', t:['Umrah dan Haji','Umrah and Haj'], d:['Turunkan Stres. Selepas haji, gelaran Haji atau Hajah muncul pada nama anda.','Lower your Stress. After the Haj, the title Haji or Hajah appears on your name.'] },
+      { i:'🏛️', w:3, ke:'tindakan:kerajaan', t:['Kestabilan kerajaan negeri','State government stability'], d:['Setiap lantikan baharu bermula segar. Cara menaikkannya kini dipaparkan.','Each new appointment starts fresh. How to raise it is now shown.'] }
+    ], f:[
+      ['Parti yang bergerak solo tidak lagi disekat kuota kerusi gabungan.','Parties going solo are no longer blocked by coalition seat quotas.'],
+      ['Yang di-Pertua Negeri dan Duta tiada lagi aktiviti, pemilihan atau mesyuarat parti.','Governors and ambassadors no longer have party activities, elections or meetings.'],
+      ['Jawatan parti digantung dan jawatan kerajaan dilepaskan semasa di penjara.','Party posts are suspended and government posts given up while in prison.'],
+      ['ADUN dan calon menteri MCA kini bernama Cina, MIC bernama India.','MCA assembly members and minister candidates now have Chinese names, MIC Indian names.'],
+      ['Marudi (N76) dibuka untuk PDP.','Marudi (N76) is open to PDP.'],
+      ['Watak baharu dengan nama yang sama tidak lagi mendapat keluarga yang sama.','A new character with the same name no longer gets the same family.'],
+      ['Waris yang sudah berkahwin membawa pasangan dan anaknya.','An heir who is already married brings along their spouse and children.'],
+      ['Menteri Besar bukan Melayu di negeri beraja: peluang amat rendah.','Non-Malay Menteri Besar in states with a Ruler: a very low chance.'],
+      ['Parti sendiri: buka hingga 5 Bahagian sebulan. Projek mega negeri: 12 kelulusan setahun.','Own party: open up to 5 Divisions a month. State mega projects: 12 approvals a year.'],
+      ['Bajet tahunan parti mengikut dana parti. STPM dan Matrikulasi ditambah.','The yearly party budget follows party funds. STPM and Matriculation added.'],
+      ['Tukar nama isteri kedua hingga keempat, dan pilih calon pasangan dari Barat.','Rename your second to fourth wife, and choose Western partner candidates.'],
+      ['Pendapatan media sosial ikut pengikut. Gelaran negeri lain tidak lagi terhad kepada 3.','Social media income by followers. Titles from other states are no longer capped at 3.'],
+      ['Rawatan di luar negara, dengan pemangku jika cuti sakit melebihi 6 bulan.','Treatment overseas, with an acting replacement if sick leave exceeds 6 months.']] },
     { v:'v17.28', t:'2026-12-31', r:['Pembetulan pepijat pemain','Player bug fixes'], b:[
       {i:'🗳️',w:1,t:['Pemilihan Presiden MUDA','MUDA presidential election'],d:['Undian Presiden, Timbalan dan Naib Presiden MUDA kini juga ada di tab Pemilihan.','The vote for MUDA President, Deputy and Vice Presidents is now also in the Elections tab.']}
     ], f:[['Nama Parlimen sama dengan DUN bagi parti sendiri di Sarawak.','Parliament seat had the same name as the state seat for own parties in Sarawak.'],['Parti rakan seperti Amanah tiada calon dalam senarai menteri.','Partner parties such as Amanah had no candidates in the minister list.'],['Lag semasa memilih AJK pada kertas undi.','Lag when choosing committee members on the ballot.']] },

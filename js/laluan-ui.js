@@ -18,13 +18,14 @@
   function htmlCalonMB(c) {
     if (!c) { return ''; }
     var h = '<div class="ll-kad"><p class="ll-h">👑 Calon pilihan Presiden parti</p>';
-    if (c.pasti) { return h + '<p class="note">' + (c.presiden ? 'Anda Presiden parti: anda mencalonkan diri sendiri.' : c.pengerusi ? 'Anda Pengerusi Badan Perhubungan Negeri: pasti dicalonkan.' : 'Anda pasti dicalonkan.') + '</p></div>'; }
+    var nK = c.istana.kaum ? '<p class="note neg">⚠️ <span>Negeri beraja: perlembagaan negeri mensyaratkan Menteri Besar Melayu beragama Islam. Peluang pengecualian Istana kira-kira ' + Math.round(LL.CONFIG.MB.istana.bukanMelayu * 100) + '%.</span></p>' : '';   // v17.29
+    if (c.pasti) { return h + '<p class="note">' + (c.presiden ? 'Anda Presiden parti: anda mencalonkan diri sendiri.' : c.pengerusi ? 'Anda Pengerusi Badan Perhubungan Negeri: pasti dicalonkan.' : 'Anda pasti dicalonkan.') + '</p>' + nK + '</div>'; }
     h += '<table class="ll-t"><tr><th>Calon (ADUN)</th><th>Kelebihan</th><th class="r">Skor</th></tr>' + c.calon.map(function (x) {
       return '<tr' + (x.pemain ? ' class="is-anda"' : '') + '><td>' + (x.pemain ? '<b>Anda</b>' : nm(x.nama)) + (x.penggal ? ' · ' + x.penggal + ' penggal' : '') + '</td><td>' + (x.tag || []).map(function (t) { return '<span class="ll-tag">' + esc(t) + '</span>'; }).join(' ') +
         (x.bukanADUN ? ' <span class="neg">bukan ADUN</span>' : '') + '</td><td class="r">' + (x.skor ? (x.pemain ? '<b>' + x.skor + '</b>' : x.skor) : '—') + '</td></tr>';
     }).join('') + '</table>';
     h += '<p class="note"><span>Skor anda:</span> ' + c.butir.map(function (b) { return '<span>' + esc(b.teks) + '</span> ' + (b.n > 0 ? '+' : '') + b.n; }).join(' · ') + ' · <span>Peluang dicalonkan ±</span> <b>' + Math.round(c.peluang * 100) + '%</b></p>';
-    if (c.istana.risiko) { h += '<p class="note neg">⚠️ Istana mungkin tidak memperkenan (Integriti ' + c.istana.integriti + ' &lt; ' + LL.CONFIG.MB.istana.integriti + ').</p>'; }
+    if (nK) { h += nK; } else if (c.istana.risiko) { h += '<p class="note neg">⚠️ Istana mungkin tidak memperkenan (Integriti ' + c.istana.integriti + ' &lt; ' + LL.CONFIG.MB.istana.integriti + ').</p>'; }
     return h + '</div>';
   }
 

@@ -165,6 +165,13 @@
       var ST = W.MyPolitikStres, cu = ST && ST.semakCuti ? ST.semakCuti(p) : null;
       if (cu) { h += baris('<b>🏝️ Percutian keluarga</b><small>' + kesanTeks({ ap: -ST.CONFIG.PERCUTIAN.ap, myr: -cu.kos, stres: ST.CONFIG.PERCUTIAN.stress, harmoni: k.berkeluarga ? H.cuti : 0 }) + ' · <span>sekali setahun</span></small>', '<button type="button" class="btn btn--sm" data-act="percutian"' + (cu.boleh ? '' : ' disabled title="' + esc(cu.sebab) + '"') + '>Laksana</button>'); }
       if (k.berkeluarga) { var W0 = C.WAWANCARA; h += baris('<b>📺 Wawancara keluarga</b><small>' + kesanTeks({ ap: -W0.ap }) + ' · <span>Keharmonian ' + W0.tinggi + '+: Reputasi +' + W0.repT + '</span> · <span class="kl-r">bawah ' + W0.rendah + ': risiko gosip</span> · <span>sekali setiap ' + W0.bulan + ' bulan</span></small>', btnS('wawancara', 'Laksana', v.semakWawancara)); }
+      var IB = W.MyPolitikIbadah, ib = IB ? IB.keadaan(p) : null;   // v17.29 (baris 250, 426)
+      if (ib && ib.islam) {
+        var IU = IB.CONFIG.UMRAH, IH = IB.CONFIG.HAJI;
+        h += baris('<b>🕋 Umrah</b><small>' + kesanTeks({ ap: -IU.ap, myr: -ib.kos.umrah, stres: IU.stres }) + ' · <span>sekali setahun</span></small>', btnS('ibadah:umrah', 'Laksana', ib.umrah || null));
+        h += ib.sudahHaji ? baris('<b>🕋 Haji</b><small><span>Ditunaikan pada ' + ib.sudahHaji + '</span></small>', btnS('ibadah:togol', ib.sorok ? 'Papar gelaran' : 'Sembunyi gelaran')) :
+          baris('<b>🕋 Haji</b><small>' + (ib.sudahDaftar ? kesanTeks({ ap: -IH.ap, myr: -ib.kos.haji, stres: IH.stres }) + ' · <span>Gelaran ' + ib.gelaran + '</span>' : kesanTeks({ myr: -ib.kos.daftar }) + ' · <span>Giliran ' + IB.CONFIG.DAFTAR.giliran + ' bulan selepas mendaftar</span>') + '</small>', ib.sudahDaftar ? btnS('ibadah:haji', 'Tunaikan', ib.haji || null) : btnS('ibadah:daftar', 'Daftar', ib.daftar || null));
+      }
       if (cu && v.wakil) { h += '<p class="note">⚠️ Wakil rakyat yang bercuti berisiko ' + Math.round(C.BANJIR.peluang * 100) + '% dikritik kerana bercuti ketika banjir (Reputasi ' + C.BANJIR.rep + ').</p>'; }
       return h + '</section>';
     } catch (e) { return ''; }
@@ -228,7 +235,7 @@
     return null;
   }
   /** v16.57 (baris 188): kumpulan umur calon. */
-  function umurH(p) { var g = K.kumpUmur(p); return '<p class="note" style="margin:8px 0 4px"><b>Umur calon</b></p><div class="kl-umur" role="group">' + [['', 'Semua']].concat(K.KUMP_UMUR.map(function (z) { return [z, z + '-an']; })).map(function (z) { return '<button type="button" class="btn btn--sm ' + (g === z[0] ? 'btn--primary' : 'btn--ghost') + '" data-kl="umur:' + z[0] + '" aria-pressed="' + (g === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div>'; }
+  function umurH(p) { var g = K.kumpUmur(p); return '<p class="note" style="margin:8px 0 4px"><b>Umur calon</b></p><div class="kl-umur" role="group">' + [['', 'Semua']].concat(K.KUMP_UMUR.map(function (z) { return [z, z + '-an']; })).map(function (z) { return '<button type="button" class="btn btn--sm ' + (g === z[0] ? 'btn--primary' : 'btn--ghost') + '" data-kl="umur:' + z[0] + '" aria-pressed="' + (g === z[0]) + '">' + z[1] + '</button>'; }).join('') + '</div><p class="note" style="margin:8px 0 4px"><b>Asal calon</b></p><div class="kl-umur" role="group">' + [['', 'Tempatan'], ['barat', 'Barat']].map(function (z) { var on = K.calonAsal(p) === z[0]; return '<button type="button" class="btn btn--sm ' + (on ? 'btn--primary' : 'btn--ghost') + '" data-kl="asal:' + z[0] + '" aria-pressed="' + on + '">' + z[1] + '</button>'; }).join('') + '</div>' + (K.calonAsal(p) === 'barat' && K.agama(p) === 'islam' ? '<p class="note">Pasangan memeluk Islam sebelum akad nikah.</p>' : ''); }
   function bezaH(p, c) { var n = K.imejBeza(p, c); return n ? '<small class="neg">Beza umur lebih 20 tahun: Imej Awam −' + n + '</small>' : ''; }
   /** v16.58 (baris 193): pilih skala majlis, kemudian persandingan 3D. */
   async function majlisUI(i) {
@@ -255,6 +262,7 @@
   }
   async function namaUI(a) {
     var p = S.loadPlayer(), k = K.getK(p), n, r;
+    if (a.indexOf('namaPasangan:') === 0) { var iW = Number(a.slice(13)), wI = K.isteri(k)[iW]; if (!wI) { return; } n = await mintaNama('✏️ Nama isteri', 'Nama penuh pasangan (sekali sahaja)', wI.nama, function () { return K.namaRawak(wI.j, false); }); if (n !== null) { lapor(K.tukarNamaPasangan(n, iW)); } return; }   // v17.29 (baris 407)
     if (a === 'namaPasangan') { n = await mintaNama('✏️ Nama pasangan', 'Nama penuh pasangan (sekali sahaja)', k.pasangan.nama, function () { return K.namaRawak(k.pasangan.j, false); }); if (n !== null) { lapor(K.tukarNamaPasangan(n)); } return; }
     if (a.indexOf('namaCalon:') === 0) { var i = Number(a.slice(10)), c = K.calonPasangan(p)[i]; n = await mintaNama('✏️ Nama calon pasangan', 'Nama penuh pasangan', c.nama, function () { return K.namaRawak(c.j, false); }); if (n !== null) { lapor(K.namaCalon(i, n)); } return; }
     if (a.indexOf('namaAnak:') === 0) { var id = a.slice(9), an = k.anak.filter(function (z) { return z.id === id; })[0]; if (!an) { return; }
@@ -273,7 +281,9 @@
   W.document.addEventListener('click', async function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-kl]') : null; if (!b || b.disabled) { return; }
     var a = b.getAttribute('data-kl');
-    if (a === 'namaPasangan' || a.indexOf('namaCalon:') === 0 || a.indexOf('namaAnak:') === 0) { namaUI(a); return; }   // v14.89
+    if (a.indexOf('namaPasangan') === 0 || a.indexOf('namaCalon:') === 0 || a.indexOf('namaAnak:') === 0) { namaUI(a); return; }   // v14.89
+    if (a.indexOf('ibadah:') === 0) { var ibA = a.slice(7); lapor(ibA === 'togol' ? W.MyPolitikIbadah.togol() : W.MyPolitikIbadah.buat(ibA)); return; }
+    if (a.indexOf('asal:') === 0) { K.setCalonAsal(a.slice(5)); if (UI().render) { UI().render(); } return; }   // v17.29
     if (a.indexOf('umur:') === 0) { K.setCalonUmur(a.slice(5)); if (UI().render) { UI().render(); } return; }   // v16.57
     if (a.indexOf('kahwin') === 0) { majlisUI(Number(a.split(':')[1]) || 0); return; }
     if (a.indexOf('poligami:') === 0) { var sah = UI().modal ? await UI().modal({ tajuk: 'Mohon kebenaran berpoligami?', isi: '<p>Permohonan dinilai oleh Mahkamah Syariah. Keharmonian dan Reputasi terjejas walaupun ditolak.</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'Mohon', nilai: true, kelas: 'btn--gold' }] }) : true; if (sah) { lapor(K.mohonPoligami(Number(a.split(':')[1]) || 0)); } return; }

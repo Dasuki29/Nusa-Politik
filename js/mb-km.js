@@ -24,6 +24,15 @@
   function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   var NEGERI_KM = ['melaka', 'pulau pinang'], PERSEKUTUAN_RENDAH = 30, POTONG = 10;
   function negeriKM(p) { return NEGERI_KM.indexOf(String((p && p.negeri) || '').toLowerCase()) >= 0; }
+  var GOYAH = { madu: 6, lantai: 20, bulan: 2 }, CARA = 'Buka Kerajaan › Pejabat: MMKN (+3, setiap bulan), Peruntukan kawasan ADUN (+8, setiap 3 bulan), jawab isu negeri, dan pilih EXCO dengan Kesetiaan 60 ke atas (+2 sebulan).';
+  /** v17.29 (baris 429): kunci lantikan ketua kerajaan negeri (tahun-bulan) supaya setiap penggal bermula segar. */
+  function lantikan(p) { var K = KB(), k = K ? K.getKabinet(p) : null; if (!k || !k.hasGovernmentRole || k.roleLevel !== 'MENTERI_BESAR') { return ''; } var l = (k.sejarah || []).filter(function (x) { return x && x.hasil === 'dilantik'; }), z = l[l.length - 1]; return z ? z.tahun + '-' + z.bulan : 'ada'; }
+  /** Enam bulan pertama kestabilan tidak jatuh bawah 20; selepas itu jawatan hilang hanya jika kestabilan 0 dua bulan berturut-turut. Pulang true jika jawatan hilang. */
+  function semakGoyah(m, p, ev, cara) {
+    var kini = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); if (m.sejakLantik && kini - m.sejakLantik < GOYAH.madu) { m.kestabilan = Math.max(GOYAH.lantai, m.kestabilan); }
+    if (m.kestabilan > 0) { m.goyah = 0; return false; } m.goyah = (Number(m.goyah) || 0) + 1; if (m.goyah >= GOYAH.bulan) { return true; }
+    ev.push({ jenis: 'kabinet', mesej: '🚨 Kestabilan kerajaan negeri 0. Jika masih 0 bulan depan, anda hilang jawatan. ' + cara }); return false;
+  }
   /** Parti pemain dalam Kerajaan Persekutuan? (status kerusi Parlimen; tidak pasti = ya). */
   function sejajar(p) {
     var PR = modul('MyPolitikPRU', 'pru.js'), v = PR && PR.kerajaanSemasa ? PR.kerajaanSemasa(p, 'MP') : null;
@@ -51,10 +60,10 @@
         { id: 'pertahan', ikon: '✋', label: 'Pertahan calon', peluang: 0.5, kesan: { kestabilan: 3 }, gagal: { istana: -10 }, mesej: 'Calon akhirnya diterima.', mesejGagal: 'Istana murka; hubungan bertambah dingin.' }] };
     }
     return KM.cipta({
-      kunci: km ? 'kmsj' : 'mb', tab: '🏛️ ' + pejabat, pejabat: pejabat, ralat: 'Hanya ' + gelaran + (km ? ' Melaka atau Pulau Pinang.' : ' negeri beraja.'), tanpaBonus: true,
+      kunci: km ? 'kmsj' : 'mb', tab: '🏛️ ' + pejabat, pejabat: pejabat, ralat: 'Hanya ' + gelaran + (km ? ' Melaka atau Pulau Pinang.' : ' negeri beraja.'), tanpaBonus: true, lantikan: lantikan,
       aktif: function (p, k) { var K = KB(); return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_BESAR' && K && !K.SW(p.parti) && !K.SB(p) && negeriKM(p) === km); },
       meter: {
-        kestabilan: { nama: 'Kestabilan kerajaan negeri', awal: 58, min: 0, maks: 100, asas: 55, alir: 0.08, nota: 'sokongan ADUN', bahaya: function (v) { return v < 30; } },
+        kestabilan: { nama: 'Kestabilan kerajaan negeri', awal: 58, min: 0, maks: 100, asas: 55, alir: 0.08, nota: 'sokongan ADUN', cara: CARA, bahaya: function (v) { return v < 30; } },
         istana: { nama: km ? 'Hubungan dengan Yang di-Pertua Negeri' : 'Hubungan dengan Istana', awal: 62, min: 0, maks: 100, asas: 60, alir: 0.08, nota: km ? '' : 'Sultan / Raja negeri', bahaya: function (v) { return v < 25; } },
         persekutuan: { nama: 'Hubungan dengan Persekutuan', awal: 65, min: 0, maks: 100, asas: 55, alir: 0.08, bahaya: function (v) { return v < PERSEKUTUAN_RENDAH; } }
       },
@@ -89,12 +98,12 @@
         { meter: 'kestabilan', bawah: 30, kesan: { rating: -5 }, mesej: 'Kerajaan negeri goyah: khabar angin tukar kerajaan negeri (KPI −5).' },
         { meter: 'istana', bawah: 25, kesan: { kestabilan: -2 }, mesej: km ? 'Hubungan dengan Yang di-Pertua Negeri dingin: ADUN mula ragu (kestabilan −2).' : 'Istana dingin: ADUN mula ragu (kestabilan −2).' }
       ],
-      bulanan: function (m, p, ctx) {
-        if (m.kestabilan <= 0) {
+      bulanan: function (m, p, ctx, ev) {
+        if (semakGoyah(m, p, ev, CARA)) {
           ctx.selepas.push(function () { var K = KB(); return K && K.lucutJawatan ? K.lucutJawatan(gelaran + ' hilang kepercayaan majoriti ADUN. ' + (km ? 'Yang di-Pertua Negeri' : 'Raja') + ' melantik ketua kerajaan negeri baharu.') : null; });
         }
       }
     });
   }
-  return { mb: bina(false), km: bina(true), sejajar: sejajar };
+  return { mb: bina(false), km: bina(true), sejajar: sejajar, lantikan: lantikan, semakGoyah: semakGoyah, GOYAH: GOYAH };
 });

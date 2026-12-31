@@ -16,7 +16,7 @@
        Setiap gelaran negeri Reputasi +2. Nama gelaran negeri dipermudahkan (andaian).
      - Awalan nama: persekutuan tertinggi -> negeri tertinggi -> "Dr." (PhD, js/pendidikan.js). "Datuk" persekutuan tidak diulang jika ada gelaran negeri;
        Tun memadai; di Sarawak Datuk Patinggi / Pehin Sri didahulukan.
-   v13.30 (maklum balas pemain, mockup dipersetujui): gelaran negeri lain (kehormat), maksimum 3 negeri, Reputasi +1 setiap satu.
+   v13.30 (maklum balas pemain, mockup dipersetujui): gelaran negeri lain (kehormat), Reputasi +1 bagi 3 yang pertama (v17.29: had 3 negeri dibuang, baris 299).
      Khidmat persekutuan: Menteri Penuh / TPM / PM setiap 24 bulan; pimpinan parti pusat: Naib Presiden ke atas 36 bulan; Integriti >= 65.
      Negeri dipilih rawak; negeri yang dijelajah >= 6 kali (Jelajah Bahagian / Majlis Penerangan UMNO) berpeluang 3 kali ganda.
      Nama tahap 1 ikut negeri (dipermudahkan): Dato' / Datuk. Awalan nama tidak berubah. State: luar [{ negeri, nama, sebab, tahun, bulan }], bulanLuarF, bulanLuarP.
@@ -63,7 +63,7 @@
     TUN: { bulanPM: 36, integriti: 75, reputasi: 3 },
     TAHAP_DATUK: 3,                                                                         // v13.88: syarat Dato' Seri / Datuk Amar / Tan Sri (maklum balas pemain)                                      // v13.13
     NEGERI: { bulan: 48, int1: 65, int2: 70, reputasi: 2, amar: 36, sri: 24, patinggi: 24, pehin: 60, int3: 65, int4: 75, mb4: 60, repT4: 3 },   // v14.55: int3 = T2 Khas, int4 / mb4 = T4 Tertinggi
-    LUAR: { fed: 24, parti: 36, integriti: 65, had: 3, reputasi: 1, pangkat: 10, jelajah: 6, berat: 3, KERAJAAN: ['MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'] },   // v13.30
+    LUAR: { fed: 24, parti: 36, integriti: 65, had: 13, hadRep: 3, reputasi: 1, pangkat: 10, jelajah: 6, berat: 3, KERAJAAN: ['MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI'] },   // v13.30
     /* v14.95 (maklum balas baris 78, mockup dipersetujui): kurniaan Datuk ke atas hanya pada bulan istiadat tahunan, berpeluang.
        ANDAIAN: bulan istiadat setiap negeri ialah anggaran permainan (Hari Keputeraan Sultan / TYT; WP: Hari Wilayah; Persekutuan: Hari Keputeraan Agong, Jun). */
     ISTIADAT: { fed: 6, negeri: { Perlis: 5, Kedah: 6, Kelantan: 11, Terengganu: 4, Perak: 11, Pahang: 7, Selangor: 12, 'Negeri Sembilan': 1, Johor: 3, Melaka: 10, 'Pulau Pinang': 7, Sabah: 10, Sarawak: 10, 'Wilayah Persekutuan': 2 },
@@ -265,6 +265,7 @@
     else { bah = [fed === 'Datuk' && neg ? '' : fed, neg, dr]; }
     var KR = modul('MyPolitikKerabat', 'kerabat.js'), kt = KR && KR.gelaranPemain ? KR.gelaranPemain(p) : ''; if (kt) { bah.push(kt); }   // v14.93: keturunan selepas gelaran kurniaan
     var ul = d.ulama ? senaraiUlama(p) : []; if (ul.indexOf(d.ulama) >= 0) { bah.push(d.ulama); }   // v16.30 (maklum balas baris 128)
+    var IBd = modul('MyPolitikIbadah', 'ibadah.js'), hj = IBd ? IBd.gelaran(p) : ''; if (hj) { bah.push(hj); }   // v17.29 (baris 250)
     bah = bah.filter(Boolean);
     return bah.length ? bah.join(' ') + ' ' : '';
   }
@@ -433,8 +434,8 @@
           if (ngL) {
             if (sebabL === 'fed') { d.bulanLuarF = 0; } else { d.bulanLuarP = 0; }
             d.luar.push({ negeri: ngL, nama: NEGERI_LUAR[ngL], sebab: sebabL, tahun: p.tahun, bulan: p.bulan });
-            kes.reputasi = (kes.reputasi || 0) + LU.reputasi; rekod(d, p, 'Gelaran negeri ' + ngL + ': ' + NEGERI_LUAR[ngL]);
-            ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran ' + NEGERI_LUAR[ngL] + ' oleh negeri ' + ngL + ' atas khidmat ' + (sebabL === 'fed' ? 'di peringkat persekutuan' : 'sebagai pemimpin parti pusat') + ' (fiksyen permainan). Reputasi +' + LU.reputasi + '.' }); istiadat3D(NEGERI_LUAR[ngL], ngL, 0, LU.reputasi);
+            var rpL = d.luar.length <= LU.hadRep ? LU.reputasi : 0; kes.reputasi = (kes.reputasi || 0) + rpL; rekod(d, p, 'Gelaran negeri ' + ngL + ': ' + NEGERI_LUAR[ngL]);
+            ev.push({ jenis: 'gelaran_kurniaan', mesej: 'Anda dikurniakan gelaran ' + NEGERI_LUAR[ngL] + ' oleh negeri ' + ngL + ' atas khidmat ' + (sebabL === 'fed' ? 'di peringkat persekutuan' : 'sebagai pemimpin parti pusat') + ' (fiksyen permainan).' + (rpL ? ' Reputasi +' + rpL + '.' : '') }); istiadat3D(NEGERI_LUAR[ngL], ngL, 0, rpL);
           }
         }
       }

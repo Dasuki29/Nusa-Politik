@@ -9,7 +9,7 @@
    v17.11: dana (RM juta) ialah Dana Negeri tunggal, dikongsi dengan Pejabat MB / KM / Premier (js/dana-negeri.js).
    State: p.prestasi = { negeri, v:{kdnk,kerja,infra,khidmat,alam}, asas:{}, lalu:{}, sej:[], dana, tahunDana, lain:{negeri:{v,asas}},
      projek:[{id, f:'tender'|'bina', cara, tunggu, maju, audit, ev, evSudah, mula}], lulus:{tahun, n}, siap:{id: indeks bulan}, tolak: indeks bulan, baru:[id], idx }
-   v16.23 (baris 103, mockup v16-projek-mega dipersetujui): ketua kerajaan negeri 3 kelulusan setahun dan 3 projek serentak; EXCO satu pada satu masa.
+   v16.23 (baris 103, mockup v16-projek-mega dipersetujui): ketua kerajaan negeri 3 projek serentak (v17.29, baris 432: 12 kelulusan setahun, dahulu 3); EXCO satu pada satu masa.
    ========================================================================== */
 (function (root, factory) {
   'use strict';
@@ -38,7 +38,7 @@
   var KUNCI = Object.keys(PETUNJUK);
   var CONFIG = {
     TAHAP: [{ min: 65, nama: 'Negeri cemerlang', kpi: 2, undi: 4, lobi: 0.10 }, { min: 50, nama: 'Negeri stabil', kpi: 1, undi: 1, lobi: 0 }, { min: 40, nama: 'Perlu perhatian', kpi: 0, undi: 0, lobi: 0 }, { min: 0, nama: 'Rakyat resah', kpi: -2, undi: -4, lobi: -0.10 }],
-    DANA: { mula: 60, had: 300, ikut: [[4, 80], [9, 65], [13, 50]] }, AP: 3, AP_TOLAK: 1, ULANG: 60, HAD: { ketua: { serentak: 3, tahunan: 3 }, exco: { serentak: 1, tahunan: 0 } },   // tahunan 0 = tiada had
+    DANA: { mula: 60, had: 300, ikut: [[4, 80], [9, 65], [13, 50]] }, AP: 3, AP_TOLAK: 1, ULANG: 60, HAD: { ketua: { serentak: 3, tahunan: 12 }, exco: { serentak: 1, tahunan: 0 } },   // tahunan 0 = tiada had
     LULUS: { asas: 0.35, kpi: 0.6, min: 0.35, maks: 0.95 },
     TENDER: { buka: { tunggu: 2, kpi: 3 }, terus: { kos: 0.15, audit: 0.35, risiko: 20, kpi: -8 } },
     SIAP: { ip: 20, akar: 5 }, PELUANG_EV: 0.75, SUSUT: { infra: -0.2, khidmat: -0.15, alam: -0.12 }, PULANG: 0.03
@@ -127,7 +127,7 @@
   function projekUntuk(p) { var r = peranan(p), s = setPortfolio(p); return r === 'ketua' ? PROJEK.slice() : r === 'exco' ? (function (L) { return L.length ? L : PROJEK.slice(0, 4); })(PROJEK.filter(function (z) { return z.set.indexOf(s) >= 0; })) : []; }   // simpanan lama tanpa portfolioId: empat projek umum
   function semakCadang(p, x, z) {
     var r = peranan(p); if (r !== 'ketua' && r !== 'exco') { return 'Hanya EXCO dan ketua kerajaan negeri boleh mencadangkan projek.'; }
-    var rg = ruang(p, x); if (rg.kod) { return rg.kod === 'tahunan' ? 'Tiga kelulusan tahun ini sudah digunakan.' : rg.serentak === 1 ? 'Satu projek pada satu masa.' : 'Tiga projek sedang berjalan. Tunggu satu siap.'; }
+    var rg = ruang(p, x); if (rg.kod) { return rg.kod === 'tahunan' ? rg.tahunan + ' kelulusan tahun ini sudah digunakan.' : rg.serentak === 1 ? 'Satu projek pada satu masa.' : 'Tiga projek sedang berjalan. Tunggu satu siap.'; }
     if (x.projek.some(function (j) { return j.id === z.id; })) { return 'Projek ini sedang berjalan.'; } if (x.siap[z.id] && idx(p) - x.siap[z.id] < CONFIG.ULANG) { return 'Projek ini sudah siap.'; }
     if (x.tolak === idx(p)) { return 'Cadangan bulan ini sudah ditolak. Cuba bulan depan.'; }
     var sD = DN() ? DN().sebab(p, x.dana, z.kos) : ''; if (sD) { return sD; } if ((Number(p.ap) || 0) < CONFIG.AP) { return 'AP tidak mencukupi.'; } return '';

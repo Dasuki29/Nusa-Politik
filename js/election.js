@@ -264,7 +264,9 @@
 
     var Et = etika();
     var StT0 = modKhas('MyPolitikStruktur', 'struktur.js'), tanpaS = !!(StT0 && StT0.mesyuarat && StT0.mesyuarat(p, 'tanpaStruktur'));   // v16.15: BERSAMA: jawatan Pusat sahaja
+    var SPj0 = modKhas('MyPolitikSPRM', 'sprm.js'), diPj = !!(SPj0 && SPj0.dipenjara && SPj0.dipenjara(p));   // v17.29 (baris 420)
     function tambah(e) {
+      if (diPj && e.terbuka) { e.terbuka = false; e.sebab = 'Tidak boleh bertanding semasa dipenjara.'; }
       if (p.parti === 'MUDA' && /cawangan|^sayap/.test(e.peringkat)) { return; }   // v16.16: tiada Cawangan dan sayap
       if (tanpaS && (e.jenis === 'perwakilan' || e.peringkat !== 'pusat')) { return; }
       if (p.tyt && p.tyt.aktif && e.terbuka) { e.terbuka = false; e.sebab = 'Yang di-Pertua Negeri tidak boleh bertanding dalam pemilihan parti.'; }
@@ -399,6 +401,7 @@
     var p = S.loadPlayer();
     if (!p) { return gagal('tiada_profil', 'Tiada profil pemain.'); }
     if (p.tyt && p.tyt.aktif) { return gagal('tyt', 'Yang di-Pertua Negeri tidak boleh bertanding dalam pemilihan parti.'); }
+    var SPj1 = modKhas('MyPolitikSPRM', 'sprm.js'); if (SPj1 && SPj1.dipenjara && SPj1.dipenjara(p)) { return gagal('penjara', 'Tidak boleh bertanding semasa dipenjara.'); }   // v17.29
     if (p.duta && p.duta.aktif) { return gagal('duta', 'Duta Malaysia tidak boleh bertanding dalam pemilihan parti.'); }   // v14.6
     if (p.selepas && (p.selepas.jalur === 'tyt' || p.selepas.limbo)) { return gagal('selepas', 'Anda sudah bersara daripada politik.'); }   // v14.6   // v13.52
     var e = cariPertandingan(p, kod);

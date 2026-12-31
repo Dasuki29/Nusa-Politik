@@ -77,6 +77,11 @@
   function orangIslam(n) { return /\s(bin|binti|bt|bte)\s/i.test(String(n || '')); }
   function namaIslam(p, garam, wanita) { var r = rngUntuk(p, 'agama|' + garam), d = D(), n = ''; for (var i = 0; i < 12; i++) { n = d && d.janaNama ? d.janaNama(r, wanita ? 'P' : 'L', null, { etnik: 'melayu' }) : 'ADUN NPC'; if (orangIslam(n)) { break; } } return n; }
   function partiIslam(k) { return !/^(MCA|MIC|DAP|PPP|SUPP|GERAKAN)$/.test(String(k || '')); }
+  /** v17.29 (baris 423): ADUN MCA bernama Cina dan ADUN MIC bernama India. */
+  function padanNama(p, x) {
+    var R = modul('MyPolitikJemaahRakan', 'jemaah-rakan.js'), km = R && R.CONFIG.KAUM[x.parti], d = D(); if (!km || !d || !d.janaNama || R.kaumNama(x.nama) === km) { return x.nama; }
+    return d.janaNama(rngUntuk(p, 'padan|' + garamCalon(p) + '|' + x.id), x.wanita ? 'P' : 'L', /^Dat/.test(x.nama) ? 'dato' : null, { etnik: km }).replace(/^Datin( Paduka)? /, "Dato' ");
+  }
   function garamCalon(p) { var e = p.exco || {}; return kunciPenggal(p) + '|' + (e.tahunRombak || 0); }
   /** Calon: 3 bagi setiap portfolio (parti sendiri x2, rakan x1 jika ada rakan; jika tiada rakan, 3 parti sendiri). */
   function calon(p) {
@@ -89,6 +94,7 @@
         integriti: antara(rng, 30, 90), pencabar: false, kanan: false };
       if (jenis === 'anda' && bilPencabar < 2 && rng() < 0.18) { x.pencabar = true; x.kecekapan = antara(rng, 62, 78); x.kesetiaan = antara(rng, 22, 38); bilPencabar++; }
       else if (jenis === 'anda' && rng() < 0.12) { x.kanan = true; x.kesetiaan = antara(rng, 60, 85); }
+      if (jenis === 'rakan') { x.nama = padanNama(p, x); }   // v17.29 (baris 423)
       return x;
     }
     return port.map(function (d, i) {
@@ -242,7 +248,8 @@
     var K = KB(), kn = K && K.kepimpinanNegeri ? K.kepimpinanNegeri(p) : {}, rng = rngUntuk(p, 'npc|' + negeri(p) + '|' + ((p.pru && p.pru.tahunPRN) || p.tahun)), rk = rakanParti(p);
     return portfolio(p).map(function (d) {
       var jenis = rk.length && rng() < 0.3 && (d.id !== 'exco_agama' || rk.every(partiIslam)) ? 'rakan' : 'anda', n = nama(rng, jenis), anda = kn.portfolioId === d.id; if (d.id === 'exco_agama' && !orangIslam(n.nama)) { n.nama = namaIslam(p, 'npc', n.wanita); }
-      return { id: d.id, portfolio: d.nama, ikon: d.ikon, nama: anda ? (p.nama || 'Anda') : n.nama, parti: jenis === 'rakan' ? rk[Math.floor(rng() * rk.length)] : p.parti, jenis: jenis, wanita: n.wanita, anda: anda };
+      var pt = jenis === 'rakan' ? rk[Math.floor(rng() * rk.length)] : p.parti;
+      return { id: d.id, portfolio: d.nama, ikon: d.ikon, nama: anda ? (p.nama || 'Anda') : jenis === 'rakan' ? padanNama(p, { id: 's|' + d.id, nama: n.nama, parti: pt, wanita: n.wanita }) : n.nama, parti: pt, jenis: jenis, wanita: n.wanita, anda: anda };
     });
   }
   /** Setiap bulan (calendar.js): automatik jika lewat; kesetiaan EXCO melaras kestabilan kerajaan negeri. */

@@ -20,13 +20,15 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function (root, KM) {
   'use strict';
   function KB() { return root.MyPolitikKabinet || (typeof require === 'function' ? require('./kabinet.js') : null); }
+  function MB() { return root.MyPolitikMBKM || (typeof require === 'function' ? require('./mb-km.js') : null); }   // v17.29
+  var CARA = 'Buka Kerajaan › Pejabat: Majlis bersama ADUN (+4, setiap bulan), Pembangunan kawasan ADUN (+6), Tawar jawatan (+12, setiap 3 bulan), jawab isu, dan pilih EXCO dengan Kesetiaan 60 ke atas (+2 sebulan).';
   var SELESAI = { dana: 30, pop: 5, ip: 50 }, HUB_RENDAH = 30, HUB_TINGGI = 70, POTONG = 20;
   return KM.cipta({
-    kunci: 'sabahkm', tab: '🌴 Pejabat Ketua Menteri', pejabat: 'Pejabat Ketua Menteri', ralat: 'Hanya Ketua Menteri Sabah.', tanpaBonus: true,
+    kunci: 'sabahkm', tab: '🌴 Pejabat Ketua Menteri', pejabat: 'Pejabat Ketua Menteri', ralat: 'Hanya Ketua Menteri Sabah.', tanpaBonus: true, lantikan: function (p) { var M = MB(); return M ? M.lantikan(p) : ''; },
     aktif: function (p, k) { var K = KB(); return !!(k.hasGovernmentRole && k.roleLevel === 'MENTERI_BESAR' && K && K.SB && K.SB(p)); },
     meter: {
       ma63: { nama: 'Kemajuan tuntutan MA63 (hak 40% hasil)', awal: 30, min: 0, maks: 100, asas: 0, alir: 0 },
-      kestabilan: { nama: 'Kestabilan kerajaan negeri', awal: 58, min: 0, maks: 100, asas: 55, alir: 0.08, nota: 'sokongan ADUN', bahaya: function (v) { return v < 30; } },
+      kestabilan: { nama: 'Kestabilan kerajaan negeri', awal: 58, min: 0, maks: 100, asas: 55, alir: 0.08, nota: 'sokongan ADUN', cara: CARA, bahaya: function (v) { return v < 30; } },
       hubungan: { nama: 'Hubungan dengan Persekutuan', awal: 60, min: 0, maks: 100, asas: 55, alir: 0.08, bahaya: function (v) { return v < HUB_RENDAH; } }
     },
     dana: { awal: 90, bulan: 40, had: 350 },
@@ -62,7 +64,7 @@
         ev.push({ jenis: 'kabinet', mesej: 'Persekutuan bersetuju dengan pelan pembayaran hak MA63: dana negeri +RM ' + SELESAI.dana + ' juta sebulan, populariti +' + SELESAI.pop + ', IP +' + SELESAI.ip + '.' });
       }
       if (m.hubungan >= HUB_TINGGI) { m.ma63 = Math.min(100, m.ma63 + 2); }
-      if (m.kestabilan <= 0) {
+      if (MB() ? MB().semakGoyah(m, p, ev, CARA) : m.kestabilan <= 0) {
         ctx.selepas.push(function () { var K = KB(); return K && K.lucutJawatan ? K.lucutJawatan('Ketua Menteri hilang kepercayaan majoriti ADUN. Yang di-Pertua Negeri melantik ketua kerajaan baharu.') : null; });
       }
     }

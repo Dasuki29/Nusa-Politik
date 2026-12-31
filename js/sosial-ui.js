@@ -18,6 +18,7 @@
       '<div class="so-bar"><i style="width:' + Math.min(100, r.peratus) + '%"></i></div>' +
       (nx ? '<div class="kv"><span>Tahap seterusnya</span><b>' + esc(nx.nama) + ' (' + fmt(nx.min) + ')</b></div>' : '') +
       '<div class="kv"><span>Bonus semasa</span><b class="so-pos">' + (t ? 'Sokongan Belia +' + t.belia + ' · kempen PRU +' + t.kempen + (t.ip ? ' · IP +' + NusaIP(t.ip) + ' sebulan' : '') : 'tiada (perlu 10,000 pengikut)') + '</b></div>' +
+      '<div class="kv"><span>Pendapatan sebulan</span><b class="so-pos">' + (r.pendapatan ? 'RM ' + fmt(r.pendapatan) : 'tiada (perlu 10,000 pengikut)') + '</b></div><p class="note">Pendapatan dibayar jika anda menghantar kandungan pada bulan itu.</p>' +
       '<p class="note">Pengikut susut 2% sebulan jika tiada hantaran. Hantaran bulan ini: ' + r.kali + ' / ' + r.maks + '.</p>';
     if (r.kontroversi) {
       h += '<div class="banner banner--gold"><strong>⚠️ Kontroversi media sosial</strong><span>Hantaran anda dikritik hebat. Pilih tindakan sebelum akhir bulan.</span><div class="so-pil">' +

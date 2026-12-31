@@ -30,7 +30,7 @@
   function salin(o) { return o === undefined || o === null ? o : JSON.parse(JSON.stringify(o)); }
 
   var CONFIG = {
-    HAD: 15, LEMAH: 40, KUBU: 60, GANDA_LEMAH: 1.5, SUSUT_BULAN: 3, PER_KERUSI: 5, MAKS_KERUSI: 10,
+    HAD: 15, LEMAH: 40, KUBU: 60, GANDA_LEMAH: 1.5, SUSUT_BULAN: 3, PER_KERUSI: 5, MAKS_KERUSI: 10, AKAR: { mula: 10, had: 20, kerusi: 6 },   // v17.29 (baris 405, 433): Asas naik kekal
     PROGRAM: {
       jelajah: { nama: '🚌 Jelajah Negeri', ap: 3, myr: 10000, mata: 3, kekerapan: 'bulanan' },
       cawangan: { nama: '🏠 Buka Cawangan Baharu', ap: 0, myr: 20000, mata: 2, tetap: true, ahli: 150, kekerapan: 'tahunan' },
@@ -43,6 +43,10 @@
   function rekod(g, kod) { var x = g.n[kod] || {}; x.b = Number(x.b) || 0; x.t = Number(x.t) || 0; x.ahli = Number(x.ahli) || 0; g.n[kod] = x; return x; }
   /** Jumlah mata Gerakan bagi negeri (kod peta). */
   function mata(p, kod) { var x = p && p.gerakan && p.gerakan.n && p.gerakan.n[kod]; return x ? clamp((Number(x.b) || 0) + (Number(x.t) || 0), 0, had(p, kod)) : 0; }
+  /** v17.29: Asas yang bertambah kekal kerana Gerakan dikekalkan tinggi (+1 setiap 3 bulan, maksimum +20). */
+  function akar(p, kod) { var x = p && p.gerakan && p.gerakan.n && p.gerakan.n[kod]; return x ? clamp(Number(x.a) || 0, 0, CONFIG.AKAR.had) : 0; }
+  /** Gerakan + Asas tambahan: digunakan oleh undi, kerusi dan peta. */
+  function mataPenuh(p, kod) { return mata(p, kod) + akar(p, kod); }
   /** v16.82: parti kecil: had Gerakan dan asas kubu ikut kejayaan di negeri itu (js/parti-kecil.js). */
   function PKc() { return modul('MyPolitikPartiKecil', 'parti-kecil.js'); }
   function had(p, kod) { var M = PKc(); return M && p ? M.had(p, kod) : CONFIG.HAD; }
@@ -55,7 +59,8 @@
     if (/^(UMNO|MCA|MIC|PPP)$/.test(p.parti || 'UMNO')) { return semua.filter(function (n) { return n.kod !== 'sarawak'; }); }   // v17.21: BN tidak bertanding di Sarawak; parti lain di semua negeri
     return semua;
   }
-  function asas(p, kod) { var m = MP(), M = PKc(); return (m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50) + (M ? M.kubu(p, kod) : 0); }
+  function asas(p, kod) { return asasMula(p, kod) + akar(p, kod); }
+  function asasMula(p, kod) { var m = MP(), M = PKc(); return (m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50) + (M ? M.kubu(p, kod) : 0); }
   function status(n) { return n < CONFIG.LEMAH ? 'Lemah' : n < CONFIG.KUBU ? 'Swing' : 'Kubu'; }
   /** Akses: 'semua' (jawatan Pusat), 'negeri' (Ketua Bahagian: negeri sendiri), atau null. */
   function akses(p) {
@@ -72,7 +77,7 @@
     var ak = luar(p) ? null : akses(p), rumah = kodNegeri(p.negeri);
     return { akses: ak, rumah: rumah, negeri: negeriOperasi(p).map(function (n) {
       var a = asas(p, n.kod), g = mata(p, n.kod), xk = (p.gerakan && p.gerakan.n && p.gerakan.n[n.kod]) || {}, kk = Math.min(g, Number(xk.t) || 0), j = clamp(a + g, 0, 100);
-      return { kod: n.kod, nama: n.nama, asas: a, gerakan: g, kekal: kk, sementara: g - kk, had: had(p, n.kod), jumlah: j, status: status(j), lemah: a < CONFIG.LEMAH, boleh: ak === 'semua' || (ak === 'negeri' && n.kod === rumah) };
+      return { kod: n.kod, nama: n.nama, asas: a, akar: akar(p, n.kod), gerakan: g, kekal: kk, sementara: g - kk, had: had(p, n.kod), jumlah: j, status: status(j), lemah: a < CONFIG.LEMAH, boleh: ak === 'semua' || (ak === 'negeri' && n.kod === rumah) };
     }) };
   }
   /** v16.21: kenaikan sebenar satu program di negeri itu (negeri lemah x1.5, had Gerakan). */
@@ -112,19 +117,19 @@
     var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p || p.tamat || !p.gerakan) { return { peristiwa: [] }; }
     var g = getG(p), kini = idx(p); if (g.susut == null) { g.susut = kini; }
     if (kini - g.susut < CONFIG.SUSUT_BULAN) { return { peristiwa: [] }; }
-    var ubah = false; Object.keys(g.n).forEach(function (k) { var x = rekod(g, k); if (x.b > 0) { x.b -= 1; ubah = true; } }); g.susut = kini;
+    var ubah = false, ev = []; Object.keys(g.n).forEach(function (k) { var x = rekod(g, k); if (mata(p, k) >= CONFIG.AKAR.mula && (Number(x.a) || 0) < CONFIG.AKAR.had) { x.a = (Number(x.a) || 0) + 1; ubah = true; if (x.a % 5 === 0) { var nm = negeriOperasi(p).filter(function (z) { return z.kod === k; })[0]; ev.push({ jenis: 'gerakan', mesej: '🌱 Akar parti di ' + (nm ? nm.nama : k) + ' semakin kukuh: Asas +' + x.a + ' berbanding asal.' }); } } if (x.b > 0) { x.b -= 1; ubah = true; } }); g.susut = kini;
     Sv.applyEffects({}, { kiraTindakan: false, patch: { gerakan: g } });
-    return { peristiwa: [] };
+    return { peristiwa: ev };
   }
   /** Bonus kerusi Parlimen parti dalam PRU: +1 setiap 5 mata di negeri Lemah/Swing, maks +10. */
   function bonusKerusi(p) {
     if (!p || !p.gerakan || (PKc() && PKc().kecil(p))) { return 0; }   // v16.82: parti kecil dikira dalam js/parti-kecil.js
-    var t = 0; negeriOperasi(p).forEach(function (n) { if (asas(p, n.kod) < CONFIG.KUBU) { t += Math.floor(mata(p, n.kod) / CONFIG.PER_KERUSI); } });
-    return Math.min(CONFIG.MAKS_KERUSI, t);
+    var t = 0, a = 0; negeriOperasi(p).forEach(function (n) { if (asasMula(p, n.kod) < CONFIG.KUBU) { t += Math.floor(mata(p, n.kod) / CONFIG.PER_KERUSI); a += Math.floor(akar(p, n.kod) / CONFIG.PER_KERUSI); } });
+    return Math.min(CONFIG.MAKS_KERUSI, t) + Math.min(CONFIG.AKAR.kerusi, a);
   }
   /** Bonus negeri pemain (undi kerusi sendiri +1% dan peluang kerajaan negeri +1% setiap 5 mata). */
-  function bonusNegeriPemain(p) { var k = p ? kodNegeri(p.negeri) : null; return k ? Math.floor(mata(p, k) / CONFIG.PER_KERUSI) : 0; }
+  function bonusNegeriPemain(p) { var k = p ? kodNegeri(p.negeri) : null; return k ? Math.floor(mataPenuh(p, k) / CONFIG.PER_KERUSI) : 0; }
 
-  return { negeriOperasi: negeriOperasi, had: had, CONFIG: CONFIG, getG: getG, mata: mata, ahliTambah: ahliTambah, akses: akses, senarai: senarai, naik: naik, semakProgram: semakProgram, jalankan: jalankan,
+  return { negeriOperasi: negeriOperasi, had: had, CONFIG: CONFIG, getG: getG, mata: mata, akar: akar, mataPenuh: mataPenuh, ahliTambah: ahliTambah, akses: akses, senarai: senarai, naik: naik, semakProgram: semakProgram, jalankan: jalankan,
     prosesBulan: prosesBulan, bonusKerusi: bonusKerusi, bonusNegeriPemain: bonusNegeriPemain, status: status, kodNegeri: kodNegeri };
 });

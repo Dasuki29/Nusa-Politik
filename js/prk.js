@@ -180,7 +180,7 @@
     if (a.waris && !a.bebas) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: 0, peluang: a.waris.restu, waris: true }; }   // v16.85
     if (a.lompat || a.bebas) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100, bebas: !!a.bebas }; }
     if (dipecatK(p)) { return { boleh: true, sebab: [], ipMin: 0, minPeruntukan: c.minPeruntukan, peluang: 100, bebas: true, bebasBaru: true }; }   // v15.16: dipecat -> bertanding Bebas (dahulu tiada pilihan)   // v13.51: bekas penyandang yang lompat parti
-    return { boleh: kl.boleh, sebab: kl.sebab, ipMin: kl.ipMin, minPeruntukan: c.minPeruntukan, peluang: clamp(kl.peluang + Math.round(CONFIG.TERIMA_BONUS * 100), 20, 95) };
+    return { boleh: kl.boleh, sebab: kl.sebab, ipMin: kl.ipMin, minPeruntukan: c.minPeruntukan, presiden: !!kl.presiden, peluang: kl.presiden ? 100 : clamp(kl.peluang + Math.round(CONFIG.TERIMA_BONUS * 100), 20, 95) };
   }
   function mohonCalon(o) {
     var p = S().loadPlayer(), prk = getPRK(p), a = prk.aktif;

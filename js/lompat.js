@@ -112,7 +112,7 @@
   function gabung(lama, baru) {
     var n = salin(baru), t = lama.lompatTertunda || { ke: baru.parti }, dp = dipecat(lama), mula = idx(lama), PFj = t.jemput ? modul('MyPolitikProfesional', 'profesional.js') : null, bk = PFj && lama.pro ? PFj.bekal(lama) : null;   // v16.52: jemputan parti: tiada penalti lompat
     KEKAL.forEach(function (k) { if (lama[k] !== undefined) { n[k] = salin(lama[k]); } });
-    delete n.tamat;
+    delete n.tamat; if (lama.garam) { n.garam = lama.garam; }   // v17.29
     if (n.media && typeof n.media === 'object') {                         // v14.54: Imej Awam kekal dengan penalti; sidang / kitaran berita bermula semula
       if (!dp && !bk) { n.media.persepsi = clamp((Number(n.media.persepsi) || 0) + IMEJ_LOMPAT, 0, 100); }
       n.media.sidang = null; n.media.berita = null;

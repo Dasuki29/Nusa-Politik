@@ -36,7 +36,7 @@
 
   var CONFIG = {
     MB: { asas: 20, pengerusi: 40, negeri: 15, bahagian: 10, penggal: 5, penggalMaks: 20, exco: 10, laras: 15, lobi: { ap: 2, ip: 10, skor: 6 },
-      istana: { integriti: 50, tolak: 0.5 }, npcPengerusiADUN: 0.55 },
+      istana: { integriti: 50, tolak: 0.5, bukanMelayu: 0.02 }, npcPengerusiADUN: 0.55 },
     KRISIS: { peluang: 1 / 120, hubunganRendah: 40, gandaan: 2, jeda: 24, pangkat: 10, pewaris: 60, majoriti: 112, jumlah: 222, pusingan: 3, tindakanPusingan: 2,
       tarik: [1, 4], gagal: { percaya: -15, reputasi: -2 }, jaya: { reputasi: 3 } },
     TINDAKAN: {
@@ -90,6 +90,10 @@
     var KR = modul('MyPolitikKerabat', 'kerabat.js'); if (KR && KR.bonusMB) { tambah('Kerabat Diraja (perkenan Istana)', KR.bonusMB(p)); }   // v14.93
     return { skor: Math.max(5, Math.round(s)), butir: butir, jawatan: jn.concat(pegang(p, 'ketua_bahagian') ? ['Ketua Bahagian'] : []), penggal: pg };
   }
+  /** v17.29 (baris 284): perlembagaan negeri beraja mensyaratkan Menteri Besar Melayu beragama Islam; Raja boleh memberi pengecualian. Peluang amat rendah, bukan sifar. */
+  function sekatKaum(p) {
+    if (negeriKM(p)) { return false; } var K = modul('MyPolitikKeluarga', 'keluarga.js'); if (!K || !K.agama || !K.kaumPemain) { return false; } return !(K.kaumPemain(p) === 'melayu' && K.agama(p) === 'islam');
+  }
   /** Senarai calon MB (pemain + NPC berbenih). Pulang { calon, peluang (0-1), pasti, istana:{risiko}, lobi:{boleh,sebab} }. */
   function calonMB(p) {
     var C = CONFIG.MB, r = benih(p, 'mb|' + (p.negeri || '') + '|' + kunciPRU(p)), b = bp(p), saya = skorPemainMB(p), pres = adalahPresiden(p), peng = adalahPengerusi(p);
@@ -103,10 +107,10 @@
     });
     var layak = calon.filter(function (c) { return c.skor; }), jum = layak.reduce(function (a, c) { return a + c.skor * c.skor; }, 0);
     var pasti = pres || peng || serantau(p) || partiSW(p), peluang = pasti ? 1 : (jum ? (saya.skor * saya.skor) / jum : 1);
-    var beraja = !negeriKM(p), ig = skorIntegriti(p), risiko = beraja && ig < C.istana.integriti ? C.istana.tolak : 0;
+    var beraja = !negeriKM(p), ig = skorIntegriti(p), risiko = beraja && ig < C.istana.integriti ? C.istana.tolak : 0, kaum = sekatKaum(p); if (kaum) { risiko = 1 - C.istana.bukanMelayu; }
     var l = getLaluan(p), lobiSebab = pasti ? 'Anda sudah pasti dicalonkan.' : l.lobiMB === kunciPRU(p) ? 'Sudah melobi Presiden bagi pilihan raya ini.' : (Number(p.ap) || 0) < C.lobi.ap ? 'AP tidak mencukupi.' : (Number(p.ip) || 0) < C.lobi.ip ? 'IP tidak mencukupi.' : '';
     calon.sort(function (a, c) { return (c.skor || 0) - (a.skor || 0); });
-    return { calon: calon, peluang: peluang, pasti: pasti, presiden: pres, pengerusi: peng, butir: saya.butir, skor: saya.skor, istana: { beraja: beraja, integriti: ig, risiko: risiko }, lobi: { boleh: !lobiSebab, sebab: lobiSebab, ap: C.lobi.ap, ip: C.lobi.ip, skor: C.lobi.skor } };
+    return { calon: calon, peluang: peluang, pasti: pasti, presiden: pres, pengerusi: peng, butir: saya.butir, skor: saya.skor, istana: { beraja: beraja, integriti: ig, risiko: risiko, kaum: kaum }, lobi: { boleh: !lobiSebab, sebab: lobiSebab, ap: C.lobi.ap, ip: C.lobi.ip, skor: C.lobi.skor } };
   }
   function lobiPresidenMB() {
     var p = S().loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada watak.' }; }
@@ -122,7 +126,7 @@
       var lain = c.calon.filter(function (x) { return !x.pemain && x.skor; })[0];
       return { lulus: false, sebab: 'calon', dipilih: lain ? lain.nama : '', mesej: 'Presiden parti mencalonkan ' + (lain ? lain.nama : 'ADUN lain') + ' sebagai Menteri Besar (peluang anda ' + Math.round(c.peluang * 100) + '%).' };
     }
-    if (c.istana.risiko && r() < c.istana.risiko) { return { lulus: false, sebab: 'istana', mesej: 'Istana tidak memperkenan pencalonan anda (Integriti ' + c.istana.integriti + ' < ' + CONFIG.MB.istana.integriti + ').' }; }
+    if (c.istana.risiko && r() < c.istana.risiko) { return { lulus: false, sebab: 'istana', mesej: c.istana.kaum ? 'Istana tidak memberi pengecualian: perlembagaan negeri mensyaratkan Menteri Besar Melayu beragama Islam.' : 'Istana tidak memperkenan pencalonan anda (Integriti ' + c.istana.integriti + ' < ' + CONFIG.MB.istana.integriti + ').' }; }
     return { lulus: true, sebab: null, mesej: '' };
   }
 
@@ -291,7 +295,7 @@
     var l = getLaluan(p); l.krisis = mulaKrisis(p, rng(o)); l.krisisTerakhir = idx(p); simpan(l, {}); return { ok: true, krisis: l.krisis };
   }
 
-  return { CONFIG: CONFIG, getLaluan: getLaluan, calonMB: calonMB, skorPemainMB: skorPemainMB, lobiPresidenMB: lobiPresidenMB, pencalonanMB: pencalonanMB,
+  return { CONFIG: CONFIG, getLaluan: getLaluan, calonMB: calonMB, sekatKaum: sekatKaum, skorPemainMB: skorPemainMB, lobiPresidenMB: lobiPresidenMB, pencalonanMB: pencalonanMB,
     layakKrisis: layakKrisis, krisisSemasa: krisisSemasa, ringkasanKrisis: ringkasanKrisis, tindakKrisis: tindakKrisis, pusinganSeterusnya: pusinganSeterusnya, mulakanKrisis: mulakanKrisis,
     semakKompromi: semakKompromi, kompromiTertunggak: kompromiTertunggak, jawabKompromi: jawabKompromi, prosesBulan: prosesBulan };
 });

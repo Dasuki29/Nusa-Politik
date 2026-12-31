@@ -72,6 +72,7 @@
       if (an.length) { h += '<h3 class="pkr-h">👨‍👩‍👧 Pendidikan anak</h3>' + an.map(function (a) { return kv('<span data-i18n-skip>' + esc(a.nama) + '</span> (' + a.umur + ')', a.tahap === 'universiti' ? '🎓 Universiti' : a.tahap === 'kerja' ? '💼 Bekerja' : a.umur < 18 ? '📚 Sekolah · pendidikan ' + Math.round(a.didik || 0) : '—'); }).join(''); }
       // butang
       h += '<div class="pdk-btn">';
+      if (!r.belajar) { r.pra.forEach(function (t) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="pra" data-v="' + t.kod + '">' + t.ikon + ' <span>Ambil ' + t.nama + '</span> <small>(<span>' + t.bulan + ' bulan</span>, ' + rm(t.myr) + ')</small></button>'; }); if (r.pra.length) { h += '<p class="note" style="flex-basis:100%;margin:0">STPM atau Matrikulasi membolehkan anda terus ke Ijazah tanpa Diploma.</p>'; } }   // v17.29 (baris 225)
       if (!r.belajar && r.seterusnya) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="sambung">' + esc(r.seterusnya.ikon) + ' Sambung ' + esc(r.seterusnya.nama) + '</button>'; }
       if (!r.belajar) { r.kedua.forEach(function (t) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kedua" data-v="' + t.kod + '">➕ <span>' + { ijazah: 'Ijazah kedua', sarjana: 'Sarjana kedua', phd: 'PhD kedua' }[t.kod] + '</span></button>'; }); }
       M.PROF.filter(function (z) { return M.irAda(p, z.kod) && !M.ir(p, z.kod); }).forEach(function (z) { var eI = M.semakIr(p, z.kod); h += '<button type="button" class="pdk-o" data-pdk="ir" data-v="' + z.kod + '"' + (eI ? ' disabled' : '') + '><i aria-hidden="true">' + z.ikon + '</i><span><b><span>Ujian</span> <span data-i18n-skip>' + z.awal + '</span></b><small><span>' + z.nama + '</span> · <span>' + (eI ? esc(eI) : 'Peluang ' + M.irPeluang(p, z.kod) + '%') + '</span></small></span><em data-i18n-skip>' + M.IR.ap + ' AP · RM ' + M.IR.myr.toLocaleString('en') + '</em></button>'; });   // v16.84
@@ -134,6 +135,7 @@
       r = M.jawabSiasat(v); if (W.MyPolitikUndo && W.MyPolitikUndo.kunci) { W.MyPolitikUndo.kunci(); }
     }
     else if (a === 'sambung') { r = U().modal ? await modalSambung() : M.sambung(); }
+    else if (a === 'pra') { r = M.sambung({ pra: v }); }
     else if (a === 'kursus' && U().modal) { r = await modalKursus(); }
     else if (a === 'biasiswa') { r = M.biasiswa(); }
     else if (a === 'ir') { r = M.ujianIr(null, v); }

@@ -1,5 +1,14 @@
 # Catatan Perubahan
 
+## v17.29 — Pepijat pemain dan penambahan kecil (baris 225, 232, 237, 243, 245, 250, 284, 291, 299, 405, 407, 415, 419, 420, 423, 426, 428, 429, 430, 432, 433)
+- **Presiden (433)**: menamakan diri terus di mana-mana kerusi dalam PRU dan PRK, tanpa IP minimum atau jawatankuasa. Kuota gabungan masih terpakai jika parti dalam gabungan.
+- **Solo (430)**: kuota kerusi gabungan (PAS, PKR, DAP, GPS dan lain-lain) tidak terpakai apabila parti bersendirian.
+- **Asas parti (405, 433)**: Gerakan ≥ 10 menaikkan Asas +1 setiap 3 bulan, kekal, maks +20; dikira dalam undi, kerusi PRU dan peta.
+- **Kestabilan kerajaan negeri (429)**: punca: baki 0 daripada kerajaan lama dibawa ke lantikan baharu dan isu lama terus memotong. Kini setiap lantikan bermula 58; 6 bulan pertama tidak jatuh bawah 20; amaran satu bulan sebelum hilang jawatan; panel "Cara menaikkan".
+- **Penjara (420)**, **TYT dan Duta (243, 419)**, **nama MCA/MIC (423)**, **Marudi PDP (291)**, **garam watak baharu (232)**, **keluarga waris (237)**, **MB negeri beraja (284: peluang 2%)**.
+- **Baharu**: js/ibadah.js (umrah, haji), STPM/Matrikulasi, pendapatan media sosial, rawatan luar negara dan pemangku, nama isteri 2 hingga 4, calon Barat, 5 Bahagian sebulan, 12 projek mega setahun, bajet parti 60% dana awal tahun, gelaran negeri lain tanpa had 3.
+- Ujian: 481 ujian unit; tools/ujian-tahun-baharu.js.
+
 ## v17.28 — Pembetulan pepijat (baris 404, 406, 409, 413)
 - `js/parti-sendiri.js` `betulKawasan`: parti sendiri bekas PBB, PRS, SUPP, PDP dan PSB menggunakan Parlimen sebenar (contoh Gedong → Batang Sadong), termasuk kod, Bahagian pertama dan kerusi MP dalam simpanan lama.
 - `js/jemaah.js`: setiap parti rakan ada sekurang-kurangnya dua calon menteri.

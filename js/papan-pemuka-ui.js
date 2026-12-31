@@ -45,7 +45,7 @@
       });
     });
     x = cuba(function () { return W.MyPolitikGLC.getGLC(p).jawatan; }, null); if (x && x.tamat && x.tamat - i <= HAD.glc) { T(1, 'Perbaharui jawatan GLC', x.tamat - i > 0 ? 'Baki ' + (x.tamat - i) + ' bulan' : 'Tamat bulan ini', 'tindakan', 'media', '', { teks: /GLC/ }); }
-    if (!bebas(p)) {
+    if (!bebas(p) && !(p.tyt && p.tyt.aktif) && !(p.duta && p.duta.aktif)) {   // v17.29 (baris 243, 419)
       cuba(function () { W.MyPolitikMeeting.getKeadaanMesyuarat(p).peringkat.forEach(function (m) { if (m.status !== 'boleh_mula' && m.status !== 'sedang') { return; } T(1, m.nama, m.status === 'sedang' ? 'Sedang berlangsung' : m.tetingkap && m.tetingkap.tamat === parseInt(p.bulan, 10) ? 'Tamat bulan ini' : 'Sudah dibuka', 'mesyuarat'); }); });
       cuba(function () { var aj = W.MyPolitikMesyuarat2.ringkasan(p).ajk; if (aj && aj.status === 'terbuka') { T(1, aj.nama, 'Belum hadir bulan ini', 'mesyuarat', '', '.m2-kad'); } });   // v16.92 (baris 342): mesyuarat bulanan
       if (cuba(function () { return W.MyPolitikDAP.perluSasaran(p); }, false) || cuba(function () { return W.MyPolitikAmanah.perluSasaran(p); }, false)) { T(0, 'Pilih jawatan sasaran', 'Mesyuarat parti', 'pemilihan'); }

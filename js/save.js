@@ -225,7 +225,7 @@
       demografik: { jantina: d.jantina, umur: d.umur, kategori: d.label, kategoriKod: d.kod },
       cawanganInfo: ik.cawanganInfo,
       settings: { currentLang: input.currentLang === 'EN' ? 'EN' : 'BM', difficultyLevel: input.difficultyLevel === 'EASY' || input.difficultyLevel === 'HARDCORE' ? input.difficultyLevel : 'NORMAL' },   // v7.28: dikunci selepas daftar
-      pendidikan: { tahap: ['spm', 'diploma', 'ijazah', 'sarjana', 'phd'].indexOf(input.pendidikan) >= 0 ? input.pendidikan : 'ijazah', bidang: input.bidang === 'islam' && input.pendidikan !== 'spm' ? 'islam' : 'umum' },   // v13.32: bidang pengajian (Dewan Ulamak PAS)
+      pendidikan: { tahap: ['spm', 'stpm', 'matrik', 'diploma', 'ijazah', 'sarjana', 'phd'].indexOf(input.pendidikan) >= 0 ? input.pendidikan : 'ijazah', bidang: input.bidang === 'islam' && !/^(spm|stpm|matrik)$/.test(input.pendidikan) ? 'islam' : 'umum' },   // v13.32: bidang pengajian (Dewan Ulamak PAS)
       keahlianJenis: (input.parti === 'PAS' || input.parti === 'BERSATU') && input.keahlianJenis === 'bersekutu' ? 'bersekutu' : undefined,   // v13.89: Ahli Bersekutu BERSATU (Fasal 7.4)   // v13.32: Ahli Bersekutu PAS (Fasal 11(2))   // v13.13: pendidikan tertinggi
       careerBackground: KERJAYA_SAH.indexOf(input.careerBackground) >= 0 ? input.careerBackground : 'korporat',   // v8.12: latar belakang profesional (dikunci)
       avatar: avatarSah(input.avatar) ? input.avatar : (avatarSah(d.kod) ? d.kod : 'pemuda'),   // pilihan watak (kosmetik)
@@ -311,7 +311,7 @@
       try { if (sebelum === null) { s.removeItem(KEY); } else { s.setItem(KEY, sebelum); } } catch (x) { /* abaikan */ }   // pulihkan nilai lama
       return { ok: false, ralat: 'Profil tidak dapat disimpan (storan penuh atau disekat).' };
     }
-    siarkan(profil, meta);
+    tandaGaram(profil); siarkan(profil, meta);
     return { ok: true };
   }
 
@@ -352,7 +352,8 @@
   /* v16.95 (baris 346): semakan ini membaca seluruh teks simpanan; dahulu diulang pada setiap loadPlayer (beratus kali sebulan). Kini hanya bagi teks yang belum pernah dilihat. */
   var bersih = null, bersihAsal = null;   // teks terakhir yang sudah disemak (atau ditulis oleh savePlayer)
   function teksBersih(t) { if (t === bersihAsal) { return bersih; } var b = pulihTeks(t); bersihAsal = t; bersih = b; return b; }
-  function loadPlayer() {
+  function loadPlayer() { var p = bacaPlayer(); tandaGaram(p); return p; }
+  function bacaPlayer() {
     var s = storan();
     if (!s) { return null; }
     var mentah;
@@ -548,8 +549,13 @@
   }
 
   /** Rawak berbenih: seed yang sama memberi turutan yang sama. Dikongsi oleh enjin pemilihan dan mesyuarat. */
+  /* v17.29 (baris 232): watak baharu diberi garam rawak semasa mendaftar supaya nama dan cawangan yang sama tidak menghasilkan keluarga dan cerita yang sama. Simpanan lama tiada garam: hasil tidak berubah. */
+  var garamKini = '';
+  function tandaGaram(p) { garamKini = p && typeof p.garam === 'string' ? p.garam : ''; }
+  function garam() { return garamKini; }
+  function garamBaharu() { return Date.now().toString(36) + Math.floor(Math.random() * 1679616).toString(36); }
   function rngBerbenih(seed) {
-    var s = String(seed), h = 1779033703 ^ s.length, i;
+    var s = String(seed) + (garamKini ? '~' + garamKini : ''), h = 1779033703 ^ s.length, i;
     for (i = 0; i < s.length; i++) { h = Math.imul(h ^ s.charCodeAt(i), 3432918353); h = (h << 13) | (h >>> 19); }
     h = Math.imul(h ^ (h >>> 16), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909);
     var a = (h ^= h >>> 16) >>> 0;
@@ -562,7 +568,7 @@
   }
 
   function teksMentah() { try { var s = storan(); return s ? s.getItem(KEY) : null; } catch (e) { return null; } }   // v16.95: untuk cache pembaca (js/parti.js)
-  return { teksMentah: teksMentah, pulihTeks: pulihTeks,
+  return { garam: garam, garamBaharu: garamBaharu, teksMentah: teksMentah, pulihTeks: pulihTeks,
     KEY: KEY,
     gagalSimpan: gagalSimpan,
     rngBerbenih: rngBerbenih,

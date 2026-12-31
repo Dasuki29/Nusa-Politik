@@ -34,7 +34,8 @@
     ROS: { bulan: 6, soalan: 2, asas: 50, pinda: { ap: 2, myr: 5000, peluang: 10 }, kekal: -8, peguam: 12, maks: 95, rayu: { ap: 3, peluang: -15 }, tunggu: 3, mohonSemula: 10 },
     KEKUATAN: { awal: 5, undiMin: 1, undiMaks: 22, menangMP: 6, menangADUN: 3 },
     AHLI: { awal: 1200, aktivis: 2000, dana: 30000 },
-    REKRUT: { ap: 2, ahli: 1500 }, BUKA: { ap: 3, myr: 8000 }, CERAMAH: { ap: 3, kekuatan: 4 },
+    REKRUT: { ap: 2, ahli: 1500 }, BUKA: { ap: 3, myr: 8000 }, HAD_BUKA: 5,   // v17.29 (baris 428): hingga 5 Bahagian sebulan
+    CERAMAH: { ap: 3, kekuatan: 4 },
     PAKATAN: { min: 20, ap: 3, bulanSebelum: 6, asas: 20, skala: 0.8, maks: 75, gagal: -2, kerusiMaks: 5, gab: ['BN', 'PH', 'PN'] },
     OFSET: { solo: -14, soloSkala: 0.12, pakatan: -6, pakatanSkala: 0.06 },
     PUSAT: { wakilBahagian: 5, mt: 19, bonus: 12, bonusPresiden: 42, bonusPerwakilan: 5 }, PENGGAL: 3,
@@ -253,9 +254,11 @@
   function naik(x, n) { var a = x.kekuatan, h = Math.max(a, had(x)); x.kekuatan = clamp(a + n, 0, h); return Math.round((x.kekuatan - a) * 10) / 10; }
   function naikRekrut(k) { return k < 20 ? 2 : 1; }
   function naikBuka(k) { return k < 20 ? 3 : 1; }
+  /** Bilangan Bahagian yang dibuka bulan ini. */
+  function bilBuka(p) { var x = X(p); return x.bukaI === idx(p) ? Number(x.bukaN) || 1 : 0; }
   function semakTindakan(p, id, kod) {
     var x = X(p); if (!adalah(p)) { return 'Hanya untuk parti sendiri.'; } var C = id === 'buka' && kod && PSW() ? PSW().kosBuka(kod) : CONFIG[id === 'rekrut' ? 'REKRUT' : id === 'buka' ? 'BUKA' : 'CERAMAH'];
-    if (id === 'rekrut' && x.rekrutI === idx(p)) { return 'Sudah dibuat bulan ini.'; } if (id === 'buka' && x.bukaI === idx(p)) { return 'Sudah dibuat bulan ini.'; } if (id === 'ceramah' && x.ceramahT === p.tahun) { return 'Sudah dibuat tahun ini.'; }
+    if (id === 'rekrut' && x.rekrutI === idx(p)) { return 'Sudah dibuat bulan ini.'; } if (id === 'buka' && bilBuka(p) >= CONFIG.HAD_BUKA) { return 'Had ' + CONFIG.HAD_BUKA + ' Bahagian sebulan sudah dicapai.'; } if (id === 'ceramah' && x.ceramahT === p.tahun) { return 'Sudah dibuat tahun ini.'; }
     if ((Number(p.ap) || 0) < C.ap) { return 'AP tidak mencukupi.'; } if (C.myr && (Number(p.myr) || 0) < C.myr) { return 'Dana tidak mencukupi.'; } return '';
   }
   function rekrut() {
@@ -275,7 +278,7 @@
   function buka(kod) {
     var p = S().loadPlayer(), e = semakTindakan(p, 'buka', kod), kos = PSW().kosBuka(kod); if (e) { return { ok: false, ralat: e }; }
     var c = null; (belumBuka(p) || []).forEach(function (g) { g.senarai.forEach(function (z) { if (z.kod === kod) { c = z; } }); }); if (!c) { return { ok: false, ralat: 'Pilih kawasan Bahagian baharu.' }; }
-    var x = st(p), n; x.bahagian.push(kod); n = naik(x, naikBuka(x.kekuatan)); x.ahli += 400; x.bukaI = idx(p);
+    var x = st(p), n; x.bahagian.push(kod); n = naik(x, naikBuka(x.kekuatan)); x.ahli += 400; x.bukaN = bilBuka(p) + 1; x.bukaI = idx(p);
     var r = simpanX(x, { ap: -kos.ap, myr: -kos.myr }, ['ps_bahagian', 'Bahagian ' + c.nama + ' ' + x.sk + ' dibuka'], null, true); return r.ok ? { ok: true, mesej: 'Bahagian ' + c.nama + ' dibuka. Kekuatan +' + n + '.' } : { ok: false, ralat: r.ralat };
   }
 
@@ -376,6 +379,6 @@
 
   return { betulKawasan: betulKawasan, baikiKawasan: baikiKawasan, CORAK: CORAK, WARNA_B: WARNA_B, LETAK: LETAK, sahGambar: sahGambar, bersihBd: bersihBd, benderaSVG: benderaSVG, benderaURI: benderaURI, benderaPemain: benderaPemain, semakBendera: semakBendera, tukarBendera: tukarBendera, kitaran: kitaran, semakPindaTempoh: semakPindaTempoh, pindaTempoh: pindaTempoh, catatKuat: catatKuat, KOD: KOD, CONFIG: CONFIG, SIMBOL: SIMBOL, BENTUK: BENTUK, WARNA: WARNA, WARNA_S: WARNA_S, DASAR: DASAR, FASAL: FASAL, PENAJA: PENAJA, JAWATAN: JAWATAN, sarawak: sarawak, cukupKawasan: cukupKawasan, adalah: adalah, menunggu: menunggu, logoSVG: logoSVG, logoURI: logoURI, semakNama: semakNama, syarat: syarat, sekatan: sekatan,
     bolehMohon: bolehMohon, kesan: kesan, calonPenaja: calonPenaja, peluang: peluang, mohon: mohon, soalanAktif: soalanAktif, jawab: jawab, rayu: rayu, peluangRayu: peluangRayu, semakMohonSemula: semakMohonSemula, mohonSemula: mohonSemula, batal: batal, lancar: lancar,
-    kekuatan: kekuatan, tahap: tahap, undiParti: undiParti, had: function (p) { return had(X(p)); }, naikRekrut: naikRekrut, naikBuka: naikBuka, semakTindakan: semakTindakan, rekrut: rekrut, ceramah: ceramah, belumBuka: belumBuka, buka: buka, kawasan: kawasan, sebabKuota: sebabKuota, ofset: ofset, ofsetDasar: ofsetDasar, lawan: lawan, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN,
+    kekuatan: kekuatan, tahap: tahap, undiParti: undiParti, had: function (p) { return had(X(p)); }, naikRekrut: naikRekrut, naikBuka: naikBuka, bilBuka: bilBuka, semakTindakan: semakTindakan, rekrut: rekrut, ceramah: ceramah, belumBuka: belumBuka, buka: buka, kawasan: kawasan, sebabKuota: sebabKuota, ofset: ofset, ofsetDasar: ofsetDasar, lawan: lawan, kerusiParlimen: kerusiParlimen, kadarDUN: kadarDUN,
     adalahTahunPemilihan: adalahTahunPemilihan, tahunSeterusnya: tahunSeterusnya, tahunLepas: tahunLepas, ringkasPusat: ringkasPusat, bonusPusat: bonusPusat, pakatanSah: pakatanSah, peluangPakatan: peluangPakatan, kerusiPakatan: kerusiPakatan, semakPakatan: semakPakatan, runding: runding, prosesBulan: prosesBulan, namaKod: namaKod };
 });

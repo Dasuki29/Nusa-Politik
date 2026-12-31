@@ -27,7 +27,7 @@
   function belanja(k) {
     var g = k.bajet ? Math.round(k.belanja / k.bajet * 100) : 0;
     return '<h4>📣 Program parti</h4><p class="note">1 AP. Satu program sebulan.</p><div>' + k.pilihProgram.map(function (q) { return op('program:' + q.id, q.ikon, q.nama, [K.rm(q.kos), q.tahunan ? 'Setahun sekali' : q.had ? 'Tiga kali setahun' : '', q.sebab], q.kesan, !!q.sebab); }).join('') + op('calon', '🗳️', 'Dana calon pilihan raya', [K.rm(k.calon.kos), k.calon.sebab], 'Populariti PRU +3', !!k.calon.sebab) + '</div>' +
-      '<h4>🗓️ Bajet tahunan</h4><div>' + kv('Dirancang', K.rm(k.bajet)) + kv('Sudah dibelanja', K.rm(k.belanja)) + '</div>' + bar('Digunakan', g, g + '%') + '<p class="note">Disember: dalam bajet Perwakilan +1, melebihi bajet Perwakilan −3.</p>';
+      '<h4>🗓️ Bajet tahunan</h4><div>' + kv('Dirancang', K.rm(k.bajet)) + kv('Sudah dibelanja', K.rm(k.belanja)) + '</div>' + bar('Digunakan', g, g + '%') + '<p class="note">Bajet mengikut 60% dana parti pada awal tahun.</p><p class="note">Disember: dalam bajet Perwakilan +1, melebihi bajet Perwakilan −3.</p>';
   }
   function bend(k) { return '<div class="kn-h"><i aria-hidden="true">🧮</i><div><b data-i18n-skip data-jenama-skip>' + esc(k.bend.nama) + '</b><small>Bendahari parti</small></div></div>' + bar('Kecekapan', k.bend.cekap) + bar('Integriti', k.bend.integriti) + '<p class="note">Bendahari cekap menambah kutipan. Integriti rendah menambah risiko ketirisan.</p>'; }
   function kad(p) {

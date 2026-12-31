@@ -43,6 +43,13 @@
       for (f in b) { if (m[f] === undefined) { m[f] = b[f]; } }
       for (f in def.meter) { if (m.bonus[f] === undefined) { m.bonus[f] = 0; } }
       for (f in def.dasar) { if (m.dasar[f] === undefined) { m.dasar[f] = def.dasar[f].lalai; } }
+      if (def.lantikan) {                                                              // v17.29 (baris 429): penggal baharu bermula dengan meter baharu, bukan baki kerajaan lama
+        var kl = def.lantikan(p || {}); if (kl && m.lantik !== kl) {
+          if (m.lantik === undefined) { if (p && p[def.kunci]) { m.kestabilan = Math.max(Number(m.kestabilan) || 0, 45); } }
+          else { for (f in def.meter) { if (!def.meter[f].asas) { continue; } m[f] = def.meter[f].awal; m.bonus[f] = 0; } m.isu = null; m.lalu = null; m.mula = 0; }
+          m.lantik = kl; m.sejakLantik = idx(p || {}); m.goyah = 0;
+        }
+      }
       if (def.mula && !m.mula) { def.mula(m, p || {}); m.mula = 1; }                  // v13.84: nilai awal ikut keadaan pemain
       return m;
     }
@@ -154,11 +161,11 @@
         m[k] = clamp(bulat(k, m[k] + (clamp(sas, M.min, M.maks) - m[k]) * (M.alir == null ? 0.2 : M.alir)), M.min, M.maks);
         if (M.desimal === 0 || !M.desimal) { m[k] = Math.round(m[k]); }
       }
-      if (m.isu) {
+      if (m.isu && on) {   // v17.29: isu tidak menjejaskan meter selepas pemain meninggalkan pejabat
         var I = def.isu[m.isu.id]; m.isu.bulan += 1; guna(p, m, I.abai, ctx, false);
         if (I.tamat && m.isu.bulan >= I.tamat) { if (on) { ev.push({ jenis: 'kabinet', mesej: 'Isu berlalu: ' + I.nama + '.' }); } m.isu = null; }
         else if (on) { ev.push({ jenis: 'kabinet', mesej: 'Isu belum diselesaikan: ' + I.nama + '.' }); }
-      } else if (on && r() < (typeof def.isuPeluang === 'function' ? def.isuPeluang(m, p) : def.isuPeluang)) {
+      } else if (!on) { m.isu = null; } else if (r() < (typeof def.isuPeluang === 'function' ? def.isuPeluang(m, p) : def.isuPeluang)) {
         var ks = Object.keys(def.isu), id = ks[Math.floor(r() * ks.length)]; m.isu = { id: id, bulan: 0 };
         ev.push({ jenis: 'kabinet', mesej: 'Isu baharu: ' + def.isu[id].nama + '. Buat keputusan di ' + def.pejabat + '.' });
       }
@@ -176,7 +183,7 @@
 
     function ringkasan(p) {
       var m = get(p), ini = idx(p), l = m.lalu || {};
-      var meter = Object.keys(def.meter).map(function (k) { var M = def.meter[k]; return { kod: k, nama: M.nama, nilai: m[k], unit: M.unit || '', isi: M.isi ? M.isi(m[k]) : m[k], arah: l[k] == null ? 0 : bulat(k, m[k] - l[k]), bahaya: !!(M.bahaya && M.bahaya(m[k])), nota: M.nota || '' }; });
+      var meter = Object.keys(def.meter).map(function (k) { var M = def.meter[k]; return { kod: k, nama: M.nama, nilai: m[k], unit: M.unit || '', isi: M.isi ? M.isi(m[k]) : m[k], arah: l[k] == null ? 0 : bulat(k, m[k] - l[k]), cara: M.cara || '', bahaya: !!(M.bahaya && M.bahaya(m[k])), nota: M.nota || '' }; });
       var tambah = def.dana.bulan + (m.danaTambah || 0); for (var kod in def.dasar) { tambah += pilihanDasar(kod, m.dasar[kod]).dana || 0; }
       if (def.ubahDana) { tambah = def.ubahDana(tambah, m, p); }
       var I = m.isu ? def.isu[m.isu.id] : null;

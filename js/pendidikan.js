@@ -33,6 +33,8 @@
 
   var TAHAP = [
     { kod: 'spm', nama: 'SPM', ikon: '📗' },
+    { kod: 'stpm', nama: 'STPM', ikon: '📗', myr: 1500, bulan: 18, reputasi: 0, lobi: 0, pra: true },         // v17.29 (baris 225): laluan terus ke Ijazah
+    { kod: 'matrik', nama: 'Matrikulasi', ikon: '📗', myr: 1000, bulan: 12, reputasi: 0, lobi: 0, pra: true },
     { kod: 'diploma', nama: 'Diploma', ikon: '📙', myr: 8000, bulan: 18, reputasi: 1, lobi: 0 },
     { kod: 'ijazah', nama: 'Ijazah Sarjana Muda', ikon: '🎓', myr: 20000, bulan: 36, reputasi: 1, lobi: 0.02 },
     { kod: 'sarjana', nama: 'Sarjana', ikon: '📘', myr: 25000, bulan: 24, reputasi: 2, lobi: 0.04 },
@@ -119,7 +121,7 @@
     for (var k in b) { if (x[k] === undefined) { x[k] = b[k]; } }
     x.tahap = tahapSah(x.tahap);
     if (!Array.isArray(x.sejarah)) { x.sejarah = []; }
-    if (!Array.isArray(x.ijazah)) { x.ijazah = TAHAP.slice(1, indeks(x.tahap) + 1).map(function (t) { return { tahap: t.kod, bidang: 'umum', inst: 'ipta' }; }); x.v81 = true; }   // v14.81: ijazah tidak dipilih = Pengajian Am (tiada kelebihan)
+    if (!Array.isArray(x.ijazah)) { x.ijazah = TAHAP.slice(1, indeks(x.tahap) + 1).filter(function (t) { return !t.pra || t.kod === x.tahap; }).map(function (t) { return { tahap: t.kod, bidang: 'umum', inst: 'ipta' }; }); x.v81 = true; }   // v14.81: ijazah tidak dipilih = Pengajian Am (tiada kelebihan)
     if (!x.v81) {   // v14.81: pindah ijazah v14.76 yang dijana automatik (Sains Politik / UKM tanpa rekod "Tamat … (bidang, institusi)")
       x.ijazah.forEach(function (e) {
         var nm = cari(e.tahap).nama, sebenar = x.sejarah.some(function (s0) { return String(s0 && s0.teks || '').indexOf('Tamat ' + nm + ' (') === 0; });
@@ -135,7 +137,10 @@
   function rekod(d, p, teks) { d.sejarah = d.sejarah.concat([{ tahun: p.tahun, bulan: p.bulan, teks: teks }]).slice(-10); }
 
   /** Tahap seterusnya (objek TAHAP) atau null jika sudah PhD. */
-  function seterusnya(p) { var i = indeks(getPendidikan(p).tahap); return i >= 0 && i < TAHAP.length - 1 ? TAHAP[i + 1] : null; }
+  function seterusnya(p) { var i = indeks(getPendidikan(p).tahap); if (i < 0 || i >= TAHAP.length - 1) { return null; } if (TAHAP[i].kod === 'spm') { return cari('diploma'); } return TAHAP[i].pra ? cari('ijazah') : TAHAP[i + 1]; }
+  /** v17.29: STPM dan Matrikulasi hanya selepas SPM. */
+  function praSiswazah(p) { return getPendidikan(p).tahap === 'spm' ? TAHAP.filter(function (t) { return t.pra; }) : []; }
+  function aras(kod) { return { spm: 0, stpm: 1, matrik: 1, diploma: 1, ijazah: 2, sarjana: 3, phd: 4 }[kod] || 0; }
   function dr(p) { return getPendidikan(p).tahap === 'phd'; }
   /* v16.81 (baris 317), v16.84 (baris 328): gelaran profesional selepas lulus ujian. ANDAIAN: umur, bayaran dan peluang ialah angka permainan; badan pendaftar sebenar mempunyai syarat sendiri. */
   var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03, glc: { padan: 0.1, lain: 0.04 }, papar: 2 };
@@ -179,9 +184,10 @@
   /** v14.76: pilihan pengajian: institusi dan bidang yang dibenarkan untuk tahap seterusnya. */
   /** v16.72: tahap yang boleh diambil kali kedua dalam bidang lain (ijazah sebenar sahaja). */
   function tahapKedua(p) { var l = asli(p); return ['ijazah', 'sarjana', 'phd'].filter(function (k) { var n = l.filter(function (x) { return x.tahap === k; }).length; return n >= 1 && n < PDK.KEDUA.maks; }).map(cari); }
-  function sasaran(p, o) { return o && o.kedua ? tahapKedua(p).filter(function (t) { return t.kod === o.kedua; })[0] || null : seterusnya(p); }
+  function sasaran(p, o) { if (o && o.pra) { return praSiswazah(p).filter(function (t) { return t.kod === o.pra; })[0] || null; } return o && o.kedua ? tahapKedua(p).filter(function (t) { return t.kod === o.kedua; })[0] || null : seterusnya(p); }
   function pilihanSambung(p, o) {
     var n = sasaran(p, o), dua = !!(o && o.kedua); if (!n) { return null; }
+    if (n.pra) { return { tahap: n, bidang: cariB('umum'), inst: cariI('ipta'), mod: 'separuh', myr: n.myr, bulan: n.bulan, ap: 1, stres: 1, sebab: '' }; }   // v17.29
     var ni = indeks(n.kod), mod = o && o.mod === 'jauh' ? 'jauh' : 'separuh', b = cariB(o && o.bidang), i = cariI(o && o.inst);
     var sebab = '';
     if (b.tersembunyi || i.tersembunyi) { sebab = 'Pilihan tidak sah.'; }
@@ -305,7 +311,7 @@
   function risikoPalsu(p, d) { var c = (d || getPendidikan(p)).ijazah.filter(function (x) { return x.kilang; }).length, Kb = KB(), k = Kb && Kb.getKabinet ? Kb.getKabinet(p) : null; return c * PDK.KILANG.risiko * (k && k.hasGovernmentRole && PDK.TINGGI.indexOf(k.roleLevel) >= 0 ? PDK.KILANG.gandaTinggi : 1); }
   function buangPalsu(d, p) {
     d.ijazah = d.ijazah.filter(function (x) { return !x.kilang; }); var ada = d.ijazah.slice(); d.tahap = ada.length ? ada[0].tahap : d.asalTahap || 'spm'; ada.forEach(function (x) { if (indeks(x.tahap) > indeks(d.tahap)) { d.tahap = x.tahap; } });
-    if (d.belajar && indeks(d.belajar.ke) > indeks(d.tahap) + 1) { d.belajar = null; } d.terbongkar = { tahun: p.tahun, bulan: p.bulan }; d.siasat = null;
+    if (d.belajar && aras(d.belajar.ke) > aras(d.tahap) + 1) { d.belajar = null; } d.terbongkar = { tahun: p.tahun, bulan: p.bulan }; d.siasat = null;
   }
   function dalamParti(p) { var e = p.etika || {}; return !!p.parti && !p.mulaBebas && e.status !== 'dipecat' && !(p.duta && p.duta.aktif) && !(p.tyt && p.tyt.aktif); }
   /** Hukuman parti supaya jumlah perubahan Reputasi tepat seperti n. jenis: 'amaran' | 'digantung'. */
@@ -425,14 +431,14 @@
   function ringkasan(p) {
     var d = getPendidikan(p), t = cari(d.tahap), b = d.belajar ? cari(d.belajar.ke) : null;
     return { tahap: t.kod, nama: t.nama, ikon: t.ikon, dr: d.tahap === 'phd', belajar: b ? { kod: b.kod, nama: b.nama, bulan: d.belajar.bulan, jumlah: d.belajar.jumlah || b.bulan } : null,
-      seterusnya: seterusnya(p), status: statusSambung(p), kehormat: d.kehormat, bonusLobi: Math.round(bonusLobi(p) * 100),
+      seterusnya: seterusnya(p), pra: praSiswazah(p), status: statusSambung(p), kehormat: d.kehormat, bonusLobi: Math.round(bonusLobi(p) * 100),
       ijazah: d.ijazah.map(function (x) { var t0 = cari(x.tahap), b0 = cariB(x.bidang), i0 = x.kilang ? { nama: 'universiti meragukan', ikon: '⚠️' } : cariI(x.inst); return { tahap: t0.nama, ikon: t0.ikon, bidang: b0.nama, bidangIkon: b0.ikon, inst: i0.nama, kilang: !!x.kilang, topik: x.topik }; }),
       bahasa: d.bahasa, kursus: d.kursus, kepimpinan: !!d.kepimpinan, akademik: d.akademik, peristiwa: d.peristiwa ? PERISTIWA.filter(function (x) { return x.id === d.peristiwa.id; })[0] : null,
       perluTopik: perluTopik(p), topik: d.belajar ? cariB(d.belajar.bidang).topik : [], belajarInfo: d.belajar ? { bidang: cariB(d.belajar.bidang).nama, inst: cariI(d.belajar.inst).nama, mod: d.belajar.mod, topik: d.belajar.topik || null, viva: d.belajar.viva || null } : null,
       bidangDimiliki: BIDANG.filter(function (b) { return !b.tersembunyi && asli(p).some(function (x) { return x.bidang === b.kod; }); }), instDimiliki: instDimiliki(p).filter(function (v, i, a) { return !v.tersembunyi && a.indexOf(v) === i; }),
       bonusDebat: Math.round(bonusDebat(p) * 100), terpelajar: terpelajar(p), kedua: tahapKedua(p), siasat: d.siasat || null, risikoPalsu: Math.round(risikoPalsu(p, d) * 1200), bonusLantikan: bonusLantikan(p), kilang: d.ijazah.some(function (x) { return x.kilang; }), terbongkar: d.terbongkar || null, biasiswa: statusBiasiswa(p) };
   }
-  return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, dr: dr, PROF: PROF, profMilik: profMilik, awalanProf: awalanProf, bonusGLC: bonusGLC, IR: IR, ir: ir, irAda: irAda, irPeluang: irPeluang, semakIr: semakIr, ujianIr: ujianIr, bonusLobi: bonusLobi,
+  return { CONFIG: CONFIG, TAHAP: TAHAP, tahapSah: tahapSah, getPendidikan: getPendidikan, seterusnya: seterusnya, praSiswazah: praSiswazah, dr: dr, PROF: PROF, profMilik: profMilik, awalanProf: awalanProf, bonusGLC: bonusGLC, IR: IR, ir: ir, irAda: irAda, irPeluang: irPeluang, semakIr: semakIr, ujianIr: ujianIr, bonusLobi: bonusLobi,
     statusSambung: statusSambung, sambung: sambung, tangguh: tangguh, prosesBulan: prosesBulan, ringkasan: ringkasan,
     terpelajar: terpelajar, tahapKedua: tahapKedua, risikoPalsu: risikoPalsu, jawabSiasat: jawabSiasat,
     BIDANG: BIDANG, INSTITUSI: INSTITUSI, PDK: PDK, PERISTIWA: PERISTIWA, pilihanSambung: pilihanSambung, statusKilang: statusKilang, beliKilang: beliKilang, perluTopik: perluTopik, pilihTopik: pilihTopik,
