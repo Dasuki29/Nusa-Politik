@@ -34,6 +34,6 @@ st=await pg.evaluate(()=>MyPolitikPejabatPM.getPPM(MyPolitikSave.loadPlayer()).m
 semak(await pg.$eval('[data-ppm="mod"][data-id^="ganti|"]',e=>e.disabled),'ganti dikunci tanpa Jemaah');
 await klik('[data-ppm="tab"][data-id="bajet"]');await bocor('Bajet');await klik('[data-ppm="tema"][data-id="berhemat"]');await klik('[data-ppm="laras"][data-id="pendidikan|1"]');await shot('bajet');
 await klik('[data-ppm="lulus"]');st=await pg.evaluate(()=>MyPolitikPejabatPM.getPPM(MyPolitikSave.loadPlayer()).bajet);semak(st.lulus===2027&&st.tema==='berhemat'&&st.laras.pendidikan===5,'Bajet: '+JSON.stringify(st));await bocor('Bajet lulus');
-await klik('[data-ppm="tab"][data-id="kuasa"]');semak(!!(await pg.$('[data-pm="darurat"]')),'Kuasa: darurat');
+await klik('[data-ppm="tab"][data-id="kuasa"]');semak(!!(await pg.$('.kdn-ag [data-ppm="tab"][data-id="krisis"]')),'Kuasa: darurat');
 semak(!err.length,'Ralat JavaScript: '+err.join(' | '));
 await br.close();srv.close();if(gagal.length){console.log('GAGAL:\n - '+gagal.join('\n - '));process.exit(1);}else{console.log('Ujian Pejabat PM lulus.');}})();

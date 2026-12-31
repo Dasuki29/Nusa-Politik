@@ -730,6 +730,7 @@
     if (ev2.length) { ev = ev.concat(ev2); p = S().loadPlayer(); pru = getPRU(p); }
     var ev3 = bulan78(p, pru, r); if (ev3.length) { ev = ev.concat(ev3); p = S().loadPlayer(); pru = getPRU(p); }   // v14.78: penyata & petisyen
     if (pru.aktif) { return { peristiwa: ev }; }
+    var PMd = modul('MyPolitikPM', 'pm.js'); if (PMd && PMd.daruratAktif && PMd.isPrimeMinister(p) && PMd.daruratAktif(p)) { return { peristiwa: ev }; }   // v17.01: PRU ditangguh semasa darurat
     var jadual = pru.tahunPRU * 12 + pru.bulanPRU;
     if (now >= jadual) { var a = isytihar('tamat_penggal', o); return { peristiwa: ev.concat(a.peristiwa) }; }
     if (!pru.krisisSudah && now - pru.mulaIdx >= CONFIG.KRISIS.minBulan && now < jadual - 3 && r() < CONFIG.KRISIS.peluang) {
@@ -1519,6 +1520,7 @@
     var KPn = modul('MyPolitikKerusiParti', 'kerusi-parti.js'), fkN = KPn && KPn.faktorNasional ? KPn.faktorNasional(p) : 1;   // v14.89: Rundingan Kerusi Gabungan (+-8% kerusi parti, bertukar dengan rakan)
     if (fkN !== 1 && rakan > 0) { var pB = clamp(bulat(parti * fkN), 0, parti + rakan); rakan = Math.max(0, rakan - (pB - parti)); parti = pB; }
     var JRn = p && modul('MyPolitikJatuhRakan', 'jatuh-rakan.js'); if (JRn) { var jrN = JRn.faktorNasional(p, parti, rakan); parti = jrN.parti; rakan = jrN.rakan; }   // v16.68 (baris 190)
+    var PKt = p && p.pikat ? modul('MyPolitikPikatParti', 'pikat-parti.js') : null; if (PKt) { rakan = PKt.faktorNasional(p, parti, rakan).rakan; }   // v17.02 (baris 347)
     if (p && modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').ahliKecil(p)) { var sG = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').asing(p, parti, rakan, pop, p.tahun, p.bulan, adaMP); parti = sG.parti; rakan = sG.rakan; }   // v16.13
     var status = parti >= N.MAJORITI ? 'MAJORITI' : (parti + rakan >= N.MAJORITI ? 'GABUNGAN' : 'PEMBANGKANG');
     var kongsi = rakan > 0 ? parti / (parti + rakan) : 1;

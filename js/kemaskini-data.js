@@ -17,6 +17,14 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.02', t:'2026-12-31', r:['Pikat parti daripada gabungan lain','Win over parties from other coalitions'], b:[
+      {i:'🧲',w:1,ke:'tindakan:parti',t:['Pikat parti lain','Win over another party'],d:['Presiden UMNO, PAS atau PKR boleh membawa satu parti masuk. Tunaikan janji, atau mereka keluar semula.','The UMNO, PAS or PKR President can bring in a party. Keep your promises, or they leave again.']}
+    ], f:[] },
+    { v:'v17.01', t:'2026-12-31', r:['Rusuhan, darurat dan gelombang kedua wabak','Riots, emergencies and a second outbreak wave'], b:[
+      {i:'📢',w:1,ke:'tindakan:kerajaan',t:['Kemarahan rakyat','Public anger'],d:['Harga naik, janji dimungkiri dan menteri lemah boleh membawa kepada rusuhan. Bertindak awal sebagai PM.','Rising prices, broken promises and weak ministers can lead to riots. Act early as PM.']},
+      {i:'🛑',w:2,ke:'tindakan:kerajaan',t:['Permohonan darurat','Emergency request'],d:['Untuk krisis tahap 80 ke atas. Tiga langkah setiap mesyuarat, tetapi Populariti turun setiap bulan.','For crises at level 80 or above. Three measures per meeting, but Popularity falls monthly.']},
+      {i:'🦠',w:3,t:['Gelombang kedua wabak','Second outbreak wave'],d:['Wabak boleh merebak semula. Pilih sekatan penuh, sekatan separa atau percepat vaksin.','An outbreak can return. Choose a full lockdown, a partial lockdown or faster vaccines.']}
+    ], f:[] },
     { v:'v17.00', t:'2026-12-31', r:['PRU tidak lagi berulang beberapa kali setahun','Elections no longer repeat several times a year'], b:[], f:[
       ['PRU berulang: tarikan sokongan lama tidak lagi dibawa ke kerajaan baharu.','Repeat elections: old withdrawn support no longer carries into a new government.'],
       ['Tiada usul tidak percaya dalam 12 bulan pertama selepas pilihan raya.','No confidence motions in the first 12 months after an election.'],

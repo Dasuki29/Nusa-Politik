@@ -161,6 +161,7 @@
     var prk = getPRK(p), r = rng(o);
     prk.sentimen = r1(clamp((Number(prk.sentimen) || 0) * CONFIG.SENTIMEN_SUSUT + antara(r, -CONFIG.SENTIMEN_RAWAK, CONFIG.SENTIMEN_RAWAK), -CONFIG.SENTIMEN_MAKS, CONFIG.SENTIMEN_MAKS));
     simpan(prk, {});
+    var PMd = modul('MyPolitikPM', 'pm.js'); if (PMd && PMd.daruratAktif && PMd.isPrimeMinister(p) && PMd.daruratAktif(p)) { return { peristiwa: [] }; }   // v17.01
     var w = p.prkWaris; if (w) {   // v16.85 (baris 328): kerusi yang dikosongkan ibu atau bapa
       if (idx(p) < w.i) { return { peristiwa: [] }; }
       var t = PRU().getPRU(p).aktif ? { peristiwa: [] } : triggerByElection({ paksa: true, jenis: w.jenis, sebab: w.sebab, pertahan: true, waris: w, rng: o && o.rng });

@@ -209,6 +209,8 @@ Modul utama dalam `js/`:
 | `js/disiplin-ahli.js`, `js/disiplin-ahli-ui.js` | Presiden: surat tunjuk sebab, gantung, pecat ahli |
 | `js/rumah-tangga.js`, `js/rumah-tangga-ui.js` | Agama, giliran isteri, perceraian, rujuk |
 | `js/awan.js`, `js/awan-ui.js`, `js/awan-config.js` | Simpanan awan pilihan: log masuk Google, segerak, konflik, versi lama |
+| `js/darurat.js`, `js/darurat-ui.js` | Kemarahan rakyat, rusuhan dan darurat (v17.01) |
+| `js/pikat-parti.js`, `js/pikat-parti-ui.js` | Presiden parti ketua gabungan memikat parti lain (v17.02) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -445,6 +447,8 @@ node tools/ujian-goyah-rayuan-disiplin.js   # MP goyah, Mahkamah Rayuan, tindaka
 node tools/ujian-rumah-tangga.js   # agama, isteri, perceraian, umur di iPad
 node tools/ujian-awan.js   # enjin simpanan awan (pelayan tiruan, beberapa peranti)
 node tools/ujian-awan-ui.js   # log masuk, konflik, pengumuman
+node tools/ujian-darurat.js   # rusuhan, darurat, gelombang kedua wabak (v17.01)
+node tools/ujian-pikat-parti.js   # pikat parti lain (v17.02)
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

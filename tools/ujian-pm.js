@@ -48,11 +48,10 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.click('[data-pm="tuntutan"][data-id="tolak"]'); await pg.waitForTimeout(300);
   semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().pm.tuntutan === null), 'tuntutan dijawab');
   await pg.click('[data-ppm="tab"][data-id="kuasa"]'); await pg.waitForTimeout(300);   // v14.36: sub-tab Kuasa
-  semak(/Isytihar darurat/.test(await pg.evaluate(() => document.body.innerText)), 'Kuasa: darurat');
+  semak(/Permohonan darurat/.test(await pg.evaluate(() => document.body.innerText)), 'Kuasa: darurat');
   await pg.click('[data-pm="agih"][data-id="borneo"]'); await pg.waitForTimeout(300);
   semak(await pg.$$eval('[data-pm="agih"]:not([disabled])', (l) => l.length) === 0, 'agih dikunci');
-  await pg.click('[data-pm="darurat"]'); await pg.waitForTimeout(300);
-  semak(await pg.evaluate(() => MyPolitikPM.daruratAktif(MyPolitikSave.loadPlayer())), 'darurat aktif');
+  await pg.click('.kdn-ag [data-ppm="tab"][data-id="krisis"]'); await pg.waitForTimeout(300); semak(await pg.$('.ppm-isi .kn'), 'pautan darurat membuka Krisis');   // v17.01
   await pg.evaluate(() => { const p = MyPolitikSave.loadPlayer(); p.pm.tuntutan = { blok: 'rakan', jenis: 'jawatan', bulan: 0 }; p.pm.blok.rakan.tarik = true; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { pm: p.pm } }); MyPolitikPejabatPMUI.tab('ringkasan'); MyPolitikI18n.setLanguage('EN'); });
   await pg.waitForTimeout(700); await pg.click('[data-tab="tindakan"]:visible').catch(() => {}); await pg.waitForTimeout(400);
   const b1 = await pg.evaluate(([src]) => { const re = new RegExp(src + "|\\b(sebulan|juta|bilion|kepuasan|kestabilan|krisis|kerusi|blok|ambang|lebihan|darurat|tuntutan|sokongan|rakan)\\b", "i"), out = []; const s = document.querySelector(".kdn-m").closest('section'); const w = document.createTreeWalker(s, 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t)) { out.push(t); } } return out; }, [BM.source]);

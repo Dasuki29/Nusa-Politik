@@ -24,7 +24,7 @@
   }
   function kad(p) {
     if (!PM.isPrimeMinister(p)) { return ''; }
-    var r = PM.ringkasan(p), C = PM.CONFIG, h = '', n = r.parliamentaryMajority, J = C.JAWAB, A = C.AGIH, T = C.TEGAS, D = C.DARURAT;
+    var r = PM.ringkasan(p), C = PM.CONFIG, h = '', n = r.parliamentaryMajority, J = C.JAWAB, A = C.AGIH, T = C.TEGAS;
     h += '<div class="mof-stat">' + meter('Majoriti Parlimen', (n === null ? '—' : n) + ' / ' + r.jumlah, n === null ? 0 : n / r.jumlah * 100, r.arah.majoriti, n !== null && n < r.ambang, 'ambang ' + r.ambang + (n === null ? '' : n >= r.ambang ? ' · lebihan ' + (n - r.ambang) : ' · kurang ' + (r.ambang - n))) +
       meter('Kestabilan kabinet', r.cabinetStability, r.cabinetStability, r.arah.stabil, r.cabinetStability < C.STABIL_RENDAH) +
       meter('Tahap krisis nasional', r.nationalCrisisLevel, r.nationalCrisisLevel, r.arah.krisis, r.nationalCrisisLevel >= C.KRISIS_TINGGI) + '</div>';
@@ -58,8 +58,7 @@
     h += '<div class="kdn-ag"><div><b>🗳️ Bubar Parlimen</b><p><span>Pulangkan mandat kepada rakyat. Semua jawatan menteri tamat dan PRU bermula.</span> · <span>Perlu perkenan Istana</span></p></div><button type="button" class="btn btn--sm" data-pm="bubar">Buka</button></div>';
     h += '<h3 class="mof-h">🚨 Krisis &amp; langkah drastik</h3>';
     h += '<div class="kdn-ag"><div><b>⚖️ Langkah tegas</b><p>Krisis ' + T.krisis + ' · populariti ' + T.pop + ' · kebebasan sivil KDN ' + T.bebas + ' jika ada · sekali sebulan</p></div><button type="button" class="btn btn--sm" data-pm="tegas"' + (r.tegasBoleh ? '' : ' disabled') + '>Laksana</button></div>';
-    h += '<div class="kdn-ag"><div><b>🛑 Isytihar darurat</b><p>Hanya jika krisis ' + D.minKrisis + ' atau lebih · sekali sepenggal · krisis ' + D.krisis + ' · Usul Tidak Percaya disekat ' + D.bulan + ' bulan · populariti ' + D.pop + ', Reputasi ' + D.reputasi + ', kebebasan sivil ' + D.bebas + ', kestabilan kabinet ' + D.stabil + '</p></div>' +
-      '<button type="button" class="btn btn--sm" data-pm="darurat"' + (r.darurat.boleh ? '' : ' disabled title="' + esc(r.darurat.sebab) + '"') + '>Isytihar</button></div>';
+    h += '<div class="kdn-ag"><div><b>🛑 Permohonan darurat</b><p><span>Pilihan terakhir apabila tahap krisis 80 ke atas.</span> · <span>Perlu perkenan Istana</span></p></div><button type="button" class="btn btn--sm" data-ppm="tab" data-id="krisis">Lihat</button></div>';   // v17.01: js/darurat.js
     h += '<p class="note" style="font-size:.76rem">Pecahan kerusi rakan (60% Semenanjung, 40% Sabah dan Sarawak) ialah anggaran. Darurat ialah mekanik simulasi. Nilai ialah anggaran permainan.</p>';
     return W.MyPolitikPejabatPMUI ? W.MyPolitikPejabatPMUI.bungkus(p, hRingkas, h) : hRingkas + h;
   }

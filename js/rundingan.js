@@ -59,7 +59,7 @@
       : [{ kod: 'PH', slot: 'PH', n: pp.PH }, { kod: kedua, slot: 'PN', n: lain }, { kod: 'GPS', slot: 'PN', n: gps }, { kod: 'GRS', slot: 'PN', n: grs }, { kod: 'BEBAS', slot: 'BEBAS', n: ka.bebas || 0 }];
     return senarai
       .filter(function (x) { return x.n > 0; }).map(function (x) {
-        var k = clamp(Math.round(K[x.kod] + adj), 5, 95), sebab = '';
+        var PKt = p.pikat ? modul('MyPolitikPikatParti', 'pikat-parti.js') : null, k = clamp(Math.round(K[x.kod] + adj + (PKt ? PKt.hubLawan(p, x.kod) : 0)), 5, 95), sebab = '';   // v17.02
         if (restu !== null && restu < CONFIG.PAS.restu) { k = 0; sebab = 'Perlu Restu Majlis Syura sekurang-kurangnya ' + CONFIG.PAS.restu + ' (Perlembagaan PAS, Fasal 39(9)(k)).'; }
         else if (restu !== null && x.kod === 'PH' && restu < CONFIG.PAS.restuPH) { k = 0; sebab = 'Kerjasama dengan PH perlu Restu Majlis Syura sekurang-kurangnya ' + CONFIG.PAS.restuPH + '.'; }
         return { kod: x.kod, slot: x.slot, nama: x.kod === 'BEBAS' && p.tg && p.tg.kini && p.tg.kini.kod === 'SOLO' ? 'Bebas dan bekas rakan' : CONFIG.NAMA[x.kod], n: x.n, kesediaan: k, akarUmbi: (CONFIG.TRADISI[g] || {})[x.kod] || 0, sebab: sebab };

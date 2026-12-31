@@ -23,11 +23,12 @@
   function kepala(a, kecil) { return '<div class="kn-h"><i aria-hidden="true">' + a.krisis.ikon + '</i><div><b>' + esc(a.krisis.nama) + '</b><small>' + kecil + (a.negeri ? ' · <span>' + esc(a.negeri) + '</span>' : '') + '</small></div></div>'; }
   function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
 
-  function pm(r) {
+  function pm(r) { return pm0(r) + (W.NusaDaruratUI ? W.NusaDaruratUI.bahagian(W.MyPolitikSave.loadPlayer()) : ''); }   // v17.01
+  function pm0(r) {
     var a = r.aktif, C = K.CONFIG, h = '';
     if (r.pulih && !a) {
       var x = r.pulih; return fasa(3) + '<div class="kn-h"><span class="kn-gr">' + x.gred + '</span><div><b>✅ Krisis tamat</b><small>' + esc(x.krisis.nama) + '</small></div></div><div>' + kv('Tempoh', x.tempoh + ' bulan') + kv('Belanja', rm(x.belanja)) + kv('Tahap tertinggi', x.puncak) + kv('Populariti', t(x.pop)) + kv('Reputasi', t(x.rep)) + '</div><h4>Pilih pemulihan</h4><div>' +
-        op('pulih:tebat', '🛡️', x.tebatNama, [rm(C.TEBAT.kos), 'Untuk krisis yang sama, 3 tahun'], 'Risiko −50%', !x.tebatBoleh) + op('pulih:baiki', '🏫', 'Baiki sekolah dan klinik', [rm(C.BAIKI.kos)], 'Populariti +3', !x.baikiBoleh) + op('pulih:tamat', '📁', 'Tutup kes', ['Percuma'], '') + '</div>';
+        (x.rusuhan ? op('pulih:siasat', '🔎', 'Suruhanjaya siasatan', ['2 AP', 'Kelemahan kerajaan mungkin terdedah'], 'Integriti +4', !x.siasatBoleh) + op('pulih:peniaga', '🏗️', 'Bantu peniaga yang rugi', [rm(C.PENIAGA.kos)], 'Populariti +4', !x.baikiBoleh) : '') + op('pulih:tebat', '🛡️', x.tebatNama, [rm(C.TEBAT.kos), 'Untuk krisis yang sama, 3 tahun'], 'Risiko −50%', !x.tebatBoleh) + (x.rusuhan ? '' : op('pulih:baiki', '🏫', 'Baiki sekolah dan klinik', [rm(C.BAIKI.kos)], 'Populariti +3', !x.baikiBoleh)) + op('pulih:tamat', '📁', 'Tutup kes', ['Percuma'], '') + '</div>';
     }
     if (!a) { return '<div class="kn-h"><i aria-hidden="true">🟢</i><div><b>Tiada krisis negara</b><small>Agensi akan memberi amaran awal jika ada risiko.</small></div></div>'; }
     if (a.fasa === 'amaran') {
@@ -39,24 +40,26 @@
     if (a.sej.length > 1 || a.sudahMesy) { h += '<div class="kn-g" role="img" aria-label="Tahap krisis setiap bulan">' + a.sej.slice(-5).map(function (n) { return '<i style="height:' + Math.max(28, n) + '%">' + n + '</i>'; }).join('') + '<i class="j" style="height:' + Math.max(28, a.jangka) + '%">' + a.jangka + '?</i></div><p class="note">Bar bergaris ialah jangkaan bulan depan.</p>'; }
     h += '<div>' + kv('Dana kecemasan', 'RM ' + r.dana.toFixed(1) + ' bilion') + '</div>';
     if (a.kejutan) { h += '<div class="banner banner--warn" role="alert"><strong>⚡ Kejutan: <span>' + esc(a.kejutan.nama) + '</span></strong><span>Tahap +12 jika diabaikan.</span></div><div>' + op('kejut:baiki', a.kejutan.ikon, 'Baiki segera', ['RM 0.3 bilion'], 'Tahap 0', !a.baikiBoleh) + op('kejut:negeri', '🏘️', 'Serah kepada kerajaan negeri', ['Hubungan negeri −5'], 'Tahap +8') + '</div>'; }
+    if (a.kes) { h += '<div>' + (a.gelombang === 2 ? '<b>🦠 Gelombang kedua</b>' : '') + kv('Kes sebulan', a.kes.toLocaleString('en')) + kv('Katil hospital', a.katil + '% penuh') + '</div>'; }
     if (a.sudahMesy) { return h + '<p class="note">✅ Kabinet sudah bermesyuarat bulan ini. Kesan dikira pada akhir bulan.</p>'; }
     pilih = pilih.filter(function (i) { return a.langkah.some(function (l) { return l.id === i && !l.sebab; }); });
-    h += '<h4>🏛️ Mesyuarat Kabinet</h4>' + a.kat.kata.map(function (q) { return '<p><b>' + esc(q[0]) + ':</b> <span>“' + esc(q[1]) + '”</span></p>'; }).join('') + '<div class="kn-m"><span>Pilih dua langkah</span><span>' + pilih.length + ' / 2</span></div><div>' + a.langkah.map(function (l) {
-      return op('langkah:' + l.id, l.ikon, l.nama, [rm(l.kos)].concat(l.pop ? ['Populariti ' + t(l.pop) + (l.id === 'media' ? ', kemudian −4' : '')] : [], l.sebab ? [l.sebab] : []), 'Tahap ' + t(-l.turun), !!l.sebab, pilih.indexOf(l.id) >= 0); }).join('') + '</div>' +
-      '<button type="button" class="btn btn--primary btn--block" data-kn="mesy"' + (pilih.length === 2 ? '' : ' disabled') + '>Laksanakan (' + C.MESY_AP + ' AP)</button>';
+    h += '<h4>🏛️ Mesyuarat Kabinet</h4>' + a.kat.kata.map(function (q) { return '<p><b>' + esc(q[0]) + ':</b> <span>“' + esc(q[1]) + '”</span></p>'; }).join('') + '<div class="kn-m"><span>' + (a.pilihMaks === 3 ? 'Pilih sehingga tiga langkah' : 'Pilih dua langkah') + '</span><span>' + pilih.length + ' / ' + a.pilihMaks + '</span></div><div>' + a.langkah.map(function (l) {
+      return op('langkah:' + l.id, l.ikon, l.nama, [rm(l.kos)].concat(l.pop ? ['Populariti ' + t(l.pop) + (l.id === 'media' ? ', kemudian −4' : '')] : [], l.rep ? ['Reputasi ' + t(l.rep)] : [], l.id === 'vaksin2' ? ['Kesan selepas 2 bulan'] : [], l.sebab ? [l.sebab] : []), 'Tahap ' + t(-l.turun), !!l.sebab, pilih.indexOf(l.id) >= 0); }).join('') + '</div>' +
+      '<button type="button" class="btn btn--primary btn--block" data-kn="mesy"' + (pilih.length >= 2 ? '' : ' disabled') + '>Laksanakan (' + C.MESY_AP + ' AP)</button>';
     return h + '<p class="note">Langkah yang diulang kurang berkesan. Tahap naik setiap bulan, paling cepat dalam tiga bulan pertama.</p>';
   }
   function lain(r) {
     var a = r.aktif, h = kepala(a, '<span>Bulan</span> <span>' + a.bulanKe + '</span>') + bar(a);
     if (a.sudahWakil) { return h + '<p class="note">✅ Anda sudah bertindak bulan ini.</p>'; }
     var O = { menteri: [op('buat:cadang', '🗂️', 'Cadang langkah kepada PM', ['1 AP', '65% diterima'], 'Tadbir Urus +3')], mb: [op('buat:negeri', '🏠', 'Urus bantuan negeri', ['1 AP', 'RM 1,000'], 'Akar Umbi +3')], wakil: [op('buat:padang', '🤝', 'Turun padang', ['1 AP', 'RM 500'], 'Akar Umbi +3')],
-      pembangkang: [op('buat:bantu', '🤝', 'Tawar kerjasama', ['1 AP'], 'Reputasi +2'), op('buat:kritik', '📣', 'Kritik kerajaan', ['1 AP', 'Persepsi Negatif +3'], 'Akar Umbi +3')] };
+      pembangkang: a.krisis.id === 'rusuhan' ? [op('buat:bantu', '🕊️', 'Seru bertenang', ['1 AP'], 'Reputasi +3'), op('buat:kritik', '📣', 'Sertai bantahan', ['1 AP', '30% risiko: Reputasi −4'], 'Akar Umbi +5')] : [op('buat:bantu', '🤝', 'Tawar kerjasama', ['1 AP'], 'Reputasi +2'), op('buat:kritik', '📣', 'Kritik kerajaan', ['1 AP', 'Persepsi Negatif +3'], 'Akar Umbi +3')] };
     return h + '<h4>' + { menteri: 'Peranan anda: Menteri', mb: 'Peranan anda: Ketua kerajaan negeri', wakil: 'Peranan anda: Wakil rakyat', pembangkang: 'Peranan anda: Pembangkang' }[a.peranan] + '</h4><div>' + (O[a.peranan] || []).join('') + '</div>';
   }
   /** Kad tab Tindakan: hanya apabila ada sesuatu untuk peranan pemain. */
   function kad(p) {
     try {
-      if (!p || !p.krisisNegara || !(p.krisisNegara.aktif || p.krisisNegara.pulih)) { return ''; }
+      var DR = W.NusaDaruratUI, dr = DR && p ? DR.perlu(p) : false; if (!p || ((!p.krisisNegara || !(p.krisisNegara.aktif || p.krisisNegara.pulih)) && !dr)) { return ''; }
+      if (!p.krisisNegara || !(p.krisisNegara.aktif || p.krisisNegara.pulih)) { return '<section class="card isu-kad kn-kad" data-ss-t="Kemarahan rakyat" data-ss-k="Bertindak sekarang"><p class="isu-label">🚨 Krisis Negara</p><div class="kn">' + DR.bahagian(p) + '</div></section>'; }
       var r = K.keadaan(p), a = r.aktif; if (!r.pulih && (!a || !a.peranan || (a.peranan !== 'pm' && a.fasa === 'amaran'))) { return ''; }
       var kt = r.pulih && !a ? 'Pilih pemulihan' : a.peranan !== 'pm' ? 'Lihat peranan anda' : a.fasa === 'amaran' ? 'Amaran awal' : a.kejutan ? 'Ada kejutan' : a.sudahMesy ? 'Kabinet sudah bermesyuarat' : 'Panggil Mesyuarat Kabinet';
       return '<section class="card isu-kad kn-kad" data-ss-t="' + esc((a || r.pulih).krisis.nama) + '" data-ss-k="' + kt + '"><p class="isu-label">🚨 Krisis Negara</p><div class="kn">' + (r.pm ? pm(r) : lain(r)) + '</div></section>';
@@ -69,11 +72,11 @@
     if (l.length) { h += '<h3 class="mof-h">📚 Rekod krisis</h3><table class="mof-bj"><thead><tr><th>Krisis</th><th>Tahun</th><th>Tempoh</th><th>Gred</th></tr></thead><tbody>' + l.slice(0, 8).map(function (x) { var k = K.cari(x.id); return '<tr><td>' + k.ikon + ' <span>' + esc(k.nama) + '</span></td><td>' + x.tahun + '</td><td>' + x.tempoh + ' bulan</td><td><b>' + x.gred + '</b></td></tr>'; }).join('') + '</tbody></table>'; }
     return h + '<p class="note">Dana kecemasan ditetapkan semula kepada RM 3.0 bilion setiap Januari. Semua krisis dan angka ialah rekaan permainan.</p>';
   }
-  function bil(p) { var r = K.keadaan(p), a = r.aktif; return r.pulih || (a && (a.fasa === 'amaran' ? !a.arahan : !a.sudahMesy || a.kejutan)) ? 1 : 0; }
+  function bil(p) { var r = K.keadaan(p), a = r.aktif; if (W.NusaDaruratUI && W.NusaDaruratUI.bil(p)) { return 1; } return r.pulih || (a && (a.fasa === 'amaran' ? !a.arahan : !a.sudahMesy || a.kejutan)) ? 1 : 0; }
   D.addEventListener('click', function (ev) {
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-kn]') : null; if (!b || b.disabled) { return; }
     var x = b.getAttribute('data-kn').split(':'), r = null;
-    if (x[0] === 'langkah') { var i = pilih.indexOf(x[1]); if (i >= 0) { pilih.splice(i, 1); } else { pilih.push(x[1]); if (pilih.length > 2) { pilih.shift(); } } }
+    if (x[0] === 'langkah') { var i = pilih.indexOf(x[1]); if (i >= 0) { pilih.splice(i, 1); } else { pilih.push(x[1]); if (pilih.length > ((K.keadaan(W.MyPolitikSave.loadPlayer()).aktif || {}).pilihMaks || 2)) { pilih.shift(); } } }
     else if (x[0] === 'arah') { r = K.arahan(x[1]); } else if (x[0] === 'mesy') { r = K.mesyuarat(pilih); if (r.ok) { pilih = []; } } else if (x[0] === 'kejut') { r = K.jawabKejutan(x[1]); }
     else if (x[0] === 'buat') { r = K.bertindak(x[1]); } else if (x[0] === 'pulih') { r = K.pulihkan(x[1]); }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }

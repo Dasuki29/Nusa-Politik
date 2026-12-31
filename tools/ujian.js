@@ -7497,6 +7497,53 @@ ujian('v17.00 pepijat: PRU berulang, agama, nama Dayak, avatar, Tengku dalam akh
   S.clearPlayer();
 });
 
+ujian('v17.01 Kemarahan rakyat, rusuhan, darurat dan gelombang kedua wabak', () => {
+  const D = g.MyPolitikDarurat, K = g.MyPolitikKrisisNegara, PM = g.MyPolitikPM, L = () => S.loadPlayer(), nol = () => 0, satu = () => 0.99; let r;
+  const pm = (o) => { P.kosongkan(); P.daftar({}); P.tetap(Object.assign({ tahun: 2030, bulan: 3, ap: 30, reputasi: 60, myr: 50000, kerusiNasional: { parti: 80, rakan: 60, pembangkang: 80, bebas: 2, kerajaan: true, tahun: 2028, bulan: 3 }, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri', popularitiNasional: 50 } }, o || {})); };
+  const maju = (f) => { const p = L(); P.tetap({ bulan: p.bulan % 12 + 1, tahun: p.bulan === 12 ? p.tahun + 1 : p.tahun, ap: 30 }); return D.prosesBulan({ rng: f || satu }).peristiwa; };
+  pm(); maju(); betul(!D.keadaan(L()).amaran, 'PM biasa tiada bantahan'); betul(/terkawal/.test(D.reda('jumpa').ralat));
+  // kemarahan terkumpul daripada inflasi, janji dan populariti; tindakan sekali sebulan; rusuhan selepas dua bulan panas
+  const teruk = () => { const q = L(), pr = PRU.getPRU(q); pr.manifesto = { ids: [], kemajuan: {}, dinilai: true, hasil: { kekal: 0, ingkar: 3, ringkas: [] }, sejakIdx: 0 }; P.tetap({ pru: pr, mof: Object.assign({}, q.mof, { inflationRate: 7, nationalTreasury: 5 }), kabinet: Object.assign({}, q.kabinet, { popularitiNasional: 10 }) }); };
+  pm(); teruk(); sama(D.punca(L()).harga, 30); sama(D.punca(L()).janji, 27); betul(D.punca(L()).popular > 30); let ev = []; for (let i = 0; i < 3; i++) { ev = ev.concat(maju()); } let k = D.keadaan(L()); betul(k.amaran, 'amaran ' + k.marah); betul(ev.some((e) => /Bantahan/.test(e.mesej))); betul(k.sebab.length >= 3);
+  const m0 = k.marah; r = D.reda('jumpa'); betul(r.ok, r.ralat); sama(D.keadaan(L()).marah, m0 - 15); betul(!D.reda('bantu').ok, 'sekali sebulan'); maju(); const dn = K.ambil(L()).dana; betul(D.reda('bantu').ok); sama(K.ambil(L()).dana, Math.round((dn - 0.4) * 10) / 10);
+  P.tetap({ darurat: { marah: 85, panas: 1 } }); ev = maju(nol); betul(ev.some((e) => e.jenis === 'krisis_negara_mula' && /Rusuhan/.test(e.mesej)), JSON.stringify(ev)); let a = K.keadaan(L()).aktif; sama(a.krisis.id, 'rusuhan'); sama(a.fasa, 'kabinet'); sama(a.peranan, 'pm'); sama(D.keadaan(L()).marah, 20);
+  const rp = L().reputasi; betul(K.mesyuarat(['keras', 'damai']).ok); sama(L().reputasi, rp - 6); betul(!D.keadaan(L()).boleh, 'tahap bawah 80');
+  // darurat
+  const krisis = (id, t, o) => ({ dana: 3, akhir: 0, aktif: Object.assign({ id: id, negeri: 'Selangor', fasa: 'tindakan', tahap: t, puncak: t, mula: L().tahun * 12 + L().bulan - 1, sej: [t], guna: {}, kejutSudah: [] }, o) });
+  pm(); P.tetap({ krisisNegara: krisis('rusuhan', 84) }); sama(D.peluang(L(), 'negeri'), 57); betul(!D.mohon('negara', { rng: satu }).jaya); betul(/2 bulan/.test(D.mohon('negara').ralat)); maju(); maju(); r = D.mohon('negara', { rng: nol }); betul(r.ok && r.jaya, r.ralat); betul(D.aktif(L()) && PM.daruratAktif(L())); sama(D.keadaan(L()).aktif.baki, 6);
+  sama(K.keadaan(L()).aktif.pilihMaks, 3); betul(K.mesyuarat(['polis', 'kurung', 'damai']).ok); betul(!K.mesyuarat(['polis', 'kurung']).ok);
+  const pr = PRU.getPRU(L()); pr.tahunPRU = 2030; pr.bulanPRU = L().bulan; P.tetap({ pru: pr }); PRU.prosesBulan({ rng: satu }); betul(!PRU.getPRU(L()).aktif, 'PRU ditangguh'); const pop = L().kabinet.popularitiNasional; maju(); sama(L().kabinet.popularitiNasional, pop - 2);
+  r = D.lanjutkan({ rng: nol }); betul(r.ok && r.jaya, r.ralat); sama(D.keadaan(L()).aktif.baki, 8); const r0 = L().reputasi; betul(D.tamatkan().ok); sama(L().reputasi, r0 + 3); betul(!PM.daruratAktif(L())); betul(/12 bulan/.test(D.mohon('negeri').ralat)); PRU.prosesBulan({ rng: satu }); betul(!!PRU.getPRU(L()).aktif, 'PRU berjalan selepas darurat');
+  pm(); P.tetap({ krisisNegara: krisis('rusuhan', 90) }); betul(D.mohon('negeri', { rng: nol }).jaya); betul(!PM.daruratAktif(L()), 'negeri: Dewan berjalan'); ev = maju().concat(maju(), maju()); betul(ev.some((e) => /Tempoh darurat tamat/.test(e.mesej))); betul(!D.aktif(L()));
+  // selepas rusuhan
+  pm(); P.tetap({ krisisNegara: { dana: 3, pulih: { id: 'rusuhan', negeri: 'Johor', gred: 'B', belanja: 1, puncak: 60, tempoh: 3, pop: 3, rep: 1 } } }); betul(!K.pulihkan('baiki').ok); r = K.pulihkan('siasat', { rng: satu }); betul(r.ok && /Integriti \+4/.test(r.mesej), r.mesej); sama(L().ap, 28);
+  // pembangkang
+  P.tetap({ kabinet: null, pru: Object.assign({}, PRU.getPRU(L()), { status: { jenis: 'MP', kerusi: 'X', kerajaan: false } }), krisisNegara: krisis('rusuhan', 60) }); const ru = L().reputasi; betul(K.bertindak('kritik', { rng: nol }).ok); sama(L().reputasi, ru - 4); maju(); betul(K.bertindak('bantu').ok); sama(L().reputasi, ru - 1); sama(D.keadaan(L()), null);
+  // wabak: gelombang kedua; vaksin berkesan selepas dua bulan
+  pm(); P.tetap({ krisisNegara: krisis('wabak', 14, { potong: 12 }) }); r = K.prosesBulan({ rng: nol }); betul(r.peristiwa.some((e) => /gelombang kedua/.test(e.mesej)), JSON.stringify(r.peristiwa)); a = K.keadaan(L()).aktif; sama(a.gelombang, 2); betul(a.kes > 0 && a.katil > 50 && a.langkah.some((z) => z.id === 'separa')); const t0 = a.tahap; betul(K.mesyuarat(['separa', 'vaksin2']).ok); sama(K.keadaan(L()).aktif.jangka, t0 + 10 - 14);
+  maju(); K.prosesBulan({ rng: satu }); const t1 = L().krisisNegara.aktif.tahap; maju(); K.prosesBulan({ rng: satu }); sama(L().krisisNegara.aktif.tahap, Math.max(0, t1 + 10 - 30)); S.clearPlayer();
+});
+
+ujian('v17.02 Pikat parti: sasaran, tawaran, rundingan, undian, perpindahan, janji dan kesan PRU', () => {
+  const M = g.MyPolitikPikatParti, L = () => S.loadPlayer(), nol = () => 0, satu = () => 0.99, RG = g.MyPolitikRundingan; let r;
+  const mula = (parti, o) => { P.kosongkan(); P.daftar({ umur: 50 }); const pr = PRU.getPRU(L()); pr.tahunPRU = 2032; pr.bulanPRU = 3; pr.hubunganGabungan = 70; pr.riwayat = [{ tahun: 2028, bulan: 3, jenis: 'PRU' }]; P.tetap(Object.assign({ parti: parti, tahun: 2029, bulan: 3, ap: 30, reputasi: 60, jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat' }], pru: pr, kerusiNasional: { tahun: 2028, bulan: 3, parti: 70, rakan: 45, pembangkang: 103, bebas: 4, kerajaan: true } }, o || {})); };
+  const maju = (f) => { const p = L(); P.tetap({ bulan: p.bulan % 12 + 1, tahun: p.bulan === 12 ? p.tahun + 1 : p.tahun, ap: 30 }); return M.prosesBulan({ rng: f || satu }).peristiwa; }, jum = () => { const k = L().kerusiNasional; return k.parti + k.rakan + k.pembangkang + k.bebas; };
+  ['UMNO', 'PAS', 'PKR'].forEach((pt) => { mula(pt); const l = M.sasaran(L()); betul(l.length >= 3, pt + ': ' + JSON.stringify(l)); betul(!l.some((z) => z.kod === pt || ['UMNO', 'PAS', 'PKR'].indexOf(z.kod) >= 0)); sama(M.keadaan(L()).am, '', pt); betul(l.every((z) => z.n >= 1 && z.setia >= 25)); });
+  mula('DAP'); sama(M.keadaan(L()), null, 'bukan ketua gabungan');
+  mula('UMNO'); sama(M.peluang(34, ['kuota', 'menteri'], 0), 58, 'seperti mockup'); const z = M.sasaran(L()).filter((c) => c.dari !== 'SOLO')[0]; betul(!M.mula(z.kod, []).ok); r = M.mula(z.kod, ['kuota', 'menteri', 'dana']); betul(r.ok, r.ralat); sama(L().ap, 28);
+  const s0 = L().pikat; betul(M.langkah('masalah').ok); betul(!M.langkah('jamu').ok, 'sekali sebulan'); sama(L().pikat.setia, s0.setia - 6); sama(L().pikat.risiko, 45); maju(); const kp = g.MyPolitikKewanganParti.ambil(L()).dana; r = M.langkah('tengah'); betul(r.ok, r.ralat); sama(g.MyPolitikKewanganParti.ambil(L()).dana, kp - 50000); sama(L().pikat.risiko, 33);
+  let i = 0; r = maju(() => [0.99, 0][i++]); betul(/bersedia/.test(r[0].mesej), JSON.stringify(r)); sama(M.menunggu(L()), 1);
+  const pr2 = PRU.getPRU(L()); pr2.hubunganGabungan = 10; P.tetap({ pru: pr2 }); let u = M.undian(L()); sama(u.jumlah, 18); sama(u.perlu, 12); betul(!u.lulus && !M.terima().ok); betul(M.pujuk('MCA').ok); u = M.undian(L()); betul(u.lulus, JSON.stringify(u));
+  const k0 = L().kerusiNasional, i0 = g.MyPolitikIntegriti.getIntegriti(L()).skor, pp0 = RG.calonDari(L(), Object.assign({}, k0, { kerajaan: false }), 50).filter((c) => c.kod === z.dari)[0].kesediaan; r = M.terima(); betul(r.ok, r.ralat); sama(L().kerusiNasional.rakan, k0.rakan + z.n); sama(L().kerusiNasional.pembangkang, k0.pembangkang - z.n); sama(jum(), 222); sama(g.MyPolitikIntegriti.getIntegriti(L()).skor, i0 - 3); sama(g.MyPolitikKewanganParti.ambil(L()).dana, kp - 550000);
+  betul(!M.mula('MUDA', ['kuota']).ok, 'sekali sepenggal'); sama(M.hubLawan(L(), z.dari), -10); betul(RG.calonDari(L(), Object.assign({}, k0, { kerajaan: false }), 50).filter((c) => c.kod === z.dari)[0].kesediaan <= pp0 - 9); sama(M.faktorNasional(L(), 70, 40).rakan, 40 + Math.round(z.n * 0.8));
+  // janji selepas PRU
+  betul(M.tunai(z.kod, 'kuota').ok); betul(!M.tunai(z.kod, 'kuota').ok); P.tetap({ tahun: 2032, bulan: 4, kerusiNasional: Object.assign({}, L().kerusiNasional, { tahun: 2032, bulan: 3 }) }); maju(); sama(M.keadaan(L()).ahli[0].baki, 4); let ev = []; const rk = L().kerusiNasional.rakan; for (let n = 0; n < 5; n++) { ev = ev.concat(maju()); } betul(ev.some((e) => /Baki 3 bulan/.test(e.mesej))); betul(ev.some((e) => /keluar daripada gabungan/.test(e.mesej))); sama(L().kerusiNasional.rakan, rk - z.n); sama(jum(), 222); sama(L().pikat.ahli.length, 0);
+  const pr3 = PRU.getPRU(L()); pr3.hubunganGabungan = 30; pr3.tahunPRU = 2036; P.tetap({ pru: pr3 }); ev = maju(nol); betul(ev.some((e) => /memikat beberapa wakil/.test(e.mesej)), JSON.stringify(ev)); sama(jum(), 222);
+  // bocor dan ditolak: tunggu 12 bulan
+  mula('PKR'); const y = M.sasaran(L())[0].kod; betul(M.mula(y, ['dasar']).ok); const rp = L().reputasi; ev = maju(nol); betul(/bocor/.test(ev[0].mesej)); sama(L().reputasi, rp - 3); betul(/12 bulan/.test(M.keadaan(L()).am)); for (let n = 0; n < 12; n++) { maju(); } sama(M.keadaan(L()).am, '', 'boleh cuba lagi');
+  S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -1,5 +1,17 @@
 # Catatan Perubahan
 
+## v17.02 — Pikat parti daripada gabungan lain (baris 347, mockup v16-pikat-parti)
+- `js/pikat-parti.js`, `js/pikat-parti-ui.js` (baharu): sasaran ikut Setia, empat tawaran, rundingan senyap dua bulan, undian dua pertiga gabungan sendiri, kerusi berpindah sebagai blok, janji 6 bulan selepas PRU.
+- `js/pru.js` `janaNasional`: 80% kerusi parti yang dipikat mengikut pada PRU berikutnya. `js/rundingan.js`: gabungan yang kehilangan parti −10 kesediaan.
+- Bayaran RM 500,000 dan RM 50,000 diambil daripada dana parti, bukan wang peribadi.
+- ANDAIAN: Setia, kerusi parti kecil dan undi ialah angka permainan.
+
+## v17.01 — Rusuhan, darurat dan gelombang kedua wabak (baris 345, mockup v16-rusuhan-darurat)
+- `js/darurat.js`, `js/darurat-ui.js` (baharu): Kemarahan rakyat (harga, janji, menteri, populariti, krisis); 65% ke atas dua bulan = rusuhan boleh bermula. Darurat negeri (3 bulan) atau negara (6 bulan), peluang ikut Hubungan Istana, lanjut atau tamat awal.
+- `js/krisis-negara.js`: krisis `rusuhan`, langkah ketiga semasa darurat, gelombang kedua wabak, suruhanjaya siasatan dan bantuan peniaga, pilihan pembangkang.
+- Darurat seluruh negara: Dewan digantung; `js/pru.js` dan `js/prk.js` menangguh pilihan raya. Butang darurat lama dalam sub-tab Kuasa kini membuka sub-tab Krisis.
+- ANDAIAN: darurat negeri tidak menggantung Dewan Rakyat; Populariti −1 sebulan. Punca rusuhan hanya ekonomi dan politik.
+
 ## v17.00 — PRU berulang dan lima pepijat (baris 350, 353, 355, 360, 364, 365, 369, 370)
 - `js/pm.js`: `p.pm.blok[].tarik`, `goyah` dan `tuntutan` kini bermula semula bagi setiap kerajaan baharu (`p.pm.mandat`). Dahulu blok yang menarik sokongan kekal selepas PRU, jadi kerajaan baharu terus hilang majoriti dan tumbang setiap tiga bulan. Simpanan yang sedang tersangkut dibaiki sendiri.
 - `js/pru.js` `bulanMandat(p, jenis)`; `dewan.js`, `dun.js`, `pembangkang.js`, `usul-mp.js`: tiada usul tidak percaya terhadap kerajaan dalam 12 bulan pertama selepas pilihan raya.

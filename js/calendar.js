@@ -637,8 +637,10 @@
     var MPG = muat('MyPolitikMPGoyah', 'mp-goyah.js'); if (MPG) { peristiwa = peristiwa.concat(MPG.prosesBulan().peristiwa || []); }   // v16.93 (baris 338)
     var KNg = muat('MyPolitikKrisisNegara', 'krisis-negara.js');                                 // v16.33: Krisis Negara (selepas pm.js)
     if (KNg) { peristiwa = peristiwa.concat(KNg.prosesBulan().peristiwa || []); }
+    var DRT = muat('MyPolitikDarurat', 'darurat.js'); if (DRT) { peristiwa = peristiwa.concat(DRT.prosesBulan().peristiwa || []); }   // v17.01 (baris 345)
     var PPM = muat('MyPolitikPejabatPM', 'pejabat-pm.js');                                       // v14.36: Istana, negeri, KPI menteri (selepas pm.js)
     if (PPM && PPM.prosesBulan) { peristiwa = peristiwa.concat(PPM.prosesBulan().peristiwa || []); }
+    var PKt = muat('MyPolitikPikatParti', 'pikat-parti.js'); if (PKt) { peristiwa = peristiwa.concat(PKt.prosesBulan().peristiwa || []); }   // v17.02 (baris 347)
     var TGb = muat('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGb) { peristiwa = peristiwa.concat(TGb.prosesBulan().peristiwa || []); }   // v16.47
     var PNc = muat('MyPolitikPencen', 'pencen.js'); if (PNc) { peristiwa = peristiwa.concat(PNc.prosesBulan().peristiwa || []); }   // v16.51 (baris 160)
     var LGP = muat('MyPolitikLegasiPM', 'legasi-pm.js'); if (LGP) { peristiwa = peristiwa.concat(LGP.prosesBulan().peristiwa || []); }   // v16.44
