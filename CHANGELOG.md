@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.15 — Jimat kuota awan (hotfix)
+- `js/awan.js`: simpanan automatik setiap 15 minit (dahulu 2 minit); salinan awan tidak dimuat turun sebelum setiap penulisan; membuka semula laman dalam 10 minit tidak membaca awan; apabila kuota habis, cubaan automatik berhenti 30 minit.
+- `js/awan-ui.js`: mesej kuota menunjukkan masa ia dibuka semula (tengah malam waktu Pasifik) mengikut jam pemain.
+
 ## v17.14 — Keluarkan wang bank dengan mudah (baris 391)
 - `js/kewangan-ui.js`: butang "Keluar" menjadi "Keluarkan", butang baharu "Keluarkan semua", dan kotak jumlah menerima koma dan "RM".
 - `tools/ujian-baiki-1713.js`: ujian pengeluaran bank ditambah.

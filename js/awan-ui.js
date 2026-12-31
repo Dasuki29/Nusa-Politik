@@ -28,7 +28,9 @@
     izin: ['⚠️ Akses ditolak. Log masuk semula', '⚠️ Access refused. Sign in again'], konflik: ['⚠️ Dua versi ditemui. Pilih satu', '⚠️ Two versions found. Choose one'], penuh: ['⚠️ Awan sudah ada lima watak', '⚠️ The cloud already holds five characters'], lepas: ['➖ Watak ini tidak disegerakkan', '➖ This character is not synced'], lain: ['➖ Watak ini milik akaun lain', '➖ This character belongs to another account'],
     besar: ['⚠️ Simpanan terlalu besar', '⚠️ The save is too large'], rosak: ['⚠️ Data awan rosak. Simpanan peranti tidak diubah', '⚠️ Cloud data is damaged. The save on this device is unchanged'], storan: ['⚠️ Storan peranti penuh', '⚠️ Device storage is full'], keluar: ['', ''], mati: ['', '']
   };
-  function st(k) { return T.apply(null, STATUS[k] || STATUS.luar); }
+  /** v17.15: masa kuota percuma dibuka semula, ikut jam pemain. */
+  function jam(t) { var d = new Date(t), h = d.getHours(), m = ('0' + d.getMinutes()).slice(-2); return T((h % 12 || 12) + '.' + m + ' ' + (h < 12 ? 'pagi' : h < 14 ? 'tengah hari' : h < 19 ? 'petang' : 'malam'), (h % 12 || 12) + ':' + m + (h < 12 ? ' am' : ' pm')); }
+  function st(k) { if (k === 'had') { var j = jam(Math.ceil(M.setSemula() / 300000) * 300000); return T('⏳ Kuota awan hari ini penuh. Dibuka semula sekitar ' + j + '. Watak pada peranti ini selamat', '⏳ Today\'s cloud limit is reached. It reopens around ' + j + '. Characters on this device are safe'); } return T.apply(null, STATUS[k] || STATUS.luar); }
   function btn(a, teks, kelas, id) { return '<button type="button" class="aw__b ' + (kelas || '') + '" data-aw="' + a + '"' + (id !== undefined ? ' data-id="' + id + '"' : '') + (kerja ? ' disabled' : '') + '>' + teks + '</button>'; }
   function lukis() {
     if (!ov || ov.hidden) { return; } var k = M.keadaan(), u = k.pengguna, h = '<div class="aw__k"><div class="aw__h"><h2 id="aw-t">☁️ ' + T('Simpanan Google', 'Google saves') + '</h2><button type="button" class="aw__x" data-aw="tutup" aria-label="' + T('Tutup', 'Close') + '">×</button></div>';
@@ -56,14 +58,14 @@
     }
     h += '<p><a href="privasi.html" target="_blank" rel="noopener">' + T('Notis privasi', 'Privacy notice') + '</a></p></div>'; var t = ov.firstChild ? ov.firstChild.scrollTop : 0; ov.innerHTML = h; ov.firstChild.scrollTop = t;
   }
-  function buka() { pastikan(); mesej = ''; versi = null; tanyaPadam = false; tukar = null; paksa = 0; ov.hidden = false; D.body.classList.add('modal-open'); lukis(); var b = ov.querySelector('button'); if (b) { b.focus(); } sediakan().then(function () { if (!M.keadaan().pengguna || M.keadaan().konflik.length || kerja) { return null; } return M.segerakSemua().then(function (r) { if (!kerja) { var m0 = mesej; selepasSemua(r); mesej = mesej || m0; lukis(); } }); }).catch(function () { mesej = T('Tidak dapat menghubungi Google. Semak internet anda.', 'Cannot reach Google. Check your internet.'); lukis(); }); }
+  function buka() { pastikan(); mesej = ''; versi = null; tanyaPadam = false; tukar = null; paksa = 0; ov.hidden = false; D.body.classList.add('modal-open'); lukis(); var b = ov.querySelector('button'); if (b) { b.focus(); } sediakan().then(function () { if (!M.keadaan().pengguna || M.keadaan().konflik.length || kerja) { return null; } return M.segerakSemua(true, sisa.length ? 1 : 120000).then(function (r) { if (!kerja) { var m0 = mesej; selepasSemua(r); mesej = mesej || m0; lukis(); } }); }).catch(function () { mesej = T('Tidak dapat menghubungi Google. Semak internet anda.', 'Cannot reach Google. Check your internet.'); lukis(); }); }
   function tutup() { if (ov) { ov.hidden = true; if (!D.querySelector('.modal-overlay.is-open')) { D.body.classList.remove('modal-open'); } } }
   /** Muat penyesuai Firebase sekali sahaja (kira-kira 70 KB). */
   function sediakan() {
     if (muatkan) { return muatkan; } muatkan = (UJI ? Promise.resolve(UJI) : new Promise(function (ok, tidak) { if (W.NusaFirebase) { ok(W.NusaFirebase(W.NUSA_FIREBASE)); return; } var s = D.createElement('script'); s.src = 'js/firebase-nusa.js'; s.onload = function () { try { ok(W.NusaFirebase(W.NUSA_FIREBASE)); } catch (e) { tidak(e); } }; s.onerror = tidak; D.head.appendChild(s); })).then(function (a) { return M.sambung(a); });
     muatkan.catch(function () { muatkan = null; }); return muatkan;
   }
-  function selepasSemua(r) { sisa = r.sisa || []; if (r.ok) { mesej = r.baharu && r.baharu.length ? T(r.baharu.length + ' watak dibawa ke peranti ini.', r.baharu.length + ' character(s) brought to this device.') : ''; } muatSemula(r.baharu && r.baharu.length || r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'ambil'; })); }
+  function selepasSemua(r) { sisa = r.sisa === null ? sisa : r.sisa || []; if (r.ok) { mesej = r.baharu && r.baharu.length ? T(r.baharu.length + ' watak dibawa ke peranti ini.', r.baharu.length + ' character(s) brought to this device.') : ''; } muatSemula(r.baharu && r.baharu.length || r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'ambil'; })); }
   /** Data slot aktif diganti: halaman permainan mesti dimuat semula supaya tidak menulis data lama. */
   function muatSemula(ya) { if (!ya) { return; } if (DASH) { W.location.reload(); } else { try { W.dispatchEvent(new Event('nusa:awan')); } catch (e) { /* abaikan */ } } }
   function muatTurun(n) { var m = (M.keadaan().slot[n - 1] || {}).m || {}, u = W.URL.createObjectURL(new Blob([M.fail(n)], { type: 'application/json' })), l = D.createElement('a'); l.href = u; l.download = 'nusa-politik-' + String(m.nama || 'watak').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.json'; D.body.appendChild(l); l.click(); l.remove(); setTimeout(function () { W.URL.revokeObjectURL(u); }, 5000); }
@@ -96,7 +98,7 @@
   if (W.MyPolitikSave && W.MyPolitikSave.subscribe) { W.MyPolitikSave.subscribe(function () { M.sentuh(); }); }
   function mula() {
     kemasButang(); D.addEventListener('nusa:bahasa', function () { kemasButang(); lukis(); }); if (!M.pernahMasuk()) { return; }
-    sediakan().then(function (u) { if (!u) { return null; } return DASH ? M.segerakAktif().then(function (r) { if (r.hasil === 'ambil') { W.location.reload(); } else if (r.hasil === 'konflik') { buka(); } }) : M.segerakSemua().then(function (r) { sisa = r.sisa || []; if (r.baharu && r.baharu.length || r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'ambil'; })) { muatSemula(true); } if (r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'konflik'; })) { buka(); } }); }).catch(function () { /* luar talian: main seperti biasa */ });
+    sediakan().then(function (u) { if (!u) { return null; } return DASH ? M.segerakMula().then(function (r) { if (r.hasil === 'ambil') { W.location.reload(); } else if (r.hasil === 'konflik') { buka(); } }) : M.segerakSemua(true).then(function (r) { sisa = r.sisa || []; if (r.baharu && r.baharu.length || r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'ambil'; })) { muatSemula(true); } if (r.slot && Object.keys(r.slot).some(function (n) { return r.slot[n] === 'konflik'; })) { buka(); } }); }).catch(function () { /* luar talian: main seperti biasa */ });
   }
   W.NusaAwanUI = { buka: buka, tutup: tutup, dalamApp: dalamApp };
   if (D.readyState === 'loading') { D.addEventListener('DOMContentLoaded', mula); } else { mula(); }

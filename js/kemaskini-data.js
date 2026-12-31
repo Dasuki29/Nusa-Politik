@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.15', t:'2026-12-31', r:['Simpanan Google lebih jimat','Leaner Google saves'], b:[
+      {i:'☁️',w:1,ke:'profil:peribadi',t:['Awan disimpan setiap 15 minit','Cloud saves every 15 minutes'],d:['Simpanan pada peranti tetap serta-merta. Tekan Segerak sekarang sebelum bertukar peranti.','Saves on this device are still instant. Press Sync now before switching devices.']}
+    ], f:[['Mesej kuota awan penuh kini menunjukkan jam ia dibuka semula.','The cloud limit message now shows the time it reopens.']] },
     { v:'v17.14', t:'2026-12-31', r:['Keluarkan wang bank dengan mudah','Easier bank withdrawals'], b:[
       {i:'🏦',w:1,ke:'profil:peribadi',t:['Keluarkan semua','Withdraw all'],d:['Satu butang memindahkan semua simpanan Bank Nusa ke tunai anda.','One button moves all your Bank Nusa savings into cash.']}
     ], f:[['Jumlah bertanda koma seperti 100,000 kini diterima di Bank Nusa.','Bank Nusa now accepts amounts typed with commas, like 100,000.']] },
