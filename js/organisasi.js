@@ -199,6 +199,9 @@
     return hasil;
   }
 
+  /** v17.08: barisan Pusat induk sahaja (pantas). */
+  function pusat(p) { return binaSatu(p, 'pusat', null); }
+
   /** v13.20: kod jawatan katalog -> slot Struktur { peringkat, sayap, slot } (null jika tiada). */
   function slotDariKod(kod) {
     var k = String(kod || ''), m;
@@ -245,6 +248,6 @@
     }
     return npc;
   }
-  return { STRUKTUR_PBB: STRUKTUR_PBB, CONFIG: CONFIG, PERINGKAT: PERINGKAT, LABEL: LABEL, tajuk: tajuk, getStruktur: getStruktur,
+  return { STRUKTUR_PBB: STRUKTUR_PBB, CONFIG: CONFIG, PERINGKAT: PERINGKAT, LABEL: LABEL, tajuk: tajuk, getStruktur: getStruktur, pusat: pusat,
     kunciNPC: kunciNPC, slotDariKod: slotDariKod, namaSlot: namaSlot, tagSlot: tagSlot, blok: blok, pemegangSlot: pemegangSlot, calonStruktur: calonStruktur, kemasKeputusan: kemasKeputusan };
 });

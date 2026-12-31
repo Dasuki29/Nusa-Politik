@@ -144,23 +144,39 @@
     var r = benih(p.id + '|undi|' + masa + '|' + id + '|' + blok), pct = Math.round((41 + (r() + r()) / 2 * 27) * 10) / 10, atas = Math.min(pct - 0.3, 100 - pct), bawah = Math.min(atas, (100 - pct) * 0.6), kedua = bawah + r() * (atas - bawah);
     return { pct: pct, maj: Math.max(37, Math.round((pct - kedua) / 100 * (s.pemilih || 60000) * (0.68 + r() * 0.12))) };
   }
+  /** v17.08 (baris 368): kerusi ahli keluarga pemain. Pulang { kod: { nama, label } }. sedia = kerusi yang sudah dipegang (nama -> kod). */
+  function kerabat(p, dun) { var M = modul('MyPolitikKeluargaPolitik', 'keluarga-politik.js'); try { return M && M.pemegang ? M.pemegang(p, dun ? 'ADUN' : 'MP') : []; } catch (e) { return []; } }
+  function dudukKeluarga(p, l, ids, milik, elakId, set, dun, sedia, cari) {
+    var o = {}, kn = p.kerusiNasional || {}, g0 = labelGab(p);
+    l.forEach(function (z) {
+      if (sedia && sedia[z.nama]) { o[sedia[z.nama]] = z; return; }
+      var tepat = z.kerusi && cari ? cari(z.kerusi) : null; if (tepat && !elakId(tepat) && !o[tepat]) { o[tepat] = z; return; }
+      var u = z.parti === p.parti ? ['PARTI'] : ['PH', 'PN'].filter(function (k) { return namaBlok(p, k, dun) === z.gab; }); if (!u.length) { u = g0 === z.gab || (kn.gabungan || []).indexOf(z.gab) >= 0 ? (dun ? ['PARTI'] : ['RAKAN', 'PARTI']) : ['LAIN', 'RAKAN']; }
+      var bo = z.gab === 'GPS' ? '13' : /^(GRS|WARISAN)$/.test(z.gab) ? '12' : '';
+      for (var i = 0; i < u.length; i++) {
+        var c = ids.filter(function (id) { return milik[id] === u[i] && !elakId(id) && !o[id] && (!bo || String(set[id].negeri) === bo) && (bo || dun || !borneo(set[id])); });
+        if (c.length) { o[c.sort(function (a, b) { return acak(p.id + '|kerabat|' + z.nama + '|' + b) - acak(p.id + '|kerabat|' + z.nama + '|' + a); })[0]] = z; return; }
+      }
+    }); return o;
+  }
   /** Semua Ahli Parlimen: { kerusi: [{ kod, nama, negeri, ng, blok, blokNama, mp, pct, maj, anda, jawatan:[{portfolio,t}], menteri }], kabinet, kerajaanKami } atau null. */
   function wakil(p) {
     var x = susun(p), d = data(); if (!x) { return null; }
-    var J = modul('MyPolitikJemaah', 'jemaah.js'), k = cS.k + '|' + p.nama + '|' + JSON.stringify(J && J.senarai ? J.senarai(p) : 0); if (cW.k === k) { return cW.v; }
+    var J = modul('MyPolitikJemaah', 'jemaah.js'), kr = kerabat(p, false), k = cS.k + '|' + p.nama + '|' + JSON.stringify(kr) + JSON.stringify(J && J.senarai ? J.senarai(p) : 0); if (cW.k === k) { return cW.v; }
     var D = modul('MyPolitikData', 'data.js'), kab = kabinet(p, x, d), oleh = {}, elak = {}, kn = p.kerusiNasional, masa = kn.tahun + '-' + kn.bulan; elak[p.nama] = true;
     (kab || []).forEach(function (o) { if (o.nama) { elak[o.nama] = true; } if (o.kod) { (oleh[o.kod] = oleh[o.kod] || []).push(o); } });
+    var sd = {}; (kab || []).forEach(function (o) { if (o.nama && o.kod) { sd[o.nama] = o.kod; } }); var kel = dudukKeluarga(p, kr, x.ids, x.milik, function (id) { return id === x.anda || !!oleh[id]; }, d.parlimen, false, sd); kr.forEach(function (z) { elak[z.nama] = true; });
     var pru = PR().getPRU(p), prk = p.prk && p.prk.sejarah || [], kerusi = x.ids.map(function (id) {
       var s = d.parlimen[id], bl = x.milik[id], o = oleh[id] || [], u = undi(p, id, bl, masa, s), nm;
       if (id === x.anda) {
         var rk = (pru.sejarah || []).concat(prk).filter(function (z) { return z && z.hasil === 'menang' && cariKod(d, z.kerusi) === id && z.jenis !== 'DUN'; }).pop();
         nm = p.nama; u = rk && rk.majoriti != null ? { pct: rk.anda, maj: rk.majoriti } : null;
-      } else if (o.length) { nm = o[0].nama; }
+      } else if (o.length) { nm = o[0].nama; } else if (kel[id]) { nm = kel[id].nama; }
       else {
         var r = benih(p.id + '|mp|' + masa + '|' + id + '|' + bl), q = r() * 100, cn = bl === 'PN' && !PN(p) ? 0 : s.cina, et = borneo(s) ? (q < s.cina ? 'cina' : String(s.negeri) === '13' ? (r() < 0.6 ? 'dayak' : 'melayu') : r() < 0.55 ? 'kdm' : 'melayu') : q < cn ? 'cina' : q < cn + s.india && cn ? 'india' : 'melayu';
         nm = D && D.janaNama ? D.janaNama(r, r() < 0.82 ? 'L' : 'P', null, { tahun: kn.tahun, etnik: bl === 'PARTI' && !borneo(s) ? undefined : et, umur: 38 + Math.floor(r() * 26), elak: elak, polos: true }) : 'Ahli Parlimen';
       }
-      return { kod: id, nama: s.nama, ng: String(s.negeri), negeri: d.negeri[s.negeri] ? d.negeri[s.negeri].nama : '', blok: bl, blokNama: namaBlok(p, bl), mp: nm, pct: u ? u.pct : null, maj: u ? u.maj : null, anda: id === x.anda, prk: !!x.prk[id], jawatan: o.map(function (z) { return { portfolio: z.portfolio, t: z.t, papar: z.papar }; }) };
+      return { kod: id, nama: s.nama, ng: String(s.negeri), negeri: d.negeri[s.negeri] ? d.negeri[s.negeri].nama : '', blok: bl, blokNama: namaBlok(p, bl), mp: nm, pct: u ? u.pct : null, maj: u ? u.maj : null, anda: id === x.anda, keluarga: kel[id] ? kel[id].label : '', prk: !!x.prk[id], jawatan: o.map(function (z) { return { portfolio: z.portfolio, t: z.t, papar: z.papar }; }) };
     });
     cW = { k: k, v: { kerusi: kerusi, kabinet: kab, kerajaanKami: x.kerajaanKami, kj: x.kj, anda: x.anda, jumlah: x.jumlah } }; return cW.v;
   }
@@ -182,7 +198,7 @@
     var ids = Object.keys(d.dun).filter(function (k) { return String(d.dun[k].negeri) === ngk; }).sort(), jum = KOD.reduce(function (a, k) { return a + b[k]; }, 0); if (!ids.length || jum !== ids.length) { return null; }
     var kn = p.kerusiNasional, st = statusADUN(p); if (st && st.bebas && b.PARTI > 0) { b.PARTI--; b.LAIN++; }
     var PM = modul('MyPolitikPemerintah', 'pemerintah.js'), rk = null; try { rk = PM ? PM.kira(p).rekod.mb : null; } catch (e) { rk = null; }
-    var log = (kn.perubahan || []).filter(function (x) { return x && x.dun; }), kunci = JSON.stringify([p.id, p.nama, p.parti, b, kn.tahun, kn.bulan, log, st, rk, kodG(p)]); if (cD.k === kunci) { return cD.v; }
+    var log = (kn.perubahan || []).filter(function (x) { return x && x.dun; }), kunci = JSON.stringify([p.id, p.nama, p.parti, b, kn.tahun, kn.bulan, log, st, rk, kodG(p), kerabat(p, true)]); if (cD.k === kunci) { return cD.v; }
     var asal = {}; KOD.forEach(function (k) { asal[k] = b[k]; }); log.slice().reverse().forEach(function (x) { if (asal[x.ke] > 0 && x.dari in asal) { asal[x.ke]--; asal[x.dari]++; } });
     var peta = { parlimen: d.dun }, gab = labelGab(p), masa = { tahun: kn.tahun, bulan: kn.bulan }, B = { gab: gab, blok: KOD.filter(function (k) { return asal[k] > 0; }).map(function (k) { return { kod: k === 'PARTI' ? 'BN' : k, nama: namaBlok(p, k), n: asal[k] }; }) };
     var r = padan(ids, peta, B, p, null, masa), milik = {}, kun = {}, prk = {}; ids.forEach(function (id, i) { milik[id] = kunciBlok(B.blok[r.blok[i]].kod); });
@@ -193,13 +209,14 @@
     var anda = st ? cari(st.kerusi) : null; if (anda) { tukar(anda, st.bebas ? 'LAIN' : 'PARTI'); kun[anda] = 1; }
     var D = modul('MyPolitikData', 'data.js'), elak = {}, kami = b.PARTI >= b.ambang, mbId = null; elak[p.nama] = true;
     if (rk && sama(rk.negeri, b.negeri)) { mbId = rk.anda ? anda : susunan.filter(function (id) { return id !== anda && (kami ? milik[id] === 'PARTI' : milik[id] === (b.PH >= b.PN ? 'PH' : 'PN')); })[0] || null; if (!rk.anda) { elak[rk.nama] = true; } }
+    var krD = kerabat(p, true), kel = dudukKeluarga(p, krD, ids, milik, function (id) { return id === anda || id === mbId; }, d.dun, true, null, cari); krD.forEach(function (z) { elak[z.nama] = true; });
     var ks = ids.map(function (id) {
       var s = d.dun[id], bl = milik[id], u = undi(p, id, bl, kn.tahun + '-' + kn.bulan, s), nm = p.nama;
       if (id !== anda) {
         var g = benih(p.id + '|adun|' + kn.tahun + '-' + kn.bulan + '|' + id + '|' + bl), q = g() * 100, cn = bl === 'PN' && !PN(p) ? 0 : s.cina, et = borneo(s) ? (q < s.cina ? 'cina' : ngk === '13' ? (g() < 0.6 ? 'dayak' : 'melayu') : g() < 0.55 ? 'kdm' : 'melayu') : q < cn ? 'cina' : q < cn + s.india ? 'india' : 'melayu';
-        nm = id === mbId ? rk.nama : D && D.janaNama ? D.janaNama(g, g() < 0.82 ? 'L' : 'P', null, { tahun: kn.tahun, etnik: bl === 'PARTI' && !borneo(s) ? undefined : et, umur: 34 + Math.floor(g() * 28), elak: elak, polos: true }) : 'ADUN'; elak[nm] = true;
+        nm = id === mbId ? rk.nama : kel[id] ? kel[id].nama : D && D.janaNama ? D.janaNama(g, g() < 0.82 ? 'L' : 'P', null, { tahun: kn.tahun, etnik: bl === 'PARTI' && !borneo(s) ? undefined : et, umur: 34 + Math.floor(g() * 28), elak: elak, polos: true }) : 'ADUN'; elak[nm] = true;
       }
-      return { kod: s.noDun, id: id, nama: s.nama, parlimen: d.parlimen[s.parlimen] ? d.parlimen[s.parlimen].nama : '', blok: bl, blokNama: SW(p.parti) && bl === 'PARTI' ? 'GPS' : namaBlok(p, bl, true), mp: nm, pct: id === anda ? null : u.pct, maj: id === anda ? null : u.maj, anda: id === anda, prk: !!prk[id], ketua: id === mbId, jawatan: [] };
+      return { kod: s.noDun, id: id, nama: s.nama, parlimen: d.parlimen[s.parlimen] ? d.parlimen[s.parlimen].nama : '', blok: bl, blokNama: SW(p.parti) && bl === 'PARTI' ? 'GPS' : namaBlok(p, bl, true), mp: nm, pct: id === anda ? null : u.pct, maj: id === anda ? null : u.maj, anda: id === anda, keluarga: kel[id] ? kel[id].label : '', prk: !!prk[id], ketua: id === mbId, jawatan: [] };
     });
     cD = { k: kunci, v: { negeri: b.negeri, jumlah: ids.length, ambang: b.ambang, kerusi: ks } }; return cD.v;
   }

@@ -73,13 +73,14 @@
       var lama = x[jwt], gab = q ? q.gab : jwt === 'pm' ? 'Kerajaan Perpaduan' : labelMula(p), baru = null, n0 = jwt === 'mb' ? ng(p) : '';
       if (tukarPt && !anda && lama && !lama.anda && lama.kunci === kunci && lama.negeri === n0) { lama.gab = gab; return; }   // tukar parti: pemimpin sama, hanya label gabungan ikut perspektif baharu
       if (anda) { if (!lama || !lama.anda || lama.negeri !== n0) { baru = { nama: p.nama, anda: true, gab: gab, sejak: th, penggal: 1, kunci: kunci, negeri: n0 }; } else { lama.gab = gab; } }
+      else if (jwt === 'pm' && nm && !x.pmParti && lama && !lama.anda && lama.gab === gab && lama.kunci === kunci) { lama.nama = nm; }   // v17.08: simpanan lama, sekali sahaja
       else if (!lama || lama.anda || lama.gab !== gab || lama.negeri !== n0 || (nm && lama.nama !== nm)) { baru = { nama: nm || nama(p, jwt + '|' + gab + '|' + kunci + '|' + n0 + '|' + (lama ? 1 : 0), gab), anda: false, gab: gab, sejak: th, penggal: 1, kunci: kunci, negeri: n0 }; }
       else if (lama.kunci !== kunci) { if (lama.penggal >= 2) { baru = { nama: nama(p, jwt + '|' + gab + '|' + kunci + '|' + n0, gab), anda: false, gab: gab, sejak: th, penggal: 1, kunci: kunci, negeri: n0 }; } else { lama.penggal++; lama.kunci = kunci; } }
       if (baru) { if (lama) { x.sejarah.push({ jwt: jwt, nama: lama.nama, gab: lama.gab, dari: lama.sejak, hingga: th, anda: !!lama.anda, negeri: lama.negeri || '' }); } x[jwt] = baru; }
     }
     var f = kuasa(p, false), s = wilayah(p) ? null : kuasa(p, true), JM = J(), l = f && f.kami && lv !== 'PERDANA_MENTERI' && JM ? JM.senarai(p) : null, np = l && l[0] && l[0].menteri;
     var pS = PR(), qS = pS && pS.getPRU ? pS.getPRU(p) : null;
-    tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (wilayah(p)) { x.mb = null; } else if (qS && qS.prnSatu && qS.aktif && x.mb) { /* v16.54: kerajaan negeri sementara semasa PRN */ } else { tetap('mb', s, lv === 'MENTERI_BESAR', s && s.kami ? namaAnakMB(p) : null); }
+    tetap('pm', f, lv === 'PERDANA_MENTERI', np); if (np) { x.pmParti = true; } if (wilayah(p)) { x.mb = null; } else if (qS && qS.prnSatu && qS.aktif && x.mb) { /* v16.54: kerajaan negeri sementara semasa PRN */ } else { tetap('mb', s, lv === 'MENTERI_BESAR', s && s.kami ? namaAnakMB(p) : null); }
     var pq = presidenKini(p), lp = x.presiden; if (pq && (!lp || lp.gab !== p.parti || !!lp.anda !== pq.anda || (!pq.anda && lp.nama !== pq.nama))) { if (lp) { x.sejarah.push({ jwt: 'presiden', nama: lp.nama, gab: lp.gab, dari: lp.sejak, hingga: th, anda: !!lp.anda, negeri: '' }); } x.presiden = { nama: pq.nama, anda: pq.anda, gab: p.parti, sejak: th }; }   // v16.36
     x.sejarah = x.sejarah.slice(-MAKS_SEJARAH); return { rekod: x, pusat: f, negeri: s };
   }
@@ -91,7 +92,7 @@
     var JM = J(), KD = root.MyPolitikKabinetData || modul('MyPolitikKabinetData', 'kabinet-data.js'), port = KD && KD.menteri ? KD.menteri.map(function (m) { return m.nama; }) : [], d = D(), kunci = k.rekod.pm.kunci + '|' + k.rekod.pm.gab, r = S().rngBerbenih(String(p.id || '') + '|kablawan|' + kunci), th = parseInt(k.rekod.pm.kunci, 10) || parseInt(p.tahun, 10);
     var campur = k.rekod.pm.gab === 'PH' ? [0.5, 0.35, 0.15] : k.rekod.pm.gab === 'PN' ? [0.92, 0.04, 0.04] : [0.7, 0.2, 0.1];
     function satu(islam) { var z = r(), e = islam || z < campur[0] ? 'melayu' : z < campur[0] + campur[1] ? 'cina' : 'india', j = r() < 0.75 ? 'L' : 'P'; return d && d.janaNama ? d.janaNama(r, j, null, { etnik: e, polos: true, tahun: th, umur: 40 + Math.floor(r() * 24) }) : 'Pemimpin NPC'; }
-    var RPk = p.rapor ? modul('MyPolitikRapor', 'rapor.js') : null, hs = [{ portfolio: 'Perdana Menteri', menteri: k.rekod.pm.nama }, { portfolio: 'Timbalan Perdana Menteri', menteri: satu(false) }].concat(port.map(function (nm) { var a = JM && JM.portfolioAgama && JM.portfolioAgama(nm); return { portfolio: nm, menteri: satu(a), timbalan: satu(a) }; })); hs = RPk ? RPk.pasang(p, hs) : hs; return KPg() ? KPg().pasang(p, hs, false) : hs;   // v16.56
+    var RPk = p.rapor ? modul('MyPolitikRapor', 'rapor.js') : null, hs = [{ portfolio: 'Perdana Menteri', menteri: k.rekod.pm.nama, jawatanParti: 'Presiden parti' }, { portfolio: 'Timbalan Perdana Menteri', menteri: satu(false) }].concat(port.map(function (nm) { var a = JM && JM.portfolioAgama && JM.portfolioAgama(nm); return { portfolio: nm, menteri: satu(a), timbalan: satu(a) }; })); hs = RPk ? RPk.pasang(p, hs) : hs; return KPg() ? KPg().pasang(p, hs, false) : hs;   // v16.56
   }
   /** EXCO negeri pemain: senarai kerajaan (js/exco.js) atau senarai lawan. */
   function KPg() { return modul('MyPolitikKeluargaPolitik', 'keluarga-politik.js'); }
@@ -101,7 +102,7 @@
     var d = D(), r = S().rngBerbenih(String(p.id || '') + '|excolawan|' + k.rekod.mb.kunci + '|' + k.rekod.mb.gab), g = k.rekod.mb.gab;
     return X.senarai(Object.assign({}, p, { kabinet: null, exco: null })).map(function (x) { var z = r(), e = x.id === 'exco_agama' || z < (g === 'PH' ? 0.55 : 0.88) ? 'melayu' : z < 0.95 ? 'cina' : 'india'; return { portfolio: x.portfolio, ikon: x.ikon, nama: d.janaNama(r, r() < 0.75 ? 'L' : 'P', null, { etnik: e, polos: true, umur: 38 + Math.floor(r() * 24) }) }; });
   }
-  function kini(p) { var k = kira(p); return { pm: k.rekod.pm, mb: k.rekod.mb, labelMB: labelKetua(p), pusat: k.pusat, negeri: k.negeri, sejarah: k.rekod.sejarah, k: k }; }
+  function kini(p) { var k = kira(p), lp = !k.rekod.pm.anda && k.pusat && k.pusat.kami && J() ? J().senarai(p) : null; return { pmParti: k.rekod.pm.anda ? '' : lp && lp[0] && lp[0].menteri === k.rekod.pm.nama && lp[0].jawatanParti || 'Presiden parti', pm: k.rekod.pm, mb: k.rekod.mb, labelMB: labelKetua(p), pusat: k.pusat, negeri: k.negeri, sejarah: k.rekod.sejarah, k: k }; }
   function prosesBulan() {
     var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p || p.tamat) { return { peristiwa: [] }; } var P = PR(); if (P && P.nasionalTertunggak && P.nasionalTertunggak(p)) { return { peristiwa: [] }; }
     var k = kira(p).rekod; if (JSON.stringify(k) !== JSON.stringify(p.pemerintah || null)) { Sv.applyEffects({}, { kiraTindakan: false, patch: { pemerintah: k } }); } return { peristiwa: [] };

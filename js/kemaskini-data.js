@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.08', t:'2026-12-31', r:['Jumlah amanah bebas, jawatan parti PM dan kerusi keluarga','Any trust amount, the PM\'s party post and family seats'], b:[
+      {i:'🔐',w:1,ke:'profil:keluarga',t:['Isi sendiri jumlah amanah keluarga','Type your own family trust amount'],d:['Simpan atau keluarkan apa-apa jumlah, RM 100 ke atas. Pengeluaran masih sekali setahun.','Deposit or withdraw any amount from RM 100. Withdrawals are still once a year.']}
+    ], f:[['Perdana Menteri lain kini menunjukkan jawatan partinya.','Other Prime Ministers now show their party post.'],['Ahli keluarga yang menjadi MP atau ADUN kini ada dalam senarai kerusi.','Relatives who are MPs or ADUNs now appear in the seat lists.']] },
     { v:'v17.07', t:'2026-12-31', r:['Kereta rasmi, calon kerusi sukar dan U-turn dasar','Official car, hard-seat candidates and policy U-turns'], b:[
       {i:'🚗',w:1,ke:'tindakan:kerajaan',t:['Kereta rasmi','Official car'],d:['PM, Menteri Besar, Ketua Menteri dan Premier memilih kereta setiap penggal. Kereta boleh rosak.','PM, Menteri Besar, Chief Minister and Premier pick a car each term. It can break down.']},
       {i:'🔄',w:5,ke:'tindakan:kerajaan',t:['U-turn dasar','Policy U-turns'],d:['Dasar mega PM boleh ditentang. Teruskan, pinda atau tarik balik. Terlalu kerap melemahkan dasar baharu.','A PM\'s mega policy can be opposed. Continue, amend or withdraw. Doing it often weakens new policies.']},

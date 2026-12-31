@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.08 — Amanah bebas, jawatan parti PM, kerusi keluarga (baris 374, 363, 368)
+- `js/keluarga.js`: `simpanAmanah` / `keluarAmanah` menerima apa-apa jumlah bulat RM 100 ke atas (`AMANAH_MIN`), atau semua baki.
+- `js/jemaah.js` `ketuaParti`: PM NPC daripada parti pemain ialah Presiden parti (Timbalan jika pemain Presiden). Rakan: "Presiden parti rakan". Simpanan lama: nama PM ditukar sekali tanpa menambah sejarah.
+- `js/wakil.js` `dudukKeluarga`: ibu bapa, adik-beradik dan anak yang memegang kerusi muncul dalam 222 Ahli Parlimen dan senarai ADUN, dengan tag 👪.
+- ANDAIAN: nombor kerusi ahli keluarga dipilih permainan mengikut partinya; ADUN dianggap dalam negeri pemain.
+
 ## v17.07 — Kereta rasmi, payung terjun dan U-turn dasar (baris 373; mockup v17-kereta-payung-uturn)
 - `js/ciri-pemimpin.js`, `js/ciri-pemimpin-ui.js`: tiga ciri kecil. State `p.kereta`, `p.payung`, `p.uturn`; diproses setiap bulan oleh `js/calendar.js`.
 - `js/pm.js` `umumDasar`: kesan Populariti didarab `faktorDasar` (2 U-turn = 80%, 3 ke atas = 60%).

@@ -52,6 +52,12 @@
       var i = c[Math.floor(S().rngBerbenih(String(p.id) + '|kabKeluarga|' + z.x.nama)() * c.length)]; guna[md + i] = 1; o[i][md] = nama(z.x); o[i].keluarga = true; if (!tim) { delete o[i].jawatanParti; }
     }); return o;
   }
+  /** v17.08 (baris 368): ahli keluarga yang memegang kerusi. jenis 'MP' | 'ADUN'. Dibaca oleh js/wakil.js. */
+  function pemegang(p, jenis) {
+    var k = p && p.keluarga; if (!k) { return []; }
+    var l = semua(k).filter(function (z) { return z.x.pol.kerusi === jenis && !z.x.pol.bersara; }).map(function (z) { return { nama: nama(z.x), label: label(z.x, z.kd), parti: z.x.pol.parti, gab: GAB[z.x.pol.parti] || z.x.pol.parti }; });
+    return jenis === 'ADUN' ? l.concat((k.anak || []).filter(function (a) { return a.wakil && a.wakil.kerusi && !a.meninggal; }).map(function (a) { return { nama: a.nama, label: 'Anak', parti: p.parti, gab: '', kerusi: a.wakil.kerusi }; })) : l;
+  }
   function rekod(o, t, e) { o.sej = (o.sej || []).concat([{ t: t, e: e }]).slice(-8); }
   function jawKer(pol, r) { return pol.kerusi === 'MP' ? (pol.aras >= 6 || pol.ker === 'Timbalan Menteri' ? 'Menteri' : 'Timbalan Menteri') : 'EXCO Negeri'; }
   function kira(pol) { pol.pengaruh = clamp(Math.round(10 + pol.aras * 9 + (pol.kerusi ? 10 : 0) + (pol.ker ? (pol.ker === 'Menteri' ? 20 : 12) : 0) + (pol.gel ? 5 : 0)), 5, 100); return pol; }
@@ -148,5 +154,5 @@
   }
   /** Data kad: { ortu, saudara:{ id: pol } }. */
   function keadaan(p) { var k = p && p.keluarga; if (!k) { return { ortu: null, saudara: {} }; } var o = ortuPol(k), sd = {}; (k.saudara || []).forEach(function (x) { if (x.pol) { sd[x.id] = Object.assign({ id: x.id, jawatan: ARAS[x.pol.aras], partiNama: namaParti(p, x.pol.parti), sama: x.pol.parti === p.parti, semakRunding: semakRunding(p, x) }, x.pol); } }); return { ortu: o ? Object.assign({ kd: o.kd, nama: nama(o.x), umur: umur(p, o.x), hidup: !!o.x.hidup, hub: Number(o.x.hub) || 60, jawatan: ARAS[o.x.pol.aras], partiNama: namaParti(p, o.x.pol.parti) }, o.x.pol) : null, saudara: sd }; }
-  return { pasang: pasang, senaraiParti: senaraiParti, kira: kira, CONFIG: CONFIG, ARAS: ARAS, GAB: GAB, mulakan: mulakan, sedia: sedia, lengkap: lengkap, memerintah: memerintah, perluHaluan: perluHaluan, setHaluan: setHaluan, cabarBaru: cabarBaru, jawabCabar: jawabCabar, pencabar: pencabar, laluan: laluan, runding: runding, keadaan: keadaan, prosesBulan: prosesBulan };
+  return { pemegang: pemegang, pasang: pasang, senaraiParti: senaraiParti, kira: kira, CONFIG: CONFIG, ARAS: ARAS, GAB: GAB, mulakan: mulakan, sedia: sedia, lengkap: lengkap, memerintah: memerintah, perluHaluan: perluHaluan, setHaluan: setHaluan, cabarBaru: cabarBaru, jawabCabar: jawabCabar, pencabar: pencabar, laluan: laluan, runding: runding, keadaan: keadaan, prosesBulan: prosesBulan };
 });

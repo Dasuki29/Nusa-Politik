@@ -203,6 +203,11 @@
     if (!kn || !kn.kerajaan || a + r <= 0) { return { kecil: false, had: 999 }; }
     var kecil = a / (a + r) < 0.34; return { kecil: kecil, pmRakan: kecil || !!(n && n.rakanPM), bahagi: a / (a + r), had: kecil ? Math.max(0, a - 1) : 999 };
   }
+  /** v17.08: Presiden parti pemain; jika pemain sendiri Presiden, Timbalan Presiden. */
+  function ketuaParti(p) {
+    var O = modul('MyPolitikOrganisasi', 'organisasi.js'), b = null; try { b = O.pusat(p); } catch (e) { b = null; } if (!b) { return null; }
+    var x = [b.ketua, b.timbalan, b.naib].filter(function (z) { return z && z.nama && !z.pemain && z.nama !== p.nama; })[0]; return x ? { nama: x.nama, jawatan: x.jawatan } : null;
+  }
   /** Senarai penuh Jemaah Menteri (29 portfolio + PM/TPM). pilihan: { 'Timbalan Perdana Menteri': calon, portfolio: calon } (jika ada). */
   function binaSenarai(p, garam, pilihan) {
     var rng = rngUntuk(p, 'senarai|' + garam), k = kab(p), port = senaraiPortfolio(), out = [];
@@ -212,7 +217,8 @@
       var r = rng(); if (!bp.kecil) { return r < 0.6 ? 'anda' : r < 0.85 ? 'rakan' : 'borneo'; }
       var a = Math.min(0.34, bp.bahagi * 1.3); if (r < a && baki > 0) { baki--; return 'anda'; } return r < a + (1 - a) * 0.72 ? 'rakan' : 'borneo';
     }
-    out.push({ portfolio: 'Perdana Menteri', menteri: pm ? null : nama(rng, jpm, true), jenis: jpm, anda: pm });
+    var nPM = nama(rng, jpm, true), kPM = pm ? null : jpm === 'anda' ? ketuaParti(p) : { jawatan: 'Presiden parti rakan' };   // v17.08 (baris 363): PM NPC memegang jawatan parti
+    out.push({ portfolio: 'Perdana Menteri', menteri: pm ? null : kPM && kPM.nama || nPM, jenis: jpm, jawatanParti: kPM ? kPM.jawatan : undefined, anda: pm });
     var jt = rng() < 0.5 ? 'borneo' : 'rakan', ct = pilihan['Timbalan Perdana Menteri'], nt = nama(rng, jt, true);
     var ct2 = pilihan['Timbalan Perdana Menteri Kedua'];
     out.push({ portfolio: 'Timbalan Perdana Menteri', menteri: tpm ? null : ct ? ct.nama : nt, jenis: tpm ? 'anda' : ct ? ct.jenis : jt, jawatanParti: ct && ct.jenis === 'anda' ? ct.jawatan : undefined, anda: tpm });

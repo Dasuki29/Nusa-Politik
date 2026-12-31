@@ -93,7 +93,7 @@
     SAUDARA: { min: 1, maks: 4, kerjaya: ['kontraktor', 'guru', 'penjawat', 'politik'], guruMaks: 2 },
     RUMAH: { teres: { myr: 300000, belanja: 0.85, harmoni: 0 }, banglo: { myr: 800000, belanja: 0.8, harmoni: 1 } },
     ISYTIHAR: { integriti: 3, tahun: 5 },
-    AMANAH: [10000, 50000], AMANAH_KELUAR: { penalti: 0.2 },   // v14.81: keluarkan amanah sekali setahun, penalti 20%
+    AMANAH: [10000, 50000], AMANAH_MIN: 100, AMANAH_KELUAR: { penalti: 0.2 },   // v14.81: keluarkan amanah sekali setahun, penalti 20%
     WAWANCARA: { ap: 1, bulan: 6, tinggi: 70, rendah: 40, repT: 2, repS: 1, repR: -2, gosip: 0.5 },
     DIGITAL: { umur: 18, vs: 2, tular: 0.2, rep: -2 },
     BANJIR: { peluang: 0.1, rep: -3, akar: -3 },
@@ -1243,8 +1243,10 @@
     var IG = modul('MyPolitikIntegriti', 'integriti.js'); try { if (IG && IG.ubahSkor) { IG.ubahSkor(CONFIG.ISYTIHAR.integriti, 'isytihar harta keluarga'); } } catch (er) { /* abaikan */ }
     return { ok: true, mesej: 'Anda mengisytiharkan harta keluarga secara terbuka. Integriti +' + CONFIG.ISYTIHAR.integriti + '.' };
   }
+  /** v17.08 (baris 374): jumlah bebas, RM 100 ke atas (atau semua baki semasa mengeluarkan). */
+  function amanahSah(n, baki) { return isFinite(n) && Math.floor(n) === n && n > 0 && (n >= CONFIG.AMANAH_MIN || n === baki); }
   function semakKeluarAmanah(p, k, n) {
-    if (CONFIG.AMANAH.indexOf(n) < 0) { return 'Jumlah tidak sah.'; }
+    if (!amanahSah(n, Number(k.amanah) || 0)) { return 'Isi jumlah RM 100 ke atas.'; }
     if ((Number(k.amanah) || 0) < n) { return 'Amanah tidak mencukupi.'; }
     if (k.amanahKeluar === (parseInt(p.tahun, 10) || 0)) { return 'Sekali setahun.'; }
     return null;
@@ -1260,7 +1262,7 @@
   }
   function simpanAmanah(n) {
     var x = mula(); if (!x) { return { ok: false, ralat: 'Tiada profil pemain.' }; }
-    n = Number(n); if (CONFIG.AMANAH.indexOf(n) < 0) { return { ok: false, ralat: 'Jumlah tidak sah.' }; }
+    n = Number(n); if (!amanahSah(n)) { return { ok: false, ralat: 'Isi jumlah RM 100 ke atas.' }; }
     if (!S().cukupDana(x.p, n)) { return { ok: false, ralat: 'Dana tidak mencukupi.' }; }
     x.k.amanah = (Number(x.k.amanah) || 0) + n;
     var h = simpanK(x, { myr: -n }, { tindakan: 'amanah', nama: 'Amanah keluarga', peringkat: 'ahli' });
@@ -1322,7 +1324,7 @@
       saudara: (k.saudara || []).map(function (x) { return { id: x.id, nama: x.nama, j: x.j, kerjaya: x.kerjaya, tua: x.tua, label: labelSaudara(x), umur: kini - x.lahir, hub: x.hub, aras: x.kerjaya === 'politik' ? ARAS_SD[x.aras || 0] : '', pengkritik: !!x.pengkritik, jarak: !!x.jarak,
         semak: ['jumpa', 'maklumat', 'kempen', 'sokong', 'tuisyen', 'jarak'].reduce(function (o, kd) { o[kd] = semakSaudara(p, k, x, kd); return o; }, {}) }; }),
       semakZiarah: semakOrtu(p, k, 'ziarah'), semakRestu: semakOrtu(p, k, 'restu'), semakTerbuka: semakTerbuka(p, k), perayaan: PERAYAAN[k.kaum || kaumKeluarga(p)] || 'Hari Raya', SD: SD,
-      rumah: k.rumah || null, amanah: Number(k.amanah) || 0, semakKeluar: CONFIG.AMANAH.map(function (n) { return semakKeluarAmanah(p, k, n); }), isytihar: k.isytihar || null, yayasan: k.yayasan || null, berita: k.berita || [],
+      rumah: k.rumah || null, amanah: Number(k.amanah) || 0, semakKeluar: semakKeluarAmanah(p, k, Number(k.amanah) || 0), isytihar: k.isytihar || null, yayasan: k.yayasan || null, berita: k.berita || [],
       semakRumah: { teres: semakRumah(p, k, 'teres'), banglo: semakRumah(p, k, 'banglo') }, semakIsytihar: semakIsytihar(p, k), semakWawancara: semakWawancara(p, k),
       semakPasanganSayap: semakPasanganSayap(p, k), semakYayasan: semakYayasan(p, k), wakil: !!statusWakil(p)
     };

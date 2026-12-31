@@ -428,6 +428,18 @@
   ["🏛️ Keputusan pemimpin", "🏛️ Leader's decision"],
   ["Belia +3", "Youth +3"],
   ["Populariti +7", "Popularity +7"],
+  /* v17.08 */
+  ["Isi jumlah RM 100 ke atas.", "Enter RM 100 or more."],
+  ["Jumlah lain (RM)", "Other amount (RM)"],
+  ["🔓 Keluarkan", "🔓 Withdraw"],
+  ["Keluarkan semua", "Withdraw all"],
+  ["Pengeluaran: Sekali setahun.", "Withdrawal: Once a year."],
+  ["👪 Adik anda", "👪 Your younger sibling"],
+  ["👪 Abang anda", "👪 Your older brother"],
+  ["👪 Kakak anda", "👪 Your older sister"],
+  ["👪 Bapa anda", "👪 Your father"],
+  ["👪 Ibu anda", "👪 Your mother"],
+  ["👪 Anak anda", "👪 Your child"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

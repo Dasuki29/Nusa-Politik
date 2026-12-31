@@ -18,6 +18,7 @@
   function tempat(z) { return '<b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b>, ' + sk(z.negeri); }
   function angka(z) { return z.pct == null ? '' : '<span>Undi</span> ' + sk(z.pct + '%') + ' · <span>majoriti</span> ' + sk(fmt(z.maj)); }
   function label(z, p) { return z.blok === 'RAKAN' || z.blok === 'LAIN' ? '<span>' + esc(z.blokNama) + '</span>' : sk(z.blokNama); }
+  function kelTag(z) { return z.keluarga ? ' <span class="jm-tag">👪 ' + z.keluarga + ' anda</span>' : ''; }   // v17.08 (baris 368)
   function jwt(j) { return '<span>' + esc(j.t ? j.portfolio.replace(/^Menteri/, 'Timbalan Menteri') : j.portfolio) + '</span>'; }
   function data() {                                                                 // demografi (kecil, dikongsi dengan kad kerusi parti)
     if (K.dataSegera()) { return true; }
@@ -47,7 +48,7 @@
   }
   function kotak(z, p) {
     if (!z) { return '<p>Ketik satu kerusi pada peta untuk melihat Ahli Parlimennya.</p>'; }
-    return '<b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b> · ' + sk(z.negeri) + '<p>' + (z.anda ? '<b>Anda</b>' : '<b data-i18n-skip data-jenama-skip>' + esc(z.mp) + '</b>') + ' · ' + label(z, p) + '</p>' + (z.jawatan.length ? '<p>🏛️ ' + z.jawatan.map(jwt).join(' · ') + '</p>' : '') + '<p class="wk-kc">' + angka(z) + '</p>';
+    return '<b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b> · ' + sk(z.negeri) + '<p>' + (z.anda ? '<b>Anda</b>' : '<b data-i18n-skip data-jenama-skip>' + esc(z.mp) + '</b>' + kelTag(z)) + ' · ' + label(z, p) + '</p>' + (z.jawatan.length ? '<p>🏛️ ' + z.jawatan.map(jwt).join(' · ') + '</p>' : '') + '<p class="wk-kc">' + angka(z) + '</p>';
   }
   function peta(p, w, m) {
     if (!geo) { if (gagal === true) { return '<p class="note">Peta tidak dapat dimuat. Semak sambungan internet.</p><button type="button" class="btn btn--sm" data-wk="cuba">Cuba lagi</button>'; } muatPeta(); return '<p class="note">Memuat peta…</p>'; }
@@ -66,7 +67,7 @@
   function jadual(p, w, m) {
     var l = tapis(w, m), n = st[m].had || LANGKAH;
     return '<p class="note" role="status">' + l.length + ' kerusi</p>' + (l.length ? '' : '<p>Tiada kerusi yang sepadan.</p>') + '<ul class="wk-l">' + l.slice(0, n).map(function (z) {
-      return '<li' + (z.anda ? ' class="is-anda"' : '') + '><button type="button" data-wk="ke:' + z.kod + '"><span><b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b><br>' + (z.anda ? '<b>Anda</b>' : sk(z.mp)) + (z.jawatan.length ? '<br><b>🏛️ ' + z.jawatan.map(jwt).join(' · ') + '</b>' : '') + '</span><span><i style="background:' + warna(z.blok, p) + '"></i>' + label(z, p) + (z.pct == null ? '' : '<br>' + sk(z.pct + '%')) + '</span></button></li>';
+      return '<li' + (z.anda ? ' class="is-anda"' : '') + '><button type="button" data-wk="ke:' + z.kod + '"><span><b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b><br>' + (z.anda ? '<b>Anda</b>' : sk(z.mp) + kelTag(z)) + (z.jawatan.length ? '<br><b>🏛️ ' + z.jawatan.map(jwt).join(' · ') + '</b>' : '') + '</span><span><i style="background:' + warna(z.blok, p) + '"></i>' + label(z, p) + (z.pct == null ? '' : '<br>' + sk(z.pct + '%')) + '</span></button></li>';
     }).join('') + '</ul>' + (l.length > n ? '<button type="button" class="btn btn--sm btn--block" data-wk="lagi">Tunjuk lagi</button>' : '');
   }
   function semuaK(p, w, m) {
@@ -89,7 +90,7 @@
   function senaraiDUN(p, w) {
     var c = sd.cari.trim().toLowerCase(), l = w.kerusi.filter(function (z) { return (!sd.blok || z.blok === sd.blok) && (!c || (z.kod + ' ' + z.nama + ' ' + z.mp + ' ' + z.parlimen).toLowerCase().indexOf(c) >= 0); }), n = sd.had || LANGKAH, K0 = W.MyPolitikKabinet;
     return '<p class="note" role="status">' + l.length + ' kerusi</p>' + (l.length ? '' : '<p>Tiada kerusi yang sepadan.</p>') + '<ul class="wk-l wk-dn">' + l.slice(0, n).map(function (z) {
-      return '<li' + (z.anda ? ' class="is-anda"' : '') + '><div><span><b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b><br>' + (z.anda ? '<b>Anda</b>' : sk(z.mp)) + (z.ketua ? '<br><b>🏛️ <span>' + esc(K0 && K0.labelKetua ? K0.labelKetua(p) : 'Menteri Besar') + '</span></b>' : '') + (z.prk ? '<br><small>Menang PRK</small>' : '') + '</span><span><i style="background:' + warna(z.blok, p, true) + '"></i>' + label(z, p) + (z.pct == null ? '' : '<br>' + sk(z.pct + '%') + '<br><small><span>majoriti</span> ' + sk(fmt(z.maj)) + '</small>') + '</span></div></li>';
+      return '<li' + (z.anda ? ' class="is-anda"' : '') + '><div><span><b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b><br>' + (z.anda ? '<b>Anda</b>' : sk(z.mp) + kelTag(z)) + (z.ketua ? '<br><b>🏛️ <span>' + esc(K0 && K0.labelKetua ? K0.labelKetua(p) : 'Menteri Besar') + '</span></b>' : '') + (z.prk ? '<br><small>Menang PRK</small>' : '') + '</span><span><i style="background:' + warna(z.blok, p, true) + '"></i>' + label(z, p) + (z.pct == null ? '' : '<br>' + sk(z.pct + '%') + '<br><small><span>majoriti</span> ' + sk(fmt(z.maj)) + '</small>') + '</span></div></li>';
     }).join('') + '</ul>' + (l.length > n ? '<button type="button" class="btn btn--sm btn--block" data-wkd="lagi">Tunjuk lagi</button>' : '');
   }
   function isiDUN(p) {
