@@ -43,6 +43,7 @@
     },
     KONFLIK: { awal: 10, susut: 1, ambang: 70, selepasKes: 40, kesanSkor: -4, kesanRisiko: 8, kesanReputasi: -2 },
     KOMUNITI: { awal: 20, susut: 1, tinggi: 60, bonusReputasi: 1 },
+    JUAL: { matang: 0.9, awal: 0.8 },
     RUGI: 0.10                                                              // pecahan modal syarikat yang hilang pada bulan rugi
   };
 
@@ -59,7 +60,7 @@
     opts = opts || {};
     var patch = { sampingan: d };
     if (opts.patch) { for (var f in opts.patch) { patch[f] = opts.patch[f]; } }
-    return S().applyEffects(kesan || {}, { kiraTindakan: false, patch: patch, log: opts.log });
+    return S().applyEffects(kesan || {}, { kiraTindakan: false, pindahan: !!opts.pindahan, patch: patch, log: opts.log });
   }
   function pegangKerajaan(p) { var K = KB(); return !!(K && K.getKabinet(p).hasGovernmentRole); }
   function aktif(p) {
@@ -92,6 +93,16 @@
     var res = simpan(d, { myr: -a.modal, ap: -CONFIG.AP }, { log: { tindakan: 'sampingan_labur', nama: 'Aktiviti Sampingan: ' + j.nama + ' (' + a.nama + ')', peringkat: 'ahli' } });
     return res.ok ? { ok: true, mesej: j.nama + ': modal RM ' + a.modal.toLocaleString('ms-MY') + ' dilaburkan. Pulangan bermula selepas ' + CONFIG.MATANG + ' bulan.' } : { ok: false, ralat: res.ralat };
   }
+
+  /** v17.24 (baris 402): jual atau tutup satu pelaburan. Selepas matang 90% modal dipulangkan, sebelum itu 80%. Tiada syarikat lagi = risiko konflik kembali ke paras asal. */
+  function nilaiJual(p, x) { return Math.round(x.modal * (idx(p) - x.idx >= CONFIG.MATANG ? CONFIG.JUAL.matang : CONFIG.JUAL.awal)); }
+  function jual(i, jenis) {
+    var p = S().loadPlayer(), d = getSampingan(p), x, n = 0, nm = '', ada = 0, ambil = d.pelaburan.filter(function (z, k) { return jenis ? z.jenis === jenis : k === Number(i); }); if (!ambil.length) { return { ok: false, ralat: 'Pelaburan tidak dijumpai.' }; }
+    ambil.forEach(function (z) { n += nilaiJual(p, z); nm = CONFIG.JENIS[z.jenis].nama; }); x = ambil[0]; d.pelaburan = d.pelaburan.filter(function (z) { return ambil.indexOf(z) < 0; }); d.pelaburan.forEach(function (z) { ada += z.jenis === 'syarikat' ? 1 : 0; });
+    if (x.jenis === 'syarikat' && !ada) { d.konflik = Math.min(d.konflik, CONFIG.KONFLIK.awal); } rekod(d, p, 'Dijual: ' + nm); var r = simpan(d, { myr: n }, { pindahan: true, log: { tindakan: 'sampingan_jual', nama: 'Jual: ' + nm, peringkat: 'ahli' } });
+    return r.ok ? { ok: true, jumlah: n, mesej: nm + ' dijual pada harga RM ' + n.toLocaleString('en') + '.' + (x.jenis === 'syarikat' && !ada ? ' Tiada lagi konflik kepentingan daripada syarikat sampingan.' : '') } : { ok: false, ralat: r.ralat };
+  }
+  function jualSemua(jenis) { return jual(null, jenis); }
 
   function prosesBulan(o) {
     var ev = [], p = S() && S().loadPlayer();
@@ -130,12 +141,12 @@
   function ringkasan(p) {
     var d = getSampingan(p), now = idx(p);
     return { aktif: aktif(p), pendapatan: pendapatanBulanan(d, p), pendapatanTerakhir: d.pendapatan, konflik: Math.round(d.konflik), komuniti: Math.round(d.komuniti), modalAktif: modalAktif(d), hadModal: CONFIG.HAD_MODAL,
-      sudahBulanIni: d.terakhir === now, kerajaan: pegangKerajaan(p), pelaburan: d.pelaburan.map(function (x) { return { jenis: x.jenis, modal: x.modal, baki: Math.max(0, CONFIG.MATANG - (now - x.idx)) }; }),
+      sudahBulanIni: d.terakhir === now, kerajaan: pegangKerajaan(p), pelaburan: d.pelaburan.map(function (x) { return { jenis: x.jenis, modal: x.modal, baki: Math.max(0, CONFIG.MATANG - (now - x.idx)), jual: nilaiJual(p, x) }; }),
       jenis: Object.keys(CONFIG.JENIS).map(function (id) {
         var j = CONFIG.JENIS[id];
         return { id: id, nama: j.nama, ikon: j.ikon, huraian: j.huraian, peringkat: Object.keys(j.peringkat).map(function (a) { var b = boleh(p, id, a); return { aras: a, nama: j.peringkat[a].nama, modal: j.peringkat[a].modal, boleh: b.boleh, sebab: b.sebab }; }) };
       }), sejarah: d.sejarah || [] };
   }
 
-  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || null; }, getSampingan: getSampingan, aktif: aktif, boleh: boleh, laburkan: laburkan, prosesBulan: prosesBulan, ringkasan: ringkasan };
+  return { CONFIG: CONFIG, setRng: function (f) { rngLalai = f || null; }, getSampingan: getSampingan, aktif: aktif, boleh: boleh, laburkan: laburkan, jual: jual, jualSemua: jualSemua, prosesBulan: prosesBulan, ringkasan: ringkasan };
 });

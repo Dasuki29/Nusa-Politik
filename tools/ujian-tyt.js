@@ -25,6 +25,7 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
     for (let i = 0; i < 40 && await pg.$('.g3'); i++) { await pg.keyboard.press('Escape'); await pg.waitForTimeout(400); }
     const tabOk = await pg.evaluate(() => !document.getElementById('tab-istana').hidden && !document.getElementById('panel-istana').hidden); if (!tabOk) { gagal.push(n + ': tab Istana tidak dibuka'); }
     await pg.click('[data-tyt="hadap:tegur"]'); await pg.waitForTimeout(300); await pg.click('[data-tyt="majlis"]'); await pg.waitForTimeout(300);
+    const dj = await pg.evaluate(() => Array.from(document.querySelectorAll('.lp-opt')).filter((x) => x.querySelector('[data-tyt-calon]')).map((x) => x.innerText)); if (dj.length !== 6 || !dj.every((x) => /🏅/.test(x) && /✅|⚠️/.test(x))) { gagal.push(n + ': sebab darjah tiada'); } if (EN && /(tahun|berkhidmat|Membantu|Pernah|Rekod bersih|banjir|daerah)/.test(dj.join(' '))) { gagal.push(n + ': BM bocor (darjah): ' + dj.join(' | ').slice(0, 300)); } if (out) { await (await pg.$('.tyt-istana')).screenshot({ path: out + '/tyt-darjah-' + n + '.png' }); }
     for (let i = 0; i < 3; i++) { await pg.evaluate((i) => { const c = document.querySelectorAll('[data-tyt-calon]')[i]; if (c) { c.click(); } }, i); await pg.waitForTimeout(150); }
     await pg.click('[data-tyt="kurnia"]'); await pg.waitForTimeout(400);
     const st = await pg.evaluate(() => { const a = MyPolitikTYT.getT(MyPolitikSave.loadPlayer()).aktif; return a && { k: a.kewibawaan, h: a.hadap, m: a.majlis, ku: a.kurniaTahun }; });

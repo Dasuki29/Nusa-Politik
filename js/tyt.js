@@ -45,10 +45,15 @@
     UMUR: 55, PENGGAL: 48, PELUANG: { min: 0.4, maks: 0.8 }, ELAUN: 12000,
     MULA: { kewibawaan: 60, hubungan: 60 }, SUSUT: 1, LANJUT: 60, GAGAL: 30,
     MENGHADAP: { sokong: { hubungan: 3 }, tegur: { kewibawaan: 3, hubungan: -2 }, dengar: {} },
-    KURNIA: { seimbang: 5, politik: -5, calon: 6, pilih: 3 },
+    KURNIA: { seimbang: 5, politik: -5, calon: 6, pilih: 3, isu: -2, bersih: 2 },
     MAJLIS: { ap: 2, kewibawaan: 2, reputasi: 1 }, RAJA: { kewibawaan: 3 },
     BUBAR: { peluang: 0.04, perkenan: { hubungan: 5 }, tangguhStabil: { kewibawaan: 8, hubungan: -15 }, tangguhKrisis: { kewibawaan: -10 }, stabil: 0.75 }
   };
+  var JASA = { politik: ['Membuka klinik desa di tiga daerah', 'Menyelesaikan masalah air di kawasannya', 'Menubuhkan tabung biasiswa anak nelayan', 'Lama berkhidmat dan jarang tidak hadir ke dewan'],
+    usahawan: ['Memberi kerja kepada 800 anak tempatan', 'Membina kilang makanan di luar bandar', 'Menaja latihan kemahiran belia', 'Membantu peniaga kecil selepas banjir'],
+    awam: ['Mengetuai operasi menyelamat semasa banjir', 'Mengurangkan masa menunggu di hospital daerah', 'Mengajar di sekolah pedalaman lebih 20 tahun', 'Memperkemas urusan tanah negeri'],
+    ngo: ['Menjalankan dapur makanan untuk keluarga miskin', 'Memulihara hutan paya bakau', 'Membantu warga emas yang tinggal bersendirian', 'Mengajar celik komputer di kampung'] };
+  var ISU = ['Pernah didenda kerana akaun lewat', 'Ada aduan penduduk yang belum selesai', 'Baru menukar parti tahun lalu', 'Kerap memohon darjah untuk diri sendiri'];
   var KATEGORI = [{ kod: 'politik', nama: 'Ahli politik' }, { kod: 'usahawan', nama: 'Usahawan' }, { kod: 'awam', nama: 'Penjawat awam' }, { kod: 'ngo', nama: 'Pemimpin NGO' }];
 
   function kunciNegeri(n) { var k = String(n || '').toLowerCase().trim(); return NEGERI[k] ? k : null; }
@@ -150,6 +155,11 @@
     var s = []; for (var i = 0; i < CONFIG.KURNIA.calon; i++) { var kt = i < 2 ? KATEGORI[0] : i === 2 ? bukan[b1] : i === 3 ? bukan[b2] : KATEGORI[Math.floor(r() * KATEGORI.length)]; s.push({ id: 'c' + i, nama: namaNPC(r, r() < 0.3 ? 'P' : 'L').replace(/^Dato'? ?|^Datuk ?/, ''), kategori: kt.kod, label: kt.nama }); }
     a.calon = { tahun: p.tahun, senarai: s }; return s;
   }
+  /** v17.24 (baris 400): umur, tempoh khidmat, jasa dan rekod calon. Tetap bagi calon itu (termasuk senarai dalam simpanan lama). */
+  function butir(p, c) {
+    var r = S().rngBerbenih(String(p.id) + '|darjah|' + (c.tahun || p.tahun) + '|' + c.id + '|' + c.nama), J = JASA[c.kategori] || JASA.ngo, u = 45 + Math.floor(r() * 28), isu = r() < 0.35;
+    return { umur: u, khidmat: Math.min(u - 24, 12 + Math.floor(r() * 24)), jasa: J[Math.floor(r() * J.length)], isu: isu, rekod: isu ? ISU[Math.floor(r() * ISU.length)] : 'Rekod bersih' };
+  }
   function kurnia(ids) {
     var c = mesti(); if (c.ralat) { return { ok: false, ralat: c.ralat }; }
     var a = c.t.aktif; if (a.kurniaTahun === c.p.tahun) { return { ok: false, ralat: 'Senarai kurnia tahun ini sudah diperkenan.' }; }
@@ -158,10 +168,10 @@
     if (ids.length !== CONFIG.KURNIA.pilih) { return { ok: false, ralat: 'Pilih ' + CONFIG.KURNIA.pilih + ' penerima.' }; }
     var dip = s.filter(function (x) { return ids.indexOf(x.id) >= 0; }); if (dip.length !== CONFIG.KURNIA.pilih) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     var pol = dip.filter(function (x) { return x.kategori === 'politik'; }).length, jenis = {}; dip.forEach(function (x) { jenis[x.kategori] = 1; });
-    var d = pol >= 2 ? CONFIG.KURNIA.politik : Object.keys(jenis).length >= 3 ? CONFIG.KURNIA.seimbang : 0;
+    var d = pol >= 2 ? CONFIG.KURNIA.politik : Object.keys(jenis).length >= 3 ? CONFIG.KURNIA.seimbang : 0, asal = d, isu = dip.filter(function (x) { return butir(c.p, x).isu; }).length; d += isu ? isu * CONFIG.KURNIA.isu : CONFIG.KURNIA.bersih;   // v17.24: rekod penerima
     a.kurniaTahun = c.p.tahun; laras(a, { kewibawaan: d });
     var h = simpan(c.t, {}, { log: { tindakan: 'tyt_kurnia', nama: 'Kurnia darjah: ' + dip.map(function (x) { return x.nama; }).join(', '), peringkat: 'ahli' } });
-    return h.ok ? { ok: true, mesej: 'Darjah kebesaran dikurniakan kepada ' + dip.map(function (x) { return x.nama; }).join(', ') + '. ' + (d > 0 ? 'Senarai seimbang: Kewibawaan +' + d + '.' : d < 0 ? 'Terlalu ramai ahli politik: Kewibawaan ' + d + '.' : 'Kewibawaan tidak berubah.') } : { ok: false, ralat: h.ralat };
+    return h.ok ? { ok: true, mesej: 'Darjah kebesaran dikurniakan kepada ' + dip.map(function (x) { return x.nama; }).join(', ') + '. ' + (asal > 0 ? 'Senarai seimbang. ' : asal < 0 ? 'Terlalu ramai ahli politik. ' : '') + (isu ? 'Rakyat mempersoalkan ' + isu + ' penerima. ' : 'Semua penerima berekod bersih. ') + 'Kewibawaan ' + (d > 0 ? '+' : '') + d + '.' } : { ok: false, ralat: h.ralat };
   }
   /** Perkenan pembubaran DUN: keputusan = perkenan | tangguh */
   function bubar(keputusan) {
@@ -264,5 +274,5 @@
   }
 
   return { namaKetua: namaKetua, kehormat: kehormat, CONFIG: CONFIG, NEGERI: NEGERI, setRng: function (f) { rngLalai = f || Math.random; }, getT: getT, aktif: aktif, syarat: syarat, peluang: peluang, bekas: bekas, kosongSeterusnya: kosongSeterusnya,
-    terima: terima, tolak: tolak, menghadap: menghadap, majlis: majlis, majlisRaja: majlisRaja, kurnia: kurnia, calonKurnia: calonKurnia, bubar: bubar, terimaLanjut: terimaLanjut, URUSAN: URUSAN, urusanSemasa: urusanSemasa, jawabUrusan: jawabUrusan, prosesBulan: prosesBulan, keadaan: keadaan };
+    terima: terima, tolak: tolak, menghadap: menghadap, majlis: majlis, majlisRaja: majlisRaja, kurnia: kurnia, calonKurnia: calonKurnia, butir: butir, bubar: bubar, terimaLanjut: terimaLanjut, URUSAN: URUSAN, urusanSemasa: urusanSemasa, jawabUrusan: jawabUrusan, prosesBulan: prosesBulan, keadaan: keadaan };
 });

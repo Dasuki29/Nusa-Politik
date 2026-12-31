@@ -16,7 +16,7 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
-  var KUNCI = 'nusa_awan', DOK = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'], JEDA = 900000, SEMBUNYI = 300000, SEMAK = 600000, HAD = 690000, VERSI_MAKS = 3;
+  var KUNCI = 'nusa_awan', DOK = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'], JEDA = 2700000, SEMBUNYI = 1200000, SEMAK = 600000, PENUH = 21600000, HAD = 690000, VERSI_MAKS = 3;
   var A = null, pengguna = null, dengar = [], status = 'mati', masaAkhir = 0, konflik = {}, sibuk = null, pendam = null;
   function SL() { return root.MyPolitikSlot; }
   function ls() { try { return root.localStorage; } catch (e) { return null; } }
@@ -44,13 +44,33 @@
   async function mampat(teks) { var u = new TextEncoder().encode(teks); if (typeof CompressionStream !== 'function') { return 'P:' + b64(u); } return 'G:' + b64(new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())); }
   async function buka(d) { var s = root.atob(String(d).slice(2)), u = new Uint8Array(s.length), i; for (i = 0; i < s.length; i++) { u[i] = s.charCodeAt(i); } if (d.charAt(0) === 'G') { u = new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); } return new TextDecoder().decode(u); }
   function ringkas(p) { return { nama: String(p.nama).slice(0, 60), jawatan: String(p.jawatan || 'Ahli Biasa').slice(0, 80), tahun: Number(p.tahun) || 2026, bulan: Number(p.bulan) || 1, tanda: tanda(p) }; }
+  /* ---------- v17.25: tulis tanpa muat turun ----------
+     Transaksi SDK memuat turun seluruh simpanan sebelum setiap penulisan (1 bacaan + data keluar). Di sini penulisan membawa syarat "dokumen belum berubah sejak masa u",
+     jadi pelayan sendiri menolak jika peranti lain sudah menulis. Kali pertama: baca medan n sahaja. Sebarang jawapan luar jangka = kembali kepada transaksi biasa. */
+  function nilai(v) { if (v === null || v === undefined) { return { nullValue: null }; } if (typeof v === 'number') { return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v }; } if (typeof v === 'boolean') { return { booleanValue: v }; } if (typeof v === 'object') { var f = {}; Object.keys(v).forEach(function (k) { f[k] = nilai(v[k]); }); return { mapValue: { fields: f } }; } return { stringValue: String(v) }; }
+  async function tulisAwan(n, dok, x, jangka) {
+    var C = root.NUSA_FIREBASE, L = baca().slot[n] || {}, u = L.u && L.uN === jangka && L.uD === dok ? L.u : '', had = false;
+    if (jangka !== null && A.token && C && C.projectId && typeof root.fetch === 'function') {
+      try {
+        var akar = 'projects/' + C.projectId + '/databases/(default)/documents', nama = akar + '/pemain/' + pengguna.uid + '/simpanan/' + dok, url = 'https://firestore.googleapis.com/v1/', kep = { Authorization: 'Bearer ' + await A.token() };
+        if (!u && jangka > 0) { var g = await root.fetch(url + nama + '?mask.fieldPaths=n', { headers: kep }); if (g.status === 429) { had = true; } else if (g.ok) { var q = await g.json(); if (Number(q.fields && q.fields.n && q.fields.n.integerValue) === jangka) { u = q.updateTime || ''; } } }
+        if (!had && (u || jangka === 0)) {
+          var f = {}; Object.keys(x).forEach(function (k) { f[k] = nilai(x[k]); });
+          var r = await root.fetch(url + akar + ':commit', { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, kep), body: JSON.stringify({ writes: [{ update: { name: nama, fields: f }, updateTransforms: [{ fieldPath: 't', setToServerValue: 'REQUEST_TIME' }], currentDocument: u ? { updateTime: u } : { exists: false } }] }) });
+          if (r.status === 429) { had = true; } else if (r.ok) { var j = await r.json(), w = j.writeResults && j.writeResults[0]; return { ok: true, u: w && w.updateTime || '' }; }
+        }
+      } catch (e) { /* rangkaian atau pelayar: guna transaksi biasa */ }
+      if (had) { throw Object.assign(new Error('had'), { code: 'resource-exhausted' }); }
+    }
+    return A.tulis(dok, x, jangka);
+  }
   /* ---------- Hantar dan ambil ---------- */
   async function simpanVersi(n, dok, c) { if (!c || !c.d) { return; } var x = baca().slot[n] || {}, v = ((Number(x.v) || 0) % VERSI_MAKS) + 1; await A.tulis(dok + '_v' + v, { d: c.d, m: c.m, w: c.w, n: c.n, p: c.p }, null); ubahSlot(n, { v: v, hariV: hari() }); }
   function hari() { return new Date().toISOString().slice(0, 10); }
   async function hantar(n, p, dok, jangka, lama) {
     var d = await mampat(JSON.stringify(kemas(n, p))); if (d.length > HAD) { throw Object.assign(new Error('terlalu besar'), { code: 'besar' }); } var L = baca().slot[n] || {};
     if (lama && lama.d && (lama.w !== SL().kunciWatak(p) || L.hariV !== hari())) { await simpanVersi(n, dok, lama); }
-    var r = await A.tulis(dok, { d: d, m: ringkas(p), w: SL().kunciWatak(p), n: jangka + 1, p: baca().peranti }, jangka); if (!r.ok) { return r; } ubahSlot(n, { dok: dok, n: jangka + 1, tanda: tanda(p), uid: pengguna.uid, masa: Date.now(), lepas: false }); return r;
+    var r = await tulisAwan(n, dok, { d: d, m: ringkas(p), w: SL().kunciWatak(p), n: jangka + 1, p: baca().peranti }, jangka); if (!r.ok) { return r; } ubahSlot(n, { u: r.u || '', uN: jangka + 1, uD: dok, dok: dok, n: jangka + 1, tanda: tanda(p), uid: pengguna.uid, masa: Date.now(), lepas: false }); return r;
   }
   async function ambil(n, dok, c) {
     var r = SL().urai(await buka(c.d)); if (!r.ok) { throw Object.assign(new Error(r.ralat), { code: 'rosak' }); } var h = SL().pasang(n, r.data); try { ls().removeItem('myPolitik_import_sandar'); } catch (e) { /* abaikan */ } if (!h.ok) { throw Object.assign(new Error(h.ralat), { code: 'storan' }); }
@@ -71,10 +91,12 @@
     var ubahS = tanda(p) !== L.tanda, ubahA = (Number(c.n) || 0) !== L.n; if (!ubahS && !ubahA) { ubahSlot(n, { masa: Date.now() }); return 'sama'; } if (ubahA && c.m && c.m.tanda === tanda(p)) { ubahSlot(n, { n: Number(c.n) || 0, tanda: tanda(p) }); return 'sama'; }
     if (ubahA) { var p1 = pemain(n); if (p1 && tanda(p1) !== L.tanda) { ubahS = true; } }   // pemain bertindak semasa bacaan awan berjalan
     if (ubahS && ubahA) { konflik[n] = { dok: dok, c: c }; return 'konflik'; } if (ubahA) { await ambil(n, dok, c); return 'ambil'; }
-    var r = await hantar(n, p, dok, L.n, c); if (!r.ok) { konflik[n] = { dok: dok, c: await A.baca(dok) }; return 'konflik'; } delete konflik[n]; return 'hantar';
+    var r = await hantar(n, p, dok, L.n, c); if (!r.ok) { var c9 = await A.baca(dok), p9 = pemain(n); if (c9 && c9.m && p9 && c9.m.tanda === tanda(p9)) { ubahSlot(n, { n: Number(c9.n) || 0, tanda: tanda(p9), masa: Date.now() }); return 'sama'; } konflik[n] = { dok: dok, c: c9 }; return 'konflik'; } delete konflik[n]; return 'hantar';
   }
   function dipaut() { var s = baca().slot; return Object.keys(s).filter(function (n) { return pengguna && s[n].uid === pengguna.uid && s[n].dok && pemain(Number(n)); }).map(function (n) { return s[n].dok; }); }
-  async function semua() { var r = {}, l = await Promise.all(DOK.map(function (k) { return A.baca(k); })); DOK.forEach(function (k, i) { if (l[i]) { r[k] = l[i]; } }); return r; }
+  /** v17.25: semua watak pada peranti sudah berpaut: baca dokumen itu sahaja; watak baharu dari peranti lain dicari setiap 6 jam (atau apabila pemain menekan segerak). */
+  function semuaBerpaut() { var s = baca().slot, ada = 0; for (var n = 1; n <= 5; n++) { if (!pemain(n)) { continue; } ada++; if (!s[n] || !s[n].dok || s[n].uid !== pengguna.uid) { return false; } } return ada > 0; }
+  async function semua(sen) { var r = {}, D9 = sen || DOK, l = await Promise.all(D9.map(function (k) { return A.baca(k); })); D9.forEach(function (k, i) { if (l[i]) { r[k] = l[i]; } }); return r; }
   function kodRalat(e) { var c = String(e && e.code || ''); return c === 'besar' || c === 'rosak' || c === 'storan' ? c : /permission/.test(c) ? 'izin' : /resource-exhausted/.test(c) ? 'had' : 'luar'; }
   /** Satu segerak pada satu masa. fn dijalankan selepas yang sedang berjalan selesai. */
   function kunciJalan(fn) { var x = (sibuk || Promise.resolve()).then(fn, fn); sibuk = x.catch(function () { /* abaikan */ }); return x; }
@@ -86,10 +108,10 @@
       siar('jalan');
       try {
         var L0 = baca().slot; for (var q0 = 1; q0 <= 5; q0++) { if (L0[q0] && L0[q0].dok && L0[q0].uid === pengguna.uid && ls().getItem(kunciStor(q0, 'player')) === null) { if (!L0[q0].lepas) { await tandaPadam(L0[q0]); } ubahSlot(q0, null); } }   // butang Reset: slot berpaut tetapi kosong = dipadam oleh pemain
-        var awan = await semua(), h = {}, n, baharu = [], sisa = []; for (n = 1; n <= 5; n++) { h[n] = await satu(n, awan); if (h[n] === 'hantar') { awan = Object.assign({}, awan); awan[baca().slot[n].dok] = { d: 'x', w: SL().kunciWatak(pemain(n)), n: baca().slot[n].n }; } }
+        var sbh = auto && Date.now() - (Number(baca().penuh) || 0) < PENUH && semuaBerpaut(), awan = sbh ? await semua(dipaut()) : await semua(), h = {}, n, baharu = [], sisa = []; for (n = 1; n <= 5; n++) { h[n] = await satu(n, awan); if (h[n] === 'hantar') { awan = Object.assign({}, awan); awan[baca().slot[n].dok] = { d: 'x', w: SL().kunciWatak(pemain(n)), n: baca().slot[n].n }; } }
         var guna = dipaut().concat(Object.keys(konflik).map(function (k) { return konflik[k].dok; })), w = [1, 2, 3, 4, 5].map(function (k) { var p = pemain(k); return p ? SL().kunciWatak(p) : ''; });
         for (var i = 0; i < DOK.length; i++) { var k = DOK[i], c = awan[k]; if (!c || !c.d || c.d === 'x' || guna.indexOf(k) >= 0 || w.indexOf(c.w) >= 0) { continue; } var s = [1, 2, 3, 4, 5].filter(function (q) { return !pemain(q); }); if (s.length) { var t = s.indexOf(SL().aktif()) >= 0 ? SL().aktif() : s[0]; await ambil(t, k, c); baharu.push(t); } else { sisa.push({ dok: k, m: c.m }); } }
-        masaAkhir = Date.now(); lepasHad(); var oS = baca(); oS.semua = masaAkhir; tulis(oS); siar(Object.keys(konflik).length ? 'konflik' : 'ok'); return { ok: true, slot: h, baharu: baharu, sisa: sisa };
+        masaAkhir = Date.now(); lepasHad(); var oS = baca(); oS.semua = masaAkhir; if (!sbh) { oS.penuh = masaAkhir; } tulis(oS); siar(Object.keys(konflik).length ? 'konflik' : 'ok'); return { ok: true, slot: h, baharu: baharu, sisa: sisa };
       } catch (e) { return gagalAwan(e); }
     });
   }

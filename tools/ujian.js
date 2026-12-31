@@ -6213,17 +6213,18 @@ ujian('v16.18: pendidikan: tempoh dipaparkan ikut tempoh sebenar (jarak jauh, vi
   P.tetap({ pendidikan: { tahap: 'sarjana', belajar: { ke: 'phd', bulan: 5 } } }); sama(PD.ringkasan(S.loadPlayer()).belajar.jumlah, 36, 'simpanan lama tanpa jumlah');
 });
 
-ujian('v16.19: kerja lebih masa: +5/+8/+12, 3 kali sebulan, had 80, AP penuh, penjara, kesukaran', () => {
+ujian('v16.19: kerja lebih masa: +5/+8/+12/+16/+20, 5 kali sebulan, had 80, AP penuh, penjara, kesukaran', () => {
   const T = g.MyPolitikStres; P.daftar({}); P.tetap({ ap: 3, stress: 20, tahun: 2026, bulan: 2 });
   let r = T.kerjaLebih(); betul(r.ok, r.ralat); let p = S.loadPlayer(); sama(p.ap, 4); sama(p.stress, 25);
   T.kerjaLebih(); p = S.loadPlayer(); sama(p.ap, 5); sama(p.stress, 33);
   T.kerjaLebih(); p = S.loadPlayer(); sama(p.ap, 6); sama(p.stress, 45);
-  sama(T.semakLebih(p).kod, 'had'); betul(!T.kerjaLebih().ok); sama(S.loadPlayer().ap, 6, 'tidak berubah');
+  T.kerjaLebih(); p = S.loadPlayer(); sama(p.ap, 7); sama(p.stress, 61); P.tetap({ stress: 30 }); T.kerjaLebih(); p = S.loadPlayer(); sama(p.ap, 8); sama(p.stress, 50);
+  sama(T.semakLebih(p).kod, 'had'); betul(!T.kerjaLebih().ok); sama(S.loadPlayer().ap, 8, 'tidak berubah');
   P.tetap({ bulan: 3 }); sama(T.semakLebih(S.loadPlayer()).kali, 0, 'bulan baharu'); betul(T.semakLebih(S.loadPlayer()).boleh);
   P.tetap({ bulan: 3, stress: 75 }); betul(T.semakLebih(S.loadPlayer()).boleh, 'tepat 80 masih boleh');
   P.tetap({ stress: 76 }); sama(T.semakLebih(S.loadPlayer()).kod, 'letih'); betul(!T.kerjaLebih().ok);
   P.tetap({ stress: 10, ap: g.MyPolitikCalendar.apTetapan(S.loadPlayer()).maks }); sama(T.semakLebih(S.loadPlayer()).kod, 'penuh');
-  P.tetap({ ap: 2, settings: { difficultyLevel: 'HARDCORE' } }); sama(T.semakLebih(S.loadPlayer()).senarai.join(), '7,11,17', 'Hardcore x1.4');
+  P.tetap({ ap: 2, settings: { difficultyLevel: 'HARDCORE' } }); sama(T.semakLebih(S.loadPlayer()).senarai.join(), '7,11,17,22,28', 'Hardcore x1.4');
   sama(g.MyPolitikIncumbent.senaraiTindakan(S.loadPlayer()).filter((x) => x.id === 'rehat_keluarga')[0].stres.stress, -15);
 });
 
@@ -7345,7 +7346,7 @@ ujian('v16.84: gelaran profesional, GLC, tukar nama, pencen bermula dan kutipan 
   betul(!N.tukar('A1').ok); betul(!N.tukar('Ahmad bin Uji').ok); const id = L().id; let r = N.tukar('Khairul bin Uji'); betul(r.ok, r.ralat); sama(L().nama, 'Khairul bin Uji'); sama(L().id, id); sama(L().ujiS.pengerusi.nama, 'Khairul bin Uji'); sama(L().ujiS.l[1], 'Ahmad bin Ujian');
   sama(L().keluarga.anak[0].nama, 'Siti binti Khairul'); sama(L().keluarga.anak[1].nama, 'Ali bin Samad'); betul(!N.tukar('Zaki bin Uji').ok, 'jeda'); P.tetap({ tahun: L().tahun + 1 }); betul(N.tukar('Zaki bin Uji').ok);
   /* kutipan */
-  const m0 = L().myr, sp = JSON.stringify(L().sprm || null); r = SB.kutip('jamuan'); betul(r.ok, r.ralat); sama(L().myr - m0, r.jumlah); sama(JSON.stringify(L().sprm || null), sp); betul(!SB.kutip('talian').ok, 'sekali sebulan');
+  const m0 = L().myr, sp = JSON.stringify(L().sprm || null); r = SB.kutip('jamuan'); betul(r.ok, r.ralat); sama(L().myr, m0); sama(L().sumbangan.tabung, r.jumlah, 'masuk tabung (v17.24)'); sama(JSON.stringify(L().sprm || null), sp); betul(!SB.kutip('talian').ok, 'sekali sebulan');
   P.tetap({ bulan: L().bulan % 12 + 1, tahun: L().tahun + 1 }); betul(SB.kutip('peniaga').ok); betul(!SB.semak(Object.assign({}, L(), { bulan: L().bulan, tahun: L().tahun + 1 }), 'peniaga')); betul(/semula dalam/.test(SB.semak(Object.assign({}, L(), { sumbangan: { i: 1, a: { peniaga: L().tahun * 12 + L().bulan - 1 } } }), 'peniaga')));
   /* pencen */
   P.tetap({ kabinet: null, pencen: { khid: { MP: { b: 60, g: 16000 } }, akhir: '', mula: false, waris: null }, demografik: Object.assign({}, L().demografik, { umur: 55 }) }); const e = PN.prosesBulan().peristiwa; betul(e.some((z) => z.jenis === 'pencen_mula' && /mula dibayar/.test(z.mesej)), 'pencen mula'); S.clearPlayer();
@@ -7763,6 +7764,50 @@ ujian('v17.21 Struktur parti negeri dan Sarawak: negeri bertanding, peringkat ne
   ['PAS', 'PKR', 'DAP', 'AMANAH'].forEach((k) => sama(PD.negeriTerlarang('Sarawak', k), false, k)); ['UMNO', 'BERSATU', 'MCA'].forEach((k) => sama(PD.negeriTerlarang('Sarawak', k), true, k));
   P.daftar({ umur: 40, tahunAhli: 10 }); P.tetap({ parti: 'MUDA' }); sama(GR.negeriOperasi(S.loadPlayer()).length, 14, 'parti kecil: semua negeri');
   P.tetap({ parti: 'UMNO' }); sama(GR.negeriOperasi(S.loadPlayer()).length, 13); betul(!R.peluangKerusi(S.loadPlayer(), 'PARLIMEN', { nama: 'Sibu', kod: 'P.212', negeri: 'Sarawak' }).boleh);
+});
+
+ujian('v17.22 Cara sah menurunkan Risiko SPRM: peluang ikut risiko, isytihar, pulang, penasihat, sukarela, saksi, rekod bersih', () => {
+  const X = g.MyPolitikSPRM, B = g.MyPolitikBersih, L = () => S.loadPlayer(), bk = (n, j) => ({ nilai: n, tahun: 2030, bulan: 1, sumber: 'x', jenis: j });
+  const mula = (sp, ex) => { P.kosongkan(); P.daftar({ umur: 45, tahunAhli: 15 }); P.tetap(Object.assign({ tahun: 2030, bulan: 5, ap: 10, myr: 500000, reputasi: 50, sprm: Object.assign({ v2: true, risiko: 46, sumber: { rasuah: 22, aset: 14, konflik: 10 }, bukti: [bk(80000)] }, sp || {}) }, ex || {})); };
+  const pl = (r, b) => Math.round(X.peluangSiasat({ risiko: r, bukti: b ? [1] : [] }) * 1000) / 10; sama(pl(10, 1), 0); sama(pl(19, 1), 0); sama(pl(20, 1), 2); sama(pl(60, 1), 10); sama(pl(74, 0), 0); sama(pl(75, 0), 17.5); sama(pl(100, 1), 30);
+  mula(); let r = B.buat('pulang:separuh'); betul(r.ok, r.ralat); sama(L().myr, 460000); sama(L().sprm.risiko, 35); sama(L().sprm.bukti[0].nilai, 40000); betul(/Separuh sudah/.test(B.semak(L(), 'pulang:separuh')));
+  r = B.buat('pulang:semua'); betul(r.ok, r.ralat); sama(L().myr, 420000); sama(L().sprm.bukti.length, 0); sama(L().sprm.risiko, 24); sama(L().reputasi, 44);
+  r = B.buat('isytihar:umum'); betul(r.ok, r.ralat); sama(L().sprm.risiko, 10); betul(/Tiada aset/.test(B.semak(L(), 'isytihar:sprm')));
+  r = B.buat('konflik'); betul(r.ok, r.ralat); sama(L().sprm.risiko, 0);
+  mula({ bukti: [bk(3000000, 'rizab')] }); betul(/Tiada wang/.test(B.semak(L(), 'pulang:semua')), 'dana rizab ada cara sendiri'); betul(/rizab/.test(B.semak(L(), 'sukarela')));
+  mula(); r = B.buat('sukarela', { rng: () => 0.1 }); betul(r.ok && r.jaya); sama(L().myr, 420000, 'denda = nilai bukti'); sama(L().sprm.bukti.length, 0); sama(L().sprm.risiko, 26);
+  mula(); const h0 = X.hukuman(X.getSPRM(L()), false); r = B.buat('sukarela', { rng: () => 0.9 }); betul(r.ok && !r.jaya); sama(L().sprm.kes.tahap, 'siasat'); const h1 = X.hukuman(X.getSPRM(L()), false); sama(h1.denda, h0.denda / 2); betul(h1.tahun <= Math.max(1, Math.round(h0.tahun / 2)));
+  mula(); r = B.buat('saksi'); betul(r.ok); sama(L().sprm.risiko, 16); betul(/Sekali/.test(B.semak(L(), 'saksi')));
+  mula({ risiko: 30, sumber: { lain: 20, kabinet: 10 }, bukti: [] }); r = B.buat('audit'); betul(r.ok); sama(L().sprm.risiko, 15); r = B.buat('peguam'); betul(r.ok); const m0 = L().myr; for (let i = 0; i < 6; i++) { P.tetap({ bulan: L().bulan + 1 }); B.prosesBulan(); } sama(L().sprm.risiko, 3); sama(m0 - L().myr, 40000, 'enam bayaran termasuk yang pertama'); sama(L().bersih.peguam, 0);
+  mula({ kes: { tahap: 'dakwa', mula: 1, dakwa: 1 } }); sama(B.keadaan(L()), null, 'selepas didakwa: tiada'); betul(!B.buat('pulang:semua').ok);
+  mula({ bukti: [], risiko: 40, sumber: {} }); const u = (n) => { for (let i = 0; i < n; i++) { const q = L(); P.tetap(q.bulan === 12 ? { bulan: 1, tahun: q.tahun + 1 } : { bulan: q.bulan + 1 }); X.prosesBulan({ rng: () => 0.99 }); } };
+  P.tetap({ sprm: Object.assign(L().sprm, { risiko: 30 }) }); u(12); betul(X.getSPRM(L()).sijil, 'sijil'); sama(L().sprm.risiko, 17, '11 x 1, kemudian 2'); u(1); sama(L().sprm.risiko, 15); X.tambah(5, 'lain'); u(1); betul(!X.getSPRM(L()).sijil, 'punca baharu memadam sijil');
+  mula({ bukti: [], risiko: 19, sumber: {} }); P.tetap({ sprm: Object.assign(L().sprm, { bukti: [bk(9000)] }) }); X.prosesBulan({ rng: () => 0 }); betul(!L().sprm.kes, 'tiada siasatan bawah 20'); P.kosongkan();
+});
+ujian('v17.23 Tahap bukti skandal: khabar angin, penafian, hutang, bukti penuh, bercuti, undi parti, pemulihan, skandal lawan', () => {
+  const M = g.MyPolitikSkandal, L = () => S.loadPlayer(), i0 = 2030 * 12 + 5, maju = (r) => { const q = L(); P.tetap(q.bulan === 12 ? { bulan: 1, tahun: q.tahun + 1 } : { bulan: q.bulan + 1 }); return M.prosesBulan({ rng: r || (() => 0.99) }).peristiwa; };
+  const mula = (sk) => { P.kosongkan(); P.daftar({ umur: 45, tahunAhli: 15 }); P.tetap({ tahun: 2030, bulan: 5, ap: 10, myr: 100000, reputasi: 60, parti: 'UMNO', jawatan: 'Ketua Bahagian', jawatanList: [{ jawatan: 'Ketua Bahagian', kod: 'ketua_bahagian', peringkat: 'bahagian', kumpulan: 'utama', pangkat: 7, tahun: 2029 }], skandal: sk || null }); };
+  const kini = (o) => ({ kini: Object.assign({ id: 'resit', benar: true, bukti: 30, tahap: 0, mula: i0, nafi: 0, alih: 0, jawab: 0 }, o || {}) });
+  mula(); betul(M.layak(L())); let ev = maju(() => 0.001); betul(ev.some((e) => /Khabar angin/.test(e.mesej)), JSON.stringify(ev)); betul(M.perlu(L())); sama(L().reputasi, 59); betul(L().skandal.kini.benar);
+  M.JENIS.forEach((j) => betul(!/seks|zina|bunuh|simpanan/i.test(j.nama + j.isi), j.id));
+  mula(kini()); let r = M.buat('nafi'); betul(r.ok, r.ralat); sama(L().skandal.hutang, 20); betul(/sudah menjawab/.test(M.semak(L(), 'maaf'))); maju(); betul(L().skandal.kini.bukti <= 41, 'naik separuh'); M.buat('nafi'); sama(L().skandal.hutang, 40); sama(M.keadaan(L()).kesanPenuh, -14, 'mockup: -8 menjadi -14');
+  P.tetap({ skandal: Object.assign(L().skandal, { kini: Object.assign(L().skandal.kini, { bukti: 72, perlahan: 0 }) }) }); const rp = L().reputasi; ev = maju(); betul(ev.some((e) => /Bukti penuh/.test(e.mesej))); sama(rp - L().reputasi, 14); betul(M.semak(L(), 'dedah')); r = M.buat('cuti'); betul(r.ok, r.ralat); sama(rp - L().reputasi, 7); betul(L().skandal.pulih && !L().skandal.kini); P.tetap({ ap: 10 }); maju(); sama(L().ap, 8, 'AP -2 semasa bercuti');
+  mula(kini({ benar: false })); r = M.buat('nafi', { rng: () => 0.1 }); betul(r.ok && !L().skandal.kini); sama(L().skandal.hutang, 0); mula(kini({ benar: false, bukti: 55 })); for (let i = 0; i < 3; i++) { maju(); betul(L().skandal.kini.bukti <= 60 && L().skandal.kini.tahap < 2); } ev = maju(); betul(ev.some((e) => /tiada bukti/.test(e.mesej)));
+  mula(kini()); r = M.buat('dedah'); betul(r.ok); sama(L().skandal.pulih.n, 50); r = M.buat('temu'); sama(L().skandal.pulih.n, 60); betul(M.semak(L(), 'temu')); M.buat('khidmat'); sama(L().skandal.pulih.n, 65); for (let i = 0; i < 18; i++) { maju(); } betul(!L().skandal.pulih, 'pulih penuh');
+  const penuh = Object.assign(kini({ bukti: 90, tahap: 2, rep: -8 }), { putus: true }); mula(penuh); r = M.buat('tahan', { rng: () => 0 }); betul(r.ok && r.jaya); mula(penuh); r = M.buat('tahan', { rng: () => 0.99 }); betul(r.ok && !r.jaya); sama(L().etika.status, 'digantung'); mula(penuh); maju(); betul(L().skandal.cuti && !L().skandal.putus, 'tiada pilihan: bercuti');
+  mula({ lawan: { id: 'tender', tahap: 'baharu', mula: i0 } }); r = M.buat('l-sah'); betul(r.ok); maju(); maju(); ev = maju(); betul(ev.some((e) => /disahkan/.test(e.mesej))); const r1 = L().reputasi; r = M.buat('l-dedah'); betul(r.ok); sama(L().reputasi, r1 + 4); betul(!L().skandal.lawan);
+  mula({ lawan: { id: 'tender', tahap: 'baharu', mula: i0 } }); r = M.buat('l-kini', { rng: () => 0.1 }); betul(/disaman/.test(r.mesej)); sama(L().myr, 80000); P.tetap({ sprm: { v2: true, penjara: { mula: 1, hingga: 999999, tahun: 9 } } }); sama(M.keadaan(L()), null); P.kosongkan();
+});
+ujian('v17.24 baris 399-402: tabung kutipan dan AMLA, sebab darjah, jual saham ikut lot, jual aktiviti sampingan', () => {
+  const X = g.MyPolitikSPRM, SB = g.MyPolitikSumbangan, B = g.MyPolitikBersih, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({ umur: 45, tahunAhli: 15 }); P.tetap({ tahun: 2030, bulan: 5, ap: 20, myr: 50000, reputasi: 50, parti: 'UMNO', sprm: { v2: true, risiko: 0, sumber: {}, bukti: [] }, sumbangan: { tabung: 40000, i: 0, a: {}, jumlah: 40000 } });
+  let r = SB.guna('program'); betul(r.ok, r.ralat); sama(L().sumbangan.tabung, 40000 - r.jumlah); sama(L().myr, 50000); betul(/Sekali/.test(SB.semakGuna(L(), 'program'))); betul(/kempen/.test(SB.semakGuna(L(), 'kempen')));
+  const ada = L().sumbangan.tabung, j = SB.jangka(L()); r = SB.guna('poket'); betul(r.ok, r.ralat); sama(L().myr, 50000 + ada); sama(L().sprm.risiko, 35); sama(L().sprm.bukti[0].jenis, 'amla'); const h = X.hukuman(X.getSPRM(L()), false); sama(h.denda, 5000000); betul(h.amla && h.rampas === ada && h.tahun >= 5); sama(h.tahun, j.tahun);
+  const biasa = X.hukuman({ bukti: [{ nilai: ada }] }, false); betul(h.tahun >= biasa.tahun + 4 && h.denda > biasa.denda, 'lebih berat daripada rasuah biasa'); sama(X.hukuman(X.getSPRM(L()), true).tahun, 5, 'tawar pengakuan: minimum 5'); r = B.buat('pulang:semua'); betul(r.ok, r.ralat); sama(L().myr, 50000); sama(L().sprm.risiko, 0);
+  P.tetap({ sumbangan: { tabung: 9000 } }); const d0 = g.MyPolitikKewanganParti.ambil(L()).dana; r = SB.guna('parti'); betul(r.ok, r.ralat); sama(L().kparti.dana, d0 + 9000);
+  P.tetap({ sumbangan: { tabung: 8000 }, pru: Object.assign(g.MyPolitikPRU.getPRU(L()), { aktif: { fasa: 'kempen', campaignFunds: 3000 } }) }); r = SB.guna('kempen'); betul(r.ok, r.ralat); sama(L().pru.aktif.campaignFunds, 11000); sama(L().sumbangan.tabung, 0); const kes = { myr: 5000 }, pt = SB.bakiKempen(L(), { tabung: 8000 }, kes); sama(kes.myr, 0, 'tiada jalan masuk ke Dana'); sama(pt.sumbangan.tabung, 5000);
+  const K = g.MyPolitikKewangan, id = K.CONFIG.KAUNTER[0].id; P.tetap({ myr: 9000000, pru: null }); r = K.beliSaham(id, 10); betul(r.ok, r.ralat); r = K.jualSaham(id, 3); betul(r.ok, r.ralat); sama(K.getKW(L()).saham.pegang[id], 700); r = K.jualSaham(id, 'semua'); betul(r.ok); betul(!K.getKW(L()).saham.pegang[id]);
+  const M = g.MyPolitikSampingan, i = 2030 * 12 + 5; P.tetap({ myr: 0, sampingan: { pelaburan: [{ jenis: 'syarikat', modal: 5000, idx: i - 9 }, { jenis: 'ngo', modal: 2000, idx: i - 1 }], konflik: 62, komuniti: 20 } }); r = M.jual(0); betul(r.ok, r.ralat); sama(L().myr, 4500); sama(L().sampingan.konflik, 10); sama(L().sampingan.pelaburan.length, 1); r = M.jual(0); sama(L().myr, 4500 + 1600); betul(!M.jual(0).ok);
+  const T = g.MyPolitikTYT, c = { id: 'c1', nama: 'Uji bin X', kategori: 'usahawan' }, b1 = T.butir(L(), c), b2 = T.butir(L(), c); sama(JSON.stringify(b1), JSON.stringify(b2), 'tetap'); betul(b1.jasa && b1.rekod && b1.umur >= 45 && b1.khidmat <= b1.umur - 24); P.kosongkan();
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

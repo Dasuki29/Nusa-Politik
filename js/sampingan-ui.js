@@ -33,7 +33,8 @@
     });
     h += '</div></details>';
     if (r.pelaburan.length) {
-      h += '<p class="note" style="font-size:.78rem;margin:4px 0 0">Modal aktif ' + esc(rm(r.modalAktif)) + ' / ' + esc(rm(r.hadModal)) + ' · ' + r.pelaburan.map(function (x) { return (x.jenis === 'ngo' ? 'NGO ' : 'Syarikat ') + rm(x.modal) + (x.baki ? ' (' + x.baki + ' bulan lagi)' : ' (aktif)'); }).join(', ') + '</p>';
+      h += '<p class="note" style="font-size:.78rem;margin:4px 0 0">Modal aktif ' + esc(rm(r.modalAktif)) + ' / ' + esc(rm(r.hadModal)) + ' · ' + r.pelaburan.map(function (x) { return (x.jenis === 'ngo' ? 'NGO ' : 'Syarikat ') + rm(x.modal) + (x.baki ? ' (' + x.baki + ' bulan lagi)' : ' (aktif)'); }).join(', ') + '</p>' +
+        r.pelaburan.map(function (x, i) { return '<div class="sm-jual" style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px"><div><b>' + (x.jenis === 'ngo' ? '🤝' : '🏪') + ' <span>' + esc(SM.CONFIG.JENIS[x.jenis].nama) + '</span></b><br><small>' + (x.jenis === 'ngo' ? '<span>Reputasi Komuniti berhenti naik</span>' : '<span>Menamatkan konflik kepentingan</span>') + '</small></div><button type="button" class="btn btn--sm" data-sampingan="jual" data-i="' + i + '"><span>Jual</span> <span data-i18n-skip>' + esc(rm(x.jual)) + '</span></button></div>'; }).join('');   // v17.24 (baris 402)
     }
     return h + '<p class="note" style="font-size:.78rem">Pulangan bermula selepas ' + SM.CONFIG.MATANG + ' bulan. Had modal ' + esc(rm(r.hadModal)) + '. Konflik kepentingan lebih berisiko jika memegang jawatan kerajaan. Simulasi permainan.</p></section>';
   }
@@ -120,7 +121,7 @@
   W.document.addEventListener('click', function (ev) {
     var t = ev.target.closest ? ev.target.closest('[data-sampingan]') : null;
     if (!t || t.disabled || !SM) { return; }
-    var r = SM.laburkan(t.getAttribute('data-jenis'), t.getAttribute('data-aras'));
+    var r = t.getAttribute('data-sampingan') === 'jual' ? SM.jual(t.getAttribute('data-i')) : SM.laburkan(t.getAttribute('data-jenis'), t.getAttribute('data-aras'));
     toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); if (r.ok) { segarkan(); }
   });
 

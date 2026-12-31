@@ -47,7 +47,7 @@
     PENJARA: 3, PENJARA_HAD: 55,
     REHAT: { stress: -15, kesihatan: 4 },
     PERCUTIAN: { ap: 3, myr: 3000, stress: -30, kesihatan: 8 },
-    LEBIH: { stress: [5, 8, 12], had: 80 }   // v16.19: kerja lebih masa: +1 AP setiap kali; ditutup jika Stress akan melepasi had
+    LEBIH: { stress: [5, 8, 12, 16, 20], had: 80 }   // v16.19: kerja lebih masa: +1 AP setiap kali; ditutup jika Stress akan melepasi had
   };
   var NAMA_KAB = { EXCO_NEGERI: 'EXCO Negeri', TIMBALAN_MENTERI: 'Timbalan Menteri', MENTERI_PENUH: 'Menteri', MENTERI_BESAR: 'Ketua Kerajaan Negeri', TIMBALAN_PM: 'Timbalan Perdana Menteri', PERDANA_MENTERI: 'Perdana Menteri' };
 
@@ -116,7 +116,7 @@
   /** v14.49: Rehat sekali sebulan. */
   function semakRehat(p) { return getRehat(p).bulan === idxB(p) ? { boleh: false, sebab: 'Rehat sudah diambil bulan ini.' } : { boleh: true, sebab: '' }; }
   function tandaRehat() { var s = S(), p = s && s.loadPlayer(); if (!p) { return; } var r = getRehat(p); r.bulan = idxB(p); s.applyEffects({}, { kiraTindakan: false, patch: { rehat: r } }); var Kg = modul('MyPolitikKeluarga', 'keluarga.js'); if (Kg && Kg.tambahHarmoni) { Kg.tambahHarmoni(4); } }   // v16.80 (baris 270): masa keluarga menaikkan Keharmonian
-  /** v16.19: Kerja lebih masa: +1 AP dibayar dengan Stress, sehingga 3 kali sebulan (makin mahal). */
+  /** v16.19: Kerja lebih masa: +1 AP dibayar dengan Stress, sehingga 5 kali sebulan (makin mahal). */
   function kaliLebih(p) { var l = p && p.lebihMasa; return l && typeof l === 'object' && Number(l.bulan) === idxB(p) ? clamp(Number(l.kali) || 0, 0, CONFIG.LEBIH.stress.length) : 0; }
   function kosLebih(p, i) { var R = root.MyPolitikRival; return Math.round(CONFIG.LEBIH.stress[i] * (R ? R.pengali(p, 'stress') : 1)); }   // ikut tahap kesukaran, sama seperti laras()
   function semakLebih(p) {
@@ -125,7 +125,7 @@
     o.kos = kali < o.had ? o.senarai[kali] : 0; o.stressBaru = n.stress + o.kos; o.label = labelStress(o.stressBaru);
     if (p && p.tamat) { o.kod = 'tamat'; o.sebab = 'Kerjaya sudah tamat.'; }
     else if (dipenjara(p)) { o.kod = 'penjara'; o.sebab = 'Tidak tersedia semasa dipenjara.'; }
-    else if (kali >= o.had) { o.kod = 'had'; o.sebab = 'Sudah 3 kali bulan ini. Dibuka semula bulan depan.'; }
+    else if (kali >= o.had) { o.kod = 'had'; o.sebab = 'Sudah ' + o.had + ' kali bulan ini. Dibuka semula bulan depan.'; }
     else if (o.stressBaru > L.had) { o.kod = 'letih'; o.sebab = 'Stress akan melepasi 80. Ambil rehat dahulu.'; }
     else if (ap >= maks) { o.kod = 'penuh'; o.sebab = 'AP sudah penuh.'; }
     else { o.boleh = true; }

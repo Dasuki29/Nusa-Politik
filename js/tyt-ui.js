@@ -54,8 +54,8 @@
       if (!k.boleh.kurnia) { h += '<p class="note">Senarai kurnia tahun ini sudah diperkenan.</p>'; }
       else if (!k.calon) { h += '<p class="note">Senarai calon disediakan bulan depan.</p>'; }
       else {
-        h += '<p class="note">Pilih ' + C.KURNIA.pilih + ' penerima. Senarai seimbang (3 bidang berbeza): Kewibawaan +' + C.KURNIA.seimbang + '. Dua ahli politik atau lebih: Kewibawaan ' + C.KURNIA.politik + '.</p>';
-        h += k.calon.map(function (c) { return '<label class="lp-opt"><input type="checkbox" data-tyt-calon value="' + c.id + '"' + (pilihK.indexOf(c.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(c.nama) + '</b><small>' + esc(c.label) + '</small></span></label>'; }).join('');
+        h += '<p class="note">Pilih ' + C.KURNIA.pilih + ' penerima. Senarai seimbang (3 bidang berbeza): Kewibawaan +' + C.KURNIA.seimbang + '. Dua ahli politik atau lebih: Kewibawaan ' + C.KURNIA.politik + '.</p><p class="note">Setiap penerima yang dipersoalkan: Kewibawaan ' + C.KURNIA.isu + '. Semua bersih: Kewibawaan +' + C.KURNIA.bersih + '.</p>';
+        h += k.calon.map(function (c) { var bt = T.butir(p, c); return '<label class="lp-opt"><input type="checkbox" data-tyt-calon value="' + c.id + '"' + (pilihK.indexOf(c.id) >= 0 ? ' checked' : '') + '><span><b>' + esc(c.nama) + '</b><small><span>' + esc(c.label) + '</span> · <span>' + bt.umur + ' tahun</span> · <span>' + bt.khidmat + ' tahun berkhidmat</span></small><small style="display:block">🏅 <span>' + esc(bt.jasa) + '</span></small><small style="display:block">' + (bt.isu ? '⚠️' : '✅') + ' <span>' + esc(bt.rekod) + '</span></small></span></label>'; }).join('');
         h += btn('kurnia', '🎖️ Perkenan senarai (' + pilihK.length + '/' + C.KURNIA.pilih + ')', pilihK.length === C.KURNIA.pilih, 'btn--primary');
       }
       return h + '</section>' + (W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.kadLetak(p, 'tyt') : '');

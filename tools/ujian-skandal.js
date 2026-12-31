@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   Nusa Politik — tools/ujian-skandal.js   (v17.24)
+   Ujian pelayar (telefon): cara sah menurunkan Risiko SPRM, tahap bukti skandal, tabung kutipan, jual saham dan aktiviti sampingan, sebab darjah.
+   EN=1: tiada BM bocor. SKRIN=awalan: simpan tangkapan. Guna: node tools/ujian-skandal.js
+   ========================================================================== */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+let PW = null; for (const c of [process.env.PLAYWRIGHT_PATH, 'playwright', '/usr/lib/node_modules/playwright', '/usr/local/lib/node_modules/playwright'].filter(Boolean)) { try { PW = require(c); break; } catch (e) { /* seterusnya */ } }
+if (!PW) { console.log('Playwright tiada: ujian skandal dilangkau.'); process.exit(0); }
+const exe = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].filter(Boolean).filter((c) => fs.existsSync(c) && fs.statSync(c).isFile())[0];
+const ROOT = path.join(__dirname, '..'), P = require('./persekitaran'), g = P.muat(), S = g.MyPolitikSave;
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.csv': 'text/csv', '.woff2': 'font/woff2', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+const gagal = [], semak = (ok, m) => { if (!ok) { gagal.push(m); } }, EN = !!process.env.EN;
+const BM = '\\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|dalam|pada|atau|boleh|mesti|setiap|bulan|tahun|sebagai|daripada|kerajaan|jawatan|gaji|peluang|perlu|pilih|anak|nama|baharu|sekali|sejak|kerusi)\\b';
+function data() {
+  P.daftar({ nama: 'Haziq bin Bakri', jantina: 'L', umur: 50, sayap: 'utama', tahunAhli: 20 }); const pr = g.MyPolitikPRU.getPRU(S.loadPlayer()); pr.tahunPRU = 2032; pr.bulanPRU = 3; pr.hubunganGabungan = 10; pr.riwayat = [{ tahun: 2028, bulan: 3, jenis: 'PRU' }];
+  P.tetap({ parti: 'UMNO', tahun: 2029, bulan: 3, ap: 30, ip: 900, myr: 60000, reputasi: 60, jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat' }], pru: pr, kerusiNasional: { tahun: 2028, bulan: 3, parti: 70, rakan: 45, pembangkang: 103, bebas: 4, kerajaan: true } });
+  const o = {}; g.localStorage._peta.forEach((v, kk) => { o[kk] = v; }); o.nusaLang = EN ? 'EN' : 'BM'; if (process.env.GELAP) { o.nusa_mod = 'gelap'; } return o;
+}
+(async () => {
+  await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port, br = await PW.chromium.launch(Object.assign({ args: ['--no-sandbox'] }, exe ? { executablePath: exe } : {})), ralat = [];
+  const pg = await (await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' })).newPage(); pg.on('pageerror', (e) => ralat.push(e.message)); await pg.route('**/*', (rt) => (rt.request().url().startsWith(base) ? rt.continue() : rt.abort()));
+  await pg.addInitScript((o) => { if (sessionStorage.x) { return; } sessionStorage.x = 1; for (const k in o) { localStorage.setItem(k, o[k]); } }, data()); await pg.goto(base + '/dashboard.html'); await pg.waitForSelector('#kandungan:not([hidden])'); await pg.evaluate(() => { try { MyPolitikTutorial.skip(); } catch (e) { /* abai */ } });
+  for (let i = 0; i < 6; i++) { const b = await pg.$('#modal.is-open button'); if (!b) { break; } await b.click(); await pg.waitForTimeout(250); } await pg.addStyleTag({ content: '.tut-fab,.toast-stack,#toasts,.tut-kad,.tut-blok,.tut-sorot{display:none!important}' });
+  const L = async (n, sel) => {
+    sel = sel || '.pjm-kad'; const e = await pg.$(sel); semak(e, 'tiada: ' + n); if (!e) { return; } if (process.env.SKRIN) { await e.screenshot({ path: process.env.SKRIN + n + '.png' }); }
+    if (EN) { const b = await pg.evaluate(([src, s]) => { const re = new RegExp(src, 'i'), o = [], w = document.createTreeWalker(document.querySelector(s), 4); let x; while ((x = w.nextNode())) { const t = x.textContent.trim(); if (t && re.test(t) && !x.parentElement.closest('[data-i18n-skip]')) { o.push(t.slice(0, 90)); } } return o; }, [BM.replace('nama|', 'nama|krisis|langkah|darurat|kemarahan|sebulan|penuh|katil|separa|mesyuarat|digantung|ditangguh|percuma|bertindak|tahap|bilion|dana|negeri|pilih|belanja|populariti|'), sel]); semak(!b.length, 'BM bocor ' + n + ': ' + b.join(' | ')); }
+    semak(await pg.evaluate((s) => { const x = document.querySelector(s); return x.scrollWidth <= x.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1; }, sel), 'susun atur: ' + n);
+  };
+  const st = (f, a) => pg.evaluate(f, a), K = async (q) => { await st(() => document.querySelectorAll('.pjm-kad details').forEach((d) => { d.open = true; })); await pg.click('.pjm-kad ' + q); await pg.waitForTimeout(400); }, x = () => st(() => MyPolitikPejabatMenteri.ambil(MyPolitikSave.loadPlayer())), pergi = () => st(() => { NusaUI.gotoTab('tindakan'); NusaUI.subTindakan('kerajaan', true); document.querySelectorAll('.pjm-kad details').forEach((d) => { d.open = true; }); }).then(() => pg.waitForTimeout(600));
+  const MO = '#modal.is-open', set = (o) => st((o) => { const q = MyPolitikSave.loadPlayer(); Object.assign(q, o); MyPolitikSave.savePlayer(q); NusaUI.render(); }, o), P2 = () => st(() => MyPolitikSave.loadPlayer()), klik = async (q) => { await st((q) => { const e = document.querySelector(q); for (let x = e; x; x = x.parentElement) { if (x.tagName === 'DETAILS') { x.open = true; } } }, q); await pg.click(q); await pg.waitForTimeout(450); };
+  const buka = (sel) => st((sel) => { let x = document.querySelector(sel); if (x) { x.querySelectorAll('details').forEach((d) => { d.open = true; }); } for (; x; x = x.parentElement) { if (x.tagName === 'DETAILS') { x.open = true; } } }, sel);
+  const i0 = 2029 * 12 + 3;
+  /* 1. SPRM */
+  await set({ myr: 500000, ap: 20, sprm: { v2: true, risiko: 46, sumber: { rasuah: 22, aset: 14, konflik: 10 }, bukti: [{ nilai: 80000, tahun: 2029, bulan: 1, sumber: 'x' }] } });
+  await st(() => { NusaUI.gotoTab('profil'); NusaKewangan_UI.tab('sprm'); NusaUI.subProfil && NusaUI.subProfil('peribadi'); NusaUI.render(); }); await pg.waitForTimeout(400); if (!(await pg.$('.brs-kad'))) { await st(() => { const b = document.querySelector('[data-act="pf-sub"][data-v="peribadi"],[data-v="peribadi"]'); if (b) { b.click(); } }); await pg.waitForTimeout(400); }
+  await buka('.brs-kad'); await L('sprm', '.brs-kad'); await klik('[data-brs="pulang:semua"]'); let q = await P2(); semak(!q.sprm.bukti.length && q.sprm.risiko === 24, 'pulang: ' + q.sprm.risiko); await klik('[data-brs="isytihar:umum"]'); await klik('[data-brs="konflik"]'); await pg.click(MO + ' .btn--gold'); await pg.waitForTimeout(400); semak((await P2()).sprm.risiko === 0, 'risiko 0: ' + (await P2()).sprm.risiko);
+  /* 2. saham */
+  await st(() => { NusaKewangan_UI.tab('saham'); MyPolitikKewangan.beliSaham(MyPolitikKewangan.CONFIG.KAUNTER[0].id, 25); MyPolitikKewangan.beliSaham(MyPolitikKewangan.CONFIG.KAUNTER[1].id, 5); NusaUI.render(); }); await pg.waitForTimeout(300); await klik('[data-kw="lot"][data-id="10"]'); await buka('.kw-isi'); await L('saham', '.kw-isi'); await klik('[data-kw="jual"]'); const id0 = await st(() => MyPolitikKewangan.CONFIG.KAUNTER[0].id); semak((await P2()).kw.saham.pegang[id0] === 1500, 'jual 10 lot'); await klik('[data-kw="jual-semua"]'); semak(!(await P2()).kw.saham.pegang[id0], 'jual semua');
+  /* 3. skandal */
+  const kini = (o) => ({ kini: Object.assign({ id: 'tender', benar: true, bukti: 25, tahap: 0, mula: i0, nafi: 0, alih: 0, jawab: 0 }, o || {}) });
+  await set({ skandal: kini(), ap: 20 }); await st(() => { NusaUI.gotoTab('tindakan'); NusaUI.render(); }); await pg.waitForTimeout(400); await L('khabar', '.skd-kad'); await klik('[data-skd="nafi"]'); semak((await P2()).skandal.hutang === 20, 'hutang');
+  await set({ skandal: Object.assign(kini({ bukti: 90, tahap: 2, rep: -14, nafi: 2 }), { putus: true }) }); await pg.waitForTimeout(300); await L('penuh', '.skd-kad'); await klik('[data-skd="tahan"]'); semak(await pg.$(MO), 'pengesahan bertahan'); await pg.click(MO + ' .btn--ghost'); await pg.waitForTimeout(300); await klik('[data-skd="cuti"]'); semak((await P2()).skandal.cuti > i0, 'cuti');
+  await set({ skandal: { pulih: { n: 35, temu: false, khidmat: 0 }, hutang: 20, lawan: { id: 'tender', tahap: 'baharu', mula: i0 } } }); await st(() => { NusaUI.subTindakan('media', true); }); await pg.waitForTimeout(400); await buka('.skd-pulih'); await buka('.skd-lawan'); await L('pulih', '.skd-pulih'); await L('lawan', '.skd-lawan'); await klik('[data-skd="khidmat"]'); await klik('[data-skd="l-sah"]'); semak((await P2()).skandal.lawan.tahap === 'semak' && (await P2()).skandal.pulih.n === 40, 'pulih / sahkan');
+  /* 4. tabung kutipan */
+  await set({ ap: 20, sumbangan: { tabung: 40000, jumlah: 40000, a: {}, i: 0 }, sampingan: { pelaburan: [{ jenis: 'syarikat', modal: 5000, idx: i0 - 9 }, { jenis: 'ngo', modal: 2000, idx: i0 - 1 }], konflik: 62, komuniti: 20 } }); await pg.waitForTimeout(300); await buka('#kad-sumbangan'); await L('tabung', '#kad-sumbangan'); await klik('[data-tbg="program"]'); await klik('[data-tbg="poket"]'); await L('poket', '#modal'); await pg.click(MO + ' .btn--danger'); await pg.waitForTimeout(400); q = await P2(); semak(q.sumbangan.tabung === 0 && q.sprm.bukti.length === 1 && q.sprm.bukti[0].jenis === 'amla', 'poket');
+  await buka('.sm-jual'); await st(() => { document.querySelector('.sm-jual').parentElement.classList.add('uj-sm'); }); await L('sampingan', '.uj-sm'); await klik('[data-sampingan="jual"][data-i="0"]'); semak((await P2()).sampingan.pelaburan.length === 1 && (await P2()).sampingan.konflik === 10, 'jual syarikat');
+  semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();
+  console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian skandal lulus.'); process.exit(gagal.length ? 1 : 0);
+})().catch((e) => { console.log('GAGAL:', gagal.join(' | '), e.message); process.exit(1); });

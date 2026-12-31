@@ -1,5 +1,29 @@
 # Catatan Perubahan
 
+## v17.26 — Muzik latar baharu
+- `js/audio.js`: mars yang dijana pelayar dibuang. Senarai bergilir: lagu parti (jika ada) dan tiga lagu latar (`assets/audio/latar-1..3.mp3`). Giliran diingati antara sesi.
+- Lagu PAS, PKR, DAP, Bersatu, BERSAMA dan BN sudah ada dalam senarai dengan `tunggu: true` sehingga kebenaran pemilik disahkan.
+- `latar-1`: "Epic Cinematic Dramatic Adventure Trailer" (Creative Commons). `latar-2`, `latar-3`: "Political Campaign Music" (bebas royalti, MUSIC4VIDEO).
+
+## v17.25 — Jimat kuota Firestore (graf penggunaan 31 Disember: 59 ribu bacaan, 24 ribu penulisan sehari)
+- `js/awan.js` `tulisAwan`: penulisan bersyarat melalui REST (`currentDocument.updateTime`), tanpa memuat turun salinan awan. Jawapan luar jangka kembali kepada transaksi biasa.
+- Segerak automatik paling kerap setiap 45 minit (dahulu 15), atau 20 minit apabila tab disembunyikan (dahulu 5). Skrin mula membaca watak berpaut sahaja; carian penuh setiap 6 jam.
+- `js/firebase-nusa.js` dibina semula dengan `token()`.
+
+## v17.24 — Tabung kutipan dan AMLA, darjah, saham, aktiviti sampingan, kerja lebih masa (baris 399–403)
+- `js/sumbangan.js`: kutipan masuk ke tabung, bukan Dana. Guna untuk program, kempen (baki kembali ke tabung) atau parti; masuk poket sendiri = Risiko SPRM +35 dan bukti AMLA.
+- `js/sprm.js`: hukuman Seksyen 4 AMLA: denda 5 kali nilai atau RM 5 juta, penjara +5 tahun (minimum 5), wang dilucut hak.
+- `js/kewangan-ui.js`: jual saham ikut lot. `js/sampingan.js`: jual pelaburan (90% modal, 80% sebelum matang).
+- `js/tyt.js`: umur, jasa dan rekod calon darjah. `js/stress.js`: kerja lebih masa 5 kali sebulan (Stress 5, 8, 12, 16, 20).
+- Ujian baharu: `tools/ujian-skandal.js`.
+
+## v17.23 — Tahap bukti skandal (baris 396, 398; mockup v17-tahap-skandal)
+- `js/skandal.js`, `js/skandal-ui.js`: tiga tahap bukti, penafian dan hutang kredibiliti, bercuti atau bertahan, pemulihan nama, dokumen tentang lawan. Skandal wang, kuasa dan kakitangan sahaja.
+
+## v17.22 — Cara sah menurunkan Risiko SPRM (baris 394; mockup v17-bersih-sprm)
+- `js/bersih-sprm.js`, `js/bersih-sprm-ui.js`: isytihar harta, pulangkan wang, juruaudit, peguam, lepaskan jawatan bertindih, keterangan sukarela, saksi pendakwa.
+- `js/sprm.js`: peluang siasatan ikut risiko sebenar walaupun ada bukti (20 = 2%, 60 = 10%), tiada siasatan bawah 20; rekod bersih 12 bulan dan sijil integriti.
+
 ## v17.21 — Struktur parti negeri dan Sarawak
 - `js/pru.js` `bolehTanding(kod, negeri)`: parti Sarawak di Sarawak sahaja; parti Sabah dan Gagasan di Sabah dan Labuan; UMNO, MCA, MIC, PPP bukan di Sarawak; parti lain di mana-mana. Digunakan oleh pemilih kerusi, peluang kedua, PRK luar dan payung terjun. Lawan kerusi Sarawak: GPS dan PSB.
 - `js/pindah.js`, `js/pindah-ui.js`: PAS, PKR, DAP dan Amanah boleh pindah cawangan ke Sarawak; senarai negeri dimuat semula selepas lompat parti.

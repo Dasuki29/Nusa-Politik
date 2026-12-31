@@ -2,19 +2,14 @@
    Nusa Politik — js/audio.js
    Pemutar muzik latar belakang (pada semua halaman).
 
-   Sumber muzik:
-     1. Fail anda: letakkan MP3/OGG di assets/audio/ dan tetapkan
-          window.MYPOLITIK_CONFIG.musicUrl = 'assets/audio/lagu-latar.mp3';
-        (Gunakan fail yang anda berhak guna. Lagu rasmi/anthem parti ialah hak cipta pemiliknya.)
-        v13.27: assets/audio/lagu-umno.mp3 (cover orkestra lagu UMNO, digunakan dengan kebenaran) dimainkan
-        untuk pemain UMNO sahaja (LAGU_PARTI); parti lain guna gubahan mars asli.
-     2. Jika tiada fail atau gagal dimuat: gubahan mars ringkas asli dijana oleh
-        pelayar (Web Audio) supaya butang tetap berfungsi.
+   v17.26: mars yang dijana pelayar dibuang. Setiap parti mendengar lagu partinya (jika ada) bergilir dengan tiga lagu latar umum
+     dalam assets/audio/. Lagu rasmi parti ialah hak cipta pemiliknya: siarkan hanya dengan kebenaran (lihat `tunggu` dalam LAGU_PARTI).
+     window.MYPOLITIK_CONFIG.musicUrl mengatasi senarai ini.
 
    Pelayar menghalang main automatik. Muzik bermula apabila pemain menekan butang,
    dan pilihan (hidup/mati, kelantangan) diingat dalam localStorage.
 
-   API: MyPolitikAudio.init() (automatik), .play(), .pause(), .toggle(), .setVolume(0..1), .isPlaying()
+   API: MyPolitikAudio.init() (automatik), .play(), .pause(), .toggle(), .seterusnya(), .setVolume(0..1), .isPlaying()
    ========================================================================== */
 (function (root, factory) {
   'use strict';
@@ -29,115 +24,44 @@
   'use strict';
 
   var KUNCI = 'myPolitik_muzik';
-  var st = { on: false, vol: 0.5, mod: null, el: null, ui: null, ctx: null, master: null, timer: null, langkah: 0, seterusnya: 0, sudahInit: false, tunggu: false };
+  var st = { on: false, vol: 0.5, el: null, ui: null, i: 0, senarai: [], gagal: 0, sudahInit: false };
 
-  function baca() { try { var o = JSON.parse(root.localStorage.getItem(KUNCI) || 'null'); if (o) { st.on = !!o.on; st.vol = typeof o.vol === 'number' ? Math.min(1, Math.max(0, o.vol)) : st.vol; } } catch (e) { /* abaikan */ } }
-  function simpan() { try { root.localStorage.setItem(KUNCI, JSON.stringify({ on: st.on, vol: st.vol })); } catch (e) { /* abaikan */ } }
+  function baca() { try { var o = JSON.parse(root.localStorage.getItem(KUNCI) || 'null'); if (o) { st.on = !!o.on; st.vol = typeof o.vol === 'number' ? Math.min(1, Math.max(0, o.vol)) : st.vol; st.i = Math.max(0, parseInt(o.i, 10) || 0); } } catch (e) { /* abaikan */ } }
+  function simpan() { try { root.localStorage.setItem(KUNCI, JSON.stringify({ on: st.on, vol: st.vol, i: st.i })); } catch (e) { /* abaikan */ } }
 
-  /* ---------- Gubahan mars asli (C major, 4/4, 104 bpm) ---------- */
-  var NOT = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-  function freq(nama) {                                   // 'C4', 'F#3'
-    var m = /^([A-G])(#?)(\d)$/.exec(nama); if (!m) { return 0; }
-    var semi = NOT[m[1]] + (m[2] ? 1 : 0) + (parseInt(m[3], 10) + 1) * 12;
-    return 440 * Math.pow(2, (semi - 69) / 12);
-  }
-  var BPM = 104;
-  /* Setiap elemen: [not, bilangan 1/2-ketuk]. 16 bar x 8 = 128 langkah separuh-ketuk */
-  var MELODI = [
-    ['C5', 2], ['E5', 2], ['G5', 2], ['E5', 2], ['C5', 2], ['G4', 2], ['E5', 2], ['C5', 2],
-    ['D5', 2], ['F5', 2], ['A5', 2], ['F5', 2], ['D5', 2], ['A4', 2], ['F5', 2], ['D5', 2],
-    ['E5', 2], ['G5', 2], ['C6', 2], ['G5', 2], ['E5', 2], ['G5', 4],
-    ['D5', 2], ['G4', 2], ['B4', 2], ['D5', 2], ['C5', 6], [null, 2],
-    ['A4', 2], ['C5', 2], ['E5', 2], ['C5', 2], ['A4', 2], ['E5', 2], ['A5', 2], ['E5', 2],
-    ['F5', 2], ['A5', 2], ['C6', 2], ['A5', 2], ['F5', 2], ['C5', 2], ['F5', 2], ['A5', 2],
-    ['G5', 2], ['E5', 2], ['D5', 2], ['B4', 2], ['C5', 2], ['E5', 2], ['G5', 2], ['B4', 2],
-    ['C5', 4], ['E5', 4], ['C5', 8]
-  ];
-  var BAS = ['C3', 'G3', 'C3', 'G3', 'F3', 'C3', 'F3', 'C3', 'C3', 'G3', 'G3', 'D3', 'A3', 'E3', 'F3', 'G3'];   // satu not setiap ketuk
-
-  function nadaSintesis(f, mula, tempoh, jenis, vol) {
-    var o = st.ctx.createOscillator(), g = st.ctx.createGain();
-    o.type = jenis; o.frequency.value = f;
-    g.gain.setValueAtTime(0.0001, mula);
-    g.gain.exponentialRampToValueAtTime(vol, mula + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.0001, mula + tempoh);
-    o.connect(g); g.connect(st.master); o.start(mula); o.stop(mula + tempoh + 0.05);
-  }
-
-  function jadual() {
-    var half = 60 / BPM / 2, ambang = st.ctx.currentTime + 0.5;
-    while (st.seterusnya < ambang) {
-      var t = Math.max(st.seterusnya, st.ctx.currentTime + 0.02), i = st.langkah % MELODI.length, n = MELODI[i];
-      if (n[0]) { nadaSintesis(freq(n[0]), t, half * n[1] * 0.92, 'triangle', 0.22); }
-      if (st.langkah % 2 === 0) {                                              // bas pada setiap ketuk
-        var kk = st.langkah / 2;
-        nadaSintesis(freq(BAS[kk % BAS.length]), t, half * 1.6, 'square', 0.07);
-      }
-      st.seterusnya += half * 1;                                               // maju separuh-ketuk
-      st.langkah++;
-      if (n[1] > 1) { st.langkah += 0; }
-    }
-  }
-
-  /* Elak panjang not menggeser jadual: kembangkan MELODI kepada langkah separuh-ketuk */
-  (function kembang() {
-    var ls = [];
-    MELODI.forEach(function (n) { ls.push(n); for (var k = 1; k < n[1]; k++) { ls.push([null, 1, true]); } });
-    ls = ls.map(function (n) { return n[2] ? [null, 1] : [n[0], n[1]]; });
-    MELODI.length = 0; ls.forEach(function (n) { MELODI.push(n); });
-  })();
-
-  function mulaSintesis() {
-    var AC = root.AudioContext || root.webkitAudioContext;
-    if (!AC) { return false; }
-    if (!st.ctx) { st.ctx = new AC(); st.master = st.ctx.createGain(); st.master.connect(st.ctx.destination); }
-    st.master.gain.value = st.vol * 0.8;
-    if (st.ctx.state === 'suspended') { st.ctx.resume(); }
-    st.langkah = 0; st.seterusnya = st.ctx.currentTime + 0.1;
-    jadual(); st.timer = root.setInterval(jadual, 150);
-    return true;
-  }
-  function henti() {
-    if (st.timer) { root.clearInterval(st.timer); st.timer = null; }
-    if (st.ctx && st.ctx.state === 'running') { st.ctx.suspend(); }
+  /* ---------- v17.26: senarai lagu ----------
+     Lagu parti bergilir dengan tiga lagu latar umum. Parti BN berkongsi lagu BN; UMNO dan PAS ada lebih daripada satu lagu.
+     Entri `tunggu` belum disiarkan (fail dan kebenaran pemilik belum disahkan) dan dilangkau. */
+  var A_ = 'assets/audio/', LATAR = [{ f: 'latar-1.mp3' }, { f: 'latar-2.mp3' }, { f: 'latar-3.mp3' }], BN = { f: 'lagu-bn.mp3', tunggu: true };
+  var LAGU_PARTI = {
+    UMNO: [{ f: 'lagu-umno.mp3' }, BN], MCA: [BN], MIC: [BN], PBRS: [BN], PPP: [BN],
+    PAS: [{ f: 'lagu-pas-1.mp3', tunggu: true }, { f: 'lagu-pas-2.mp3', tunggu: true }], PKR: [{ f: 'lagu-pkr.mp3', tunggu: true }], DAP: [{ f: 'lagu-dap.mp3', tunggu: true }],
+    BERSATU: [{ f: 'lagu-bersatu.mp3', tunggu: true }], BERSAMA: [{ f: 'lagu-bersama.mp3', tunggu: true }]
+  };
+  function partiPemain() { try { var Sv = root.MyPolitikSave, p = Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; return p ? (p.parti || 'UMNO') : ''; } catch (e) { return ''; } }
+  /** Giliran bagi satu parti: lagu parti, latar, lagu parti, latar, latar. Tanpa lagu parti: tiga lagu latar sahaja. */
+  function senarai(parti) {
+    var c = root.MYPOLITIK_CONFIG || {}; if (c.musicUrl) { return [c.musicUrl]; }
+    var own = (LAGU_PARTI[parti] || []).filter(function (z) { return !z.tunggu; }), out = [], n = Math.max(own.length, LATAR.length); for (var i = 0; i < n; i++) { if (own[i]) { out.push(A_ + own[i].f); } if (LATAR[i]) { out.push(A_ + LATAR[i].f); } } return out;
   }
 
   /* ---------- Main / jeda ---------- */
-  /** v13.27: lagu latar UMNO (cover orkestra, dengan kebenaran pemilik) untuk pemain UMNO sahaja; parti lain kekal mars asli. */
-  var LAGU_PARTI = { UMNO: 'assets/audio/lagu-umno.mp3' };
-  function partiPemain() { try { var Sv = root.MyPolitikSave, p = Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; return p ? (p.parti || 'UMNO') : ''; } catch (e) { return ''; } }
-  function sumberFail() { var c = root.MYPOLITIK_CONFIG || {}; return c.musicUrl || LAGU_PARTI[partiPemain()] || ''; }
-
+  function muat(i) { st.senarai = senarai(partiPemain()); st.i = ((i % st.senarai.length) + st.senarai.length) % st.senarai.length; st.el.src = st.senarai[st.i]; st.el.volume = st.vol; simpan(); }
+  function bina_el() {
+    st.el = new root.Audio(); st.el.preload = 'auto'; st.gagal = 0;
+    st.el.addEventListener('ended', function () { seterusnya(); }); st.el.addEventListener('playing', function () { st.gagal = 0; });
+    st.el.addEventListener('error', function () { st.gagal++; if (!st.on || st.gagal >= st.senarai.length) { pause(); } else { seterusnya(); } });
+  }
+  /** Lagu seterusnya dalam giliran (automatik apabila lagu tamat; juga selepas pemain bertukar parti). */
+  function seterusnya() { if (!st.el) { return; } muat(st.i + 1); var j = st.el.play(); if (j && j.catch) { j.catch(function () { /* 'error' mengendalikan fail rosak */ }); } }
   async function play() {
-    if (st.mod === 'fail' && st.el) {
-      try { st.el.volume = st.vol; await st.el.play(); st.on = true; simpan(); papar(); return true; }
-      catch (e) { st.mod = 'sintesis'; }
-    }
-    var url = sumberFail();
-    if (!st.mod && url) {
-      try {
-        st.el = new root.Audio(); st.el.loop = true; st.el.preload = 'auto'; st.el.src = url; st.el.volume = st.vol;
-        st.el.addEventListener('error', function () { if (st.mod === 'fail') { st.mod = 'sintesis'; st.on = true; hentiFail(); mulaSintesis(); papar(); } });
-        await st.el.play(); st.mod = 'fail'; st.on = true; simpan(); papar(); return true;
-      } catch (e) { st.el = null; }
-    }
-    st.mod = 'sintesis';
-    var ok = mulaSintesis();
-    st.on = ok; simpan(); papar();
-    return ok;
+    if (!st.el) { bina_el(); muat(st.i); } else if (senarai(partiPemain()).join() !== st.senarai.join()) { muat(0); }
+    st.on = true; papar(); try { st.el.volume = st.vol; await st.el.play(); simpan(); return true; } catch (e) { if (e && e.name === 'NotAllowedError') { st.on = false; papar(); return false; } return st.on; }
   }
-  function hentiFail() { if (st.el) { try { st.el.pause(); } catch (e) { /* abaikan */ } } }
-  function pause() {
-    hentiFail(); henti(); st.on = false; simpan(); papar();
-  }
+  function pause() { if (st.el) { try { st.el.pause(); } catch (e) { /* abaikan */ } } st.on = false; simpan(); papar(); }
   function isPlaying() { return !!st.on; }
   function toggle() { return st.on ? (pause(), false) : play(); }
-  function setVolume(v) {
-    st.vol = Math.min(1, Math.max(0, Number(v) || 0));
-    if (st.el) { st.el.volume = st.vol; }
-    if (st.master) { st.master.gain.value = st.vol * 0.8; }
-    simpan();
-  }
+  function setVolume(v) { st.vol = Math.min(1, Math.max(0, Number(v) || 0)); if (st.el) { st.el.volume = st.vol; } simpan(); }
 
   /* ---------- UI ---------- */
   var CSS = '.mpa-bar{position:fixed;right:12px;bottom:calc(var(--bottom-nav-h,0px) + 12px + env(safe-area-inset-bottom,0px));z-index:90;display:flex;align-items:center;gap:6px;padding:6px;background:rgba(22,24,30,.92);border:1px solid var(--border,#2E333F);border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(10px);font-family:var(--font-body,system-ui)}' +
@@ -189,5 +113,5 @@
     }
   }
 
-  return { init: init, play: play, pause: pause, toggle: toggle, setVolume: setVolume, isPlaying: isPlaying, _freq: freq };
+  return { init: init, play: play, pause: pause, toggle: toggle, setVolume: setVolume, isPlaying: isPlaying, seterusnya: seterusnya, senarai: senarai, LAGU_PARTI: LAGU_PARTI };
 });

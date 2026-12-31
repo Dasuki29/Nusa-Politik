@@ -674,6 +674,8 @@
     if (PRN8 && PRN8.prosesBulan) { peristiwa = peristiwa.concat(PRN8.prosesBulan().peristiwa || []); }
     var SPR = muat('MyPolitikSPRM', 'sprm.js');                                                 // v14.40: rasuah besar, siasatan SPRM, mahkamah, penjara
     if (SPR && SPR.prosesBulan) { peristiwa = peristiwa.concat(SPR.prosesBulan().peristiwa || []); }
+    var BRS = muat('MyPolitikBersih', 'bersih-sprm.js'); if (BRS) { peristiwa = peristiwa.concat(BRS.prosesBulan().peristiwa || []); }   // v17.22
+    var SKD = muat('MyPolitikSkandal', 'skandal.js'); if (SKD) { peristiwa = peristiwa.concat(SKD.prosesBulan().peristiwa || []); }   // v17.23
     var RWY = muat('MyPolitikRiwayat', 'riwayat.js');                                           // v14.41: riwayat kerjaya (penanda untuk Rumusan Kerjaya)
     if (RWY && RWY.kemaskini) { try { RWY.kemaskini(); } catch (eRW) { /* abaikan */ } }
     var KWS = muat('MyPolitikKawasan', 'kawasan.js');                                           // v8.18: Peruntukan Kawasan bulanan

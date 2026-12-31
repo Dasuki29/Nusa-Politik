@@ -1385,7 +1385,7 @@
     if (a.campaignDaysLeft > 0) { return { ok: false, ralat: 'Kempen belum tamat (' + a.campaignDaysLeft + ' hari lagi).' }; }
     var k = hitungKeputusan(p, a, o), kes = {}, ipD = 0, kabinetBuka = false, siasatMsg = '', lobiJenis = a.candidateType;
     kiraSemula(a, k, r); k.kiraan = a.tanpaBertanding ? [] : janaKiraan(a, k); k.belanja = Number(a.belanja) || 0; k.had = hadBelanja(a); k.lebihHad = k.belanja > k.had;   // v14.78
-    kes.myr = Math.max(0, a.campaignFunds || 0);                                // baki dana kempen dipulangkan
+    kes.myr = Math.max(0, a.campaignFunds || 0); var SBk = modul('MyPolitikSumbangan', 'sumbangan.js'), patchTb = SBk ? SBk.bakiKempen(p, a, kes) : {};   // baki dana kempen dipulangkan; v17.24: bahagian tabung kutipan kembali ke tabung
     /** Ganjaran / kesan satu kerusi. sekunder = kerusi kedua dalam kempen serentak (tanpa siasatan/fitnah; kekalahan separuh kesan). */
     function ganjaran(kk, jenis, sekunder) {
       var c = CONFIG[jenis], g = { ip: 0, rep: 0, kerajaan: false, petisyen: false, msg: '' };
@@ -1487,7 +1487,7 @@
     k.siasatMsg = siasatMsg; k.kabinetBuka = kabinetBuka;
     a.fasa = 'keputusan'; a.keputusan = k; a.campaignFunds = 0; a.finalDigunakan = a.finalDigunakan || {};
     var menangP = k.menang && !g1.petisyen;
-    var res = simpanPRU(pru, kes, { pindahan: true, patch: kerusiAnggar && !(adalahPresiden(p) && !tanpaNasional(p, pru)) ? { ip: Math.max(0, (Number(p.ip) || 0) + ipD), kerusiNasional: kerusiAnggar } : { ip: Math.max(0, (Number(p.ip) || 0) + ipD) }, log: { tindakan: 'pru_keputusan', nama: (menangP ? 'MENANG ' : 'KALAH ') + (a.kerusi ? a.kerusi.nama : '') + (a.kerusi2 ? ' + ' + a.kerusi2.nama : ''), peringkat: 'ahli' } });
+    var res = simpanPRU(pru, kes, { pindahan: true, patch: Object.assign(patchTb, kerusiAnggar && !(adalahPresiden(p) && !tanpaNasional(p, pru)) ? { ip: Math.max(0, (Number(p.ip) || 0) + ipD), kerusiNasional: kerusiAnggar } : { ip: Math.max(0, (Number(p.ip) || 0) + ipD) }), log: { tindakan: 'pru_keputusan', nama: (menangP ? 'MENANG ' : 'KALAH ') + (a.kerusi ? a.kerusi.nama : '') + (a.kerusi2 ? ' + ' + a.kerusi2.nama : ''), peringkat: 'ahli' } });
     if (!res.ok) { return { ok: false, ralat: res.ralat }; }
     if (!k.menang) { laras({ stress: CONFIG.KALAH.stress }); }
     if (g1.integriti) { var IGp = modul('MyPolitikIntegriti', 'integriti.js'); if (IGp && IGp.ubahSkor) { IGp.ubahSkor(g1.integriti, 'politik wang terbukti dalam pilihan raya'); } }   // v13.87

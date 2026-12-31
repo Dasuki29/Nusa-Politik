@@ -8,6 +8,7 @@ window.NusaFirebase = function (cfg) {
   const bersih = (u) => (u ? { uid: u.uid, email: u.email || '' } : null);
   return {
     siapa: (cb) => onAuthStateChanged(auth, (u) => cb(bersih(u))),
+    token: () => auth.currentUser.getIdToken(),   // v17.25: simpanan jimat (js/awan.js tulisAwan)
     masuk: async () => { const p = new GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); return bersih((await signInWithPopup(auth, p)).user); },
     keluar: () => signOut(auth),
     baca: async (k) => { const s = await getDoc(D(k)); return s.exists() ? s.data() : null; },

@@ -17,6 +17,27 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.26', t:'2026-12-31', r:['Muzik latar baharu','New background music'], b:[
+      {i:'🎵',w:3,t:['Tiga lagu latar bergilir','Three rotating tracks'],d:['Mars lama dibuang. Lagu bertukar sendiri apabila tamat, dan UMNO bergilir dengan lagu partinya.','The old march is gone. Tracks change when they end, and UMNO rotates with its party song.']}
+    ], f:[] },
+    { v:'v17.25', t:'2026-12-31', r:['Simpanan Google lebih jimat','Lighter Google saves'], b:[
+      {i:'☁️',w:1,ke:'profil:peribadi',t:['Awan disimpan setiap 45 minit','Cloud saves every 45 minutes'],d:['Simpanan pada peranti tetap serta-merta. Tekan Segerak sekarang sebelum bertukar peranti.','Saves on this device stay instant. Press Sync now before switching devices.']}
+    ], f:[['Pelayan simpanan Google penuh setiap hari kerana terlalu banyak muat turun. Kini jauh lebih jimat.','Google save server filled up daily from too many downloads. It now uses far less.']] },
+    { v:'v17.24', t:'2026-12-31', r:['Tabung kutipan, saham ikut lot, jual bisnes','Collection fund, sell shares by lot, sell businesses'], b:[
+      {i:'🤲',w:5,t:['Tabung kutipan','Collection fund'],d:['Guna kutipan untuk program, kempen atau parti. Masuk poket sendiri boleh, tetapi hukuman AMLA berat.','Use collections for programmes, campaigns or the party. Pocketing it is possible, but AMLA is harsh.']},
+      {i:'📈',w:3,t:['Jual saham ikut lot','Sell shares by lot'],d:['Pilih bilangan lot untuk dijual, atau jual semua.','Choose how many lots to sell, or sell all.']},
+      {i:'🏪',w:3,t:['Jual aktiviti sampingan','Sell side businesses'],d:['Jual syarikat atau NGO anda untuk menamatkan konflik kepentingan.','Sell your company or NGO to end the conflict of interest.']},
+      {i:'🎖️',w:2,t:['Sebab setiap calon darjah','Why each honours candidate'],d:['Tuan Yang Terutama melihat umur, jasa dan rekod setiap calon sebelum memilih.','Governors see each candidate age, service and record before choosing.']},
+      {i:'🌙',w:2,t:['Kerja lebih masa 5 kali','Overtime up to 5 times'],d:['Had sebulan naik daripada 3 kepada 5 kali, dengan Stress yang makin tinggi.','The monthly limit rises from 3 to 5, with rising Stress.']}
+    ], f:[] },
+    { v:'v17.23', t:'2026-12-31', r:['Tahap bukti skandal','Scandal evidence stages'], b:[
+      {i:'🗞️',w:5,t:['Skandal politik','Political scandals'],d:['Khabar angin boleh menjadi bukti penuh. Nafi, dedah, alih perhatian atau minta maaf.','A rumour can become full evidence. Deny, reveal, distract or apologise.']},
+      {i:'📬',w:3,t:['Dokumen tentang lawan','Documents about rivals'],d:['Sahkan dahulu, atau dedahkan terus dan mengambil risiko disaman.','Verify first, or reveal at once and risk being sued.']}
+    ], f:[] },
+    { v:'v17.22', t:'2026-12-31', r:['Turunkan Risiko SPRM dengan cara sah','Lower MACC Risk legally'], b:[
+      {i:'🧹',w:5,t:['Cara sah menurunkan risiko','Legal ways to lower risk'],d:['Isytihar harta, pulangkan wang, lantik peguam atau hadir ke SPRM secara sukarela.','Declare assets, return money, hire a lawyer or go to MACC voluntarily.']},
+      {i:'🏅',w:3,t:['Rekod bersih 12 bulan','12-month clean record'],d:['Sijil integriti: Reputasi +4 dan risiko turun lebih cepat.','Integrity certificate: Reputation +4 and risk falls faster.']}
+    ], f:[['Risiko rendah tidak lagi disiasat seperti risiko tinggi. Tiada siasatan jika risiko bawah 20.','Low risk is no longer investigated like high risk. No investigation if risk is below 20.']] },
     { v:'v17.21', t:'2026-12-31', r:['Sarawak dibuka, parti negeri dikemaskan','Sarawak opened, state parties tidied'], b:[
       {i:'🗺️',w:5,t:['Bertanding di Sarawak','Contest in Sarawak'],d:['PAS, PKR, DAP, Amanah dan parti lain boleh memilih kerusi di Sarawak. Lawan di sana ialah GPS.','PAS, PKR, DAP, Amanah and others can choose seats in Sarawak. Rivals there are GPS.']},
       {i:'🌏',w:3,t:['Parti kecil di mana-mana','Small parties anywhere'],d:['MUDA, PSM, Berjasa, Bersama, Pejuang dan parti sendiri kini boleh bertanding di 222 kerusi.','MUDA, PSM, Berjasa, Bersama, Pejuang and your own party can now contest all 222 seats.']}

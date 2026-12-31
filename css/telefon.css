@@ -123,7 +123,7 @@
 .lm small { display: block; font-size: .8rem; line-height: 1.35; color: #DDD8FF; }
 .lm .btn { flex: none; }
 .lm--tutup { background: var(--bg-elev-1); color: var(--text); } .lm--tutup b { color: var(--text); } .lm--tutup small { color: var(--text-muted); } .lm--letih { border-color: #D0021B; }
-.lm-tg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0; }
+.lm-tg { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; margin: 12px 0; }
 .lm-k { padding: 9px 4px; border: 2px solid var(--border); border-radius: 12px; text-align: center; color: var(--text-muted); }
 .lm-k > * { display: block; } .lm-k small { font-size: .76rem; } .lm-k b { font-size: 1.25rem; color: var(--text); }
 .lm-k em { font-style: normal; font-weight: 800; font-size: .86rem; color: #C4161C; } html[data-skema="gelap"] .lm-k em { color: #FF8A92; }

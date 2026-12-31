@@ -448,7 +448,7 @@
     patch.ip = Math.max(0, (Number(p.ip) || 0) + ipD);
     var rek = { jenis: a.jenis, kerusi: a.nama, hasil: k.menang ? 'menang' : 'kalah', anda: k.anda, majoriti: k.majoriti, pertahan: a.pertahan, tahun: p.tahun, bulan: p.bulan };
     prk.sejarah = (prk.sejarah || []).concat([rek]).slice(-10);
-    k.rekod = rek; a.fasa = 'keputusan'; a.keputusan = k; a.campaignFunds = 0;
+    k.rekod = rek; var SBk = root.MyPolitikSumbangan; if (SBk) { Object.assign(patch, SBk.bakiKempen(p, a, kes)); } a.fasa = 'keputusan'; a.keputusan = k; a.campaignFunds = 0;   // v17.24
     var res = S().applyEffects(kes, { kiraTindakan: false, pindahan: true, patch: Object.assign({ prk: prk, pru: pru }, patch), log: { tindakan: 'prk_keputusan', nama: (k.menang ? 'MENANG PRK ' : 'KALAH PRK ') + a.nama, peringkat: 'ahli' } });   // v8.0: baki dana kempen dipulangkan tanpa bonus sayap
     if (!res.ok) { return { ok: false, ralat: res.ralat }; }
     try { var KSm = modul('MyPolitikKerusiSemasa', 'kerusi-semasa.js'); if (KSm && KSm.selepasPRKPemain) { KSm.selepasPRKPemain(a, k.menang); } } catch (eKS) { /* v13.26: carta hemisikal; abaikan */ }
