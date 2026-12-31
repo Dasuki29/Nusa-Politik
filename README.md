@@ -455,6 +455,7 @@ node tools/ujian-aset.js   # aset baharu, peristiwa, pemegang amanah (v17.05)
 node tools/ujian-kosong-kerusi.js   # pelayar: pujuk wakil lawan, PRK khas, janji
 node tools/ujian-ciri-pemimpin.js   # pelayar: kereta rasmi, U-turn dasar, calon kerusi sukar
 node tools/ujian-pm-keluarga.js   # pelayar: jumlah amanah bebas, jawatan parti PM, kerusi ahli keluarga
+node tools/ujian-pejabat-menteri.js   # pelayar: slip gaji, pusat khidmat, pengerusi, mesyuarat, konflik, pegawai
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

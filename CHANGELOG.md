@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.09 — Gaji, jawatan pengerusi dan pegawai menteri (baris 361, 370; mockup v17-gaji-pengerusi)
+- `js/pejabat-menteri.js`, `js/pejabat-menteri-ui.js`: kad "Gaji dan pejabat anda" di Tindakan › Kerajaan. State `p.pjm`; diproses selepas `js/pegawai.js` dalam `js/calendar.js`.
+- `js/gaji.js`: kadar pusat khidmat ditambah `bezaKhidmat(p)` (−20% / 0 / +15% gaji wakil rakyat).
+- `js/pendapatan.js`: elaun pengerusi dan cukainya dalam penyata.
+- ANDAIAN: gaji pokok tidak berubah (kadar sebenar); badan, elaun dan had pegawai ialah rekaan; PM tidak terlibat.
+
 ## v17.08 — Amanah bebas, jawatan parti PM, kerusi keluarga (baris 374, 363, 368)
 - `js/keluarga.js`: `simpanAmanah` / `keluarAmanah` menerima apa-apa jumlah bulat RM 100 ke atas (`AMANAH_MIN`), atau semua baki.
 - `js/jemaah.js` `ketuaParti`: PM NPC daripada parti pemain ialah Presiden parti (Timbalan jika pemain Presiden). Rakan: "Presiden parti rakan". Simpanan lama: nama PM ditukar sekali tanpa menambah sejarah.

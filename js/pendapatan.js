@@ -79,6 +79,7 @@
     });
     cuba(function () { var PMm = modul('MyPolitikPM', 'pm.js'); if (PMm && PMm.isPrimeMinister(p) && PMm.rangkapMOF(p)) { tambah('gaji', 'Elaun rangkap Menteri Kewangan', PMm.CONFIG.RANGKAP.elaun, '', { sayap: true }); } });   // v14.59
     cuba(function () { var TP = modul('MyPolitikTPM', 'tpm.js'); if (TP && TP.adalahTPM(p) && kab.rangkap && kab.rangkap.nama) { tambah('gaji', 'Elaun rangkap portfolio', TP.CONFIG.RANGKAP.elaun, '', { sayap: true }); } });
+    cuba(function () { var PJ = modul('MyPolitikPejabatMenteri', 'pejabat-menteri.js'), ep = PJ && PJ.elaun(p); if (ep && ep.kasar) { tambah('gaji', 'Elaun pengerusi', ep.kasar); potong(ep); } });   // v17.09
     cuba(function () { var DT = modul('MyPolitikDuta', 'duta.js'); if (DT && DT.aktif(p)) { var pos = DT.cari(DT.getD(p).aktif.pos); tambah('gaji', 'Elaun ' + (pos && DT.gelaran ? DT.gelaran(pos) : 'Duta'), DT.CONFIG.ELAUN); } });
     cuba(function () { var TY = modul('MyPolitikTYT', 'tyt.js'); if (TY && p.tyt && p.tyt.aktif) { tambah('gaji', 'Elaun Yang di-Pertua Negeri', TY.CONFIG.ELAUN); } });
     cuba(function () { var KM = modul('MyPolitikKomuniti', 'komuniti.js'); if (KM) { tambah('gaji', 'Elaun jawatan komuniti', KM.jangkaanBulanan(p)); } });

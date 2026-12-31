@@ -7625,6 +7625,20 @@ ujian('v17.08 Amanah jumlah bebas, jawatan parti PM NPC, kerusi ahli keluarga da
   sama(KP.pemegang(L(), 'MP').length, 2); const w = WK.wakil(L()); betul(w, 'data kerusi'); const kk = w.kerusi.filter((z) => z.keluarga); sama(kk.length, 2, JSON.stringify(kk.map((z) => z.mp))); betul(kk.some((z) => z.blok === 'PARTI' && z.keluarga === 'Kakak' && /Datuk Uji Kakak/.test(z.mp))); betul(kk.some((z) => z.blok === 'PN' && z.keluarga === 'Adik'), JSON.stringify(kk.map((z) => [z.blok, z.keluarga]))); sama(w.kerusi.length, 222); S.clearPlayer();
 });
 
+ujian('v17.09 Gaji, jawatan pengerusi dan pegawai menteri', () => {
+  const M = g.MyPolitikPejabatMenteri, KB = g.MyPolitikKabinet, L = () => S.loadPlayer(), satu = () => 0.99, nol = () => 0, I = () => g.MyPolitikIntegriti.getIntegriti(L()).skor; let r, ev;
+  const maju = (f) => { const p = L(); P.tetap({ bulan: p.bulan % 12 + 1, tahun: p.bulan === 12 ? p.tahun + 1 : p.tahun, ap: 10, myr: 100000 }); return M.prosesBulan({ rng: f || satu }).peristiwa; };
+  P.kosongkan(); P.daftar({ umur: 50 }); P.tetap({ parti: 'UMNO', tahun: 2030, bulan: 3, ap: 10, myr: 100000 }); sama(M.slip(L()), null); betul(!M.terima('tani').ok); betul(!M.setKhidmat('jimat').ok);
+  const pr = PRU.getPRU(L()); pr.status = { jenis: 'MP', kerusi: L().bahagian, sejakTahun: 2028, sejakBulan: 3, kerajaan: true }; P.tetap({ pru: pr }); KB.lantikKanan('TIMBALAN_PM'); betul(M.peranan(L())); const s0 = M.slip(L()).bersih, w0 = g.MyPolitikGaji.wakil(L()).khidmat; sama(w0, 6400);
+  betul(M.setKhidmat('jimat').ok); sama(g.MyPolitikGaji.wakil(L()).khidmat, 3200); sama(M.slip(L()).bersih, s0 + 3200); betul(/sekali setahun/.test(M.setKhidmat('aktif').ralat));
+  const tw = M.tawaran(L()); sama(tw.length, 3); betul(M.terima(tw[0]).ok); betul(M.terima(tw[1]).ok); betul(/Paling banyak dua/.test(M.terima(tw[2]).ralat)); const e = M.elaun(L()); sama(e.kasar, M.BADAN[tw[0]].elaun + M.BADAN[tw[1]].elaun); betul(e.bersih > 0 && e.bersih < e.kasar);
+  sama(g.MyPolitikPendapatan.penyata(L()).kumpulan[0].item.filter((z) => z.nama === 'Elaun pengerusi')[0].jumlah, e.kasar); betul(M.lantik('setpol').ok); betul(M.lantik('akhbar').ok); betul(M.lantik('khas').ok); betul(!M.lantik('khas').ok); sama(M.apBulan(L()), 1);
+  maju(); sama(L().ap, 11); sama(L().myr, 100000 + M.elaun(L()).bersih); sama(M.prosesBulan().peristiwa.length, 0, 'sekali sebulan'); maju(); ev = maju(); betul(ev.some((z) => /perlukan keputusan/.test(z.mesej)), JSON.stringify(ev)); const i0 = I(); r = M.jawabMesyuarat('b'); betul(r.ok, r.ralat); sama(I(), i0 + 2); betul(!M.jawabMesyuarat('b').ok);
+  const x = M.ambil(L()); x.konflik = 58; P.tetap({ pjm: x }); ev = maju(); betul(ev.some((z) => /mempersoalkan/.test(z.mesej))); r = M.jawabKonflik('abai', { rng: nol }); betul(r.ok && r.kena); sama(M.ambil(L()).konflik, 35); betul(!M.jawabKonflik('isytihar').ok); betul(M.lepas(tw[1]).ok); sama(M.ambil(L()).badan.length, 1);
+  ev = maju(nol); betul(ev.some((z) => /dipecat/.test(z.mesej))); sama(Object.keys(M.ambil(L()).peg).length, 2);
+  const k = JSON.parse(JSON.stringify(L().kabinet)); k.hasGovernmentRole = false; k.roleLevel = 'NONE'; P.tetap({ kabinet: k }); ev = maju(); betul(ev.some((z) => /tamat bersama/.test(z.mesej))); sama(M.ambil(L()).badan.length, 0); sama(M.elaun(L()).kasar, 0); sama(M.ambil(L()).kh, 'jimat'); S.clearPlayer();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

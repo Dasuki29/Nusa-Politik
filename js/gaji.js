@@ -50,7 +50,7 @@
   function cukai(kasar, asas) { asas = Number(asas) || 0; return bulat((cukaiTahunan((asas + kasar) * 12) - cukaiTahunan(asas * 12)) / 12); }
 
   function kira(p, kasar, asas, khidmat) {
-    var ada = berparti(p), o = { kasar: bulat(kasar), caruman: ada && khidmat ? bulat(kasar * CONFIG.PARTI) : 0, khidmat: khidmat ? bulat(kasar * (ada ? CONFIG.KHIDMAT : CONFIG.KHIDMAT_BEBAS)) : 0, cukai: cukai(kasar, asas) };
+    var ada = berparti(p), PJ = khidmat ? modul('MyPolitikPejabatMenteri', 'pejabat-menteri.js') : null, bz = PJ ? PJ.bezaKhidmat(p) : 0, o =   /* v17.09: belanja pusat khidmat boleh dipilih */ { kasar: bulat(kasar), caruman: ada && khidmat ? bulat(kasar * CONFIG.PARTI) : 0, khidmat: khidmat ? bulat(kasar * ((ada ? CONFIG.KHIDMAT : CONFIG.KHIDMAT_BEBAS) + bz)) : 0, cukai: cukai(kasar, asas) };
     o.bersih = o.kasar - o.caruman - o.khidmat - o.cukai; return o;
   }
   /** Gaji wakil rakyat (ADUN + Ahli Parlimen) dan potongannya. */

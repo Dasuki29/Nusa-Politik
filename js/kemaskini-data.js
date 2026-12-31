@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.09', t:'2026-12-31', r:['Slip gaji, jawatan pengerusi dan pegawai menteri','Payslip, chair posts and ministers\' officers'], b:[
+      {i:'🏢',w:3,ke:'tindakan:kerajaan',t:['Jadi pengerusi badan kerajaan','Chair a government body'],d:['Menteri, EXCO dan MB boleh memegang dua jawatan. Setiap 3 bulan, pilih politik atau kepentingan awam.','Ministers, EXCO and MBs can hold two posts. Every 3 months, choose politics or public interest.']},
+      {i:'💼',w:1,ke:'tindakan:kerajaan',t:['Slip gaji dan pusat khidmat','Payslip and constituency office'],d:['Lihat semua potongan gaji. Pilih belanja pusat khidmat: Jimat, Biasa atau Aktif.','See every salary deduction. Set your office spending: Frugal, Regular or Active.']},
+      {i:'🧑‍💼',w:2,ke:'tindakan:kerajaan',t:['Tiga pegawai menteri','Three ministerial officers'],d:['Lantik Setiausaha Politik, Setiausaha Akhbar dan Pegawai Khas. Gaji mereka dibayar kerajaan.','Appoint a Political Secretary, Press Secretary and Special Officer, paid by the government.']}
+    ], f:[] },
     { v:'v17.08', t:'2026-12-31', r:['Jumlah amanah bebas, jawatan parti PM dan kerusi keluarga','Any trust amount, the PM\'s party post and family seats'], b:[
       {i:'🔐',w:1,ke:'profil:keluarga',t:['Isi sendiri jumlah amanah keluarga','Type your own family trust amount'],d:['Simpan atau keluarkan apa-apa jumlah, RM 100 ke atas. Pengeluaran masih sekali setahun.','Deposit or withdraw any amount from RM 100. Withdrawals are still once a year.']}
     ], f:[['Perdana Menteri lain kini menunjukkan jawatan partinya.','Other Prime Ministers now show their party post.'],['Ahli keluarga yang menjadi MP atau ADUN kini ada dalam senarai kerusi.','Relatives who are MPs or ADUNs now appear in the seat lists.']] },
