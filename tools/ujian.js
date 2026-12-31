@@ -7810,6 +7810,17 @@ ujian('v17.24 baris 399-402: tabung kutipan dan AMLA, sebab darjah, jual saham i
   const T = g.MyPolitikTYT, c = { id: 'c1', nama: 'Uji bin X', kategori: 'usahawan' }, b1 = T.butir(L(), c), b2 = T.butir(L(), c); sama(JSON.stringify(b1), JSON.stringify(b2), 'tetap'); betul(b1.jasa && b1.rekod && b1.umur >= 45 && b1.khidmat <= b1.umur - 24); P.kosongkan();
 });
 
+ujian('v17.28 baris 404, 406: Parlimen parti sendiri bekas PBB dibetulkan; setiap parti rakan ada calon menteri', () => {
+  const PS = g.MyPolitikPartiSendiri, J = g.MyPolitikJemaah, JR = g.MyPolitikJemaahRakan, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({ umur: 50, tahunAhli: 15 });
+  const kw = { negeri: 'Sarawak', bahagian: 'Gedong', dun: 'Gedong', kod: { negeri: '013', parlimen: '026', dun: '026', lokaliti: '01' } };
+  P.tetap(Object.assign({ parti: 'PSENDIRI', partiSendiri: { status: 'aktif', nm: 'Uji', sk: 'UJI', mula: { tahun: 2030, bulan: 1 }, bahagian: ['P.026', 'P.201'], pj: [], pl: {} }, pru: Object.assign(g.MyPolitikPRU.getPRU(L()), { status: { jenis: 'ADUN', kerusi: 'Gedong' }, statusKedua: { jenis: 'MP', kerusi: 'Gedong' } }) }, kw));
+  betul(PS.baikiKawasan(), 'dibetulkan'); let p = L(); sama(p.bahagian, 'Batang Sadong'); sama(p.dun, 'Gedong'); sama(p.kod.parlimen, '200'); sama(p.partiSendiri.bahagian.join(), 'P.200,P.201'); sama(p.pru.status.kerusi, 'Gedong'); sama(p.pru.statusKedua.kerusi, 'Batang Sadong'); betul(!PS.baikiKawasan(), 'sekali sahaja');
+  P.tetap(Object.assign({ parti: 'PBB' }, kw)); betul(!PS.baikiKawasan(), 'PBB kekal'); P.tetap({ parti: 'PSENDIRI', negeri: 'Johor', bahagian: 'Muar', dun: 'Muar' }); betul(!PS.baikiKawasan(), 'Semenanjung kekal');
+  ['PKR', 'UMNO', 'DAP'].forEach((pt) => { P.kosongkan(); P.daftar({ umur: 55, tahunAhli: 20 }); P.tetap({ parti: pt, tahun: 2046, bulan: 10, jawatan: 'Presiden', jawatanList: [{ jawatan: 'Presiden', kod: 'presiden', peringkat: 'pusat', pangkat: 12 }], kerusiNasional: { tahun: 2045, bulan: 3, parti: 60, rakan: 60, borneo: 25, pembangkang: 77, kerajaan: true, gabungan: ['PH'] } });
+    g.MyPolitikKabinet.lantikKanan('PERDANA_MENTERI'); const q = L(), k = J.kolam(q), l = JR.rakan(q); betul(l.length > 0, pt); l.filter((x) => x.jenis === 'rakan').forEach((x) => { const c = k.rakan.filter((z) => z.parti === x.kod); betul(c.length >= 2, pt + ': calon ' + x.kod + ' = ' + c.length); if (x.kod === 'AMANAH') { betul(c.every((z) => / bin(ti)? /.test(z.nama)), c.map((z) => z.nama).join()); } });
+    const s1 = k.rakan.map((z) => z.parti).join(); JR.tanda(q, k); sama(k.rakan.map((z) => z.parti).join(), s1, 'agihan tetap'); sama(new Set(k.rakan.map((z) => z.id)).size, k.rakan.length, 'id unik'); }); P.kosongkan();
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

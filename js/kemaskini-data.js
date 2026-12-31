@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.28', t:'2026-12-31', r:['Pembetulan pepijat pemain','Player bug fixes'], b:[
+      {i:'🗳️',w:1,t:['Pemilihan Presiden MUDA','MUDA presidential election'],d:['Undian Presiden, Timbalan dan Naib Presiden MUDA kini juga ada di tab Pemilihan.','The vote for MUDA President, Deputy and Vice Presidents is now also in the Elections tab.']}
+    ], f:[['Nama Parlimen sama dengan DUN bagi parti sendiri di Sarawak.','Parliament seat had the same name as the state seat for own parties in Sarawak.'],['Parti rakan seperti Amanah tiada calon dalam senarai menteri.','Partner parties such as Amanah had no candidates in the minister list.'],['Lag semasa memilih AJK pada kertas undi.','Lag when choosing committee members on the ballot.']] },
     { v:'v17.27', t:'2026-12-31', r:['Lagu parti anda','Your party song'], b:[
       {i:'🎶',w:5,t:['Lagu rasmi enam parti','Six official party songs'],d:['PAS, PKR, DAP, Bersatu, BERSAMA dan UMNO kini mendengar lagu parti sendiri, bergilir dengan lagu lain.','PAS, PKR, DAP, Bersatu, BERSAMA and UMNO now hear their own songs, rotating with others.']},
       {i:'🗳️',w:2,t:['Jom Mengundi untuk semua','Jom Mengundi for everyone'],d:['Lagu ini masuk giliran untuk semua parti.','This song joins the rotation for every party.']}

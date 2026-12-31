@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.28 — Pembetulan pepijat (baris 404, 406, 409, 413)
+- `js/parti-sendiri.js` `betulKawasan`: parti sendiri bekas PBB, PRS, SUPP, PDP dan PSB menggunakan Parlimen sebenar (contoh Gedong → Batang Sadong), termasuk kod, Bahagian pertama dan kerusi MP dalam simpanan lama.
+- `js/jemaah.js`: setiap parti rakan ada sekurang-kurangnya dua calon menteri.
+- `js/muda-ui.js`: pemilihan pusat MUDA dipaparkan di tab Pemilihan.
+- `js/app.js`: kertas undi dikira sekali sahaja dan hanya tanda pilihan ditukar (66 ms menjadi 1 ms setiap sentuhan dalam ujian).
+
 ## v17.27 — Lagu parti
 - `js/audio.js`: lagu PAS (dua), PKR, DAP, Bersatu dan BERSAMA disiarkan; "Jom Mengundi" bergilir untuk semua parti. Pemilik projek mengesahkan lagu ini bebas royalti. Tempat lagu BN disediakan (`lagu-bn.mp3`, `tunggu`).
 

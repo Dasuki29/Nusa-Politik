@@ -57,5 +57,7 @@
     else { r = a[0] === 'sekolah' ? M.sekolah() : a[0] === 'blok' ? M.bahagiKerusi() : a[0] === 'kosong' ? M.isiKosong() : a[0] === 'tunai' ? M.tunai(a[1]) : a[0] === 'undi' ? M.undiJKEP(pilih.sasaran, pilih.janji) : null; if (!r) { return; } if (a[0] === 'undi' && r.ok) { pilih = { sasaran: 'presiden', janji: [] }; } }
     if (r && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.menang === false ? 'info' : 'ok') : 'ralat'); } if (UI().render) { UI().render(); }
   });
-  W.MyPolitikMudaUI = { kad: kad, kadTindakan: kadTindakan };
+  /** v17.28 (baris 409): pemilihan Presiden, Timbalan dan Naib Presiden juga dipaparkan di tab Pemilihan. */
+  function kadPemilihan(p) { try { return M.adalah(p) ? kadPusat(p).replace('<h2 class="card__title">Pemilihan pusat</h2>', '<h2 class="card__title">Pemilihan Presiden, Timbalan dan Naib Presiden</h2>') : ''; } catch (e) { return ''; } }
+  W.MyPolitikMudaUI = { kad: kad, kadTindakan: kadTindakan, kadPemilihan: kadPemilihan };
 })(window);

@@ -116,6 +116,14 @@
     while (n < Math.min(CONFIG.BIL_PENCABAR, calonP.length)) { var c = calonP[Math.floor(rng() * calonP.length)]; if (!c.pencabar) { c.pencabar = true; c.kecekapan = antara(rng, 60, 75); c.kesetiaan = antara(rng, 22, 36); n++; } }
     return out;
   }
+  /** v17.28 (baris 406): setiap parti rakan ada sekurang-kurangnya dua calon, supaya permintaannya boleh dipenuhi. */
+  function lengkapRakan(p, kl, l) {
+    (l || []).filter(function (x) { return x.jenis === 'rakan' && x.kod !== 'RAKAN'; }).forEach(function (x) {
+      var km = JR().CONFIG.KAUM[x.kod], ada = kl.rakan.filter(function (c) { return c.parti === x.kod; }).length, r = rngUntuk(p, 'rakan2|' + x.kod + '|' + garamCalon(p));
+      for (var i = ada; i < 2; i++) { var d = D(), nm = km === 'melayu' ? namaIslam(p, 'rakan2|' + x.kod + i + '|' + garamCalon(p), true) : d && d.janaNama ? d.janaNama(r, 'L', 'dato', { tahun: thnNama, etnik: km || etnikRakan(r()) }) : 'Pemimpin NPC';
+        kl.rakan.push({ id: 'r:' + x.kod + i, nama: nm, jawatan: 'Rakan gabungan', jenis: 'rakan', kat: 'rakan', kecekapan: antara(r, 52, 90), kesetiaan: antara(r, 38, 70), pencabar: false, parti: x.kod }); }
+    }); kl.rakan.forEach(function (c) { if (c.parti) { c.tetap = true; } });   // agihan tidak berubah apabila ditanda semula
+  }
   function garamCalon(p) { var j = p.jemaah || {}; return kunciPenggal(p) + '|' + (j.tahunRombak || 0); }
   /** v13.46: semua calon: parti (struktur), rakan (8), Borneo (8), dan ketua rakan / Borneo untuk TPM. */
   function kolam(p) {
@@ -128,7 +136,7 @@
     var tpmB = { id: 't:b', nama: nama(rng, 'borneo', true), jawatan: 'Ketua rakan Sabah/Sarawak', jenis: 'borneo', kat: 'ketua_borneo', kecekapan: antara(rng, 60, 80), kesetiaan: antara(rng, 45, 65), pencabar: false };
     var rt = rngUntuk(p, 'tekno|' + garamCalon(p)), LATAR = ['Bekas Ketua Ekonomi Bank', 'Bekas CEO GLC', 'Profesor universiti awam', 'Bekas Ketua Setiausaha', 'Pakar kesihatan awam', 'Bekas diplomat kanan', 'Tokoh korporat', 'Bekas Ketua Hakim Mahkamah'], tekno = [];   // v14.22
     for (var t = 0; t < CONFIG.UTAMA.length; t++) { tekno.push({ id: 'k:' + t, nama: nama(rt, 'rakan', true), jawatan: LATAR[t % LATAR.length], jenis: 'teknokrat', kat: 'teknokrat', kecekapan: antara(rt, 78, 95), kesetiaan: antara(rt, 30, 50), pencabar: false }); }
-    var kl = { parti: parti, rakan: rakan, borneo: borneo, tpm: [tpmR, tpmB], teknokrat: tekno }; if (JR() && adalahPM(p)) { try { JR().tanda(p, kl); } catch (eJ) { /* abai */ } } return kl;   // v17.04: parti setiap calon rakan
+    var kl = { parti: parti, rakan: rakan, borneo: borneo, tpm: [tpmR, tpmB], teknokrat: tekno }; if (JR() && adalahPM(p)) { try { lengkapRakan(p, kl, JR().tanda(p, kl)); } catch (eJ) { /* abai */ } } return kl;   // v17.04: parti setiap calon rakan
   }
   function semuaCalon(k) { return k.parti.concat(k.rakan, k.borneo, k.tpm, k.teknokrat || []); }
   function cariCalon(k, id) { return semuaCalon(k).filter(function (x) { return x.id === id; })[0] || null; }

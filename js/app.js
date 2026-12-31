@@ -1602,7 +1602,7 @@
     state.cabaran = I && I.getCabaranAktif ? I.getCabaranAktif() : null;          // v8.0: untuk lencana "Dicabar" pada pertandingan
     h += '<div class="banner ' + (f.fasa === 'pemilihan' ? 'banner--gold' : '') + '"><strong>' + esc(p.tahun + ': ' + f.tajuk + (K ? ' · Bulan ' + p.bulan : '')) + '</strong>' + esc(f.fokus.join(' · ')) +
       (f.fasa === 'pemilihan' ? '' : '. Pertandingan jawatan seterusnya pada ' + f.pemilihanBerikutnya + '.') + '</div>';
-    h += (W.MyPolitikPKRUI && W.MyPolitikPKRUI.kadKecuali ? W.MyPolitikPKRUI.kadKecuali(p) : '') + (W.NusaPrestasiCalonUI ? W.NusaPrestasiCalonUI.pasukan(p) : '') + PUIh(p, 'pemilihan') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (W.NusaDisiplinAhliUI ? W.NusaDisiplinAhliUI.kad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
+    h += (W.MyPolitikPKRUI && W.MyPolitikPKRUI.kadKecuali ? W.MyPolitikPKRUI.kadKecuali(p) : '') + (W.NusaPrestasiCalonUI ? W.NusaPrestasiCalonUI.pasukan(p) : '') + PUIh(p, 'pemilihan') + (W.MyPolitikMudaUI ? W.MyPolitikMudaUI.kadPemilihan(p) : '') + (W.MyPolitikDHPPUI ? W.MyPolitikDHPPUI.kadPemilihan(p) : '') + (W.MyPolitikVeteranUI ? W.MyPolitikVeteranUI.kadPemilihan(p) : '') + (W.MyPolitikKerusiPartiUI ? W.MyPolitikKerusiPartiUI.kad(p) : '') + (W.MyPolitikUMNOUI ? W.MyPolitikUMNOUI.banner(p) : '') + bannerDisiplin(p) + bannerUndiTP(p) + bannerTransisi(p) + kadBlok(p) + (window.MyPolitikRival ? window.MyPolitikRival.htmlKad(p) : '') + (W.NusaDisiplinAhliUI ? W.NusaDisiplinAhliUI.kad(p) : '') + (window.MyPolitikNegeri ? window.MyPolitikNegeri.htmlKad(p) + window.MyPolitikNegeri.sayap.htmlKad(p) : '');
     if (f.fasa !== 'pemilihan') {
       h += '<div class="banner"><strong>Pertandingan jawatan ditutup</strong>' + (tanpaStr(p) ? 'Tahun pentadbiran: kumpul Mata Kancil di Tindakan › Parti.' : 'Tahun pentadbiran: hanya pemilihan perwakilan tahunan yang dibuka.') + ' Pertandingan jawatan dan kempen dibuka semula pada tahun ' + f.pemilihanBerikutnya + '.</div>';
     }
@@ -1675,8 +1675,11 @@
 
   /* ---------- v14.27: Kertas undi dalam mesyuarat (satu jawatan satu halaman) ---------- */
   function nmK(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }
+  /** v17.28 (baris 413): kertas undi dikira sekali sahaja selagi simpanan tidak berubah; dahulu dikira semula tiga kali bagi setiap sentuhan. */
+  var kuSimpan = {};
+  function kertasSah(mk, p) { var m = ''; try { m = localStorage.getItem('myPolitik_player') || ''; } catch (e) { m = ''; } var c = kuSimpan[mk]; if (m && c && c.m === m) { return c.v; } var v = E && E.kertasUndi ? E.kertasUndi(mk, p) : []; kuSimpan = {}; kuSimpan[mk] = { m: m, v: v }; return v; }
   function kertasHtml(mk, p) {
-    var KU = E && E.kertasUndi ? E.kertasUndi(mk, p) : []; if (!KU.length) { return ''; }
+    var KU = kertasSah(mk, p); if (!KU.length) { return ''; }
     var sdh = E.kertasDihantar(mk, p), anda = KU.filter(function (h) { return h.didaftar; })[0];
     var kepala = '<div class="item ku" style="margin-top:12px;border:2px solid var(--merah,#C8102E)"><div class="item__head"><div class="item__title">🗳️ Pengundian Jawatan</div><span class="status-chip' + (sdh ? ' is-done' : '') + '">' + (sdh ? 'Undi dimasukkan' : 'Belum mengundi') + '</span></div>' +
       '<p class="item__desc"><span>' + KU.length + ' jawatan diundi dalam mesyuarat ini.</span>' + (anda ? ' <span>Anda calon:</span> <span>' + esc(anda.jawatan) + '</span>' : '') + '</p>';
@@ -2496,10 +2499,10 @@
       render(); lapor(pr);
     }
     else if (act === 'ku-info') {   // v16.79: kad calon
-      var kI = state.kertas && state.kertas[lvl], hI = kI && E.kertasUndi(lvl)[kI.i], cI = hI && hI.calon[parseInt(t.getAttribute('data-v'), 10)]; if (cI) { W.NusaPrestasiCalonUI.kad(S.loadPlayer(), hI, cI, (kI.undi[hI.kod] || []).indexOf(cI.nama) >= 0).then(function (ya) { var b = ya && document.querySelector('[data-act="ku-pilih"][data-v="' + t.getAttribute('data-v') + '"]'); if (b) { b.click(); } }); } return;
+      var kI = state.kertas && state.kertas[lvl], hI = kI && kertasSah(lvl)[kI.i], cI = hI && hI.calon[parseInt(t.getAttribute('data-v'), 10)]; if (cI) { W.NusaPrestasiCalonUI.kad(S.loadPlayer(), hI, cI, (kI.undi[hI.kod] || []).indexOf(cI.nama) >= 0).then(function (ya) { var b = ya && document.querySelector('[data-act="ku-pilih"][data-v="' + t.getAttribute('data-v') + '"]'); if (b) { b.click(); } }); } return;
     }
     else if (act === 'ku-susun' || act === 'ku-buka' || act === 'ku-nav' || act === 'ku-pilih' || act === 'ku-kecuali' || act === 'ku-hantar') {     // v14.27: kertas undi
-      var KUx = E.kertasUndi(lvl); state.kertas = state.kertas || {};
+      var KUx = kertasSah(lvl); state.kertas = state.kertas || {};
       var ksx = state.kertas[lvl] || (state.kertas[lvl] = { i: 0, undi: {} });
       if (act === 'ku-susun') { state.kuSusun = t.getAttribute('data-v') || ''; }
       else if (act === 'ku-nav') { ksx.i = Math.max(0, Math.min(KUx.length, ksx.i + (parseInt(t.getAttribute('data-v'), 10) || 0))); }
@@ -2508,7 +2511,11 @@
         if (cx) { var ux = ksx.undi[hx.kod] || []; var ix = ux.indexOf(cx.nama);
           if (hx.kerusi > 1) { if (ix >= 0) { ux.splice(ix, 1); } else if (ux.length < hx.kerusi) { ux.push(cx.nama); } else { toast('Had ' + hx.kerusi + ' calon untuk jawatan ini.', 'ralat'); } }
           else { ux = ix >= 0 ? [] : [cx.nama]; }
-          ksx.undi[hx.kod] = ux; }
+          ksx.undi[hx.kod] = ux;
+          var kuA = t.closest('.ku'), d9 = kuA && kuA.querySelectorAll('.item__desc'); if (kuA && d9.length) {   // v17.28: tukar tanda pilihan sahaja
+            Array.prototype.forEach.call(kuA.querySelectorAll('.ku-calon'), function (el) { var c9 = hx.calon[parseInt(el.getAttribute('data-v'), 10)], on9 = !!c9 && ux.indexOf(c9.nama) >= 0; if (el.classList.contains('is-on') !== on9) { el.classList.toggle('is-on', on9); el.setAttribute('aria-pressed', String(on9)); } });
+            if (hx.kerusi > 1) { d9[d9.length - 1].innerHTML = '<span>Jawatan ' + (ksx.i + 1) + ' daripada ' + KUx.length + ' · pilih sehingga ' + hx.kerusi + ' calon (' + ux.length + ' dipilih)</span>'; } return;
+          } }
       }
       else if (act === 'ku-kecuali') { var hk2 = KUx[ksx.i]; if (hk2) { ksx.undi[hk2.kod] = []; } ksx.i = Math.min(KUx.length, ksx.i + 1); }
       else if (act === 'ku-hantar') { var rh = E.hantarUndi(lvl, ksx.undi); if (rh.ok) { delete state.kertas[lvl]; toast(rh.mesej, 'ok'); } else { toast(rh.ralat, 'ralat'); } }
@@ -2765,6 +2772,7 @@
       if (!(LAT && !TUT.sudahSelesai(p) && LAT.tawar({ profil: p, lepas: mulaTut }))) { mulaTut(); }
     }
     try { var ut = W.sessionStorage.getItem('nusa_undo_toast'); if (ut) { W.sessionStorage.removeItem('nusa_undo_toast'); toast(ut, 'ok'); } } catch (e) { /* abaikan */ }   // v8.15
+    try { if (W.MyPolitikPartiSendiri && W.MyPolitikPartiSendiri.baikiKawasan()) { toast('Kawasan Parlimen anda dibetulkan ikut DUN anda.', 'ok'); } } catch (eKw) { /* abaikan */ }   // v17.28
     try { if (W.MyPolitikPRU && W.MyPolitikPRU.baikiStatusSarawak && W.MyPolitikPRU.baikiStatusSarawak()) { toast('Status anda dibetulkan: GPS membentuk kerajaan negeri, jadi anda ADUN kerajaan. Lobi Portfolio dibuka di tab Pemilihan.', 'ok'); render(); } } catch (eB) { /* abaikan */ }   // v12.6
     try { if (W.MyPolitikPRU && W.MyPolitikPRU.baikiStatusKerajaan && W.MyPolitikPRU.baikiStatusKerajaan()) { toast('Status anda dibetulkan: parti anda membentuk kerajaan mengikut kad kerusi. Lobi Portfolio dibuka di tab Pemilihan.', 'ok'); render(); } } catch (eK) { /* abaikan */ }   // v13.29
     if (p.notisPSB) { toast('PSB telah dibubarkan. Keahlian anda dipindahkan ke PDP.', 'ok'); p.notisPSB = false; try { S.savePlayer(p); } catch (eP) { /* abaikan */ } }      // v11.0

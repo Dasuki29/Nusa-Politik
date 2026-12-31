@@ -40,7 +40,7 @@
     var l = rakan(p); ['rakan', 'borneo'].forEach(function (j) {
       var ps = l.filter(function (x) { return x.jenis === j; }), ketua = (k.tpm || []).filter(function (c) { return c.jenis === j; })[0], jum = ps.reduce(function (a, x) { return a + x.n; }, 0), beri = {}; if (!ps.length) { return; }
       if (ketua) { ketua.parti = ps[0].kod; ketua.jawatan = 'Ketua parti'; }
-      k[j].forEach(function (c, i) { var km = kaumNama(c.nama), m = ps.filter(function (x) { return j === 'borneo' || !CONFIG.KAUM[x.kod] || CONFIG.KAUM[x.kod] === km; }); if (!m.length) { m = ps.filter(function (x) { return !CONFIG.KAUM[x.kod]; }); } if (!m.length) { m = ps; } m = m.slice().sort(function (a, b) { return (b.n / jum * (i + 1) - (beri[b.kod] || 0)) - (a.n / jum * (i + 1) - (beri[a.kod] || 0)); }); c.parti = m[0].kod; beri[c.parti] = (beri[c.parti] || 0) + 1; });
+      k[j].forEach(function (c) { if (c.tetap) { beri[c.parti] = (beri[c.parti] || 0) + 1; } }); k[j].forEach(function (c, i) { if (c.tetap) { return; } var km = kaumNama(c.nama), m = ps.filter(function (x) { return j === 'borneo' || !CONFIG.KAUM[x.kod] || CONFIG.KAUM[x.kod] === km; }); if (!m.length) { m = ps.filter(function (x) { return !CONFIG.KAUM[x.kod]; }); } if (!m.length) { m = ps; } m = m.slice().sort(function (a, b) { return (b.n / jum * (i + 1) - (beri[b.kod] || 0)) - (a.n / jum * (i + 1) - (beri[a.kod] || 0)); }); c.parti = m[0].kod; beri[c.parti] = (beri[c.parti] || 0) + 1; });
     }); return l;
   }
   /** v17.16: parti bagi seorang calon tunggal, padan dengan kaum namanya. '' jika tiada rakan jenis itu. */

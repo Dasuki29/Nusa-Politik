@@ -1054,6 +1054,9 @@
   ["Ada aduan penduduk yang belum selesai", "Has unresolved complaints from residents"],
   ["Baru menukar parti tahun lalu", "Switched party just last year"],
   ["Kerap memohon darjah untuk diri sendiri", "Often applies for awards for himself"],
+  /* v17.28 */
+  ["Kawasan Parlimen anda dibetulkan ikut DUN anda.", "Your Parliament seat was corrected to match your state seat."],
+  ["Pemilihan Presiden, Timbalan dan Naib Presiden", "Election of President, Deputy and Vice Presidents"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],
