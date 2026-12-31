@@ -94,7 +94,7 @@
   function daruratAktif(p) { return !!(p && p.pm && Number(p.pm.daruratHingga) > idx(p)); }
   function ralatAm(p) { return isPrimeMinister(p) ? '' : 'Hanya Perdana Menteri.'; }
   function blokNama(kod) { var b = BLOK.filter(function (x) { return x.kod === kod; })[0]; return b ? b.nama : kod; }
-  function rizab(p, patch, jumlah) { if (p.mof && typeof p.mof === 'object') { var mf = p.mof; mf.nationalTreasury = Math.round(((Number(mf.nationalTreasury) || 0) - jumlah) * 10) / 10; patch.mof = mf; } }
+  function rizab(p, patch, jumlah) { if (!p.mof && isPrimeMinister(p)) { p.mof = modul('MyPolitikMOF', 'mof.js').getMOF({}); } if (p.mof && typeof p.mof === 'object') { var mf = p.mof; mf.nationalTreasury = Math.round(((Number(mf.nationalTreasury) || 0) - jumlah) * 10) / 10; patch.mof = mf; } }
   function bebas(p, patch, n) { if (p.kdn && typeof p.kdn === 'object') { var kd = p.kdn; kd.civilLiberties = clamp(Math.round((Number(kd.civilLiberties) || 0) + n), 0, 100); patch.kdn = kd; } }
   function lpop(d) { var K = KB(); if (K && K.laras && (d.pop || d.rating || d.rombak)) { K.laras({ pop: d.pop || 0, rating: d.rating || 0, rombak: d.rombak || 0 }); } }
 

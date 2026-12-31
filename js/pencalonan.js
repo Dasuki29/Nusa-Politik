@@ -35,12 +35,10 @@
     var q = aktif(p), a = q && q.aktif; if (!a || a.fasa !== 'calon' || !ditolak(a).length || pc(a).kali || (PR().dipecat && PR().dipecat(p))) { return false; }
     var kl = PR().kelayakan(p, true); return ditolak(a).some(function (j) { return kl[j].boleh; });
   }
-  /* parti yang bertanding di satu wilayah sahaja: kerusi negeri sama */
-  function setempat(p) { return /^(sarawak|sabah)$/i.test(String(p.negeri || '')); }
   /** Tiga kerusi yang belum ada calon. kolam: [{ jenis, nama, kod, negeri, negeriSama }] daripada peta. */
   function kosong(p, kolam) {
     var q = aktif(p), a = q && q.aktif; if (!a) { return []; } var tl = ditolak(a), r = S().rngBerbenih(String(p.id) + '|pc|' + p.tahun + '|' + p.bulan), ada = {}, out = [], sama = String(p.dun || '').toLowerCase(), par = String(p.bahagian || '').toLowerCase();
-    var l = (kolam || []).filter(function (k) { return tl.indexOf(k.jenis) >= 0 && String(k.nama).toLowerCase() !== (k.jenis === 'DUN' ? sama : par) && (!setempat(p) || k.negeriSama) && (setempat(p) || !/sarawak|sabah/i.test(k.negeri) || k.negeriSama); });
+    var l = (kolam || []).filter(function (k) { return tl.indexOf(k.jenis) >= 0 && String(k.nama).toLowerCase() !== (k.jenis === 'DUN' ? sama : par) && (k.negeriSama || PR().bolehTanding(p.parti, k.negeri)); });
     function ambil(tapis) { var c = l.filter(function (k) { return !ada[k.jenis + k.kod + k.nama] && tapis(k); }); for (var g = 0; g < 8 && c.length; g++) { var k = c[Math.floor(r() * c.length)], pk = PR().peluangKerusi(p, k.jenis, k); if (pk.boleh) { ada[k.jenis + k.kod + k.nama] = 1; out.push(Object.assign({}, k, { peluang: pk.peluang, tahap: pk.tahap })); return; } } }
     ambil(function (k) { return k.negeriSama && k.jenis === tl[tl.length - 1]; }); ambil(function (k) { return k.negeriSama; }); ambil(function (k) { return !k.negeriSama; }); while (out.length < CONFIG.SENARAI) { var n = out.length; ambil(function (k) { return k.negeriSama; }); if (out.length === n) { break; } }
     return out;

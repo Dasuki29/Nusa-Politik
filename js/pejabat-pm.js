@@ -81,7 +81,7 @@
   function simpan(x, kesan, log, patch) { var pt = Object.assign({ ppm: x }, patch || {}); return S().applyEffects(kesan || {}, { kiraTindakan: !!log, patch: pt, log: log }); }
   function ipBetul(m, r) { var n = r && r.perubahan ? r.perubahan.ip : 0; return n > 0 ? String(m).replace(/IP \+\d+/, 'IP +' + n) : m; }
   function ap(p, n) { return (Number(p.ap) || 0) >= n ? '' : 'AP tidak mencukupi (perlu ' + n + ').'; }
-  function rizab(p, patch, bilion) { if (p.mof && typeof p.mof === 'object') { var mf = salin(p.mof); mf.nationalTreasury = Math.round(((Number(mf.nationalTreasury) || 0) - bilion) * 10) / 10; patch.mof = mf; return true; } return false; }
+  function rizab(p, patch, bilion) { if (!p.mof && adalahPM(p)) { p.mof = modul('MyPolitikMOF', 'mof.js').getMOF({}); } if (p.mof && typeof p.mof === 'object') { var mf = salin(p.mof); mf.nationalTreasury = Math.round(((Number(mf.nationalTreasury) || 0) - bilion) * 10) / 10; patch.mof = mf; return true; } return false; }
   /** Kesan pada Pejabat PM (pm.js): stabil, krisis, rakan, borneo. */
   function kesanPM(p, patch, d) {
     var P = PM(); if (!P || !(d.stabil || d.krisis || d.rakan || d.borneo)) { return; }
@@ -276,6 +276,7 @@
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalahPM(p)) { return { peristiwa: ev }; }
+    if (!p.mof) { Sv.applyEffects({}, { kiraTindakan: false, patch: { mof: modul('MyPolitikMOF', 'mof.js').getMOF({}) } }); p = Sv.loadPlayer(); }   // v17.19 (baris 393): rizab negara wujud untuk setiap PM
     var x = getPPM(p), r = rng(o), I = CONFIG.ISTANA, H = CONFIG.HUB_NEGERI, M = CONFIG.MENTERI, patch = {}, d = { pop: 0, rating: 0 }, ini = idx(p), stabil = 0;
     /* Istana */
     if (ini - (x.istana.hadapTerakhir || ini) >= 3) { x.istana.hub = clamp(x.istana.hub - I.susut, 0, 100); }
@@ -317,7 +318,7 @@
   function keadaan(p) {
     var x = getPPM(p), I = CONFIG.ISTANA, ini = idx(p), dr = x.bajet.tahun === p.tahun ? x.bajet : { tema: 'rakyat', laras: {} };
     return {
-      aktif: adalahPM(p),
+      aktif: adalahPM(p), rizab: modul('MyPolitikMOF', 'mof.js').rizab(p),
       istana: { hub: x.istana.hub, perkenan: x.istana.hub >= I.perkenan, titah: x.istana.titah ? CONFIG.TITAH.filter(function (t) { return t.id === x.istana.titah.id; })[0] : null,
         lantik: x.istana.lantik ? CONFIG.LANTIK.filter(function (t) { return t.id === x.istana.lantik.id; })[0] : null, hadapBoleh: x.istana.hadap !== ini, istiadatBoleh: x.istana.istiadat !== ini },
       negeri: { senarai: CONFIG.NEGERI.map(function (n) { return { nama: n, kerajaan: kerajaanNegeri(p, n), hub: x.negeri.hub[n] }; }),

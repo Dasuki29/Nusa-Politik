@@ -462,6 +462,8 @@ node tools/ujian-solo-borneo.js   # pelayar: parti GPS / GRS bersendirian (SABAH
 node tools/ujian-baiki-1713.js   # v17.13: pegawai PM, caruman dalam penyata parti, nama adik-beradik
 node tools/ujian-pencalonan.js   # v17.16: peluang kedua, pengumuman calon, senarai janji
 node tools/ujian-kosong-dun.js   # v17.17: pujuk ADUN, kerajaan negeri goyah
+node tools/ujian-bersara.js   # v17.19-20: rizab PM, caruman wakil rakyat, kehidupan bersara
+node tools/ujian-sarawak-parti.js   # negeri dalam pemilih kerusi dan pindah cawangan ikut parti, termasuk Sarawak
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00
 node tools/ujian-lencana.js          # pelayar: turutan lencana Profil ikut pangkat (Ketua Sayap Negeri > Bahagian > Cawangan) v15.24

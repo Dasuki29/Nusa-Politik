@@ -90,7 +90,7 @@
     return [
       { kod: 'mb', nama: lk, ikon: '🏞️', peluang: Math.max(10, pel - 10), sebab: umum || (aktif ? 'Tunggu selepas pilihan raya.' : !q.negeri ? 'Gabungan anda tidak memegang jawatan ini.' : kb.hasGovernmentRole && kb.roleLevel === 'MENTERI_BESAR' ? 'Anda memegang jawatan ini.' : !a.wakil ? 'Anak mesti ADUN.' : '') },
       { kod: 'menteri', nama: 'Menteri', ikon: '🏛️', peluang: pel, sebab: umum || (aktif ? 'Tunggu selepas pilihan raya.' : !q.pusat ? 'Gabungan anda bukan kerajaan persekutuan.' : !portfolioAnak(p) ? 'Tiada portfolio kosong.' : '') },
-      { kod: 'pengerusi', nama: 'Pengerusi Badan Perhubungan Negeri', ikon: '🗺️', peluang: Math.min(90, pel + 10), sebab: umum || (!bp ? 'Tidak terpakai untuk parti anda.' : bp.pemain ? 'Anda memegang jawatan ini.' : '') }];
+      { kod: 'pengerusi', nama: 'Pengerusi Badan Perhubungan Negeri', ikon: '🗺️', peluang: Math.min(90, pel + 10), sebab: umum || (!bp ? 'Tidak terpakai untuk parti anda.' : bp.pemain ? 'Anda memegang jawatan ini.' : '') }].filter(function (z) { var N = modul('MyPolitikNegeri', 'negeri.js'); return z.kod !== 'pengerusi' || !(N && (N.serantau(p) || p.parti === 'BERSAMA')); });   // v17.21: parti negeri tiada peringkat negeri
   }
   function cadang(id, kod, o) {
     var p = S().loadPlayer(), L = K(), k = L.getK(p), a = k.anak.filter(function (z) { return z.id === id; })[0]; if (!a) { return { ok: false, ralat: 'Anak tidak dijumpai.' }; } var j = jawatanUntuk(p, a).filter(function (z) { return z.kod === kod; })[0]; if (!j) { return { ok: false, ralat: 'Jawatan tidak sah.' }; } if (j.sebab) { return { ok: false, ralat: j.sebab }; }

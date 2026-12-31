@@ -165,6 +165,8 @@
     return { peristiwa: ev };
   }
 
+  /** v17.19 (baris 393): rizab untuk paparan Pejabat PM, walaupun Menteri Kewangan orang lain. { kini, arah, krisis } dalam RM bilion. */
+  function rizab(p) { var m = getMOF(p && p.mof ? { mof: JSON.parse(JSON.stringify(p.mof)) } : {}); return { kini: m.nationalTreasury, arah: r1(aliran(m, p).bersih), krisis: m.nationalTreasury < CONFIG.RIZAB_KRISIS, had: CONFIG.RIZAB_KRISIS }; }
   function ringkasan(p) {
     var m = getMOF(p), a = aliran(m, p), s = sasaran(m), buka = bajetBuka(p), jumlah = 0, jumlahBaru = 0;
     var kem = KEMENTERIAN.map(function (k) {
@@ -181,5 +183,5 @@
   function pastikan() { var p = S().loadPlayer(); if (!p || p.mof || !aktif(p)) { return false; } simpan(getMOF(p), {}); return true; }
 
   return { CONFIG: CONFIG, KEMENTERIAN: KEMENTERIAN, TUIL: TUIL, getMOF: getMOF, aktif: aktif, aliran: aliran, sasaran: sasaran, bajetBuka: bajetBuka,
-    ubahBajet: ubahBajet, muktamadBajet: muktamadBajet, larasDewan: larasDewan, ubahDasar: ubahDasar, prosesBulan: prosesBulan, ringkasan: ringkasan, pastikan: pastikan };
+    ubahBajet: ubahBajet, muktamadBajet: muktamadBajet, larasDewan: larasDewan, ubahDasar: ubahDasar, prosesBulan: prosesBulan, rizab: rizab, ringkasan: ringkasan, pastikan: pastikan };
 });

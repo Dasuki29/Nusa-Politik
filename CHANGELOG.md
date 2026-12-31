@@ -1,5 +1,23 @@
 # Catatan Perubahan
 
+## v17.21 — Struktur parti negeri dan Sarawak
+- `js/pru.js` `bolehTanding(kod, negeri)`: parti Sarawak di Sarawak sahaja; parti Sabah dan Gagasan di Sabah dan Labuan; UMNO, MCA, MIC, PPP bukan di Sarawak; parti lain di mana-mana. Digunakan oleh pemilih kerusi, peluang kedua, PRK luar dan payung terjun. Lawan kerusi Sarawak: GPS dan PSB.
+- `js/pindah.js`, `js/pindah-ui.js`: PAS, PKR, DAP dan Amanah boleh pindah cawangan ke Sarawak; senarai negeri dimuat semula selepas lompat parti.
+- `js/negeri.js`: Gagasan ialah parti serantau (tiada peringkat negeri); PAS dan Amanah melantik pengerusi di Sabah dan Sarawak.
+- `js/gerakan.js`, `js/parti-kecil.js`: parti kecil bergerak di semua negeri, 222 kerusi. PSB kini dikira parti Sarawak.
+- `js/keluarga-pilihan.js`, `js/dun.js`, `js/EventDatabase.js`: tiada lagi sebutan Badan Perhubungan bagi parti negeri.
+- Ujian baharu: `tools/ujian-sarawak-parti.js`.
+
+## v17.20 — Bersara, kemudian hidup terus (baris 383, 389; mockup v17-bersara)
+- `js/bersara.js`, `js/bersara-ui.js`: kehidupan selepas bersara di skrin Rumusan Kerjaya: 3 tenaga setiap giliran tiga bulan, memoir, kesihatan, ceramah, pewaris, permintaan nasihat, dan kematian.
+- `js/keluarga.js`: waris bermula pada tahun semasa, menerima bonus Reputasi ikut Pengaruh negarawan, dan ibu atau bapa yang bersara masih hidup.
+- Ujian baharu: `tools/ujian-bersara.js`.
+
+## v17.19 — Umur lebih panjang, rizab kerajaan, caruman wakil rakyat (baris 388, 393, 395)
+- `js/hayat.js`: risiko tahunan separuh (60 tahun 0.6%, 80 tahun 4%); satu amaran hospital selepas umur 75 jika Kesihatan 50% ke atas. Dari umur 60 yang sihat: 90% sampai 70, 81% sampai 80, 67% sampai 90, 23% sampai 100.
+- `js/mof.js`, `js/pejabat-pm.js`, `js/pejabat-pm-ui.js`, `js/pm.js`: rizab negara wujud untuk setiap PM, dipaparkan di atas tab Ringkasan, Negeri, Bajet, Projek dan Kuasa; baki selepas tuntutan negeri, peruntukan khas dan Bajet.
+- `js/kewangan-parti.js`: 15% gaji semua MP dan ADUN parti masuk ke dana parti; program baharu "Sumbangan kepada semua cawangan" (tiga kali setahun).
+
 ## v17.18 — Parti solo tiada rundingan kerusi dengan bekas gabungan (baris 397)
 - `js/runding.js`, `js/pru.js`: UMNO, PKR atau PAS yang bersendirian tidak lagi ditawarkan rundingan kerusi atau pertandingan tiga penjuru dengan bekas rakan. Gabungan baharu yang ditubuhkan pemain masih boleh berunding semasa pencalonan.
 

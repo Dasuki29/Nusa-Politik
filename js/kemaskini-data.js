@@ -17,6 +17,20 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.21', t:'2026-12-31', r:['Sarawak dibuka, parti negeri dikemaskan','Sarawak opened, state parties tidied'], b:[
+      {i:'🗺️',w:5,t:['Bertanding di Sarawak','Contest in Sarawak'],d:['PAS, PKR, DAP, Amanah dan parti lain boleh memilih kerusi di Sarawak. Lawan di sana ialah GPS.','PAS, PKR, DAP, Amanah and others can choose seats in Sarawak. Rivals there are GPS.']},
+      {i:'🌏',w:3,t:['Parti kecil di mana-mana','Small parties anywhere'],d:['MUDA, PSM, Berjasa, Bersama, Pejuang dan parti sendiri kini boleh bertanding di 222 kerusi.','MUDA, PSM, Berjasa, Bersama, Pejuang and your own party can now contest all 222 seats.']}
+    ], f:[['Senarai negeri lama kekal selepas lompat parti: kini dimuat semula.','The old state list stayed after switching parties: it now reloads.'],['Gagasan tidak lagi mempunyai Badan Perhubungan Negeri.','Gagasan no longer has a State Liaison Body.']] },
+    { v:'v17.20', t:'2026-12-31', r:['Bersara, kemudian hidup terus','Retire, then live on'], b:[
+      {i:'🏡',w:5,t:['Kehidupan bersara','Retired life'],d:['Dari umur 55, bersara dan terus bermain sebagai negarawan. Satu giliran ialah tiga bulan.','From age 55, retire and keep playing as a statesman. One turn is three months.']},
+      {i:'🌱',w:3,t:['Bimbing pewaris','Mentor your heir'],d:['Kenalkan anak kepada akar umbi dan sediakan dana kempennya.','Introduce your child to the grassroots and set aside campaign funds.']},
+      {i:'🕊️',w:3,t:['Serah legasi bila-bila masa','Hand over at any time'],d:['Main sebagai anak anda. Anda masih hidup dan boleh dilawati.','Play as your child. You are still alive and can be visited.']}
+    ], f:[] },
+    { v:'v17.19', t:'2026-12-31', r:['Umur lebih panjang dan rizab kerajaan','Longer lives and government reserves'], b:[
+      {i:'⏳',w:3,t:['Hidup lebih lama','Live longer'],d:['Risiko kesihatan setiap umur kini separuh, dan selepas 75 tahun anda mendapat satu amaran.','Health risk at every age is halved, and after 75 you get one warning.']},
+      {i:'🏦',w:1,ke:'tindakan:kerajaan',t:['Baki rizab untuk Perdana Menteri','Reserves shown to the Prime Minister'],d:['Lihat baki rizab dan baki selepas setiap keputusan di Pejabat PM.','See the reserves, and what is left after each decision, in the PM Office.']},
+      {i:'💳',w:3,ke:'tindakan:parti',t:['Caruman semua wakil rakyat parti','Contributions from all party lawmakers'],d:['Lebih banyak kerusi, lebih banyak dana. Sumbang kepada semua cawangan tiga kali setahun.','More seats, more funds. Donate to every branch three times a year.']}
+    ], f:[] },
     { v:'v17.18', t:'2026-12-31', r:['Parti solo tiada rakan untuk berunding','Solo parties have no partners to bargain with'], b:[
       {i:'🚶',w:1,ke:'tindakan:parti',t:['Bergerak solo sepenuhnya','Truly going solo'],d:['Rundingan kerusi dengan bekas gabungan tidak lagi muncul.','Seat talks with your former coalition no longer appear.']}
     ], f:[] },

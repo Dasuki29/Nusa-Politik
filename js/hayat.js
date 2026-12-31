@@ -24,10 +24,10 @@
     UMUR_DAFTAR_MAKS: 60,        // umur maksimum semasa pendaftaran
     UMUR_MAKS: 100,              // had umur: kerjaya tamat pasti
     UMUR_RISIKO_MULA: 45,        // risiko bermula
-    ASAS: 0.0008,                // kebarangkalian tahunan pada umur 30 (garis dasar), digandakan mengikut GANDA
+    ASAS: 0.0004,                // kebarangkalian tahunan pada umur 30 (garis dasar), digandakan mengikut GANDA
     SETIAP: 7.5,                 // risiko berganda setiap 7.5 tahun (kenaikan beransur-ansur)
     NISBAH_MENINGGAL: 0.35,      // selebihnya = bersara paksa atas sebab kesihatan
-    AMARAN: { umur: 60, sihat: 50, jeda: 3, turun: 25 },   // v16.78
+    AMARAN: { umur: 60, sihat: 50, jeda: 3, turun: 25, tua: 75 },   // v16.78; v17.19 (baris 388): risiko separuh, dan satu amaran hospital selepas 75 tahun
     AMBANG: { sederhana: 0.03, tinggi: 0.10 }
   };
 
@@ -210,9 +210,9 @@
     }
 
     /* v16.78 (baris 239): bawah 60 tahun dan sihat: amaran dahulu. Perlindungan pulih selepas 3 tahun. */
-    var AM = CONFIG.AMARAN, sht = Number(p.kesihatan === undefined ? 100 : p.kesihatan); if (sebab && sebab !== 'had_umur' && umur < AM.umur && sht >= AM.sihat && !(p.amaranSihat && p.tahun - p.amaranSihat < AM.jeda)) {
-      var ra = s.applyEffects({}, { kiraTindakan: false, patch: { amaranSihat: parseInt(p.tahun, 10), kesihatan: Math.max(0, sht - AM.turun) }, log: { tindakan: 'hayat_amaran', nama: 'Amaran kesihatan: dimasukkan ke hospital', peringkat: 'hayat' } });
-      if (ra && ra.ok) { peristiwa.push({ jenis: 'hayat_amaran', mesej: 'Anda dimasukkan ke hospital beberapa hari. Doktor menasihatkan anda berehat. Kesihatan −' + AM.turun + '. Jika berlaku lagi dalam tiga tahun, kerjaya anda boleh tamat.' }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; }
+    var AM = CONFIG.AMARAN, sht = Number(p.kesihatan === undefined ? 100 : p.kesihatan); if (sebab && sebab !== 'had_umur' && sht >= AM.sihat && (umur < AM.umur ? !(p.amaranSihat && p.tahun - p.amaranSihat < AM.jeda) : umur >= AM.tua && !p.amaranTua)) {
+      var ra = s.applyEffects({}, { kiraTindakan: false, patch: { amaranSihat: parseInt(p.tahun, 10), amaranTua: umur >= AM.tua ? parseInt(p.tahun, 10) : p.amaranTua || null, kesihatan: Math.max(0, sht - AM.turun) }, log: { tindakan: 'hayat_amaran', nama: 'Amaran kesihatan: dimasukkan ke hospital', peringkat: 'hayat' } });
+      if (ra && ra.ok) { peristiwa.push({ jenis: 'hayat_amaran', mesej: 'Anda dimasukkan ke hospital beberapa hari. Doktor menasihatkan anda berehat. Kesihatan −' + AM.turun + '. ' + (umur >= AM.tua ? 'Jika berlaku lagi, kerjaya anda boleh tamat.' : 'Jika berlaku lagi dalam tiga tahun, kerjaya anda boleh tamat.') }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; }
     }
     /* v16.85 (baris 328): penyakit tahap 2 dan 3 yang tidak sembuh */
     var PYh = tryPenyakit(), rP = PYh ? PYh.risiko(p) : 0, akibat = ''; if (!sebab && rP > 0) { q = Math.min(0.95, q + rP); if (rng() < rP) { var am = PYh.kritikal(); if (am) { peristiwa.push({ jenis: 'sakit', mesej: am }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; } sebab = 'meninggal'; akibat = PYh.namaKini(p); } }

@@ -48,12 +48,12 @@
     selangor: 'Selangor', terengganu: 'Terengganu', sabah: 'Sabah', sarawak: 'Sarawak', 'wilayah persekutuan': 'Wilayah Persekutuan' };
   var TIADA_UMNO = ['sarawak'];                                    // UMNO tiada cawangan/bahagian di Sarawak: tiada lantikan Pengerusi/Ketua Negeri
   /* v14.29: negeri tanpa cawangan/bahagian parti (ikut data parti): Presiden / Ketua Sayap Pusat tidak melantik Pengerusi atau Ketua Sayap di negeri itu */
-  var TIADA_PARTI = { UMNO: ['sarawak'], PAS: ['sabah', 'sarawak'], BERJASA: ['sabah', 'sarawak'], PSM: ['sabah', 'sarawak'], BERSAMA: ['sabah', 'sarawak'], MUDA: ['sabah', 'sarawak'], PEJUANG: ['sabah', 'sarawak'], PSENDIRI: ['sarawak'], PPP: ['kedah', 'kelantan', 'pahang', 'perlis', 'terengganu', 'sabah', 'sarawak'],
-    MCA: ['sarawak'], MIC: ['sarawak'], AMANAH: ['sarawak'], BERSATU: ['sarawak'], WARISAN: ['sarawak'], PKR: [], DAP: [],
+  var TIADA_PARTI = { UMNO: ['sarawak'], PAS: [], BERJASA: ['sabah', 'sarawak'], PSM: ['sabah', 'sarawak'], BERSAMA: ['sabah', 'sarawak'], MUDA: ['sabah', 'sarawak'], PEJUANG: ['sabah', 'sarawak'], PSENDIRI: ['sarawak'], PPP: ['kedah', 'kelantan', 'pahang', 'perlis', 'terengganu', 'sabah', 'sarawak'],
+    MCA: ['sarawak'], MIC: ['sarawak'], AMANAH: [], BERSATU: ['sarawak'], WARISAN: ['sarawak'], PKR: [], DAP: [],
     GAGASAN: ['johor', 'kedah', 'kelantan', 'melaka', 'negeri sembilan', 'pahang', 'pulau pinang', 'perak', 'perlis', 'selangor', 'terengganu', 'sarawak'] };
   function tiadaDi(p) { return TIADA_PARTI[(p && p.parti) || 'UMNO'] || TIADA_UMNO; }
   /** v14.29: parti serantau (satu negeri sahaja, cth PBRS, GRS, parti Sarawak): tiada peringkat negeri; Pusat terus mentadbir Bahagian. */
-  function serantau(p) { var PT = root.MyPolitikParti || (function () { try { return typeof require === 'function' ? require('./parti.js') : null; } catch (e) { return null; } })(), i = PT && PT.SENARAI && p ? PT.SENARAI[p.parti] : null; return !!(i && i.negeriTetap); }
+  function serantau(p) { var PT = root.MyPolitikParti || (function () { try { return typeof require === 'function' ? require('./parti.js') : null; } catch (e) { return null; } })(), i = PT && PT.SENARAI && p ? PT.SENARAI[p.parti] : null; return !!(i && (i.negeriTetap || p.parti === 'GAGASAN')); }   // v17.21: Gagasan hanya di Sabah dan Labuan: Pusat terus mentadbir Bahagian
   var NAMA_SAYAP = { pemuda: 'Pemuda', puteri: 'Puteri', wanita: 'Wanita', putera: 'Putera' };
   var NAMA_L = ['Ismail', 'Faizal', 'Rosli', 'Hafiz', 'Azman', 'Kamarul', 'Zulkifli', 'Razak', 'Shahrul', 'Mazlan', 'Fadzil', 'Hisham', 'Nasir', 'Amran', 'Jamal', 'Idris'];
   var NAMA_P = ['Norhayati', 'Salmah', 'Rohana', 'Zaleha', 'Aminah', 'Faridah', 'Suraya', 'Marlina', 'Haslinda', 'Rosnah'];

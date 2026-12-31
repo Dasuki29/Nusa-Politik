@@ -665,6 +665,10 @@
     if (!k || typeof k !== 'object' || !k.nama) { return null; }
     return { nama: String(k.nama).slice(0, 80), kod: String(k.kod || ''), negeri: String(k.negeri || '').slice(0, 40), negeriSama: !!k.negeriSama, sendiri: !!k.sendiri };
   }
+  /** v17.21: negeri tempat parti boleh meletakkan calon. Parti negeri: negeri sendiri sahaja. UMNO, MCA, MIC dan PPP: bukan Sarawak. Parti lain, termasuk parti kecil: di mana-mana. */
+  function bolehTanding(kod, negeri) {
+    var n = String(negeri || ''), swk = /sarawak/i.test(n), sbh = /sabah|labuan/i.test(n); if (SW(kod)) { return swk; } if (kod === 'PBRS' || GRSk(kod)) { return sbh; } return !(swk && /^(UMNO|MCA|MIC|PPP)$/.test(kod || 'UMNO'));
+  }
   function pernahMenang(pru, jenis, nama) {
     return (pru.sejarah || []).some(function (x) { return x && x.jenis === jenis && x.kerusi === nama && x.hasil === 'menang'; });
   }
@@ -673,6 +677,7 @@
     var kr = normKerusi(kerusi);
     if (!kr || (jenis !== 'DUN' && jenis !== 'PARLIMEN')) { return { boleh: false, sebab: ['Kerusi tidak sah.'], peluang: 0 }; }
     var kl = kelayakan(p, true)[jenis], C = CONFIG.KERUSI_LAIN, pru = getPRU(p), t = tahapKerusi(kr), ms = kr.sendiri || !kr.negeriSama ? null : musimPBB(p, pru);
+    if (!kr.sendiri && kr.negeri && !bolehTanding(p.parti, kr.negeri)) { kl = { boleh: false, sebab: kl.sebab.concat(['Parti anda tidak bertanding di ' + kr.negeri]), peluang: kl.peluang }; }   // v17.21
     if (pru.prnSatu && (!kr.negeriSama && !kr.sendiri)) { kl = { boleh: false, sebab: kl.sebab.concat(['Hanya kerusi DUN ' + pru.prnSatu.negeri + ' dipertandingkan']), peluang: kl.peluang }; }
     if (ms && ms !== (jenis === 'DUN' ? 'PRN' : 'PRU')) { kl = { boleh: false, sebab: kl.sebab.concat([p.parti + (jenis === 'DUN' ? ' bertanding kerusi DUN dalam ' + namaPRN(p) + ' (bukan PRU)' : ' bertanding kerusi Parlimen dalam PRU (bukan ' + namaPRN(p) + ')')]), peluang: kl.peluang }; }   // v16.35 (baris 129)
     var penalti = kr.sendiri ? 0 : (kr.negeriSama ? C.PENALTI_SAMA : C.PENALTI_LAIN), pm = pernahMenang(pru, jenis, kr.nama);
@@ -774,7 +779,7 @@
     if (lain) {                                                                // v8.17: kerusi lain (calon import)
       a.kerusi = { jenis: jenis, nama: kr.nama, kod: kr.kod, lain: true, negeri: kr.negeri, negeriSama: kr.negeriSama };
       a.calonImport = { tahap: kl.tahap, sokongan: kl.sokongan, negeriSama: kr.negeriSama };
-      a.constituencyType = profilKawasan({ bahagian: kr.nama, dun: kr.nama, negeri: kr.negeri }); a.lawan = lawanPool(a.constituencyType);
+      a.constituencyType = profilKawasan({ bahagian: kr.nama, dun: kr.nama, negeri: kr.negeri }); a.lawan = /sarawak/i.test(kr.negeri) && !SW(p.parti) ? ['GPS', 'PSB'] : /sabah/i.test(kr.negeri) && !kr.negeriSama && !GRSk(p.parti) ? (p.parti === 'WARISAN' ? ['GRS', 'PKR'] : ['GRS', 'Warisan']) : lawanPool(a.constituencyType);   // v17.21: lawan ikut wilayah
     }
     var PJK = modul('MyPolitikProjekKawasan', 'projek-kawasan.js'); if (PJK) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + PJK.bonusUndi(p, jenis, a.kerusi.nama); }   // v16.42: projek kawasan siap
     var TGK = modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGK && !lain) { a.ofsetKerusi = (Number(a.ofsetKerusi) || 0) + TGK.ofset(p); }   // v16.47: jentera gabungan baharu
@@ -1734,7 +1739,7 @@
     setRng: function (f) { rngLalai = f || Math.random; },
     janaNasionalUji: function (p) { return janaNasional(p, getPRU(p), null, null, true); },      // v13.11: untuk ujian
     kekuatanKerusi: kekuatanKerusi, getPRU: getPRU, kelayakanBebas: kelayakanBebas, bertandingBebas: bertandingBebas, lawanUtama: lawanUtama, senaraiLawan: senaraiLawan, pengkhianat: pengkhianat, dipecat: dipecatP, semuaStatus: semuaStatus, negeriADUN: negeriADUN, pegang: pegang, profilKawasan: profilKawasan, kelayakan: kelayakan, peluangKerusi: peluangKerusi, tahapKerusi: tahapKerusi, KERUSI_LAIN: CONFIG.KERUSI_LAIN, ringkasan: ringkasan, prosesBulan: prosesBulan, isytihar: isytihar,
-    pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, janaNasional: janaNasional, mbPresiden: mbPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
+    bolehTanding: bolehTanding, pilihKerusi: pilihKerusi, tidakBertanding: tidakBertanding, tahapCalon: tahapCalon, jawatankuasaCalon: jawatankuasaCalon, senaraiPendek: senaraiPendek, statusLobiCalon: statusLobiCalon, lobiCalon: lobiCalon, adalahPresiden: adalahPresiden, janaNasional: janaNasional, mbPresiden: mbPresiden, nasionalTertunggak: nasionalTertunggak, rundingKerajaan: rundingKerajaan, runding: runding, peruntukanPilihan: peruntukanPilihan, bonusManifesto: bonusManifesto,
     musim: function (p) { return musimPBB(p); }, baikiStatusSarawak: baikiStatusSarawak, terimaGabungan: terimaGabungan, bentukGabungan: bentukGabungan, baikiStatusKerajaan: baikiStatusKerajaan, kerajaanSemasa: kerajaanSemasa, hantarJentera: hantarJentera, namakanZon: namakanZon, mulaKempen: mulaKempen, keadaanKempen: keadaanKempen, tindakanKempen: tindakanKempen, jawabKejutan: jawabKejutan, selesaikan: selesaikan, tutupKeputusan: tutupKeputusan,
     janjiStatus: janjiStatus, majukanJanji: majukanJanji, pecahan: pecahan, hitungKeputusan: hitungKeputusan,
     /* v14.78 */ kiraSemulaUji: kiraSemula, kiraSemula: kiraSemula, janaKiraan: janaKiraan, potongKhas: potongKhas, tambahKhas: tambahKhas, labelKekuatan: labelKekuatan, penamaan: penamaan, debat: debat, jemputTokoh: jemputTokoh, lawatKem: lawatKem, balikMengundi: balikMengundi, arahanMengundi: arahanMengundi, infoMengundi: infoMengundi, serahPenyata: serahPenyata, ucapan: ucapan, turnout: turnout, adaPACA: adaPACA

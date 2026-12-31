@@ -41,7 +41,7 @@
     MENUNGGU: 12,                  // tempoh menunggu sebelum boleh bertanding jawatan Cawangan / Bahagian di kawasan baharu
     KOS_MYR: 2000, KOS_AP: 3, IP_POTONG: 0.3,
     SOKONGAN: { akarUmbi: 25, ajk: 25, ketuaCawangan: 25, perwakilan: 0 },
-    NEGERI_TERLARANG: ['sarawak']  // UMNO tiada cawangan di Sarawak
+    NEGERI_TERLARANG: ['sarawak'], SARAWAK: /^(PAS|PKR|DAP|AMANAH|PSENDIRI)$/  // v17.21: parti yang mempunyai cawangan di Sarawak
   };
 
   function mutlak(t, b) { return (Number(t) || 0) * 12 + (Number(b) || 1); }
@@ -102,7 +102,7 @@
   }
 
   /** UMNO: Sarawak terlarang. PBB (v9.5): hanya Sarawak dibenarkan. */
-  function negeriTerlarang(nama, parti) { var sarawak = CONFIG.NEGERI_TERLARANG.indexOf(nm(nama)) >= 0; return SW(parti) ? !sarawak : sarawak; }
+  function negeriTerlarang(nama, parti) { var sarawak = CONFIG.NEGERI_TERLARANG.indexOf(nm(nama)) >= 0; return SW(parti) ? !sarawak : sarawak && !CONFIG.SARAWAK.test(parti || ''); }
 
   function ringkasJawatan(p) {
     var J = modul('MyPolitikJawatan', 'jawatan.js'), senarai = J && J.getJawatan ? J.getJawatan(p) : (Array.isArray(p.jawatanList) ? p.jawatanList : []);
@@ -142,7 +142,7 @@
     if (!sm.boleh) { return { ok: false, ralat: 'Syarat belum dipenuhi: ' + sm.sebab.join('; ') + '.' }; }
     var ik = Sv.identitiKawasan(c);
     if (ik.id === p.id) { return { ok: false, ralat: 'Anda sudah menjadi ahli cawangan ini.' }; }
-    if (negeriTerlarang(ik.negeri, p.parti)) { return { ok: false, ralat: SW(p.parti) ? 'PBB tiada cawangan di luar Sarawak.' : 'UMNO tiada cawangan di Sarawak.' }; }
+    if (negeriTerlarang(ik.negeri, p.parti)) { return { ok: false, ralat: SW(p.parti) ? 'PBB tiada cawangan di luar Sarawak.' : 'Parti anda tiada cawangan di Sarawak.' }; }
     var j = ringkasJawatan(p), g = getPindah(p), tahun = p.tahun, bulan = p.bulan;
     var menunggu = mutlak(tahun, bulan) + CONFIG.MENUNGGU, mt = Math.floor((menunggu - 1) / 12), mb = ((menunggu - 1) % 12) + 1;
     var dari = { cawangan: p.cawangan, bahagian: p.bahagian, negeri: p.negeri };

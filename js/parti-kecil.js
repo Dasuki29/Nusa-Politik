@@ -3,7 +3,7 @@
    Parti kecil tanpa gabungan (parti sendiri, BERSAMA, MUDA, PSM, BERJASA) boleh membesar sepanjang beberapa PRU.
      1. Had Gerakan Parti Negeri ikut tahap di negeri itu: 15 / 20 / 25 / 30.
      2. Kubu: menang di negeri itu dalam 2 / 3 / 4 PRU berturut-turut = asas +5 / +10 / +15.
-     3. Pelan bertanding (Presiden, 12 bulan sebelum PRU): Fokus 30, Seimbang 80, Semua 165 kerusi; RM 10,000 sekerusi daripada dana parti.
+     3. Pelan bertanding (Presiden, 12 bulan sebelum PRU): Fokus 30, Seimbang 80, Semua 222 kerusi; RM 10,000 sekerusi daripada dana parti.
      4. Lima kerusi sasaran. 5. Unjuran kerusi. 6. Selepas 40 kerusi, parti besar melawan balik.
    Kerusi PRU = asas enjin parti (js/parti-sendiri.js dan lain-lain) + Gerakan + kubu + momentum, dihadkan oleh pelan.
    Keadaan: p.pkecil = { parti, neg:{ kod:{ t, s, n } }, dikira, lepas, log:[{ t, b, n }], pelan:{ id, bil, kunci }, sasar:[{ kunci, i, l:[kodParlimen] }], kubu:[{ i, m:{ kod: mata } }] }
@@ -31,7 +31,7 @@
   var CONFIG = {
     HAD: [15, 15, 20, 25, 30], MENANG3: 5, KUBU: { mata: 5, maks: 15, mula: 2 }, KERUSI_KUBU: 0.1, GERAKAN: { bawah: 10, kadar: [0, 0, 0.5, 0.75, 1] }, MOMENTUM: 0.2, BALAS: { had: 40, asas: 3, kadar: 0.15 },
     KOS: 10000, BUKA: 12, MIN: 5, SASAR: { bil: 5, undi: 5, kadar: 0.6 },
-    PELAN: { fokus: { ikon: '🎯', nama: 'Fokus', bil: 30, undi: 6, ganda: 1.2, siling: 0.75 }, seimbang: { ikon: '⚖️', nama: 'Seimbang', bil: 80, undi: 2, ganda: 1, siling: 0.65 }, semua: { ikon: '🌏', nama: 'Semua', bil: 165, undi: -2, ganda: 1.05, siling: 0.75 } },
+    PELAN: { fokus: { ikon: '🎯', nama: 'Fokus', bil: 30, undi: 6, ganda: 1.2, siling: 0.75 }, seimbang: { ikon: '⚖️', nama: 'Seimbang', bil: 80, undi: 2, ganda: 1, siling: 0.65 }, semua: { ikon: '🌏', nama: 'Semua', bil: 222, undi: -2, ganda: 1.05, siling: 0.75 } },
     TIADA: { bil: 60, undi: 0, ganda: 1, siling: 0.6 }, DUN: { gerakan: 0.025, kubu: 0.08, maks: 0.68 }
   };
   var NEG = { 1: 'johor', 2: 'kedah', 3: 'kelantan', 4: 'melaka', 5: 'n9', 6: 'pahang', 7: 'pulaupinang', 8: 'perak', 9: 'perlis', 10: 'selangor', 11: 'terengganu', 12: 'sabah', 13: 'sarawak', 14: 'wp', 15: 'wp', 16: 'wp' };
@@ -54,7 +54,7 @@
   function kitar(p) { var pr = PR().getPRU(p), j = (Number(pr.tahunPRU) || 0) * 12 + (Number(pr.bulanPRU) || 1); return { kunci: (pr.tahunPRU || 0) + '-' + (pr.bulanPRU || 1), baki: j - idx(p), aktif: !!pr.aktif, pr: pr }; }
   function presiden(p) { return !!(kecil(p) && PR().adalahPresiden(p)); }
   /** Kerusi yang boleh ditandingi: parti sendiri hanya di Bahagian yang dibuka. */
-  function bolehTanding(p) { if (p.parti === 'PSENDIRI') { return Math.max(1, ((p.partiSendiri && p.partiSendiri.bahagian) || []).length); } return 166; }
+  function bolehTanding(p) { if (p.parti === 'PSENDIRI') { return Math.max(1, ((p.partiSendiri && p.partiSendiri.bahagian) || []).length); } return 222; }   // v17.21: parti kecil boleh bertanding di mana-mana, termasuk Sabah dan Sarawak
   function pelanKini(p) { var x = ambil(p), k = kitar(p); return x.pelan && (x.pelan.kunci === k.kunci || k.aktif) && CONFIG.PELAN[x.pelan.id] ? x.pelan : null; }
   function bilPelan(p, id) { var d = CONFIG.PELAN[id], K = KP(), dn = K ? K.ambil(p).dana : 0; return Math.min(d.bil, bolehTanding(p), Math.max(0, Math.floor(dn / CONFIG.KOS))); }
   function semakUmum(p) { var k; if (!presiden(p)) { return 'Hanya Presiden parti boleh buat ini.'; } k = kitar(p); if (k.aktif || k.baki < 0) { return 'Pilihan raya sudah bermula.'; } return k.baki > CONFIG.BUKA ? 'Dibuka 12 bulan sebelum PRU.' : ''; }

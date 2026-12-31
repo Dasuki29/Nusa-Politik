@@ -66,11 +66,12 @@
     if (l.some(function (j) { return j && j.kod === 'ketua_bahagian'; })) { return CONFIG.PENGGANDA.bahagian; }
     return 1;
   }
-  /** Nama kerusi PRK: Parlimen bernama (data Bahagian, kecuali Sarawak dan kerusi pemain); DUN bernombor. */
+  /** Nama kerusi PRK: Parlimen bernama (222 kerusi, kecuali kerusi pemain dan negeri yang tidak ditandingi parti); DUN bernombor. */
   function namaKerusi(p, dun, r, dari) {
     if (dun) { var n = 1 + Math.floor(r() * 45), ng = p.kerusiNasional && p.kerusiNasional.dun && p.kerusiNasional.dun.negeri; return { nama: 'N.' + (n < 10 ? '0' : '') + n, negeri: ng || p.negeri || '' }; }
-    var U = root.MyPolitikUMNOData, b = U && U.bahagian ? U.bahagian : null, sendiri = String(p.bahagian || '').toLowerCase();
-    var kod = b ? Object.keys(b).filter(function (k) { return String(b[k].n || '').toLowerCase() !== sendiri; }) : [];
+    var U = root.MyPolitikPKRData, b = U && U.parlimen ? U.parlimen : null, sendiri = String(p.bahagian || '').toLowerCase();
+    var Pt = modul('MyPolitikPRU', 'pru.js'), Dn = D(); function negK(k) { return Dn && Dn.negeriDariKod ? Dn.negeriDariKod(k.replace(/^P\./, '')) : ''; }
+    var kod = b ? Object.keys(b).filter(function (k) { return String(b[k].n || '').toLowerCase() !== sendiri && (!Pt || Pt.bolehTanding(p.parti, k === 'P.166' ? 'Labuan' : negK(k))); }) : [];   // v17.21: 222 kerusi, ditapis ikut negeri yang ditandingi parti
     var Wk = modul('MyPolitikWakil', 'wakil.js'), mb = null; try { mb = Wk && dari ? Wk.milikBlok(p, dari) : null; } catch (e) { mb = null; }   // v16.09: kerusi yang memang dipegang blok itu dalam senarai Ahli Parlimen
     if (mb) { var km = kod.filter(function (k) { return mb.indexOf(k) >= 0; }); if (km.length) { kod = km; } }
     if (!kod.length) { var m = 1 + Math.floor(r() * 222); return { nama: 'P.' + (m < 10 ? '00' : m < 100 ? '0' : '') + m, negeri: '' }; }

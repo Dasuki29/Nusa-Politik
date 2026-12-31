@@ -31,13 +31,13 @@
   function negeri(k) {
     var n = k.negeri, J = PP.CONFIG.JAWAB_NEGERI, C = PP.CONFIG, h = '';
     if (n.tuntutan) { var t = n.tuntutan; h += '<div class="banner banner--warn"><strong>📜 <span>Tuntutan negeri</span> ' + nm(t.negeri) + ' · <span>' + esc(t.teks) + '</span></strong>Jawab dalam 2 bulan atau Hubungan ' + C.TUNTUTAN_ABAI + '.</div>' +
-      baris('✅ Tunai sebahagian', 'Rizab MOF −RM ' + J.tunai.rizab.toFixed(1) + ' bilion · Hubungan negeri +' + J.tunai.hub + ' · <span>Sabah / Sarawak: blok Sabah & Sarawak +' + J.tunai.borneo + '</span>', btn('negeri', 'tunai', 'Pilih')) +
+      baris('✅ Tunai sebahagian', 'Rizab MOF −RM ' + J.tunai.rizab.toFixed(1) + ' bilion · ' + selepas(k, J.tunai.rizab) + ' · Hubungan negeri +' + J.tunai.hub + ' · <span>Sabah / Sarawak: blok Sabah & Sarawak +' + J.tunai.borneo + '</span>', btn('negeri', 'tunai', 'Pilih')) +
       baris('🤝 Jawatankuasa khas', J.runding.ap + ' AP · ' + Math.round(J.runding.peluang * 100) + '% berjaya: Hubungan +' + J.runding.jaya + ' · gagal: Hubungan ' + J.runding.gagal, btn('negeri', 'runding', 'Pilih')) +
       baris('✋ Tangguh', 'Hubungan negeri ' + J.tangguh.hub, btn('negeri', 'tangguh', 'Pilih')); }
     h += '<table class="mof-bj ppm-jadual"><thead><tr><th>Negeri</th><th>Kerajaan negeri</th><th>Hubungan</th><th></th></tr></thead><tbody>' + n.senarai.map(function (x) {
       return '<tr><td>' + nm(x.nama) + '</td><td><span class="md-tag' + (x.kerajaan === 'sekutu' ? '' : ' x') + '">' + (x.kerajaan === 'sekutu' ? 'Sekutu' : 'Pembangkang') + '</span></td><td>' + mini(x.hub) + '</td><td>' + btn('peruntukan', x.nama, '💸', n.peruntukanBoleh, 'Peruntukan khas sekali setiap 3 bulan') + '</td></tr>';
     }).join('') + '</tbody></table>';
-    h += '<h3 class="mof-h">🏛️ Hubungan Persekutuan-Negeri</h3>' + baris('💸 Peruntukan khas negeri', 'Butang 💸 dalam jadual · Rizab MOF −RM ' + C.PERUNTUKAN.rizab.toFixed(1) + ' bilion · Hubungan negeri +' + C.PERUNTUKAN.hub + ' · sekali setiap ' + C.PERUNTUKAN.selang + ' bulan', '') +
+    h += '<h3 class="mof-h">🏛️ Hubungan Persekutuan-Negeri</h3>' + baris('💸 Peruntukan khas negeri', 'Butang 💸 dalam jadual · Rizab MOF −RM ' + C.PERUNTUKAN.rizab.toFixed(1) + ' bilion · ' + selepas(k, C.PERUNTUKAN.rizab) + ' · Hubungan negeri +' + C.PERUNTUKAN.hub + ' · sekali setiap ' + C.PERUNTUKAN.selang + ' bulan', '') +
       baris('🏛️ Mesyuarat Majlis Kewangan Negara', C.MKN.ap + ' AP · Hubungan semua negeri +' + C.MKN.hub + ' · sekali setahun', btn('mkn', null, 'Adakan', n.mknBoleh));
     return h + '<p class="note">Negeri pembangkang dengan Hubungan bawah 30 menjejaskan Populariti. Kerajaan negeri ialah anggaran awal permainan; negeri kerusi DUN anda ikut keputusan PRN.</p>';
   }
@@ -69,10 +69,14 @@
     }).join('') + '</div><table class="mof-bj ppm-jadual"><tbody>' + B.kementerian.map(function (x) {
       var v = b.laras[x.kod] || 0; return '<tr><td>' + x.ikon + ' ' + esc(x.nama) + '</td><td>RM ' + (Math.round(x.bajet * (1 + v / 100) * 10) / 10).toFixed(1) + ' bilion</td><td><b>' + (v > 0 ? '+' : '') + v + '%</b></td><td class="ppm-ak">' + btn('laras', x.kod + '|-1', '−', v > -B.had) + btn('laras', x.kod + '|1', '+', v < B.had) + '</td></tr>';
     }).join('') + '</tbody></table>';
-    var n = b.nilai; h += '<p class="note"><b>Kesan:</b> ' + bh('Populariti ' + tanda(n.pop) + ' · Tadbir Urus ' + tanda(n.rating) + ' · Rizab ' + (n.rizab > 0 ? '−' : '+') + 'RM ' + Math.abs(n.rizab).toFixed(1) + ' bilion') + '</p>' +
+    var n = b.nilai; h += '<p class="note"><b>Kesan:</b> ' + bh('Populariti ' + tanda(n.pop) + ' · Tadbir Urus ' + tanda(n.rating) + ' · Rizab ' + (n.rizab > 0 ? '−' : '+') + 'RM ' + Math.abs(n.rizab).toFixed(1) + ' bilion · ' + selepas(k, n.rizab)) + '</p>' +
       '<button type="button" class="btn btn--primary btn--block" data-ppm="lulus">✅ Luluskan draf Bajet (' + B.ap + ' AP)</button>';
     return h + '<p class="note">Kementerian rakyat (Pendidikan, Kesihatan, Luar Bandar) melaras Populariti; kementerian lain melaras Tadbir Urus.</p>';
   }
+  /** v17.19 (baris 393): baki rizab di atas setiap keputusan yang menggunakannya. */
+  function bilion(n) { return 'RM ' + (Math.round(n * 10) / 10).toFixed(1) + ' bilion'; }
+  function rizab(k) { var z = k.rizab; return z ? '<div class="kv ppm-rizab"><span>🏦 <span>Rizab kerajaan</span></span><b' + (z.krisis ? ' class="neg"' : '') + '>' + (z.krisis ? '⚠️ ' : '') + '<span>' + bilion(z.kini) + '</span> · <span>' + (z.arah < 0 ? '−' : '+') + Math.abs(z.arah).toFixed(1) + ' sebulan</span></b></div>' : ''; }
+  function selepas(k, n) { return k.rizab ? '<span>baki ' + bilion(k.rizab.kini - n) + '</span>' : ''; }
   /** Dipanggil oleh pm-ui.js kad(): ringkas = meter, blok, tuntutan; kuasa = kuasa eksekutif, krisis. */
   function bungkus(p, ringkas, kuasa) {
     try {
@@ -81,7 +85,7 @@
       var LBL = { ringkasan: '📊 Ringkasan', istana: '👑 Istana', negeri: '🗺️ Negeri', menteri: '👥 Menteri', goyah: '⚠️ MP goyah', bajet: '💰 Bajet', dunia: '🌏 Dunia', projek: '🏗️ Projek', legasi: '🏅 Legasi', krisis: '🚨 Krisis', kuasa: '⚡ Kuasa' };
       var h = '<div class="tn-seg ppm-seg" role="tablist" aria-label="Pejabat PM">' + Object.keys(LBL).map(function (id) {
         return '<button type="button" role="tab" class="tn-seg__b' + (id === tab ? ' is-on' : '') + '" aria-selected="' + (id === tab) + '" data-ppm="tab" data-id="' + id + '">' + LBL[id] + (bil[id] ? '<i>' + bil[id] + '</i>' : '') + '</button>';
-      }).join('') + '</div><div class="ppm-isi">';
+      }).join('') + '</div><div class="ppm-isi">' + (/^(ringkasan|negeri|bajet|kuasa|projek)$/.test(tab) ? rizab(k) : '');
       h += tab === 'istana' ? istana(k) : tab === 'negeri' ? negeri(k) : tab === 'menteri' ? menteri(k) : tab === 'goyah' && W.NusaMPGoyahUI ? W.NusaMPGoyahUI.panel(p) : tab === 'bajet' ? bajet(k) : /^(dunia|projek|legasi)$/.test(tab) && W.NusaLegasiPM_UI ? W.NusaLegasiPM_UI[tab](p) : tab === 'krisis' && W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.pejabat(p) : tab === 'kuasa' ? kuasa : ringkas;
       return h + '</div>';
     } catch (e) { return ringkas + kuasa; }

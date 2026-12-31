@@ -478,14 +478,14 @@
     }
     return null;
   }
-  /** v8.17: pemilih kerusi lain (Parlimen / DUN, semua negeri kecuali Sarawak). Pulang { jenis, kerusi } atau null. */
+  /** v8.17: pemilih kerusi lain (Parlimen / DUN, negeri ikut parti). Pulang { jenis, kerusi } atau null. */
   async function modKerusiLain(p) {
     var Geo = W.MyPolitikGeo, a = PRU.getPRU(p).aktif, kl2 = PRU.kelayakan(p, true);
     if (!Geo || !Geo.muat) { toast('Data kerusi tidak tersedia.', 'ralat'); return null; }
     toast('Memuatkan senarai kerusi…', 'ok');
     try { await Geo.muat(['negeri', 'parlimen', 'dun']); } catch (e) { toast('Senarai kerusi tidak dapat dimuatkan. Semak sambungan internet.', 'ralat'); return null; }
     function nm(x) { return String(x || '').toLowerCase().replace(/[^a-z]/g, ''); }
-    var negeri = Geo.getFitur('negeri').filter(function (n) { return nm(n.nama) !== 'sarawak'; }).sort(function (x, y) { return x.nama < y.nama ? -1 : 1; });   // UMNO tiada cawangan di Sarawak
+    var negeri = Geo.getFitur('negeri').filter(function (n) { return PRU.bolehTanding(p.parti, n.nama); }).sort(function (x, y) { return x.nama < y.nama ? -1 : 1; });   // v17.21: ikut parti (dahulu Sarawak disembunyikan untuk semua parti)
     var kunci = Geo.kunciDariCawangan ? Geo.kunciDariCawangan(p) : {}, ownNeg = kunci && kunci.negeri != null ? String(kunci.negeri) : '';
     if (!ownNeg) { var jumpa = negeri.filter(function (n) { return nm(n.nama) === nm(p.negeri); })[0]; ownNeg = jumpa ? jumpa.id : ''; }
     var disusun = { PARLIMEN: Geo.getFitur('parlimen'), DUN: Geo.getFitur('dun') };

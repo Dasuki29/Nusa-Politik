@@ -2028,6 +2028,7 @@
       '<div class="legasi__butang"><button type="button" class="btn btn--gold" data-act="legasi-baharu">Main Semula (mula umur 18)</button> <a class="btn btn--ghost" href="' + INDEX_URL + '">Menu Utama</a></div>' +
       '<p class="legasi__nota">Simulasi permainan. Umur dan risiko kesihatan ialah angka permainan, bukan ramalan sebenar.</p>';
     if (W.MyPolitikKeluargaUI) { W.MyPolitikKeluargaUI.pasangLegasi(l, p); }   // v14.18: Teruskan Dinasti
+    if (W.NusaBersaraUI && !(LAT && LAT.aktif())) { W.NusaBersaraUI.pasang(l, p); }   // v17.20: kehidupan selepas bersara
     l.hidden = false;
     try { if (W.MyPolitikParti && W.MyPolitikParti.terapkan) { W.MyPolitikParti.terapkan(); } } catch (eJ) { /* abaikan */ }   // v14.70: jenama rekod ikut parti pada masa itu walaupun kerjaya tamat semasa bermain (pemerhati DOM terlepas)
     if (LAT && LAT.aktif()) { var mb = l.querySelector('[data-act="legasi-baharu"]'); if (mb) { mb.hidden = true; } LAT.pasangLegasi(l); }   // v7.13

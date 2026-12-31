@@ -800,10 +800,12 @@
     var st = p.settings || {};
     var h = Sv.buildPlayerProfile({ nama: c.nama, demografik: dem, cawangan: cw, parti: p.parti, blokPBB: p.blokPBB, komunitiPBS: p.komunitiPBS, dunInfo: p.dunInfo,
       sayap: sy, avatar: dem.kod, currentLang: st.currentLang, difficultyLevel: st.difficultyLevel, careerBackground: p.careerBackground, pendidikan: 'ijazah', tahunAhli: 0 });
-    var tahun = parseInt(p.tamat.tahun || p.tahun, 10), bulan = parseInt(p.tamat.bulan || p.bulan, 10) || 1;
+    var BSR = p.bersara ? modul('MyPolitikBersara', 'bersara.js') : null, bw = BSR ? BSR.bonusWaris(p) : null;   // v17.20: masa berjalan semasa bersara
+    var tahun = parseInt(bw ? p.tahun : p.tamat.tahun || p.tahun, 10), bulan = parseInt(bw ? p.bulan : p.tamat.bulan || p.bulan, 10) || 1;
     h.tahun = tahun; h.bulan = bulan;
     h.demografik.umur = c.umur - Math.max(0, tahun - CONFIG.TAHUN_MULA);      // umur pendaftaran maya: umurSemasa() = umur sebenar waris
     h.reputasi = clamp(Math.round(W0.reputasiAsas + W0.reputasiKadar * (Number(p.reputasi) || 0)), 0, 100);
+    if (bw) { h.reputasi = clamp(h.reputasi + bw.rep, 0, 100); if (h.kesetiaan) { h.kesetiaan.akarUmbi = clamp((Number(h.kesetiaan.akarUmbi) || 0) + bw.akar, 0, 100); } }   // v17.20
     var PNw = modul('MyPolitikPencen', 'pencen.js'); if (PNw) { h.pencen = PNw.warisi(p); }   // v16.51: pencen terbitan
     var LG = modul('MyPolitikLegasiPM', 'legasi-pm.js'); if (LG) { h.reputasi = clamp(h.reputasi + LG.bonusWaris(p), 0, 100); var lw = LG.warisi(p); if (lw) { h.lpm = lw; } }   // v16.44
     var ps = pusaka(p), sa = ps.aset.filter(function (z) { return z.id === simpanAset; })[0]; h.myr = ps.dana + (sa ? 0 : ps.tunaiAset);   // v14.77: amanah keluarga 100%; v16.67: aset
@@ -842,8 +844,8 @@
   }
   /** v15.20: waris mewarisi keluarga sebenar: ayah/ibu = pemain lalu + pasangannya; adik-beradik = anak lain (umur, jantina, kerjaya kekal). */
   function keluargaWaris(p, k, c, kw, tahun) {
-    var I = CONFIG.IBUBAPA, jP = jantinaPemain(p), umurM = parseInt((p.tamat && p.tamat.umur), 10) || umurPemain(p), lahirM = tahun - umurM;
-    var diri = { nama: bersihPenuh(p.nama), lahir: lahirM, hidup: false, wafat: tahun, tetap: true };
+    var I = CONFIG.IBUBAPA, jP = jantinaPemain(p), bh0 = p.bersara, umurM = bh0 ? (bh0.wafat ? bh0.wafat.umur : umurPemain(p)) : parseInt((p.tamat && p.tamat.umur), 10) || umurPemain(p), lahirM = tahun - umurM - (bh0 && bh0.wafat ? tahun - bh0.wafat.tahun : 0);
+    var diri = { nama: bersihPenuh(p.nama), lahir: lahirM, hidup: false, wafat: bh0 && bh0.wafat ? bh0.wafat.tahun : tahun, tetap: true }; if (bh0 && !bh0.wafat) { diri.hidup = true; delete diri.wafat; }   // v17.20: ibu atau bapa masih hidup dan boleh dilawati
     var ps = k.pasangan && k.pasangan.nama ? { nama: k.pasangan.nama, lahir: Number(k.pasangan.lahir) || lahirM + 3, tetap: true } : null;
     if (ps) { ps.hidup = tahun - ps.lahir <= I.maks; if (!ps.hidup) { ps.wafat = Math.min(tahun, ps.lahir + I.maks); } }
     var lain = ps || { lahir: lahirM + (jP === 'L' ? 4 : -3), hidup: false };

@@ -33,7 +33,7 @@
     BARANG: { baju: { ikon: '👕', nama: 'Baju parti', kos: 40000, untung: 60000 }, topi: { ikon: '🧢', nama: 'Topi', kos: 15000, untung: 18000 }, bendera: { ikon: '🏳️', nama: 'Bendera dan poster', kos: 20000, untung: 5000, kekuatan: 1 } },
     PERMINTAAN: { asas: 50, pru: 24, sidang: 14, rujuk: 74, rawak: 12 },
     PROGRAM: { besar: { ikon: '🏟️', nama: 'Perhimpunan agung besar', kos: 1200000, perwakilan: 8, tahunan: true }, kebajikan: { ikon: '🤝', nama: 'Kebajikan masyarakat', kos: 200000, pop: 2 },
-      latihan: { ikon: '🎓', nama: 'Latihan ahli muda', kos: 120000, kekuatan: 2 }, cawangan: { ikon: '🏠', nama: 'Bantuan cawangan', kos: 150000, akar: 4 } }, PROGRAM_AP: 1,
+      latihan: { ikon: '🎓', nama: 'Latihan ahli muda', kos: 120000, kekuatan: 2 }, cawangan: { ikon: '🏠', nama: 'Bantuan cawangan', kos: 150000, akar: 4 }, semua: { ikon: '🏘️', nama: 'Sumbangan kepada semua cawangan', kos: 900000, akar: 6, kekuatan: 3, had: 3 } }, PROGRAM_AP: 1,
     CALON: { kos: 600000, pop: 3, bulan: 12 }, BAJET: 1.6, LEBIH: -3, JIMAT: 1,
     AUDIT: { dedah: { integriti: 4, perwakilan: -3 }, sembunyi: { peluang: 0.4, sprm: 35, reputasi: -6 }, salah: { ajk: -8, peluang: 0.25, reputasi: -4 } }, TIRIS: { had: 70, bahagi: 800, kadar: 0.05 }, KOSONG: -2
   };
@@ -75,6 +75,13 @@
   function kutipYuran(p, x, id) { return Math.round(j(p, CONFIG.YURAN[id || x.yuran].kutip) * x.ahli / 100 * (0.8 + x.bend.cekap / 360) / 100) * 100; }
   /** v17.13 (baris 385): caruman gaji pemain (js/gaji.js) benar-benar masuk ke dana parti. */
   function caruman(p) { var G = modul('MyPolitikGaji', 'gaji.js'); if (!G || !G.berparti(p)) { return 0; } var sn = p.senat && p.senat.aktif, n = 0; try { n = G.wakil(p).caruman + (sn && sn.sumber !== 'sbn' && !sn.jawatan ? G.senator(p).caruman : 0); } catch (e) { n = 0; } return Math.round(n) || 0; }
+  /** v17.19 (baris 395): 15% gaji wakil rakyat parti yang lain. Bilangan ikut kerusi semasa. */
+  function carumanLain(p) {
+    var G = modul('MyPolitikGaji', 'gaji.js'), k = p.kerusiNasional, C = G && G.CONFIG, o = { mp: 0, adun: 0, n: 0 }; if (!C || !k || typeof k.parti !== 'number' || !G.berparti(p)) { return o; }
+    var st = PR() && PR().semuaStatus ? PR().semuaStatus(p) : [], s = function (j) { return st.some(function (z) { return z && z.jenis === j && !z.bebas; }) ? 1 : 0; }; o.mp = Math.max(0, Math.round(k.parti) - s('MP'));
+    if (k.dun && typeof k.dun.kerajaan === 'number') { var KB = modul('MyPolitikKabinet', 'kabinet.js'), m = null; try { m = KB.maklumatMB(p); if (!m.jumlah) { m = null; } } catch (e) { m = null; } o.adun = Math.max(0, (m && isFinite(m.parti) ? m.parti : k.dun.kerajaan) - s('ADUN')); }
+    o.n = Math.round((o.mp * C.MP + o.adun * G.kadarADUN(p)) * C.PARTI / 100) * 100; return o;
+  }
   function bajet(p, x) { return Math.round(j(p, CONFIG.OPERASI * 12 * CONFIG.BAJET) / 1000) * 1000; }
   function permintaan(p) {
     var M = CONFIG.PERMINTAAN, q = jadualPRU(p), n = M.asas, bl = parseInt(p.bulan, 10), pp = p.popParti && Number(p.popParti.nilai); if (q && (q.aktif || q.idx - idx(p) <= 6)) { n += M.pru; }
@@ -99,14 +106,14 @@
     var p = S().loadPlayer(), x = ambil(p), e = semakBarang(p, x, id); if (e) { return { ok: false, ralat: e }; } var B = CONFIG.BARANG[id], k = j(p, B.kos), patch = B.kekuatan ? ubahKekuatan(p, x, B.kekuatan) : {};
     belanja(x, k); x.bulan.barang -= k; x.barangIdx = idx(p); x.stok = { id: id, minta: permintaan(p) }; return jawab(simpan(x, {}, 'Tempah barangan parti', patch), 'Stok ditempah. Hasil jualan masuk bulan depan.');
   }
-  function semakProgram(p, x, id) { var G = CONFIG.PROGRAM[id]; return sekat(p) || (!G ? 'Pilihan tidak sah.' : x.programIdx === idx(p) ? 'Satu program sahaja setiap bulan.' : G.tahunan && x.besarTahun === parseInt(p.tahun, 10) ? 'Sudah diadakan tahun ini.' : x.dana < j(p, G.kos) ? 'Dana parti tidak mencukupi.' : (Number(p.ap) || 0) < CONFIG.PROGRAM_AP ? 'AP tidak mencukupi.' : ''); }
+  function semakProgram(p, x, id) { var G = CONFIG.PROGRAM[id]; return sekat(p) || (!G ? 'Pilihan tidak sah.' : x.programIdx === idx(p) ? 'Satu program sahaja setiap bulan.' : G.tahunan && x.besarTahun === parseInt(p.tahun, 10) ? 'Sudah diadakan tahun ini.' : G.had && x.semuaTahun === parseInt(p.tahun, 10) && (x.semuaBil || 0) >= G.had ? 'Had tiga kali setahun dicapai.' : x.dana < j(p, G.kos) ? 'Dana parti tidak mencukupi.' : (Number(p.ap) || 0) < CONFIG.PROGRAM_AP ? 'AP tidak mencukupi.' : ''); }
   function program(id) {
     var p = S().loadPlayer(), x = ambil(p), e = semakProgram(p, x, id); if (e) { return { ok: false, ralat: e }; } var G = CONFIG.PROGRAM[id], kes = { ap: -CONFIG.PROGRAM_AP, kesetiaan: {} }, patch = {}, n = j(p, G.kos);
-    belanja(x, n); x.bulan.program -= n; x.programIdx = idx(p); if (G.tahunan) { x.besarTahun = parseInt(p.tahun, 10); } if (G.perwakilan) { kes.kesetiaan.perwakilan = G.perwakilan; } if (G.akar) { kes.kesetiaan.akarUmbi = G.akar; } if (G.kekuatan) { patch = ubahKekuatan(p, x, G.kekuatan); }
+    belanja(x, n); x.bulan.program -= n; x.programIdx = idx(p); if (G.tahunan) { x.besarTahun = parseInt(p.tahun, 10); } if (G.had) { x.semuaBil = x.semuaTahun === parseInt(p.tahun, 10) ? (x.semuaBil || 0) + 1 : 1; x.semuaTahun = parseInt(p.tahun, 10); } if (G.perwakilan) { kes.kesetiaan.perwakilan = G.perwakilan; } if (G.akar) { kes.kesetiaan.akarUmbi = G.akar; } if (G.kekuatan) { patch = ubahKekuatan(p, x, G.kekuatan); }
     if (G.pop) { patch.popParti = pop(p, G.pop); } return jawab(simpan(x, kes, G.nama, patch), kesanTeks(G) + '.');
   }
   function pop(p, n) { var PP = modul('MyPolitikPopulariti', 'populariti.js'), y = PP.getPP(p); y.nilai = b1(clamp(y.nilai + n, PP.CONFIG.MIN, PP.CONFIG.MAKS)); return y; }
-  function kesanTeks(G) { return G.perwakilan ? 'Perwakilan +' + G.perwakilan : G.akar ? 'Akar Umbi +' + G.akar : G.pop ? 'Populariti +' + G.pop : 'Kekuatan +' + G.kekuatan; }
+  function kesanTeks(G) { return G.perwakilan ? 'Perwakilan +' + G.perwakilan : G.akar ? 'Akar Umbi +' + G.akar + (G.kekuatan ? ', Kekuatan +' + G.kekuatan : '') : G.pop ? 'Populariti +' + G.pop : 'Kekuatan +' + G.kekuatan; }
   /** Dana calon: sekali setiap PRU, 12 bulan sebelum mengundi atau semasa kempen. */
   function semakCalon(p, x) { var q = jadualPRU(p); return sekat(p) || (!q ? 'Tiada jadual pilihan raya.' : x.calonPRU === q.idx ? 'Dana calon sudah disalurkan.' : !q.aktif && q.idx - idx(p) > CONFIG.CALON.bulan ? 'Dibuka 12 bulan sebelum pilihan raya.' : x.dana < j(p, CONFIG.CALON.kos) ? 'Dana parti tidak mencukupi.' : ''); }
   function calon() {
@@ -136,8 +143,8 @@
     if (x.stok) { var B = CONFIG.BARANG[x.stok.id], M = CONFIG.PERMINTAAN, nis = clamp((x.stok.minta + (r() * 2 - 1) * M.rawak) / M.rujuk, 0, 1.3); stok = Math.round(j(p, B.kos + B.untung) * nis / 100) * 100; x.stok = null; ev.push({ jenis: 'kparti', mesej: B.ikon + ' Jualan barangan parti: ' + rm(stok) + (stok < j(p, B.kos) ? ' (rugi).' : '.') }); }
     if (x.belanjaTahun !== th) { x.belanjaTahun = th; x.belanja = 0; }
     if (!pr) { yu = Math.max(yu, op); x.gelap = 0; x.audit = null; }                                   // Presiden NPC mengurus dengan seimbang
-    x.lepas = { yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p) }; x.lepas.bersih = x.lepas.caruman + x.lepas.yuran + x.lepas.derma + x.lepas.barang + x.lepas.operasi + x.lepas.program; x.bulan = kosong(); x.bulan.barang = stok;   // v16.64 (baris 206): hasil jualan direkod pada bulan ia diterima
-    x.dana += yu + stok + x.lepas.caruman; var T = CONFIG.TIRIS; if (pr && x.bend.integriti < T.had && r() < (T.had - x.bend.integriti) / T.bahagi && x.dana > 0) { var hl = Math.round(x.dana * T.kadar / 100) * 100; x.dana -= hl; ev.push({ jenis: 'kparti', mesej: '🕳️ Ketirisan dalam dana parti: ' + rm(hl) + ' hilang.' }); }
+    x.lepas = { yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p), carumanLain: carumanLain(p).n }; x.lepas.bersih = x.lepas.caruman + x.lepas.carumanLain + x.lepas.yuran + x.lepas.derma + x.lepas.barang + x.lepas.operasi + x.lepas.program; x.bulan = kosong(); x.bulan.barang = stok;   // v16.64 (baris 206): hasil jualan direkod pada bulan ia diterima
+    x.dana += yu + stok + x.lepas.caruman + x.lepas.carumanLain; var T = CONFIG.TIRIS; if (pr && x.bend.integriti < T.had && r() < (T.had - x.bend.integriti) / T.bahagi && x.dana > 0) { var hl = Math.round(x.dana * T.kadar / 100) * 100; x.dana -= hl; ev.push({ jenis: 'kparti', mesej: '🕳️ Ketirisan dalam dana parti: ' + rm(hl) + ' hilang.' }); }
     x.ahli = b1(clamp(x.ahli + Y.ahli, 40, 200));
     if (x.dana < op) { patch = ubahKekuatan(p, x, CONFIG.KOSONG); belanja(x, Math.max(0, x.dana)); if (pr) { ev.push({ jenis: 'kparti', mesej: '⚠️ Dana parti habis. Operasi dipotong, Kekuatan parti ' + CONFIG.KOSONG + '.' }); } }
     else { belanja(x, op); if (p.parti !== 'PSENDIRI') { if (x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70) { ubahKekuatan(p, x, 0.4); } else if (x.kekuatan > 70) { ubahKekuatan(p, x, -0.2); } } }
@@ -155,10 +162,10 @@
   function keadaan(p) {
     if (!sah(p)) { return null; } var pr = presiden(p); if (!pr && pangkat(p) < CONFIG.LIHAT) { return null; } var x = ambil(p), op = operasi(p, x), yu = kutipYuran(p, x), bj = bajet(p, x), sm = {}; if (!pr) { yu = Math.max(yu, op); }
     function peta(def, fn) { return Object.keys(def).map(function (id) { return Object.assign({ id: id, ikon: def[id].ikon, nama: def[id].nama }, fn(id, def[id])); }); }
-    return { urus: pr, dana: x.dana, yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p), bersih: caruman(p) + yu + x.bulan.derma + x.bulan.barang - op + x.bulan.program, lepas: x.lepas, ahli: x.ahli, kekuatan: kekuatan(p, x), arah: x.dana < op ? CONFIG.KOSONG : p.parti !== 'PSENDIRI' && x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70 ? 0.4 : 0,
+    return { urus: pr, dana: x.dana, yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p), carumanLain: carumanLain(p), bersih: caruman(p) + carumanLain(p).n + yu + x.bulan.derma + x.bulan.barang - op + x.bulan.program, lepas: x.lepas, ahli: x.ahli, kekuatan: kekuatan(p, x), arah: x.dana < op ? CONFIG.KOSONG : p.parti !== 'PSENDIRI' && x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70 ? 0.4 : 0,
       yuranId: x.yuran, yuranKunci: x.yuranTahun === parseInt(p.tahun, 10), pilihYuran: peta(CONFIG.YURAN, function (id, d) { return { ket: d.ket, harga: d.harga, kutip: kutipYuran(p, x, id) }; }),
       pilihDerma: peta(CONFIG.DERMA, function (id, d) { return { ap: d.ap, jumlah: j(p, d.jumlah), sebab: semakDerma(p, x, id) }; }), permintaan: permintaan(p), stok: x.stok, pilihBarang: peta(CONFIG.BARANG, function (id, d) { return { kos: j(p, d.kos), untung: j(p, d.untung), kekuatan: d.kekuatan || 0, sebab: semakBarang(p, x, id) }; }),
-      pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend };
+      pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, had: d.had || 0, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend };
   }
-  return { caruman: caruman, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
+  return { caruman: caruman, carumanLain: carumanLain, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
 });

@@ -37,7 +37,7 @@
     if (r.tuntutan) {
       var t = r.tuntutan;
       h += '<div class="banner banner--warn" role="alert"><strong>📜 Tuntutan: ' + esc(t.nama) + ' ' + esc(t.teks) + '</strong>Jika kepuasan blok jatuh bawah ' + C.TARIK + ', blok menarik sokongan: majoriti −' + t.kerusi + ' kerusi. Kepuasan semasa ' + t.kepuasan + '.</div>';
-      h += '<div class="kdn-ag"><div><b>✅ Terima</b><p>Kepuasan blok +' + J.terima.blok + ' · kestabilan kabinet ' + J.terima.stabil + ' · rizab MOF −RM ' + J.terima.rizab.toFixed(1) + ' bilion jika ada</p></div><button type="button" class="btn btn--sm" data-pm="tuntutan" data-id="terima">Pilih</button></div>' +
+      h += '<div class="kdn-ag"><div><b>✅ Terima</b><p>Kepuasan blok +' + J.terima.blok + ' · kestabilan kabinet ' + J.terima.stabil + ' · rizab MOF −RM ' + J.terima.rizab.toFixed(1) + ' bilion</p></div><button type="button" class="btn btn--sm" data-pm="tuntutan" data-id="terima">Pilih</button></div>' +
         '<div class="kdn-ag"><div><b>🤝 Runding (kompromi)</b><p>' + J.runding.ap + ' AP · ' + Math.round(J.runding.peluang * 100) + '% berjaya: kepuasan +' + J.runding.jaya + ' · gagal: kepuasan ' + J.runding.gagal + '</p></div><button type="button" class="btn btn--sm" data-pm="tuntutan" data-id="runding">Pilih</button></div>' +
         '<div class="kdn-ag"><div><b>✋ Tolak</b><p>Kepuasan blok ' + J.tolak.blok + ' · kestabilan kabinet +' + J.tolak.stabil + '</p></div><button type="button" class="btn btn--sm" data-pm="tuntutan" data-id="tolak">Pilih</button></div>';
     }

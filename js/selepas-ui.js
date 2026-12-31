@@ -19,7 +19,7 @@
   /** Isi modal / kad: tiga laluan dengan syarat. */
   function isiPilihan(p, pl, tanpaPenuh) {
     var h = '';
-    if (!tanpaPenuh) { h += '<div class="sl-pil"><b>🏠 Bersara sepenuhnya</b><small>Rumusan kerjaya dan gelaran. Permainan tamat dan tidak boleh diteruskan.</small></div>'; }
+    if (!tanpaPenuh) { h += '<div class="sl-pil"><b>🏠 Bersara sepenuhnya</b><small>Rumusan kerjaya dan gelaran. Dari umur 55, anda boleh hidup terus sebagai negarawan.</small></div>'; }
     h += '<div class="sl-pil' + (pl.tyt.boleh ? ' is-on' : '') + '"><b>🏰 Yang di-Pertua Negeri</b>' +
       (pl.tyt.kosong ? '<small>Kekosongan terdekat: ' + esc(pl.tyt.kosong.nama) + ', Januari ' + pl.tyt.kosong.kosong + ' · peluang tawaran ± ' + Math.round(pl.tyt.peluang * 100) + '%</small>' : '') +
       senarai(pl.tyt.item) + '<small>Sementara menunggu: semua jawatan dilepaskan dan anda boleh melangkau bulan hingga Januari. Jika tiada tawaran, pilih semula Duta / Pesuruhjaya Tinggi atau bersara.</small></div>';
@@ -48,7 +48,7 @@
   async function jalan(pilih, pl) {
     var M = UI().modal;
     if (pilih === 'penuh') {
-      var ya = await M({ tajuk: 'Bersara Sepenuhnya?', isi: '<p>Permainan ini tidak boleh diteruskan selepas bersara. Anda boleh memulakan kerjaya baharu dari umur 18.</p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Ya, Bersara', nilai: true, kelas: 'btn--gold' }] });
+      var ya = await M({ tajuk: 'Bersara Sepenuhnya?', isi: W.MyPolitikBersara && W.MyPolitikHayat.umurSemasa(S.loadPlayer()) >= W.MyPolitikBersara.CONFIG.UMUR ? '<p>Semua jawatan dan kerusi dilepaskan. Selepas itu anda boleh hidup terus sebagai negarawan, menyerahkan legasi kepada waris, atau tamat di situ.</p>' : '<p>Permainan ini tidak boleh diteruskan selepas bersara. Anda boleh memulakan kerjaya baharu dari umur 18.</p>', butang: [{ label: 'Batal', nilai: false }, { label: 'Ya, Bersara', nilai: true, kelas: 'btn--gold' }] });
       if (ya) { var r = SL.bersara(); if (!r.ok) { lapor(r); } else if (UI().render) { UI().render(); } }
     } else if (pilih === 'senat') { var hs = SL.pilihSenat(); lapor(hs); if (hs.ok && hs.berjaya !== false && UI().gotoTab) { setTimeout(function () { UI().gotoTab('dewan'); }, 50); }   // v14.23
     } else if (pilih === 'tyt') { lapor(SL.pilihTYT()); if (UI().gotoTab) { UI().gotoTab('profil'); } }

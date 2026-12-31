@@ -26,7 +26,7 @@
         h += '<div class="kv"><span>' + (x.lulus ? '✅ ' : '⛔ ') + sp(x.teks) + '</span><b>' + (x.nota ? sp(x.nota) : '') + '</b></div>';
       });
       if (r.bakiMenunggu) { h += '<div class="kv"><span>' + sp('Tempoh menunggu bertanding jawatan Cawangan / Bahagian') + '</span><b>' + r.bakiMenunggu + ' ' + sp('bulan') + '</b></div>'; }
-      h += '<p class="note" style="font-size:.8rem;margin-top:8px">' + sp('Kos: ' + rm(C.KOS_MYR) + ', ' + C.KOS_AP + ' AP dan IP -' + Math.round(C.IP_POTONG * 100) + '%. ' + (SW(p.parti) ? 'Hanya antara Bahagian dan Cawangan di Sarawak.' : 'Tidak boleh pindah ke Sarawak.')) + '</p>' +
+      h += '<p class="note" style="font-size:.8rem;margin-top:8px">' + sp('Kos: ' + rm(C.KOS_MYR) + ', ' + C.KOS_AP + ' AP dan IP -' + Math.round(C.IP_POTONG * 100) + '%. ' + (SW(p.parti) ? 'Hanya antara Bahagian dan Cawangan di Sarawak.' : PD.negeriTerlarang('Sarawak', p.parti) ? 'Tidak boleh pindah ke Sarawak.' : 'Boleh pindah ke semua negeri yang ada cawangan parti anda.')) + '</p>' +
         '<button type="button" class="btn btn--sm' + (r.semak.boleh ? ' btn--gold' : ' is-off') + '" data-act="pindah-mula"' + (r.semak.boleh ? '' : ' disabled') + '>Pindah Cawangan…</button>';
       if (r.sejarah.length) {
         h += '<details class="note" style="margin-top:8px"><summary>' + sp('Sejarah pindahan') + '</summary><ul style="margin:6px 0 0;padding-left:18px">' +
@@ -37,10 +37,10 @@
   }
 
   /* ----- data kawasan (dimuat ikut negeri, seperti pendaftaran) ----- */
-  var cacheTab = {}, senarai = null;
+  var cacheTab = {}, senarai = null, senaraiParti = null;
   async function senaraiNegeri() {
     var CFG = W.MYPOLITIK_CONFIG || {};
-    var pM = S.loadPlayer();
+    var pM = S.loadPlayer(); if (pM && senaraiParti !== pM.parti) { senarai = null; senaraiParti = pM.parti; }   // v17.21: muat semula selepas lompat parti
     if (!senarai && pM && (pM.parti === 'MCA' || pM.parti === 'MIC' || pM.parti === 'PPP' || pM.parti === 'PBRS' || pM.parti === 'PAS' || pM.parti === 'PKR' || pM.parti === 'DAP' || pM.parti === 'AMANAH' || pM.parti === 'BERSATU' || pM.parti === 'BERJASA' || pM.parti === 'PSM' || /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA|PEJUANG)$/.test(pM.parti))) {                                   // v13.1: MCA: kawasan operasi MCA sahaja; v13.3: MIC
       var rM = await fetch(W.MyPolitikParti.info(pM.parti).data, { cache: 'no-cache' }); if (!rM.ok) { throw new Error('HTTP ' + rM.status); }
       var hM = D.rowsToHierarchy(D.teksKeBaris(await rM.text())); senarai = { tab: null, data: hM, nama: hM.negeri.map(function (n) { return n.nama; }) };
@@ -105,7 +105,7 @@
     toast('Memuatkan senarai kawasan…', 'ok');
     var s;
     try { s = await senaraiNegeri(); } catch (e) { toast('Senarai kawasan tidak dapat dimuatkan. Semak sambungan internet.', 'ralat'); return null; }
-    var negeri = s.nama.filter(function (n) { return !PD.negeriTerlarang(n); });
+    var negeri = s.nama.filter(function (n) { return !PD.negeriTerlarang(n, p.parti); });
     function opsi(arr, fn, tajuk) { return '<option value="">' + esc(tajuk) + '</option>' + arr.map(function (x, i) { return '<option value="' + i + '">' + esc(fn(x)) + '</option>'; }).join(''); }
     var isi = '<p>' + sp('Pilih kawasan baharu. Kos dan kesan ditunjukkan pada langkah seterusnya.') + '</p>' +
       '<label class="note" for="pd-negeri">Negeri</label><select id="pd-negeri" style="width:100%;margin:4px 0 8px">' + opsi(negeri, function (x) { return x; }, 'Pilih negeri') + '</select>' +

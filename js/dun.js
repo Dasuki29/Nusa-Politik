@@ -51,7 +51,7 @@
   var TP_TINDAK = {
     pujuk: { id: 'pujuk', nama: 'Pujuk ADUN gabungan yang goyah', huraian: 'RM 6,000 · tambah undi setia', myr: 6000, ip: 0 },
     janji: { id: 'janji', nama: 'Janji jawatan EXCO / GLC', huraian: '-40 IP · undi setia · risiko rombakan +10', myr: 0, ip: 40 },
-    rayu:  { id: 'rayu',  nama: 'Rayuan kepada Pengerusi Badan Perhubungan & rakan gabungan', huraian: 'Mengikut hubungan gabungan', myr: 0, ip: 0 },
+    rayu:  { id: 'rayu',  nama: 'Rayuan kepada pimpinan parti & rakan gabungan', huraian: 'Mengikut hubungan gabungan', myr: 0, ip: 0 },
     tunggu: { id: 'tunggu', nama: 'Tunggu (tiada tindakan hari ini)', huraian: 'Hari berlalu', myr: 0, ip: 0 },
     bubar: { id: 'bubar', nama: 'Menasihatkan pembubaran DUN', huraian: 'Elak undian: PRN Mengejut', myr: 0, ip: 0 }
   };

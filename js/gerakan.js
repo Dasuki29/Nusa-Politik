@@ -37,7 +37,7 @@
       komuniti: { nama: '🤝 Program Komuniti & Media Tempatan', ap: 2, myr: 5000, mata: 2, kekerapan: 'bulanan' }
     }
   };
-  var SABAH = /^(PBRS|PBS|UPKO|LDP|PHRS|PCS|GAGASAN)$/, SARAWAK = /^(PBB|PRS|SUPP|PDP)$/;
+  var SABAH = /^(PBRS|PBS|UPKO|LDP|PHRS|PCS|GAGASAN)$/, SARAWAK = /^(PBB|PRS|SUPP|PDP|PSB)$/;
 
   function getG(p) { var g = p && p.gerakan && typeof p.gerakan === 'object' ? salin(p.gerakan) : {}; g.n = g.n || {}; return g; }
   function rekod(g, kod) { var x = g.n[kod] || {}; x.b = Number(x.b) || 0; x.t = Number(x.t) || 0; x.ahli = Number(x.ahli) || 0; g.n[kod] = x; return x; }
@@ -52,8 +52,7 @@
     var m = MP(), semua = m && m.NEGERI14 ? m.NEGERI14 : [];
     if (SARAWAK.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sarawak'; }); }
     if (SABAH.test(p.parti || '')) { return semua.filter(function (n) { return n.kod === 'sabah'; }); }
-    if (p.parti === 'PSENDIRI') { return semua.filter(function (n) { return n.kod !== 'sarawak'; }); }   // v16.11
-    if (p.parti === 'BERJASA' || p.parti === 'PSM' || p.parti === 'BERSAMA' || p.parti === 'MUDA' || p.parti === 'PEJUANG') { return semua.filter(function (n) { return n.kod !== 'sabah' && n.kod !== 'sarawak'; }); }
+    if (/^(UMNO|MCA|MIC|PPP)$/.test(p.parti || 'UMNO')) { return semua.filter(function (n) { return n.kod !== 'sarawak'; }); }   // v17.21: BN tidak bertanding di Sarawak; parti lain di semua negeri
     return semua;
   }
   function asas(p, kod) { var m = MP(), M = PKc(); return (m && m.asasNegeri ? Math.round(m.asasNegeri(p.parti || null, kod, 'peta|' + p.id)) : 50) + (M ? M.kubu(p, kod) : 0); }

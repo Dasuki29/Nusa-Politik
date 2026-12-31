@@ -75,7 +75,7 @@
       },
       {
         id: 'konvensyen_puteri', kategori: 'projek', syarat: function (p) { return !p.parti || p.parti === 'UMNO' || p.parti === 'MIC' || p.parti === 'PPP' || p.parti === 'GAGASAN' || p.parti === 'WARISAN' || p.parti === 'AMANAH' || p.parti === 'BERSATU' || p.parti === 'PEJUANG'; }, ikon: '🎤', tajuk: 'Konvensyen Puteri',
-        huraian: 'Puteri UMNO menjemput anda hadir ke Konvensyen Puteri peringkat negeri dan memohon sokongan logistik.',
+        huraian: 'Puteri UMNO menjemput anda hadir ke Konvensyen Puteri dan memohon sokongan logistik.',
         pilihan: [
           { id: 'a', label: 'Sumbang penginapan & bas (Dana)', huraian: 'Bantuan logistik.', kesan: { myr: -300, ip: 12, kesetiaan: { akarUmbi: 4, ajk: 4 } }, mesej: 'Delegasi cawangan anda menyerlah di konvensyen.' },
           { id: 'b', label: 'Hadir & berucap (AP)', huraian: 'Luangkan masa seharian.', kesan: { ap: -2, ip: 11, reputasi: 1 }, mesej: 'Ucapan anda mendapat tepukan gemuruh.' },
@@ -242,7 +242,7 @@
       },
       {
         id: 'program_integriti', kategori: 'politik', ikon: '🎓', tajuk: 'Jemputan Program Integriti Ahli',
-        huraian: 'Badan Perhubungan Negeri menganjurkan program Tataetika Ahli dan integriti di {dun}. Anda diminta mewakili Cawangan {cawangan}.',
+        huraian: 'Parti anda menganjurkan program Tataetika Ahli dan integriti di {dun}. Anda diminta mewakili Cawangan {cawangan}.',
         berat: 0.8,
         pilihan: [
           { id: 'a', label: 'Hadir dan jadi panel (AP)', huraian: 'Bina imej bersih.', kesan: { ap: -2, ip: 6, reputasi: 3 }, etika: { modal: 8, risiko: -12 }, mesej: 'Anda dikenali sebagai ahli yang berprinsip. Risiko dilapor merosot.' },
