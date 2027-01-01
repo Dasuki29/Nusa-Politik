@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.60 (2027-01-02)
+Mockup v17-kad-disatukan dipersetujui.
+- js/susun.js: `KUMP` dan `kumpul()`; kad Tindakan › Parti dan Kerajaan disatukan dalam baris kumpulan (paparan sahaja, kad asal tidak diubah). Kad di luar senarai kekal berasingan. Peta PRN dipindahkan ke kumpulan Negeri apabila sub-tab Kerajaan ada.
+- js/jatuh-rakan-ui.js: tajuk "Jatuhkan rakan gabungan".
+- Ujian: tools/ujian-kad-kumpulan.js.
+
 ## v17.59 (2027-01-02)
 - js/organisasi.js: `ketuaSayap()`; Ketua Wanita / Pemuda / Puteri UMNO dalam tab Induk (Pusat dan Bahagian) mengambil nama daripada tab sayap, termasuk keputusan pemilihan dan anak pemain. Urutan rawak lama dikekalkan supaya nama lain tidak berubah.
 - js/parti.js: `bangsa()`; PBB (pertubuhan dunia) tidak dijenamakan untuk parti Sarawak mod ringan.

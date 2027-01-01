@@ -33,6 +33,50 @@
     if (kad.hasAttribute('data-jenama-skip')) { d.setAttribute('data-jenama-skip', ''); }
     kad.parentNode.insertBefore(d, kad); d.appendChild(s); d.appendChild(kad); return d;
   }
+  /* ---------- v17.60 (mockup v17-kad-disatukan dipersetujui): kad Parti dan Kerajaan disatukan mengikut kerja ----------
+     Hanya susun atur: setiap kad asal dan butangnya kekal, dipindahkan ke dalam baris kumpulan. Kad yang tiada dalam senarai kekal berasingan di atas. */
+  var KUMP = {
+    parti: [
+      { id: 'gabungan', i: '🤝', t: 'Gabungan dan rakan', r: [/^gabungan-parti-anda/, /^pikat-parti-lain/, /^persefahaman-parti/, /^rakan-di-dun/, /^jatuhkan-rakan-gabungan/] },
+      { id: 'calon', i: '🪪', t: 'Calon dan kerusi', r: [/^calon-pilihan-anda/, /^pelan-pru-parti/, /^calon-kerusi-sukar/, /^kosongkan-kerusi-lawan/, /^kerusi-dun-setiap-negeri/] },
+      { id: 'organisasi', i: '🏛️', t: 'Organisasi parti', r: [/^kewangan-parti/, /^badan-/, /^veteran-/, /^gerakan-parti-negeri/, /^had-penggal-ketua-parti/] }
+    ],
+    kerajaan: [
+      { id: 'kerja', i: '🏛️', t: 'Kerja jawatan anda', r: [/^(perdana-menteri|menteri-besar|ketua-menteri|premier)$/, /^(pejabat-pemimpin|tugas-bulan-ini)/, /^jemaah-menteri/, /^prestasi-negeri-/, /^pulangkan-mandat/, /^kuota-senator/, /^(jawatan-lantikan-politik|lantikan-glc)/] },
+      { id: 'negeri', i: '🗺️', t: 'Negeri', r: [/^kerajaan-negeri-lain/, /^(menteri-besar|ketua-menteri|premier)-/, /^peta-prn/] },
+      { id: 'pejabat', i: '🧑\u200d💼', t: 'Pejabat dan kemudahan anda', r: [/^gaji-dan-pejabat/, /^pembantu-peribadi/, /^pemandu-dan-pengawal/, /^kereta-rasmi/] },
+      { id: 'keadaan', i: '📊', t: 'Keadaan kerajaan', r: [/^siapa-memerintah/, /^rapor-kerajaan/, /^dana-(negeri|rizab)/, /^gps-di-parlimen/] }
+    ]
+  };
+  var KET = [[/^gabungan-parti-anda/, 'Kedudukan dan kuota kerusi'], [/^pikat-parti-lain/, 'Ajak parti masuk gabungan'], [/^persefahaman-parti/, 'Janji tidak bertembung'], [/^rakan-di-dun/, 'Sokongan di negeri anda'], [/^jatuhkan-rakan-gabungan/, 'Tekan atau singkirkan rakan'],
+    [/^calon-pilihan-anda/, 'Sokong calon sebelum pilihan raya'], [/^calon-kerusi-sukar/, 'Hantar calon ke kerusi yang sukar dimenangi'], [/^kosongkan-kerusi-lawan/, 'Cetuskan pilihan raya kecil'], [/^kerusi-dun-setiap-negeri/, 'Sasaran kerusi DUN'],
+    [/^kewangan-parti/, 'Dana, resit dan audit'], [/^gerakan-parti-negeri/, 'Jentera parti di negeri'], [/^had-penggal/, 'Tempoh memimpin parti'], [/^pulangkan-mandat/, 'Bubar dan adakan pilihan raya'], [/^kuota-senator/, 'Cadangkan Senator'],
+    [/^gaji-dan-pejabat/, 'Gaji dan peruntukan pejabat'], [/^pembantu-peribadi/, 'Pegawai yang membantu anda'], [/^pemandu-dan-pengawal/, 'Keselamatan dan perjalanan'], [/^kereta-rasmi/, 'Pilih kereta'], [/^siapa-memerintah/, 'Kerajaan pusat dan negeri'], [/^rapor-kerajaan/, 'Gred penggal kerajaan'], [/^dana-rizab/, 'Simpanan negara'], [/^peta-prn/, 'Undi di setiap DUN']];
+  function idKad(d) { var k = d.getAttribute('data-ss'); if (k) { return k.split(':')[1]; } var s = d.querySelector('summary .lipat__t') || d.querySelector('summary'); return s ? kunci((d.getAttribute('data-ss-t') || s.textContent).trim().replace(EMOJI, '')) : ''; }
+  /** Ringkasan baris dalam kumpulan: ikon, nama, satu ayat penerangan. Kad <details> asal (jr-kad, pbr-kad, lipat) turut diseragamkan. */
+  function seragam(d, id) {
+    var s = d.querySelector('summary'), t = s && s.querySelector('.ss-t');
+    if (s && !t) {
+      var asal = s.querySelector('.lipat__t') || s, m = EMOJI.exec(asal.textContent.trim()), i = D.createElement('span'), b = D.createElement('b'), n = asal; t = D.createElement('span');
+      while (n && n.nodeType !== 3) { n = n.firstChild; } if (n && m) { n.nodeValue = n.nodeValue.replace(EMOJI, ''); }
+      i.className = 'ss-i'; i.setAttribute('aria-hidden', 'true'); i.textContent = m ? m[1] : '📌'; t.className = 'ss-t'; while (asal.firstChild) { b.appendChild(asal.firstChild); } t.appendChild(b); s.textContent = ''; s.appendChild(i); s.appendChild(t); s.className = '';
+    }
+    var sv = t && t.querySelector('b > svg:first-child'), ik = s && s.querySelector('.ss-i'); if (sv && ik) { ik.textContent = ''; ik.appendChild(sv); }   // ikon SVG (Veteran)
+    d.classList.add('ss-sub'); var ket = KET.filter(function (x) { return x[0].test(id); })[0]; if (t && ket && !t.querySelector('small')) { var k = D.createElement('small'); k.textContent = ket[1]; t.appendChild(k); }
+  }
+  function kumpul(pn, sub, el) {
+    var K = KUMP[sub]; if (!K) { return; }
+    if (sub === 'kerajaan') { var pr = el.querySelector('.tn-pane[data-sub="kawasan"] > [data-ss="kawasan:peta-prn"]'); if (pr) { pn.appendChild(pr); } }
+    var ada = Array.prototype.filter.call(pn.children, function (x) { return x.tagName === 'DETAILS'; }).map(function (x) { return { e: x, id: idKad(x) }; }), nota = Array.prototype.filter.call(pn.children, function (x) { return x.tagName === 'P'; }), st = ingat();
+    K.forEach(function (g) {
+      var l = []; g.r.forEach(function (r) { ada.forEach(function (x) { if (!x.g && r.test(x.id)) { x.g = 1; l.push(x); } }); }); if (!l.length) { return; } if (l.length === 1) { pn.appendChild(l[0].e); return; }
+      var id = sub + ':k-' + g.id, d = D.createElement('details'), s = D.createElement('summary'), dl = D.createElement('div'), pm = g.id === 'kerja' && l.some(function (x) { return x.id === 'perdana-menteri'; });
+      d.className = 'ss-b ss-kump'; d.setAttribute('data-ss', id); d.open = st[id] !== undefined ? !!st[id] : l.some(function (x) { return !x.e.hasAttribute('data-ss') && !x.e.classList.contains('lipat') && x.id !== 'kereta-rasmi' && x.e.open; });
+      s.innerHTML = '<span class="ss-i" aria-hidden="true">' + g.i + '</span><span class="ss-t"><b>' + (pm ? 'Kerja Perdana Menteri' : g.t) + '</b><small><span data-i18n-skip>' + l.length + '</span> <span>perkara</span></small></span><span class="ss-k">Buka</span>'; dl.className = 'ss-in';
+      l.forEach(function (x) { seragam(x.e, x.id); dl.appendChild(x.e); }); d.appendChild(s); d.appendChild(dl); pn.appendChild(d);
+    });
+    nota.forEach(function (x) { pn.appendChild(x); });
+  }
   function anakKad(el) { return Array.prototype.filter.call(el.children, function (x) { return x.tagName === 'SECTION' && x.classList.contains('card'); }); }
   function kemas(el, tab, p) {
     datang(p); if (tab !== 'tindakan') { return; }
@@ -43,8 +87,9 @@
     }
     Array.prototype.forEach.call(el.querySelectorAll('.tn-pane'), function (pn) {
       if (pn.getAttribute('data-sub') === 'utama') { return; }
-      var k = anakKad(pn); if (k.length < 2) { return; } pn.classList.add('ss-grid'); k.forEach(function (x) { baris(x, pn.getAttribute('data-sub'), false); });
+      var k = anakKad(pn); if (k.length < 2 && !(KUMP[pn.getAttribute('data-sub')] && k.length)) { return; } pn.classList.add('ss-grid'); k.forEach(function (x) { baris(x, pn.getAttribute('data-sub'), false); });
     });
+    if (!auto()) { Object.keys(KUMP).forEach(function (s) { var pn = el.querySelector('.tn-pane[data-sub="' + s + '"]'); if (pn) { kumpul(pn, s, el); } }); }
   }
 
   /* ---------- Akan datang (komputer) ---------- */
@@ -61,7 +106,7 @@
     } catch (x) { e.hidden = true; }
   }
 
-  D.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.classList && d.classList.contains('ss-b') && !auto()) { simpan(d.getAttribute('data-ss'), d.open); } }, true);
+  D.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.classList && d.classList.contains('ss-b') && d.hasAttribute('data-ss') && !auto()) { simpan(d.getAttribute('data-ss'), d.open); } }, true);
   D.addEventListener('click', function (ev) {
     var t = ev.target; if (!t || !t.closest) { return; }
     if (t.closest('#tf-tog') && !telefon()) { var k = D.querySelector('.dash-profile'), o = k.classList.toggle('is-buka'); $('tf-tog').setAttribute('aria-expanded', String(o)); return; }

@@ -46,7 +46,7 @@
     h = '<h3>' + t(HASIL[x.hasil] || '') + '</h3>' + kv('Sasaran', nm(x.sasaran)); if (x.kira) { h += kv('Undian', t(x.kira.dapat + ' daripada ' + x.kira.jumlah + ' undi')); } if (x.nKeluar) { h += kv('Kerusi mereka', t(x.nKeluar + ' kerusi kini bebas')) + kv('Balasan mereka', t(x.balas === 'lawan' ? 'Bekerjasama dengan lawan anda' : 'Bertanding di kerusi anda')); }
     return h + '<p class="note">Kesannya kekal sehingga PRU akan datang.</p>';
   }
-  function kad(p) { try { var k = M.keadaan(p); if (!k || !k.rakan.length && k.mula.am === '') { return ''; } return '<details class="card jr-kad"' + (k.x && k.x.fasa !== 'tamat' ? ' open' : '') + '><summary class="card__title">🎯 <span>Rakan gabungan</span></summary>' + isi(p, k) + '</details>'; } catch (e) { return ''; } }
+  function kad(p) { try { var k = M.keadaan(p); if (!k || !k.rakan.length && k.mula.am === '') { return ''; } return '<details class="card jr-kad"' + (k.x && k.x.fasa !== 'tamat' ? ' open' : '') + '><summary class="card__title">🎯 <span>Jatuhkan rakan gabungan</span></summary>' + isi(p, k) + '</details>'; } catch (e) { return ''; } }
   function toast(r) { if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, !r.ok ? 'ralat' : r.bongkar || r.jatuh ? 'ralat' : r.jaya === false || r.lulus === false || r.terus === false ? 'info' : 'ok'); } }
   function rawak() { if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } }
   D.addEventListener('click', async function (ev) {

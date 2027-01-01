@@ -40,6 +40,15 @@ html[data-tema="poster"] .pj-kad, html[data-tema="poster"] .pj-kad:hover { borde
 .ss-b[open] > summary .ss-k { visibility: hidden; width: 0; padding: 0; border: 0; } .ss-b[open] > summary::after { content: "\25B4"; font-size: 1.1rem; }
 .tn-segera .ss-b:not([open]) .ss-k { background: var(--text); color: var(--bg-elev-1); }
 html[data-tema="poster"] .ss-b > .card { border: 0; border-top: 2px solid var(--garis, var(--border)); border-radius: 0 0 10px 10px; margin: 0; }
+/* v17.60: kumpulan kad */
+.ss-in { border-top: 2px solid var(--garis, var(--border)); padding: 0 12px; }
+html .ss-in > .ss-sub, html[data-tema="poster"] .ss-in > .ss-sub, html[data-tema="poster"] .ss-in > .ss-sub:hover { margin: 0; padding: 0; border: 0; border-top: 1px solid color-mix(in srgb, var(--border) 25%, transparent); border-radius: 0; background: none; box-shadow: none; }
+html .ss-in > .ss-sub:first-child { border-top: 0 !important; }
+html .ss-in > .ss-sub > summary { display: flex; align-items: center; gap: 11px; min-height: 52px; margin: 0; padding: 7px 0; cursor: pointer; list-style: none; background: none; border: 0; font-size: 1rem; }
+.ss-in > .ss-sub > summary::-webkit-details-marker { display: none; } html .ss-in > .ss-sub > summary::before { content: none; }
+.ss-in > .ss-sub > summary .ss-i { font-size: 1.15rem; } .ss-in > .ss-sub > summary .ss-t b { font-size: .92rem; font-weight: 700; } .ss-in > .ss-sub > summary .ss-t small { font-weight: 400; } .ss-in > .ss-sub > summary .ss-k { display: none; } html.ss .ss-in > .lipat .card > .card__title:first-child { display: none; }
+html .ss-in > .ss-sub > summary::after { content: "\203A"; margin-left: auto; font-size: 1.4rem; line-height: 1; color: var(--text-muted); transform: none; } html .ss-in > .ss-sub[open] > summary::after { content: "\25B4"; font-size: 1rem; }
+html[data-tema="poster"] .ss-in > .ss-sub > .card { border: 0; padding: 4px 0 14px; } .ss-in > .ss-sub[open] { padding-bottom: 12px !important; }
 html.ss .ss-b > .card > .isu-label, html.ss .ss-b > .card > .card__title:first-child { display: none; }
 .ss-d { list-style: none; margin: 0; padding: 0; } .ss-d li { padding: 8px 0; border-top: 1px solid color-mix(in srgb, var(--border) 25%, transparent); } .ss-d li:first-child { border-top: 0; } .ss-d b { display: block; font-size: .9rem; } .ss-d small { font-size: .8rem; color: var(--text-muted); }
 .tn-balik { display: none; }
