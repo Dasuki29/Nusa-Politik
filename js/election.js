@@ -103,6 +103,8 @@
   function kerusiParti(p, d) { var St = modKhas('MyPolitikStruktur', 'struktur.js'), k = St ? St.kerusi(p, d) : null; return k || kerusiDAP(p, d) || d.kerusi || 1; }
   function kerusiDAP(p, d) { if (!p || (p.parti !== 'DAP' && p.parti !== 'AMANAH' && p.parti !== 'BERSATU')) { return null; } var M = p.parti === 'AMANAH' ? modKhas('MyPolitikAmanah', 'amanah.js') : p.parti === 'BERSATU' ? modKhas('MyPolitikBersatu', 'bersatu.js') : modKhas('MyPolitikDAP', 'dap.js');   // v13.89: BERSATU: Ahli MPT 20, Naib Presiden 3   // v13.56: Amanah: Ahli JPN 27, Naib Presiden 3
   return M && M.kerusiJawatan ? M.kerusiJawatan(p, d) : null; }
+  /** v17.49 (baris 334): jawatan yang diputuskan tidak dipertandingkan tahun ini (js/usul-tanding.js). */
+  function tiadaTanding(p, kod) { if (!p || !p.ust) { return false; } var U = modKhas('MyPolitikUsulTanding', 'usul-tanding.js'); return !!(U && U.tetap(p, kod)); }
   function modKhas(nama, fail) {
     var g = typeof globalThis !== 'undefined' ? globalThis : null, M = g && g[nama];
     if (!M) { try { M = typeof require === 'function' ? require('./' + fail) : null; } catch (e) { M = null; } }
@@ -277,6 +279,7 @@
         if (!hak.boleh) { e.terbuka = false; e.sebab = hak.sebab; }
       }
       var KPl = typeof globalThis !== 'undefined' ? globalThis.MyPolitikKeluargaPolitik : null, lal = KPl && e.terbuka ? KPl.laluan(p, e) : ''; if (lal) { e.terbuka = false; e.sebab = lal; }   // v16.59
+      if (e.terbuka && e.jenis === 'jawatan' && !e.pertahan && tiadaTanding(p, e.kod)) { e.terbuka = false; e.sebab = 'Jawatan ini tidak dipertandingkan tahun ini.'; }   // v17.49
       e.didaftar = !!st.daftar[e.kod];
       e.keputusan = st.keputusan[e.kod] || null;
       e.selesai = !!e.keputusan;
@@ -613,6 +616,7 @@
     var SKb = gR && gR.MyPolitikSokong, bSk = SKb && SKb.bonusSekutu ? SKb.bonusSekutu(p) : 0;
     var KLb = gR && gR.MyPolitikKeluarga; if (KLb && KLb.bonusPemilihan) { bSk += KLb.bonusPemilihan(p, peringkat); }
     var M2b = gR && gR.MyPolitikMesyuarat2; if (M2b && M2b.bonusPemilihan) { bSk += M2b.bonusPemilihan(p, peringkat); }   // v14.81: momentum usul tidak percaya berjaya   // v14.18: Anak Tokoh (dinasti)   // v14.8: sekutu daripada sokongan pertandingan lain
+    if (d.jenis !== 'perwakilan' && tiadaTanding(p, d.kod)) { calon = []; }   // v17.49: menang tanpa bertanding
     calon.push({ nama: p.nama, pemain: true, kekuatan: kekuatanPemain(p, st, peringkat, d) + bSk });
     return { calon: calon, kerusi: kerusi, pemilih: pemilihParti(p, d, opts) || bilPemilih(p, peringkat, opts), kolej: kolejUntuk(p, peringkat, d.jenis) };
   }
@@ -931,7 +935,7 @@
         if ((e.kod === 'perwakilan_cawangan' && mzK('tanpaWakilCawangan')) || (e.kod === 'perwakilan_sayap_cawangan' && mzK('wakilSayapDilantik'))) { return false; }   // tiada undian dalam parti ini
         return e.peringkat === pk && (e.kerusi || 0) > 0;
       }
-      return buka && e.jenis === 'jawatan' && (e.peringkat === pk || (serta && e.peringkat === serta)) && !(df && (df.dilantik || df.kumpulan === 'dilantik'));
+      return buka && e.jenis === 'jawatan' && !tiadaTanding(p, e.kod) && (e.peringkat === pk || (serta && e.peringkat === serta)) && !(df && (df.dilantik || df.kumpulan === 'dilantik'));
     });
     ent.sort(function (a, b) { return (a.peringkat === pk ? 0 : 1) - (b.peringkat === pk ? 0 : 1) || (a.jenis === 'perwakilan' ? 1 : 0) - (b.jenis === 'perwakilan' ? 1 : 0) || (b.pangkat || 0) - (a.pangkat || 0); });
     var guna = {}, tetap = {};

@@ -230,6 +230,8 @@
   function kos(p, n) { var s = S(); return s && s.kosSebenar ? s.kosSebenar(p, n) : n; }
   function ralatDana(p, n) { var s = S(); return s && s.ralatDana ? s.ralatDana(p, n) : 'Wang (MYR) tidak mencukupi.'; }
   function patchBP(bp) { var o = {}; o[ctx.kunci] = bp; return o; }
+  /** v17.49: laras Kedekatan Presiden; pulang patch (kosong jika tidak berkenaan). */
+  function larasDekat(p, n) { if (!ctx.aktif(p) || sayaPresiden(p)) { return {}; } var bp = keadaan(p); bp.dekat = clamp((Number(bp.dekat) || 0) + n, 0, 100); return patchBP(bp); }
   function simpan(bp, kesan, log, patchLain) {
     if (log && log.nama) { log = JSON.parse(JSON.stringify(log)); log.nama = tr(log.nama); }
     var patch = {}; patch[ctx.kunci] = bp; if (patchLain) { Object.keys(patchLain).forEach(function (k) { patch[k] = patchLain[k]; }); }
@@ -658,7 +660,7 @@
     if (!p || !ctx.aktif(p)) { return ''; } var bp = p[ctx.kunci]; if (!bp || !bp.pengerusi || !bp.pengerusi.pemain) { return ''; }
     return ' <span class="badge-office badge-office--mt" title="ex-officio"><span class="bo-teks"><span>' + esc(tr('Pengerusi Badan Perhubungan')) + '</span> <span data-i18n-skip>' + esc(namaNegeri(p)) + '</span></span></span>';   // v15.23: satu anak flex (dahulu "Pera k" terpotong)
   }
-  var API = { CONFIG: CONFIG, LOBI: LOBI, TINDAKAN: TINDAKAN, prosesBulan: prosesBulan, tawaranLobi: tawaranLobi, lobi: lobi, dekatiPresiden: dekatiPresiden, tindakan: tindakan,
+  var API = { larasDekat: larasDekat, CONFIG: CONFIG, LOBI: LOBI, TINDAKAN: TINDAKAN, prosesBulan: prosesBulan, tawaranLobi: tawaranLobi, lobi: lobi, dekatiPresiden: dekatiPresiden, tindakan: tindakan,
     pilihPengerusi: pilihPengerusi, lantikSemuaLain: lantikSemuaLain, senaraiLantikan: senaraiLantikan, sahkanLantikan: sahkanLantikan, lantikAjk: lantikAjk, menunggu: menunggu, status: status, htmlKad: htmlKad, lencanaHTML: lencanaHTML, lencanaData: lencanaData, htmlStruktur: htmlStruktur, htmlPusat: htmlPusat, senaraiPengerusiNegeri: senaraiPengerusiNegeri, layak: layak, negeriKecil: negeriKecil, namaNegeri: namaNegeri,
     _senaraiCalon: senaraiCalon, _keadaan: keadaan, _bil: bilBahagian, id: ctx.id, aktif: ctx.aktif, tr: tr };
   if (ctx.sayap) {

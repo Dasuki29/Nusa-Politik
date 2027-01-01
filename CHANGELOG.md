@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.49 (2027-01-01)
+- Baris 334: js/usul-tanding.js dan js/usul-tanding-ui.js. Usul tidak dipertandingkan tiga bulan sebelum pemilihan Pusat; setuju, bantah, lobi; Presiden boleh minta perlindungan atau membuka pertandingan. js/election.js: jawatan tanpa pertandingan tiada dalam kertas undi dan penyandang menang tanpa bertanding.
+- DAP, AMANAH, MUDA, BERSAMA dan parti sendiri tidak terlibat.
+- Ujian: tools/ujian-usul-tanding.js, 1 ujian unit baharu.
+
 ## v17.48 (2027-01-01)
 - Pembetulan (maklum balas pemain): kerusi Parlimen parti boleh melebihi kerusi yang ditandingi (UMNO 141 daripada 136, AMANAH 126 daripada 42). js/kerusi-parti.js hadKerusi() dipakai dalam janaNasional dan anggarKerusi; lebihan dipindah kepada rakan gabungan, kemudian lawan. MCA, MIC, PPP, AMANAH dan DAP mula daripada bahagian sendiri dalam gabungan.
 - js/wakil.js: kerusi Sarawak diagih dahulu kepada parti yang bertanding di sana.

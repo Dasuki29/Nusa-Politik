@@ -236,6 +236,8 @@ Modul utama dalam `js/`:
 | `js/beruniform.js` | Kerjaya polis dan tentera sebelum politik (v17.47) |
 | `js/peta-prn.js` | Peta PRN: undi setiap DUN dan tindakan pembangkang DUN (v17.48) |
 | `js/peta-prn-ui.js` | Kad Peta PRN dan Pembangkang di DUN (v17.48) |
+| `js/usul-tanding.js` | Mesyuarat sebelum pemilihan: jawatan dipertandingkan atau tidak (v17.49) |
+| `js/usul-tanding-ui.js` | Kad Mesyuarat sebelum pemilihan (v17.49) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.49', t:'2027-01-01', r:['Mesyuarat sebelum pemilihan parti.','A meeting before the party election.'], b:[
+      { i:'🪑', w:1, t:['Jawatan dipertandingkan atau tidak','Contested or uncontested posts'], d:['Tiga bulan sebelum pemilihan Pusat, parti mengundi sama ada jawatan tertinggi dipertandingkan.','Three months before the national party vote, members decide if top posts are contested.'] },
+      { i:'👑', w:1, t:['Jika anda Presiden','If you are President'], d:['Minta jawatan anda tidak dipertandingkan, atau buka pertandingan untuk ganjaran.','Ask for your post to go uncontested, or open the contest for a reward.'] }
+    ], f:[] },
     { v:'v17.48', t:'2027-01-01', r:['Kerusi parti dibetulkan, dan peta pilihan raya negeri.','Party seats corrected, plus a state election map.'], b:[
       { i:'⚖️', w:1, t:['Kerusi parti lebih munasabah','More realistic party seats'], d:['Parti tidak lagi menang lebih daripada kerusi yang ditandinginya. Berkuat kuasa PRU akan datang.','A party no longer wins more seats than it contests. Applies from your next election.'] },
       { i:'🗺️', w:1, ke:'tindakan:kawasan', t:['Peta PRN','State election map'], d:['Bina undi DUN demi DUN sebelum pilihan raya negeri. Kini untuk Semenanjung sahaja.','Build votes seat by seat before a state election. Peninsular states only for now.'] },
