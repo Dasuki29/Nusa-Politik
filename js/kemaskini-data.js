@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.54', t:'2027-01-02', r:['Presiden boleh melihat kerusi DUN setiap negeri.','Presidents can see state seats in every state.'], b:[
+      { i:'🗺️', w:1, ke:'tindakan:parti', t:['Kerusi DUN setiap negeri','State seats in every state'], d:['Lihat peta DUN negeri lain di Semenanjung, kemudian hantar bantuan sebelum pilihan raya.','See state seat maps across Peninsular Malaysia, then send help before an election.'] },
+      { i:'⚖️', w:1, ke:'tindakan:parti', t:['Bahagi kerusi DUN ikut negeri','Share state seats by state'], d:['Presiden parti dalam BN, PH atau PN berunding kerusi dengan rakan, 12 bulan sebelum PRU.','Party presidents in BN, PH or PN negotiate seats with partners 12 months before a general election.'] }
+    ], f:[] },
     { v:'v17.53', t:'2027-01-01', r:['Kenal penyokong sebelum melantik.','Know who supports you before appointing.'], b:[
       { i:'🟢', w:1, t:['Lencana penyokong','Supporter badges'], d:['Senarai lantikan menunjukkan siapa penyokong anda, atas pagar atau penyokong lawan.','Appointment lists show who supports you, who is undecided and who backs a rival.'] },
       { i:'⚠️', w:1, t:['Lantikan yang membuat hal','Appointees who cause trouble'], d:['Penyokong lawan mungkin membantah anda. Pujuk, beri amaran atau gugurkan.','A rival supporter may oppose you. Persuade, warn or remove them.'] }

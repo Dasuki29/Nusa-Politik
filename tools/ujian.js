@@ -8248,6 +8248,18 @@ ujian('v17.53 baris 469: lencana penyokong pada calon lantikan, rekod, hal, puju
   N.prosesBulan({}); const sl = N.senaraiLantikan(); if (sl) { betul(/data-s="\d+" data-c="\d+"/.test(N.htmlKad(L()))); betul(N.sahkanLantikan({}).ok); betul(L().pys.l.some((z) => z.src === 'lain')); }
 });
 
+ujian('v17.54 baris 472 dan 474: kerusi DUN setiap negeri, bantuan Presiden, pembahagian kerusi', () => {
+  const M = g.MyPolitikDunNegeri, NL = g.MyPolitikNegeriLain, L = () => S.loadPlayer(), pres = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], mula = (pt, x) => { P.daftar({}); P.tetap(Object.assign({ parti: pt, tahun: 2030, bulan: 9, ap: 20, jawatan: 'Presiden', jawatanList: pres }, x || {})); };
+  mula('UMNO', { jawatanList: [], jawatan: 'Ahli Biasa' }); sama(M.keadaan(L()), null, 'bukan Presiden'); mula('PBB'); sama(M.keadaan(L()), null, 'Sarawak'); mula('WARISAN'); sama(M.keadaan(L()), null, 'Sabah');
+  ['UMNO', 'PAS', 'PKR', 'DAP', 'MCA', 'PSENDIRI'].forEach((pt) => { mula(pt); const k = M.keadaan(L()), nl = NL.keadaan(L()); betul(k.l.length >= 10 && !k.l.some((z) => z.n === L().negeri), pt); k.l.forEach((z) => { const q = nl.l.filter((y) => y.n === z.n)[0], h = Math.floor(z.r.jumlah / 2); betul(q.kawan ? z.r.kawan > h : z.r.kawan < h + 1, pt + z.n + z.r.kawan); sama(z.r.kuat + z.r.sengit + z.r.sukar, z.r.jumlah); betul(z.r.anda <= z.r.kawan); }); });
+  mula('UMNO'); let r = M.buat('Perak', 'lawat'); betul(r.ok, r.ralat); sama(L().ap, 18); sama(M.jentera(L(), 'Perak'), 4); betul(/Sudah/.test(M.semak(L(), 'Perak', 'lawat'))); betul(M.buat('Kedah', 'lawat').ok && M.buat('Pahang', 'ketua').ok); betul(/Tiga negeri/.test(M.semak(L(), 'Melaka', 'lawat'))); betul(!M.semak(L(), 'Kedah', 'ketua'));
+  const kp = g.MyPolitikKewanganParti.ambil(L()); kp.dana = 1e6; P.tetap({ kparti: kp }); betul(M.buat('Perak', 'dana').ok); betul(L().kparti.dana < 1e6); sama(M.jentera(L(), 'Perak'), 9);
+  for (let b = 10; b <= 12; b++) { P.tetap({ bulan: b }); r = M.prosesBulan(); } betul(/Pahang/.test(r.peristiwa.map((z) => z.mesej).join()), JSON.stringify(r)); sama(M.jentera(L(), 'Pahang'), 6); sama(M.jentera(L(), 'Perak'), 7.5); const sb = NL.keadaan(L()); void sb;
+  const pr = g.MyPolitikPRU.getPRU(L()), i = L().tahun * 12 + L().bulan + 6; pr.tahunPRU = Math.floor((i - 1) / 12); pr.bulanPRU = (i - 1) % 12 + 1; pr.hubunganGabungan = 50; P.tetap({ pru: pr }); betul(M.buka(L())); const t0 = M.ringkas(M.kerusi(L(), 'Johor'), L()).tanding, ng = L().negeri === 'Johor' ? 'Perak' : 'Johor', a0 = M.ringkas(M.kerusi(L(), ng), L()).tanding.UMNO; void t0;
+  betul(M.bahagi(ng, 'minta').ok); sama(M.ringkas(M.kerusi(L(), ng), L()).tanding.UMNO, a0 + 2); sama(g.MyPolitikPRU.getPRU(L()).hubunganGabungan, 46); betul(M.bahagi(ng, 'minta').ok); betul(/Had/.test(M.semakBahagi(L(), ng, 'minta'))); const w0 = L().kesetiaan.perwakilan; betul(M.bahagi(ng, 'setuju').ok); sama(L().kesetiaan.perwakilan, w0 + 2); betul(/dipersetujui/.test(M.semakBahagi(L(), ng, 'beri')));
+  mula('PSENDIRI'); betul(!M.buka(L()) && !M.keadaan(L()).gab);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -244,6 +244,7 @@ Modul utama dalam `js/`:
 | `js/titik-balik.js`, `js/titik-balik-ui.js` | Titik balik automatik dan Main semula (v17.52) |
 | `js/lz-string.js` | Pustaka pemampatan lz-string 1.5.0, MIT (v17.52) |
 | `js/penyokong.js`, `js/penyokong-ui.js` | Siapa yang disokong oleh calon lantikan; lantikan yang membuat hal (v17.53) |
+| `js/dun-negeri.js`, `js/dun-negeri-ui.js` | Kerusi DUN setiap negeri, bantuan Presiden, pembahagian kerusi (v17.54) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

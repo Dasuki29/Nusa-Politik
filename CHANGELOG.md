@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.54 (2027-01-02)
+- Baris 472 dan 474: js/dun-negeri.js dan js/dun-negeri-ui.js. Presiden melihat kerusi DUN negeri Semenanjung yang lain, menghantar bantuan (Jentera negeri dikira dalam js/negeri-lain.js) dan membahagikan kerusi DUN dengan rakan.
+- Parti Sabah dan Sarawak tidak terlibat.
+- Ujian: tools/ujian-dun-negeri.js, 1 ujian unit baharu.
+
 ## v17.53 (2027-01-01)
 - Baris 469: js/penyokong.js dan js/penyokong-ui.js. Lencana 🟢🟡🔴 pada lantikan negeri (js/negeri.js) dan pegawai dilantik (js/npc.js); butang tapis; penyokong lawan boleh membuat hal atau berpaling kepada pemain.
 - Ujian: tools/ujian-penyokong.js, 1 ujian unit baharu.
