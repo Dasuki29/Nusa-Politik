@@ -55,7 +55,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   semak(!!(await pg.$('.pru-kempen [data-act="tokoh"][disabled]')) && !!(await pg.$('.pru-kempen [data-act="debat"][disabled]')), 'tokoh & debat ditutup pada hari 0');
   await pg.waitForTimeout(1500); for (let i = 0; i < 3 && await pg.$('#modal.is-open'); i++) { await pg.keyboard.press('Escape'); await pg.waitForTimeout(300); }   // peringatan sandaran penggal baharu
   await pg.addStyleTag({ content: '.toast-stack{display:none!important}' });
-  await pg.click('.pru-kempen [data-act="penamaan:sederhana"]'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => { window.__sr = []; ['penamaan', 'detik'].forEach((n) => { NusaSiaran[n] = (...a) => { window.__sr.push([n, a]); return Promise.resolve(false); }; }); }); await pg.click('.pru-kempen [data-act="penamaan:sederhana"]'); await pg.waitForTimeout(500);
   semak(await pg.evaluate(() => MyPolitikPRU.getPRU(MyPolitikSave.loadPlayer()).aktif.penamaan === 'sederhana'), 'penamaan dipilih');
   // terus ke hari ke-14
   await pg.evaluate(() => { const S = MyPolitikSave, PR = MyPolitikPRU, pru = PR.getPRU(S.loadPlayer()); pru.aktif.hari = 14; pru.aktif.campaignDaysLeft = 0; pru.aktif.awalSnap = 50; S.applyEffects({}, { kiraTindakan: false, patch: { pru } }); NusaUI.render(); });
@@ -66,6 +66,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.click('#modal [data-pilih="paca"]'); await pg.waitForTimeout(900);
   if (await pg.evaluate(() => NusaUndi3D.layak(MyPolitikSave.loadPlayer()))) { b = await bocorK('#modal'); semak(b.length === 0, 'EN: BM bocor (tawaran malam undi): ' + b.join(' | ')); await pg.click('#modal-kaki button >> nth=1'); await pg.waitForTimeout(700); }   // v16.02: tawaran 3D -> terus ke keputusan
   semak(!!(await pg.$('#modal .v78-tick')), 'kiraan langsung dalam keputusan');
+  semak(await pg.evaluate(() => window.__sr.length === 2 && window.__sr[0][0] === 'penamaan' && !!window.__sr[0][1][1] && window.__sr[1][0] === 'detik' && typeof window.__sr[1][1][0].beza === 'number' && !!window.__sr[1][1][0].tempat), 'v17.51: babak penamaan dan detik dipanggil: ' + await pg.evaluate(() => JSON.stringify(window.__sr)));
   b = await bocorK('#modal'); semak(b.length === 0, 'EN: BM bocor (keputusan):\n    ' + b.slice(0, 20).join('\n    '));
   await pg.evaluate(() => MyPolitikI18n.setLanguage('MS')); await pg.waitForTimeout(500);
   if (process.env.SKRIN) { await pg.addStyleTag({ content: SKIP }); await (await pg.$('#modal .modal__kotak, #modal > *')).screenshot({ path: process.env.SKRIN.replace(/\.png$/, '-keputusan.png') }).catch(() => {}); }

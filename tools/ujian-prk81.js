@@ -51,7 +51,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   if (process.env.SKRIN) { await pg.addStyleTag({ content: SKIP }); const el = await pg.evaluateHandle(() => [...document.querySelectorAll('.pru-kempen')].find((x) => /Kempen Kilat PRK/.test(x.textContent))); await el.asElement().screenshot({ path: process.env.SKRIN }).catch(() => {}); }
   await pg.evaluate(() => MyPolitikI18n.setLanguage('EN')); await pg.waitForTimeout(800);
   let b = await bocorK('.pru-kempen .v78'); semak(b.length === 0, 'EN: BM bocor (panel PRK):\n    ' + b.slice(0, 20).join('\n    '));
-  await pg.click('[data-pru="prk78"][data-act="penamaan:sederhana"]'); await pg.waitForTimeout(500);
+  await pg.evaluate(() => { window.__sr = []; ['penamaan', 'detik'].forEach((n) => { NusaSiaran[n] = (...a) => { window.__sr.push([n, a]); return Promise.resolve(false); }; }); }); await pg.click('[data-pru="prk78"][data-act="penamaan:sederhana"]'); await pg.waitForTimeout(500);
   semak(await pg.evaluate(() => MyPolitikPRK.getPRK(MyPolitikSave.loadPlayer()).aktif.penamaan === 'sederhana'), 'penamaan PRK');
   await pg.evaluate(() => { const S = MyPolitikSave, PK = MyPolitikPRK, prk = PK.getPRK(S.loadPlayer()); prk.aktif.hari = 7; prk.aktif.hariBaki = 0; S.applyEffects({}, { kiraTindakan: false, patch: { prk } }); NusaUI.render(); });
   await pg.waitForTimeout(500);
@@ -59,6 +59,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   b = await bocorK('#modal'); semak(b.length === 0, 'EN: BM bocor (hari mengundi PRK):\n    ' + b.slice(0, 20).join('\n    '));
   await pg.click('#modal [data-pilih="biasa"]'); await pg.waitForTimeout(900);
   semak(!!(await pg.$('#modal .v78-tick')), 'kiraan langsung dalam keputusan PRK');
+  semak(await pg.evaluate(() => window.__sr.length === 2 && window.__sr[0][0] === 'penamaan' && !!window.__sr[0][1][1] && window.__sr[1][0] === 'detik' && typeof window.__sr[1][1][0].beza === 'number' && !!window.__sr[1][1][0].tempat), 'v17.51: babak penamaan dan detik dipanggil: ' + await pg.evaluate(() => JSON.stringify(window.__sr)));
   b = await bocorK('#modal'); semak(b.length === 0, 'EN: BM bocor (keputusan PRK):\n    ' + b.slice(0, 20).join('\n    '));
   await pg.evaluate(() => MyPolitikI18n.setLanguage('MS')); await pg.waitForTimeout(400);
   await pg.click('#modal-kaki button >> nth=0'); await pg.waitForTimeout(600);

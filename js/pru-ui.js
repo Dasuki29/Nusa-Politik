@@ -140,7 +140,7 @@
       if (!id2) { return; } r = PRU.jemputTokoh(id2);
     }
     if (!r) { return; }
-    toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan();
+    toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan(); if (r.ok && x[0] === 'penamaan' && W.NusaSiaran) { var kS = PRU.getPRU(S.loadPlayer()).aktif; await W.NusaSiaran.penamaan(x[1], kS && kS.kerusi ? kS.kerusi.nama : ''); }   // v17.51
   }
   function kiraanHtml(kp) {
     if (!kp.kiraan || !kp.kiraan.length) { return ''; }
@@ -817,6 +817,7 @@
       var r = PRU.selesaikan();
       if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
       segarkan(); if (W.NusaUndi3D) { await W.NusaUndi3D.tanya(); }
+      var kS = PRU.getPRU(S.loadPlayer()).aktif; if (W.NusaSiaran && kS && kS.keputusan) { await W.NusaSiaran.detik({ menang: kS.keputusan.menang, beza: kS.keputusan.majoritiPct, tempat: kS.kerusi ? kS.kerusi.nama : '' }); }   // v17.51
     } finally { W.document.body.classList.remove('d3-sidang'); }
     await keputusan();
   }
@@ -991,7 +992,7 @@
       if (!id2) { return; } r = PK.tokohPRK(id2);
     }
     if (!r) { return; }
-    toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan();
+    toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan(); if (r.ok && x[0] === 'penamaan' && W.NusaSiaran) { await W.NusaSiaran.penamaan(x[1], a ? a.nama : ''); }   // v17.51
   }
   async function alirPRK() {
     if (sibuk || !PK) { return; }
@@ -1055,7 +1056,8 @@
     }
     var r = PK.selesaikan();
     if (!r.ok) { toast(r.ralat, 'ralat'); segarkan(); return; }
-    segarkan(); await keputusanPRK();
+    segarkan(); var kS = PK.getPRK(S.loadPlayer()).aktif; if (W.NusaSiaran && kS && kS.keputusan) { await W.NusaSiaran.detik({ menang: kS.keputusan.menang, beza: kS.keputusan.anda - kS.keputusan.lawan, tempat: kS.nama }); }   // v17.51
+    await keputusanPRK();
   }
   async function keputusanPRK() {
     var p = S.loadPlayer(), a = PK.getPRK(p).aktif;

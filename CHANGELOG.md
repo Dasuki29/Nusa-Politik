@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.51 (2027-01-01)
+- Baris 265: js/siaran.js. Sidang Media dipaparkan sebagai siaran langsung (wartawan dan pemain bergerak, penonton, reaksi).
+- Baris 358: babak Hari Penamaan Calon (PRU, PRK) dan detik keputusan (PRU, PRK, pemilihan parti). Tetapan Animasi dalam Menu; Tutup turut mematikan babak 3D.
+- Ujian: tools/ujian-siaran.js.
+
 ## v17.50 (2027-01-01)
 - Baris 309 dan 310: js/pejabat-tinggi.js dan js/pejabat-tinggi-ui.js. Nasihat projek (Pegawai khas, Pegawai kewangan), jadual ADC, tugas EXCO dan menteri, pentas antarabangsa.
 - Baris 336: js/pegawai.js + Datuk Bandar (24 bulan, RM 6,000) dan Pengerusi anak syarikat GLC (36 bulan, RM 3,500). Ahli Majlis PBT sedia ada (js/komuniti.js): RM 900 sebulan.

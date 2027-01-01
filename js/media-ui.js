@@ -54,19 +54,19 @@
 
   /* ---------- Sidang Media ---------- */
   async function sidang() {
-    var guna = 0;
+    var guna = 0, SR = W.NusaSiaran; if (SR) { SR.mula(S.loadPlayer()); }   // v17.51
     for (;;) {
       var s = M.sidangSemasa(S.loadPlayer()); if (!s) { return; }
       var q = s.soalan;
       if (W.MyPolitikSFX) { W.MyPolitikSFX.flash(); }                                  // v8.7: denyar kamera pada setiap soalan wartawan
       var id = await modal({ tajuk: s.ikon + ' ' + s.nama + ' (' + s.nombor + '/' + s.jumlah + ')',
-        isi: '<p><b>Wartawan:</b> “' + esc(q.soal) + '”</p><p class="note" style="font-size:.8rem">Isu: ' + esc(q.isu) + ' · ' + (q.jenis === 'fakta' ? 'soalan teknikal/dasar' : 'soalan emosi/kontroversi') + '</p><ul class="acara__pil">' + s.pilihan.map(function (c) { return opsi(c.id, c.nama, c.huraian, true); }).join('') + '</ul>', butang: [] });
+        isi: (SR ? SR.live(S.loadPlayer()) : '') + '<p><b>Wartawan:</b> “' + esc(q.soal) + '”</p><p class="note" style="font-size:.8rem">Isu: ' + esc(q.isu) + ' · ' + (q.jenis === 'fakta' ? 'soalan teknikal/dasar' : 'soalan emosi/kontroversi') + '</p><ul class="acara__pil">' + s.pilihan.map(function (c) { return opsi(c.id, c.nama, c.huraian, true); }).join('') + '</ul>', butang: [] });
       if (!id) { toast('Sidang media masih menunggu anda.'); segarkan(); return; }
       var r = M.jawabSidang(id);
       if (!r.ok) { toast(r.ralat, 'ralat'); return; }
-      guna += 1;
+      guna += 1; if (SR) { SR.jawab(id); }
       if (r.tamat) {
-        await modal({ tajuk: '🏁 Sidang Media Tamat: ' + r.ringkasan.gred, isi: '<p>' + esc(r.mesej) + '</p><p>Pendekatan berfakta: ' + r.ringkasan.berfakta + ' · populis: ' + r.ringkasan.populis + ' · serang balas: ' + r.ringkasan.serang + '.</p>' });
+        await modal({ tajuk: '🏁 Sidang Media Tamat: ' + r.ringkasan.gred, isi: (SR ? SR.live(S.loadPlayer()) : '') + '<p>' + esc(r.mesej) + '</p><p>Pendekatan berfakta: ' + r.ringkasan.berfakta + ' · populis: ' + r.ringkasan.populis + ' · serang balas: ' + r.ringkasan.serang + '.</p>' });
         segarkan(); return;
       }
       toast(r.mesej, r.serang ? 'ralat' : 'ok'); segarkan();

@@ -2240,8 +2240,8 @@
   }
   /** v16.31: Malam Kira Undi 3D bagi keputusan jawatan Bahagian / Pusat yang baharu (animasi sahaja). */
   async function malamKira(lama) {
-    var MG = W.MyPolitikMini, M3 = W.NusaMini3D; if (!MG || !M3 || !M3.guna()) { return; }
-    try { var k = MG.keputusanBaharu(S.loadPlayer(), lama || []); if (k) { if (W.NusaBabak3D) { await W.NusaBabak3D.main('parti'); } await M3.kira(k); } } catch (e) { /* animasi tidak kritikal */ }
+    var MG = W.MyPolitikMini, M3 = W.NusaMini3D; if (!MG) { return; }
+    try { var k = MG.keputusanBaharu(S.loadPlayer(), lama || []); if (k) { if (M3 && M3.guna()) { if (W.NusaBabak3D) { await W.NusaBabak3D.main('parti'); } await M3.kira(k); } if (W.NusaSiaran) { await W.NusaSiaran.detikParti(k); } } } catch (e) { /* animasi tidak kritikal */ }
   }
   async function kempenMini(id) {
     var M3 = W.NusaMini3D, d = E.senaraiKempen().filter(function (k) { return k.id === id; })[0], v = null; if (!d || !d.boleh) { toast(d ? d.sebab : 'Tindakan gagal.', 'ralat'); return; }

@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.51', t:'2027-01-01', r:['Siaran langsung dan animasi pilihan raya.','Live broadcast and election animations.'], b:[
+      { i:'🔴', w:1, t:['Sidang media secara langsung','Live press conferences'], d:['Wartawan dan anda bergerak di skrin. Penonton memberi reaksi ikut jawapan anda.','The reporter and you move on screen. Viewers react to your answers.'] },
+      { i:'🎉', w:1, t:['Penamaan calon dan keputusan','Nomination and results'], d:['Babak pendek pada Hari Penamaan Calon, serta ketika menang atau kalah. Boleh dilangkau.','Short scenes on Nomination Day and when you win or lose. You can skip them.'] },
+      { i:'⚙️', w:1, t:['Tetapan Animasi','Animation setting'], d:['Dalam Menu: Penuh, Saat penting sahaja atau Tutup.','In the Menu: Full, Key moments only or Off.'] }
+    ], f:[] },
     { v:'v17.50', t:'2027-01-01', r:['Pejabat pemimpin, tugas EXCO dan lantikan baharu.','Leader office, EXCO tasks and new appointments.'], b:[
       { i:'🏛️', w:1, ke:'tindakan:kerajaan', t:['Nasihat projek dan ADC','Project advice and your ADC'], d:['PM, TPM dan ketua negeri mendapat nasihat projek serta jadual acara yang disemak ADC.','PM, DPM and state leaders get project advice and an event schedule checked by an ADC.'] },
       { i:'📋', w:1, ke:'tindakan:kerajaan', t:['Tugas EXCO dan menteri','EXCO and minister tasks'], d:['Dua tugas setiap bulan ikut portfolio. Menteri juga boleh berucap di luar negara setahun sekali.','Two tasks a month by portfolio. Ministers can also speak abroad once a year.'] },
