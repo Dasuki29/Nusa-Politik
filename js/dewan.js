@@ -224,7 +224,7 @@
     if (id === 'bajet') { if (!sb.bajet) { return { ok: false, ralat: 'Bajet hanya dibentang bulan ' + CONFIG.BULAN_BAJET + ', sekali setahun.' }; } r = sb.bajet; }
     else { if (!sb.ruu.length) { return { ok: false, ralat: sb.sebabRUU || 'Tiada RUU boleh dibentang.' }; } r = cariRUU(id, p.tahun); if (!r || !sb.ruu.some(function (x) { return x.id === id; })) { return { ok: false, ralat: 'RUU tidak sah untuk portfolio anda.' }; } }
     if (r.jenis === 'bajet') { var MF = modul('MyPolitikMOF', 'mof.js'), lm = MF && MF.larasDewan ? MF.larasDewan(p) : 0; var PPMd = modul('MyPolitikPejabatPM', 'pejabat-pm.js'); lm += PPMd && PPMd.larasDewan ? PPMd.larasDewan(p) : 0; if (lm) { r = Object.assign({}, r, { asas: r.asas + lm }); } }   // v13.70: Bajet Tahunan MOF; v14.36: Bajet diluluskan PM
-    var k = kerusi(p), b = bahagiUndi(k, r.asas, r.silang, kestabilan(p)), d = getDewan(p);
+    var k = kerusi(p), b = bahagiUndi(k, r.asas, r.silang, kestabilan(p)), d = getDewan(p), SPd = modul('MyPolitikSpeakerDewan', 'speaker-dewan.js'), lr = SPd ? Math.min(b.atas, Math.round(k.jumlah * SPd.larasRUU(p))) : 0; b.sokong += lr; b.atas -= lr;   // v17.34: Speaker mesra kerajaan
     d.undi = { id: r.id, jenis: r.jenis === 'bajet' ? 'bajet' : 'ruu', tajuk: r.tajuk, kategori: r.kategori, sokong: b.sokong, atas: b.atas, bantah: b.bantah, lobi: 0, tahun: p.tahun, bulan: p.bulan };
     if (d.undi.jenis === 'bajet') { d.bajetTahun = p.tahun; } else { d.sesi = sesiKunci(p); }
     var res = simpan(d, {}, { log: { tindakan: 'dewan_bentang', nama: 'Membentang ' + r.tajuk, peringkat: 'ahli' } });
@@ -311,9 +311,9 @@
     if (PMm && PMm.daruratAktif && PMm.daruratAktif(p)) { return false; }               // darurat menyekat usul
     if (PMm && PMm.majoritiKurang && PMm.majoritiKurang(p) && idx(p) - d.tpTerakhir >= PMm.CONFIG.TP_JEDA_MAJORITI) { return true; }   // majoriti < 112
     if (idx(p) - d.tpTerakhir < CONFIG.TP.JEDA_BULAN) { return false; }
-    var rt = rating(p);
-    if (partiTunggal(p)) { return rt !== null && rt < CONFIG.TP.AMBANG; }               // v14.88: tiada rakan gabungan: hanya Tadbir Urus teruk
-    return kestabilan(p) < CONFIG.TP.AMBANG || (rt !== null && rt < CONFIG.TP.AMBANG);
+    var rt = rating(p), SPt = modul('MyPolitikSpeakerDewan', 'speaker-dewan.js'), am = CONFIG.TP.AMBANG * (SPt ? SPt.faktorTP(p) : 1);   // v17.34: Speaker menentukan kemudahan usul dibahas
+    if (partiTunggal(p)) { return rt !== null && rt < am; }               // v14.88: tiada rakan gabungan: hanya Tadbir Urus teruk
+    return kestabilan(p) < am || (rt !== null && rt < am);
   }
   /** v14.5 (maklum balas baris 52): sebab usul dikemukakan, supaya pemain faham walaupun kestabilan tinggi. */
   function sebabTP(p) {

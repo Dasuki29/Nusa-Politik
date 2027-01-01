@@ -219,6 +219,8 @@ Modul utama dalam `js/`:
 | `js/paparan.js` `pulihParlimen` | Kerusi Parlimen kekal selepas PRN Sabah / Sarawak (v17.31) |
 | `js/wakil-negeri.js`, `js/wakil-negeri-ui.js` | Ketua kerajaan negeri pilihan Presiden; kad nasihat doktor (v17.32) |
 | `js/persefahaman.js`, `js/persefahaman-ui.js` | Persefahaman dua parti besar (v17.32) |
+| `js/speaker-dewan.js`, `js/pindaan.js`, `js/dewan-baharu-ui.js` | Pemilihan Speaker, tugas Dewan Negara, pindaan Perlembagaan Persekutuan (v17.34) |
+| `js/pengawal.js`, `js/pengawal-ui.js` | Pemandu dan pengawal (v17.34) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

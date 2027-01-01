@@ -63,7 +63,7 @@
   function komposisi(p) { var k = getSN(p).kerajaan; return { kerajaan: k, lain: CONFIG.KERUSI - k, majoriti: CONFIG.MAJORITI, ada: k >= CONFIG.MAJORITI }; }
   function tambahKerajaan(p, n) { var s = getSN(p); s.kerajaan = clamp(s.kerajaan + (Number(n) || 0), 0, CONFIG.KERUSI); return s; }
   /** RUU kerajaan yang lulus di Dewan Rakyat ditangguh Dewan Negara jika kerajaan tiada majoriti Senat (js/dewan.js). */
-  function tangguhRUU(p, r) { return !komposisi(p).ada && (r || Math.random)() < CONFIG.TANGGUH_RUU; }
+  function tangguhRUU(p, r) { return !komposisi(p).ada && (r || Math.random)() < CONFIG.TANGGUH_RUU * (modul('MyPolitikSpeakerDewan', 'speaker-dewan.js') ? modul('MyPolitikSpeakerDewan', 'speaker-dewan.js').faktorTangguh(p) : 1); }   // v17.34: Menteri membentang sendiri
   function menteriSenat(p) { var k = kab(p); return !!(k && k.hasGovernmentRole && k.senatorMenteri && aktif(p)); }
   /** Senator-Menteri: jawatan kerajaan tamat bersama kerusi Senat. Pulang peristiwa atau null. */
   function lucutMenteri(p, sebab) { var k = kab(p), K = KB(); if (k && k.hasGovernmentRole && k.senatorMenteri && !adaMP(p) && K && K.lucutJawatan) { return K.lucutJawatan(sebab); } return null; }

@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v17.34 (2027-01-01)
+- Baris 449: js/speaker-dewan.js (Speaker Dewan Rakyat dan DUN, tugas Dewan Negara), js/pindaan.js (pindaan Perlembagaan Persekutuan), js/dewan-baharu-ui.js. Disambung kepada js/dewan.js (undi RUU, ambang usul tidak percaya), js/senat.js (tangguh RUU).
+- Baris 444: js/pengawal.js, js/pengawal-ui.js (pemandu, pengawal, kejadian orang ramai dan perbualan bocor).
+- Baris 451: js/jemaah-ui.js menanda dan mengunci nama yang sudah dipilih; Cekap dan Setia ditulis penuh (juga js/exco-ui.js, js/pembangkang-ui.js).
+- Baris 455: js/rizab-ui.js menerangkan Dana Rizab Kerajaan.
+- Ujian: tools/ujian-dewan-baharu.js, 1 ujian unit baharu.
+
 ## v17.33 — Dr. selepas ijazah perubatan; teks kuota parti solo (baris 446, 450)
 - **446** js/pendidikan.js `doktorPerubatan`: Ijazah Sarjana Muda Perubatan memberi "Dr."; ijazah segera tidak dikira.
 - **450** js/tukar-gabungan.js `teksKerusi`: kad profil PAS, PKR, DAP, Amanah dan BERSATU tidak lagi menyebut kuota gabungan lama.

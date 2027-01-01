@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.34', t:'2027-01-01', r:['Speaker, pindaan Perlembagaan, pemandu dan pengawal.','Speaker, constitutional amendments, driver and bodyguard.'], b:[
+      { i:'⚖️', w:1, ke:'tindakan:kerajaan', t:['Pemilihan Speaker','Choosing the Speaker'], d:['PM mengusulkan Speaker Dewan Rakyat. MB, KM atau Premier mengusulkan Speaker DUN.','The PM proposes the Dewan Rakyat Speaker. An MB, KM or Premier proposes the State Assembly Speaker.'] },
+      { i:'📜', w:1, ke:'tindakan:kerajaan', t:['Pinda Perlembagaan','Amend the Constitution'], d:['Empat usul untuk PM. Perlu dua pertiga undi di Dewan Rakyat dan Dewan Negara.','Four motions for the PM. Needs two thirds of the votes in the Dewan Rakyat and the Dewan Negara.'] },
+      { i:'🚘', w:1, ke:'tindakan:kerajaan', t:['Pemandu dan pengawal','Driver and bodyguard'], d:['Guna lantikan kerajaan secara percuma, atau lantik orang sendiri dengan gaji.','Use the government appointees for free, or hire your own people.'] }
+    ], f:[['Nama yang sudah dipilih dalam kabinet kini ditanda ✓ dan dikunci.','Names already chosen for the cabinet are now marked ✓ and locked.'],['"K80 · S55" kini ditulis penuh: Cekap 80 · Setia 55.','"K80 · S55" is now written in full.'],['Kad Dana Rizab Kerajaan kini menerangkan apa itu dana rizab.','The Government Reserve Fund card now explains what the fund is.']] },
     { v:'v17.33', t:'2027-01-01', r:['Gelaran doktor','Doctor title'], b:[
       { i:'🩺', w:1, ke:'profil:peribadi', t:['Ijazah Perubatan memberi Dr.','A Medicine degree gives Dr.'], d:['Gelaran Dr. muncul sebaik tamat Ijazah Sarjana Muda Perubatan. Watak yang sudah ada ijazah itu turut mendapatnya.','The Dr. title appears once you finish a Bachelor of Medicine. Characters who already have one get it too.'] }
     ], f:[['Butang Teruskan jauh lebih pantas, terutamanya di telefon.','The Continue button is much faster, especially on phones.'],['Teks kuota tidak lagi muncul selepas parti keluar daripada gabungan.','Quota text no longer shows after a party leaves its coalition.']] },

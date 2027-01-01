@@ -7967,6 +7967,33 @@ ujian('v17.33 baris 446, 450: ijazah perubatan memberi Dr.; parti yang keluar ga
   const T = g.MyPolitikTukarGabungan; P.tetap({ parti: 'PAS', tg: null }); sama(T.teksKerusi(L()), null); P.tetap({ tg: { parti: 'PAS', kini: { kod: 'SOLO', i: 1 }, rekod: [] } }); betul(/tiada kuota/.test(T.teksKerusi(L()))); P.tetap({ tg: { parti: 'PAS', kini: { kod: 'BN', i: 1, kuota: 80 }, rekod: [] } }); betul(/BN/.test(T.teksKerusi(L())));
 });
 
+ujian('v17.34 baris 444, 449, 451: Speaker, pindaan Perlembagaan, pemandu dan pengawal', () => {
+  const L = () => S.loadPlayer(), M = g.MyPolitikSpeakerDewan, Q = g.MyPolitikPindaan, W = g.MyPolitikPengawal, K = g.MyPolitikKabinet, PM = g.MyPolitikPemerintah, asalK = PM.kuasa, asalS = PM.sementara;
+  const J = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], kab = (r, n) => ({ hasGovernmentRole: true, roleLevel: r, portfolioName: n, governanceRating: 70, sejarah: [] }), kn = { tahun: 2031, bulan: 3, BN: 125, PH: 50, PN: 40, LAIN: 7, jumlah: 222, kerajaanBN: true };
+  const mula = (o) => { P.kosongkan(); P.daftar({}); P.tetap(Object.assign({ parti: 'UMNO', negeri: 'Johor', tahun: 2032, bulan: 4, ap: 30, myr: 500000, reputasi: 50, jawatan: 'Presiden', jawatanList: J, kerusiNasional: kn, kabinet: kab('PERDANA_MENTERI', 'Perdana Menteri') }, o)); };
+  PM.kuasa = () => ({ kami: true, kerusi: 125, jumlah: 222 }); PM.sementara = () => false;
+  try {
+    mula({}); sama(M.perlu(L()), 'dr'); const c = M.calon(L(), 'dr'); sama(c.length, 3); sama(new Set(c.map((z) => z.nama)).size, 3); betul(c[0].adil > c[2].adil && c[2].adil > c[1].adil); betul(M.restu(L(), 'dr', 'adil'), 'Presiden sendiri');
+    const u = M.usul('mesra', { rng: () => 0.5 }); betul(u.ok && u.lulus, u.ralat); sama(M.perlu(L()), ''); sama(M.larasRUU(L()), 0.05); sama(M.faktorTP(L()), 0.6); betul(!M.usul('adil').ok);
+    mula({}); betul(M.usul('adil', { rng: () => 0.5 }).lulus); sama(L().reputasi, 52); sama(M.larasRUU(L()), 0); betul(M.faktorTP(L()) > 1);
+    PM.kuasa = () => ({ kami: true, kerusi: 90, jumlah: 222 }); mula({}); const t = M.usul('mesra', { rng: () => 0 }); betul(t.ok && !t.lulus); sama(K.getKabinet(L()).governanceRating, 65); sama(M.perlu(L()), 'dr'); PM.kuasa = () => ({ kami: true, kerusi: 125, jumlah: 222 });
+    mula({ jawatan: 'Naib Presiden', jawatanList: [] }); const mahu = ['adil', 'mesra', 'neutral'].find((z) => !M.restu(L(), 'dr', z)); betul(!!mahu); betul(M.yakin(mahu, { rng: () => 0 }).setuju); betul(M.restu(L(), 'dr', mahu)); sama(L().ap, 29);
+    mula({}); M.prosesBulan(); P.tetap({ bulan: 7 }); const a = M.prosesBulan(); sama(a.peristiwa.length, 1); sama(M.semasa(L(), 'dr').id, 'neutral');
+    mula({ kabinet: kab('MENTERI_BESAR', 'Menteri Besar') }); sama(M.perlu(L()), 'dun'); mula({ kabinet: kab('MENTERI_PENUH', 'Menteri Kesihatan') }); sama(M.perlu(L()), ''); betul(M.tugasDN('jawab').ok); sama(L().reputasi, 51); betul(!M.tugasDN('jawab').ok); betul(M.tugasDN('bentang').ok); sama(M.faktorTangguh(L()), 0.5); P.tetap({ bulan: 5 }); betul(!M.tugasDN('bentang').ok); P.tetap({ tahun: 2033 }); sama(M.faktorTangguh(L()), 1);
+    /* pindaan */
+    mula({}); const asal = Q.asas(L()); betul(asal > 120 && asal < 148, 'undi asas ' + asal); betul(Q.mula('penggal').ok); betul(!Q.mula('borneo').ok); betul(Q.cari('runding', { rng: () => 0 }).ok); betul(!Q.cari('runding').ok); Q.cari('terima'); Q.cari('kempen'); sama(Q.keadaan(L()).usul.undi, asal + 25);
+    let r = Q.undi({ rng: () => 0.5 }); betul(r.lulus, r.mesej); sama(Q.keadaan(L()).usul.fasa, 'dn'); betul(Q.bentang().ok); let x = L().pnd; x.usul.undiDN = 55; P.tetap({ pnd: x }); const rep = L().reputasi; r = Q.undi({ rng: () => 0.5 }); betul(r.siap, r.mesej); sama(L().reputasi, rep + 5); sama(Q.keadaan(L()).bakiPM, 120); betul(!Q.mula('borneo').ok, 'rehat 24 bulan');
+    x = L().pnd; x.bulanPM = 119; P.tetap({ pnd: x }); const z = Q.prosesBulan(); betul(z.peristiwa.length > 0); betul(!K.getKabinet(L()).hasGovernmentRole, 'had 10 tahun');
+    mula({}); Q.mula('pendakwa'); const kalah = Q.undi({ rng: () => 0.5 }); betul(kalah.ok && !kalah.lulus); sama(K.getKabinet(L()).governanceRating, 62); betul(/12 bulan/.test(Q.keadaan(L()).semak));
+    mula({}); P.tetap({ pnd: { lulus: [], usul: { id: 'sempadan', fasa: 'tunggu', undi: 160, guna: {}, mula: 2032 * 12 + 4, i: 2032 * 12 + 4, dr: [160, 62], dn: [50, 20] } } }); sama(Q.prosesBulan({ rng: () => 0 }).peristiwa.length, 0); P.tetap({ bulan: 6 }); betul(/Majlis Raja-Raja memberi/.test(Q.prosesBulan({ rng: () => 0 }).peristiwa[0].mesej)); sama(Q.keadaan(L()).lulus.length, 1);
+    mula({ kabinet: kab('MENTERI_PENUH', 'Menteri Kesihatan') }); sama(Q.keadaan(L()), null); betul(!Q.mula('penggal').ok);
+    /* pemandu dan pengawal */
+    sama(W.calon(L(), 'pemandu').length, 3); const nm = W.calon(L(), 'pemandu')[0].nama; betul(W.lantik('pemandu', 'kawasan').ok); sama(L().pgw.pemandu.nama, nm); const d = L().myr; P.tetap({ bulan: 5 }); W.prosesBulan({ rng: () => 0.99 }); betul(L().myr < d, 'gaji'); const ak = L().kesetiaan.akarUmbi; P.tetap({ bulan: 7 }); W.prosesBulan({ rng: () => 0.99 }); sama(L().kesetiaan.akarUmbi, ak + 1);
+    let w = L().pgw; w.pemandu.setia = 40; P.tetap({ pgw: w }); W.prosesBulan({ rng: () => 0.99 }); sama(L().pgw.isu.id, 'bocor'); betul(W.jawab('bual').ok); sama(L().pgw.isu, null); betul(L().pgw.pemandu.setia > 50); P.tetap({ myr: 10 }); W.prosesBulan({ rng: () => 0.99 }); sama(L().pgw.pemandu, null, 'gaji tidak dibayar');
+    W.prosesBulan({ rng: () => 0 }); sama(L().pgw.isu.id, 'serbu'); betul(W.jawab('layan').ok); P.tetap({ kabinet: null }); W.prosesBulan(); sama(L().pgw, null); sama(W.keadaan(L()), null);
+  } finally { PM.kuasa = asalK; PM.sementara = asalS; }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

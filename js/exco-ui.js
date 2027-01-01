@@ -27,7 +27,7 @@
       '<p class="note">Setiap EXCO mesti ADUN kerajaan negeri. Calon terbaik sudah dipilih untuk setiap portfolio. Tukar mana-mana yang anda mahu, kemudian sahkan sekali.</p><table class="ng-jadual ex-jadual"><tbody>';
     n.slot.forEach(function (s) {
       h += '<tr><th>' + esc(s.ikon) + ' <span>' + esc(s.portfolio) + '</span></th><td><select data-exs="' + esc(s.id) + '">' + s.calon.map(function (c, i) {
-        var t = c.nama + ' · ' + c.dun + ' · ' + c.parti + (c.jenis === 'rakan' ? ' 🤝' : '') + ' · K' + c.kecekapan + ' S' + c.kesetiaan + (c.wanita ? ' ♀' : '') + (c.pencabar ? ' ⚠️' : '') + (c.kanan ? ' 🎖️' : '') + (i === 0 ? ' ★' : '');
+        var t = c.nama + ' · ' + c.dun + ' · ' + c.parti + (c.jenis === 'rakan' ? ' 🤝' : '') + ' · ' + (W.MyPolitikI18n && W.MyPolitikI18n.getLanguage() === 'EN' ? ['Skill ', 'Loyalty '] : ['Cekap ', 'Setia '])[0] + c.kecekapan + ' · ' + (W.MyPolitikI18n && W.MyPolitikI18n.getLanguage() === 'EN' ? ['Skill ', 'Loyalty '] : ['Cekap ', 'Setia '])[1] + c.kesetiaan + (c.wanita ? ' ♀' : '') + (c.pencabar ? ' ⚠️' : '') + (c.kanan ? ' 🎖️' : '') + (i === 0 ? ' ★' : '');
         return '<option value="' + esc(c.id) + '"' + (n.pilih[s.id] === c.id ? ' selected' : '') + ' data-i18n-skip>' + esc(t) + '</option>';
       }).join('') + '</select></td></tr>';
     });

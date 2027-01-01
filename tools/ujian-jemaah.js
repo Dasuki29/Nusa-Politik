@@ -23,9 +23,8 @@ const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.spl
       const sel = await pg.$$('.jm-kad select[data-jm-port]');
       for (let i = 0; i < 8; i++) { const v = await sel[i].evaluate((e, i) => e.options[i + 1].value, i); await sel[i].selectOption(v); }
       await pg.evaluate(() => { document.querySelector('.jm-lain').open = true; });
-      const dup = await sel[1].evaluate((e) => e.value); await sel[8].selectOption(dup); await pg.waitForTimeout(150);
-      if (!/(Seorang hanya boleh memegang satu jawatan|one post)/.test(await (await pg.$('.jm-kad')).textContent())) { gagal.push('amaran duplikat tiada'); }
-      await sel[8].selectOption(''); await pg.waitForTimeout(100);
+      const dup = await sel[1].evaluate((e) => e.value); const kunci = await sel[8].evaluate((e, v) => { const o = [...e.options].find((z) => z.value === v); return !!o && o.disabled && /^✓/.test(o.textContent); }, dup);   // v17.34 (baris 451): nama yang sudah dipilih dikunci
+      if (!kunci) { gagal.push('nama yang sudah dipilih tidak dikunci'); }
       await sel[0].selectOption('saya'); await pg.waitForTimeout(150); if (await pg.$('[data-jm-kanan="Menteri Kewangan"]')) { gagal.push('PM merangkap tidak boleh menjadi Menteri Kanan'); }
       await pg.selectOption('[data-jm-tpm2]', 't:b'); await pg.waitForTimeout(150); await pg.selectOption('[data-jm-tpm2p]', 'Menteri Kemajuan Desa dan Wilayah'); await pg.waitForTimeout(150); await pg.click('[data-jm-kanan="Menteri Pendidikan"]'); await pg.waitForTimeout(150);
       if (!(await pg.$('[data-jm-kanan="Menteri Pendidikan"].is-on'))) { gagal.push('Menteri Kanan tidak ditanda'); } if (!(await pg.$('.jm-rk'))) { gagal.push('permintaan rakan tiada'); } if (out) { await (await pg.$('.jm-kad')).screenshot({ path: out + '/jm-penuh.png' }); }

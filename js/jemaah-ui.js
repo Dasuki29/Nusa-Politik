@@ -38,7 +38,11 @@
     if (n.duplikat.length) { h += '<p class="note jm-amaran">⚠️ Seorang hanya boleh memegang satu jawatan: ' + esc(n.duplikat.join(', ')) + '.</p>'; }
     return h;
   }
-  function labelCalon(c) { return (c.jenis === 'anda' ? c.jawatan + ': ' : /^ketua_/.test(c.kat) ? 'Ketua: ' : '') + c.nama + ' · K' + c.kecekapan + ' · S' + c.kesetiaan + (c.pencabar ? ' · Pencabar' : ''); }
+  function lbl() { return (W.MyPolitikI18n && W.MyPolitikI18n.getLanguage() === 'EN' ? ['Skill ', 'Loyalty '] : ['Cekap ', 'Setia ']); }
+  function labelCalon(c) { var z = lbl(); return (c.jenis === 'anda' ? c.jawatan + ': ' : /^ketua_/.test(c.kat) ? 'Ketua: ' : '') + c.nama + ' · ' + z[0] + c.kecekapan + ' · ' + z[1] + c.kesetiaan + (c.pencabar ? ' · Pencabar' : ''); }
+  /** v17.34 (baris 451): jawatan yang sudah diberi kepada calon ini ('' = belum). Nama yang sudah dipilih dikunci dalam senarai lain. */
+  function sudahPilih(id, nm) { if (!pilih || !id || id === 'saya') { return ''; } if (pilih.tpm === id || pilih.tpm2 === id) { return 'TPM'; } var m = pilih.m || {}, k; for (k in m) { if (m[k] === id && k !== nm) { return k.replace(/^Menteri /, ''); } } return ''; }
+  function tandaPilih() { Array.prototype.forEach.call(W.document.querySelectorAll('.jm-kad select[data-jm-port] option'), function (o) { if (!o.value || o.value === 'saya') { return; } var sl = o.closest('select'), z = sudahPilih(o.value, sl.getAttribute('data-jm-port')), a = o.getAttribute('data-asal') || o.textContent; o.setAttribute('data-asal', a); o.disabled = !!z && sl.value !== o.value; o.textContent = z ? '✓ ' + a + ' (' + z + ')' : a; }); }
   function pn(k) { return k === 'GERAKAN' ? 'Gerakan' : k === 'RAKAN' ? 'Rakan' : k; }
   function sk(x) { return '<span data-i18n-skip data-jenama-skip>' + esc(x) + '</span>'; }
   function pilihan(k, nilaiKini, auto, nm) {
@@ -47,7 +51,7 @@
     ['rakan', 'borneo'].forEach(function (j) { var l = kt(j).concat(k[j]), ps = l.map(function (c) { return c.parti; }).filter(function (z, i, a) { return z && a.indexOf(z) === i; }); if (!ps.length) { kump.push([J.JENIS_LABEL[j], l]); } ps.forEach(function (z) { kump.push([pn(z), l.filter(function (c) { return c.parti === z; })]); }); });   // v17.04: ikut parti
     kump.push(['🎓 Teknokrat', k.teknokrat || []]);
     return '<option value="">' + (auto ? 'Automatik' : '— Pilih —') + '</option>' + (nm === 'Menteri Kewangan' ? '<option value="saya"' + (nilaiKini === 'saya' ? ' selected' : '') + '>👑 Saya sendiri (merangkap PM)</option>' : '') + kump.map(function (g) {
-      return '<optgroup label="' + esc(g[0]) + '">' + g[1].filter(function (c) { return !agama || J.orangIslam(c.nama); }).map(function (c) { return '<option value="' + esc(c.id) + '"' + (nilaiKini === c.id ? ' selected' : '') + '>' + esc(labelCalon(c)) + '</option>'; }).join('') + '</optgroup>';
+      return '<optgroup label="' + esc(g[0]) + '">' + g[1].filter(function (c) { return !agama || J.orangIslam(c.nama); }).map(function (c) { var z = sudahPilih(c.id, nm); return '<option value="' + esc(c.id) + '" data-asal="' + esc(labelCalon(c)) + '"' + (nilaiKini === c.id ? ' selected' : z ? ' disabled' : '') + '>' + esc((z ? '✓ ' : '') + labelCalon(c) + (z ? ' (' + z + ')' : '')) + '</option>'; }).join('') + '</optgroup>';
     }).join('');
   }
   /* v17.04: permintaan rakan, TPM kedua dan portfolio TPM, Menteri Kanan, runding */
@@ -135,7 +139,7 @@
   function segar(penuh, t) {
     var p = S.loadPlayer(), D = W.document, box = D.querySelector('[data-jm-meter]'), kd = box && box.closest('.jm-kad'); if (!kd) { return; }
     if (penuh) { var sf = t && ['data-jm-tpm2p', 'data-jm-tpmp', 'data-jm-tpm2', 'data-jm-tpm', 'data-jm-kanan', 'data-jm-tim', 'data-jm-pujuk'].filter(function (x) { return t.hasAttribute(x); })[0], v = sf ? t.getAttribute(sf) : ''; kd.outerHTML = kadBentuk(p); var f = sf && D.querySelector('.jm-kad [' + sf + (v ? '="' + v + '"' : '') + ']' + (sf === 'data-jm-tpm' ? ':checked' : '')); if (f) { f.focus({ preventScroll: true }); } return; }
-    box.innerHTML = htmlMeter(p); D.querySelector('[data-jm-semak]').innerHTML = htmlSemak(p); D.querySelector('[data-jm-rakan]').innerHTML = htmlRakan(p); D.querySelector('[data-jm-runding]').innerHTML = htmlRunding(p);
+    tandaPilih(); box.innerHTML = htmlMeter(p); D.querySelector('[data-jm-semak]').innerHTML = htmlSemak(p); D.querySelector('[data-jm-rakan]').innerHTML = htmlRakan(p); D.querySelector('[data-jm-runding]').innerHTML = htmlRunding(p);
     if (t) { var nm = t.getAttribute('data-jm-port'), x = D.createElement('div'); x.innerHTML = baris(J.kolam(p), nm, true); t.closest('.jm-port').firstElementChild.innerHTML = x.querySelector('.jm-port').firstElementChild.innerHTML; }
   }
   W.document.addEventListener('click', function (ev) {

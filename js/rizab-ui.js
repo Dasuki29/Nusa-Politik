@@ -15,6 +15,7 @@
     var r = RZ.ringkasan(p); if (!r) { return ''; }
     var C = RZ.CONFIG, A = C.AUDIT, P9 = C.S409;
     var h = '<section class="card rz-kad"><h2 class="card__title">🏦 Dana Rizab Kerajaan</h2>' +
+      '<p class="note"><b>Apakah ini?</b> <span>Dana rizab ialah simpanan kerajaan untuk kecemasan, bukan wang anda.</span> <span>Semua pilihan mengambil wang di bawah ialah rasuah.</span> <span>Anda boleh abaikan kad ini tanpa sebarang kesan.</span></p>' +   // v17.34 (baris 455)
       (r.jawatan ? '<div class="kv"><span>Jawatan</span><b data-i18n-skip>' + esc(r.jawatan) + '</b></div>' : '') +
       '<div class="kv"><span>Akses</span><b>' + esc(r.sumber) + ' · had ' + rm(r.had) + '</b></div>' +
       '<div class="kv"><span>Risiko SPRM</span><b class="neg">' + r.risiko + '%</b></div>' +

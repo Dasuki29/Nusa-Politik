@@ -23,7 +23,7 @@
     h += '<p class="note">Lantik 8 Menteri Bayangan daripada struktur parti. Kecekapan purata menambah kesan Naratif (×1.0 hingga ×1.3); pemimpin dilantik: Sokongan AJK +2.</p>';
     h += J.CONFIG.UTAMA.map(function (nm) {
       return '<label class="jm-port"><span>' + esc(nm.replace(/^Menteri /, '')) + '</span><select data-pbg-port="' + esc(nm) + '"><option value="">— Pilih —</option>' + kol.map(function (c) {
-        return '<option value="' + esc(c.id) + '"' + (pilihB[nm] === c.id ? ' selected' : '') + '>' + esc(c.jawatan + ': ' + c.nama + ' · K' + c.kecekapan) + '</option>';
+        return '<option value="' + esc(c.id) + '"' + (pilihB[nm] === c.id ? ' selected' : '') + '>' + esc(c.jawatan + ': ' + c.nama + ' · ' + (W.MyPolitikI18n && W.MyPolitikI18n.getLanguage() === 'EN' ? ['Skill ', 'Loyalty '] : ['Cekap ', 'Setia '])[0] + c.kecekapan) + '</option>';
       }).join('') + '</select></label>';
     }).join('');
     h += '<div class="jm-meter__t" style="margin-top:6px" data-pbg-nilai><span>Kecekapan Kabinet Bayangan</span><b>' + (n.bil ? n.kecekapan + ' → ×' + n.pengganda : '–') + '</b></div>';
