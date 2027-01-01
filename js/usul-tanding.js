@@ -18,13 +18,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function E() { return modul('MyPolitikElection', 'election.js'); }
   function J() { return modul('MyPolitikJawatan', 'jawatan.js'); }
   var CONFIG = { KOD: { presiden: { ikon: '👑', p: 0.65 }, naib_presiden_kanan: { ikon: '🎖️', p: 0.4 }, timbalan_presiden: { ikon: '🥈', p: 0.5 }, naib_presiden: { ikon: '🥉', p: 0.15 } }, TANPA: /^(BERSAMA|PSENDIRI|DAP|AMANAH|MUDA)$/, AWAL: 3, ASAS: 56, RAWAK: 9, LOBI: { ap: 1, undi: 6, maks: 3 }, LINDUNG: 2, SETUJU: 5, BANTAH: { akar: 3, dekat: -8 }, LULUS: { ajk: 5, integriti: -3 }, BUKA: 6 };

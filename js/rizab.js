@@ -109,7 +109,7 @@
   function habiskanYayasan() { var p = S().loadPlayer(), x = getR(p); if (!x.yayasan) { return; } x.yayasan = 0; S().applyEffects({}, { kiraTindakan: false, patch: { rizab: x } }); }
   function peluangAudit(p) { var A = CONFIG.AUDIT, n = buktiRizab(p); return n ? clamp(A.asas + A.perJuta * Math.floor(n / 1e6), 0, A.maks) : 0; }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.rizab) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = []; if (!p || p.tamat || !p.rizab) { return { peristiwa: ev }; }
     var Sp = SP(); if (!Sp || (Sp.dipenjara && Sp.dipenjara(p))) { return { peristiwa: ev }; }
     var n = buktiRizab(p), x = getR(p), rng = (o && o.rng) || Math.random, A = CONFIG.AUDIT, M = CONFIG.MAKLUMAT, kes = {}, naik = 0;

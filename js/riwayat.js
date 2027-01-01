@@ -22,7 +22,6 @@
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function thn(i) { return Math.floor((i - 1) / 12); }
-  function istilah(parti, s) { var P = modul('MyPolitikParti', 'parti.js'), L = cuba(function () { return P.info(parti).istilah; }, null); if (!L || !s) { return s; } for (var j = 0; j < L.length; j++) { s = s.replace(L[j][0], L[j][1]); } return s; }
 
   var KERAJAAN = { PERDANA_MENTERI: { n: 'Perdana Menteri', ik: '👑', w: 10 }, TIMBALAN_PM: { n: 'Timbalan Perdana Menteri', ik: '🤝', w: 9 }, MENTERI_PENUH: { ik: '💼', w: 7 },
     TIMBALAN_MENTERI: { ik: '💼', w: 5 }, MENTERI_BESAR: { ik: '🏞️', w: 8 }, EXCO_NEGERI: { ik: '🏞️', w: 5 } };

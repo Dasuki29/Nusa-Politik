@@ -25,7 +25,6 @@
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
-  function rng(o) { return (o && o.rng) || Math.random; }
 
   var CONFIG = {
     TAWAR: { kuota: { ikon: '💺', nama: 'Kuota kerusi PRU', mata: 20 }, menteri: { ikon: '🏛️', nama: 'Satu jawatan menteri', mata: 18 }, dana: { ikon: '💰', nama: 'Dana parti', mata: 10, myr: 500000 }, dasar: { ikon: '📜', nama: 'Terima satu dasar mereka', mata: 12 } },
@@ -105,7 +104,7 @@
   }
   function belum(p, a) { var kj = p.kerusiNasional && p.kerusiNasional.kerajaan; return Object.keys(a.janji || {}).filter(function (t) { return a.janji[t] === 0 && (t !== 'menteri' || kj); }); }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.pikat) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S() && S().loadPlayer(), ev = []; if (!p || p.tamat || !p.pikat) { return { peristiwa: ev }; } var x = ambil(p), i = idx(p), r = (o && o.rng) || S().rngBerbenih(String(p.id) + '|pikatB|' + i), q = PR().getPRU(p), kes = {}, patch = {}, G0 = g(p), ubah = false;
     function kata(m, u) { ev.push({ jenis: u ? 'pikat_parti' : 'tg', mesej: m }); }
     function tamat(h) { x.fasa = 'tamat'; x.hasil = h; x.tunggu = i + CONFIG.GAGAL.tunggu; kes.reputasi = (kes.reputasi || 0) + CONFIG.GAGAL.reputasi; ubah = true; }

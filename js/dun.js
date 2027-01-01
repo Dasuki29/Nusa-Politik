@@ -129,7 +129,7 @@
     atas = Math.min(atas, k.jumlah - sokong);
     return { sokong: sokong, atas: atas, bantah: k.jumlah - sokong - atas };
   }
-  function skala(k) { return Math.max(1, Math.round(2 * k.jumlah / 222 * 4) / 4); }       // lobi lebih kecil kerana DUN kecil
+      // lobi lebih kecil kerana DUN kecil
   function tambahLobi(r, k, a, b) { return Math.max(1, Math.round(antara(r, a, b) * k.jumlah / 222 * 2)); }
   function mulaBentang(id) {
     var p = S().loadPlayer(), sb = senaraiBentang(p), r = null;

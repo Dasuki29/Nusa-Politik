@@ -27,7 +27,7 @@
     var d = D.createElement('details'); d.className = 'ss-b'; d.setAttribute('data-ss', id); d.open = auto() || (Object.prototype.hasOwnProperty.call(st, id) ? !!st[id] : !!buka);
     var s = D.createElement('summary'), i = D.createElement('span'), t = D.createElement('span'), b = D.createElement('b'), k = D.createElement('span');
     i.className = 'ss-i'; i.setAttribute('aria-hidden', 'true'); i.textContent = ikon; t.className = 'ss-t'; b.innerHTML = asal.innerHTML; if (m && b.firstChild && b.firstChild.nodeType === 3) { b.firstChild.nodeValue = b.firstChild.nodeValue.replace(EMOJI, ''); }
-    if (nT) { b.textContent = nT; }
+    if (nT) { b.textContent = nT.replace(EMOJI, ''); }   // v17.58: ikon tidak lagi berganda
     t.appendChild(b); if (nK) { var sk = D.createElement('small'); sk.textContent = nK; t.appendChild(sk); } else if (h && label) { var sm = D.createElement('small'); sm.innerHTML = label.innerHTML; if (sm.firstChild && sm.firstChild.nodeType === 3) { sm.firstChild.nodeValue = sm.firstChild.nodeValue.replace(EMOJI, ''); } t.appendChild(sm); }
     k.className = 'ss-k'; k.textContent = 'Buka'; s.appendChild(i); s.appendChild(t); s.appendChild(k);
     if (kad.hasAttribute('data-jenama-skip')) { d.setAttribute('data-jenama-skip', ''); }

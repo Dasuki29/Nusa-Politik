@@ -51,7 +51,6 @@
     var patch = { ppp: m }; if (patchTambah) { for (var k in patchTambah) { patch[k] = patchTambah[k]; } }
     return S().applyEffects(kesan || {}, { kiraTindakan: !!(log && log.kira), patch: patch, log: log && log.nama ? { tindakan: log.tindakan || 'ppp', nama: log.nama, peringkat: log.peringkat || 'ahli' } : undefined });
   }
-  function pegang(p, kod) { var J0 = J(); return !!(J0 && J0.pegang && J0.pegang(p, kod)); }
   function pangkat(p) { var J0 = J(); return J0 ? Math.max(J0.pangkatTertinggi(p, 'utama'), Number(p.pangkatUtamaLalu) || 0) : 0; }
   function sekarang(p) { return idx(p.tahun, p.bulan); }
   function kodPL(p) { var k = p && p.kod && p.kod.parlimen; return k ? 'P.' + String(parseInt(k, 10)).padStart(3, '0') : null; }
@@ -201,7 +200,7 @@
   }
 
   /* ---------- Bulanan (rantaian kalendar) ---------- */
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var r = (o && o.rng) || Sv.rngBerbenih(String(p.id) + '|ppp|bulan|' + sekarang(p)), m = st(p), kes = {}, now = sekarang(p), C = CONFIG, patch = null, msj = [];

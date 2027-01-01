@@ -32,7 +32,6 @@
   var rngLalai = Math.random;
   function rng(o) { return (o && o.rng) || rngLalai; }
   function antara(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
-  function salin(o) { return JSON.parse(JSON.stringify(o)); }
 
   var CONFIG = {
     JUMLAH: 222, AMBANG: 112,

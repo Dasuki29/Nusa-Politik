@@ -113,7 +113,7 @@
     return h.ok ? { ok: true, mesej: d.nama.replace(/^\S+ /, '') + ' di ' + s.n.nama + ': Kekuatan Parti +' + tambah + (d.ahli ? ', Ahli +' + d.ahli : '') + '.' } : { ok: false, ralat: h.ralat };
   }
   /** Bulanan (calendar.js): bonus biasa susut 1 setiap 3 bulan. */
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.gerakan) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p || p.tamat || !p.gerakan) { return { peristiwa: [] }; }
     var g = getG(p), kini = idx(p); if (g.susut == null) { g.susut = kini; }
     if (kini - g.susut < CONFIG.SUSUT_BULAN) { return { peristiwa: [] }; }

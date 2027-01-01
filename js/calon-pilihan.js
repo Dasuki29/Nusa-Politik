@@ -15,13 +15,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function PR() { return modul('MyPolitikPRU', 'pru.js'); }
   function presiden(p) { return !!(p && !p.tamat && PR().adalahPresiden(p)); }
   var CONFIG = { BUKA: 12, MAKS: 3, AP: 1, UMUR: 18, BANTAH: { jumpa: { ikon: '🗣️', nama: 'Jumpa Ketua Bahagian', nota: 'Bantahan reda', ap: 2 }, beri: { ikon: '🎁', nama: 'Beri jawatan lain', nota: 'Perwakilan +2', rm: 50000, perwakilan: 2 }, terus: { ikon: '⚡', nama: 'Teruskan', nota: 'Risiko calon Bebas 30%' } }, BEBAS: 0.3, KELUARGA: -4, ORANG: -2, KALAH: -5, MENANG: 1, SUSUT: 0.4, JUMPA: { ap: 1, setia: 8 }, PASTI: 60, GOYAH: 40, HAD: 10 };
@@ -57,7 +55,7 @@
   function jumpa(i) { var p = S().loadPlayer(), e = semakJumpa(p, i); if (e) { return gagal(e); } var x = X(p), y = x.orang[i]; y.jumpa = idx(p); y.setia = clamp(y.setia + CONFIG.JUMPA.setia, 0, 100); var r = simpan(x, { ap: -CONFIG.JUMPA.ap }, 'Berjumpa ' + y.nama); return r.ok ? { ok: true, mesej: 'Setia +' + CONFIG.JUMPA.setia + '.' } : gagal(r); }
   /** js/dewan.js: bilangan ahli Parlimen yang pasti menyokong anda. */
   function pasti(p) { return p && p.cpl ? X(p).orang.filter(function (y) { return y.jenis === 'MP' && y.setia >= CONFIG.PASTI; }).length : 0; }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.cpl) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = [], x, kn, r, kes = {}, patch = {}, pw = 0; if (!p || p.tamat || !p.cpl) { return { peristiwa: ev }; } x = X(p); kn = p.kerusiNasional; r = (o && o.rng) || S().rngBerbenih(String(p.id) + '|cplB|' + idx(p));
     if (x.parti && x.parti !== p.parti) { simpan(null); return { peristiwa: ev }; } x.parti = p.parti;
     if (x.l.length && kn && !PR().getPRU(p).aktif && kn.tahun * 12 + kn.bulan > x.l[0].i) {

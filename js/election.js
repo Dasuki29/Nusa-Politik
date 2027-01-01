@@ -112,7 +112,7 @@
   }
   function mcaP(p0) {
     if (!S || !S.loadPlayer) { return null; }
-    var p = p0 || null; if (!p) { try { p = S.loadPlayer(); } catch (e2) { p = null; } }
+    var p = p0 || null; if (!p) { try { p = S.intip ? S.intip() : S.loadPlayer(); } catch (e2) { p = null; } }
     if (!p || (p.parti !== 'MCA' && p.parti !== 'MIC' && p.parti !== 'PPP' && p.parti !== 'PBRS' && p.parti !== 'PAS' && p.parti !== 'PKR' && p.parti !== 'DAP' && p.parti !== 'AMANAH' && p.parti !== 'BERSATU' && p.parti !== 'BERJASA' && p.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA|PEJUANG)$/.test(p.parti))) { return null; }
     var M = p.parti === 'MIC' ? modKhas('MyPolitikMIC', 'mic.js') : p.parti === 'PPP' ? modKhas('MyPolitikPPP', 'ppp.js') : p.parti === 'PBRS' ? modKhas('MyPolitikPBRS', 'pbrs.js') : p.parti === 'PAS' ? modKhas('MyPolitikPAS', 'pas.js') : p.parti === 'PKR' ? modKhas('MyPolitikPKR', 'pkr.js') : p.parti === 'DAP' ? modKhas('MyPolitikDAP', 'dap.js') : p.parti === 'BERSATU' ? modKhas('MyPolitikBersatu', 'bersatu.js') : p.parti === 'AMANAH' ? modKhas('MyPolitikAmanah', 'amanah.js') : p.parti === 'PSM' ? modKhas('MyPolitikPSM', 'psm.js') : p.parti === 'BERSAMA' ? modKhas('MyPolitikBersama', 'bersama.js') : p.parti === 'MUDA' ? modKhas('MyPolitikMuda', 'muda.js') : p.parti === 'PEJUANG' ? modKhas('MyPolitikPejuang', 'pejuang.js') : p.parti === 'PSENDIRI' ? modKhas('MyPolitikPartiSendiri', 'parti-sendiri.js') : p.parti === 'BERJASA' ? modKhas('MyPolitikBERJASA', 'berjasa.js') : /^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS)$/.test(p.parti) ? modKhas('MyPolitikGRS', 'grs.js') : p.parti === 'WARISAN' ? modKhas('MyPolitikWarisan', 'warisan.js') : modKhas('MyPolitikMCA', 'mca.js');      // v13.8: PPP
     return M && M.adalah(p) ? { M: M, p: p } : null;
@@ -120,7 +120,7 @@
   /* v13.5: UMNO (js/umno.js): kitaran 3 tahun dengan penangguhan selepas PRU (Fasal 10.16); 'baharu' = peraturan Fasa B (Pusat diundi di Bahagian). */
   function umnoP(p0, baharuSahaja) {
     if (!S || !S.loadPlayer) { return null; }
-    var p = p0 || null; if (!p) { try { p = S.loadPlayer(); } catch (e2) { p = null; } }
+    var p = p0 || null; if (!p) { try { p = S.intip ? S.intip() : S.loadPlayer(); } catch (e2) { p = null; } }
     var U = p ? modKhas('MyPolitikUMNO', 'umno.js') : null;
     if (!U || !U.adalah(p) || (baharuSahaja && !U.baharu(p))) { return null; }
     return { M: U, p: p };
@@ -228,12 +228,6 @@
     return st;
   }
 
-  function peringkatJawatan(jawatan) {
-    var j = String(jawatan || '');
-    if (/Bahagian/i.test(j)) { return 'bahagian'; }
-    if (/Cawangan/i.test(j)) { return 'cawangan'; }
-    return 'pusat';
-  }
 
   function gagal(kod, ralat) { return { ok: false, kod: kod, ralat: ralat }; }
 
@@ -244,13 +238,6 @@
   /* ------------------------------------------------------------------------
      3. SENARAI PERTANDINGAN
      ------------------------------------------------------------------------ */
-  function kerusiJawatan(jawatan) {
-    var j = String(jawatan || '');
-    if (/^AJK Cawangan/.test(j)) { return CONFIG.KERUSI_AJK_CAWANGAN; }
-    if (/^AJK Bahagian/.test(j)) { return 15; }
-    if (/^Ahli MKT/.test(j)) { return 25; }
-    return 1;
-  }
 
   /**
    * Senarai pertandingan untuk pemain pada tahun ini (mengikut sayap dan jawatan dipegang).
@@ -387,9 +374,6 @@
     return null;
   }
 
-  function kodJawatanDidaftar(st) {
-    return Object.keys(st.daftar).filter(function (k) { return st.daftar[k].jenis === 'jawatan' && !st.keputusan[k]; });
-  }
 
   /** Pertandingan jawatan belum selesai yang didaftarkan pada peringkat dan kumpulan yang sama. */
   function pendaftaranSekumpulan(st, e) {

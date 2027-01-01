@@ -948,11 +948,6 @@
       $stage.removeAttribute('role'); $stage.removeAttribute('aria-labelledby');
     }
 
-    function opsiNegeri(terpilih, semua) {
-      return (semua ? '<option value="">Semua negeri</option>' : '') + negeriAdaData().map(function (n) {
-        return '<option value="' + esc(n.id) + '"' + (n.id === terpilih ? ' selected' : '') + '>' + esc(n.nama) + '</option>';
-      }).join('');
-    }
 
     function adaSvg(bid) { return !!inst.svg[bid] || !!svgDiKonfig(bid); }
     function svgDiKonfig(bid) {

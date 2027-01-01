@@ -15,13 +15,10 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
-  function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function KL() { return modul('MyPolitikKeluarga', 'keluarga.js'); }
   var CONFIG = { STRES: -2, TAHU: 0.04, UMUM: { gambar: { ikon: '📸', nama: 'Kongsi gambar keluarga', ap: 1, rep: 2 }, kenduri: { ikon: '🎉', nama: 'Kenduri kesyukuran', rm: 20000, akar: 3 } }, JAWAB: { mengaku: { ikon: '🙂', nama: 'Mengaku dengan tenang', rep: -1 }, privasi: { ikon: '🔒', nama: 'Minta privasi', rep: -2 }, nafi: { ikon: '🙅', nama: 'Menafikan', rep: -5, integriti: -3 } } };
   function aktif(p) { var x = p && !p.tamat && p.nkt, k = x ? KL().getK(p) : null; return x && k.pasangan && k.pasangan.tahun === x.tahun ? x : null; }

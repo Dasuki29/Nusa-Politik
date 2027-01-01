@@ -511,7 +511,6 @@
     var p = []; for (var i = 0; i < 10; i++) { var a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.45 : r; p.push((x + Math.cos(a) * rr).toFixed(1) + ',' + (y - Math.sin(a) * rr).toFixed(1)); }
     return '<circle cx="' + x + '" cy="' + y + '" r="' + (r + 1.2) + '" fill="#B8860B"/><polygon points="' + p.join(' ') + '" fill="#F5D76E" stroke="#8A6A0A" stroke-width=".4"/>';
   }
-  function selempang() { return '<path d="M30 70 L36 68 L70 96 L60 96Z" fill="#F2C522"/><path d="M30 70 L36 68 L70 96 L67 96Z" fill="#C8102E" opacity=".85"/>'; }
   function tudungDipakai(kodAsal, parti) {
     if (kodAsal === 'wanita2') { return false; }
     if (parti === 'UMNO' || parti === 'PAS' || parti === 'PKR' || parti === 'AMANAH') { return true; }

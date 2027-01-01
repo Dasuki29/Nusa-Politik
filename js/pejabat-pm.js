@@ -80,7 +80,6 @@
     return x;
   }
   function simpan(x, kesan, log, patch) { var pt = Object.assign({ ppm: x }, patch || {}); return S().applyEffects(kesan || {}, { kiraTindakan: !!log, patch: pt, log: log }); }
-  function ipBetul(m, r) { var n = r && r.perubahan ? r.perubahan.ip : 0; return n > 0 ? String(m).replace(/IP \+\d+/, 'IP +' + n) : m; }
   function ap(p, n) { return (Number(p.ap) || 0) >= n ? '' : 'AP tidak mencukupi (perlu ' + n + ').'; }
   function rizab(p, patch, bilion) { if (!p.mof && adalahPM(p)) { p.mof = modul('MyPolitikMOF', 'mof.js').getMOF({}); } if (p.mof && typeof p.mof === 'object') { var mf = salin(p.mof); mf.nationalTreasury = Math.round(((Number(mf.nationalTreasury) || 0) - bilion) * 10) / 10; patch.mof = mf; return true; } return false; }
   /** Kesan pada Pejabat PM (pm.js): stabil, krisis, rakan, borneo. */

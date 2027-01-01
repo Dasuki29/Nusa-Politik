@@ -296,7 +296,7 @@
     var m = st(p), pru = p.pru || {}, pruIdx = (parseInt(pru.tahunPRU, 10) || 0) * 12 + (parseInt(pru.bulanPRU, 10) || 1), kIdx = Y * 12 + CONFIG.BULAN_PUSAT;
     return adalahTahunPemilihan(p, Y) && m.tangguhDari !== Y && pruIdx > kIdx && pruIdx - kIdx <= CONFIG.TANGGUH_BULAN;
   }
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var m = st(p), own = kodPL(p), Y = parseInt(p.tahun, 10), B = parseInt(p.bulan, 10) || 1, H = CONFIG.HUB, kesan = {}, menangJTP = null;

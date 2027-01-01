@@ -16,13 +16,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function PF() { return modul('MyPolitikProfesional', 'profesional.js'); }
   var CONFIG = {
     PASUKAN: { polis: { ikon: '👮', nama: 'Polis', maks: 28 }, darat: { ikon: '🪖', nama: 'Tentera Darat', maks: 27 }, laut: { ikon: '⚓', nama: 'Tentera Laut', maks: 27 }, udara: { ikon: '✈️', nama: 'Tentera Udara', maks: 27 } },

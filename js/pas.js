@@ -283,7 +283,7 @@
   function tb(i) { var B = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], t = Math.floor((i - 1) / 12), b = ((i - 1) % 12) + 1; return B[b - 1] + ' ' + t; }
 
   /* ---------- Bulanan ---------- */
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var m = st(p), own = kodPL(p), R0 = CONFIG.RESTU, kes = {}, now = idx(p.tahun, p.bulan), rng = (o && o.rng) || S().rngBerbenih(String(p.id) + '|pas|bulan|' + now);

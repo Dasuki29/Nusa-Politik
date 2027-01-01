@@ -105,7 +105,7 @@
     var r = simpan(w, kes, id === 'damai' ? 'Berdamai dengan ' + label(p) : 'Menerima cabaran ' + label(p), patch); return r.ok ? { ok: true, mesej: m } : gagal(r);
   }
   function rival(p, w) { var x = salin(p.rival || { siri: 1, tahunReset: p.tahun, senaraiPencabar: {}, amaran: [] }), l = x.senaraiPencabar = x.senaraiPencabar || {}, z = l.pusat || { tren: 0, serang: null, gaya: 'populis' }; z.nama = w.nama; z.kuasa = Math.max(Number(z.kuasa) || 0, CONFIG.LAWAN); l.pusat = z; if (x.rehat) { delete x.rehat.pusat; } return x; }
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.wakilMB) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = [], w; if (!p || p.tamat || !p.wakilMB) { return { peristiwa: ev }; } w = getW(p); if (PM() && PM().sementara(p)) { return { peristiwa: ev }; }
     if (!w || !layak(p)) { S().applyEffects({}, { kiraTindakan: false, patch: { wakilMB: null, wakilGen: (Number(p.wakilMB.gen) || 0) + 1 } }); if (w) { ev.push({ jenis: 'kabinet', mesej: 'Ketua kerajaan negeri pilihan anda hilang jawatan: ' + w.nama }); } return { peristiwa: ev }; }
     var i = idx(p), C = CONFIG, kes = {}, patch = {}, lama = w.setia; w.setia = Math.round(clamp(w.setia - (C.SUSUT[w.kod] || 0.5), 0, 100) * 10) / 10;

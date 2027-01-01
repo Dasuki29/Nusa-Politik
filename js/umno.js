@@ -189,7 +189,7 @@
     if (!p) {
       try { raw = root.localStorage && Sv && Sv.KEY ? root.localStorage.getItem(Sv.KEY) : null; } catch (e) { raw = null; }
       if (raw !== null && raw === cache.raw) { return cache.val; }
-      try { p = Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; } catch (e2) { p = null; }
+      try { p = Sv && Sv.intip ? Sv.intip() : Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; } catch (e2) { p = null; }
     }
     var v = null;
     if (adalah(p)) {
@@ -389,7 +389,7 @@
     var patch = J0.terapkan(p, d, false); patch.umno = st(p);
     return S().applyEffects(kes || {}, { kiraTindakan: false, patch: patch, log: { tindakan: 'umno_lucut', nama: nama, peringkat: 'ahli' } });
   }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var r = (o && o.rng) || Sv.rngBerbenih(String(p.id) + '|umno|bulan|' + sekarang(p)), m = st(p), kes = {}, C = CONFIG;

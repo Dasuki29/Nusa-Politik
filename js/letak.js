@@ -23,7 +23,6 @@
   root.MyPolitikLetak = api;
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function (root) {
   'use strict';
-  function SW(k) { return k === 'PBB' || k === 'PRS' || k === 'SUPP' || k === 'PDP' || k === 'PSB'; }
   function modul(nama, fail) {
     if (root[nama]) { return root[nama]; }
     try { if (typeof require === 'function') { return require('./' + fail); } } catch (e) { /* tidak dimuatkan */ }
@@ -196,7 +195,7 @@
     return clamp(C.asas + ((Number(p.reputasi) || 50) - 50) * C.rep + sen * C.sentimen, C.min, C.maks);
   }
   /** Bulanan: selesaikan PRK calon parti yang sudah tiba. */
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.letak) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S() && S().loadPlayer(), ev = [];
     if (!p || p.tamat || !p.letak) { return { peristiwa: ev }; }
     var l = getLetak(p), kini = idx(p), tiba = l.prk.filter(function (x) { return x.i <= kini; });

@@ -6,7 +6,6 @@
   'use strict';
   var D = W.document, M = W.MyPolitikPanduan, S = W.MyPolitikSave; if (!D || !M || !S) { return; }
   function U() { return W.NusaUI || {}; }
-  function no(s) { return '<span data-i18n-skip>' + s + '</span>'; }
   function btn(a, l, k) { return '<button type="button" class="btn btn--sm ' + (k || '') + '" data-pdn="' + a + '">' + l + '</button>'; }
   /** Ayat dengan istilah yang boleh ditekan: setiap bahagian diterjemah berasingan. */
   function ayat(t) { var l = M.ISTILAH; return t.split(/(\{\w+\})/).map(function (z) { var m = /^\{(\w+)\}$/.exec(z), i = m && l.filter(function (q) { return q.id === m[1]; })[0]; return i ? '<button type="button" class="pdn-i" data-pdn="istilah:' + i.id + '">' + i.nama + '</button>' : z.trim() ? '<span>' + z.trim() + '</span>' : ''; }).join(' ').replace(/<\/button> <span>\./g, '</button><span>.').replace(/<\/button> <span>,/g, '</button><span>,'); }

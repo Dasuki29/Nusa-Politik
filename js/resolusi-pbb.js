@@ -44,7 +44,6 @@
   function kln(p) { return salin(KL().getKLN(p)); }
   function taraf(p) { return Number(KL().getKLN(p).diplomaticStanding) || 0; }
   function rng(o, p, g) { return (o && o.rng) || S().rngBerbenih(String(p.id) + '|pbbres|' + idx(p) + '|' + g); }
-  function kosB(B) { return { ap: B.ap || 0, dana: B.dana || 0 }; }
   function cukup(p, B) { return (Number(p.ap) || 0) < (B.ap || 0) ? 'AP tidak mencukupi.' : B.dana && (Number(KL().getKLN(p).dana) || 0) < B.dana ? 'Dana Wisma Putra tidak mencukupi.' : ''; }
   function simpan(p, x, kes, o) {
     o = o || {}; var m = null, patch = { pbb: x }, kesan = o.kesan || {}; if (o.dana || o.kesan) { m = kln(p); if (o.dana) { m.dana = Math.max(0, (Number(m.dana) || 0) - o.dana); } PD().laras(m, kesan); patch.kln = m; }

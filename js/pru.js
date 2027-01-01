@@ -490,9 +490,6 @@
   /* ------------------------------------------------------------------------
      KELAYAKAN & PERMOHONAN
      ------------------------------------------------------------------------ */
-  function pangkatTertinggi(p) {
-    return (p.jawatanList || []).reduce(function (m, j) { return Math.max(m, Number(j.pangkat) || 0); }, 0);
-  }
   /** Parlimen: Ketua Bahagian (utama pangkat 7) atau ketua sayap Bahagian ke atas (pangkat 5+); DUN: sebarang jawatan dari AJK Cawangan. */
   function ketuaBahagianKeAtas(p) {
     return (p.jawatanList || []).some(function (j) {

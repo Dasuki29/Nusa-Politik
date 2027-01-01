@@ -36,11 +36,6 @@
   /** perubahan: { ip, myr, ap, reputasi, stress, kesetiaan:{k:n} } -> [{ teks, kelas }] (kelas: g baik, r buruk, o amaran) */
   function chipDaripada(pb) {
     var c = [], lbl = (S() && S().KESETIAAN_LABEL) || {};
-    function tambah(n, nama, baik, unit, pra) {
-      if (!n) { return; }
-      var teks = nama + ' ' + (pra ? pra + ' ' : '') + tanda(n) + (pra ? '' : '') + fmt(n) + (unit || '');
-      c.push({ teks: pra ? nama + ' ' + tanda(n) + pra + ' ' + fmt(n) : teks, kelas: baik ? 'g' : 'r' });
-    }
     if (pb.ip) { c.push({ teks: 'IP ' + tanda(pb.ip) + fmt(pb.ip), kelas: pb.ip > 0 ? 'g' : 'r' }); }
     if (pb.myr) { c.push({ teks: 'MYR ' + tanda(pb.myr) + fmt(pb.myr), kelas: pb.myr > 0 ? 'g' : 'r' }); }
     if (pb.ap) { c.push({ teks: 'AP ' + tanda(pb.ap) + fmt(pb.ap), kelas: pb.ap > 0 ? 'g' : 'r' }); }

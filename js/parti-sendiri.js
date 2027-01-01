@@ -26,7 +26,6 @@
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function idxT(t, b) { return (parseInt(t, 10) || 0) * 12 + (parseInt(b, 10) || 1); }
-  function hash(s) { var h = 2166136261; s = String(s); for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 
   var KOD = 'PSENDIRI';
   var CONFIG = {

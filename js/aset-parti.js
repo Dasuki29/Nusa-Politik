@@ -15,13 +15,10 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
-  function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function KP() { return modul('MyPolitikKewanganParti', 'kewangan-parti.js'); }
   var CONFIG = {
     ASET: { negeri: { ikon: '🏠', nama: 'Pejabat negeri', rm: 300000, kuat: 2, pru: 1, nota: 'Kekuatan +2, undi PRU +1' }, ibu: { ikon: '🏢', nama: 'Ibu pejabat baharu', rm: 2000000, kuat: 4, sewa: 0.006, nota: 'Kekuatan +4, ada sewa bulanan' }, akademi: { ikon: '🎓', nama: 'Akademi latihan', rm: 900000, pru: 2, nota: 'Calon lebih cekap: undi PRU +2' }, cetak: { ikon: '🖨️', nama: 'Kilang cetak', rm: 600000, kempen: 0.1, nota: 'Kos kempen anda −10%' } },

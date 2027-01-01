@@ -142,6 +142,7 @@
     }
 
     function prosesBulan(o) {
+      var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || (!pI[def.kunci] && !aktif(pI))) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
       var p = S() && S().loadPlayer(), ev = [];
       if (!p || p.tamat || (!p[def.kunci] && !aktif(p))) { return { peristiwa: ev }; }
       var m = get(p), r = rng(o), on = aktif(p), ini = idx(p), ctx = ctxBaru(), k, kod;

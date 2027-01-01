@@ -18,7 +18,6 @@
   'use strict';
   function modul(nama, fail) { if (root[nama]) { return root[nama]; } try { if (typeof require === 'function') { return require('./' + fail); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function RV() { return modul('MyPolitikRival', 'rival.js'); }
   function MG() { return modul('MyPolitikMPGoyah', 'mp-goyah.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
@@ -95,7 +94,7 @@
     else { t = '📤 Rayuan ' + b.nama + ' ditolak. Pemecatannya kekal.'; }
     simpan(x, kes, 'Tindak balas pemecatan', patch); return t;
   }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.disiplinAhli) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S() && S().loadPlayer(), ev = []; if (!p || p.tamat || !p.disiplinAhli) { return { peristiwa: ev }; } var x = get(p), i = idx(p), r = (o && o.rng) || S().rngBerbenih(p.id + '|' + i + '|badanDisiplin');
     if (!presiden(p)) { if (x.kes || x.balas) { x.kes = null; x.balas = null; simpan(x, {}); } return { peristiwa: ev }; }
     if (x.balas && i >= x.balas.i) { ev.push({ jenis: 'disiplin_ahli', mesej: balasan(x, r) }); p = S().loadPlayer(); x = get(p); }

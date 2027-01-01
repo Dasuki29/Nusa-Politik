@@ -8279,6 +8279,27 @@ ujian('v17.57 baris 474: saranan Presiden dan lantikan ahli lembaga GLC', () => 
   const i0 = L().lgl.mula; let x = L().lgl; Object.keys(x.s).forEach((q) => { x.s[q].pres = 80; }); P.tetap({ lgl: x, tahun: Math.floor((i0 + 5) / 12), bulan: (i0 + 5) % 12 + 1 }); r = M.prosesBulan({ rng: () => 0.5 }); betul(r.peristiwa.some((z) => /KPI \+2/.test(z.mesej)), JSON.stringify(r)); sama(KB.getKabinet(L()).governanceRating, 52);
 });
 
+/* v17.58: audit penuh */
+ujian('v17.58: CAP dalam sw.js terkini (jalankan node tools/cincang.js sebelum komit)', () => {
+  const fs = require('fs'), path = require('path');
+  let ok = true; try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'cincang.js'), '--semak']); } catch (e) { ok = false; } betul(ok, 'node tools/cincang.js');
+});
+ujian('v17.58: keputusan usul Presiden menyimpan peratus sokongan sebagai nombor', () => {
+  const fs = require('fs'), path = require('path');
+  const s = fs.readFileSync(path.join(__dirname, '..', 'js', 'meeting.js'), 'utf8'), b = s.split('\n').filter((x) => /usul\.keputusan = \{ lulus/.test(x)); betul(b.length > 0); b.forEach((x) => sama((x.split('};')[0].match(/[{,] sokongan:/g) || []).length, 1, 'satu kunci sokongan')); betul(b.some((x) => /ganjaran: sokP/.test(x)));
+});
+ujian('v17.58: mesyuarat PPP yang dibekukan tidak ditunjukkan sebagai boleh dimulakan', () => {
+  const fs = require('fs'), path = require('path');
+  P.benih(5); P.daftar({ nama: 'Uji PPP', umur: 30, parti: 'PPP' }); const M = g.MyPolitikMeeting, asal = g.MyPolitikPPP.halangan, S = g.MyPolitikSave; let n = 0;
+  try { for (let b = 1; b <= 12; b++) { const p = S.loadPlayer(); p.bulan = b; S.savePlayer(p); g.MyPolitikPPP.halangan = asal; n += M.getKeadaanMesyuarat(S.loadPlayer()).peringkat.filter((x) => x.status === 'boleh_mula').length; g.MyPolitikPPP.halangan = () => 'Parti dibekukan ROS.'; betul(M.getKeadaanMesyuarat(S.loadPlayer()).peringkat.every((x) => x.status !== 'boleh_mula'), 'tiada boleh_mula bulan ' + b); } } finally { g.MyPolitikPPP.halangan = asal; }
+  betul(n > 0, 'sepatutnya ada mesyuarat yang boleh dimulakan apabila tidak dibekukan');
+});
+ujian('v17.58: bacaan pengawal prosesBulan (intip) tidak mengubah simpanan', () => {
+  const fs = require('fs'), path = require('path');
+  const g = P.muat(), S = g.MyPolitikSave; betul(typeof S.intip === 'function');
+  const D = path.join(__dirname, '..', 'js'); fs.readdirSync(D).filter((f) => /\.js$/.test(f)).forEach((f) => { const s = fs.readFileSync(path.join(D, f), 'utf8'); betul(!/\bpI\.[\w.]+ = /.test(s), f + ': pI (bacaan sahaja) tidak boleh ditulis'); });
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

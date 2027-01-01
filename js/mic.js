@@ -318,7 +318,7 @@
   function umur(p) { var H = modul('MyPolitikHayat', 'hayat.js'); if (H && H.umurSemasa) { return H.umurSemasa(p); } return p && p.demografik ? (parseInt(p.demografik.umur, 10) || 0) + Math.max(0, (parseInt(p.tahun, 10) || 2026) - 2026) : 0; }
 
   /* ---------- Bulanan (rantaian kalendar) ---------- */
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var r = (o && o.rng) || Sv.rngBerbenih(String(p.id) + '|mic|bulan|' + idx(p.tahun, p.bulan)), m = st(p), kes = {}, sekarang = idx(p.tahun, p.bulan), patchT = null, C = CONFIG;

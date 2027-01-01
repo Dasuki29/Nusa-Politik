@@ -51,7 +51,7 @@
     RE_ISTILAH = new RegExp('(^|[^A-Za-zÀ-ÿ])(' + ISTILAH.map(function (r) { PETA[r[0]] = r[1]; return r[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }).join('|') + ')(?![A-Za-zÀ-ÿ])', 'g');
     var AW = /^[^A-Za-zÀ-ÿ0-9(+\-−“"'‘#%.,:;]{1,8}\s+(?=[A-Za-zÀ-ÿ])/;                         // v16.35: "🏛️ Siapa memerintah" juga menterjemah "Siapa memerintah" (js/susun.js memisahkan ikon)
     Object.keys(T.INDEKS).forEach(function (k) { if (!AW.test(k)) { return; } var e = T.EN[T.INDEKS[k]], b = k.replace(AW, ''); if (e && AW.test(e) && T.INDEKS[b] === undefined) { T.INDEKS[b] = T.INDEKS[k] + '~'; T.EN[T.INDEKS[k] + '~'] = e.replace(AW, ''); } });
-    cache.clear(); sediaKamus = true;
+    cache.clear(); if (cacheLuar) { cacheLuar.clear(); } sediaKamus = true;
   }
   var ISTILAH = [], PETA = {}, RE_ISTILAH = /$^/;
   /** v14.56: muat kamus EN tambahan (sekali, mengikut susunan) dan bina indeks. Pulang Promise. */
@@ -141,7 +141,17 @@
   function ptKe(s) { var PT = W.MyPolitikParti; return !PT ? s : konteks ? PT.keUntuk(s, konteks) : PT.ke(s); }
   function ptAlt(s) { var PT = W.MyPolitikParti; if (!PT || !PT.dariAlt) { return null; } if (konteks && konteks !== PT.kini()) { return konteks === 'UMNO' ? [] : [PT.dariUntuk(s, konteks)]; } return PT.dariAlt(s); }
   function konteksNod(el) { if (!el || !el.closest) { return null; } if (el.closest('[data-jenama-skip]')) { return 'UMNO'; } var j = el.closest('[data-jenama-parti]'); return j ? j.getAttribute('data-jenama-parti') : null; }
+  /* v17.58 (audit lag): hasil penuh disimpan mengikut teks + parti + konteks, jadi paparan EN yang dilukis semula tidak dikira semula. */
+  var cacheLuar = new Map(), kLuar = '';
   function terjemah(s) {
+    if (!s) { return null; }
+    if (!sediaKamus) { bina(); }
+    var PT = W.MyPolitikParti, kd = PT && PT.kini ? PT.kini() : '', i = kd && PT.info ? PT.info(kd) : null, kn = kd + '|' + (i ? i.nama + '|' + i.penuh : '') + '|' + (W.__dapPenyelaras ? 1 : 0);
+    if (kn !== kLuar) { cacheLuar.clear(); kLuar = kn; }
+    var q = (konteks || '') + '\u0001' + s, r = cacheLuar.get(q); if (r !== undefined) { return r; }
+    r = terjemahAsal(s); if (cacheLuar.size > 8000) { cacheLuar.clear(); } cacheLuar.set(q, r); return r;
+  }
+  function terjemahAsal(s) {
     if (!s) { return null; }
     if (!sediaKamus) { bina(); }                                                  // v14.56: indeks dibina apabila mula diperlukan
     s = String(s).replace(/\s+/g, ' ').trim();

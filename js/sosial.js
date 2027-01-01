@@ -107,7 +107,7 @@
     return r.ok ? { ok: true, mesej: aktif ? '👥 Pengurus media sosial diupah (RM ' + fmt(CONFIG.PENGURUS.myr) + ' sebulan).' : '👥 Pengurus media sosial diberhentikan.' } : { ok: false, ralat: r.ralat };
   }
 
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.sosial) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!p || p.tamat || !p.sosial) { return { peristiwa: ev }; }
     var x = getSO(p), kes = {}, patch = {}, lepas = idx(p) - 1;
     if (x.kontroversi && x.kontroversi.idx < idx(p)) { x.kontroversi = null; var t = Math.round(x.pengikut * -CONFIG.KONTRO.maaf.pengikut); x.pengikut -= t; ev.push({ jenis: 'sosial', mesej: '📱 Kontroversi media sosial reda tanpa respons: pengikut −' + fmt(t) + '.' }); }

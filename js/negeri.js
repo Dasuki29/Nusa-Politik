@@ -84,7 +84,7 @@
   }
   function bina(ctx) {
   /* terjemah istilah induk -> sayap pada sempadan output sahaja (data tersimpan kekal istilah induk) */
-  function WN() { var p0 = S() && S().loadPlayer(); return (p0 && NAMA_SAYAP[p0.sayap]) || 'Sayap'; }
+  function WN() { var p0 = S() && S().intip(); return (p0 && NAMA_SAYAP[p0.sayap]) || 'Sayap'; }
   function tr(t) {
     if (!ctx.sayap || typeof t !== 'string') { return t; }
     var W = WN(), K = 'Ketua ' + W;
@@ -498,6 +498,7 @@
         if (!c) { return; }
         bp.ajk.push({ jawatan: x.jawatan, id: c.id, nama: c.nama, bahagian: c.bahagian, kategori: c.kategori }); dipakai.push(c.id); bil++; gabung(kesanLantikan(c, x.sumber));
       });
+      if (!bil && !id && !sasar.length) { bp.menunggu = null; bp.calon = []; bp.luar = []; var r0 = simpan(bp, {}); return r0.ok ? { ok: true, mesej: '0 AJK dilantik.', selesai: true } : { ok: false, ralat: r0.ralat }; }   // v17.58: hanya jawatan pilihan yang tinggal
       if (!bil) { return { ok: false, ralat: 'Calon tidak sah atau jawatan sudah diisi.' }; }
     }
     if (postBaki(bp).length === 0) { bp.menunggu = null; bp.calon = []; bp.luar = []; }

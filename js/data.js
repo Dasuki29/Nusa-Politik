@@ -321,10 +321,6 @@
     return String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
   }
-  function nombor(v) {
-    var n = parseFloat(String(v === undefined || v === null ? '' : v).replace(/[^\d.-]/g, ''));
-    return isFinite(n) ? Math.round(n) : 0;
-  }
   function nomborAtauNull(v) {
     var s = String(v === undefined || v === null ? '' : v).trim();
     if (s === '') { return null; }

@@ -87,7 +87,7 @@
   function bonusPusat(p) { return adalah(p) ? Math.round((ringkasPusat(p).purata - 40) * 3) / 10 : 0; }
 
   /* ---------- bulanan ---------- */
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = []; if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var m = st(p), pr = JSON.parse(JSON.stringify(PRU().getPRU(p))), r = (pr.riwayat || []).filter(function (x) { return x && x.jenis !== 'PRN'; }), l = r[r.length - 1], t = l ? idx(l.tahun, l.bulan) : 0, patch = null;
     if (t && m.menangPRU !== t && t < kini(p)) {

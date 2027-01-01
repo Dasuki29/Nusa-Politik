@@ -18,13 +18,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function NL() { return modul('MyPolitikNegeriLain', 'negeri-lain.js'); }
   function KP() { return modul('MyPolitikKerusiParti', 'kerusi-parti.js'); }
   function PR() { return modul('MyPolitikPRU', 'pru.js'); }
@@ -81,7 +79,7 @@
     z.d += a === 'minta' ? B.n : -B.n; pru = salin(PR().getPRU(p)); pru.hubunganGabungan = clamp((Number(pru.hubunganGabungan) || 50) + (a === 'minta' ? B.minta : B.beri), 0, 100); patch.pru = pru; if (a === 'minta') { kes.ap = -B.ap; }
     r = simpan(x, kes, (a === 'minta' ? 'Meminta' : 'Memberi') + ' dua kerusi DUN: ' + n, patch); return r.ok ? { ok: true, mesej: a === 'minta' ? 'Dua kerusi lagi untuk parti anda. Hubungan −4.' : 'Dua kerusi diberi kepada rakan. Hubungan +5.' } : gagal(r);
   }
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.dnl) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), x, i, ev = [], ubah = false; if (!p || p.tamat || !p.dnl) { return { peristiwa: ev }; } x = X(p); i = idx(p); if (x.akhir === i) { return { peristiwa: ev }; } x.akhir = i;
     Object.keys(x.j).forEach(function (n) { x.j[n] = Math.round((x.j[n] - CONFIG.SUSUT) * 10) / 10; if (x.j[n] <= 0) { delete x.j[n]; } }); Object.keys(x.kt).forEach(function (n) { if (i >= x.kt[n]) { delete x.kt[n]; x.j[n] = Math.min(CONFIG.MAKS, (x.j[n] || 0) + CONFIG.BUAT.ketua.n); ev.push({ jenis: 'parti', mesej: '👤 Ketua baharu di ' + n + ' mula memberi kesan. Jentera +6.' }); } });
     if (x.bg && x.bg.kunci !== kitar(p).kunci) { delete x.bg; } if (presiden(p) && gab(p) && kitar(p).baki === CONFIG.BAHAGI.awal) { ev.push({ jenis: 'parti', mesej: '⚖️ Rundingan kerusi DUN setiap negeri dibuka. Lihat Tindakan › Parti.' }); } simpan(x); void ubah; return { peristiwa: ev };

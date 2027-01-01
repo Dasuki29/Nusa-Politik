@@ -10,7 +10,6 @@
   function U() { return W.NusaUI || {}; }
   function t(s) { return '<span>' + s + '</span>'; }
   function sk(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }
-  function ip(n) { return W.NusaIP ? W.NusaIP(n) : n; }
   function tanda(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
   function btn(a, teks, boleh, sebab, kelas) { return '<button type="button" class="btn btn--sm' + (kelas ? ' ' + kelas : '') + '" data-lgp="' + a + '"' + (boleh ? '' : ' disabled' + (sebab ? ' title="' + esc(sebab) + '"' : '')) + '>' + teks + '</button>'; }
   function meter(ikon, nama, v) { return '<div class="lgp-m"><span>' + ikon + ' <span>' + nama + '</span></span><b data-i18n-skip>' + v + '</b><div class="pk-bar" role="img" aria-label="' + esc(nama) + ' ' + v + '"><i style="width:' + v + '%"></i></div></div>'; }

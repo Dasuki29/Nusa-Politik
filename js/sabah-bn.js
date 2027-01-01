@@ -128,7 +128,7 @@
   /* ---------- Bulanan ---------- */
   function pangkat(p) { var H = HY(), t = H && H.jawatanTertinggiSemasa ? H.jawatanTertinggiSemasa(p) : null; return t ? (t.pangkat || 0) : 0; }
   function senatorAktif(p) { var s = getSBN(p); return !!(s.senator && idx(p) < s.senator.sehingga); }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S() && S().loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var s = getSBN(p), kes = {}, kini = idx(p), R = PRU(), pru = R && R.getPRU ? R.getPRU(p) : null, C = CONFIG;

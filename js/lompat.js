@@ -36,7 +36,6 @@
   function PT() { return modul('MyPolitikParti', 'parti.js'); }
   function PRU() { return modul('MyPolitikPRU', 'pru.js'); }
   function PRK() { return modul('MyPolitikPRK', 'prk.js'); }
-  function E() { return modul('MyPolitikElection', 'election.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function salin(o) { return o === undefined ? undefined : JSON.parse(JSON.stringify(o)); }
@@ -165,7 +164,7 @@
   }
 
   /** Bulanan: cetuskan PRK kerusi yang dikosongkan; pemain dijamin dicalonkan atas tiket parti baharu. */
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.lompat) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !p.lompat) { return { peristiwa: ev }; }
     var l = getL(p), kini = idx(p), tiba = l.prk.filter(function (x) { return x.i <= kini; });

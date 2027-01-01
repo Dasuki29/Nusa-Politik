@@ -128,7 +128,7 @@
 
   el.negeri.addEventListener('change', function () {
     if (state.tab) { pilihNegeriTab(); return; }
-    state.negeri = cari(state.data.negeri, el.negeri.value);
+    state.negeri = state.data ? cari(state.data.negeri, el.negeri.value) : null;   // v17.58: data kawasan belum atau gagal dimuat
     state.bahagian = state.dun = state.cawangan = null;
     var hpS = $('h-parti');                                                                        // v13.16: MCA & MIC Sabah
     if (hpS && (state.parti === 'MCA' || state.parti === 'MIC')) { hpS.textContent = state.negeri && /sabah/i.test(state.negeri.nama || '') ? (state.parti === 'MCA' ? HINT_MCA_SABAH : HINT_MIC_SABAH) : (state.parti === 'MCA' ? HINT_MCA : HINT_MIC); }
@@ -1308,23 +1308,6 @@
     return h + '</section>';
   }
 
-  function kadJawatan(p) {
-    if (!J) { return ''; }
-    var senarai = J.ringkas(p), pc = J.perwakilanSah(p, 'cawangan'), pb = J.perwakilanSah(p, 'bahagian');
-    function mandat(nama, x, peringkat) {
-      var teks = x.sah ? 'Sah tahun ' + p.tahun + ' sahaja' : x.exOfficio ? 'Automatik (' + esc(x.sumberExOfficio) + ')' : x.luput ? 'Luput (tahun ' + x.tahun + ')' : 'Belum ada';
-      return '<div class="kv"><span>' + esc(nama) + '</span><b class="' + (x.layak ? 'text-gold' : '') + '">' + teks + '</b></div>';
-    }
-    var h = '<section class="card"><h2 class="card__title" style="margin:0 0 4px">Jawatan &amp; Mandat Anda</h2>';
-    h += '<p class="note">Anda boleh memegang jawatan di <b>peringkat berbeza</b> serentak (Cawangan + Bahagian + Pusat), tetapi hanya <b>satu jawatan bagi setiap peringkat</b>. Setiap jawatan menambah Stress bulanan; terlalu banyak jawatan mencetus cemburu dan sabotaj akar umbi. ' +
-      (J.sayapPemain(p) ? 'Laluan anda: <b>Sayap ' + esc(J.NAMA_SAYAP[J.sayapPemain(p)]) + '</b>.' : 'Laluan anda: <b>Utama / Induk</b>, jadi jawatan sayap tidak dibuka.') + '</p>';
-    h += senarai.length ? '<div class="btn-group" style="flex-wrap:wrap;margin-bottom:10px">' + senarai.map(function (j) {
-      return '<span class="badge-office badge-office--' + kelasLencana(j.jawatan) + '" title="' + esc(j.label) + '">' + esc(j.jawatan) + ' &middot; ' + esc(j.label) + '</span>'; }).join('') + '</div>'
-      : '<p class="empty">Belum memegang sebarang jawatan.</p>';
-    h += mandat('Perwakilan Cawangan ke Bahagian', pc) + mandat('Perwakilan Bahagian ke PAU', pb);
-    h += '<p class="note" style="margin-top:8px">Mandat perwakilan hanya sah untuk tahun berjalan. Setiap tahun baharu, bertanding semula di Cawangan (bulan 4-5).</p></section>';
-    return h;
-  }
 
   /* v3.9: Gaya Kepimpinan (daripada cara bermain) */
   function kadWatak(p) {
@@ -2862,6 +2845,6 @@
       }, true);
     } catch (e) { /* abai */ }
   })();
-  W.NusaUI = { modal: modal, toast: toast, render: render, esc: esc, fmt: fmt, lapor: urusPeristiwa, gotoTab: setTab, subTindakan: function (id) { return subTindakan(id); }, subProfil: function (id, kekal) { var r = subProfil(id); if (!kekal && state.tab !== 'profil') { setTab('profil'); } return r; }, subTindakan: function (id, kekal) { var r = subTindakan(id); if (!kekal && state.tab !== 'tindakan') { setTab('tindakan'); } return r; } };   // v14.19   // v7.3: dikongsi dengan js/pru-ui.js
+  W.NusaUI = { modal: modal, toast: toast, render: render, esc: esc, fmt: fmt, lapor: urusPeristiwa, gotoTab: setTab, subProfil: function (id, kekal) { var r = subProfil(id); if (!kekal && state.tab !== 'profil') { setTab('profil'); } return r; }, subTindakan: function (id, kekal) { var r = subTindakan(id); if (!kekal && state.tab !== 'tindakan') { setTab('tindakan'); } return r; } };   // v14.19   // v7.3: dikongsi dengan js/pru-ui.js
   mula();
 })();

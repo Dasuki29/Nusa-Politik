@@ -64,7 +64,7 @@
     var r = simpan(x, kes, 'Perlembagaan dipinda: ' + U.nama, patch); return r.ok ? { ok: true, mesej: '🎉 Perlembagaan dipinda: ' + U.nama + '. Reputasi +' + CONFIG.REPUTASI + '.' } : r;
   }
   function tarik() { var p = S().loadPlayer(), x = X(p); if (!pm(p) || !x.usul || x.usul.fasa === 'tunggu') { return gagal('Pilihan tidak sah.'); } x.usul = null; x.tunggu = idx(p) + 6; var r = simpan(x, {}, 'Usul pindaan ditarik balik'); return r.ok ? { ok: true, mesej: 'Usul ditarik balik. Boleh dicuba semula dalam 6 bulan.' } : gagal(r); }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.pnd) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = [], x, u; if (!p || p.tamat || !p.pnd) { return { peristiwa: ev }; } x = X(p); u = x.usul; var r = (o && o.rng) || S().rngBerbenih(String(p.id) + '|pindaan|' + idx(p));
     if (u && !pm(p)) { x.usul = null; x.tunggu = idx(p) + CONFIG.JEDA; simpan(x); ev.push({ jenis: 'dewan', mesej: 'Usul pindaan perlembagaan terbatal kerana anda bukan lagi Perdana Menteri.' }); return { peristiwa: ev }; }
     if (u && u.fasa === 'tunggu' && idx(p) - u.i >= CONFIG.SURAT) {

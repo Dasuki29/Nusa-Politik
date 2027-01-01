@@ -16,13 +16,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   var CONFIG = { KAMI: 60, TENGAH: 40, HAL: 0.15, PALING: 0.05, KERJA: 4, CEKAP: 70, RAMAI: { had: 0.75, min: 4, akar: -2 }, JUMPA: { ap: 1, setia: 10 }, AMARAN: -5, GUGUR: -2, ABAI: { ajk: -3, reputasi: -2 } };
   var KEM = { kami: { ikon: '🟢', nama: 'Penyokong anda' }, tengah: { ikon: '🟡', nama: 'Atas pagar' }, lawan: { ikon: '🔴', nama: 'Penyokong lawan' } };
   function X(p) { var x = p && p.pys && typeof p.pys === 'object' ? salin(p.pys) : {}; x.l = Array.isArray(x.l) ? x.l : []; return x; }
@@ -45,7 +43,7 @@
     if (a === 'gugur') { n = namaGanti(p); var patch = tukar(p, z, n); z.nama = n; z.setia = sifat(p, n).setia; z.cekap = sifat(p, n).cekap; r = simpan(x, { kesetiaan: { perwakilan: C.GUGUR } }, 'Menggugurkan seorang lantikan', patch); return r.ok ? { ok: true, mesej: 'Penggantinya: ' + n + '. Perwakilan −2.' } : gagal(r); }
     z.setia = clamp(z.setia + (a === 'jumpa' ? C.JUMPA.setia : C.AMARAN), 0, 100); r = simpan(x, a === 'jumpa' ? { ap: -C.JUMPA.ap } : {}, a === 'jumpa' ? 'Memujuk seorang lantikan' : 'Memberi amaran kepada seorang lantikan'); return r.ok ? { ok: true, mesej: a === 'jumpa' ? 'Perbincangan berjalan baik. Setia +10.' : 'Dia berhenti membuat hal. Setia −5.' } : gagal(r);
   }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.pys) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = [], x, r, l, z; if (!p || p.tamat || !p.pys) { return { peristiwa: ev }; } x = X(p); if (x.akhir === idx(p)) { return { peristiwa: ev }; } x.akhir = idx(p); r = (o && o.rng) || S().rngBerbenih([p.id, 'pys', idx(p)].join('|')); var kes = {};
     if (x.isu) { kes = { kesetiaan: { ajk: CONFIG.ABAI.ajk }, reputasi: CONFIG.ABAI.reputasi }; ev.push({ jenis: 'penyokong', mesej: '⚠️ Anda membiarkan bantahan ' + x.isu.nama + '. Sokongan AJK −3, Reputasi −2.' }); x.isu = null; }
     l = x.l.filter(function (y) { return kem(y.setia) === 'lawan'; });

@@ -172,6 +172,7 @@
     o = o || {}; var s = S(), p = s && s.loadPlayer(); if (!p) { return { ok: false, ralat: 'Tiada profil.' }; }
     var b = bolehTindak(p, lv, jenis); if (!b.boleh) { return { ok: false, ralat: b.sebab }; }
     var r = pastikan(JSON.parse(JSON.stringify(p))), pen = r.senaraiPencabar[lv], t = TINDAK[jenis], k = kosTindak(p, jenis), kesan = { ap: -k.ap }, patch = {}, mesej, rng = o.rng || Math.random;
+    if (!pen) { return { ok: false, ralat: 'Tiada pencabar.' }; }   // v17.58: pencabar peringkat ini sudah tiada selepas jawatan berubah
     if (k.myr) { kesan.myr = -k.myr; }
     pen.tindak = idx(p); pen.kuasa = clamp(Math.round((pen.kuasa + t.kuasa) * 10) / 10, 10, 95);
     if (jenis === 'rangkul') {

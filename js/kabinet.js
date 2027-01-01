@@ -30,11 +30,9 @@
   function DATA() { return modul('MyPolitikKabinetData', 'kabinet-data.js'); }
   function S() { return modul('MyPolitikSave', 'save.js'); }
   function ST() { return modul('MyPolitikStres', 'stress.js'); }
-  function ET() { return modul('MyPolitikEtika', 'etika.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   var rngLalai = Math.random;
   function rng(o) { return (o && o.rng) || rngLalai; }
-  function antara(r, a, b) { return a + r() * (b - a); }
 
   var CONFIG = {
     LOBI_PERCUBAAN: 3, LOBI_GAGAL_PULANG: 0.5, HAD_PILIHAN: 5,                          // v7.42: had pilihan portfolio Parlimen dipaparkan

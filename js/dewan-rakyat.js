@@ -263,7 +263,7 @@
   function namaJawatan(p) { var s = speaker(p); return s ? CONFIG.SPEAKER[s.jawatan].nama : ''; }
 
   /** Setiap bulan (calendar.js): elaun Speaker / Pengerusi JPK, isu sidang, usul pecat, tamat penggal. */
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.dr) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !p.dr) { return { peristiwa: ev }; }
     var d = getDR(p), kesan = {}, ubah = false, pg = penggal(p);

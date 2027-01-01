@@ -21,7 +21,6 @@
   function PR() { return modul('MyPolitikPRU', 'pru.js'); }
   function GR() { return modul('MyPolitikGerakan', 'gerakan.js'); }
   function GS() { return modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'); }
-  function PS() { return modul('MyPolitikPartiSendiri', 'parti-sendiri.js'); }
   function KP() { return modul('MyPolitikKewanganParti', 'kewangan-parti.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }

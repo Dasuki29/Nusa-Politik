@@ -886,8 +886,6 @@
   var KAUM_LAIN = { melayu: 'cina', cina: 'melayu', india: 'melayu', dayak: 'cina', kdm: 'melayu' };
   var JAWATAN_BESAN = ['Naib Presiden', 'Ketua Wanita', 'Bendahari Agung', 'Ketua Bahagian'];
   var LABEL_MENANTU = { besan: '🤝 Anak tokoh parti', peniaga: '💼 Anak ahli perniagaan', profesional: '🩺 Profesional', kaumLain: '🌏 Pilihan anak (berlainan kaum)' };
-  function adaIbuBapa(k) { var b = k && k.ibubapa; return !!(b && ((b.ayah && b.ayah.hidup) || (b.ibu && b.ibu.hidup))); }
-  function saudaraKerjaya(k, kj) { return (k.saudara || []).some(function (x) { return x.kerjaya === kj; }); }
   /** Lengkapkan ibu bapa dan adik-beradik secara berbenih (simpanan lama dan pemain baharu). */
   function lengkapBesar(p, k) {
     var I = CONFIG.IBUBAPA, lahirP = (parseInt(p.tahun, 10) || CONFIG.TAHUN_MULA) - umurPemain(p), r;

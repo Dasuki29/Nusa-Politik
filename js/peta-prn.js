@@ -17,13 +17,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   var CONFIG = {
     TINDAK: { ceramah: { ikon: '🎤', nama: 'Ceramah', undi: 2, ap: 2 }, pintu: { ikon: '🏠', nama: 'Ketuk pintu', undi: 1, ap: 1 }, isu: { ikon: '🔧', nama: 'Bawa isu tempatan', undi: 1.5, ap: 1 } },
     LAWAN: { soal: { ikon: '❓', nama: 'Soal ketua kerajaan negeri', pg: 2, ap: 1 }, bajet: { ikon: '✂️', nama: 'Usul potong bajet', pg: 3, ap: 2 }, keluar: { ikon: '🚶', nama: 'Keluar dewan', pg: 1, ap: 1, akar: 3, pagar: -2 }, audit: { ikon: '📑', nama: 'Laporan audit negeri', pg: 4, ap: 2 } },
@@ -72,7 +70,7 @@
     l.forEach(function (z) { var m = Math.max(1, Math.abs(z.jurang)); if (z.kami) { if (z.undi && z.jurang < CONFIG.SENGIT) { t += Math.min(1, z.undi / CONFIG.SENGIT) * CONFIG.TAHAN_F; } return; } var u = z.undi + (z.jurang > -CONFIG.SENGIT ? pg : 0); if (u > 0) { t += Math.min(1, u / m) * CONFIG.LAWAN_F * (m > 20 ? 0.5 : 1); } });
     return Math.min(Math.round(t), Math.floor((jumlah || l.length) * CONFIG.HAD));
   }
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.ppn) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), x, ubah = false, kn = p && p.kerusiNasional, i; if (!p || p.tamat || !p.ppn) { return { peristiwa: [] }; } x = X(p); i = idx(p);
     if (kn && kn.dun && kn.tahun * 12 + kn.bulan >= i - 1 && (!x.beku || x.beku.kunci !== kn.tahun + '-' + kn.bulan)) { x.beku = { kunci: kn.tahun + '-' + kn.bulan, n: x.asas && x.asas.kunci === kn.tahun + '-' + kn.bulan ? x.asas.n : 0 }; x.d = {}; x.pg = Math.round(x.pg / 2); ubah = true; }
     var lama = x.asas ? x.asas.n : 0; Object.keys(x.d).forEach(function (k) { x.d[k].n = Math.round((x.d[k].n - CONFIG.SUSUT) * 10) / 10; if (x.d[k].n <= 0) { delete x.d[k]; } ubah = true; }); if (x.pg > 0 && (x.pgI || 0) < i - 1) { x.pg = Math.max(0, x.pg - 1); ubah = true; }

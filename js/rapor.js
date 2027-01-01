@@ -85,7 +85,7 @@
   /** Rapor terkini untuk dipapar: { kini, sejarah } atau null (sebelum PRU pertama). */
   function ringkasan(p) { if (!p || p.tamat || !p.kerusiNasional) { return null; } var x = getR(p); return { kini: x.papar || kira(p, x), sejarah: x.sejarah.slice().reverse() }; }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.kerusiNasional) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!p || p.tamat || !p.kerusiNasional) { return { peristiwa: ev }; }
     var lama = p.rapor && p.rapor.v ? salin(p.rapor) : null, r = (o && o.rng) || Math.random, x;
     if (lama && lama.kunci !== kunci(p)) { if (lama.papar) { lama.sejarah = (lama.sejarah || []).concat([Object.assign({}, lama.papar, { hingga: parseInt(kunci(p), 10) || p.tahun })]).slice(-CONFIG.MAKS); } x = baharu(p, lama); }

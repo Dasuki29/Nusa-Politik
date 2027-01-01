@@ -46,7 +46,6 @@
 
   function mutlak(t, b) { return (Number(t) || 0) * 12 + (Number(b) || 1); }
   function nm(x) { return String(x || '').toLowerCase().replace(/[^a-z]/g, ''); }
-  function salin(o) { return JSON.parse(JSON.stringify(o)); }
 
   function getPindah(p) {
     var x = p && p.pindah && typeof p.pindah === 'object' ? p.pindah : {};

@@ -284,7 +284,7 @@
   }
 
   /* ---------- Bulanan ---------- */
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var m = st(p), own = kodPL(p), R = CONFIG.REFORMASI, Y = parseInt(p.tahun, 10), B = parseInt(p.bulan, 10) || 1, thn = adalahTahunPemilihan(p, Y);

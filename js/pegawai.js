@@ -111,7 +111,7 @@
   function ringkasPA(p) { var x = get(p); return x.pa ? { nama: x.pa.nama, tahap: tahapPA(x), exp: Number(x.pa.exp) || 0, tugas: tugasPA(x).kod, laporan: x.pa.laporan || null, jum: x.pa.jum || { bulan: 0, ap: 0, isu: 0, gaji: 0 }, silap: !!x.pa.silap } : null; }
   function berhentiPA() { var x = get(S().loadPlayer()); if (!x.pa) { return { ok: false, ralat: 'Tiada Pembantu Peribadi.' }; } var n = x.pa.nama; x.pa = null; var h = simpan(x); return h.ok ? { ok: true, mesej: n + ' tamat berkhidmat.' } : { ok: false, ralat: h.ralat }; }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.lantikan) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], r = rng(o); if (!p || p.tamat || !p.lantikan) { return { peristiwa: ev }; } var x = get(p), kes = {}, ubah = false, log, tampal = {};
     if (x.semasa && x.akhir !== idx(p)) {
       ubah = true; x.akhir = idx(p); var d = def(x.semasa.kod), n = label(p, d), h = halang(p), k = kuasa(p), jatuh = (d.perlu === 'pusat' && !k.pusat) || (d.perlu === 'negeri' && !k.negeri);

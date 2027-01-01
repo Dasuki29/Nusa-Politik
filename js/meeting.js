@@ -621,6 +621,7 @@
     var w = tetingkap(p, peringkat);
     var EtH = typeof globalThis !== 'undefined' ? globalThis.MyPolitikEtika : null;   // v8.0: hak keahlian (gantung/pecat) disemak dahulu, sama seperti mulaMesyuarat()
     if (EtH) { var hk = EtH.semakHak(p, 'perwakilan'); if (!hk.boleh) { return { status: 'tidak_layak', sebab: hk.sebab }; } }
+    var PPs = typeof globalThis !== 'undefined' ? globalThis.MyPolitikPPP : null, hPs = PPs && PPs.halangan ? PPs.halangan(p) : null; if (hPs) { return { status: 'tidak_layak', sebab: hPs }; }   // v17.58: PPP dibekukan: butang Mula tidak lagi dipaparkan
     var h = bolehHadir(p, peringkat);
     if (!h.ok) { return { status: 'tidak_layak', sebab: h.sebab }; }          // kelayakan disemak dahulu supaya sebab sebenar dipaparkan
     if (w && w.status === 'belum_tiba') {
@@ -1042,7 +1043,7 @@
 
     usul.status = 'selesai';
     usul.pilihan = { peranan: peranan, pendirian: pendirian };
-    usul.keputusan = { lulus: hasil.lulus, sokongan: hasil.sokongan, hadir: hasil.hadir, undiSokong: hasil.undiSokong, undiBantah: hasil.undiBantah, padan: kesan.padan, ip: ipTerima, ipAsas: kesan.ip, reputasi: kesan.reputasi, sokongan: sokP };
+    usul.keputusan = { lulus: hasil.lulus, sokongan: hasil.sokongan, hadir: hasil.hadir, undiSokong: hasil.undiSokong, undiBantah: hasil.undiBantah, padan: kesan.padan, ip: ipTerima, ipAsas: kesan.ip, reputasi: kesan.reputasi, ganjaran: sokP };   // v17.58: dahulu kunci 'sokongan' dua kali, jadi peratus sokongan usul Presiden terpapar rosak dan susunan usul sayap salah
 
     // v7.54: usul isu tempatan (Sembang Warung) yang LULUS menyelesaikan isu itu pada papan Isu Tempatan; akar umbi +3.
     var patchUsul = { mesyuarat: ms }, kesetiaanUsul = null, isuSelesai = null;

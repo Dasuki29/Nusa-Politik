@@ -135,7 +135,7 @@
     if (hasil === 'kecil' && KB().laras) { KB().laras({ tekanan: H.kecil.tekanan }); }
     ev.push({ jenis: 'pembubaran', mesej: hasil === 'besar' ? '🎉 Mandat rakyat diperkukuh. Reputasi +5, Hubungan gabungan +10.' : hasil === 'kecil' ? '😐 Kerajaan menang, tetapi dengan kerusi yang kurang. Tekanan Politik +10.' : '📉 Pembubaran awal memakan diri. Anda dipersalahkan: Reputasi −8.' }); return false;
   }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.pembubaran) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!p || p.tamat || !p.pembubaran) { return { peristiwa: ev }; } var x = ambil(p), m = x.mohon, ubah = false, pr = PR().getPRU(p);
     if (x.nilai) { ubah = nilaiHasil(p, x, ev); if (!ubah && !x.nilai) { return { peristiwa: ev }; } }
     if (m && (pr.aktif || laluan(p).indexOf(m.cara) < 0)) { delete x.mohon; ubah = true; if (!pr.aktif) { ev.push({ jenis: 'pembubaran', mesej: 'Permohonan pembubaran gugur kerana jawatan anda berubah.' }); } m = null; }

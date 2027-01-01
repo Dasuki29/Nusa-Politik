@@ -133,7 +133,7 @@
   /* ---------- bulanan ---------- */
   function kadarSakit(u) { var l = CONFIG.SAKIT.kadar; for (var i = 0; i < l.length; i++) { if (u < l[i][0]) { return l[i][1]; } } return 0; }
   function calonKes(p, z) { var x = z.x; return !x.kesM && !x.penjara && ((x.pol && !x.pol.bersara && (x.pol.aras >= 2 || x.pol.kerusi)) || (x.kerjaya === 'kontraktor' && kerajaan(p) && !x.jarak)); }
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.keluarga) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [], r = rng(o); if (!p || p.tamat || !p.keluarga) { return { peristiwa: ev }; } if (p.keluarga.sdIdx === idx(p)) { return { peristiwa: ev }; }
     if (p.keluarga.sdEv && p.keluarga.sdEv.idx < idx(p)) { var c = semasa(p); if (c) { var j = jawab(LALAI[c.jenis], o); if (j.ok) { ev.push({ jenis: 'keluarga', mesej: '👪 ' + j.mesej }); } } p = Sv.loadPlayer(); }
     var k = K().getK(p), C = CONFIG, t = th(p), kes = {}, jan = parseInt(p.bulan, 10) === 1; k.sdIdx = idx(p); if (k.sdEv && !semasa(p)) { k.sdEv = null; } function berita(z, m) { ev.push({ jenis: 'keluarga', mesej: '👪 ' + sebut(z.x, z.id) + ', ' + m }); }

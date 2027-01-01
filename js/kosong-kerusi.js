@@ -82,7 +82,7 @@
   function semakTunai(p, t) { var x = ambil(p), T = CONFIG.TUNAI[t]; if (!T || x.janji[t] !== 0 || x.hasil !== 'menang') { return 'Pilihan tidak sah.'; } if (t === 'jawatan' && !p.kerusiNasional.kerajaan) { return 'Hanya apabila gabungan anda memerintah.'; } if ((Number(p.ap) || 0) < T.ap) { return 'AP tidak mencukupi.'; } return T.myr && !cukup(p, T.myr) ? 'Dana tidak mencukupi.' : ''; }
   function tunai(t) { var p = S().loadPlayer(), e = semakTunai(p, t); if (e) { return gagal(e); } var x = ambil(p), T = CONFIG.TUNAI[t], kes = { ap: -T.ap }; if (T.myr) { kes.myr = -T.myr; } x.janji[t] = 1; var h = simpan(x, kes, 'Janji kepada wakil baharu ditunaikan', {}, true); return h.ok ? { ok: true, mesej: 'Janji ditunaikan: ' + CONFIG.TAWAR[t].nama + '.' } : gagal(h); }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.kerusiNasional) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S() && S().loadPlayer(), ev = []; if (!p || p.tamat || !p.kerusiNasional) { return { peristiwa: ev }; } var x = ambil(p), i = idx(p), r = (o && o.rng) || S().rngBerbenih(String(p.id) + '|kkB|' + i), kes = {}, ubah = false, bukti = false; function kata(m) { ev.push({ jenis: 'pikat_parti', mesej: m }); }
     if (x.wang && i >= x.wang) { x.wang = 0; ubah = true; bukti = true; kes.reputasi = CONFIG.BONGKAR.reputasi; kata('📰 Bayaran kepada ' + x.sas.nama + ' terbongkar. Reputasi ' + CONFIG.BONGKAR.reputasi + '. SPRM mendapat bukti.'); }
     if (x.fasa === 'kosong' && (i - x.terakhir >= 2 || PR().getPRU(p).aktif)) { x.fasa = ''; x.hasil = 'batal'; ubah = true; kata('Parti lawan mengisi semula kerusi ' + x.sas.kerusi + ' kerana anda tidak meletakkan calon.'); }

@@ -148,7 +148,6 @@
   function tahunKeahlian(p) { var k = p && p.keahlian; if (!k) { return 99; } return ((parseInt(p.tahun, 10) * 12 + (parseInt(p.bulan, 10) || 1)) - ((parseInt(k.sejakTahun, 10) || p.tahun) * 12 + (parseInt(k.sejakBulan, 10) || 1))) / 12; }
   function hubJPN(p) { var m = st(p); return typeof m.hubJPN === 'number' ? m.hubJPN : CONFIG.HUB.asas; }
   function adjCalon(p) { return adalah(p) ? Math.round((hubJPN(p) - 50) / 50 * CONFIG.HUB.calon * 1000) / 1000 : 0; }
-  function pegangKod(p, kod) { var J0 = J(); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === kod; })); }
   function penggalPresiden(p) { return Number(st(p).penggalPresiden) || 0; }
   /** v14.69: Ahli JPN dimenangi di Konvensyen Nasional tahun ini (langkah 1 dalam tab Pemilihan). */
   function ahliJPNTahunIni(p) { var J0 = J(), Y = parseInt(p.tahun, 10); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === 'ahli_mkt' && j.tahun === Y; })); }
@@ -284,7 +283,7 @@
   }
 
   /* ---------- Bulanan ---------- */
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var m = st(p), own = kodPL(p), Y = parseInt(p.tahun, 10), B = parseInt(p.bulan, 10) || 1, H = CONFIG.HUB, kesan = {}, menangJPN = null, menangNegeri = null;

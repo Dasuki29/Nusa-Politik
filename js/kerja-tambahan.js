@@ -16,13 +16,11 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   var CONFIG = {
     KERJA: { penghantar: { ikon: '🛵', nama: 'Penghantar makanan', ap: 1, rm: 600 }, pengacara: { ikon: '🎤', nama: 'Pengacara majlis', ap: 1, rm: 800, ip: 2 }, kandungan: { ikon: '📱', nama: 'Pencipta kandungan', ap: 2, julat: [300, 2500] }, tuisyen: { ikon: '👨‍🏫', nama: 'Guru tuisyen', ap: 1, rm: 900, diploma: true } },
     NIAGA: { homestay: { ikon: '🏠', nama: 'Homestay', modal: 40000, julat: [500, 1200] }, lori: { ikon: '🚚', nama: 'Lori makanan', modal: 25000, julat: [200, 1500] }, kebun: { ikon: '🌴', nama: 'Kebun kecil', modal: 30000, julat: [150, 500], musim: [900, 1700], bulan: [6, 7, 8, 11, 12] } },
@@ -62,7 +60,7 @@
   function kadarBelanja(p) { return ada(p, 'wang') ? CONFIG.KESAN.wang : 1; }
   function kadarCeramah(p) { return ada(p, 'ucap') ? 1 + CONFIG.KESAN.ucap : 1; }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.kjt) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S().loadPlayer(), ev = [], i, x, kes = { myr: 0 }, r, risiko = 0; if (!p || p.tamat || !p.kjt) { return { peristiwa: ev }; } x = X(p); i = idx(p); r = (o && o.rng) || S().rngBerbenih([p.id, 'kjt', i].join('|'));
     if (x.belajar && i - x.belajar.i >= CONFIG.SIJIL_BULAN) { x.sijil[x.belajar.id] = i; ev.push({ jenis: 'ahli', mesej: '📜 Sijil ' + CONFIG.SIJIL[x.belajar.id].nama + ' diterima: ' + CONFIG.SIJIL[x.belajar.id].kesan + '.' }); x.belajar = null; }
     var pn = penuh(p);

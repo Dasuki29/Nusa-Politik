@@ -179,7 +179,7 @@
   }
 
   /* ---------- Bulanan (rantaian kalendar) ---------- */
-  function prosesBulan() {
+  function prosesBulan() { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !adalah(pI)) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = [];
     if (!p || p.tamat || !adalah(p)) { return { peristiwa: ev }; }
     var m = st(p), patch = null, msj = [], now = sekarang(p);

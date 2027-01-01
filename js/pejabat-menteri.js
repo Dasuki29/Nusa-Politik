@@ -94,7 +94,7 @@
     x.amaran = false; var h = simpan(x, kes, kod === 'isytihar' ? 'Isytihar kepentingan' : 'Mengabaikan konflik kepentingan', !!kes.ap); if (!h.ok) { return gagal(h); } if (kod === 'isytihar') { integ(C.integriti, 'Isytihar kepentingan'); } else if (kena) { sprm(C.sprm, 'konflik kepentingan jawatan pengerusi'); } return { ok: true, kena: !!kena, mesej: m };
   }
 
-  function prosesBulan(o) {
+  function prosesBulan(o) { var pI = S() && S().intip ? S().intip() : null; if (!pI || pI.tamat || !pI.pjm) { return { peristiwa: [] }; }   // v17.58: bacaan tanpa JSON.parse
     var p = S() && S().loadPlayer(), ev = []; if (!p || p.tamat || !p.pjm) { return { peristiwa: ev }; } var i = idx(p), x = ambil(p); if (x.idx === i) { return { peristiwa: ev }; } x.idx = i;
     var r = (o && o.rng) || S().rngBerbenih(String(p.id) + '|pjm|' + i), kes = {}, akar = 0, rep = 0, st = 0, sp = 0, patch = {}, role = peranan(p), log; function kata(m, u) { ev.push({ jenis: u ? 'pejabat_menteri' : 'kabinet', mesej: m }); }
     if (wakilRakyat(p)) { akar += KHIDMAT[x.kh].akar; } else { x.kh = 'biasa'; }

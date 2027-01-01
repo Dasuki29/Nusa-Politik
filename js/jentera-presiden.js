@@ -16,13 +16,10 @@
   'use strict';
   function modul(n, f) { if (root[n]) { return root[n]; } try { if (typeof require === 'function') { return require('./' + f); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
-  function KB() { return modul('MyPolitikKabinet', 'kabinet.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
   function salin(o) { return JSON.parse(JSON.stringify(o)); }
-  function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
-  function aras(p) { var k = KB().getKabinet(p); return k.hasGovernmentRole ? k.roleLevel : ''; }
   function PR() { return modul('MyPolitikPRU', 'pru.js'); }
   function presiden(p) { return !!(p && !p.tamat && PR().adalahPresiden(p)); }
   var CONFIG = { BIL: 6, PASUKAN: 3, JURANG: [-2, -3, -4, -5, -7, -9], BUAT: { ketuk: { ikon: '🏠', nama: 'Hantar pasukan ketuk pintu', undi: 2 }, ceramah: { ikon: '🎤', nama: 'Anda datang berceramah', undi: 3, ap: 2 }, dana: { ikon: '💰', nama: 'Dana tambahan untuk calon', undi: 1, rm: 100000 } }, KOS: { jentera: 6, undi: 0.5 }, PERWAKILAN: 2, MAKS_PW: 4 };

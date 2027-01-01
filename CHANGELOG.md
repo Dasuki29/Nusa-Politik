@@ -1,5 +1,13 @@
 # Catatan Perubahan
 
+## v17.58 (2027-01-02)
+Audit penuh (lag, pepijat, fungsi mati).
+- Pepijat: js/meeting.js (kunci `sokongan` berganda pada keputusan usul; PPP dibekukan masih menunjukkan boleh_mula), js/app.js (borang pendaftaran sebelum data dimuat; kunci berganda), js/negeri.js (lantikan AJK tersekat tanpa calon), js/rival.js (pencabar yang sudah tiada), js/susun.js (ikon berganda), css/style.css (.gs-r melimpah pada 360 px).
+- Lag: js/i18n.js cacheLuar (lukisan semula EN bagi parti selain UMNO: kira-kira 950-1,200 ms kepada 175-190 ms pada CPU diperlahankan 4x); 41 prosesBulan keluar awal melalui S.intip(); js/parti.js, js/umno.js, js/election.js membaca dengan intip().
+- sw.js: kemas kini menyalin fail yang tidak berubah daripada cache lama (CAP, tools/cincang.js). Jalankan `node tools/cincang.js` sebelum setiap komit.
+- 69 fungsi yang tidak pernah dipanggil dibuang.
+- Ujian: tools/ujian-kemas-kini-sw.js, 4 ujian unit baharu.
+
 ## v17.57 (2027-01-02)
 - Baris 474: js/saranan.js dan js/saranan-ui.js. Saranan Presiden sebelum pengundian Pusat; lantikan ahli lembaga GLC oleh Menteri (syarikat rekaan).
 - Ujian: tools/ujian-saranan.js, 1 ujian unit baharu.

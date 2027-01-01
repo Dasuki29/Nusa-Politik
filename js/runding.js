@@ -23,7 +23,6 @@
   function PRK() { return modul('MyPolitikPRK', 'prk.js'); }
   function KP() { return modul('MyPolitikKerusiParti', 'kerusi-parti.js'); }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
-  function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function salin(o) { return JSON.parse(JSON.stringify(o || {})); }
   function samaNama(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
 
