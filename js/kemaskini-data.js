@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.41', t:'2027-01-01', r:['Honorarium parti.','Party honoraria.'], b:[
+      { i:'💵', w:1, ke:'tindakan:parti', t:['Honorarium parti','Party honoraria'], d:['Pemegang jawatan Pusat kini dibayar. Presiden memilih kadar dalam Kewangan Parti.','National office holders are now paid. The President sets the rate in Party Finances.'] },
+      { i:'🗳️', w:2, ke:'tindakan:parti', t:['Usul bajet parti','Party budget motion'], d:['Presiden boleh mengusulkan kenaikan bajet tahunan parti.','The President can move to raise the yearly party budget.'] }
+    ], f:[] },
     { v:'v17.40', t:'2027-01-01', r:['Lebih AP untuk jawatan tinggi.','More AP for top posts.'], b:[
       { i:'⚡', w:1, t:['AP jawatan tinggi','AP for top posts'], d:['Ketua negeri dan TPM kini +4 AP sebulan, had 30. Guna lebih 15 AP sebulan: Stres bertambah.','State leaders and the DPM now get +4 AP a month, up to 30. Using over 15 AP a month adds stress.'] }
     ], f:[] },

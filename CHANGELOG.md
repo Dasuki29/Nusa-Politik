@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.41 (2027-01-01)
+- Baris 464: js/honorarium.js (kadar honorarium, bayaran kepada pemain, usul kenaikan bajet), tab Honorarium dalam js/kewangan-parti-ui.js, js/pendapatan.js.
+- Ujian: 1 ujian unit baharu, tools/ujian-wakil-negeri.js ditambah.
+
 ## v17.40 (2027-01-01)
 - Baris 463: js/calendar.js `AP_UTAMA` (TPM dan ketua negeri +4; PM +5 dan Presiden +3 kekal), had AP 30 (Sukar 22). js/save.js mencatat `apGuna`; js/stress.js `apLebih` menambah Stres bagi AP melebihi 15 sebulan (pemimpin utama sahaja).
 

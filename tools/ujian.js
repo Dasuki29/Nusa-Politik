@@ -8070,6 +8070,15 @@ ujian('v17.40 baris 463: AP jawatan tinggi, had 30 dan stres kerja berat', () =>
   const s0 = JSON.parse(JSON.stringify(L())); T.prosesBulan(); const a = L().stress; sama(L().apGuna, null); P.tetap({ stress: 20, apGuna: null, kesihatan: s0.kesihatan }); T.prosesBulan(); sama(a - L().stress, 6); kb('MENTERI_PENUH'); P.tetap({ apGuna: { i: 1, n: 25 } }); sama(T.apLebih(L()), 0, 'pemimpin utama sahaja');
 });
 
+ujian('v17.41 baris 464: honorarium parti dan usul bajet', () => {
+  const H = g.MyPolitikHonorarium, K = g.MyPolitikKewanganParti, L = () => S.loadPlayer(), jw = (kod, pk, kum) => [{ kod, jawatan: kod, peringkat: 'pusat', kumpulan: kum || 'utama', pangkat: pk, tahun: 2030 }];
+  P.kosongkan(); P.daftar({ umur: 50 }); P.tetap({ parti: 'UMNO', tahun: 2031, bulan: 2, ap: 10, jawatan: 'Presiden', jawatanList: jw('presiden', 12), kesetiaan: { akarUmbi: 50, ajk: 50, perwakilan: 50, ketuaCawangan: 50 } });
+  sama(H.terima(L()), 0); sama(H.kos(L(), 'sederhana'), 28000); betul(H.pilih('sederhana').ok && !H.pilih('tinggi').ok); sama(L().kesetiaan.ajk, 54); sama(H.terima(L()), 2500); const d0 = K.ambil(L()).dana, m0 = L().myr; H.prosesBulan(); sama(K.ambil(L()).dana, d0 - 28000); sama(L().myr, m0 + 2500);
+  P.tetap({ kesetiaan: { akarUmbi: 50, ajk: 50, perwakilan: 50, ketuaCawangan: 50 } }); sama([20, 40, 60].map((q) => H.peluang(L(), q)).join(), '78,61,43'); betul(!H.usul(60, { rng: () => 0.9 }).lulus && !H.usul(20).ok); P.tetap({ tahun: 2032 }); const b0 = K.keadaan(L()).bajet; betul(H.usul(60, { rng: () => 0.01 }).lulus); betul(Math.abs(K.keadaan(L()).bajet / b0 - 1.6) < 0.01, 'bajet naik 60%');
+  const x = K.ambil(L()); x.dana = 1000; P.tetap({ kparti: x }); const a0 = L().kesetiaan.ajk; H.prosesBulan(); sama(L().kesetiaan.ajk, a0 - 3); H.prosesBulan(); sama(L().kesetiaan.ajk, a0 - 3, 'sekali'); sama(H.terima(L()), 0, 'ditangguh');
+  P.tetap({ jawatan: 'x', jawatanList: jw('sayap_pusat_pemuda', 10, 'sayap'), kparti: null }); sama(H.terima(L()), 600, 'Ketua Pemuda, Presiden NPC'); P.tetap({ parti: 'PBB' }); sama(H.terima(L()), 300); P.tetap({ jawatanList: [] }); sama(H.terima(L()), 0); betul(!H.keadaan(L()));
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
