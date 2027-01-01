@@ -136,6 +136,17 @@
     return { ok: true, terbongkar: kena, mesej: m };
   }
 
+  /* ---------- v17.32 (baris 435): Presiden memilih Bendahari ---------- */
+  var BEND = { ap: 2, ajk: -2, jeda: 12, akar: 3, CALON: { cekap: { ikon: '📊', cekap: [74, 86], integriti: [50, 64] }, jujur: { ikon: '🛡️', cekap: [48, 60], integriti: [78, 90] }, rakyat: { ikon: '🤝', cekap: [46, 56], integriti: [44, 56], akar: 1 } } };
+  function calonBend(p) {
+    var x = ambil(p), g0 = (Number(x.bend.garam) || 0) + 1; return Object.keys(BEND.CALON).map(function (id, i) { var B = BEND.CALON[id], b = bendahari(p, g0 * 10 + i + 100), r = S().rngBerbenih(String(p.id) + '|bendCalon|' + g0 + '|' + id); function antara(a) { return a[0] + Math.floor(r() * (a[1] - a[0] + 1)); } return { id: id, ikon: B.ikon, nama: b.nama, cekap: antara(B.cekap), integriti: antara(B.integriti), akar: B.akar ? BEND.akar : 0, garam: g0 }; });
+  }
+  function semakBend(p) { var e = sekat(p), x; if (e) { return e; } x = ambil(p); return x.audit ? 'Jawab audit parti dahulu.' : x.bendIdx && idx(p) - x.bendIdx < BEND.jeda ? 'Boleh ditukar semula dalam ' + (BEND.jeda - idx(p) + x.bendIdx) + ' bulan.' : (Number(p.ap) || 0) < BEND.ap ? 'AP tidak mencukupi.' : ''; }
+  function pilihBend(id) {
+    var p = S().loadPlayer(), e = semakBend(p); if (e) { return { ok: false, ralat: e }; } var c = calonBend(p).filter(function (z) { return z.id === id; })[0]; if (!c) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } var x = ambil(p), kes = { ap: -BEND.ap, kesetiaan: { ajk: BEND.ajk } }; if (c.akar) { kes.kesetiaan.akarUmbi = c.akar; }
+    x.bend = { nama: c.nama, cekap: c.cekap, integriti: c.integriti, garam: c.garam, pilih: true }; x.bendIdx = idx(p); return jawab(simpan(x, kes, 'Bendahari baharu: ' + c.nama), c.nama + ' kini Bendahari parti. Kesetiaan AJK ' + BEND.ajk + (c.akar ? ', Akar Umbi +' + c.akar : '') + '.');
+  }
+
   /* ---------- Bulanan ---------- */
   function prosesBulan(o) {
     var Sv = S(), p = Sv && Sv.loadPlayer(), ev = []; if (!sah(p)) { return { peristiwa: ev }; } var pr = presiden(p); if (!pr && !p.kparti && pangkat(p) < CONFIG.LIHAT) { return { peristiwa: ev }; }
@@ -166,7 +177,7 @@
     return { urus: pr, dana: x.dana, yuran: yu, derma: x.bulan.derma, barang: x.bulan.barang, operasi: -op, program: x.bulan.program, caruman: caruman(p), carumanLain: carumanLain(p), bersih: caruman(p) + carumanLain(p).n + yu + x.bulan.derma + x.bulan.barang - op + x.bulan.program, lepas: x.lepas, ahli: x.ahli, kekuatan: kekuatan(p, x), arah: x.dana < op ? CONFIG.KOSONG : p.parti !== 'PSENDIRI' && x.dana >= op * CONFIG.RIZAB && x.kekuatan < 70 ? 0.4 : 0,
       yuranId: x.yuran, yuranKunci: x.yuranTahun === parseInt(p.tahun, 10), pilihYuran: peta(CONFIG.YURAN, function (id, d) { return { ket: d.ket, harga: d.harga, kutip: kutipYuran(p, x, id) }; }),
       pilihDerma: peta(CONFIG.DERMA, function (id, d) { return { ap: d.ap, jumlah: j(p, d.jumlah), sebab: semakDerma(p, x, id) }; }), permintaan: permintaan(p), stok: x.stok, pilihBarang: peta(CONFIG.BARANG, function (id, d) { return { kos: j(p, d.kos), untung: j(p, d.untung), kekuatan: d.kekuatan || 0, sebab: semakBarang(p, x, id) }; }),
-      pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, had: d.had || 0, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend };
+      pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, had: d.had || 0, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend, calonBend: pr ? calonBend(p) : [], semakBend: pr ? semakBend(p) : '' };
   }
-  return { caruman: caruman, carumanLain: carumanLain, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
+  return { caruman: caruman, carumanLain: carumanLain, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, calonBend: calonBend, pilihBend: pilihBend, BEND: BEND, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
 });

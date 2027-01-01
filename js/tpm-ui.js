@@ -28,11 +28,11 @@
         '<p class="note">"Sertai desakan" tidak mencetuskan undi tidak percaya secara automatik.</p>';
     }
     h += '<h3 class="mof-h">💼 Portfolio rangkap</h3>';
-    var kini = k.rangkap ? '<p class="note">' + (k.rangkap.nama ? '<b>' + esc(k.rangkap.nama) + '</b>' + (k.rangkapPejabat ? ' · 🗂️ <span>' + esc(k.rangkapPejabat) + '</span>' : '') + ' · ' + bh('elaun tambahan RM ' + C.RANGKAP.elaun.toLocaleString('en') + ' · Stress +' + C.RANGKAP.stress + ' sebulan') : '<span>Tanpa portfolio: had tugas TPM ' + C.HAD_TANPA + ' sebulan.</span>') + '</p>' : '';
+    var kini = k.rangkap ? '<p class="note">' + (k.rangkap.nama ? '<b>' + esc(k.rangkap.nama) + '</b>' + (k.rangkapPejabat ? ' · 🗂️ <span>' + esc(k.rangkapPejabat) + '</span>' : ' · <span>elaun sahaja, tiada tab pejabat</span>') + ' · ' + bh('elaun tambahan RM ' + C.RANGKAP.elaun.toLocaleString('en') + ' · Stress +' + C.RANGKAP.stress + ' sebulan') : '<span>Tanpa portfolio: had tugas TPM ' + C.HAD_TANPA + ' sebulan.</span>') + '</p>' : '';
     if (k.rangkap && k.rangkapSebab) { return h + kini + '<p class="note">' + esc(k.rangkapSebab) + '</p>'; }
     h += kini;
-    h += '<p class="note">Pilih satu portfolio untuk dirangkap (elaun tambahan RM ' + C.RANGKAP.elaun.toLocaleString('en') + ', Stress +' + C.RANGKAP.stress + ' sebulan), atau kekal tanpa portfolio (had tugas TPM ' + C.HAD_TANPA + ' sebulan). Menteri Kewangan dipegang PM.</p>' +
-      '<div class="ppm-isi"><select data-tpm-sel class="tpm-sel"><option value="tiada">⭕ Tanpa portfolio</option>' + k.senaraiRangkap.map(function (d) { return '<option value="' + esc(d.id) + '">' + esc(d.nama) + (d.pejabat ? ' · ' + esc(d.pejabat) : '') + '</option>'; }).join('') + '</select> ' + btn('rangkap', null, 'Sahkan') + '</div>';
+    h += '<p class="note">Pilih satu portfolio untuk dirangkap (elaun tambahan RM ' + C.RANGKAP.elaun.toLocaleString('en') + ', Stress +' + C.RANGKAP.stress + ' sebulan), atau kekal tanpa portfolio (had tugas TPM ' + C.HAD_TANPA + ' sebulan). Menteri Kewangan perlu Kepercayaan PM 65: Pengaruh pewaris +5, Kepercayaan PM −1 sebulan.</p>' +
+      '<div class="ppm-isi"><select data-tpm-sel class="tpm-sel"><option value="tiada">⭕ Tanpa portfolio</option>' + k.senaraiRangkap.map(function (d) { return '<option value="' + esc(d.id) + '"' + (d.kunci ? ' disabled' : '') + '>' + esc(d.nama) + ' · ' + esc(d.kunci ? '🔒 ' + d.kunci : d.pejabat || 'elaun sahaja, tiada tab pejabat') + '</option>'; }).join('') + '</select> ' + btn('rangkap', null, 'Sahkan') + '</div>';
     return h;
   }
   function tugas(k) {

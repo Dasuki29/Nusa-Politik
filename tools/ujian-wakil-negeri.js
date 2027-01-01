@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+/* ==========================================================================
+   Nusa Politik — tools/ujian-wakil-negeri.js   (v17.32)
+   Ujian pelayar (Playwright): ketua kerajaan negeri pilihan Presiden, persefahaman parti, Bendahari, nasihat doktor, TPM Kewangan, aset, amaran Parlimen. EN=1: tiada BM bocor. GELAP=1, SKRIN=awalan gambar.
+   ========================================================================== */
+'use strict';
+const fs = require('fs'), path = require('path'), http = require('http');
+let PW = null; for (const c of [process.env.PLAYWRIGHT_PATH, 'playwright', '/usr/lib/node_modules/playwright', '/usr/local/lib/node_modules/playwright'].filter(Boolean)) { try { PW = require(c); break; } catch (e) { /* seterusnya */ } }
+if (!PW) { console.log('Playwright tiada: ujian Wakil Negeri dilangkau.'); process.exit(0); }
+const exe = [process.env.CHROMIUM_PATH, '/opt/pw-browsers/chromium'].filter(Boolean).filter((c) => fs.existsSync(c))[0];
+const ROOT = path.join(__dirname, '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.csv': 'text/csv', '.woff': 'font/woff', '.webmanifest': 'application/json' };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? 'index.html' : u); if (!f.startsWith(ROOT) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'text/plain' }); r.end(fs.readFileSync(f)); });
+const gagal = [], semak = (ok, m) => { if (!ok) { gagal.push(m); } };
+const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|dalam|pada|atau|boleh|mesti|setiap|bulan|tahun|sebagai|daripada|kawasan|sokongan|ahli|kerusi|tiada|perlu|pilih|dana|giliran|gelaran|rawatan|jawatan|naik)\b/i;
+(async () => {
+  await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port;
+  const br = await PW.chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {}), pg = await (await br.newContext({ viewport: { width: 420, height: 900 } })).newPage();
+  const ralat = []; pg.on('pageerror', (e) => ralat.push(e.message));
+  await pg.route('**/*', (rt) => { if (rt.request().url().startsWith(base)) { rt.continue(); } else { rt.abort(); } });
+  await pg.goto(base + '/index.html'); await pg.waitForTimeout(1000);
+  const P = require('./persekitaran'), g = P.muat(); P.daftar({ nama: 'Uji Baharu', umur: 45 }); P.tetap({ nama: 'Ahmad bin Ali', parti: 'UMNO', negeri: 'Johor' });
+  const kod = g.MyPolitikSlot.kod(g.MyPolitikSlot.eksport());
+  await pg.click('[data-menu="slot"]'); await pg.waitForTimeout(400); await pg.click('#slp-imp summary'); await pg.fill('#slp-teks', kod); await pg.waitForTimeout(200); await pg.click('#slp-btn-import'); await pg.waitForTimeout(3000);
+  await pg.evaluate(() => { try { MyPolitikTutorial.skip(); } catch (e) { /* abaikan */ } });
+  for (let i = 0; i < 4; i++) { const b = await pg.$('#modal.is-open button'); if (!b) { break; } await b.click(); await pg.waitForTimeout(300); }
+  if (process.env.EN) { await pg.evaluate(() => { (window.MyPolitikI18n || window.NusaI18n).setLanguage('EN'); }); await pg.waitForTimeout(600); }
+  if (process.env.GELAP) { await pg.evaluate(() => document.documentElement.setAttribute('data-skema', 'gelap')); }
+  const set = async (o) => { await pg.evaluate((x) => { MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: x }); NusaUI.render(); }, o); await pg.waitForTimeout(350); };
+  const ke = async (t, s) => { await pg.evaluate(([a, b]) => { NusaUI.gotoTab(a); const x = document.querySelector('[data-act="tn-sub"][data-v="' + b + '"]'); if (a === 'tindakan' && x) { x.click(); } else if (a === 'profil' && NusaUI.subProfil) { NusaUI.subProfil(b, true); } document.querySelectorAll('.panel details, [id^="panel-"] details').forEach((d) => { d.open = true; }); }, [t, s]); await pg.waitForTimeout(450); };
+  const cek = async (sel, nama) => { await pg.evaluate((s) => { if (s !== '#modal') { const n = document.querySelector('#modal.is-open .modal__close, #modal.is-open [aria-label="Tutup"], #modal.is-open [aria-label="Close"]'); if (n) { n.click(); } } document.querySelectorAll('.toast').forEach((t) => t.remove()); }, sel); await pg.waitForTimeout(200); const r = await pg.evaluate(([s, re, en]) => { const e = document.querySelector(s); if (!e) { return 'tiada ' + s; } const o = []; if (document.documentElement.scrollWidth > 421) { o.push('melimpah ' + document.documentElement.scrollWidth); } if (en) { const R = new RegExp(re, 'i'), w = document.createTreeWalker(e, 4); let n; while ((n = w.nextNode())) { const t = n.textContent.trim(); if (t && R.test(t) && !n.parentElement.closest('[data-i18n-skip],script,style,option')) { o.push(t.slice(0, 140)); } } } return o.join(' ## '); }, [sel, BM.source, !!process.env.EN]); semak(!r, nama + ': ' + r); if (process.env.SKRIN) { const e = await pg.$(sel); if (e) { await e.scrollIntoViewIfNeeded().catch(() => {}); await pg.waitForTimeout(150); await pg.screenshot({ path: process.env.SKRIN + nama + '.png' }); } } };
+  const J = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], klik = async (sel) => { const b = await pg.$(sel); semak(!!b, 'butang ' + sel); if (b) { await pg.evaluate((x) => document.querySelector(x).click(), sel); await pg.waitForTimeout(350); } };
+  /* 441: ketua kerajaan negeri */
+  const asas = { parti: 'UMNO', negeri: 'Johor', tahun: 2032, bulan: 3, ap: 30, myr: 900000, jawatan: 'Presiden', jawatanList: J, kesetiaan: { akarUmbi: 50, ajk: 60, perwakilan: 70, ketuaCawangan: 50 }, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri', sejarah: [{ hasil: 'dilantik', tahun: 2031, bulan: 3, nama: 'Perdana Menteri' }] }, kerusiNasional: { tahun: 2031, bulan: 3, parti: 80, rakan: 60, bebas: 5, pembangkang: 77, kerajaan: true, dun: { jumlah: 56, kerajaan: 40, bebas: 1, pembangkang: 15, negeri: 'Johor' } } };
+  await set(asas); await ke('tindakan', 'kerajaan'); semak(!!(await pg.$('#kad-wakil')), 'kad ketua negeri'); await cek('#kad-wakil', 'wakil1'); await klik('[data-wkn="lantik:cekap"]'); semak(!!(await pg.$('[data-wkn="arah:projek"]')), 'arahan'); await klik('[data-wkn="arah:projek"]'); await cek('#kad-wakil', 'wakil2');
+  await pg.evaluate(() => { const w = MyPolitikSave.loadPlayer().wakilMB; w.tuntut = 2032 * 12 + 3; w.setia = 25; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { wakilMB: w } }); NusaUI.render(); }); await pg.waitForTimeout(300); semak(!!(await pg.$('#kad-wakil-cabar')), 'cabaran'); await cek('#kad-wakil-cabar', 'wakil3'); await klik('[data-wkn="jawab:damai"]'); semak(!(await pg.$('#kad-wakil-cabar')), 'berdamai');
+  /* 442: persefahaman */
+  await pg.evaluate(() => { const r = MyPolitikPRU.getPRU(MyPolitikSave.loadPlayer()); r.tahunPRU = 2036; r.bulanPRU = 3; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { pru: r } }); NusaUI.render(); });
+  await ke('tindakan', 'parti'); semak(!!(await pg.$('#kad-persefahaman')), 'kad persefahaman'); await klik('[data-psf="rakan:PAS"]'); await klik('[data-psf="isi:panas"]'); await klik('[data-psf="isi:negeri"]'); await cek('#kad-persefahaman', 'psf1'); await klik('[data-psf="mula:terang"]'); semak(await pg.evaluate(() => (MyPolitikSave.loadPlayer().psf || {}).fasa === 'runding'), 'rundingan bermula'); await cek('#kad-persefahaman', 'psf2');
+  await pg.evaluate(() => { const x = MyPolitikSave.loadPlayer().psf; x.fasa = 'aktif'; x.percaya = 71; x.sah = 2032 * 12 - 30; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { psf: x } }); NusaUI.render(); }); await pg.waitForTimeout(300); await cek('#kad-persefahaman', 'psf3'); await klik('[data-psf="temu"]');
+  /* 435: Bendahari */
+  await klik('[data-kwp="tab:bend"]'); semak((await pg.$$('[data-kwp^="bend:"]')).length === 3, 'tiga calon Bendahari'); await cek('.kp-kad', 'bend'); await klik('[data-kwp="bend:jujur"]'); semak(await pg.evaluate(() => MyPolitikSave.loadPlayer().kparti.bend.pilih === true), 'Bendahari dilantik');
+  /* 436: nasihat doktor */
+  await set({ nasihat: { n: 1, tunggu: 2032 * 12 + 3 } }); semak(!!(await pg.$('#kad-nasihat')), 'kad nasihat'); await cek('#kad-nasihat', 'nasihat'); await klik('[data-wkn="doktor:kurang"]'); semak(!(await pg.$('#kad-nasihat')), 'nasihat dijawab');
+  /* 437, 445: TPM */
+  await set({ kabinet: { hasGovernmentRole: true, roleLevel: 'TIMBALAN_PM', portfolioName: 'Timbalan Perdana Menteri', sejarah: [{ hasil: 'dilantik', tahun: 2031, bulan: 5, nama: 'TPM' }] } }); await ke('tindakan', 'kerajaan'); await pg.evaluate(() => { const b = [...document.querySelectorAll('button')].find((x) => /Pejabat TPM|DPM.*Office|Deputy Prime Minister.*Office/.test(x.textContent)); if (b) { b.click(); } }); await pg.waitForTimeout(400);
+  semak(await pg.evaluate(() => { const s = document.querySelector('[data-tpm-sel]'); return !!s && /Kewangan|Finance/.test(s.textContent) && /tiada tab|no office tab/.test(s.textContent); }), 'pilihan portfolio TPM');
+  await pg.evaluate(() => { const S = MyPolitikSave, t = MyPolitikTPM.getTPM(S.loadPlayer()); t.percaya = 75; S.applyEffects({}, { kiraTindakan: false, patch: { tpm: t } }); const r = MyPolitikTPM.pilihRangkap(MyPolitikTPM.senaraiRangkap(S.loadPlayer()).find((z) => z.nama === 'Menteri Kewangan').id); if (!r.ok) { throw new Error(r.ralat); } NusaUI.render(); }); await pg.waitForTimeout(400); semak(await pg.evaluate(() => [...document.querySelectorAll('button')].some((x) => /Pejabat MOF|MOF Office/.test(x.textContent))), 'tab Pejabat MOF');
+  /* 438: aset */
+  await ke('profil', 'harta'); await pg.waitForTimeout(300); semak(await pg.evaluate(() => MyPolitikHarta.ASET.length === 33), '33 aset'); if (!(await pg.$('.ht-aset'))) { await ke('profil', 'peribadi'); } if (await pg.$('.ht-aset')) { await cek('#panel-profil', 'aset'); }
+  /* 448: amaran melepaskan Parlimen */
+  await pg.evaluate(() => { const S = MyPolitikSave, r = MyPolitikPRU.getPRU(S.loadPlayer()); r.status = { jenis: 'MP', kerusi: 'Uji', kerajaan: true, sejakTahun: 2031, sejakBulan: 3 }; S.applyEffects({}, { kiraTindakan: false, patch: { pru: r, kabinet: null, ip: 900 } }); MyPolitikPRU.isytihar('tamat_penggal'); NusaUI.render(); }); await pg.waitForTimeout(400);
+  await pg.evaluate(() => { const b = document.querySelector('[data-pru="buka"]'); if (b) { b.click(); } }); await pg.waitForTimeout(500); await klik('#modal [data-pilih="DUN"]'); await pg.waitForTimeout(300); semak(await pg.evaluate(() => /Lepaskan kerusi Parlimen|Give up your Parliament/.test((document.querySelector('#modal.is-open') || {}).textContent || '')), 'amaran Parlimen'); await cek('#modal', 'parlimen');
+  semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 4).join(' | '));
+  await br.close(); srv.close(); console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian Wakil Negeri lulus.'); process.exit(gagal.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(1); });

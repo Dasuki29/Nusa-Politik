@@ -610,6 +610,7 @@
     if (NGR && NGR.prosesBulan) { peristiwa = peristiwa.concat(NGR.prosesBulan().peristiwa || []); }
 
     var HY = tahunBaharu ? muat('MyPolitikHayat', 'hayat.js') : null;                       // v5.0: umur +1 dan semakan kesihatan
+    var HYn = muat('MyPolitikHayat', 'hayat.js'); if (HYn && HYn.prosesNasihat) { peristiwa = peristiwa.concat(HYn.prosesNasihat().peristiwa || []); }   // v17.32 (baris 436)
     if (HY) {
       var ht = HY.prosesTahunBaharu();
       peristiwa = peristiwa.concat(ht.peristiwa || []);
@@ -647,6 +648,7 @@
     var CPb = muat('MyPolitikCiriPemimpin', 'ciri-pemimpin.js'); if (CPb) { peristiwa = peristiwa.concat(CPb.prosesBulan().peristiwa || []); }   // v17.07 (baris 373)
     var SJj = muat('MyPolitikSenaraiJanji', 'senarai-janji.js'); if (SJj) { peristiwa = peristiwa.concat(SJj.prosesBulan().peristiwa || []); }   // v17.16 (baris 392)
     var KKr = muat('MyPolitikKosongKerusi', 'kosong-kerusi.js'); if (KKr) { peristiwa = peristiwa.concat(KKr.prosesBulan().peristiwa || []); }   // v17.06 (baris 373)
+    var WNc = muat('MyPolitikWakilNegeri', 'wakil-negeri.js'); if (WNc) { peristiwa = peristiwa.concat(WNc.prosesBulan().peristiwa || []); } var PSc = muat('MyPolitikPersefahaman', 'persefahaman.js'); if (PSc) { peristiwa = peristiwa.concat(PSc.prosesBulan().peristiwa || []); }   // v17.32 (baris 441, 442)
     var PKt = muat('MyPolitikPikatParti', 'pikat-parti.js'); if (PKt) { peristiwa = peristiwa.concat(PKt.prosesBulan().peristiwa || []); }   // v17.02 (baris 347)
     var TGb = muat('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGb) { peristiwa = peristiwa.concat(TGb.prosesBulan().peristiwa || []); }   // v16.47
     var PNc = muat('MyPolitikPencen', 'pencen.js'); if (PNc) { peristiwa = peristiwa.concat(PNc.prosesBulan().peristiwa || []); }   // v16.51 (baris 160)

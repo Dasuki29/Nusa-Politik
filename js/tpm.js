@@ -27,8 +27,9 @@
 
   var CONFIG = {
     PERCAYA_AWAL: 60, PENGARUH_AWAL: 35, PERCAYA_SASARAN: 55, PENGARUH_LUNTUR: 1, GUGUR: 30, GUGUR_PELUANG: 0.25, PEWARIS: 60,
-    RANGKAP: { elaun: 2000, stress: 2 }, HAD_TUGAS: 2, HAD_TANPA: 3,
-    PEJABAT: [[/^Menteri Dalam Negeri$/, 'Pejabat KDN'], [/^Menteri Pertahanan$/, 'Pejabat MINDEF'], [/^Menteri Kemajuan Desa dan Wilayah$/, 'Pejabat KKDW'], [/^Menteri Luar Negeri$/, 'Wisma Putra'],
+    RANGKAP: { elaun: 2000, stress: 2 }, MOF: { percaya: 65, pengaruh: 5, susut: -1 },   // v17.32 (baris 437)
+    HAD_TUGAS: 2, HAD_TANPA: 3,
+    PEJABAT: [[/^Menteri Kewangan$/, 'Pejabat MOF'], [/^Menteri Dalam Negeri$/, 'Pejabat KDN'], [/^Menteri Pertahanan$/, 'Pejabat MINDEF'], [/^Menteri Kemajuan Desa dan Wilayah$/, 'Pejabat KKDW'], [/^Menteri Luar Negeri$/, 'Wisma Putra'],
       [/^Menteri Pendidikan$/, 'Pejabat KPM'], [/^Menteri Kesihatan$/, 'Pejabat KKM'], [/^Menteri Ekonomi$/, 'Pejabat Ekonomi'], [/^Menteri Perumahan dan Kerajaan Tempatan$/, 'Pejabat KPKT']],
     JK: [{ id: 'kos', ikon: '🛒', nama: 'Jawatankuasa Kabinet Kos Sara Hidup', kesan: { pop: 1 } }, { id: 'bencana', ikon: '🌊', nama: 'Jawatankuasa Kabinet Pengurusan Bencana', kesan: { rating: 1 } },
       { id: 'miskin', ikon: '🏘️', nama: 'Jawatankuasa Kabinet Pembasmian Kemiskinan', kesan: { akar: 2 } }],
@@ -86,7 +87,7 @@
   function pejabatUntuk(nama) { var x = CONFIG.PEJABAT.filter(function (z) { return z[0].test(nama); })[0]; return x ? x[1] : ''; }
   function senaraiRangkap(p) {
     var K = KB(), L = K && K.PORTFOLIO ? (K.PORTFOLIO.PARLIMEN || []) : [];
-    return L.filter(function (d) { return d.tahap === 'MENTERI_PENUH' && !/^Menteri Kewangan$/.test(d.nama); }).map(function (d) { return { id: d.id, nama: d.nama, pejabat: pejabatUntuk(d.nama) }; })
+    return L.filter(function (d) { return d.tahap === 'MENTERI_PENUH'; }).map(function (d) { return { id: d.id, nama: d.nama, pejabat: pejabatUntuk(d.nama), kunci: /^Menteri Kewangan$/.test(d.nama) && getTPM(p).percaya < CONFIG.MOF.percaya ? 'perlu Kepercayaan PM ' + CONFIG.MOF.percaya : '' }; })
       .sort(function (a, b) { return (b.pejabat ? 1 : 0) - (a.pejabat ? 1 : 0) || a.nama.localeCompare(b.nama); });
   }
   function bolehRangkap(p) {
@@ -98,7 +99,7 @@
   function pilihRangkap(id) {
     var p = S().loadPlayer(), e = bolehRangkap(p); if (e) { return { ok: false, ralat: e }; }
     var k = salin(kab(p)), t = getTPM(p), d = id === 'tiada' ? { id: 'tiada', nama: '' } : senaraiRangkap(p).filter(function (x) { return x.id === id; })[0];
-    if (!d) { return { ok: false, ralat: 'Portfolio tidak sah.' }; }
+    if (!d) { return { ok: false, ralat: 'Portfolio tidak sah.' }; } if (d.kunci) { return { ok: false, ralat: 'Menteri Kewangan: ' + d.kunci + '.' }; } if (/^Menteri Kewangan$/.test(d.nama)) { t.pengaruh = clamp(t.pengaruh + CONFIG.MOF.pengaruh, 0, 100); }
     k.rangkap = { id: d.id, nama: d.nama }; t.rangkapTahun = p.tahun;
     var r = simpan(t, {}, { tindakan: 'tpm_rangkap', nama: d.nama ? 'TPM merangkap ' + d.nama : 'TPM tanpa portfolio', peringkat: 'ahli' }, { kabinet: k });
     return r.ok ? { ok: true, mesej: d.nama ? 'Anda kini Timbalan Perdana Menteri merangkap ' + d.nama + '.' + (d.pejabat ? ' Tab ' + d.pejabat + ' dibuka.' : '') : 'Anda kekal Timbalan Perdana Menteri tanpa portfolio: had tugas TPM +1 sebulan.' } : r;
@@ -158,6 +159,7 @@
     var t = getTPM(p), r = rng(o), C = CONFIG, kesan = {}, patch = {}, ini = idx(p), rk = rangkap(p);
     if (rk && rk.nama) { kesan.myr = C.RANGKAP.elaun; patch.stress = clamp((Number(p.stress) || 0) + C.RANGKAP.stress, 0, 100); }
     t.percaya = clamp(t.percaya + (t.percaya < C.PERCAYA_SASARAN ? 1 : t.percaya > C.PERCAYA_SASARAN + 10 ? -1 : 0), 0, 100);
+    if (rk && rk.nama === 'Menteri Kewangan') { t.percaya = clamp(t.percaya + C.MOF.susut, 0, 100); }
     if (t.pengaruh > C.PENGARUH_AWAL - 5) { t.pengaruh = clamp(t.pengaruh - C.PENGARUH_LUNTUR, 0, 100); }
     if (t.pengaruh >= C.PEWARIS) { kesan.kesetiaan = { perwakilan: 1 }; }
     if (t.pemangku && ini - t.pemangku.bulan >= 1) { t.percaya = clamp(t.percaya + C.ABAI_PEMANGKU, 0, 100); t.pemangku = null; ev.push({ jenis: 'kabinet', mesej: 'PM pulang dan mendapati keputusan tertangguh: Kepercayaan PM ' + C.ABAI_PEMANGKU + '.' }); }

@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.32', t:'2027-01-01', r:['Orang anda, pilihan anda','Your people, your choice'], b:[
+      { i:'👑', w:1, ke:'tindakan:kerajaan', t:['Pilih Menteri Besar anda','Choose your Menteri Besar'], d:['Presiden parti memilih satu daripada tiga calon. Calon cekap menaikkan undi, tetapi mungkin mencabar anda.','A party President picks one of three candidates. A capable one wins votes but may challenge you.'] },
+      { i:'🤝', w:2, ke:'tindakan:parti', t:['Persefahaman dua parti besar','Pacts between big parties'], d:['UMNO, PAS, PKR atau DAP boleh bekerjasama tanpa meninggalkan gabungan.','UMNO, PAS, PKR or DAP can work together without leaving their coalitions.'] },
+      { i:'🩺', w:3, t:['Doktor memberi pilihan','The doctor gives you a choice'], d:['Ikut nasihat, kurangkan kerja atau abaikan. Anda hanya dipaksa bersara pada kali ketiga.','Follow the advice, cut your workload or ignore it. You are only forced to retire the third time.'] },
+      { i:'🏘️', w:4, ke:'profil:peribadi', t:['Sepuluh aset baharu','Ten new assets'], d:['Inap desa, restoran, ladang solar, kereta klasik dan lain-lain.','A homestay, a restaurant, a solar farm, a classic car and more.'] }
+    ], f:[['Presiden boleh memilih Bendahari parti.','The President can choose the party Treasurer.'],['TPM boleh memegang Kementerian Kewangan jika Kepercayaan PM 65.','The DPM can hold Finance with PM Trust 65.'],['Amaran sebelum melepaskan kerusi Parlimen.','A warning before you give up a Parliament seat.'],['Gelaran keturunan bapa dipaparkan.','A father\'s hereditary title is now shown.']] },
     { v:'v17.31', t:'2027-01-01', r:['Pepijat PM dan Sarawak','PM and Sarawak fixes'], b:[
       { i:'🏛️', w:1, ke:'dewan', t:['Majoriti PM kekal selepas PRN','PM majority survives state polls'], d:['Kerusi Parlimen tidak lagi berubah selepas PRN Sabah atau Sarawak. Simpanan lama dibetulkan sendiri.','Parliament seats no longer change after a Sabah or Sarawak state election. Old saves are fixed automatically.'] },
       { i:'👑', w:2, ke:'tindakan:parti', t:['PM boleh membentuk kerajaan Sarawak','PM can form the Sarawak government'], d:['Kekal dalam Kabinet. Timbalan Presiden parti anda menjadi Premier.','Stay in the Cabinet. Your Deputy President becomes Premier.'] }

@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v17.32 — Ketua negeri pilihan Presiden, persefahaman parti, Bendahari, nasihat doktor, aset (baris 435 hingga 438, 441, 442, 445, 447, 448)
+- **441** js/wakil-negeri.js, js/wakil-negeri-ui.js: Presiden memilih Menteri Besar, Ketua Menteri atau Premier; arahan, prestasi, cabaran. Nama melalui js/pemerintah.js; undi negeri melalui js/gerakan.js `bonusNegeriPemain`.
+- **442** js/persefahaman.js, js/persefahaman-ui.js: piagam antara UMNO, PAS, PKR dan DAP; kesan dalam js/pru.js, js/rundingan.js dan js/tukar-gabungan.js.
+- **435** js/kewangan-parti.js `pilihBend`. **436** js/hayat.js `nasihat`, `jawabNasihat`. **437** js/tpm.js, js/mof.js, js/jemaah.js. **438** js/harta.js: 10 aset (33 semuanya).
+- **445** Senarai portfolio TPM menyatakan yang mana tiada tab pejabat. **447** js/kerabat.js `lengkap`; label ibu atau ayah tiri. **448** js/pru.js `tambahParlimen`, `lepasParlimen`.
+- Ujian: 487 ujian unit, tools/ujian-wakil-negeri.js.
+
 ## v17.31 — Pepijat PM, Sarawak dan butang tertutup (baris 439, 440, 441)
 - **440** js/pru.js, js/paparan.js: rekod PRN Sabah / Sarawak ditanda `prn`, jadi kerusi Parlimen kekal dan hanya kerusi DUN dikira semula. `pulihParlimen` memulihkan simpanan lama (PM tanpa majoriti). js/dewan-ui.js: label "Kerajaan minoriti".
 - **441** (sebahagian) js/parti-sarawak.js: PM, TPM dan Menteri Persekutuan boleh membentuk kerajaan Sarawak; Timbalan Presiden menjadi Premier.

@@ -168,7 +168,8 @@
     pilih = pilih || {};
     /* v17.04: TPM kedua, portfolio TPM, Menteri Kanan, timbalan untuk rakan, pujuk pemimpin parti */
     var o = { tpm: pilih.tpm || null, m: Object.assign({}, pilih.m || {}), tpm2: pilih.tpm && pilih.tpm2 && pilih.tpm2 !== pilih.tpm ? pilih.tpm2 : null, timbalan: Object.assign({}, pilih.timbalan || {}), pujuk: !!pilih.pujuk }, sah = senaraiPortfolio();
-    o.tpmP = o.tpm && sah.indexOf(pilih.tpmP) >= 0 ? pilih.tpmP : null; o.tpm2P = o.tpm2 && sah.indexOf(pilih.tpm2P) >= 0 && pilih.tpm2P !== o.tpmP ? pilih.tpm2P : null; [o.tpmP, o.tpm2P].forEach(function (z) { if (z) { delete o.m[z]; } });
+    o.tpmP = o.tpm && sah.indexOf(pilih.tpmP) >= 0 ? pilih.tpmP : null; o.tpm2P = o.tpm2 && sah.indexOf(pilih.tpm2P) >= 0 && pilih.tpm2P !== o.tpmP ? pilih.tpm2P : null; [o.tpmP, o.tpm2P].forEach(function (z) { if (z) { delete o.m[z]; } });   // v17.32 (baris 437): termasuk Menteri Kewangan
+   
     Object.keys(o.m).forEach(function (nm) { if (o.m[nm] === 'saya' && nm !== 'Menteri Kewangan') { delete o.m[nm]; } }); o.kanan = (pilih.kanan || []).filter(function (nm, i, a) { return a.indexOf(nm) === i && o.m[nm] && o.m[nm] !== 'saya'; }).slice(0, CONFIG.KANAN.maks); return o;
   }
   function perluBentuk(p) {

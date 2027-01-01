@@ -74,7 +74,18 @@
     { id: 'emas', jenis: 'koleksi', ikon: '🪙', nama: 'Emas', harga: 10000, naikNilai: 0.002, krisis: 0.012, huraian: 'Nilai naik lebih cepat semasa krisis.' },
     { id: 'jam', jenis: 'koleksi', ikon: '⌚', nama: 'Jam tangan mewah', harga: 12000, mewah: 1, naikNilai: 0.004, huraian: 'Nilai naik, tetapi rakyat perasan.' },
     { id: 'lukisan', jenis: 'koleksi', ikon: '🖼️', nama: 'Lukisan', harga: 25000, naikNilai: 0.003, huraian: 'Nilai naik perlahan.' },
-    { id: 'setem', jenis: 'koleksi', ikon: '📮', nama: 'Koleksi setem lama', harga: 4000, naikNilai: 0.003, huraian: 'Simpanan nilai yang murah.' }
+    { id: 'setem', jenis: 'koleksi', ikon: '📮', nama: 'Koleksi setem lama', harga: 4000, naikNilai: 0.003, huraian: 'Simpanan nilai yang murah.' },
+    /* v17.32 (baris 438, mockup v17-kecil-435-438). akar = Akar Umbi setiap Januari; tenang = tiada peristiwa pelanggan. */
+    { id: 'kampung', jenis: 'hartanah', ikon: '🏚️', nama: 'Rumah kampung', harga: 12000, baharu: 1, tiadaSewa: 1, akar: 1, huraian: 'Tempat bertemu orang kampung. Akar Umbi +1 setahun.' },
+    { id: 'inap', jenis: 'hartanah', ikon: '🛖', nama: 'Inap desa', harga: 45000, baharu: 1, tiadaSewa: 1, musim: { bulan: [3, 6, 9, 12], myr: 1600 }, huraian: 'Untung pada cuti sekolah: bulan 3, 6, 9 dan 12.' },
+    { id: 'restoran', jenis: 'perniagaan', ikon: '🍽️', nama: 'Restoran', harga: 55000, pend: [200, 700], huraian: 'Untung besar, tetapi tidak menentu.' },
+    { id: 'ikan', jenis: 'perniagaan', ikon: '🐟', nama: 'Kolam ternakan ikan', harga: 22000, pend: [80, 260], tenang: 1, huraian: 'Pendapatan mengikut harga pasar.' },
+    { id: 'solar', jenis: 'perniagaan', ikon: '☀️', nama: 'Ladang solar', harga: 130000, pend: [900, 900], tenang: 1, huraian: 'Pendapatan tetap setiap bulan.' },
+    { id: 'pacuan', jenis: 'kenderaan', ikon: '🚙', nama: 'Pacuan empat roda', harga: 35000, baharu: 1, akar: 1, naikNilai: -0.008, huraian: 'Mudah masuk ke pedalaman. Akar Umbi +1 setahun.' },
+    { id: 'klasik', jenis: 'kenderaan', ikon: '🏎️', nama: 'Kereta klasik', harga: 48000, baharu: 1, mewah: 1, naikNilai: 0.003, huraian: 'Nilai naik perlahan, tetapi rakyat perasan.' },
+    { id: 'kuda', jenis: 'kenderaan', ikon: '🐎', nama: 'Kuda', harga: 40000, baharu: 1, stress: 2, mewah: 1, naikNilai: -0.004, huraian: 'Mengurangkan Stress 2 mata sebulan. Kos jagaan setiap bulan.' },
+    { id: 'keris', jenis: 'koleksi', ikon: '🗡️', nama: 'Koleksi keris lama', harga: 9000, naikNilai: 0.003, huraian: 'Warisan yang nilainya naik perlahan.' },
+    { id: 'kamera', jenis: 'koleksi', ikon: '📷', nama: 'Koleksi kamera lama', harga: 6000, naikNilai: 0.003, huraian: 'Hobi yang menyimpan nilai.' }
   ];
   ASET.forEach(function (a) { if (/^(banglo|kereta|jet)$/.test(a.id)) { a.mewah = 1; } if (a.jenis === 'hartanah') { a.naikNilai = 0.003; a.krisis = -0.006; } });
   var KATEGORI = [['hartanah', '🏠', 'Hartanah'], ['perniagaan', '🏪', 'Perniagaan'], ['kenderaan', '🚗', 'Kenderaan'], ['koleksi', '💎', 'Koleksi'], ['media', '📺', 'Media']];
@@ -272,11 +283,11 @@
     });
     h.niagaLalu = niaga; if (h.amanah && !niagaAda(h)) { h.amanah = false; }
     if (!h.acara && !h.menunggu && !(p.pru && p.pru.aktif)) {
-      var cal = ASET.filter(function (a) { return h.aset[a.id] && !h.boost[a.id] && (a.pend || sewaAset(a)); }); if (cal.length && r2() < CONFIG.ACARA) { var ca = cal[Math.floor(r2() * cal.length)], ac = ca.pend ? (r2() < 0.6 && !h.cawangan[ca.id] ? 'sesak' : 'pekerja') : [10, 11, 12, 1].indexOf(bulanN) >= 0 && r2() < 0.6 ? 'banjir' : 'sewa'; h.acara = { id: ac, aset: ca.id, i: kini }; ev.push({ jenis: 'harta', mesej: ACARA[ac].ikon + ' ' + ca.nama + ': ' + ACARA[ac].tajuk + '. Jawab di Profil › Harta.' }); }
+      var cal = ASET.filter(function (a) { return h.aset[a.id] && !h.boost[a.id] && !a.tenang && (a.pend || sewaAset(a)); }); if (cal.length && r2() < CONFIG.ACARA) { var ca = cal[Math.floor(r2() * cal.length)], ac = ca.pend ? (r2() < 0.6 && !h.cawangan[ca.id] ? 'sesak' : 'pekerja') : [10, 11, 12, 1].indexOf(bulanN) >= 0 && r2() < 0.6 ? 'banjir' : 'sewa'; h.acara = { id: ac, aset: ca.id, i: kini }; ev.push({ jenis: 'harta', mesej: ACARA[ac].ikon + ' ' + ca.nama + ': ' + ACARA[ac].tajuk + '. Jawab di Profil › Harta.' }); }
     }
     var gy = gaya(p); if (gy.kena) { if (gy.kerajaan && KB() && KB().laras) { KB().laras({ pop: CONFIG.MEWAH.pop }); } else if (kini % 3 === 0) { kesan.reputasi = CONFIG.MEWAH.reputasi; } }
     if (kerajaan && niagaAda(h) && !h.amanah) { var SPk = SPm(); if (SPk && SPk.tambah) { h._konflik = true; } }
-    if (kesA.kesetiaan) { kesan.kesetiaan = kesA.kesetiaan; }
+    if (kesA.kesetiaan) { kesan.kesetiaan = kesA.kesetiaan; } var akA = bulanN === 1 ? ASET.reduce(function (t, a) { return t + (h.aset[a.id] ? a.akar || 0 : 0); }, 0) : 0; if (akA) { kesan.kesetiaan = Object.assign({}, kesan.kesetiaan); kesan.kesetiaan.akarUmbi = (Number(kesan.kesetiaan.akarUmbi) || 0) + akA; }
     /* 1. kesan pasif aset */
     var kos = Math.min(ps.kos, Math.max(0, (Number(p.myr) || 0) + ps.sewa));
     if (ps.ip) { kesan.ip = ps.ip; }

@@ -46,6 +46,10 @@
     var m = /^(\S+)\s/.exec(s), w = m && WARIS[m[1]]; return w ? w[j === 'P' ? 1 : 0] : '';
   }
 
+  /** v17.32 (baris 447): "Iskandar Petra bin Raja Idris Shah" -> "Raja Iskandar Petra bin Raja Idris Shah" (gelaran keturunan bapa turut dibawa anak). */
+  function lengkap(nama, j) {
+    var s = String(nama || ''), m = /\s(?:bin|binti)\s+(.+)$/i.exec(s); if (!m || gelaranDariNama(s, j)) { return s; } var g = gelaranDariNama(m[1], j); return g && !/^(Wan|Nik|Ku)$/.test(g) ? g + ' ' + s : s;
+  }
   function namaNegeri(n) { var s = String(n || '').trim(), k = Object.keys(CONFIG.GELARAN); for (var i = 0; i < k.length; i++) { if (k[i].toLowerCase() === s.toLowerCase()) { return k[i]; } } return null; }
   function beraja(n) { return !!namaNegeri(n); }
   function gelaranNegeri(ng, j) { var g = CONFIG.GELARAN[namaNegeri(ng)]; return g ? g[j === 'P' ? 1 : 0] : ''; }
@@ -142,5 +146,5 @@
 
   return { CONFIG: CONFIG, namaNegeri: namaNegeri, beraja: beraja, gelaranNegeri: gelaranNegeri, buangGelaran: buangGelaran, gelaranDariNama: gelaranDariNama, getKB: getKB, gelaranPemain: gelaranPemain, aktif: aktif,
     bulanGelaran: bulanGelaran, bonusMB: bonusMB, dariBorang: dariBorang, selaras: selaras, prosesBulan: prosesBulan, semakMajlis: semakMajlis, majlis: majlis,
-    calonKerabat: calonKerabat, selepasKahwin: selepasKahwin, gelaranAnak: gelaranAnak, gelaranBapa: gelaranBapa, ringkasan: ringkasan };
+    lengkap: lengkap, calonKerabat: calonKerabat, selepasKahwin: selepasKahwin, gelaranAnak: gelaranAnak, gelaranBapa: gelaranBapa, ringkasan: ringkasan };
 });

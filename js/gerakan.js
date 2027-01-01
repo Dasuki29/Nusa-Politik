@@ -128,7 +128,7 @@
     return Math.min(CONFIG.MAKS_KERUSI, t) + Math.min(CONFIG.AKAR.kerusi, a);
   }
   /** Bonus negeri pemain (undi kerusi sendiri +1% dan peluang kerajaan negeri +1% setiap 5 mata). */
-  function bonusNegeriPemain(p) { var k = p ? kodNegeri(p.negeri) : null; return k ? Math.floor(mataPenuh(p, k) / CONFIG.PER_KERUSI) : 0; }
+  function bonusNegeriPemain(p) { var k = p ? kodNegeri(p.negeri) : null; var WNg = p && p.wakilMB ? modul('MyPolitikWakilNegeri', 'wakil-negeri.js') : null; return k ? Math.floor(mataPenuh(p, k) / CONFIG.PER_KERUSI) + (WNg ? WNg.undi(p) : 0) : 0; }   // v17.32: prestasi ketua kerajaan negeri pilihan Presiden
 
   return { negeriOperasi: negeriOperasi, had: had, CONFIG: CONFIG, getG: getG, mata: mata, akar: akar, mataPenuh: mataPenuh, ahliTambah: ahliTambah, akses: akses, senarai: senarai, naik: naik, semakProgram: semakProgram, jalankan: jalankan,
     prosesBulan: prosesBulan, bonusKerusi: bonusKerusi, bonusNegeriPemain: bonusNegeriPemain, status: status, kodNegeri: kodNegeri };

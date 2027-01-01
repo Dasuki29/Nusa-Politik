@@ -1196,7 +1196,7 @@
     var gKawasan = luarP ? '' : gKaw + ui('NusaProjekKawasan_UI') + PB.kawasan, gKerajaan = PB.kerajaan + (W.MyPolitikRizabUI ? W.MyPolitikRizabUI.kad(p) : '');
     if (gKerajaan && W.MyPolitikPRU && W.MyPolitikPRU.adalahPresiden && W.MyPolitikPRU.adalahPresiden(p) && W.MyPolitikPejabatPM && !W.MyPolitikPejabatPM.keadaan(p).aktif) { gKerajaan += '<p class="note">🔒 Projek mega negara dan ucapan di PBB dibuka apabila anda menjadi Perdana Menteri.</p>'; }   // v16.74 (baris 234)   // v14.92: Dana Rizab
     /* Banner penting (keputusan nasional, musim PRU, disiplin, undi tidak percaya, cabaran) kekal di atas. */
-    var sg = PB.segera || ''; h += PB.banner + bannerHilang(p) + bannerDisiplin(p) + (W.NusaJumpaUI ? W.NusaJumpaUI.kad(p) : '') + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kadROS(p) : '') + (sg ? '<div class="tn-segera">' + sg + '</div>' : '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
+    var sg = PB.segera || ''; h += PB.banner + bannerHilang(p) + bannerDisiplin(p) + (W.NusaJumpaUI ? W.NusaJumpaUI.kad(p) : '') + (W.NusaWakilNegeriUI ? W.NusaWakilNegeriUI.kadNasihat(p) : '') + bannerUndiTP(p) + (W.MyPolitikLaluanUI ? W.MyPolitikLaluanUI.banner(p) : '') + (W.MyPolitikPartiSendiriUI ? W.MyPolitikPartiSendiriUI.kadROS(p) : '') + (sg ? '<div class="tn-segera">' + sg + '</div>' : '');   // v14.84: krisis majoriti   // v14.19: keputusan menunggu (isu semasa, lantikan, FBN, lobi) di atas sub-tab
     var cip = [];
     if (peg) {
       var c = I.getCabaranAktif();

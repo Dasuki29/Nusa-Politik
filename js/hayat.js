@@ -28,6 +28,7 @@
     SETIAP: 7.5,                 // risiko berganda setiap 7.5 tahun (kenaikan beransur-ansur)
     NISBAH_MENINGGAL: 0.35,      // selebihnya = bersara paksa atas sebab kesihatan
     AMARAN: { umur: 60, sihat: 50, jeda: 3, turun: 25, tua: 75 },   // v16.78; v17.19 (baris 388): risiko separuh, dan satu amaran hospital selepas 75 tahun
+    NASIHAT: { maks: 2, ap: 2, bulan: 12, separuh: 0.5, ganda: 2 },   // v17.32 (baris 436): doktor menasihati bersara; kali ketiga wajib
     AMBANG: { sederhana: 0.03, tinggi: 0.10 }
   };
 
@@ -61,7 +62,7 @@
 
   /** Ringkasan untuk UI: { umur, risiko (0-1), peratus, label, tamat }. */
   function ringkasan(p) {
-    var u = umurSemasa(p), st = St(), tb = st && st.risikoTambahan ? st.risikoTambahan(p) : 0, PYr = tryPenyakit(); if (PYr) { tb += PYr.risiko(p); } var r = Math.min(0.95, risikoTahunan(u) + tb);   // v5.6: kesihatan lemah menambah risiko
+    var u = umurSemasa(p), st = St(), tb = st && st.risikoTambahan ? st.risikoTambahan(p) : 0, PYr = tryPenyakit(); if (PYr) { tb += PYr.risiko(p); } var r = Math.min(0.95, risikoTahunan(u) * faktorNasihat(p) + tb);   // v5.6: kesihatan lemah menambah risiko
     return { umur: u, risiko: r, peratus: Math.round(r * 1000) / 10, label: labelRisiko(r), nampakRisiko: u !== null && (u >= CONFIG.UMUR_RISIKO_MULA || tb > 0), tamat: (p && p.tamat) || null };
   }
 
@@ -200,7 +201,7 @@
     kemaskiniJawatanTertinggi(); p = s.loadPlayer();
     var umur = umurSemasa(p);
     if (umur === null) { return { peristiwa: peristiwa, tamat: null }; }
-    var stt = St(), q = Math.min(0.95, risikoTahunan(umur) + (stt && stt.risikoTambahan ? stt.risikoTambahan(p) : 0)), rng = opts.rng || s.rngBerbenih(p.id + '|' + p.tahun + '|hayat'), sebab = null;
+    var stt = St(), q = Math.min(0.95, (risikoTahunan(umur) + (stt && stt.risikoTambahan ? stt.risikoTambahan(p) : 0)) * faktorNasihat(p)), rng = opts.rng || s.rngBerbenih(p.id + '|' + p.tahun + '|hayat'), sebab = null;
 
     if (umur >= CONFIG.UMUR_MAKS) { sebab = 'had_umur'; }
     else if (q > 0) {
@@ -216,6 +217,11 @@
     }
     /* v16.85 (baris 328): penyakit tahap 2 dan 3 yang tidak sembuh */
     var PYh = tryPenyakit(), rP = PYh ? PYh.risiko(p) : 0, akibat = ''; if (!sebab && rP > 0) { q = Math.min(0.95, q + rP); if (rng() < rP) { var am = PYh.kritikal(); if (am) { peristiwa.push({ jenis: 'sakit', mesej: am }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, amaran: true }; } sebab = 'meninggal'; akibat = PYh.namaKini(p); } }
+    /* v17.32 (baris 436): bersara paksa menjadi nasihat doktor (dua kali); kali ketiga kerjaya tamat */
+    var nsA = p.nasihat || {}; if (sebab === 'bersara_kesihatan' && (Number(nsA.n) || 0) < CONFIG.NASIHAT.maks) {
+      var nb = { n: (Number(nsA.n) || 0) + 1, tunggu: idxP(p) }, rn = s.applyEffects({}, { kiraTindakan: false, patch: { nasihat: nb }, log: { tindakan: 'hayat_nasihat', nama: 'Doktor menasihati anda bersara', peringkat: 'hayat' } });
+      if (rn && rn.ok) { peristiwa.push({ jenis: 'hayat_amaran', mesej: '🩺 Doktor menasihati anda bersara. Pilih keputusan di Tindakan.' }); return { peristiwa: peristiwa, tamat: null, umur: umur, risiko: q, nasihat: true }; }
+    }
     if (sebab) {
       var legasi = bina(p, sebab); if (akibat) { legasi.penyakit = akibat; } if (sebab !== 'had_umur') { legasi.risikoAkhir = Math.round(q * 1000) / 10; legasi.kesihatanAkhir = Number(p.kesihatan === undefined ? 100 : p.kesihatan); }   // v16.77 (baris 239): sebab dijelaskan
       var r = s.applyEffects({}, { kiraTindakan: false, patch: { tamat: legasi }, log: { tindakan: 'hayat', nama: legasi.tajuk + ' pada usia ' + umur, peringkat: 'hayat' } });
@@ -297,6 +303,24 @@
     return { berubah: true, daripada: lama, kepada: baru, peristiwa: pw };
   }
 
+  /* ---------- v17.32 (baris 436): nasihat doktor ---------- */
+  function idxP(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
+  /** Risiko separuh semasa kerja dikurangkan, berganda jika nasihat diabaikan (kesan dibawa ke semakan Januari berikutnya). */
+  function faktorNasihat(p) { var x = p && p.nasihat; return !x || !x.pilih || idxP(p) > x.hingga ? 1 : x.pilih === 'kurang' ? CONFIG.NASIHAT.separuh : CONFIG.NASIHAT.ganda; }
+  function nasihat(p) { var x = p && !p.tamat && p.nasihat; return x && x.tunggu ? { n: x.n, akhir: x.n >= CONFIG.NASIHAT.maks } : null; }
+  function jawabNasihat(id) {
+    var s = S(), p = s && s.loadPlayer(), x = nasihat(p); if (!x || ['ikut', 'kurang', 'abai'].indexOf(id) < 0) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
+    if (id === 'ikut') { var t = tamatkan('bersara_kesihatan'); return t.ok ? { ok: true, tamat: t.tamat, mesej: 'Anda mengikut nasihat doktor dan bersara.' } : t; }
+    var r = s.applyEffects({}, { kiraTindakan: false, patch: { nasihat: { n: x.n, pilih: id, hingga: idxP(p) + CONFIG.NASIHAT.bulan } }, log: { tindakan: 'hayat_nasihat', nama: id === 'kurang' ? 'Mengurangkan kerja atas nasihat doktor' : 'Mengabaikan nasihat doktor', peringkat: 'hayat' } });
+    return r && r.ok ? { ok: true, mesej: id === 'kurang' ? 'Anda mengurangkan kerja: AP −2 sebulan selama 12 bulan, risiko kesihatan separuh.' : 'Anda mengabaikan nasihat doktor. Risiko kesihatan berganda selama setahun.' } : { ok: false, ralat: (r && r.ralat) || 'Gagal menyimpan.' };
+  }
+  function prosesNasihat() {
+    var s = S(), p = s && s.loadPlayer(), ev = []; if (!p || p.tamat || !p.nasihat) { return { peristiwa: ev }; }
+    if (p.nasihat.tunggu && idxP(p) > p.nasihat.tunggu) { var h = jawabNasihat('kurang'); if (h.ok) { ev.push({ jenis: 'hayat_amaran', mesej: '🩺 ' + h.mesej }); } p = s.loadPlayer(); }
+    if (p.nasihat.pilih === 'kurang' && idxP(p) <= p.nasihat.hingga) { s.applyEffects({ ap: -Math.min(CONFIG.NASIHAT.ap, Math.max(0, Number(p.ap) || 0)) }, { kiraTindakan: false, tanpaKesukaran: true }); }
+    return { peristiwa: ev };
+  }
+
   /** Tamatkan kerjaya dengan sebab tertentu dan simpan Legacy Summary. */
   function tamatkan(sebab) {
     var s = S(), p = s && s.loadPlayer();
@@ -313,7 +337,7 @@
   /** Padam profil dan mulakan semula tidak dibuat di sini; UI memanggil Save.clearPlayer(). */
   return {
     CONFIG: CONFIG, umurSemasa: umurSemasa, risikoTahunan: risikoTahunan, labelRisiko: labelRisiko, ringkasan: ringkasan,
-    sudahTamat: sudahTamat, bersaraAwal: bersaraAwal, tamatkan: tamatkan, prosesTahunBaharu: prosesTahunBaharu, kemaskiniJawatanTertinggi: kemaskiniJawatanTertinggi,
+    sudahTamat: sudahTamat, nasihat: nasihat, jawabNasihat: jawabNasihat, prosesNasihat: prosesNasihat, faktorNasihat: faktorNasihat, bersaraAwal: bersaraAwal, tamatkan: tamatkan, prosesTahunBaharu: prosesTahunBaharu, kemaskiniJawatanTertinggi: kemaskiniJawatanTertinggi,
     jawatanTertinggiSemasa: jawatanTertinggiSemasa, gelaranPangkat: gelaranPangkat, anugerahGelaran: anugerahGelaran,
     kategoriSepatutnya: kategoriSepatutnya, prosesPeralihanKategori: prosesPeralihanKategori
   };

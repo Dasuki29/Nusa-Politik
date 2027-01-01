@@ -217,6 +217,8 @@ Modul utama dalam `js/`:
 | `js/pinda-perlembagaan.js`, `js/jumpa-presiden.js`, `js/jumpa-ui.js` | 📜 Pindaan perlembagaan parti sendiri; 🚪 jumpa Presiden semasa digantung (v17.30) |
 | `js/resolusi-pbb.js`, `js/resolusi-pbb-ui.js` | 🌐 Resolusi PBB, Majlis Keselamatan dan krisis (v17.30) |
 | `js/paparan.js` `pulihParlimen` | Kerusi Parlimen kekal selepas PRN Sabah / Sarawak (v17.31) |
+| `js/wakil-negeri.js`, `js/wakil-negeri-ui.js` | Ketua kerajaan negeri pilihan Presiden; kad nasihat doktor (v17.32) |
+| `js/persefahaman.js`, `js/persefahaman-ui.js` | Persefahaman dua parti besar (v17.32) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |
@@ -471,6 +473,7 @@ node tools/ujian-bersara.js   # v17.19-20: rizab PM, caruman wakil rakyat, kehid
 node tools/ujian-sarawak-parti.js   # negeri dalam pemilih kerusi dan pindah cawangan ikut parti, termasuk Sarawak
 node tools/ujian-skandal.js   # cara sah menurunkan Risiko SPRM, skandal, tabung kutipan, jual saham dan bisnes
 node tools/ujian-tahun-baharu.js   # Presiden, Asas, TYT, umrah dan haji, STPM (v17.29)
+node tools/ujian-wakil-negeri.js   # Ketua negeri pilihan, persefahaman, Bendahari, nasihat doktor (v17.32)
 node tools/ujian-panduan.js   # panduan, jumpa Presiden, pinda perlembagaan, PBB (v17.30)
 node tools/ujian-sumpah3d.js         # pelayar: istiadat angkat sumpah 3D (EN=1, SKRIN=awalan) v16.27
 node tools/ujian-dewan3d.js          # pelayar: Dewan 3D: togol, blok, ketik, belah bahagi, DUN, sandaran 2D (EN=1 untuk BM bocor) v16.00

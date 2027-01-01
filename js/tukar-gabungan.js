@@ -154,7 +154,7 @@
   function tawaran(p, q) {
     var t = getT(p), kn = semasa(p); return ['BN', 'PH', 'PN'].filter(function (g) { return g !== kn; }).map(function (g) {
       var d = (CONFIG.DASAR[p.parti] || {})[g] || 0, L = (t.larang || {})[g] || 0, kunci = L > idx(p) ? L - idx(p) : 0;
-      return { kod: g, nama: CONFIG.NAMA[g], dasar: d, serasi: clamp(Math.round(2.5 + d / 7), 0, 5), kuota: kuota(p, q), kunci: kunci, peluang: Math.round(clamp(CONFIG.MOHON.asas + d + ((Number(p.reputasi) || 50) - 50) / 3 + (q === 'minta' ? CONFIG.MOHON.mintaPeluang : 0), 5, 95)) }; });
+      return { kod: g, nama: CONFIG.NAMA[g], dasar: d, serasi: clamp(Math.round(2.5 + d / 7), 0, 5), kuota: kuota(p, q), kunci: kunci, peluang: Math.round(clamp(CONFIG.MOHON.asas + d + ((Number(p.reputasi) || 50) - 50) / 3 + (q === 'minta' ? CONFIG.MOHON.mintaPeluang : 0) + (p.psf ? modul('MyPolitikPersefahaman', 'persefahaman.js').bonusMohon(p, g) : 0), 5, 95)) }; });
   }
   function semakMohon(p, g) {
     var e = semakUmum(p), t = getT(p); if (e) { return e; } if (t.mohon) { return 'Permohonan sedang dinilai.'; } if (!undiSah(p)) { return 'Perlu persetujuan Majlis Tertinggi dahulu.'; }

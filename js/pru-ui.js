@@ -378,7 +378,8 @@
       if (W.NusaKewanganPartiUI) { o.parti += W.NusaKewanganPartiUI.kad(p); }   // v16.37
       if (W.NusaTukarKerajaanUI) { o.kerajaan += W.NusaTukarKerajaanUI.kad(p); }   // v16.38
       var SKu = W.NusaSkandalUI, skh = SKu ? SKu.kad(p) : '', skp = !!(SKu && SKu.perlu(p));   // v17.23
-      o.segera = (skp ? skh : '') + (W.NusaPembubaranUI ? W.NusaPembubaranUI.segera(p) : '') + (W.NusaTukarKerajaanUI ? W.NusaTukarKerajaanUI.segera(p) : '') + (W.NusaKewanganPartiUI ? W.NusaKewanganPartiUI.segera(p) : '') + (W.NusaGPSParlimenUI ? W.NusaGPSParlimenUI.segera(p) : '') + (W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.kad(p) : '') + (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
+      if (W.NusaPersefahamanUI) { o.parti += W.NusaPersefahamanUI.kad(p); } if (W.NusaWakilNegeriUI) { o.kerajaan += W.NusaWakilNegeriUI.kad(p); }   // v17.32
+      o.segera = (W.NusaWakilNegeriUI ? W.NusaWakilNegeriUI.segera(p) : '') + (skp ? skh : '') + (W.NusaPembubaranUI ? W.NusaPembubaranUI.segera(p) : '') + (W.NusaTukarKerajaanUI ? W.NusaTukarKerajaanUI.segera(p) : '') + (W.NusaKewanganPartiUI ? W.NusaKewanganPartiUI.segera(p) : '') + (W.NusaGPSParlimenUI ? W.NusaGPSParlimenUI.segera(p) : '') + (W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.kad(p) : '') + (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
       o.media = (skp ? '' : skh) + (W.MyPolitikTularUI && !(W.MyPolitikMedia && W.MyPolitikMedia.ringkasan(p).aktif) ? W.MyPolitikTularUI.kad(p) : '');   // v14.51: digabung dalam kad Media & Imej
       if (W.NusaGPSParlimenUI) { o.kerajaan += W.NusaGPSParlimenUI.kad(p); } if (W.NusaPemerintahUI) { o.kerajaan += W.NusaPemerintahUI.kad(p); } if (W.NusaSenaraiJanjiUI) { o.kerajaan += W.NusaSenaraiJanjiUI.kad(p); } if (W.NusaUsulRaporUI) { o.kerajaan += W.NusaUsulRaporUI.kadRapor(p); } if (W.NusaPegawaiUI) { o.kerajaan += W.NusaPegawaiUI.kad(p); } o.kawasan = (W.MyPolitikKhidmatUI ? W.MyPolitikKhidmatUI.kad(p) : '') + kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26
       var kk = kadKabinet(p, true), peranan = KB && KB.ringkasan(p).hasGovernmentRole;
@@ -607,6 +608,8 @@
             var tb = PRU.tidakBertanding(); toast(tb.mesej || tb.ralat, tb.ok ? 'ok' : 'ralat'); segarkan(); if (tb.nasional) { await nasional(); } break;
           }
           if (j === 'BANTU') { var bt = PRU.tidakBertanding({ bantu: true }); toast(bt.mesej || bt.ralat, bt.ok ? 'ok' : 'ralat'); segarkan(); if (bt.nasional) { await nasional(); } break; }   // v14.74
+          var adaPL = j === 'DUN' && PRU.lepasParlimen && PRU.lepasParlimen(S.loadPlayer());   // v17.32 (baris 448)
+          if (adaPL && !lk && !(await modal({ tajuk: '⚠️ Lepaskan kerusi Parlimen?', isi: '<p>Parlimen dan DUN dibubarkan serentak. Jika anda bertanding DUN sahaja, kerusi Parlimen anda diserahkan kepada calon lain.</p><p class="note">Untuk mengekalkan kedua-duanya, pilih "Kedua-dua: Parlimen + DUN".</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'DUN sahaja', nilai: true, kelas: 'btn--gold' }] }))) { continue; }
           if ((j === 'PARLIMEN' || j === 'KEDUA') && W.MyPolitikSenatUI && !(await W.MyPolitikSenatUI.sahkanBertanding())) { continue; }   // v14.21: Senator perlu letak jawatan (Perkara 49)
           if (PRU.senaraiPendek && !(PRU.presidenCalon && PRU.presidenCalon(p)) && (await modSenarai(j, lk)) !== 'dengar') { continue; }   // v14.74: senarai pendek & Jawatankuasa Pemilihan Calon
           var r = PRU.pilihKerusi(j, lk ? { kerusi: lk.kerusi } : undefined);
@@ -615,6 +618,9 @@
           var PCm = W.MyPolitikPencalonan, PCu = W.NusaPencalonanUI; if (!r.diluluskan && PCm && r.pilihan && j !== 'KEDUA' && !lk) { PCm.catatTolak(j, r.pilihan); }
           if (!r.diluluskan && PCu && PCm.boleh(S.loadPlayer())) { var dk = await PCu.ditolak(r.mesej); if (dk === 'BANTU') { var bt2 = PRU.tidakBertanding({ bantu: true }); toast(bt2.mesej || bt2.ralat, bt2.ok ? 'ok' : 'ralat'); segarkan(); if (bt2.nasional) { await nasional(); } break; } if (dk && dk.diluluskan) { continue; } }
           else if (r.diluluskan) { toast(r.mesej, 'ok'); } else { await modal({ tajuk: '❌ Tidak dipilih', isi: '<p>' + esc(r.mesej) + '</p><p class="note">Anda boleh menyerahkan nama bagi kerusi lain, membantu kempen calon parti, atau bertanding Bebas.</p>' }); }
+          if (r.diluluskan && lk && j === 'DUN' && PRU.semakTambahParlimen && !PRU.semakTambahParlimen(S.loadPlayer())) {   // v17.32 (baris 448): DUN negeri lain + Parlimen sendiri
+            if (await modal({ tajuk: '🏛️🏢 Pertahankan Parlimen juga?', isi: '<p>Anda boleh bertanding di DUN ini dan kerusi Parlimen anda serentak.</p><p class="note">Satu kempen, dua keputusan. Sokongan −3%, jentera −8.</p>', butang: [{ label: 'DUN sahaja', nilai: false }, { label: 'Kedua-dua', nilai: true, kelas: 'btn--gold' }] })) { var tp = PRU.tambahParlimen(); toast(tp.mesej || tp.ralat, tp.ok && tp.diluluskan ? 'ok' : 'info'); segarkan(); }
+          }
           if (r.lain && r.diluluskan) { toast('Calon dari luar: sokongan awal lebih rendah dan kos kempen lebih tinggi.', 'ok'); }
           if (!r.diluluskan) {
             var p2 = S.loadPlayer(), k2 = PRU.kelayakan(p2), a2 = PRU.getPRU(p2).aktif;

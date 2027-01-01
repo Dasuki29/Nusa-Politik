@@ -863,7 +863,7 @@
   /** v15.20: waris mewarisi keluarga sebenar: ayah/ibu = pemain lalu + pasangannya; adik-beradik = anak lain (umur, jantina, kerjaya kekal). */
   function keluargaWaris(p, k, c, kw, tahun) {
     var I = CONFIG.IBUBAPA, jP = jantinaPemain(p), bh0 = p.bersara, umurM = bh0 ? (bh0.wafat ? bh0.wafat.umur : umurPemain(p)) : parseInt((p.tamat && p.tamat.umur), 10) || umurPemain(p), lahirM = tahun - umurM - (bh0 && bh0.wafat ? tahun - bh0.wafat.tahun : 0);
-    var diri = { nama: bersihPenuh(p.nama), lahir: lahirM, hidup: false, wafat: bh0 && bh0.wafat ? bh0.wafat.tahun : tahun, tetap: true }; if (bh0 && !bh0.wafat) { diri.hidup = true; delete diri.wafat; }   // v17.20: ibu atau bapa masih hidup dan boleh dilawati
+    var KRw = KRm(), glW = KRw ? KRw.gelaranPemain(p) : '', nmW = bersihPenuh(p.nama), diri = { nama: glW && !KRw.gelaranDariNama(nmW, jP) ? glW + ' ' + nmW : nmW, lahir: lahirM, hidup: false, wafat: bh0 && bh0.wafat ? bh0.wafat.tahun : tahun, tetap: true }; if (bh0 && !bh0.wafat) { diri.hidup = true; delete diri.wafat; }   // v17.20: ibu atau bapa masih hidup dan boleh dilawati
     var ps = k.pasangan && k.pasangan.nama ? { nama: k.pasangan.nama, lahir: Number(k.pasangan.lahir) || lahirM + 3, tetap: true } : null;
     if (ps) { ps.hidup = tahun - ps.lahir <= I.maks; if (!ps.hidup) { ps.wafat = Math.min(tahun, ps.lahir + I.maks); } }
     var lain = ps || { lahir: lahirM + (jP === 'L' ? 4 : -3), hidup: false };
@@ -1340,7 +1340,7 @@
   function ringkas77(p, k) {
     var kini = parseInt(p.tahun, 10) || 0, b = k.ibubapa || {};
     return {
-      ibubapa: [['ayah', 'Ayah'], ['ibu', 'Ibu']].map(function (x) { var o = b[x[0]] || {}; return { kod: x[0], label: x[1], umur: kini - o.lahir, hidup: !!o.hidup, wafat: o.wafat || null, gelar: (k.kaum || kaumKeluarga(p)) === 'melayu' && !/ a\/[lp] | anak /i.test(' ' + (o.nama || '') + ' ') ? 'Allahyarham' : 'mendiang', nama: o.nama || '', kerjaya: o.kerjaya || '' }; }),
+      ibubapa: [['ayah', 'Ayah'], ['ibu', 'Ibu']].map(function (x) { var o = b[x[0]] || {}; return { kod: x[0], label: o.tetap && umurPemain(p) - kini + Number(o.lahir) > -15 ? x[1] + ' tiri' : x[1], umur: kini - o.lahir, hidup: !!o.hidup, wafat: o.wafat || null, gelar: (k.kaum || kaumKeluarga(p)) === 'melayu' && !/ a\/[lp] | anak /i.test(' ' + (o.nama || '') + ' ') ? 'Allahyarham' : 'mendiang', nama: KRm() && o.nama ? KRm().lengkap(o.nama, x[0] === 'ibu' ? 'P' : 'L') : o.nama || '', kerjaya: o.kerjaya || '' }; }),
       saudara: (k.saudara || []).map(function (x) { return { id: x.id, nama: x.nama, j: x.j, kerjaya: x.kerjaya, tua: x.tua, label: labelSaudara(x), umur: kini - x.lahir, hub: x.hub, aras: x.kerjaya === 'politik' ? ARAS_SD[x.aras || 0] : '', pengkritik: !!x.pengkritik, jarak: !!x.jarak,
         semak: ['jumpa', 'maklumat', 'kempen', 'sokong', 'tuisyen', 'jarak'].reduce(function (o, kd) { o[kd] = semakSaudara(p, k, x, kd); return o; }, {}) }; }),
       semakZiarah: semakOrtu(p, k, 'ziarah'), semakRestu: semakOrtu(p, k, 'restu'), semakTerbuka: semakTerbuka(p, k), perayaan: PERAYAAN[k.kaum || kaumKeluarga(p)] || 'Hari Raya', SD: SD,

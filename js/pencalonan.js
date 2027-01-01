@@ -74,7 +74,7 @@
   /** { presiden, senarai: [{ kerusi, nama, anda }], muka, wanita }. kolam: kerusi negeri pemain (boleh kosong). */
   function pengumuman(p, kolam) {
     var q = aktif(p), a = q && q.aktif; if (!a || !a.kerusi) { return null; } var r = S().rngBerbenih(String(p.id) + '|pcU|' + p.tahun + '|' + p.bulan), D = modul('MyPolitikData', 'data.js'), x = pc(a), out = [], guna = {}; function tambah(k, j, n, anda) { if (!k || guna[j + k]) { return; } guna[j + k] = 1; out.push({ jenis: j, kerusi: k, nama: n, anda: !!anda }); }
-    tambah(a.kerusi.nama, a.candidateType, p.nama, true); if (a.kerusi2) { tambah(a.kerusi2.nama, 'DUN', p.nama, true); } ['PARLIMEN', 'DUN'].forEach(function (j) { if (x.calon[j]) { tambah(j === 'DUN' ? p.dun : p.bahagian, j, x.calon[j], false); } });
+    tambah(a.kerusi.nama, a.candidateType, p.nama, true); if (a.kerusi2) { tambah(a.kerusi2.nama, a.candidateType2 || 'DUN', p.nama, true); } ['PARLIMEN', 'DUN'].forEach(function (j) { if (x.calon[j]) { tambah(j === 'DUN' ? p.dun : p.bahagian, j, x.calon[j], false); } });
     var l = (kolam || []).filter(function (k) { return k.negeriSama; }); for (var i = 0; i < 12 && out.length < 5 && l.length; i++) { var k = l[Math.floor(r() * l.length)]; tambah(k.nama, k.jenis, D.janaNama(r, r() < 0.7 ? 'L' : 'P', null, { etnik: undefined, polos: true, umur: 35 + Math.floor(r() * 25), tahun: parseInt(p.tahun, 10) }), false); }
     return { presiden: !!PR().adalahPresiden(p), senarai: out, muka: 25 + Math.floor(r() * 20), wanita: 18 + Math.floor(r() * 15), jawatankuasa: PR().jawatankuasaCalon(p) };
   }
