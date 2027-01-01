@@ -28,6 +28,6 @@
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-dng]') : null; if (!b || b.disabled) { return; } var a = b.getAttribute('data-dng').split(':'), r = a[0] === 'rizab' ? M.setRizab(a[1]) : M.jawab(a[1]);
     if (a[1] === 'pusat' && W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.lulus === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); }
   });
-  W.addEventListener('load', semak); if (S.subscribe) { S.subscribe(function () { try { if (M.perlu(S.loadPlayer())) { semak(); } } catch (e) { /* abaikan */ } }); }
+  W.addEventListener('load', semak); if (S.subscribe) { (S.subscribeTenang || S.subscribe)(function () { try { if (M.perlu(S.loadPlayer())) { semak(); } } catch (e) { /* abaikan */ } }); }
   W.NusaDanaNegeriUI = { kad: kad, perlu: perlu };
 })(window);

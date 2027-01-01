@@ -262,6 +262,7 @@
    * Pulang { teks, dibuang }. Rujukan kongsi yang bukan bulat dikekalkan.
    */
   function selamatSerial(nilai) {
+    try { return { teks: JSON.stringify(nilai), dibuang: 0 }; } catch (e0) { /* rujukan bulat: buang di bawah (v17.33: laluan pantas dahulu) */ }
     var tindanan = [], dibuang = 0;
     var teks = JSON.stringify(nilai, function (k, v) {
       if (v && typeof v === 'object') {
@@ -275,7 +276,7 @@
   }
   function sahTeks(t) { try { return sah(JSON.parse(t)); } catch (e) { return false; } }
 
-  var masaSimpan = null, dipulihkan = false, gagal = false;
+  var disahkan = null, masaSimpan = null, dipulihkan = false, gagal = false;
   /** v14.52: keadaan simpan automatik gagal (storan penuh / disekat). UI mendengar 'nusa:gagal-simpan' untuk jalur amaran. */
   function tandaGagal(x) {
     if (gagal === x) { return; }
@@ -295,9 +296,9 @@
       var sr = selamatSerial(profil);
       sebelum = s.getItem(KEY);
       tulisLapang(s, KEY, sr.teks);                                                                              // v16.90: storan penuh: lapangkan ruang dan cuba lagi
-      var balik = JSON.parse(s.getItem(KEY));
-      if (!sah(balik) || balik.id !== profil.id) { throw new Error('semakan gagal'); }
-      var lama = null; try { lama = sebelum ? JSON.parse(sebelum) : null; } catch (x) { lama = null; }
+      var tb = s.getItem(KEY); if (tb !== sr.teks) { var balik = JSON.parse(tb); if (!sah(balik) || balik.id !== profil.id) { throw new Error('semakan gagal'); } }   // v17.33: teks sama = sah, tidak perlu dihurai semula
+      var lama = null; if (sebelum && disahkan && disahkan.t === sebelum) { lama = disahkan.p; } else { try { lama = sebelum ? JSON.parse(sebelum) : null; } catch (x) { lama = null; } }
+      disahkan = { t: sr.teks, p: { id: profil.id, nama: profil.nama } };
       /* v16.90: simpanan utama sudah ditulis dan disahkan. Jika sandaran gagal ditulis (storan penuh), sandaran lama kekal
          dan simpanan utama TIDAK diundur (dahulu kemajuan terkini dibuang hanya kerana sandaran tidak muat). */
       try {
@@ -353,6 +354,12 @@
   var bersih = null, bersihAsal = null;   // teks terakhir yang sudah disemak (atau ditulis oleh savePlayer)
   function teksBersih(t) { if (t === bersihAsal) { return bersih; } var b = pulihTeks(t); bersihAsal = t; bersih = b; return b; }
   function loadPlayer() { var p = bacaPlayer(); tandaGaram(p); return p; }
+  /* v17.33 (lag semasa Teruskan): bacaan sahaja. Objek dikongsi selagi teks simpanan sama, jadi JSON.parse tidak diulang. JANGAN ubah objek yang dipulangkan; guna loadPlayer() untuk menulis. */
+  var intipTeks = null, intipP = null;
+  function intip() {
+    var s = storan(), t; if (!s) { return null; } try { t = s.getItem(KEY); } catch (e) { return null; } if (t === null) { intipTeks = intipP = null; return null; }
+    if (t !== intipTeks || !intipP) { intipP = loadPlayer(); intipTeks = t; } return intipP;
+  }
   function bacaPlayer() {
     var s = storan();
     if (!s) { return null; }
@@ -532,6 +539,10 @@
     return bahagian.join(', ');
   }
 
+  /* v17.33: semasa bulan maju, berpuluh simpanan berlaku berturut-turut. Pendengar "tenang" (peta, kad dana) dipanggil sekali sahaja selepas semuanya selesai. */
+  var pukalAras = 0;
+  function pukal(buka) { pukalAras = Math.max(0, pukalAras + (buka ? 1 : -1)); }
+  function subscribeTenang(fn) { var tunggu = false; return subscribe(function (profil, meta) { if (!pukalAras) { fn(profil, meta); return; } if (tunggu) { return; } tunggu = true; root.window.setTimeout(function () { tunggu = false; fn(loadPlayer(), null); }, 0); }); }
   /**
    * Dengar perubahan profil (tab ini melalui acara tersuai, tab lain melalui 'storage').
    * fn(profil, meta). Pulang fungsi untuk berhenti mendengar.
@@ -585,7 +596,7 @@
     buildPlayerProfile: buildPlayerProfile,
     identitiKawasan: identitiKawasan,
     savePlayer: savePlayer,
-    loadPlayer: loadPlayer, snapshot: snapshot,
+    pukal: pukal, subscribeTenang: subscribeTenang, loadPlayer: loadPlayer, intip: intip, snapshot: snapshot,
     saveGame: saveGame,
     loadGame: loadGame,
     selamatSerial: selamatSerial,

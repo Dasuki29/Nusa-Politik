@@ -803,6 +803,6 @@
     takwimKhas: takwimKhas,
     takwimParti: takwimParti,
     pratonton: pratonton,
-    majuBulan: majuBulan
+    majuBulan: function () { if (!S || !S.pukal) { return majuBulan.apply(null, arguments); } S.pukal(true); try { return majuBulan.apply(null, arguments); } finally { S.pukal(false); } }
   };
 });

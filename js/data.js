@@ -732,7 +732,7 @@
   var DAYAK_KRISTIAN_P = ['Rita', 'Mary', 'Agnes', 'Lucy', 'Margaret', 'Christina', 'Doris', 'Jenny', 'Selina', 'Ruth', 'Monica', 'Theresa', 'Josephine', 'Veronica', 'Florence', 'Elizabeth', 'Rosalind', 'Juliana', 'Stella', 'Bernadette', 'Cecilia'];
   /** Peluang nama Dayak mengikut parti pemain (PBB: ikut komposisi DUN; PRS: majoriti Dayak); 0 untuk parti lain. */
   function peluangDayak() {
-    var S = globalThis.MyPolitikSave, p = null; try { p = S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { p = null; }
+    var S = globalThis.MyPolitikSave, p = null; try { p = pemainKini(); } catch (e) { p = null; }
     if (!p) { return 0; }
     if (p.parti === 'PRS') { return 0.85; }
     if (p.parti !== 'PBB' && p.parti !== 'PDP') { return 0; }
@@ -740,7 +740,7 @@
     return Math.max(0.1, Math.min(0.9, p.parti === 'PDP' ? d * 0.6 : d));
   }
   /* ---- konteks: pemain (negeri, tahun) dan generasi ---- */
-  function pemainKini() { var S = globalThis.MyPolitikSave; try { return S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { return null; } }
+  function pemainKini() { var S = globalThis.MyPolitikSave; try { return S && S.intip ? S.intip() : S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { return null; } }   // v17.33: bacaan sahaja
   function tahunKini(pp) { var t = pp && parseInt(pp.tahun, 10); return t > 1900 ? t : 2026; }
   var TAHAP_SENIOR = { dato: 1, tan: 1, pehin: 1, patinggi: 1, amar: 1, pusat: 1 };
   /** Kumpulan umur NPC: muda (sayap Pemuda / Puteri / siswa), senior (bergelar / pusat / veteran), biasa. */
@@ -861,7 +861,9 @@
     /zuraida.*kamaruddin/, /fadhlina.*sidek/, /shahidan.*kassim/, /nazri.*aziz/, /hadi.*awang/, /tuan ibrahim/, /takiyuddin/, /sanusi.*nor/, /hajiji/, /shafie.*apdal/, /abang johari/, /fadillah.*yusof/,
     /ismail sabri/, /abdullah.*badawi/, /zafrul/, /hamzah.*zainudin/, /\bazmin\b/, /mohamad sabu/, /amirudin.*shari/, /annuar.*musa/, /mohamad.*hasan$/, /johari.*ghani/, /mustapa.*mohamed/,
     /ahmad maslan/, /puad.*zarkashi/, /akmal.*saleh/, /asyraf.*wajdi/, /lokman.*adam/, /masidi/, /samy ?vellu/, /tengku razaleigh/, /mahdzir.*khalid/, /idris.*jusoh/, /ahmad.*samsuri/];
-  function dilarang(n) { var s = String(n).toLowerCase(); for (var i = 0; i < LARANGAN.length; i++) { if (LARANGAN[i].test(s)) { return true; } } return false; }
+  var ingatL = {}, bilL = 0;   // v17.33: nama yang sama disemak berulang kali
+  function dilarang(n) { var k = '#' + n; if (ingatL[k] !== undefined) { return ingatL[k]; } if (bilL++ > 6000) { ingatL = {}; bilL = 0; } return (ingatL[k] = dilarangAsal(n)); }
+  function dilarangAsal(n) { var s = String(n).toLowerCase(); for (var i = 0; i < LARANGAN.length; i++) { if (LARANGAN[i].test(s)) { return true; } } return false; }
   /** Kaum nama NPC: opts.etnik ('dayak' | 'melayu' | 'cina' | 'india' | 'kdm'), atau ikut parti pemain (satu nombor rawak, sama seperti sebelum v13.20). */
   function kaumNama(rng, opts) {
     var et = opts && opts.etnik; if (et) { return et; }

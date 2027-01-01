@@ -1449,6 +1449,9 @@
   ["Warisan yang nilainya naik perlahan.", "Heritage that slowly gains value."],
   ["Koleksi kamera lama", "Old camera collection"],
   ["Hobi yang menyimpan nilai.", "A hobby that holds its value."],
+  /* v17.33 */
+  ["✅ boleh ditandingi, tiada kuota", "✅ open to contest, no quota"],
+  ["✅ ikut rundingan kerusi {a}", "✅ subject to {a} seat talks"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],
@@ -8975,7 +8978,7 @@
   ["Tangguh pengajian?", "Defer studies?"],
   ["Ya, tangguh", "Yes, defer"],
   ["Yuran tidak dipulangkan. Anda perlu bermula semula untuk tahap ini.", "Fees are not refunded. You will have to start this level again."],
-  ["Pengajian separuh masa: AP bulanan −{a} dan Stress +{b} sebulan. Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan \"Dr.\".", "Part-time study: monthly AP −{a} and Stress +{b} a month. Can be deferred (fees are not refunded). Only a PhD gives the \"Dr.\" prefix."],
+  ["Pengajian separuh masa: AP bulanan −{a} dan Stress +{b} sebulan. Boleh ditangguh (yuran tidak dipulangkan). PhD dan ijazah Perubatan memberi awalan \"Dr.\".", "Part-time study: monthly AP −{a} and Stress +{b} a month. Can be deferred (fees are not refunded). A PhD or a Medicine degree gives the \"Dr.\" prefix."],
   ["🎖️ Doktor Kehormat (tanpa awalan \"Dr.\")", "🎖️ Honorary Doctorate (no \"Dr.\" prefix)"],
   ["Sebuah universiti menganugerahkan anda Doktor Kehormat. Reputasi +{n}. (Tanpa awalan \"Dr.\")", "A university awards you an Honorary Doctorate. Reputation +{n}. (No \"Dr.\" prefix)"],
   ["Sedang belajar.", "Currently studying."],
@@ -14339,7 +14342,7 @@
   ["👨‍👩‍👧 Pendidikan anak", "👨‍👩‍👧 Children's education"], ["💼 Bekerja", "💼 Working"], ["📚 Sekolah", "📚 School"], ["pendidikan {n}", "education {n}"],
   ["📗 Sambung Ijazah Sarjana Muda", "📗 Continue to Bachelor's Degree"], ["📗 Sambung Diploma", "📗 Continue to Diploma"], ["📙 Sambung Sarjana", "📙 Continue to Master's Degree"], ["🎓 Sambung PhD", "🎓 Continue to PhD"], ["📗 Sambung SPM", "📗 Continue to SPM"],
   ["Sambung {x}", "Continue to {x}"], ["🗣️ Kursus & bahasa", "🗣️ Courses & languages"], ["🎒 Biasiswa anak kawasan (RM {x})", "🎒 Local scholarship (RM {x})"],
-  ["Pengajian separuh masa: AP bulanan −1 dan Stress +2 sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan \"Dr.\".", "Part-time study: monthly AP −1 and Stress +2 per month (abroad: −2 / +3). Can be deferred (fees not refunded). Only a PhD gives the \"Dr.\" prefix."],
+  ["Pengajian separuh masa: AP bulanan −1 dan Stress +2 sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD dan ijazah Perubatan memberi awalan \"Dr.\".", "Part-time study: monthly AP −1 and Stress +2 per month (abroad: −2 / +3). Can be deferred (fees not refunded). A PhD or a Medicine degree gives the \"Dr.\" prefix."],
   ["Yuran", "Fees"], ["Tempoh", "Duration"], ["AP / Stres sebulan", "AP / Stress per month"], ["Prestij", "Prestige"], ["{n} bulan", "{n} months"],
   ["Pilih bidang, institusi dan mod. Prestij institusi menentukan Reputasi semasa tamat dan bonus alumni.", "Choose a field, institution and mode. Institution prestige sets the Reputation on completion and the alumni bonus."],
   ["Bidang", "Field"], ["Institusi", "Institution"], ["Mod", "Mode"], ["Separuh masa", "Part-time"], ["📡 Jarak jauh (tempoh ×1.5, stres +1)", "📡 Distance learning (duration ×1.5, stress +1)"],

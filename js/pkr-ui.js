@@ -33,11 +33,12 @@
         C.RAKAN.map(function (r) { return '<span class="pkr-chip" title="' + esc(r.penuh) + '">' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '') + esc(r.nama) + '</span>'; }).join('') + '</div>' +
         '<p class="note">Rakan PH dimainkan sebagai NPC. PH memimpin Kerajaan Perpaduan bersama rakan; selepas PRU, rakan gabungan perlu dirundingkan semula. Kerajaan negeri dipimpin PH: ' + esc(C.KERAJAAN_NEGERI.join(', ')) + '.</p>';
       // Cabang & kuota
-      h += '<h3 class="pkr-h">Cabang &amp; kuota PH</h3>';
+      var TGk = W.MyPolitikTukarGabungan, tk = TGk && TGk.teksKerusi ? TGk.teksKerusi(p) : null;   // v17.33 (baris 450)
+      h += '<h3 class="pkr-h">' + (tk ? 'Cabang' : 'Cabang &amp; kuota PH') + '</h3>';
       if (k.parlimen) {
         h += kv('Cabang ' + esc(k.parlimen.n), 'Pengundi Bumiputera ' + k.parlimen.m + '% · kedudukan ' + k.parlimen.r + '/' + k.bilBahagian) +
-          kv('Kerusi Parlimen', k.kuotaPL ? '✅ dalam kuota PKR (' + C.KUOTA_PARLIMEN + ')' : '⛔ untuk rakan PH (kuota PKR ' + C.KUOTA_PARLIMEN + ')') +
-          kv('Kerusi DUN', k.dun ? esc(k.dun.n) + ' · ' + (k.kuotaDUN ? '✅ dalam kuota (' + C.KUOTA_DUN + ')' : '⛔ untuk rakan PH (kuota ' + C.KUOTA_DUN + ')') : 'Tiada DUN');
+          kv('Kerusi Parlimen', tk ? tk : k.kuotaPL ? '✅ dalam kuota PKR (' + C.KUOTA_PARLIMEN + ')' : '⛔ untuk rakan PH (kuota PKR ' + C.KUOTA_PARLIMEN + ')') +
+          kv('Kerusi DUN', k.dun ? esc(k.dun.n) + ' · ' + (tk ? tk : k.kuotaDUN ? '✅ dalam kuota (' + C.KUOTA_DUN + ')' : '⛔ untuk rakan PH (kuota ' + C.KUOTA_DUN + ')') : 'Tiada DUN');
       }
       var seterus = M.tahunSeterusnya(p, p.tahun), kini = M.adalahTahunPemilihan(p, p.tahun);
       h += kv('Pemilihan parti', kini ? '🗳️ Tahun ini (' + p.tahun + ')' : 'Seterusnya ' + seterus + ' (setiap 3 tahun)');

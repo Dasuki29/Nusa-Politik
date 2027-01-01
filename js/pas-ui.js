@@ -60,11 +60,12 @@
       if (!M.bersekutu(p)) h += sy ? kv('Ahli Majlis Syura Ulamak', '✅ Sehingga ' + esc(M.tb(sy.sehingga)) + ' · IP +' + NusaIP(R0.syuraIP) + ' sebulan') : '<p class="note">Ketua Dewan Ulamak Pusat dengan Restu ' + R0.syura + ' ke atas berpeluang dilantik Ahli Majlis Syura Ulamak selepas Muktamar tahun pemilihan (Fasal 8).</p>';
       h += '<p class="note">⚖️ Perlembagaan PAS, Fasal 15A: wakil rakyat PAS yang menyokong pihak lain atau menjadi wakil rakyat bebas hilang keahlian serta-merta.</p>';
       // Kawasan & kuota
-      h += '<h3 class="pas-h">Kawasan &amp; kuota PN</h3>';
+      var TGk = W.MyPolitikTukarGabungan, tk = TGk && TGk.teksKerusi ? TGk.teksKerusi(p) : null;   // v17.33 (baris 450)
+      h += '<h3 class="pas-h">' + (tk ? 'Kawasan' : 'Kawasan &amp; kuota PN') + '</h3>';
       if (k.parlimen) {
         h += kv('Kawasan ' + esc(k.parlimen.n), 'Pengundi Bumiputera ' + k.parlimen.m + '% · kedudukan ' + k.parlimen.r + '/' + k.bilBahagian) +
-          kv('Kerusi Parlimen', k.kuotaPL ? '✅ dalam kuota PAS (' + C.KUOTA_PARLIMEN + ')' : '⛔ untuk rakan PN (kuota PAS ' + C.KUOTA_PARLIMEN + ')') +
-          kv('Kerusi DUN', k.dun ? esc(k.dun.n) + ' · ' + (k.kuotaDUN ? '✅ dalam kuota (' + C.KUOTA_DUN + ')' : '⛔ untuk rakan PN (kuota ' + C.KUOTA_DUN + ')') : 'Tiada DUN');
+          kv('Kerusi Parlimen', tk ? tk : k.kuotaPL ? '✅ dalam kuota PAS (' + C.KUOTA_PARLIMEN + ')' : '⛔ untuk rakan PN (kuota PAS ' + C.KUOTA_PARLIMEN + ')') +
+          kv('Kerusi DUN', k.dun ? esc(k.dun.n) + ' · ' + (tk ? tk : k.kuotaDUN ? '✅ dalam kuota (' + C.KUOTA_DUN + ')' : '⛔ untuk rakan PN (kuota ' + C.KUOTA_DUN + ')') : 'Tiada DUN');
       }
       var seterus = M.tahunSeterusnya(p, p.tahun), kini = M.adalahTahunPemilihan(p, p.tahun);
       h += kv('Pemilihan parti', kini ? '🗳️ Tahun ini (' + p.tahun + ')' : 'Seterusnya ' + seterus + ' (setiap 2 tahun)');

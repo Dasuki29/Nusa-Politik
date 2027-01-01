@@ -163,7 +163,7 @@
   }
   function wanitaCtx() { return !!ctx.sayap && WN() !== 'Pemuda'; }                  // v7.41: Puteri/Wanita = nama perempuan
   function janaNama(rng, wanita, tahap, sy) {                                           // v8.24: gelaran mengikut tahap (dato | bahagian | tiada), lelaki dan perempuan
-    var DTn = root.MyPolitikData, pp = null; try { pp = S().loadPlayer(); } catch (e0) { pp = null; }
+    var DTn = root.MyPolitikData, pp = null; try { pp = S().intip ? S().intip() : S().loadPlayer(); } catch (e0) { pp = null; }
     if (DTn && DTn.janaNama) { return DTn.janaNama(rng, wanita ? 'P' : 'L', tahap || null, { sayap: sy || (ctx.sayap && pp ? pp.sayap : null), elak: ctx.elakNama || null }); }   // v13.20: nama ikut kaum majoriti parti; v15.05: semua parti (termasuk UMNO) guna enjin nama generasi
     var a = wanita ? NAMA_P[Math.floor(rng() * NAMA_P.length)] : NAMA_L[Math.floor(rng() * NAMA_L.length)], b = NAMA_2[Math.floor(rng() * NAMA_2.length)];
     var G = root.MyPolitikGelaran || (typeof require === 'function' ? (function () { try { return require('./gelaran.js'); } catch (e) { return null; } })() : null);

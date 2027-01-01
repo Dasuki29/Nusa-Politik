@@ -205,6 +205,8 @@
   };
   /** Label blok pemain di Dewan apabila bersendirian. */
   function labelSolo(p) { var z = baharu(p); if (z) { return { nama: z.nm, pendek: z.sk, warna: '#5B2A86' }; } return { nama: CONFIG.PARTI[p.parti] || p.parti, pendek: p.parti, warna: CONFIG.WARNA.SOLO }; }
-  return { undiSolo: undiSolo, teras: teras, soloTeras: soloTeras, baharu: baharu, undiMenunggu: undiMenunggu, sokonganKhas: sokonganKhas, semakKhas: semakKhas, undiKhas: undiKhas, semakBaharu: semakBaharu, kesanKerajaan: kesanKerajaan, kerusiSolo: kerusiSolo, blokTeras: blokTeras, CONFIG: CONFIG, SOLO: SOLO, layak: layak, getT: getT, kini: kini, wakil: wakil, semasa: semasa, dalamGab: dalamGab, labelKini: labelKini, hubungan: hubungan, kitar: kitar, semakUmum: semakUmum, semakUndi: semakUndi, undiSah: undiSah, sokongan: sokongan, semakKekal: semakKekal, kekal: kekal, undi: undi,
+  /** v17.33 (baris 450): kad profil parti. null = masih dalam gabungan asal (kuota biasa). */
+  function teksKerusi(p) { var k = kini(p); return !k ? null : k === 'SOLO' ? '✅ boleh ditandingi, tiada kuota' : '✅ ikut rundingan kerusi ' + k; }
+  return { teksKerusi: teksKerusi, undiSolo: undiSolo, teras: teras, soloTeras: soloTeras, baharu: baharu, undiMenunggu: undiMenunggu, sokonganKhas: sokonganKhas, semakKhas: semakKhas, undiKhas: undiKhas, semakBaharu: semakBaharu, kesanKerajaan: kesanKerajaan, kerusiSolo: kerusiSolo, blokTeras: blokTeras, CONFIG: CONFIG, SOLO: SOLO, layak: layak, getT: getT, kini: kini, wakil: wakil, semasa: semasa, dalamGab: dalamGab, labelKini: labelKini, hubungan: hubungan, kitar: kitar, semakUmum: semakUmum, semakUndi: semakUndi, undiSah: undiSah, sokongan: sokongan, semakKekal: semakKekal, kekal: kekal, undi: undi,
     tawaran: tawaran, kuota: kuota, semakMohon: semakMohon, mohon: mohon, batal: batal, pindah: pindah, prosesBulan: prosesBulan, ofset: ofset, asing: asing, labelSolo: labelSolo };
 });

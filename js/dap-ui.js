@@ -25,13 +25,14 @@
         C.RAKAN.map(function (r) { return '<span class="pkr-chip" title="' + esc(r.penuh) + '">' + (r.logo ? '<img src="' + esc(r.logo) + '" alt="">' : '') + esc(r.nama) + '</span>'; }).join('') + '</div>' +
         '<p class="note">Rakan PH dimainkan sebagai NPC. PH memimpin Kerajaan Perpaduan bersama rakan; selepas PRU, rakan gabungan perlu dirundingkan semula. Kerajaan negeri dipimpin PH: ' + esc(C.KERAJAAN_NEGERI.join(', ')) + '.</p>';
       // Kawasan & kuota
-      h += '<h3 class="pkr-h">Kawasan &amp; kuota PH</h3>';
+      var TGk = W.MyPolitikTukarGabungan, tk = TGk && TGk.teksKerusi ? TGk.teksKerusi(p) : null;   // v17.33 (baris 450)
+      h += '<h3 class="pkr-h">' + (tk ? 'Kawasan' : 'Kawasan &amp; kuota PH') + '</h3>';
       if (k.parlimen) {
         h += kv('Kawasan ' + esc(k.parlimen.n), 'Pengundi bukan Bumiputera ' + Math.round((100 - k.parlimen.m) * 10) / 10 + '% · kubu DAP #' + k.parlimen.r + ' / ' + k.bilBahagian) +   // v13.93
           kv('Wakil Kongres kawasan ini', M.perwakilan(k.parlimen.kod) + ' wakil · ' + (k.parlimen.c || 0) + ' Cawangan layak') +
           kv('Penyelaras JPKP', M.penyelaras(p) ? '✅ Anda (Ahli Parlimen)' : M.ahliParlimen(p) ? 'Ahli Parlimen DAP kawasan ini' : 'Ahli Parlimen DAP kawasan ini (NPC)') +
-          kv('Kerusi Parlimen', k.kuotaPL ? '✅ dalam kuota DAP (' + C.KUOTA_PARLIMEN + ')' : '⛔ untuk rakan PH (kuota DAP ' + C.KUOTA_PARLIMEN + ')') +
-          kv('Kerusi DUN', k.dun ? esc(k.dun.n) + ' · ' + (k.kuotaDUN ? '✅ dalam kuota (' + C.KUOTA_DUN + ')' : '⛔ untuk rakan PH (kuota ' + C.KUOTA_DUN + ')') : 'Tiada DUN');
+          kv('Kerusi Parlimen', tk ? tk : k.kuotaPL ? '✅ dalam kuota DAP (' + C.KUOTA_PARLIMEN + ')' : '⛔ untuk rakan PH (kuota DAP ' + C.KUOTA_PARLIMEN + ')') +
+          kv('Kerusi DUN', k.dun ? esc(k.dun.n) + ' · ' + (tk ? tk : k.kuotaDUN ? '✅ dalam kuota (' + C.KUOTA_DUN + ')' : '⛔ untuk rakan PH (kuota ' + C.KUOTA_DUN + ')') : 'Tiada DUN');
       }
       var seterus = M.tahunSeterusnya(p, p.tahun), kini = M.adalahTahunPemilihan(p, p.tahun);
       h += kv('Pemilihan parti', kini ? '🗳️ Tahun ini (' + p.tahun + ')' : 'Seterusnya ' + seterus + ' (setiap 3 tahun)');

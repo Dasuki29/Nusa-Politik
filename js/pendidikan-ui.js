@@ -78,7 +78,7 @@
       M.PROF.filter(function (z) { return M.irAda(p, z.kod) && !M.ir(p, z.kod); }).forEach(function (z) { var eI = M.semakIr(p, z.kod); h += '<button type="button" class="pdk-o" data-pdk="ir" data-v="' + z.kod + '"' + (eI ? ' disabled' : '') + '><i aria-hidden="true">' + z.ikon + '</i><span><b><span>Ujian</span> <span data-i18n-skip>' + z.awal + '</span></b><small><span>' + z.nama + '</span> · <span>' + (eI ? esc(eI) : 'Peluang ' + M.irPeluang(p, z.kod) + '%') + '</span></small></span><em data-i18n-skip>' + M.IR.ap + ' AP · RM ' + M.IR.myr.toLocaleString('en') + '</em></button>'; });   // v16.84
       h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kursus">🗣️ Kursus &amp; bahasa</button>';
       if (r.biasiswa.boleh || /sudah/.test(r.biasiswa.sebab)) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="biasiswa"' + (r.biasiswa.boleh ? '' : ' disabled') + '>🎒 Biasiswa anak kawasan (' + rm(M.PDK.BIASISWA.myr) + ')</button>'; }
-      h += '</div><p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD sahaja memberi awalan "Dr.".</p>';
+      h += '</div><p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD dan ijazah Perubatan memberi awalan "Dr.".</p>';
       return h + '</section>';
     } catch (e) { return ''; }
   }

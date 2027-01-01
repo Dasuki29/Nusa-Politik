@@ -1658,7 +1658,10 @@
       }
     });
 
-    inst.unsub = S && S.subscribe ? S.subscribe(function () { refresh(); }) : function () {};
+    /* v17.33: peta yang tersembunyi tidak dilukis semula pada setiap simpanan; ia disegarkan apabila tab Peta dibuka (segarJikaPerlu). */
+    var kotor = false; function tersembunyi() { return !!(el.closest && el.closest('[hidden]')); }
+    inst.unsub = S && S.subscribe ? (S.subscribeTenang || S.subscribe)(function () { if (tersembunyi()) { kotor = true; return; } kotor = false; refresh(); }) : function () {};
+    inst.segarJikaPerlu = function () { if (kotor) { kotor = false; refresh(); } };
 
     /* ----- API pemasangan ----- */
     inst.setMode = setMode;

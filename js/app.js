@@ -1809,6 +1809,7 @@
   }
   async function muatPeta(paksa) {
     var pt = state.peta, host = $('peta-host');
+    if (pt.status === 'siap' && !paksa && pt.instance && pt.instance.segarJikaPerlu) { pt.instance.segarJikaPerlu(); }   // v17.33
     if (pt.status === 'memuat' || (pt.status === 'siap' && !paksa)) { return; }
     if (!MAP || !D) { host.innerHTML = '<div class="banner banner--warn">Modul peta tidak dimuatkan.</div>'; return; }
     pt.status = 'memuat';

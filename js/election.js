@@ -125,12 +125,12 @@
   }
   /** v13.63: kitaran pemilihan ikut parti (js/struktur.js kitaran, contoh PRS 2025 setiap 3 tahun), atau lalai. */
   function kitaranParti() {
-    var p = null; try { p = S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { p = null; }
+    var p = null; try { p = S && S.intip ? S.intip() : S && S.loadPlayer ? S.loadPlayer() : null; } catch (e) { p = null; }
     var St = modKhas('MyPolitikStruktur', 'struktur.js'), k = p && St && St.mesyuarat ? St.mesyuarat(p, 'kitaran') : null;
     return k ? { TAHUN_MULA: k.mula, KITARAN_TAHUN: k.tahun } : CONFIG;
   }
   function adalahTahunPemilihan(tahun) {
-    var mc = mcaP() || umnoP(); if (mc) { return mc.M.adalahTahunPemilihan(mc.p, nomborTahun(tahun)); }
+    var pI = S && S.intip ? S.intip() : null, mc = mcaP(pI) || umnoP(pI); if (mc) { return mc.M.adalahTahunPemilihan(mc.p, nomborTahun(tahun)); }   // v17.33: bacaan sahaja
     var t = nomborTahun(tahun), C = kitaranParti();
     return t >= C.TAHUN_MULA && (t - C.TAHUN_MULA) % C.KITARAN_TAHUN === 0;
   }

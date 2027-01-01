@@ -5,7 +5,7 @@
      - Sambung belajar separuh masa, satu tahap pada satu masa: yuran dibayar di awal; AP bulanan −1 dan Stress +2 sebulan.
        Boleh ditangguh (yuran tidak dipulangkan).
      - Kesan bila tamat: Reputasi (+1/+1/+2/+3); peluang lobi portfolio +2% / +4% / +6% (Ijazah / Sarjana / PhD).
-     - PhD sahaja memberi awalan "Dr.".
+     - PhD dan Ijazah Sarjana Muda Perubatan memberi awalan "Dr." (v17.33).
      - Doktor Kehormat: dikurniakan selepas 24 bulan sebagai Menteri / MB / TPM / PM; Reputasi +1; tanpa awalan "Dr.".
    ANDAIAN: yuran, tempoh dan kesan ialah angka permainan.
    State: p.pendidikan = { tahap, belajar:{ ke, bulan, jumlah, bidang, inst, mod, topik, viva }|null, kehormat:{tahun,bulan}|null, bulanKanan, sejarah:[] }.
@@ -141,7 +141,9 @@
   /** v17.29: STPM dan Matrikulasi hanya selepas SPM. */
   function praSiswazah(p) { return getPendidikan(p).tahap === 'spm' ? TAHAP.filter(function (t) { return t.pra; }) : []; }
   function aras(kod) { return { spm: 0, stpm: 1, matrik: 1, diploma: 1, ijazah: 2, sarjana: 3, phd: 4 }[kod] || 0; }
-  function dr(p) { return getPendidikan(p).tahap === 'phd'; }
+  /** PhD, atau ijazah perubatan sebenar (v17.33, baris 446). Ijazah segera tidak dikira. */
+  function doktorPerubatan(d) { return (d.ijazah || []).some(function (x) { return x.bidang === 'perubatan' && x.tahap === 'ijazah' && !x.kilang; }); }
+  function dr(p) { var d = getPendidikan(p); return d.tahap === 'phd' || doktorPerubatan(d); }
   /* v16.81 (baris 317), v16.84 (baris 328): gelaran profesional selepas lulus ujian. ANDAIAN: umur, bayaran dan peluang ialah angka permainan; badan pendaftar sebenar mempunyai syarat sendiri. */
   var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03, glc: { padan: 0.1, lain: 0.04 }, papar: 2 };
   var PROF = [
@@ -390,9 +392,9 @@
           ev.push({ jenis: 'pendidikan', mesej: bl.viva === 'betul' ? '📄 Viva ' + n.nama + ': pemeriksa meminta pembetulan. Pengajian dilanjutkan ' + V.bulanBetul + ' bulan.' : '📄 Viva ' + n.nama + ' gagal. Anda perlu menulis semula tesis (' + V.bulanGagal + ' bulan lagi).' });
         } else {
           var rep = n.reputasi + (ii.rep || 0) + (bl.topik ? V.buku : 0);
-          if (!bl.kedua) { d.tahap = n.kod; } d.ijazah = d.ijazah.concat([{ tahap: n.kod, bidang: bi.kod, inst: ii.kod, kedua: bl.kedua || undefined, topik: bl.topik || undefined }]); d.belajar = null; d.peristiwa = null; kes.reputasi = rep; rekod(d, p, 'Tamat ' + n.nama + ' (' + bi.nama + ', ' + ii.nama + ')');
+          var sudahDr = dr(p); if (!bl.kedua) { d.tahap = n.kod; } d.ijazah = d.ijazah.concat([{ tahap: n.kod, bidang: bi.kod, inst: ii.kod, kedua: bl.kedua || undefined, topik: bl.topik || undefined }]); d.belajar = null; d.peristiwa = null; kes.reputasi = rep; rekod(d, p, 'Tamat ' + n.nama + ' (' + bi.nama + ', ' + ii.nama + ')');
           var pk = ii.parti && ii.parti[p.parti]; if (pk) { var ksT = Object.assign({}, p.kesetiaan || {}); ksT.ajk = Math.min(100, (Number(ksT.ajk) || 0) + pk); kes.__ks = ksT; }
-          ev.push({ jenis: 'pendidikan_tamat', grad: { tahap: n.kod, kursus: bi.nama, uni: ii.nama, pngk: null, reputasi: rep }, mesej: 'Tahniah! Anda menamatkan ' + n.nama + ' ' + bi.nama + ' di ' + ii.nama + '. Reputasi +' + rep + '.' + (bl.topik ? ' Tesis "' + bl.topik + '" diterbitkan sebagai buku.' : '') + (n.kod === 'phd' && !bl.kedua ? ' Anda kini bergelar Dr.' : '') + (pk ? ' Rangkaian alumni dalam parti: sokongan AJK +' + pk + '.' : '') });
+          ev.push({ jenis: 'pendidikan_tamat', grad: { tahap: n.kod, kursus: bi.nama, uni: ii.nama, pngk: null, reputasi: rep }, mesej: 'Tahniah! Anda menamatkan ' + n.nama + ' ' + bi.nama + ' di ' + ii.nama + '. Reputasi +' + rep + '.' + (bl.topik ? ' Tesis "' + bl.topik + '" diterbitkan sebagai buku.' : '') + ((n.kod === 'phd' && !bl.kedua) || (bi.kod === 'perubatan' && n.kod === 'ijazah' && !sudahDr) ? ' Anda kini bergelar Dr.' : '') + (pk ? ' Rangkaian alumni dalam parti: sokongan AJK +' + pk + '.' : '') });
         }
       }
     }
@@ -430,7 +432,7 @@
   }
   function ringkasan(p) {
     var d = getPendidikan(p), t = cari(d.tahap), b = d.belajar ? cari(d.belajar.ke) : null;
-    return { tahap: t.kod, nama: t.nama, ikon: t.ikon, dr: d.tahap === 'phd', belajar: b ? { kod: b.kod, nama: b.nama, bulan: d.belajar.bulan, jumlah: d.belajar.jumlah || b.bulan } : null,
+    return { tahap: t.kod, nama: t.nama, ikon: t.ikon, dr: dr(p), belajar: b ? { kod: b.kod, nama: b.nama, bulan: d.belajar.bulan, jumlah: d.belajar.jumlah || b.bulan } : null,
       seterusnya: seterusnya(p), pra: praSiswazah(p), status: statusSambung(p), kehormat: d.kehormat, bonusLobi: Math.round(bonusLobi(p) * 100),
       ijazah: d.ijazah.map(function (x) { var t0 = cari(x.tahap), b0 = cariB(x.bidang), i0 = x.kilang ? { nama: 'universiti meragukan', ikon: '⚠️' } : cariI(x.inst); return { tahap: t0.nama, ikon: t0.ikon, bidang: b0.nama, bidangIkon: b0.ikon, inst: i0.nama, kilang: !!x.kilang, topik: x.topik }; }),
       bahasa: d.bahasa, kursus: d.kursus, kepimpinan: !!d.kepimpinan, akademik: d.akademik, peristiwa: d.peristiwa ? PERISTIWA.filter(function (x) { return x.id === d.peristiwa.id; })[0] : null,

@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.33 — Dr. selepas ijazah perubatan; teks kuota parti solo (baris 446, 450)
+- **446** js/pendidikan.js `doktorPerubatan`: Ijazah Sarjana Muda Perubatan memberi "Dr."; ijazah segera tidak dikira.
+- **450** js/tukar-gabungan.js `teksKerusi`: kad profil PAS, PKR, DAP, Amanah dan BERSATU tidak lagi menyebut kuota gabungan lama.
+- **Prestasi** js/save.js `intip` (bacaan dikongsi), `pukal`, `subscribeTenang`; js/data.js nama NPC tidak lagi menghurai seluruh simpanan; js/map.js peta tersembunyi tidak dilukis semula.
+- Ujian: 488 ujian unit.
+
 ## v17.32 — Ketua negeri pilihan Presiden, persefahaman parti, Bendahari, nasihat doktor, aset (baris 435 hingga 438, 441, 442, 445, 447, 448)
 - **441** js/wakil-negeri.js, js/wakil-negeri-ui.js: Presiden memilih Menteri Besar, Ketua Menteri atau Premier; arahan, prestasi, cabaran. Nama melalui js/pemerintah.js; undi negeri melalui js/gerakan.js `bonusNegeriPemain`.
 - **442** js/persefahaman.js, js/persefahaman-ui.js: piagam antara UMNO, PAS, PKR dan DAP; kesan dalam js/pru.js, js/rundingan.js dan js/tukar-gabungan.js.

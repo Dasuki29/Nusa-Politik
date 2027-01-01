@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.33', t:'2027-01-01', r:['Gelaran doktor','Doctor title'], b:[
+      { i:'🩺', w:1, ke:'profil:peribadi', t:['Ijazah Perubatan memberi Dr.','A Medicine degree gives Dr.'], d:['Gelaran Dr. muncul sebaik tamat Ijazah Sarjana Muda Perubatan. Watak yang sudah ada ijazah itu turut mendapatnya.','The Dr. title appears once you finish a Bachelor of Medicine. Characters who already have one get it too.'] }
+    ], f:[['Butang Teruskan jauh lebih pantas, terutamanya di telefon.','The Continue button is much faster, especially on phones.'],['Teks kuota tidak lagi muncul selepas parti keluar daripada gabungan.','Quota text no longer shows after a party leaves its coalition.']] },
     { v:'v17.32', t:'2027-01-01', r:['Orang anda, pilihan anda','Your people, your choice'], b:[
       { i:'👑', w:1, ke:'tindakan:kerajaan', t:['Pilih Menteri Besar anda','Choose your Menteri Besar'], d:['Presiden parti memilih satu daripada tiga calon. Calon cekap menaikkan undi, tetapi mungkin mencabar anda.','A party President picks one of three candidates. A capable one wins votes but may challenge you.'] },
       { i:'🤝', w:2, ke:'tindakan:parti', t:['Persefahaman dua parti besar','Pacts between big parties'], d:['UMNO, PAS, PKR atau DAP boleh bekerjasama tanpa meninggalkan gabungan.','UMNO, PAS, PKR or DAP can work together without leaving their coalitions.'] },
