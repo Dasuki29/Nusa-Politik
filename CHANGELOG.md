@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.46 (2027-01-01)
+- Baris 262: js/kawasan.js ADUN 1,500 -> 8,000, MP 3,000 -> 20,000; keutamaan empat kumpulan (sekali setahun), lima projek bulanan, laporan tahunan setiap Januari.
+- js/projek-kawasan.js: kos projek besar x4; projek yang sedang berjalan kekal peratus bayarannya.
+- Ujian: tools/ujian-projek-kawasan.js ditambah, 1 ujian unit baharu.
+
 ## v17.45 (2027-01-01)
 - Baris 461: js/kerja-tambahan.js dan js/kerja-tambahan-ui.js (4 kerja sampingan, 3 perniagaan kecil, 3 sijil pendek). Menteri: kerja berhenti automatik, perniagaan boleh diserah kepada pasangan. Kesan sijil dalam js/save.js dan js/pru.js.
 - js/pendidikan.js, js/profesional.js: 4 kursus dan 4 kerja baharu.

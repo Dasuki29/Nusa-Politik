@@ -2,6 +2,7 @@
    Nusa Politik — js/kawasan.js   (v8.18)
    Peruntukan Kawasan: dana khas bulanan untuk ADUN, Ahli Parlimen dan Menteri.
      - Berasingan daripada Dana peribadi (p.myr). Hanya boleh dibelanjakan untuk projek kawasan.
+     - v17.46 (baris 262): jumlah dinaikkan, keutamaan empat kumpulan (sekali setahun), satu projek bulanan, laporan tahunan (80% ke atas: Integriti +2; bawah 50%: Akar Umbi −3).
      - Kerusi pembangkang menerima 40% sahaja (selaras soalan Dewan tentang peruntukan kawasan pembangkang).
      - Menteri / Timbalan Menteri / TPM / PM: tambahan dana projek kementerian (tidak dipengaruhi faktor pembangkang).
      - Baki yang tidak dibelanjakan hangus setiap Januari.
@@ -34,7 +35,9 @@
   function rm(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('ms-MY'); }
 
   var CONFIG = {
-    ADUN: 1500, MP: 3000, MENTERI: 5000, PEMBANGKANG: 0.4, AP: 1,
+    ADUN: 8000, MP: 20000, MENTERI: 5000,   // v17.46 (baris 262, mockup v18-peruntukan): ADUN 1,500 -> 8,000; MP 3,000 -> 20,000
+    LAPOR: { baik: 0.8, integriti: 2, buruk: 0.5, akar: -3, bulan: 6 }, KUMPULAN: { infra: 'Infrastruktur', kebajikan: 'Kebajikan', didik: 'Pendidikan', sukan: 'Sukan dan belia' }, AGIH: { infra: 40, kebajikan: 30, didik: 20, sukan: 10 }, LANGKAH: 10, ASAS: 0.7,
+    PEMBANGKANG: 0.4, AP: 1,
     TAHAP_MENTERI: ['TIMBALAN_MENTERI', 'MENTERI_PENUH', 'TIMBALAN_PM', 'PERDANA_MENTERI']
   };
   var KELUHAN = [
@@ -71,6 +74,15 @@
     { id: 'tuisyen', ikon: '📚', nama: 'Kelas tuisyen percuma', kos: 500, ip: 10, akarUmbi: 4 },
     { id: 'dialog', ikon: '🗣️', nama: 'Dialog bersama rakyat', kos: 300, ip: 6, akarUmbi: 0, kurang: 1 }
   ];
+  /* v17.46: projek bulanan (projek besar: js/projek-kawasan.js), satu sebulan. kump = kumpulan keutamaan; kesan x (0.7 + bahagian kumpulan) */
+  var PROJEK = [
+    { id: 'jalan', kump: 'infra', ikon: '🛣️', nama: 'Turap jalan kampung', kos: 18000, ip: 25, akar: 4 },
+    { id: 'lampu', kump: 'infra', ikon: '💡', nama: '20 lampu jalan', kos: 8000, ip: 12, akar: 2 },
+    { id: 'warga', kump: 'kebajikan', ikon: '🧓', nama: 'Pusat aktiviti warga emas', kos: 15000, ip: 20, akar: 3 },
+    { id: 'komputer', kump: 'didik', ikon: '💻', nama: 'Bilik komputer sekolah', kos: 12000, ip: 16, akar: 2, belia: 2 },
+    { id: 'futsal', kump: 'sukan', ikon: '🏟️', nama: 'Gelanggang futsal', kos: 30000, ip: 30, belia: 5 }
+  ];
+  var PROJEK_AP = 1;
   var AKTIVITI_AP = 2;
   var DANA_CFG = { GANDA: 1.2, HAD: 2, AP: 1, KELUHAN: { ip: 15, akarUmbi: 3, reputasi: 1 }, ISU: { ip: 10, akarUmbi: 2, reputasi: 1 },
     KOS_ISU: { 1: 600, 2: 1000, 3: 1800 }, PEMBANGKANG: { akarUmbi: 1 } };
@@ -82,6 +94,8 @@
     o.baki = Math.max(0, Math.round(Number(k.baki) || 0)); o.akhir = String(k.akhir || ''); o.tahun = Number(k.tahun) || 0;
     o.sejarah = Array.isArray(k.sejarah) ? k.sejarah.slice(-10) : [];
     o.keluhan = Array.isArray(k.keluhan) ? k.keluhan.filter(function (x) { return x && cariKeluhan(x.kod); }).map(function (x) { return { id: String(x.id), kod: x.kod, idx: Number(x.idx) || 0 }; }) : [];
+    o.terima = Math.max(0, Number(k.terima) || 0); o.belanja = Math.max(0, Number(k.belanja) || 0); o.bil = Math.max(0, Number(k.bil) || 0); o.projekAkhir = String(k.projekAkhir || ''); o.agihTahun = Number(k.agihTahun) || 0; o.lapor = k.lapor && typeof k.lapor === 'object' ? k.lapor : null;   // v17.46
+    o.agih = Object.assign({}, CONFIG.AGIH); if (k.agih && Object.keys(CONFIG.AGIH).reduce(function (a, z) { return a + (Number(k.agih[z]) || 0); }, 0) === 100) { Object.keys(CONFIG.AGIH).forEach(function (z) { o.agih[z] = Number(k.agih[z]) || 0; }); }
     o.aktivitiAkhir = String(k.aktivitiAkhir || ''); o.kurang = Math.max(0, Math.round(Number(k.kurang) || 0));
     return o;
   }
@@ -115,9 +129,28 @@
       aktiviti: AKTIVITI.map(function (x) {
         var sebab = k.aktivitiAkhir === kunciBulan(p) ? 'Aktiviti rakyat sudah dibuat bulan ini.' : k.baki < x.kos ? 'Baki peruntukan tidak mencukupi (perlu ' + rm(x.kos) + ').' : ap < AKTIVITI_AP ? 'AP tidak mencukupi.' : '';
         return Object.assign({}, x, { boleh: !sebab, sebab: sebab });
-      }), apAktiviti: AKTIVITI_AP, apKeluhan: KELUHAN_CFG.AP };
+      }), apAktiviti: AKTIVITI_AP, apKeluhan: KELUHAN_CFG.AP,
+      agih: Object.keys(CONFIG.KUMPULAN).map(function (z) { return { id: z, nama: CONFIG.KUMPULAN[z], n: k.agih[z] }; }), agihBoleh: k.agihTahun !== parseInt(p.tahun, 10), terima: k.terima, belanja: k.belanja, lapor: k.lapor,
+      projek: PROJEK.map(function (x) { var f = kesanProjek(k, x), s = semakProjek(p, k, x); return { id: x.id, ikon: x.ikon, nama: x.nama, kump: CONFIG.KUMPULAN[x.kump], kos: x.kos, ip: f.ip, akar: f.akar, belia: f.belia, boleh: !s, sebab: s }; }), apProjek: PROJEK_AP };
   }
 
+  /* ---------- v17.46 (baris 262): keutamaan, projek besar dan laporan tahunan ---------- */
+  function kesanProjek(k, x) { var f = CONFIG.ASAS + k.agih[x.kump] / 100, n = function (v) { return v ? Math.max(1, Math.round(v * f)) : 0; }; return { ip: n(x.ip), akar: n(x.akar), belia: n(x.belia) }; }
+  function semakProjek(p, k, x) { return k.projekAkhir === kunciBulan(p) ? 'Satu projek bulanan sahaja sebulan.' : k.baki < x.kos ? 'Baki peruntukan tidak mencukupi (perlu ' + rm(x.kos) + ').' : (Number(p.ap) || 0) < PROJEK_AP ? 'AP tidak mencukupi.' : ''; }
+  function projekBesar(id) {
+    var c = sedia(), x = PROJEK.filter(function (y) { return y.id === id; })[0]; if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (!x) { return { ok: false, ralat: 'Projek tidak sah.' }; } var e = semakProjek(c.p, c.k, x); if (e) { return { ok: false, ralat: e }; }
+    var f = kesanProjek(c.k, x), patch = { kawasan: c.k }, ks = { ap: -PROJEK_AP, ip: f.ip }, M = f.belia ? modul('MyPolitikMedia', 'media.js') : null; c.k.baki -= x.kos; c.k.belanja += x.kos; c.k.projekAkhir = kunciBulan(c.p); catat(c.k, c.p, 'projek', x.id);
+    if (f.akar) { ks.kesetiaan = { akarUmbi: f.akar }; } if (M && M.getMedia) { var d = JSON.parse(JSON.stringify(M.getMedia(c.p))); d.belia = Math.max(0, Math.min(100, (Number(d.belia) || 0) + f.belia)); patch.media = d; }
+    var r = c.Sv.applyEffects(ks, { kiraTindakan: false, patch: patch, log: { tindakan: 'kawasan_projek', nama: 'Projek kawasan: ' + x.nama, peringkat: 'ahli' } });
+    return r.ok ? { ok: true, mesej: x.nama + ' siap: −' + rm(x.kos) + ' peruntukan' + (f.akar ? ', Akar Umbi +' + f.akar : '') + (f.belia ? ', Sokongan Belia +' + f.belia : '') + '.' } : { ok: false, ralat: r.ralat || 'Gagal.' };
+  }
+  /** Tetapkan keutamaan (jumlah 100, langkah 10). Sekali setahun. */
+  function tetapAgih(a) {
+    var c = sedia(), t = 0, ok = true; if (c.ralat) { return { ok: false, ralat: c.ralat }; } if (c.k.agihTahun === parseInt(c.p.tahun, 10)) { return { ok: false, ralat: 'Keutamaan tahun ini sudah ditetapkan.' }; }
+    Object.keys(CONFIG.AGIH).forEach(function (z) { var v = Number(a && a[z]); if (!(v >= 0) || v % CONFIG.LANGKAH) { ok = false; } t += v; }); if (!ok || t !== 100) { return { ok: false, ralat: 'Jumlah mesti 100%.' }; }
+    c.k.agih = {}; Object.keys(CONFIG.AGIH).forEach(function (z) { c.k.agih[z] = Number(a[z]); }); c.k.agihTahun = parseInt(c.p.tahun, 10); var r = c.Sv.applyEffects({}, { kiraTindakan: false, patch: { kawasan: c.k }, log: { tindakan: 'kawasan_agih', nama: 'Keutamaan peruntukan kawasan ditetapkan', peringkat: 'ahli' } });
+    return r.ok ? { ok: true, mesej: 'Keutamaan peruntukan disimpan untuk tahun ini.' } : { ok: false, ralat: r.ralat || 'Gagal.' };
+  }
   function sedia() {
     var Sv = S(), p = Sv && Sv.loadPlayer(); if (!p || p.tamat) { return { ralat: 'Tiada profil pemain.' }; }
     if (!aktif(p)) { return { ralat: 'Anda tidak mempunyai peruntukan kawasan.' }; }
@@ -180,7 +213,7 @@
     var x = cariK(c.k, id), d = x && cariKeluhan(x.kod); if (!d) { return { ok: false, ralat: 'Keluhan tidak ditemui.' }; }
     if (c.k.baki < d.kos) { return { ok: false, ralat: 'Baki peruntukan tidak mencukupi (perlu ' + rm(d.kos) + ').' }; }
     if ((Number(c.p.ap) || 0) < KELUHAN_CFG.AP) { return { ok: false, ralat: 'AP tidak mencukupi.' }; }
-    c.k.baki -= d.kos; buang(c.k, id); catat(c.k, c.p, 'selesai', d.kod);
+    c.k.baki -= d.kos; c.k.belanja += d.kos; buang(c.k, id); catat(c.k, c.p, 'selesai', d.kod);
     var r = c.Sv.applyEffects({ ap: -KELUHAN_CFG.AP, ip: KELUHAN_CFG.SELESAI.ip, kesetiaan: { akarUmbi: KELUHAN_CFG.SELESAI.akarUmbi } }, { kiraTindakan: false, patch: { kawasan: c.k }, log: { tindakan: 'kawasan_selesai', nama: 'Keluhan diselesaikan: ' + d.tajuk, peringkat: 'ahli' } });
     return r.ok ? { ok: true, mesej: d.tajuk + ' diselesaikan: -' + rm(d.kos) + ' peruntukan, +' + KELUHAN_CFG.SELESAI.ip + ' IP, +' + KELUHAN_CFG.SELESAI.akarUmbi + ' sokongan akar umbi.' } : { ok: false, ralat: r.ralat || 'Gagal.' };
   }
@@ -209,7 +242,7 @@
     if (c.k.aktivitiAkhir === kunciBulan(c.p)) { return { ok: false, ralat: 'Aktiviti rakyat sudah dibuat bulan ini.' }; }
     if (c.k.baki < a.kos) { return { ok: false, ralat: 'Baki peruntukan tidak mencukupi (perlu ' + rm(a.kos) + ').' }; }
     if ((Number(c.p.ap) || 0) < AKTIVITI_AP) { return { ok: false, ralat: 'AP tidak mencukupi.' }; }
-    c.k.baki -= a.kos; c.k.aktivitiAkhir = kunciBulan(c.p); if (a.kurang) { c.k.kurang += a.kurang; } catat(c.k, c.p, 'aktiviti', a.id);
+    c.k.baki -= a.kos; c.k.belanja += a.kos; c.k.aktivitiAkhir = kunciBulan(c.p); if (a.kurang) { c.k.kurang += a.kurang; } catat(c.k, c.p, 'aktiviti', a.id);
     var ks = { ap: -AKTIVITI_AP, ip: a.ip, kesetiaan: {} }; if (a.akarUmbi) { ks.kesetiaan.akarUmbi = a.akarUmbi; } if (a.penentang) { ks.kesetiaan.penentang = a.penentang; } if (a.reputasi) { ks.reputasi = a.reputasi; }
     var r = c.Sv.applyEffects(ks, { kiraTindakan: false, patch: { kawasan: c.k }, log: { tindakan: 'kawasan_aktiviti', nama: 'Aktiviti rakyat: ' + a.nama, peringkat: 'ahli' } });
     return r.ok ? { ok: true, mesej: a.nama + ': -' + rm(a.kos) + ' peruntukan, +' + a.ip + ' IP' + (a.akarUmbi ? ', +' + a.akarUmbi + ' sokongan akar umbi.' : '.') } : { ok: false, ralat: r.ralat || 'Gagal.' };
@@ -222,14 +255,21 @@
     var k = getKawasan(p), kunci = kunciBulan(p);
     if (k.akhir === kunci) { return { peristiwa: ev }; }
     var j = jumlahBulanan(p), kes = {}, kini = idx(p);
-    if (Number(p.bulan) === 1 && k.tahun !== p.tahun) { k.baki = 0; }
-    k.tahun = p.tahun; k.akhir = kunci; k.baki += j.jumlah;
+    if (Number(p.bulan) === 1 && k.tahun !== p.tahun) {   // v17.46: laporan tahunan sebelum baki hangus
+      var Lp = CONFIG.LAPOR; if (k.bil >= Lp.bulan && k.terima > 0 && adaKerusi(p)) {
+        var kd = Math.min(1, k.belanja / k.terima), pct = Math.round(kd * 100); k.lapor = { tahun: p.tahun - 1, terima: k.terima, belanja: k.belanja, pct: pct };
+        if (kd >= Lp.baik) { var IGk = modul('MyPolitikIntegriti', 'integriti.js'); if (IGk && IGk.ubahSkor) { IGk.ubahSkor(Lp.integriti, 'Laporan peruntukan kawasan'); } } else if (kd < Lp.buruk) { kes.kesetiaan = { akarUmbi: Lp.akar }; }
+        ev.push({ jenis: 'kawasan_lapor', mesej: '📑 Laporan peruntukan ' + (p.tahun - 1) + ': ' + pct + '% dibelanjakan.' + (kd >= Lp.baik ? ' Integriti +' + Lp.integriti + '.' : kd < Lp.buruk ? ' Penduduk merungut: Akar Umbi ' + Lp.akar + '.' : '') });
+      }
+      k.baki = 0; k.terima = 0; k.belanja = 0; k.bil = 0;
+    }
+    k.tahun = p.tahun; k.akhir = kunci; k.baki += j.jumlah; k.terima += j.jumlah; if (j.jumlah) { k.bil++; }
     if (!adaKerusi(p)) { k.keluhan = []; }
     else {
       var luput = k.keluhan.filter(function (x) { return kini - x.idx >= KELUHAN_CFG.LUPUT.bulan; });
       if (luput.length) {
         k.keluhan = k.keluhan.filter(function (x) { return luput.indexOf(x) < 0; });
-        kes.kesetiaan = { akarUmbi: KELUHAN_CFG.LUPUT.akarUmbi * luput.length }; kes.reputasi = KELUHAN_CFG.LUPUT.reputasi * luput.length;
+        kes.kesetiaan = { akarUmbi: KELUHAN_CFG.LUPUT.akarUmbi * luput.length + (kes.kesetiaan ? kes.kesetiaan.akarUmbi : 0) }; kes.reputasi = KELUHAN_CFG.LUPUT.reputasi * luput.length;
         ev.push({ jenis: 'kawasan_luput', mesej: luput.length + ' keluhan rakyat tidak dijawab 3 bulan dan diabaikan. Sokongan akar umbi ' + (KELUHAN_CFG.LUPUT.akarUmbi * luput.length) + ', Reputasi ' + (KELUHAN_CFG.LUPUT.reputasi * luput.length) + '.' });
       }
       var rg = (o && o.rng) || Sv.rngBerbenih(String(p.id) + '|keluhan|' + kunci), n = Math.max(0, (rg() < 0.5 ? 1 : 2) - k.kurang);
@@ -249,6 +289,6 @@
     return { peristiwa: ev };
   }
 
-  return { CONFIG: CONFIG, KELUHAN: KELUHAN, KELUHAN_CFG: KELUHAN_CFG, AKTIVITI: AKTIVITI, getKawasan: getKawasan, jumlahBulanan: jumlahBulanan, ringkasan: ringkasan, selesaikan: selesaikan, usul: usul, abai: abai, aktiviti: aktivitiRakyat, prosesBulan: prosesBulan,
+  return { CONFIG: CONFIG, KELUHAN: KELUHAN, KELUHAN_CFG: KELUHAN_CFG, AKTIVITI: AKTIVITI, getKawasan: getKawasan, jumlahBulanan: jumlahBulanan, ringkasan: ringkasan, selesaikan: selesaikan, usul: usul, abai: abai, aktiviti: aktivitiRakyat, PROJEK: PROJEK, projekBesar: projekBesar, tetapAgih: tetapAgih, prosesBulan: prosesBulan,
     DANA_CFG: DANA_CFG, statusDana: statusDana, danaKeluhan: danaKeluhan, danaIsu: danaIsu, kosIsu: kosIsu, kosDana: kosDana };
 });

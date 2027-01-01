@@ -26,17 +26,18 @@
 
   var CONFIG = { MULA: 0.25, AP: 2, LAWAT: { ap: 1, ip: 5, akarUmbi: 1 }, LEWAT: 0.1, UNDI: 1, UNDI_MAKS: 4 };
   var PROJEK = [
-    { id: 'taman', ikon: '🛝', nama: 'Taman rekreasi dan gelanggang', kos: 9000, bulan: 3, ip: 30, akarUmbi: 5, reputasi: 1 },
-    { id: 'dewan', ikon: '🏛️', nama: 'Dewan serbaguna baharu', kos: 14000, bulan: 4, ip: 45, akarUmbi: 7, reputasi: 1 },
-    { id: 'jalan', ikon: '🛣️', nama: 'Naik taraf jalan utama', kos: 18000, bulan: 5, ip: 55, akarUmbi: 8, reputasi: 2 },
-    { id: 'pasar', ikon: '🏪', nama: 'Pasar dan medan niaga', kos: 22000, bulan: 5, ip: 65, akarUmbi: 9, reputasi: 2 },
-    { id: 'klinik', ikon: '🏥', nama: 'Klinik komuniti', kos: 28000, bulan: 6, ip: 80, akarUmbi: 10, reputasi: 3 },
-    { id: 'banjir', ikon: '🌊', nama: 'Sistem tebatan banjir', kos: 40000, bulan: 8, ip: 110, akarUmbi: 14, reputasi: 4 }
+    { id: 'taman', ikon: '🛝', nama: 'Taman rekreasi dan gelanggang', kos: 36000, bulan: 3, ip: 30, akarUmbi: 5, reputasi: 1 },
+    { id: 'dewan', ikon: '🏛️', nama: 'Dewan serbaguna baharu', kos: 56000, bulan: 4, ip: 45, akarUmbi: 7, reputasi: 1 },
+    { id: 'jalan', ikon: '🛣️', nama: 'Naik taraf jalan utama', kos: 72000, bulan: 5, ip: 55, akarUmbi: 8, reputasi: 2 },
+    { id: 'pasar', ikon: '🏪', nama: 'Pasar dan medan niaga', kos: 88000, bulan: 5, ip: 65, akarUmbi: 9, reputasi: 2 },
+    { id: 'klinik', ikon: '🏥', nama: 'Klinik komuniti', kos: 112000, bulan: 6, ip: 80, akarUmbi: 10, reputasi: 3 },
+    { id: 'banjir', ikon: '🌊', nama: 'Sistem tebatan banjir', kos: 160000, bulan: 8, ip: 110, akarUmbi: 14, reputasi: 4 }
   ];
   function cari(id) { return PROJEK.filter(function (x) { return x.id === id; })[0] || null; }
   function kerusi(p) { var P = PR(); return P && P.semuaStatus ? P.semuaStatus(p).filter(function (s) { return s.jenis === 'MP' || s.jenis === 'ADUN'; }).map(function (s) { return { jenis: s.jenis, nama: String(s.kerusi || (s.jenis === 'MP' ? p.bahagian : p.dun) || '') }; }) : []; }
   function getPK(p) {
     var x = p && p.projekKawasan && typeof p.projekKawasan === 'object' ? JSON.parse(JSON.stringify(p.projekKawasan)) : {};
+    if (x.aktif && !x.aktif.v46) { x.aktif.bayar = (Number(x.aktif.bayar) || 0) * 4; x.aktif.v46 = 1; }   // v17.46: kos projek x4 seiring peruntukan baharu; projek berjalan kekal peratusnya
     return { aktif: x.aktif && cari(x.aktif.id) ? x.aktif : null, siap: Array.isArray(x.siap) ? x.siap : [], akhir: String(x.akhir || '') };
   }
   function sudah(x, id, k) { return x.siap.some(function (s) { return s.id === id && s.jenis === k.jenis && s.kerusi === k.nama; }); }
@@ -67,15 +68,15 @@
     if (!k || !d) { return { ok: false, ralat: 'Projek tidak sah.' }; }
     if (c.x.aktif) { return { ok: false, ralat: 'Satu projek sedang berjalan.' }; }
     var o = ringkasan(c.p).pilihan(k).filter(function (y) { return y.id === id; })[0]; if (o.sebab) { return { ok: false, ralat: o.sebab }; }
-    var n = Math.min(c.k.baki, d.kos); c.k.baki -= n;
-    c.x.aktif = { id: id, jenis: k.jenis, kerusi: k.nama, bayar: n, siap: 0, mula: idx(c.p), lawat: 0 };
+    var n = Math.min(c.k.baki, d.kos); c.k.baki -= n; c.k.belanja = (Number(c.k.belanja) || 0) + n;
+    c.x.aktif = { v46: 1, id: id, jenis: k.jenis, kerusi: k.nama, bayar: n, siap: 0, mula: idx(c.p), lawat: 0 };
     var r = simpan(c, { ap: -CONFIG.AP }, { tindakan: 'kawasan_projek', nama: 'Projek kawasan dimulakan: ' + d.nama, peringkat: 'ahli' });
     return r.ok ? { ok: true, mesej: d.nama + ' dimulakan di ' + k.nama + '. ' + rm(n) + ' disalurkan daripada peruntukan.' } : r;
   }
   function salur() {
     var c = mulaKan(); if (c.ralat) { return { ok: false, ralat: c.ralat }; } var a = c.x.aktif; if (!a) { return { ok: false, ralat: 'Tiada projek.' }; }
     var d = cari(a.id), n = Math.min(c.k.baki, d.kos - a.bayar); if (n <= 0) { return { ok: false, ralat: a.bayar >= d.kos ? 'Projek sudah dibayar penuh.' : 'Tiada baki peruntukan.' }; }
-    c.k.baki -= n; a.bayar += n; var r = simpan(c, {}, { tindakan: 'kawasan_projek', nama: 'Peruntukan disalurkan ke projek: ' + d.nama, peringkat: 'ahli' });
+    c.k.baki -= n; c.k.belanja = (Number(c.k.belanja) || 0) + n; a.bayar += n; var r = simpan(c, {}, { tindakan: 'kawasan_projek', nama: 'Peruntukan disalurkan ke projek: ' + d.nama, peringkat: 'ahli' });
     return r.ok ? { ok: true, mesej: rm(n) + ' disalurkan ke projek ' + d.nama + '.' } : r;
   }
   function lawat() {

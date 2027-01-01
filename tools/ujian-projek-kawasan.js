@@ -17,7 +17,7 @@ const BM = '\\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|d
 function data() {
   P.daftar({ umur: 45, jantina: 'L' }); const L = () => S.loadPlayer(), pr = g.MyPolitikPRU.getPRU(L()), KB = g.MyPolitikKabinet;
   P.tetap({ tahun: 2029, bulan: 4, ap: 20, myr: 60000, ip: 300, reputasi: 65, negeri: 'Selangor', pru: Object.assign({}, pr, { tahunPRU: 2032, status: { jenis: 'MP', kerusi: 'Shah Alam', negeri: 'Selangor', kerajaan: true, sejakTahun: 2028, sejakBulan: 1 }, statusKedua: { jenis: 'ADUN', kerusi: 'Batu Tiga', negeri: 'Selangor', kerajaan: true, sejakTahun: 2028, sejakBulan: 1 } }) });
-  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya' }), kawasan: Object.assign({}, g.MyPolitikKawasan.getKawasan(L()), { baki: 9500, tahun: 2029, akhir: '2029-4' }), harta: { kerajaanDilihat: true } });
+  P.tetap({ kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: 'MENTERI_PENUH', portfolioName: 'Menteri Kerja Raya' }), kawasan: Object.assign({}, g.MyPolitikKawasan.getKawasan(L()), { baki: 38000, tahun: 2029, akhir: '2029-4' }), harta: { kerajaanDilihat: true } });
   const o = {}; g.localStorage._peta.forEach((v, kk) => { o[kk] = v; }); o.nusaLang = EN ? 'EN' : 'BM'; return o;
 }
 (async () => {
@@ -33,9 +33,11 @@ function data() {
   const st = (f, a) => pg.evaluate(f, a), klik = async (x) => { await st((q) => { document.querySelector(q).click(); }, x); await pg.waitForTimeout(350); };
   await st(() => { NusaUI.gotoTab('tindakan'); NusaUI.subTindakan('kawasan', true); }); await pg.waitForTimeout(400); await L('mula', '.pk-kad');
   await klik('[data-act="kawasan-projek:kerusi"][data-id="ADUN"]'); semak(/Batu Tiga/.test(await st(() => document.querySelector('.pk-kad').textContent)), 'tukar kerusi'); await klik('[data-act="kawasan-projek:kerusi"][data-id="MP"]');
-  await klik('[data-act="kawasan-projek:mula"][data-id="jalan|MP"]'); semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.bayar === 9500), 'projek dimulakan'); await L('aktif', '.pk-kad');
+  /* v17.46 (baris 262) */
+  semak(await st(() => document.querySelectorAll('#kad-projek-bulanan [data-kwn]').length === 5), 'lima projek bulanan'); await st(() => { document.querySelector('.kwp-ag').open = true; }); await klik('[data-kwn="tolak:sukan"]'); await klik('[data-kwn="tambah:infra"]'); await L('keutamaan', '.kwp-ag'); await klik('[data-kwn="simpan"]'); semak(await st(() => MyPolitikSave.loadPlayer().kawasan.agih.infra === 50), 'keutamaan disimpan'); await L('bulanan', '#kad-projek-bulanan'); await klik('[data-kwn="projek:lampu"]'); semak(await st(() => MyPolitikSave.loadPlayer().kawasan.baki === 30000), 'lampu dibina'); await st(() => { const k = MyPolitikSave.loadPlayer().kawasan; k.baki = 50000; MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { kawasan: k } }); NusaUI.render(); });
+  await klik('[data-act="kawasan-projek:mula"][data-id="jalan|MP"]'); semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.bayar === 50000), 'projek dimulakan'); await L('aktif', '.pk-kad');
   await klik('[data-act="kawasan-projek:lawat"]'); semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.lawat > 0), 'lawat'); await st(() => { MyPolitikCalendar.majuBulan(); NusaUI.gotoTab('tindakan'); }); await pg.waitForTimeout(500);
-  semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.siap === 1), 'maju sebulan'); await klik('[data-act="kawasan-projek:salur"]'); semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.bayar === 18000), 'salur penuh'); await L('salur', '.pk-kad');
+  semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.siap === 1), 'maju sebulan'); await klik('[data-act="kawasan-projek:salur"]'); semak(await st(() => MyPolitikSave.loadPlayer().projekKawasan.aktif.bayar === 72000), 'salur penuh'); await L('salur', '.pk-kad');
   await klik('#btn-tahun'); await pg.waitForSelector('#modal.is-open'); const mt = await st(() => document.querySelector('#modal').textContent); if (process.env.D) { console.log(mt.slice(0, 600)); } semak(/16,000/.test(mt), 'gaji Ahli Parlimen dalam pratonton'); await L('penyata', '#modal .pn-modal');
   semak(!ralat.length, 'ralat JavaScript: ' + ralat.slice(0, 3).join(' | ')); await br.close(); srv.close();
   console.log(gagal.length ? 'GAGAL:\n - ' + gagal.join('\n - ') : 'Ujian Projek Kawasan lulus.'); process.exit(gagal.length ? 1 : 0);

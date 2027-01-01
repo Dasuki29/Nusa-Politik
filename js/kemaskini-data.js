@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.46', t:'2027-01-01', r:['Peruntukan kawasan lebih besar dan perlu dilaporkan.','Bigger constituency allocations that must be reported.'], b:[
+      { i:'🏛️', w:1, ke:'tindakan:kawasan', t:['Peruntukan dinaikkan','Allocations increased'], d:['ADUN RM 8,000, Ahli Parlimen RM 20,000 sebulan. Kos projek besar turut naik.','ADUN RM 8,000, MP RM 20,000 a month. Large project costs rise too.'] },
+      { i:'🧮', w:1, ke:'tindakan:kawasan', t:['Keutamaan dan projek bulanan','Priorities and monthly projects'], d:['Bahagikan kepada empat kumpulan dan bina satu projek setiap bulan.','Split it among four groups and build one project every month.'] },
+      { i:'📑', w:1, ke:'tindakan:kawasan', t:['Laporan tahunan','Annual report'], d:['Belanja 80% ke atas: Integriti +2. Bawah 50%: penduduk merungut.','Spend 80% or more: Integrity +2. Below 50%: residents complain.'] }
+    ], f:[] },
     { v:'v17.45', t:'2027-01-01', r:['Kerja sampingan, perniagaan kecil dan kursus baharu.','Side jobs, small businesses and new courses.'], b:[
       { i:'💼', w:1, ke:'profil:peribadi', t:['Kerja sampingan dan niaga','Side jobs and small businesses'], d:['Empat kerja dan tiga perniagaan kecil. Lihat Profil › Harta › Pendapatan.','Four jobs and three small businesses. See Profile › Assets › Income.'] },
       { i:'🎓', w:1, t:['Empat kursus baharu','Four new courses'], d:['Keselamatan, Kejururawatan, Pelancongan dan Hubungan Antarabangsa, dengan kerja masing-masing.','Security, Nursing, Tourism and International Relations, each with its own job.'] },
