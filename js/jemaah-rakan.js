@@ -39,13 +39,13 @@
   function tanda(p, k) {
     var l = rakan(p); ['rakan', 'borneo'].forEach(function (j) {
       var ps = l.filter(function (x) { return x.jenis === j; }), ketua = (k.tpm || []).filter(function (c) { return c.jenis === j; })[0], jum = ps.reduce(function (a, x) { return a + x.n; }, 0), beri = {}; if (!ps.length) { return; }
-      if (ketua) { ketua.parti = ps[0].kod; ketua.jawatan = 'Ketua parti'; }
+      if (ketua) { ketua.parti = ps[0].kod; ketua.jawatan = 'Ketua parti'; if (j === 'rakan') { ketua.nama = padanNama(p, ketua); } }   // v17.39 (baris 474): Ketua UMNO tidak lagi bernama India
       k[j].forEach(function (c) { if (c.tetap) { beri[c.parti] = (beri[c.parti] || 0) + 1; } }); k[j].forEach(function (c, i) { if (c.tetap) { return; } var km = kaumNama(c.nama), m = ps.filter(function (x) { return j === 'borneo' || !CONFIG.KAUM[x.kod] || CONFIG.KAUM[x.kod] === km; }); if (!m.length) { m = ps.filter(function (x) { return !CONFIG.KAUM[x.kod]; }); } if (!m.length) { m = ps; } m = m.slice().sort(function (a, b) { return (b.n / jum * (i + 1) - (beri[b.kod] || 0)) - (a.n / jum * (i + 1) - (beri[a.kod] || 0)); }); c.parti = m[0].kod; if (j === 'rakan') { c.nama = padanNama(p, c); } beri[c.parti] = (beri[c.parti] || 0) + 1; });
     }); return l;
   }
   /** v17.29 (baris 423): nama mengikut kaum parti (MCA Cina, MIC India) jika kolam nama tidak sepadan. */
   function padanNama(p, c) {
-    var km = CONFIG.KAUM[c.parti], D = modul('MyPolitikData', 'data.js'); if (!km || kaumNama(c.nama) === km || !D || !D.janaNama) { return c.nama; }
+    var km = CONFIG.KAUM[c.parti] || (c.jawatan === 'Ketua parti' && /^(BN|PN)$/.test(c.parti) ? 'melayu' : ''), D = modul('MyPolitikData', 'data.js'); if (!km || kaumNama(c.nama) === km || !D || !D.janaNama) { return c.nama; }
     var r = modul('MyPolitikSave', 'save.js').rngBerbenih(String(p.id) + '|jmpadan|' + c.id + '|' + c.nama), w = /^(Datin|Puan)|\b(binti|a\/p)\b/i.test(c.nama); return D.janaNama(r, w ? 'P' : 'L', /^(Dat|Tan Sri|Puan Sri)/.test(c.nama) ? 'dato' : null, { etnik: km });
   }
   /** v17.16: parti bagi seorang calon tunggal, padan dengan kaum namanya. '' jika tiada rakan jenis itu. */

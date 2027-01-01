@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.39 (2027-01-01)
+- Baris 471: js/awan.js `kembali` dan `cepat`; js/awan-ui.js. Menghantar semasa permainan ditutup (jeda 2 minit, 12 kali sehari, kemudian 20 minit) dan menyemak awan apabila permainan dibuka semula selepas 5 minit.
+- Baris 474: js/jemaah-rakan.js menyamakan nama ketua parti rakan dengan kaum parti.
+- Baris 467: tidak dapat dihasilkan semula pada 17 parti; ujian unit ditambah.
+
 ## v17.38 (2027-01-01)
 - Baris 454: js/calon-pilihan.js (calon pilihan Presiden, bantahan Bahagian, keputusan, kesetiaan; undi pasti dalam js/dewan.js mulaTP).
 - Baris 456: js/wakil-negeri.js guna senarai ADUN sebenar permainan (js/wakil.js wakilDUN); Menteri melepaskan jawatan dahulu dan diganti (js/rapor.js ganti).

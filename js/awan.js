@@ -16,7 +16,7 @@
   if (typeof module === 'object' && module.exports) { module.exports = api; }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
   'use strict';
-  var KUNCI = 'nusa_awan', DOK = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'], JEDA = 2700000, SEMBUNYI = 1200000, SEMAK = 600000, PENUH = 21600000, HAD = 690000, VERSI_MAKS = 3;
+  var KUNCI = 'nusa_awan', DOK = ['slot1', 'slot2', 'slot3', 'slot4', 'slot5'], JEDA = 2700000, SEMBUNYI = 1200000, CEPAT = 120000, CEPAT_MAKS = 12, KEMBALI = 300000, SEMAK = 600000, PENUH = 21600000, HAD = 690000, VERSI_MAKS = 3;
   var A = null, pengguna = null, dengar = [], status = 'mati', masaAkhir = 0, konflik = {}, sibuk = null, pendam = null;
   function SL() { return root.MyPolitikSlot; }
   function ls() { try { return root.localStorage; } catch (e) { return null; } }
@@ -142,7 +142,11 @@
   }
   /** Dipanggil selepas setiap simpanan; menghantar paling kerap setiap JEDA. */
   function sentuh() { if (!A || !pengguna || pendam) { return; } pendam = root.setTimeout(function () { pendam = null; if (adaUbah()) { segerakAktif(true); } }, Math.max(4000, JEDA - (Date.now() - masaAkhir))); }
-  function segera() { if (A && pengguna && adaUbah() && !tahan() && Date.now() - masaAkhir > SEMBUNYI) { if (pendam) { root.clearTimeout(pendam); pendam = null; } segerakAktif(true); } }
+  /** v17.39 (baris 471): 12 penghantaran atau semakan pantas sehari bagi setiap peranti (jimat kuota); selepas itu jeda 20 minit. */
+  function cepat(guna) { var o = baca(), h = hari(), c = o.cepat && o.cepat.h === h ? o.cepat.n : 0; if (c >= CEPAT_MAKS) { return false; } if (guna) { o.cepat = { h: h, n: c + 1 }; tulis(o); } return true; }
+  /** Permainan dibuka semula pada skrin (peranti lain mungkin sudah bermain). Pulang seperti segerakAktif, atau null jika tidak perlu. */
+  function kembali(lama) { var n = SL().aktif(), L = baca().slot[n]; if (!A || !pengguna || !L || !L.dok || L.lepas || konflik[n] || tahan() || lama < KEMBALI || Date.now() - masaAkhir < (cepat() ? CEPAT : SEMBUNYI)) { return Promise.resolve(null); } cepat(true); return segerakAktif(true); }
+  function segera() { if (A && pengguna && adaUbah() && !tahan() && Date.now() - masaAkhir > (cepat() ? CEPAT : SEMBUNYI)) { cepat(true); if (pendam) { root.clearTimeout(pendam); pendam = null; } segerakAktif(true); } }
   /** Pilihan pemain: 'peranti' atau 'awan'. Versi yang tidak dipilih disimpan dahulu. */
   function selesaiKonflik(n, pilih) {
     return kunciJalan(async function () {
@@ -176,5 +180,5 @@
   function terlindung() { var o = baca(), L = o.slot[SL().aktif()]; return !!(o.uid && L && L.dok && L.uid === o.uid && !L.lepas && Date.now() - (Number(L.masa) || 0) < 14 * 86400000); }
   function pernahMasuk() { return !!baca().uid; }
   function keadaan() { return { status: status, pengguna: pengguna, sedia: !!A, masa: masaAkhir, konflik: Object.keys(konflik).map(function (n) { return { n: Number(n), awan: konflik[n].c && konflik[n].c.m, masa: konflik[n].c && konflik[n].c.t && konflik[n].c.t.seconds ? konflik[n].c.t.seconds * 1000 : 0, peranti: pemain(n) ? ringkas(pemain(n)) : null }; }), slot: [1, 2, 3, 4, 5].map(function (n) { var p = pemain(n), L = baca().slot[n]; return { n: n, m: p ? ringkas(p) : null, st: !p ? 'kosong' : konflik[n] ? 'konflik' : !L ? 'belum' : pengguna && L.uid !== pengguna.uid ? 'lain' : L.lepas ? 'lepas' : L.tanda === tanda(p) ? 'ok' : 'belum' }; }) }; }
-  return { sambung: sambung, masuk: masuk, keluar: keluar, padamSemua: padamSemua, segerakSemua: segerakSemua, segerakAktif: segerakAktif, segerakMula: segerakMula, setSemula: setSemula, gantiSlot: gantiSlot, fail: fail, sentuh: sentuh, segera: segera, selesaiKonflik: selesaiKonflik, versiLama: versiLama, pulihVersi: pulihVersi, selepasPadam: selepasPadam, pautSemula: pautSemula, pernahMasuk: pernahMasuk, terlindung: terlindung, keadaan: keadaan, dengar: function (f) { dengar.push(f); }, tanda: tanda, KUNCI: KUNCI };
+  return { sambung: sambung, masuk: masuk, keluar: keluar, padamSemua: padamSemua, segerakSemua: segerakSemua, segerakAktif: segerakAktif, segerakMula: segerakMula, setSemula: setSemula, gantiSlot: gantiSlot, fail: fail, sentuh: sentuh, segera: segera, kembali: kembali, selesaiKonflik: selesaiKonflik, versiLama: versiLama, pulihVersi: pulihVersi, selepasPadam: selepasPadam, pautSemula: pautSemula, pernahMasuk: pernahMasuk, terlindung: terlindung, keadaan: keadaan, dengar: function (f) { dengar.push(f); }, tanda: tanda, KUNCI: KUNCI };
 });

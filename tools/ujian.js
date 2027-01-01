@@ -8056,6 +8056,13 @@ ujian('v17.38 baris 454, 456, 457, 460: calon pilihan, Menteri jadi ketua negeri
   set({ parti: 'DAP', jawatan: 'Ahli Biasa', jawatanList: [], bulan: 1 }); const nm = {}; for (let y = 2033; y < 2133; y++) { P.tetap({ tahun: y }); H.prosesBulan(); nm[g.MyPolitikOrganisasi.getStruktur(L()).induk.pusat.ketua.nama] = 1; } betul(Object.keys(nm).length >= 5, 'ketua parti berganti: ' + Object.keys(nm).length);
 });
 
+ujian('v17.39 baris 467, 474: Ketua Pemuda Pusat dalam Struktur; nama ketua parti rakan ikut kaum parti', () => {
+  const L = () => S.loadPlayer(), J = g.MyPolitikJawatan, d = J.cariDef('sayap_pusat_pemuda');
+  ['UMNO', 'PAS', 'PKR', 'DAP', 'AMANAH', 'BERSATU', 'PSENDIRI'].forEach((parti) => { P.kosongkan(); P.daftar({ umur: 24, jantina: 'L', sayap: 'pemuda' }); P.tetap({ parti, sayap: 'pemuda', tahun: 2030, npc: { nama: { 'pusat|pemuda|ketua': 'Orang Lain bin Ali' } } }); P.tetap(J.terapkan(L(), d, true)); const k = g.MyPolitikOrganisasi.getStruktur(L()).sayap.pemuda.peringkat.pusat.ketua; betul(k.pemain && k.nama === L().nama, parti); });
+  const JR = g.MyPolitikJemaahRakan; let n = 0; for (let i = 0; i < 12; i++) { P.kosongkan(); P.daftar({ umur: 50 }); P.tetap({ id: '00' + i + '/001/001', parti: 'PAS', tahun: 2031, bulan: 3, kerusiNasional: { tahun: 2031, bulan: 3, parti: 70, rakan: 60, bebas: 5, pembangkang: 87, kerajaan: true, gabungan: ['BN'] }, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' } });
+    const k = { tpm: [{ id: 't1', jenis: 'rakan', nama: "Dato' Sri Selvam a/l Nadarajah" }], rakan: [{ id: 'r1', nama: 'Tan Wei Jie' }, { id: 'r2', nama: 'Ravi a/l Mohan' }], borneo: [] }; JR.tanda(L(), k); const c = k.tpm[0]; if (c.parti && (c.parti === 'BN' || JR.CONFIG.KAUM[c.parti] === 'melayu')) { n++; betul(/ (bin|binti) /.test(c.nama), c.parti + ': ' + c.nama); } } betul(n > 0, 'sekurang-kurangnya satu rakan Melayu');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

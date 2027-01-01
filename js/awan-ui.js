@@ -94,7 +94,11 @@
   function kemasButang() { var k = M.keadaan(); D.querySelectorAll('[data-awan-buka]').forEach(function (b) { b.hidden = false; var s = b.querySelector('[data-awan-teks]'), t = b.querySelector('[data-awan-tajuk]'); if (t) { t.setAttribute('data-i18n-skip', ''); t.textContent = T('Simpanan Google', 'Google saves'); } if (s) { s.setAttribute('data-i18n-skip', ''); s.textContent = k.pengguna ? st(k.status) : T('Log masuk supaya watak tidak hilang', 'Sign in so your characters are not lost'); } }); }
   M.dengar(function () { kemasButang(); lukis(); });
   D.addEventListener('click', function (e) { var b = e.target.closest ? e.target.closest('[data-awan-buka]') : null; if (b) { e.preventDefault(); var x = D.getElementById('menu-tutup'); if (x && b.closest('.modal-overlay')) { x.click(); } buka(); } });
-  D.addEventListener('visibilitychange', function () { if (D.visibilityState === 'hidden') { M.segera(); } }); W.addEventListener('online', function () { M.sentuh(); });
+  var sorok = 0;
+  D.addEventListener('visibilitychange', function () {
+    if (D.visibilityState === 'hidden') { sorok = Date.now(); M.segera(); return; } var lama = sorok ? Date.now() - sorok : 0; sorok = 0; if (!DASH || !M.kembali) { return; }
+    M.kembali(lama).then(function (r) { if (r && r.hasil === 'ambil') { W.location.reload(); } else if (r && r.hasil === 'konflik') { buka(); } });   // v17.39 (baris 471)
+  }); W.addEventListener('online', function () { M.sentuh(); });
   if (W.MyPolitikSave && W.MyPolitikSave.subscribe) { W.MyPolitikSave.subscribe(function () { M.sentuh(); }); }
   function mula() {
     kemasButang(); D.addEventListener('nusa:bahasa', function () { kemasButang(); lukis(); }); if (!M.pernahMasuk()) { return; }
