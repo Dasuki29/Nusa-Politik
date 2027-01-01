@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.59 (2027-01-02)
+- js/organisasi.js: `ketuaSayap()`; Ketua Wanita / Pemuda / Puteri UMNO dalam tab Induk (Pusat dan Bahagian) mengambil nama daripada tab sayap, termasuk keputusan pemilihan dan anak pemain. Urutan rawak lama dikekalkan supaya nama lain tidak berubah.
+- js/parti.js: `bangsa()`; PBB (pertubuhan dunia) tidak dijenamakan untuk parti Sarawak mod ringan.
+- js/susun.js: ikon berganda apabila emoji berada dalam <span>.
+
 ## v17.58 (2027-01-02)
 Audit penuh (lag, pepijat, fungsi mati).
 - Pepijat: js/meeting.js (kunci `sokongan` berganda pada keputusan usul; PPP dibekukan masih menunjukkan boleh_mula), js/app.js (borang pendaftaran sebelum data dimuat; kunci berganda), js/negeri.js (lantikan AJK tersekat tanpa calon), js/rival.js (pencabar yang sudah tiada), js/susun.js (ikon berganda), css/style.css (.gs-r melimpah pada 360 px).

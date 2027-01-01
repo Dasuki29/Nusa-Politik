@@ -146,6 +146,15 @@
       if (t && !t.pemain && !t.hub) { t.nama = x.nama; t.hub = x.hub; if (x.hub === 'anak') { t.anak = true; } t.tag = null; }
     });
   }
+  /** v17.59: pemegang Ketua sayap, sama seperti dalam tab sayap (slot pertama binaSatu), supaya tab Induk menunjukkan orang yang sama. */
+  function ketuaSayap(p, peringkat, w) {
+    var simpanK = konteksNama; konteksNama = { sayap: w, elak: {} };
+    try {
+      if (pemegang(p, 'sayap_' + peringkat + '_' + w)) { return { nama: p.nama || 'Anda', pemain: true }; }
+      var r = D.createRng(benih(p) + '|' + peringkat + '|' + w), o = { ajk: [], ketua: { nama: ganti(p, kunciNPC(peringkat, w, 'ketua'), nama(r, jantinaSlot(w, r), tahapGelaran(peringkat, w, 'ketua'))), pemain: false } };
+      anakDalamSlot(p, peringkat, w, o); return o.ketua;
+    } finally { konteksNama = simpanK; }
+  }
   function binaSatu(p, peringkat, sayap) {
     var t = tajuk(peringkat, sayap), rng = D.createRng(benih(p) + '|' + peringkat + '|' + (sayap || 'induk')); konteksNama = { sayap: sayap || null, elak: {} };
     var bil = (sayap ? CONFIG.AJK_SAYAP : CONFIG.AJK)[peringkat];
@@ -171,8 +180,9 @@
     // v13.4: Perlembagaan UMNO 2025: Ketua Sayap sebagai Naib Ketua / Naib Presiden ex-officio, dan Ketua Wanita bertaraf Timbalan Presiden (Fasal 9.2, 15.1.3)
     if (!sayap && umno(p) && (peringkat === 'pusat' || peringkat === 'bahagian')) {
       [['wanita', 'Wanita'], ['pemuda', 'Pemuda'], ['puteri', 'Puteri']].forEach(function (w) {
-        var kodW = 'sayap_' + peringkat + '_' + w[0], ada = pemegang(p, kodW), lbl = peringkat === 'pusat' ? (w[0] === 'wanita' ? 'Ketua Wanita UMNO (bertaraf Timbalan Presiden)' : 'Ketua ' + w[1] + ' (Naib Presiden)') : 'Naib Ketua Bahagian (Ketua ' + w[1] + ' Bahagian)';
-        out.tambahan.push({ jawatan: lbl, nama: ada ? (p.nama || 'Anda') : nama(rng, jantinaSlot(w[0], rng), peringkat === 'pusat' ? 'tan' : 'bahagian', { sayap: w[0] }), pemain: !!ada });
+        var lbl = peringkat === 'pusat' ? (w[0] === 'wanita' ? 'Ketua Wanita UMNO (bertaraf Timbalan Presiden)' : 'Ketua ' + w[1] + ' (Naib Presiden)') : 'Naib Ketua Bahagian (Ketua ' + w[1] + ' Bahagian)';
+        var asalW = pemegang(p, 'sayap_' + peringkat + '_' + w[0]) ? '' : nama(rng, jantinaSlot(w[0], rng), peringkat === 'pusat' ? 'tan' : 'bahagian', { sayap: w[0] }), kS = ketuaSayap(p, peringkat, w[0]);   // asalW: urutan rawak lama kekal supaya nama pegawai tidak berubah
+        var oW = { jawatan: lbl, nama: kS.nama || asalW, pemain: !!kS.pemain }; if (kS.hub) { oW.hub = kS.hub; if (kS.anak) { oW.anak = true; } } out.tambahan.push(oW);
       });
     }
     if (!sayap && umno(p)) {                           // v13.4: pegawai dan AJK lantikan Ketua (NPC)

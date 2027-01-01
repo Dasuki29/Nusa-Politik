@@ -573,6 +573,8 @@
   function terap(s, senarai) { if (!senarai) { return s; } for (var j = 0; j < senarai.length; j++) { s = s.replace(senarai[j][0], senarai[j][1]); } return s; }
   function ke(s) { return keUntuk(s, kini()); }
   /** v14.63: jenamakan teks mengikut parti tertentu (rekod sejarah: parti pada masa itu, bukan parti semasa). */
+  /** v17.59: PBB = Pertubuhan Bangsa-Bangsa Bersatu (bukan Parti Pesaka Bumiputera Bersatu) menurut perkataan sebelum / selepasnya. */
+  function bangsa(s, o) { return /(?:ucapan(?: pm| anda)?|undian|undi|undi malaysia|malaysia|mengundi|berucap) di $|(?:resolusi|undian|pengaman|pentas|dunia dan|senjata melalui) $/i.test(s.slice(Math.max(0, o - 40), o)) || /^PBB (?:akan memanggil|meminta Malaysia)/.test(s.slice(o, o + 30)); }
   function keUntuk(s, k) {
     if (s != null && kunciSendiri && String(s).indexOf('PSENDIRI') >= 0) { s = String(s).replace(RE_KOD, SENARAI.PSENDIRI.nama); }   // v16.11
     if (!k || k === 'UMNO' || s == null) { return s; }
@@ -584,7 +586,7 @@
     if (TU && !sendiri) { s = TU.en(TU.bm(s)); }        // v10.6: tiada rujukan Perlembagaan/Fasal UMNO untuk parti lain
     var i = info(k), r = terap(String(s).replace(PENUH_UMNO, i.penuh).replace(RE_UMNO, i.nama), i.istilah);
     if (k === 'DAP' && W.__dapPenyelaras) { r = r.replace(/Setiausaha JPKP/g, 'Penyelaras JPKP').replace(/JPKP Secretary/g, 'JPKP Coordinator'); }   // v13.37: pilihan (b): Penyelaras = Ahli Parlimen
-    if (i.ringan) { r = r.split(SENARAI.PBB.penuh).join(i.penuh).replace(/\bPBB\b/g, i.nama); }          // v10.0: teks Sarawak yang menyebut PBB dijenamakan semula untuk parti mod ringan
+    if (i.ringan) { r = r.split(SENARAI.PBB.penuh).join(i.penuh).replace(/\bPBB\b/g, function (m, o, s) { return bangsa(s, o) ? m : i.nama; }); }          // v10.0: teks Sarawak yang menyebut PBB dijenamakan semula untuk parti mod ringan
     return r;
   }
   /** v11.1: calon songsangan alternatif (PAU / Perhimpunan Agung UMNO / (PAU) tidak boleh dibezakan; bulan mungkin asli). */

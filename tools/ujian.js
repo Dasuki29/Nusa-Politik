@@ -1065,7 +1065,7 @@ ujian('gelaran NPC: Tan Sri/Dato\' ikut tahap; perempuan boleh Datin/Datin Paduk
 ujian('gelaran NPC: organisasi Pusat induk = Tan Sri/Puan Sri, AJK dan Cawangan tiada gelaran', () => {
   P.daftar({}); const st = g.MyPolitikOrganisasi.getStruktur(S.loadPlayer()), pu = st.induk.pusat, cw = st.induk.cawangan;
   const tan = (n) => /^(Tan Sri|Puan Sri) /.test(n);
-  betul(tan(pu.ketua.nama) && tan(pu.naib.nama), 'Presiden dan Timbalan: ' + pu.ketua.nama); betul(pu.tambahan.every((x) => tan(x.nama)), 'Naib Presiden');
+  betul(tan(pu.ketua.nama) && tan(pu.naib.nama), 'Presiden dan Timbalan: ' + pu.ketua.nama); betul(pu.tambahan.every((x) => tan(x.nama) || /^Ketua (Wanita|Pemuda|Puteri)/.test(x.jawatan)), 'Naib Presiden');   // v17.59: ketua sayap memakai nama dan gelaran dalam tab sayap
   betul(pu.ajk.every((x) => !/^(Tan Sri|Puan Sri|Dato|Datin)/.test(x.nama)), 'AJK Pusat tiada gelaran'); betul(!/^(Tan Sri|Puan Sri|Dato|Datin)/.test(cw.ketua.nama), 'Cawangan tiada gelaran');
 });
 /* ---------- AP lebih banyak (v8.27) ---------- */
@@ -8298,6 +8298,20 @@ ujian('v17.58: bacaan pengawal prosesBulan (intip) tidak mengubah simpanan', () 
   const fs = require('fs'), path = require('path');
   const g = P.muat(), S = g.MyPolitikSave; betul(typeof S.intip === 'function');
   const D = path.join(__dirname, '..', 'js'); fs.readdirSync(D).filter((f) => /\.js$/.test(f)).forEach((f) => { const s = fs.readFileSync(path.join(D, f), 'utf8'); betul(!/\bpI\.[\w.]+ = /.test(s), f + ': pI (bacaan sahaja) tidak boleh ditulis'); });
+});
+
+/* v17.59: nama ketua sayap sama dalam tab Induk dan tab sayap */
+ujian('v17.59: Ketua Wanita, Pemuda dan Puteri UMNO sama dalam Struktur Induk dan tab sayap (asal, selepas pemilihan, pemain)', () => {
+  const O = g.MyPolitikOrganisasi, S = g.MyPolitikSave; P.benih(7); P.daftar({ nama: 'Uji Sayap', umur: 30, parti: 'UMNO' });
+  const semak = (p, n) => ['pusat', 'bahagian'].forEach((k) => ['wanita', 'pemuda', 'puteri'].forEach((w, i) => { const t = O.blok(p, k, null).tambahan.filter((x) => /Ketua (Wanita|Pemuda|Puteri)/.test(x.jawatan))[i], s2 = O.blok(p, k, w).ketua; sama(t.nama, s2.nama, n + ' ' + k + ' ' + w); sama(!!t.pemain, !!s2.pemain, n + ' pemain'); }));
+  for (let b = 1; b <= 12; b++) { P.benih(b); const p = S.loadPlayer(); p.nama = 'Uji ' + b; semak(p, 'asal'); }
+  const p = S.loadPlayer(); p.npc = Object.assign({}, p.npc, { nama: Object.assign({}, (p.npc || {}).nama, { 'pusat|pemuda|ketua': 'Datuk Uji Baharu' }) }); semak(p, 'selepas pemilihan'); betul(O.blok(p, 'pusat', null).tambahan.some((x) => x.nama === 'Datuk Uji Baharu'));
+  p.jawatanList = [{ kod: 'sayap_pusat_pemuda', jawatan: 'Ketua Pemuda', peringkat: 'pusat', kumpulan: 'sayap', pangkat: 9 }]; semak(p, 'pemain');
+});
+
+ujian('v17.59: PBB (pertubuhan dunia) tidak dijenamakan menjadi nama parti Sarawak; PBB (parti) masih dijenamakan', () => {
+  const PT = g.MyPolitikParti;
+  ['PRS', 'SUPP', 'PDP', 'PSB'].forEach((k) => { ['Ucapan di PBB', 'Projek mega negara dan ucapan di PBB dibuka', 'Undian di PBB', 'Malaysia di PBB', 'Konflik dunia dan PBB', 'Rekod Malaysia di PBB'].forEach((t) => sama(PT.keUntuk(t, k), t, k)); betul(!/\bPBB\b/.test(PT.keUntuk('Calon PBB bertanding', k)), k + ' parti'); });
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
