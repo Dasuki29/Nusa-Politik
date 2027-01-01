@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.42 (2027-01-01)
+- Baris 459: js/negeri-lain.js, js/negeri-lain-ui.js. 11 negeri Semenanjung selain negeri pemain bertukar melalui PRU, rakan keluar gabungan dan PRK. js/pejabat-pm.js `kerajaanNegeri` membaca modul ini; js/populariti.js `untukPRU` ±0.3 setiap negeri.
+- Ujian: 1 ujian unit baharu, tools/ujian-presiden-pru.js ditambah.
+
 ## v17.41 (2027-01-01)
 - Baris 464: js/honorarium.js (kadar honorarium, bayaran kepada pemain, usul kenaikan bajet), tab Honorarium dalam js/kewangan-parti-ui.js, js/pendapatan.js.
 - Ujian: 1 ujian unit baharu, tools/ujian-wakil-negeri.js ditambah.

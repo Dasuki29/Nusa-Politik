@@ -47,7 +47,7 @@
   /** Nilai populariti parti untuk PRU (dipanggil js/pru.js partiPopulariti). */
   function untukPRU(p, rng) {
     var x = getPP(p), r = rng || Math.random;
-    return clamp((KPt() ? KPt().bonusPRU(p) : 0) + Math.round(x.nilai + ((Number(p.reputasi) || 50) - 50) * CONFIG.REP + (r() * 2 - 1) * CONFIG.PRU_RAWAK), CONFIG.MIN, CONFIG.MAKS);
+    var NLp = p && p.nlain ? modul('MyPolitikNegeriLain', 'negeri-lain.js') : null; return clamp((NLp ? NLp.bonusPRU(p) : 0) + (KPt() ? KPt().bonusPRU(p) : 0) + Math.round(x.nilai + ((Number(p.reputasi) || 50) - 50) * CONFIG.REP + (r() * 2 - 1) * CONFIG.PRU_RAWAK), CONFIG.MIN, CONFIG.MAKS);
   }
   function semak(p, id) {
     var t = CONFIG.TINDAKAN[id], x = getPP(p); if (!t) { return 'Tindakan tidak sah.'; }

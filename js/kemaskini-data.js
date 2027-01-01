@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.42', t:'2027-01-01', r:['Kerajaan negeri lain boleh bertukar.','Other state governments can change.'], b:[
+      { i:'🗺️', w:1, ke:'tindakan:kerajaan', t:['Kerajaan negeri lain','Other state governments'], d:['Semua negeri Semenanjung kini boleh bertukar kerajaan selepas PRU, atau jatuh jika majoriti tipis.','Every Peninsular state can now change hands after a general election, or fall on a thin majority.'] },
+      { i:'⚠️', w:2, t:['Negeri goyah','Shaky states'], d:['Presiden ada sebulan untuk menyelamatkan kerajaan negeri kawan, atau mengambil alih negeri lawan.','The President has a month to save a friendly state government, or take over a rival one.'] }
+    ], f:[] },
     { v:'v17.41', t:'2027-01-01', r:['Honorarium parti.','Party honoraria.'], b:[
       { i:'💵', w:1, ke:'tindakan:parti', t:['Honorarium parti','Party honoraria'], d:['Pemegang jawatan Pusat kini dibayar. Presiden memilih kadar dalam Kewangan Parti.','National office holders are now paid. The President sets the rate in Party Finances.'] },
       { i:'🗳️', w:2, ke:'tindakan:parti', t:['Usul bajet parti','Party budget motion'], d:['Presiden boleh mengusulkan kenaikan bajet tahunan parti.','The President can move to raise the yearly party budget.'] }

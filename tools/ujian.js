@@ -8079,6 +8079,18 @@ ujian('v17.41 baris 464: honorarium parti dan usul bajet', () => {
   P.tetap({ jawatan: 'x', jawatanList: jw('sayap_pusat_pemuda', 10, 'sayap'), kparti: null }); sama(H.terima(L()), 600, 'Ketua Pemuda, Presiden NPC'); P.tetap({ parti: 'PBB' }); sama(H.terima(L()), 300); P.tetap({ jawatanList: [] }); sama(H.terima(L()), 0); betul(!H.keadaan(L()));
 });
 
+ujian('v17.42 baris 459: kerajaan negeri lain boleh bertukar', () => {
+  const M = g.MyPolitikNegeriLain, PPM = g.MyPolitikPejabatPM, K = g.MyPolitikKewanganParti, L = () => S.loadPlayer(), J = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], KN = { tahun: 2031, bulan: 3, parti: 80, rakan: 60, bebas: 5, pembangkang: 77, kerajaan: true };
+  const set = (o) => { P.kosongkan(); P.daftar({ umur: 50 }); P.tetap(Object.assign({ parti: 'UMNO', negeri: 'Johor', tahun: 2032, bulan: 3, ap: 20, jawatan: 'Presiden', jawatanList: J, kerusiNasional: KN }, o || {})); };
+  set(); sama(M.keadaan(L()).l.length, 10, 'tanpa Johor'); sama(M.bil(L()), 6); sama(M.bonusPRU(L()), 0); betul(M.kawan(L(), 'Perak') && !M.kawan(L(), 'Kedah')); sama(M.kawan(L(), 'Sabah'), null); set({ parti: 'PAS' }); betul(!M.kawan(L(), 'Perak') && M.kawan(L(), 'Kedah'));
+  /* goyah: pujuk, bantu, bertahan atau jatuh */
+  set(); M.prosesBulan({ rng: () => 0.999 }); const goyah = (n) => { const x = L().nlain; x.n[n].goyah = L().tahun * 12 + L().bulan; x.n[n].m = 2; P.tetap({ nlain: x }); }; goyah('Perak'); let z = M.keadaan(L()).l.find((y) => y.n === 'Perak'); sama(z.peluang, 45); betul(M.buat('Perak', 'pujuk').ok && !M.buat('Perak', 'pujuk').ok); const d0 = K.ambil(L()).dana; betul(M.buat('Perak', 'dana').ok); sama(K.ambil(L()).dana, d0 - 50000); sama(M.keadaan(L()).l.find((y) => y.n === 'Perak').peluang, 85);
+  P.tetap({ bulan: 4 }); M.prosesBulan({ rng: () => 0.8 }); betul(M.kawan(L(), 'Perak'), 'bertahan'); goyah('Perak'); P.tetap({ bulan: 5, popParti: { nilai: 50 } }); const p0 = L().popParti.nilai; M.prosesBulan({ rng: () => 0.9 }); betul(!M.kawan(L(), 'Perak'), 'jatuh'); sama(PPM.kerajaanNegeri(L(), 'Perak'), 'pembangkang'); betul(L().popParti.nilai < p0); sama(M.bonusPRU(L()), -0.3);
+  goyah('Kedah'); P.tetap({ bulan: 6 }); M.prosesBulan({ rng: () => 0.1 }); betul(M.kawan(L(), 'Kedah'), 'ambil alih'); sama(M.milik(L(), 'Kedah'), 'BN'); P.tetap({ parti: 'PAS' }); betul(!M.kawan(L(), 'Kedah'), 'tukar parti');
+  /* PRU: kadar pertukaran munasabah */
+  let t = 0, N = 0; for (let i = 0; i < 40; i++) { set({ id: '0' + (10 + i) + '/001/001' }); M.prosesBulan({ rng: () => 0.999 }); P.tetap({ tahun: 2036, bulan: 4, kerusiNasional: Object.assign({}, KN, { tahun: 2036 }) }); const a = M.CONFIG.NEGERI.map((n) => M.milik(L(), n)).join(); M.prosesBulan(); const b = M.CONFIG.NEGERI.map((n) => M.milik(L(), n)).join().split(','); a.split(',').forEach((v, k) => { if (v !== b[k]) { t++; } }); N++; } betul(t / N > 0.5 && t / N < 4, 'purata pertukaran setiap PRU ' + t / N);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
