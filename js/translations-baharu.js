@@ -2574,6 +2574,11 @@
   ["Media bertanya: Minta privasi", "Media question: asked for privacy"],
   ["Media bertanya: Menafikan", "Media question: denied it"],
   ["Menafikan perkahwinan", "Denied the marriage"],
+  /* v17.56 */
+  ["Sayap wanita PAS (Fasal 58).", "PAS's women's wing (Clause 58)."],
+  ["Ameerah ialah ruang untuk wanita muda di dalam Dewan Muslimat.", "Ameerah is a space for young women inside Dewan Muslimat."],
+  ["Ia bukan sayap berasingan, jadi tiada jawatan atau pemilihan sendiri.", "It is not a separate wing, so it has no posts or elections of its own."],
+  ["Wanita muda naik melalui jawatan Muslimat.", "Young women rise through Muslimat posts."],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

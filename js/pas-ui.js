@@ -54,6 +54,7 @@
         }
         h += '</div>';
       });
+      h += '<div class="pas-dewan" id="pas-muslimat"><b>🌸 <span>Dewan Muslimat</span></b> <p class="note" style="margin:4px 0 0"><span>Sayap wanita PAS (Fasal 58).</span> <span>Ameerah ialah ruang untuk wanita muda di dalam Dewan Muslimat.</span> <span>Ia bukan sayap berasingan, jadi tiada jawatan atau pemilihan sendiri.</span> <span>Wanita muda naik melalui jawatan Muslimat.</span></p></div>';   // v17.56 (baris 474)
       var bd = M.statusBidang(p);
       if (bd.boleh) { h += '<div class="pas-dewan"><button type="button" class="btn btn--sm btn--ghost" data-pas="bidang">📖 Daftar sebagai lulusan Pengajian Islam (sekali sahaja)</button></div>'; }
       var sy = p.pas && p.pas.syura;

@@ -2392,7 +2392,7 @@
         h += '<p class="note">Struktur Induk: Ketua, Naib Ketua dan AJK di setiap peringkat. Sayap meniru struktur ini.</p>' + OG.PERINGKAT.map(function (k) { return blok(st.induk[k]) + (k === 'pusat' && W.MyPolitikNegeri && !esSW(p.parti) ? W.MyPolitikNegeri.htmlPusat(p) : ''); }).join('');
       } else {
         var s = st.sayap[tab];
-        h += '<p class="note"><strong>' + esc(s.nama) + '</strong>: <span>' + esc(s.penerangan) + '</span> <span>Isu yang diperjuangkan:</span></p><ul class="org-isu">' + s.isu.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
+        h += (p.parti === 'PAS' && tab === 'wanita' ? '<p class="note">🌸 <span>Ameerah ialah ruang untuk wanita muda di dalam Dewan Muslimat.</span> <span>Ia bukan sayap berasingan, jadi tiada jawatan atau pemilihan sendiri.</span></p>' : '') + '<p class="note"><strong>' + esc(s.nama) + '</strong>: <span>' + esc(s.penerangan) + '</span> <span>Isu yang diperjuangkan:</span></p><ul class="org-isu">' + s.isu.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul>' +
           OG.PERINGKAT.map(function (k) { return blok(s.peringkat[k]) + (k === 'pusat' && W.MyPolitikNegeri && !esSW(p.parti) && W.MyPolitikNegeri.sayap.aktif(p) && p.sayap === tab ? W.MyPolitikNegeri.sayap.htmlPusat(p) : ''); }).join('');
       }
       var NGs = esSW(p.parti) ? null : W.MyPolitikNegeri;      // v10.6: parti Sarawak tiada Badan Perhubungan negeri

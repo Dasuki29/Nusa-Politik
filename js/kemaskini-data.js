@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.56', t:'2027-01-02', r:['Penjelasan Ameerah dalam Dewan Muslimat.','Ameerah explained under Dewan Muslimat.'], b:[
+      { i:'🌸', w:1, ke:'profil:parti', t:['Ameerah dalam PAS','Ameerah in PAS'], d:['Kad PAS dan Struktur menerangkan Ameerah sebagai ruang wanita muda dalam Dewan Muslimat.','The PAS card and Structure explain Ameerah as a space for young women in Dewan Muslimat.'] }
+    ], f:[] },
     { v:'v17.55', t:'2027-01-02', r:['Nikah secara tertutup.','Private weddings.'], b:[
       { i:'🤫', w:1, ke:'profil:keluarga', t:['Nikah tertutup','Private wedding'], d:['Majlis kecil RM 5,000 tanpa hebahan. Umumkan sendiri, atau media mungkin bertanya dahulu.','A small RM 5,000 wedding with no announcement. Announce it yourself, or the media may ask first.'] }
     ], f:[] },

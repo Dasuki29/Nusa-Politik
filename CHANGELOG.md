@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## v17.56 (2027-01-02)
+- Baris 474: Ameerah diterangkan di bawah Dewan Muslimat (js/pas-ui.js dan Struktur). Keputusan pemilik: bukan sayap rasmi, jadi tiada tangga jawatan berasingan.
+
 ## v17.55 (2027-01-02)
 - Baris 473: js/nikah-tertutup.js dan js/nikah-tertutup-ui.js; js/keluarga.js MAJLIS.tertutup (RM 5,000). Untuk watak yang belum berkahwin sahaja.
 - Ujian: tools/ujian-nikah-tertutup.js, 1 ujian unit baharu.
