@@ -84,7 +84,7 @@
     cuba(function () { var TY = modul('MyPolitikTYT', 'tyt.js'); if (TY && p.tyt && p.tyt.aktif) { tambah('gaji', 'Elaun Yang di-Pertua Negeri', TY.CONFIG.ELAUN); } });
     cuba(function () { var KM = modul('MyPolitikKomuniti', 'komuniti.js'); if (KM) { tambah('gaji', 'Elaun jawatan komuniti', KM.jangkaanBulanan(p)); } });
     cuba(function () { var PGw = modul('MyPolitikPegawai', 'pegawai.js'), lt = PGw ? PGw.get(p) : null; if (lt && lt.semasa && !PGw.halang(p)) { tambah('gaji', 'Gaji jawatan lantikan', PGw.def(lt.semasa.kod).gaji); } if (lt && lt.pa) { tambah('kos', 'Gaji Pembantu Peribadi', -PGw.CONFIG.PA.gaji); } });   // v16.29
-    cuba(function () { var HN = modul('MyPolitikHonorarium', 'honorarium.js'), hn = HN ? HN.terima(p) : 0; if (hn) { tambah('elaun', 'Honorarium parti', hn); } });   // v17.41 (baris 464)
+    cuba(function () { var HN = modul('MyPolitikHonorarium', 'honorarium.js'), hn = HN ? HN.terima(p) : 0; if (hn) { tambah('gaji', 'Honorarium parti', hn); } });   // v17.41 (baris 464)
     cuba(function () { var GL = modul('MyPolitikGLC', 'glc.js'); var gg = GL && GL.gajiSemasa(p); if (gg) { tambah('gaji', 'Gaji jawatan GLC', gg.kasar); potong(gg); } });
     cuba(function () { var PN = modul('MyPolitikPencen', 'pencen.js'), b = PN && PN.bayaran(p); if (b && b.sendiri) { tambah('gaji', 'Pencen jawatan awam', b.sendiri); } if (b && b.waris) { tambah('gaji', 'Pencen terbitan keluarga', b.waris); } });   // v16.51
     /* 3. kerjaya & sampingan (kewangan.js) */
@@ -104,6 +104,7 @@
       if (pj) { tambah('kos', 'Ansuran pinjaman peribadi', -Math.min(pj.ansuran, pj.baki), 'baki ' + rmTeks(pj.baki)); }
     }
     cuba(function () { var SM = modul('MyPolitikSampingan', 'sampingan.js'), r = SM && SM.ringkasan(p); if (r && r.pendapatan) { tambah('labur', 'Pulangan pelaburan sampingan', r.pendapatan, 'anggaran', { sayap: true }); } });
+    cuba(function () { var KT = modul('MyPolitikKerjaTambahan', 'kerja-tambahan.js'), kt = KT ? KT.jangka(p) : null; if (kt && kt.kerja) { tambah('kerjaya', 'Kerja sampingan', kt.kerja.rm, kt.kerja.nama); } if (kt && kt.niaga) { tambah('labur', 'Perniagaan kecil', kt.niaga, 'anggaran'); } });   // v17.45 (baris 461)
     var HT = modul('MyPolitikHarta', 'harta.js'), hr = HT && HT.ringkasan ? cuba(function () { return HT.ringkasan(p); }) : null;
     if (hr) {
       tambah('labur', 'Sewa hartanah', hr.pasif.sewa); if (hr.pasif.niaga) { tambah('labur', 'Perniagaan (anggaran)', hr.pasif.niaga); }   // v17.05

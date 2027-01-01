@@ -425,6 +425,7 @@
     var RV = root.MyPolitikRival || null;
     var m = RV && RV.pengali ? Number(RV.pengali(p, 'belanja')) : 1, pb = p && p.lantikan && p.lantikan.pa;
     m = isFinite(m) && m > 0 ? m : 1;
+    var KT = p && p.kjt ? root.MyPolitikKerjaTambahan || (typeof require === 'function' ? require('./kerja-tambahan.js') : null) : null; if (KT) { m *= KT.kadarBelanja(p); }   // v17.45 (baris 461)
     return pb && pb.tugas === 'belanja' ? m * 0.95 : m;   // v16.57 (baris 189): pembantu menyemak perbelanjaan
   }
   /** Kos perbelanjaan sebenar (RM, positif) bagi kos asas `kos`, sama seperti yang ditolak oleh applyEffects. */
@@ -491,6 +492,7 @@
 
     var tambahIp = kesan.ip || 0;
     if (tambahIp > 0 && !opts.ipPenuh) { tambahIp = ipDikurangkan(p, tambahIp); }   // v16.62: opts.ipPenuh = IP bulanan jawatan, tanpa redaman   // v3.8
+    var KTi = tambahIp > 0 && p.kjt ? root.MyPolitikKerjaTambahan || (typeof require === 'function' ? require('./kerja-tambahan.js') : null) : null; if (KTi) { tambahIp += KTi.bonusIP(p, opts.log, tambahIp); }   // v17.45 (baris 461)
     var tambahRep = kesan.reputasi || 0;
     if (SY) {                                                                       // v5.9: kelebihan sayap (Utama / Pemuda / Puteri / Wanita)
       var sy = SY.sesuaikan(p, { ip: tambahIp, myr: kesan.myr || 0, reputasi: tambahRep, kesetiaan: kes });

@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.45', t:'2027-01-01', r:['Kerja sampingan, perniagaan kecil dan kursus baharu.','Side jobs, small businesses and new courses.'], b:[
+      { i:'💼', w:1, ke:'profil:peribadi', t:['Kerja sampingan dan niaga','Side jobs and small businesses'], d:['Empat kerja dan tiga perniagaan kecil. Lihat Profil › Harta › Pendapatan.','Four jobs and three small businesses. See Profile › Assets › Income.'] },
+      { i:'🎓', w:1, t:['Empat kursus baharu','Four new courses'], d:['Keselamatan, Kejururawatan, Pelancongan dan Hubungan Antarabangsa, dengan kerja masing-masing.','Security, Nursing, Tourism and International Relations, each with its own job.'] },
+      { i:'📜', w:1, ke:'profil:peribadi', t:['Sijil pendek','Short certificates'], d:['Tiga sijil 3 bulan dengan kesan kekal. Lihat Profil › Pendidikan.','Three 3-month certificates with permanent effects. See Profile › Education.'] }
+    ], f:[['Honorarium parti kini muncul dalam penyata pendapatan.','The party honorarium now appears in the income statement.']] },
     { v:'v17.44', t:'2027-01-01', r:['Rundingan kerajaan lebih mendalam.','Deeper government negotiations.'], b:[
       { i:'🏛️', w:1, t:['Kerusi setiap parti','Seats by party'], d:['Keputusan pilihan raya kini menunjukkan kerusi setiap parti, bukan gabungan sahaja.','Election results now show the seats of every party, not only coalitions.'] },
       { i:'🚪', w:1, t:['Pujuk satu parti komponen','Win over one component party'], d:['Parlimen tergantung: runding terus dengan satu parti. Gabungan asalnya akan kecewa.','Hung Parliament: negotiate with a single party. Its coalition will be upset.'] },

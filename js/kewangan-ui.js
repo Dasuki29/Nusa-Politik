@@ -186,7 +186,7 @@
       var h = '<div class="tn-seg kw-seg" role="tablist" aria-label="Harta">' + Object.keys(LBL).map(function (id) {
         return '<button type="button" role="tab" class="tn-seg__b' + (id === tab ? ' is-on' : '') + '" aria-selected="' + (id === tab) + '" data-kw="tab" data-id="' + id + '">' + LBL[id] + (bil[id] ? '<i>' + bil[id] + '</i>' : '') + '</button>';
       }).join('') + '</div><div class="kw-isi">';
-      return h + (tab === 'bank' ? bank(k) : tab === 'saham' ? saham(k) : tab === 'pendapatan' ? pendapatan(k) : tab === 'sprm' ? sprm(p) + (W.NusaBersihUI ? W.NusaBersihUI.kad(p) : '') : aset) + '</div>';
+      return h + (tab === 'bank' ? bank(k) : tab === 'saham' ? saham(k) : tab === 'pendapatan' ? pendapatan(k) + (W.NusaKerjaTambahanUI ? W.NusaKerjaTambahanUI.kad(p) : '') : tab === 'sprm' ? sprm(p) + (W.NusaBersihUI ? W.NusaBersihUI.kad(p) : '') : aset) + '</div>';
     } catch (e) { return aset; }
   }
   W.document.addEventListener('change', function (ev) {   // v16.78 (baris 315)

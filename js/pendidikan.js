@@ -60,6 +60,11 @@
     { kod: 'ukur', nama: 'Ukur Tanah dan Bahan', ikon: '📏', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pentadbiran tanah', 'Kos projek awam', 'Sempadan kawasan'] },
     { kod: 'bandar', nama: 'Perancangan Bandar', ikon: '🗺️', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pelan bandar mampan', 'Kampung dalam bandar', 'Taman awam'] },
     { kod: 'geo', nama: 'Geospatial', ikon: '🛰️', kategori: 'infra', kelebihan: 'lobi portfolio infrastruktur +3%', topik: ['Pemetaan banjir', 'Data satelit', 'Pemantauan hutan'] },
+    /* v17.45 (baris 461) */
+    { kod: 'selamat', nama: 'Keselamatan dan Pertahanan', ikon: '👮', kempen: 1, kelebihan: 'sokongan awal kempen +1', topik: ['Keselamatan sempadan', 'Polis komuniti', 'Kesiapsiagaan bencana'] },
+    { kod: 'rawat', nama: 'Kejururawatan', ikon: '🩹', kategori: 'kesihatan', kelebihan: 'lobi portfolio kesihatan +3%', topik: ['Beban kerja jururawat', 'Penjagaan warga emas', 'Klinik desa'] },
+    { kod: 'pelancongan', nama: 'Pelancongan', ikon: '🧳', kategori: 'ekonomi', kelebihan: 'lobi portfolio ekonomi +3%', topik: ['Pelancongan luar bandar', 'Warisan tempatan', 'Pelancongan alam'] },
+    { kod: 'antarabangsa', nama: 'Hubungan Antarabangsa', ikon: '🌏', kategori: 'ekonomi', kelebihan: 'lobi portfolio ekonomi +3%', topik: ['Dasar luar negara kecil', 'Kerjasama ASEAN', 'Perdagangan serantau'] },
     { kod: 'umum', nama: 'Pengajian Am', ikon: '🎓', tersembunyi: true, kelebihan: '', topik: ['Pembangunan komuniti', 'Dasar awam', 'Kepimpinan setempat'] }   // v14.81: ijazah yang tidak dipilih pemain (tiada kelebihan)
   ];
   var INSTITUSI = [

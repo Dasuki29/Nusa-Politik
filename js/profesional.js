@@ -3,7 +3,7 @@
    Kehidupan sebelum politik: bermula sebagai pelajar (umur 18-20) atau profesional (umur 24+), kemudian menyertai parti atau menjadi Bebas.
      - Pemain belum berparti: menggunakan status Bebas sedia ada (p.mulaBebas, js/pejabat-khidmat.js) dengan p.pro.aktif = true.
      - Giliran = 3 bulan dan 5 AP. Satu semester = dua giliran. PNGK = purata semua semester.
-     - 12 kursus, 18 universiti (syarat PNGK masuk), tiga cara bayar (biasiswa, pinjaman, sendiri). Ijazah direkod dalam js/pendidikan.js supaya kelebihan bidang dan institusi kekal.
+     - 16 kursus, 18 universiti (syarat PNGK masuk), tiga cara bayar (biasiswa, pinjaman, sendiri). Ijazah direkod dalam js/pendidikan.js supaya kelebihan bidang dan institusi kekal.
      - Sarjana dan PhD sepenuh masa di sini; separuh masa sambil bekerja melalui kad Pendidikan sedia ada.
      - Sepuluh jenis kerja, sektor awam atau swasta. Gaji kasar dipapar; dana menerima baki selepas sara hidup (CONFIG.SIMPAN).
      - Penjawat awam meletak jawatan apabila menyertai politik; kerja swasta kekal (pendapatan ikut js/kerjaya.js).
@@ -64,14 +64,19 @@
     { kod: 'islam', nama: 'Pengajian Islam', ikon: '🕌', tahun: 4, yuran: 16000, sukar: 0, min: 2.5, kerja: 'Guru dan pentadbiran' },
     { kod: 'tani', nama: 'Pertanian', ikon: '🌾', tahun: 4, yuran: 18000, sukar: 0, min: 2.5, kerja: 'Pegawai pertanian' },
     { kod: 'bina', nama: 'Seni Bina', ikon: '📐', tahun: 5, yuran: 32000, sukar: 0.15, min: 3, kerja: 'Arkitek' },
-    { kod: 'media', nama: 'Komunikasi', ikon: '📰', tahun: 3, yuran: 17000, sukar: 0, min: 2.5, kerja: 'Wartawan' }
+    { kod: 'media', nama: 'Komunikasi', ikon: '📰', tahun: 3, yuran: 17000, sukar: 0, min: 2.5, kerja: 'Wartawan' },
+    /* v17.45 (baris 461) */
+    { kod: 'selamat', nama: 'Keselamatan dan Pertahanan', ikon: '👮', tahun: 3, yuran: 15000, sukar: 0, min: 2.5, kerja: 'Pegawai keselamatan' },
+    { kod: 'rawat', nama: 'Kejururawatan', ikon: '🩹', tahun: 3, yuran: 18000, sukar: 0.05, min: 2.6, kerja: 'Jururawat' },
+    { kod: 'pelancongan', nama: 'Pelancongan', ikon: '🧳', tahun: 3, yuran: 16000, sukar: 0, min: 2.5, kerja: 'Hotel dan agensi' },
+    { kod: 'antarabangsa', nama: 'Hubungan Antarabangsa', ikon: '🌏', tahun: 3, yuran: 18000, sukar: 0.05, min: 2.8, kerja: 'Pegawai diplomatik' }
   ];
   /* kod = kod dalam js/pendidikan.js INSTITUSI (nama, ikon, prestij, yuran, tempoh dibaca dari sana) */
   var UNI = [
-    { kod: 'um', sek: 'awam', min: 3.5 }, { kod: 'ukm', sek: 'awam', min: 3.2 }, { kod: 'utm', sek: 'awam', min: 3.1, tiada: ['perubatan', 'undang', 'islam', 'politik', 'media'] }, { kod: 'uiam', sek: 'awam', min: 3 }, { kod: 'uum', sek: 'awam', min: 2.8, tiada: ['perubatan', 'jurutera', 'bina', 'tani'] },
+    { kod: 'um', sek: 'awam', min: 3.5 }, { kod: 'ukm', sek: 'awam', min: 3.2 }, { kod: 'utm', sek: 'awam', min: 3.1, tiada: ['perubatan', 'undang', 'islam', 'politik', 'media', 'rawat', 'antarabangsa'] }, { kod: 'uiam', sek: 'awam', min: 3 }, { kod: 'uum', sek: 'awam', min: 2.8, tiada: ['perubatan', 'jurutera', 'bina', 'tani'] },
     { kod: 'unimas', sek: 'awam', min: 2.7, tiada: ['undang', 'islam'] }, { kod: 'uitm', sek: 'awam', min: 2.6 },
-    { kod: 'swasta', sek: 'swasta', min: 2.6, tiada: ['islam', 'tani'] }, { kod: 'mmu', sek: 'swasta', min: 2.5, tiada: ['perubatan', 'islam', 'tani', 'didik'] }, { kod: 'utar', sek: 'swasta', min: 2.5, tiada: ['islam', 'politik'] }, { kod: 'tarumt', sek: 'swasta', min: 2.3, tiada: ['perubatan', 'islam', 'undang', 'politik'] }, { kod: 'aimst', sek: 'swasta', min: 2.4, tiada: ['islam', 'politik', 'bina', 'media', 'tani'] },
-    { kod: 'oxbridge', sek: 'luar', min: 3.85, tiada: ['islam', 'tani', 'didik', 'media'] }, { kod: 'us', sek: 'luar', min: 3.8, tiada: ['islam', 'perubatan', 'undang'] }, { kod: 'aus', sek: 'luar', min: 3.5, tiada: ['islam'] }, { kod: 'jepun', sek: 'luar', min: 3.4, tiada: ['islam', 'undang', 'perubatan', 'media', 'politik'] }, { kod: 'azhar', sek: 'luar', min: 2.8, hanya: ['islam', 'perubatan'] }, { kod: 'ugm', sek: 'luar', min: 2.7, tiada: ['undang'] }
+    { kod: 'swasta', sek: 'swasta', min: 2.6, tiada: ['islam', 'tani'] }, { kod: 'mmu', sek: 'swasta', min: 2.5, tiada: ['perubatan', 'islam', 'tani', 'didik', 'rawat'] }, { kod: 'utar', sek: 'swasta', min: 2.5, tiada: ['islam', 'politik'] }, { kod: 'tarumt', sek: 'swasta', min: 2.3, tiada: ['perubatan', 'islam', 'undang', 'politik'] }, { kod: 'aimst', sek: 'swasta', min: 2.4, tiada: ['islam', 'politik', 'bina', 'media', 'tani'] },
+    { kod: 'oxbridge', sek: 'luar', min: 3.85, tiada: ['islam', 'tani', 'didik', 'media', 'rawat', 'pelancongan'] }, { kod: 'us', sek: 'luar', min: 3.8, tiada: ['islam', 'perubatan', 'undang'] }, { kod: 'aus', sek: 'luar', min: 3.5, tiada: ['islam'] }, { kod: 'jepun', sek: 'luar', min: 3.4, tiada: ['islam', 'undang', 'perubatan', 'media', 'politik'] }, { kod: 'azhar', sek: 'luar', min: 2.8, hanya: ['islam', 'perubatan'] }, { kod: 'ugm', sek: 'luar', min: 2.7, tiada: ['undang'] }
   ];
   /* gaji kasar permulaan sebulan; kursus [] = semua ijazah; tahap 0 = tanpa ijazah */
   var KERJA = [
@@ -85,6 +90,10 @@
     { id: 'arkitek', ikon: '📐', nama: 'Pembantu arkitek', kursus: ['bina'], awam: 3200, swasta: 3600, bg: 'korporat' },
     { id: 'wartawan', ikon: '📰', nama: 'Wartawan', kursus: ['media', 'politik'], awam: 2900, swasta: 3100, bg: 'korporat' },
     { id: 'tani', ikon: '🌾', nama: 'Pegawai pertanian', kursus: ['tani'], awam: 3100, swasta: 3000, bg: 'korporat' },
+    { id: 'keselamatan', ikon: '👮', nama: 'Pegawai keselamatan', kursus: ['selamat'], awam: 3000, swasta: 3200, bg: 'korporat' },
+    { id: 'jururawat', ikon: '🩹', nama: 'Jururawat', kursus: ['rawat'], awam: 3000, swasta: 3300, bg: 'korporat' },
+    { id: 'pelancongan', ikon: '🧳', nama: 'Eksekutif pelancongan', kursus: ['pelancongan'], swasta: 3000, bg: 'korporat' },
+    { id: 'diplomatik', ikon: '🌏', nama: 'Pegawai diplomatik', kursus: ['antarabangsa'], awam: 3600, bg: 'korporat' },
     { id: 'tadbir', ikon: '🏛️', nama: 'Pegawai tadbir', kursus: [], pngk: 3, awam: 3300, bg: 'korporat' },
     { id: 'jualan', ikon: '📱', nama: 'Eksekutif jualan', kursus: [], swasta: 2900, bg: 'peniaga' },
     { id: 'kerani', ikon: '📋', nama: 'Pembantu tadbir', tahap0: true, awam: 1800, swasta: 2000, bg: 'korporat' }
@@ -96,7 +105,7 @@
   /* syarikat rekaan */
   var SYARIKAT = { bank: ['Bank Nusantara Berhad', 'Bank Seri Maju Berhad', 'Bank Teluk Emas Berhad'], doktor: ['Hospital Pakar Seri Sihat', 'Pusat Perubatan Damai Raya', 'Hospital Kasih Utama'], peguam: ['Tetuan Rahman & Lim', 'Tetuan Selvam Zahari', 'Tetuan Adil Bersama'], it: ['Pintas Digital Sdn Bhd', 'Awan Teknologi Berhad', 'Kod Nusantara Sdn Bhd'], guru: ['Sekolah Swasta Tunas Ilmu', 'Akademi Cahaya Bestari', 'Kolej Persada Ilmu'], wartawan: ['Harian Suara Rakyat', 'Media Perdana Baru', 'Portal Khabar Kini'],
     lain: ['Kumpulan Tiga Sekawan Berhad', 'Seri Murni Holdings', 'Bina Jaya Nusa Berhad', 'Perdana Selatan Berhad'] };
-  var KATEGORI = { doktor: 'kesihatan', bank: 'ekonomi', akauntan: 'ekonomi', jurutera: 'infra', arkitek: 'infra', guru: 'pendidikan', tani: 'ekonomi', jualan: 'ekonomi', it: 'infra', peguam: 'integriti' };
+  var KATEGORI = { doktor: 'kesihatan', bank: 'ekonomi', akauntan: 'ekonomi', jurutera: 'infra', arkitek: 'infra', guru: 'pendidikan', tani: 'ekonomi', jualan: 'ekonomi', jururawat: 'kesihatan', pelancongan: 'ekonomi', diplomatik: 'ekonomi', it: 'infra', peguam: 'integriti' };
   var TAHAP = { ijazah: 'Ijazah Sarjana Muda', sarjana: 'Sarjana', phd: 'PhD' };
   function cariK(k) { return KURSUS.filter(function (x) { return x.kod === k; })[0] || null; }
   function cariJ(k) { return KERJA.filter(function (x) { return x.id === k; })[0] || null; }

@@ -79,7 +79,7 @@
       h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="kursus">🗣️ Kursus &amp; bahasa</button>';
       if (r.biasiswa.boleh || /sudah/.test(r.biasiswa.sebab)) { h += '<button type="button" class="btn btn--sm btn--ghost" data-pdk="biasiswa"' + (r.biasiswa.boleh ? '' : ' disabled') + '>🎒 Biasiswa anak kawasan (' + rm(M.PDK.BIASISWA.myr) + ')</button>'; }
       h += '</div><p class="note">Pengajian separuh masa: AP bulanan −' + C.AP_BULAN + ' dan Stress +' + C.STRESS_BULAN + ' sebulan (luar negara: −2 / +3). Boleh ditangguh (yuran tidak dipulangkan). PhD dan ijazah Perubatan memberi awalan "Dr.".</p>';
-      return h + '</section>';
+      return h + '</section>' + (W.NusaKerjaTambahanUI ? W.NusaKerjaTambahanUI.kadSijil(p) : '');   // v17.45
     } catch (e) { return ''; }
   }
   /* ---------- modal sambung belajar ---------- */

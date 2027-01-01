@@ -231,6 +231,8 @@ Modul utama dalam `js/`:
 | `js/parti-pratetap.js` | Parti Sarawak pratetap: PBK, ASPIRASI, PBDS, PWR (v17.43) |
 | `js/rundingan-parti.js` | Kerusi setiap parti, parti komponen di meja rundingan, calon PM (v17.44) |
 | `js/rundingan-parti-ui.js` | Paparan kerusi setiap parti (v17.44) |
+| `js/kerja-tambahan.js` | Kerja sampingan, perniagaan kecil dan sijil pendek (v17.45) |
+| `js/kerja-tambahan-ui.js` | Kad kerja sampingan, sewa dan niaga, sijil pendek (v17.45) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.45 (2027-01-01)
+- Baris 461: js/kerja-tambahan.js dan js/kerja-tambahan-ui.js (4 kerja sampingan, 3 perniagaan kecil, 3 sijil pendek). Menteri: kerja berhenti automatik, perniagaan boleh diserah kepada pasangan. Kesan sijil dalam js/save.js dan js/pru.js.
+- js/pendidikan.js, js/profesional.js: 4 kursus dan 4 kerja baharu.
+- Pembetulan: Honorarium parti tidak pernah muncul dalam Penyata Pendapatan (kumpulan tidak sah).
+- Ujian: tools/ujian-kerja-tambahan.js, 1 ujian unit baharu.
+
 ## v17.44 (2027-01-01)
 - Baris 465, 308, 335, 343, 376: js/rundingan-parti.js dan js/rundingan-parti-ui.js. Pecahan kerusi setiap parti (jumlah 222), parti komponen PH / BN / PN di meja rundingan, tawaran Speaker / GLC / CSA, calon PM dinamakan Presiden, gabungan janggal (kerusi −5% PRU berikutnya).
 - js/rundingan.js: parti tanpa gabungan (15 kerusi ke atas) boleh berunding. js/speaker-dewan.js: janji Speaker yang dimungkiri = hubungan −10.
