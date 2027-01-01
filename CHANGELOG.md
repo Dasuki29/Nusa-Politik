@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.57 (2027-01-02)
+- Baris 474: js/saranan.js dan js/saranan-ui.js. Saranan Presiden sebelum pengundian Pusat; lantikan ahli lembaga GLC oleh Menteri (syarikat rekaan).
+- Ujian: tools/ujian-saranan.js, 1 ujian unit baharu.
+
 ## v17.56 (2027-01-02)
 - Baris 474: Ameerah diterangkan di bawah Dewan Muslimat (js/pas-ui.js dan Struktur). Keputusan pemilik: bukan sayap rasmi, jadi tiada tangga jawatan berasingan.
 

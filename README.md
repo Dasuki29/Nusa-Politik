@@ -246,6 +246,7 @@ Modul utama dalam `js/`:
 | `js/penyokong.js`, `js/penyokong-ui.js` | Siapa yang disokong oleh calon lantikan; lantikan yang membuat hal (v17.53) |
 | `js/dun-negeri.js`, `js/dun-negeri-ui.js` | Kerusi DUN setiap negeri, bantuan Presiden, pembahagian kerusi (v17.54) |
 | `js/nikah-tertutup.js`, `js/nikah-tertutup-ui.js` | Nikah tertutup: umumkan sendiri atau jawab media (v17.55) |
+| `js/saranan.js`, `js/saranan-ui.js` | Saranan Presiden dalam pemilihan parti; lantikan ahli lembaga GLC (v17.57) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

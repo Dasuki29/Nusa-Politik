@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.57', t:'2027-01-02', r:['Saranan Presiden dan lantikan GLC.','President endorsements and GLC appointments.'], b:[
+      { i:'👑', w:1, t:['Saranan Presiden','President endorsements'], d:['Presiden menyokong paling banyak tiga nama dalam pemilihan parti. Pemenang masuk Struktur.','A party president endorses up to three names in party elections. Winners appear in Structure.'] },
+      { i:'🏢', w:1, ke:'tindakan:kerajaan', t:['Syarikat kementerian','Ministry companies'], d:['Menteri melantik ahli lembaga tiga syarikat rekaan. Prestasi syarikat mempengaruhi KPI.','Ministers appoint board members to three fictional companies. Company performance affects KPI.'] }
+    ], f:[] },
     { v:'v17.56', t:'2027-01-02', r:['Penjelasan Ameerah dalam Dewan Muslimat.','Ameerah explained under Dewan Muslimat.'], b:[
       { i:'🌸', w:1, ke:'profil:parti', t:['Ameerah dalam PAS','Ameerah in PAS'], d:['Kad PAS dan Struktur menerangkan Ameerah sebagai ruang wanita muda dalam Dewan Muslimat.','The PAS card and Structure explain Ameerah as a space for young women in Dewan Muslimat.'] }
     ], f:[] },
