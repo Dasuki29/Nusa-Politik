@@ -32,11 +32,11 @@
 
   var CONFIG = { MIN_KEDUA: 0.3,
     MAJORITI: 112,
-    KESEDIAAN: { BN: { PH: 60, PN: 45, GPS: 90, GRS: 80, BEBAS: 70 }, PN: { BN: 55, PH: 15, GPS: 60, GRS: 60, BEBAS: 70 }, PH: { BN: 70, PN: 10, BEBAS: 70 } },
+    KESEDIAAN: { SOLO: { PH: 55, BN: 55, PN: 45, GPS: 70, GRS: 70, BEBAS: 70 }, BN: { PH: 60, PN: 45, GPS: 90, GRS: 80, BEBAS: 70 }, PN: { BN: 55, PH: 15, GPS: 60, GRS: 60, BEBAS: 70 }, PH: { BN: 70, PN: 10, BEBAS: 70 } },
     TRADISI: { BN: { PH: -6, PN: -3 }, PN: { PH: -6 }, PH: { BN: -4, PN: -8 } },
     GPS: [23, 28], GRS: [5, 8],
     ADJ: { hubungan: 0.3, reputasi: 0.2, saiz: 0.2, saizAsas: 90 },
-    PAS: { restu: 50, restuPH: 70 }, GAGAL_HUBUNGAN: -5,
+    PAS: { restu: 50, restuPH: 70 }, GAGAL_HUBUNGAN: -5, SOLO_MIN: 15, SOLO: { BN: 0.32, borneo: 0.35 },
     NAMA: { PH: 'Pakatan Harapan', PN: 'Perikatan Nasional', BN: 'Barisan Nasional', GPS: 'Gabungan Parti Sarawak', GRS: 'Gabungan Rakyat Sabah', BEBAS: 'Calon bebas' }
   };
   /** Gabungan pemain: 'BN' (UMNO dan komponen), 'PN' (PAS), 'PH' (PKR, v13.34) atau null (parti Sarawak: tiada rundingan). */
@@ -46,20 +46,23 @@
   function antara(r, a, b) { return a + Math.floor(r() * (b - a + 1)); }
 
   /** Senarai calon rakan bagi keputusan kerusi { parti, rakan, bebas, pembangkang, tahun, bulan }. */
-  function calonDari(p, ka, hub) {
-    var g = gabPemain(p), A = PAP(); if (!g || !ka || !A || !A.pecahPembangkang) { return []; }
+  /** v17.44 (baris 376, 465): parti tanpa gabungan boleh berunding apabila kerusinya cukup besar. */
+  function solo(p) { return !!p && !(p.partiSendiri && p.partiSendiri.gs) && !p.sb && (kodG(p) === 'PSENDIRI' || /^(TGSOLO|BERJASA|PSM|BERSAMA|MUDA|WARISAN)$/.test(kodP(p))); }
+  function calonDari(p, ka, hub, bacaSolo) {
+    var g = gabPemain(p), A = PAP(); if (bacaSolo && solo(p)) { g = 'SOLO'; } if (!g || !ka || !A || !A.pecahPembangkang) { return []; }
     var r = S().rngBerbenih(hash((p.id || '') + '|rundingan|' + ka.tahun + '|' + ka.bulan));
     var pp = A.pecahPembangkang(p, ka, ka.pembangkang, false, 'parlimen'), gps = antara(r, CONFIG.GPS[0], CONFIG.GPS[1]), grs = antara(r, CONFIG.GRS[0], CONFIG.GRS[1]);
     var lain = Math.max(0, pp.PN - gps - grs); if (pp.PN < gps + grs) { gps = Math.min(gps, pp.PN); grs = Math.max(0, pp.PN - gps); }
     if (g !== 'PH' && pp.PN > 0) { var had = Math.max(1, Math.round(pp.PN * CONFIG.MIN_KEDUA)); if (lain < had) { var bk = pp.PN - had, js = gps + grs; gps = js ? Math.round(bk * gps / js) : 0; grs = bk - gps; lain = had; } }   // v17.00 (baris 369): BN (atau PN) sentiasa ada dalam rundingan
+    if (g === 'SOLO') { var hdS = Math.round(pp.PH * CONFIG.SOLO.borneo), jS = gps + grs; if (jS > hdS) { gps = Math.round(hdS * gps / Math.max(1, jS)); grs = hdS - gps; } var duaS = pp.PH - gps - grs, bnS = Math.round(duaS * CONFIG.SOLO.BN); }   // slot 'PH' = Kerajaan Perpaduan (PH, BN, GPS, GRS)
     var kedua = g === 'PN' ? 'BN' : 'PN', K = CONFIG.KESEDIAAN[g], gabung = ka.parti + ka.rakan;
     var adj = ((Number(hub) || 50) - 50) * CONFIG.ADJ.hubungan + ((Number(p.reputasi) || 50) - 50) * CONFIG.ADJ.reputasi + (gabung - CONFIG.ADJ.saizAsas) * CONFIG.ADJ.saiz;
     var restu = g === 'PN' && p.parti !== 'PSENDIRI' && PASm() && PASm().restu ? PASm().restu(p) : null;
-    var senarai = g === 'PH' ? [{ kod: 'BN', slot: 'PH', n: pp.PH }, { kod: 'PN', slot: 'PN', n: pp.PN }, { kod: 'BEBAS', slot: 'BEBAS', n: ka.bebas || 0 }]   // v13.34: PH: slot 'PH' = BN; GPS dan GRS sudah dalam rakan
+    var senarai = g === 'SOLO' ? [{ kod: 'PH', slot: 'PH', n: duaS - bnS }, { kod: 'BN', slot: 'PH', n: bnS }, { kod: 'GPS', slot: 'PH', n: gps }, { kod: 'GRS', slot: 'PH', n: grs }, { kod: 'PN', slot: 'PN', n: pp.PN }, { kod: 'BEBAS', slot: 'BEBAS', n: ka.bebas || 0 }] : g === 'PH' ? [{ kod: 'BN', slot: 'PH', n: pp.PH }, { kod: 'PN', slot: 'PN', n: pp.PN }, { kod: 'BEBAS', slot: 'BEBAS', n: ka.bebas || 0 }]   // v13.34: PH: slot 'PH' = BN; GPS dan GRS sudah dalam rakan
       : [{ kod: 'PH', slot: 'PH', n: pp.PH }, { kod: kedua, slot: 'PN', n: lain }, { kod: 'GPS', slot: 'PN', n: gps }, { kod: 'GRS', slot: 'PN', n: grs }, { kod: 'BEBAS', slot: 'BEBAS', n: ka.bebas || 0 }];
     return senarai
       .filter(function (x) { return x.n > 0; }).map(function (x) {
-        var PKt = p.pikat ? modul('MyPolitikPikatParti', 'pikat-parti.js') : null, PSt = p.psf ? modul('MyPolitikPersefahaman', 'persefahaman.js') : null, k = clamp(Math.round(K[x.kod] + adj + (PKt ? PKt.hubLawan(p, x.kod) : 0) + (PSt ? PSt.hubLawan(p, x.kod) : 0)), 5, 95), sebab = '';   // v17.02
+        var PKt = p.pikat ? modul('MyPolitikPikatParti', 'pikat-parti.js') : null, PSt = p.psf ? modul('MyPolitikPersefahaman', 'persefahaman.js') : null, RPt = p.rpt ? modul('MyPolitikRundinganParti', 'rundingan-parti.js') : null, k = clamp(Math.round(K[x.kod] + adj + (RPt ? RPt.hubLawan(p, x.kod) : 0) + (PKt ? PKt.hubLawan(p, x.kod) : 0) + (PSt ? PSt.hubLawan(p, x.kod) : 0)), 5, 95), sebab = '';   // v17.02
         if (restu !== null && restu < CONFIG.PAS.restu) { k = 0; sebab = 'Perlu Restu Majlis Syura sekurang-kurangnya ' + CONFIG.PAS.restu + ' (Perlembagaan PAS, Fasal 39(9)(k)).'; }
         else if (restu !== null && x.kod === 'PH' && restu < CONFIG.PAS.restuPH) { k = 0; sebab = 'Kerjasama dengan PH perlu Restu Majlis Syura sekurang-kurangnya ' + CONFIG.PAS.restuPH + '.'; }
         return { kod: x.kod, slot: x.slot, nama: x.kod === 'BEBAS' && p.tg && p.tg.kini && p.tg.kini.kod === 'SOLO' ? 'Bebas dan bekas rakan' : CONFIG.NAMA[x.kod], n: x.n, kesediaan: k, akarUmbi: (CONFIG.TRADISI[g] || {})[x.kod] || 0, sebab: sebab };
@@ -68,9 +71,9 @@
   /** Calon rakan bagi pemain Presiden (keputusan nasional menunggu). */
   function calon(p) {
     var PR = modul('MyPolitikPRU', 'pru.js'), n = PR && PR.nasionalTertunggak ? PR.nasionalTertunggak(p) : null, A = PAP();
-    if (!n || n.tanpaRunding || n.mejaGagal || n.status !== 'PEMBANGKANG' || !A || !gabPemain(p)) { return []; }
+    var sl = solo(p); if (!n || n.tanpaRunding || n.mejaGagal || n.status !== 'PEMBANGKANG' || !A || !(gabPemain(p) || (sl && n.parti >= CONFIG.SOLO_MIN))) { return []; }
     var ka = A.anggarKerusi(p, { tahun: n.tahun, bulan: n.bulan }, {});
-    return calonDari(p, ka, n.hubungan);
+    return calonDari(p, ka, n.hubungan, sl);
   }
   /** Peluang semua rakan dipilih bersetuju (0..1). */
   function peluangSemua(senarai) { return senarai.reduce(function (a, x) { return a * x.kesediaan / 100; }, 1); }
@@ -95,5 +98,5 @@
     var r = S().rngBerbenih(hash((p.id || '') + '|npc-gabungan|' + ka.tahun + '|' + ka.bulan)), h = nilai(p, ka, pilih, r);
     return { hasil: h };
   }
-  return { CONFIG: CONFIG, gabPemain: gabPemain, calonDari: calonDari, calon: calon, peluangSemua: peluangSemua, nilai: nilai, npc: npc, npcPenuh: npcPenuh };
+  return { CONFIG: CONFIG, gabPemain: gabPemain, solo: solo, calonDari: calonDari, calon: calon, peluangSemua: peluangSemua, nilai: nilai, npc: npc, npcPenuh: npcPenuh };
 });

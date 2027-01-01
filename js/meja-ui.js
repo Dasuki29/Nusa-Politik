@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikMeja, S = W.MyPolitikSave, D = W.document; if (!M || !S) { return; }
-  var C = M.CONFIG, T = C.TAWARAN, WARNA = { BN: '#1F3C8F', PH: '#C41230', PN: '#0B6A4F', GPS: '#8A5A00', GRS: '#0B6673', BEBAS: '#555B66' };
+  var C = M.CONFIG, T = C.TAWARAN, WARNA = { BN: '#1F3C8F', PH: '#C41230', PN: '#0B6A4F', GPS: '#8A5A00', GRS: '#0B6673', BEBAS: '#555B66' }, INDUK = { MCA: 'BN', MIC: 'BN', PPP: 'BN', UMNO: 'BN', DAP: 'PH', PKR: 'PH', AMANAH: 'PH', PAS: 'PN', BERSATU: 'PN', GERAKAN: 'PN' }; Object.keys(INDUK).forEach(function (k) { WARNA[k] = WARNA[INDUK[k]]; });
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function mj(m) { return m.maj || C.MAJORITI; }
   function jum(m) { return m.jum || 222; }
@@ -22,19 +22,20 @@
   function hari(m) { var h = ''; for (var i = 1; i <= m.had; i++) { h += '<i class="' + (i < m.hari ? 'x' : i === m.hari ? 'n' : '') + '"></i>'; } return '<div class="mj-hari" aria-hidden="true">' + h + '</div>'; }
   function bar(p, m) {
     var l = [{ k: gab(p), n: m.sendiri, w: WARNA[gab(p)] || '#1F3C8F', on: true }], ada = m.sendiri;
-    var r = Object.keys(m.r).map(function (k) { return m.r[k]; }), ur = r.filter(function (x) { return x.setuju; }).concat(r.filter(function (x) { return !x.setuju; }).sort(function (a, b) { return (a.akarUmbi ? 1 : 0) - (b.akarUmbi ? 1 : 0) || b.n - a.n; }));
+    var r = Object.keys(m.r).map(function (k) { return m.r[k]; }).filter(function (x) { return !x.induk || x.setuju; }), ur = r.filter(function (x) { return x.setuju; }).concat(r.filter(function (x) { return !x.setuju; }).sort(function (a, b) { return (a.akarUmbi ? 1 : 0) - (b.akarUmbi ? 1 : 0) || b.n - a.n; }));
     ur.forEach(function (x) { ada += x.n; l.push({ k: x.kod, n: x.n, w: WARNA[x.kod] || '#555', on: x.setuju }); }); if (ada < jum(m)) { l.push({ k: 'Lain-lain', n: jum(m) - ada, w: '#8A8F99', on: false }); }
     return '<div class="mj-bar" role="img" aria-label="Kerusi">' + l.map(function (x) { return '<span class="' + (x.on ? '' : 'is-luar') + '" style="width:' + (x.n / jum(m) * 100).toFixed(2) + '%;background:' + x.w + '">' + (x.n / jum(m) > 0.17 ? esc(x.k) + ' ' + x.n : x.n / jum(m) > 0.027 ? x.n : '') + '</span>'; }).join('') + '<u style="left:' + (mj(m) / jum(m) * 100).toFixed(1) + '%">' + mj(m) + '</u></div>';
   }
   function rakan(m, x, klik) {
-    var ket = x.setuju ? '<span>Bersetuju</span>' : x.keluar ? '<span>Keluar daripada rundingan</span>' : !x.s ? '<span>' + esc(x.sebab) + '</span>' : (x.akarUmbi ? '<span>Lawan tradisi: Akar Umbi ' + tolak(x.akarUmbi) + '</span>' : m.dekat === x.kod ? '<span>Turut didekati ' + esc(m.lawan) + '</span>' : '<span>Terbuka</span>') + (x.besar ? ' · <span>Lebih besar: jawatan ' + (m.negeri ? lbK() : 'PM') + ' miliknya</span>' : '');
+    var ket = x.setuju ? '<span>Bersetuju</span>' : x.ikut ? '<span>Bersama ' + esc(x.induk) + '</span>' : x.keluar ? '<span>Keluar daripada rundingan</span>' : !x.s ? '<span>' + esc(x.sebab) + '</span>' : (x.akarUmbi ? (x.induk ? '<span>Setia kepada ' + esc(x.induk) + ': ' + x.setia + '</span> · ' : '') + '<span>Lawan tradisi: Akar Umbi ' + tolak(x.akarUmbi) + '</span>' : m.dekat === x.kod ? '<span>Turut didekati ' + esc(m.lawan) + '</span>' : x.induk ? '<span>Setia kepada ' + esc(x.induk) + ': ' + x.setia + '</span>' : '<span>Terbuka</span>') + (x.besar ? ' · <span>Lebih besar: jawatan ' + (m.negeri ? lbK() : 'PM') + ' miliknya</span>' : '');
     var boleh = klik && x.s && !x.setuju && !x.keluar && m.hari <= m.had, tag = boleh ? 'button type="button" data-mj="rakan:' + x.kod + '"' : 'div';
-    return '<' + tag + ' class="mj-rk' + (x.setuju ? ' is-ok' : x.keluar || !x.s ? ' is-off' : '') + '"><span class="mj-lg" style="background:' + (WARNA[x.kod] || '#555') + '" data-i18n-skip>' + (x.kod === 'BEBAS' ? 'BBS' : esc(x.kod)) + '</span><span class="mj-rk__n"><b>' + esc(x.nama) + '</b><small>' + ket + '</small>' + meter(x.s) + '</span><b class="mj-n">' + x.n + '</b></' + (boleh ? 'button' : 'div') + '>';
+    return '<' + tag + ' class="mj-rk' + (x.setuju ? ' is-ok' : x.keluar || !x.s ? ' is-off' : '') + '"><span class="mj-lg" style="background:' + (WARNA[x.kod] || '#555') + '" data-i18n-skip>' + (x.kod === 'BEBAS' ? 'BBS' : esc(x.induk ? x.kod.slice(0, 4) : x.kod)) + '</span><span class="mj-rk__n"><b>' + esc(x.nama) + '</b><small>' + ket + '</small>' + meter(x.s) + '</span><b class="mj-n">' + x.n + '</b></' + (boleh ? 'button' : 'div') + '>';
   }
   var AYAT_NG = { PH: 'Rakyat negeri ini mahu tadbir urus yang telus. Itu syarat kami.', PN: 'Kami mahu suara kami didengar dalam EXCO, bukan sekadar cukupkan nombor.', BN: 'Kawasan luar bandar negeri ini perlu perhatian. Apa jaminan awak?', BEBAS: 'Saya dipilih oleh pengundi, bukan parti. Apa yang kawasan saya dapat?' };
   var AYAT = { GPS: 'Kami mahu suara Sarawak didengar dalam Kabinet, bukan sekadar cukupkan nombor.', GRS: 'Sabah sudah lama menunggu. Kami mahu janji yang ada tarikh.', BEBAS: 'Saya dipilih oleh pengundi, bukan parti. Apa yang kawasan saya dapat?', PH: 'Penyokong kami akan bertanya mengapa. Beri kami sebab yang kukuh.', PN: 'Kita pernah berlawan habis-habisan. Yakinkan kami.', BN: 'Parti lama tidak mudah terpikat. Apa tawaran sebenar anda?' };
 
   /* ---------- skrin ---------- */
+  function serasi(p, k) { var Z = W.MyPolitikRundinganParti; return Z ? Z.serasi(p, k) : 100; }
   function skrinSenarai(p, m, siapa) {
     var st = M.status(m), r = Object.keys(m.r).map(function (k) { return m.r[k]; }), h;
     if (siapa === 'wakil') { h = '<section class="mj-kd"><h2>🤝 Wakil runding</h2><p>Dapatkan rakan yang ditugaskan kepada anda.</p>'; }
@@ -43,19 +44,24 @@
     h += bar(p, m) + '<div class="mj-gg"><span>' + (m.hari > m.had ? 'Tempoh tamat' : 'Hari ' + m.hari + ' daripada ' + m.had) + '</span><span>' + (st.cukup ? '✅ ' + st.jumlah + ' kerusi' : 'Kurang ' + (mj(m) - st.jumlah) + ' kerusi') + '</span></div>' + hari(m) + '</section>';
     if (st.cukup || (siapa === 'wakil' && !st.terus)) { h += perjanjian(p, m, st, siapa); }
     if (st.terus || !st.cukup) {
-      h += '<section class="mj-kd"><h3>' + (st.terus ? 'Pilih rakan untuk dirunding' : 'Rakan') + '</h3>' + r.sort(function (a, b) { return (b.setuju - a.setuju) || (a.keluar - b.keluar) || ((a.akarUmbi ? 1 : 0) - (b.akarUmbi ? 1 : 0)) || (b.s - a.s); }).map(function (x) { return rakan(m, x, true); }).join('') + '<p class="mj-nt"><span>Garis pada bar ialah tahap setuju, ' + C.SETUJU + '.</span> <span>Setiap rundingan mengambil satu hari.</span></p>';
+      h += '<section class="mj-kd"><h3>' + (st.terus ? 'Pilih rakan untuk dirunding' : 'Rakan') + '</h3>' + r.sort(function (a, b) { return (b.setuju - a.setuju) || (a.keluar - b.keluar) || ((a.akarUmbi ? 1 : 0) - (b.akarUmbi ? 1 : 0)) || (b.s - a.s); }).filter(function (x) { return !x.induk; }).map(function (x) { return rakan(m, x, true); }).join('') + komponen(m, r) + '<p class="mj-nt"><span>Garis pada bar ialah tahap setuju, ' + C.SETUJU + '.</span> <span>Setiap rundingan mengambil satu hari.</span></p>';
       if (siapa !== 'wakil' && !st.cukup) { h += '<div class="mj-kk">' + btn('gagal', st.terus ? '🪧 Jadi pembangkang' : 'Akui rundingan gagal', st.terus ? '' : 'btn--gold') + '</div>'; }
       if (siapa === 'wakil' && st.terus) { h += '<div class="mj-kk">' + btn('sah', 'Tamatkan rundingan') + '</div>'; }
       h += '</section>';
     }
     return h;
   }
+  /** v17.44 (baris 465): parti komponen boleh dirunding satu-satu. */
+  function komponen(m, r) { var l = r.filter(function (x) { return x.induk; }); return l.length ? '<h3>🚪 Parti komponen</h3><p class="mj-nt">Ambil satu parti sahaja. Gabungan asalnya kecewa: hubungan −20.</p>' + l.map(function (x) { return rakan(m, x, true); }).join('') : ''; }
   function skrinMeja(p, m, k, siapa) {
     var x = m.r[k], v = function (j) { var z = M.nilaiTawaran(x, j); return z[0] === z[1] ? '+' + z[0] : '+' + z[0] + ' hingga +' + z[1]; }, pd = Math.round(M.peluangDesak(x) * 100);
     var L = [['tpm', '👑', 'Jawatan Timbalan PM', 'Sokongan perwakilan ' + tolak(T.tpm.perwakilan), v('tpm')], ['menteri', '🗂️', m.negeri ? 'Satu kerusi EXCO' : 'Satu jawatan Menteri', 'Paling banyak ' + (m.negeri ? C.NEGERI.exco : T.menteri.maks) + ' · Perwakilan ' + tolak(T.menteri.perwakilan), v('menteri')],
       ['janji', '📜', 'Janji dasar: ' + dasar(m)[k], 'Tunaikan dalam ' + T.janji.bulan + ' bulan', v('janji')], ['hujah', '🗣️', 'Hujah kestabilan', x.hujah ? 'Percuma · kurang berkesan jika diulang' : 'Percuma · hasil tidak pasti', v('hujah')], ['desak', '😤', 'Desak jawapan hari ini', pd + '% setuju, jika tidak rakan keluar', pd + '%']];
+    if (!m.negeri && !m.wakil) {   // v17.44
+      L.splice(3, 0, ['speaker', '⚖️', 'Jawatan Speaker', 'Seorang rakan sahaja', v('speaker')], ['glc', '🏢', 'Jawatan dalam GLC', 'Integriti Parti ' + tolak(T.glc.integriti), v('glc')], ['csa', '📝', 'Sokongan bersyarat (CSA)', 'Tiada jawatan Menteri · boleh ditarik jika hubungan lemah', v('csa')]);
+    }
     if (!pilih || M.semak(m, k, pilih)) { pilih = (L.filter(function (l) { return !M.semak(m, k, l[0]); }).filter(function (l) { return l[0] !== 'desak'; })[0] || ['desak'])[0]; }
-    var h = '<section class="mj-kd"><div class="mj-wk" style="border-bottom-color:' + WARNA[k] + '"><span class="mj-lg mj-lg--b" style="background:' + WARNA[k] + '" data-i18n-skip>' + (k === 'BEBAS' ? 'BBS' : esc(k)) + '</span><div><small>' + esc('WAKIL ' + (k === 'BEBAS' ? 'CALON BEBAS' : k) + ' · HARI ' + m.hari) + '</small><b>' + x.n + ' kerusi</b><p>“' + esc((m.negeri ? AYAT_NG : AYAT)[k] || AYAT.BEBAS) + '”</p></div></div><div class="mj-gg"><span>Persetujuan</span><span>' + x.s + ' / ' + C.SETUJU + '</span></div>' + meter(x.s, true) + '</section>';
+    var h = '<section class="mj-kd"><div class="mj-wk" style="border-bottom-color:' + WARNA[k] + '"><span class="mj-lg mj-lg--b" style="background:' + WARNA[k] + '" data-i18n-skip>' + (k === 'BEBAS' ? 'BBS' : esc(k)) + '</span><div><small>' + esc('WAKIL ' + (k === 'BEBAS' ? 'CALON BEBAS' : k) + ' · HARI ' + m.hari) + '</small><b>' + x.n + ' kerusi</b><p>“' + esc((m.negeri ? AYAT_NG : AYAT)[k] || (x.induk ? 'Kami kini bersama ' + x.induk + '. Mengapa kami perlu berpindah?' : AYAT.BEBAS)) + '”</p></div></div>' + (k === 'BEBAS' || m.negeri ? '' : '<div class="mj-gg"><span>Keserasian dasar</span><span>' + serasi(p, k) + '%</span></div>') + '<div class="mj-gg"><span>Persetujuan</span><span>' + x.s + ' / ' + C.SETUJU + '</span></div>' + meter(x.s, true) + '</section>';
     h += '<section class="mj-kd"><h3>Tawaran anda hari ini</h3><div role="radiogroup" aria-label="Tawaran">' + L.map(function (l) {
       var e = M.semak(m, k, l[0]), on = pilih === l[0]; if (l[0] === 'tpm' && e && (m.wakil || m.negeri || x.besar || k === 'BEBAS')) { return ''; }
       return '<button type="button" role="radio" aria-checked="' + on + '" class="mj-tw' + (on ? ' is-on' : '') + '" data-mj="pilih:' + l[0] + '"' + (e ? ' disabled' : '') + '><span aria-hidden="true">' + l[1] + '</span><span class="mj-tw__n"><b>' + esc(l[2]) + '</b><small>' + esc(e || l[3]) + '</small></span><em>' + esc(l[4]) + '</em></button>';
@@ -64,11 +70,14 @@
     void p; void siapa; return h;
   }
   function kv(a, b, r) { return '<div class="mj-kv"><span>' + esc(a) + '</span><b' + (r ? ' class="is-r"' : '') + '>' + esc(b) + '</b></div>'; }
+  /** v17.44: gabungan janggal dihukum pengundi pada PRU berikutnya. */
+  function janggal(p, m, l, ng) { var Z = W.MyPolitikRundinganParti, j = Z && !ng ? Z.nilaiJanggal(p, l.filter(function (x) { return x.kod !== 'BEBAS'; }).map(function (x) { return x.kod; })) : null; return j && j.serasi < Z.CONFIG.JANGGAL.had ? kv('Keserasian dengan ' + j.kod, j.serasi + '%', true) + kv('Kerusi parti pada PRU depan', '−' + Math.round(Z.CONFIG.JANGGAL.kerusi * 100) + '%', true) : ''; }
   function perjanjian(p, m, st, siapa) {
     var hg = st.harga, w = siapa === 'wakil', l = Object.keys(m.r).map(function (k) { return m.r[k]; }).filter(function (x) { return x.setuju; }), besar = l.filter(function (x) { return x.besar; }).sort(function (a, b) { return b.n - a.n; })[0], n = W.MyPolitikPRU.nasionalTertunggak(p), ng = !!m.negeri;
     var h = '<section class="mj-kd"><h2>' + (st.cukup ? '✅ Cukup majoriti' : l.length ? 'Belum cukup majoriti' : 'Tiada persetujuan') + '</h2><p class="mj-big">' + st.jumlah + ' <small>/ ' + mj(m) + ' kerusi</small></p>' + l.map(function (x) { return rakan(m, x, false); }).join('');
     if (l.length) {
-      h += '<h3>📜 Perjanjian gabungan</h3>' + (w ? '' : ng ? kv(lbK(), besar ? kod(besar.kod) : 'Gabungan anda') : kv('Perdana Menteri', besar ? kod(besar.kod) : n && n.bolehPM && n.parti >= n.rakan ? 'Anda' : 'Ditentukan gabungan anda') + kv('Timbalan PM', besar ? 'Gabungan anda' : hg.tpm || 'Belum dijanjikan')) + kv(ng ? 'EXCO untuk rakan' : 'Menteri untuk rakan', hg.menteri ? String(hg.menteri) : 'Tiada') + kv('Janji dasar', hg.janji.length ? hg.janji.map(function (k) { return dasar(m)[k]; }).join(', ') : 'Tiada') + (st.cukup ? kv('Lebihan majoriti', (st.jumlah - mj(m)) + ' kerusi') : '') +
+      h += '<h3>📜 Perjanjian gabungan</h3>' + (w ? '' : ng ? kv(lbK(), besar ? kod(besar.kod) : 'Gabungan anda') : kv('Perdana Menteri', besar ? kod(besar.kod) : n && n.bolehPM && n.parti >= n.rakan ? 'Anda' : 'Ditentukan gabungan anda') + kv('Timbalan PM', besar ? 'Gabungan anda' : hg.tpm || 'Belum dijanjikan')) + kv(ng ? 'EXCO untuk rakan' : 'Menteri untuk rakan', hg.menteri ? String(hg.menteri) : 'Tiada') + kv('Janji dasar', hg.janji.length ? hg.janji.map(function (k) { return dasar(m)[k]; }).join(', ') : 'Tiada') + (hg.speaker ? kv('Jawatan Speaker', hg.speaker) : '') + (hg.glc ? kv('Jawatan GLC untuk rakan', String(hg.glc)) : '') + (hg.csa.length ? kv('Sokongan bersyarat', hg.csa.map(kod).join(', ')) : '') + (st.cukup ? kv('Lebihan majoriti', (st.jumlah - mj(m)) + ' kerusi') : '') +
+        (!ng && !w && st.jumlah >= 148 ? kv('Dua pertiga (148)', 'Boleh pinda Perlembagaan') : '') + janggal(p, m, l, ng) +
         (hg.perwakilan ? kv('Sokongan perwakilan', tolak(hg.perwakilan), true) : '') + (hg.akarUmbi ? kv('Akar Umbi', tolak(hg.akarUmbi), true) : '');
     }
     if (st.cukup && st.terus) { h += '<p class="mj-nt"><span>Anda masih ada ' + st.baki + ' hari.</span> <span>Tambah rakan untuk majoriti lebih selamat, atau terus sahkan.</span></p>'; }

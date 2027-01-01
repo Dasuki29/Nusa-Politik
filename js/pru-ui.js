@@ -40,7 +40,7 @@
     '.pru-log{margin:8px 0 0;padding:0;list-style:none;font-size:.8rem}.pru-log li{border-left:4px solid var(--garis,var(--border));padding-left:8px;margin:4px 0;color:var(--text-muted)}' +
     '.pru-final{background:var(--red);color:#fff;border:2px solid var(--garis,#111);padding:6px 10px;font-weight:900;font-size:.8rem;text-transform:uppercase;margin:10px 0 8px;text-align:center}' +
     '.pru-menang{background:#14994F;color:#fff;border:3px solid var(--garis,#111);padding:10px;text-align:center;font-weight:900;font-size:1.1rem;text-transform:uppercase;margin-bottom:8px}' +
-    '.pru-nas{display:flex;height:28px;border:2px solid var(--garis,var(--border));border-radius:6px;overflow:hidden;margin:8px 0}.pru-nas div{display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}' +
+    '.pru-nas{display:flex;height:28px;border:2px solid var(--garis,var(--border));border-radius:6px;overflow:hidden;margin:8px 0}.pru-nas div{display:flex;align-items:center;justify-content:center;gap:4px;color:#fff;font-size:.72rem;font-weight:800;min-width:0;white-space:nowrap;overflow:hidden}' +
     '.pru-nas .p{background:#C8102E}.pru-nas .r{background:#2B6CB0}.pru-nas .b{background:#555}' +
     '.pru-kalah{background:#555}.pru-ok{color:#14994F;font-weight:800}.pru-ng{color:#D3162F;font-weight:800}' +
     '.pru-jns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.pru-pilih{display:grid;gap:8px;margin:8px 0}' +
@@ -713,6 +713,8 @@
     return h;
   }
   /* v7.22: keputusan nasional & rundingan kerajaan (Presiden parti) */
+  /** v17.44: kerusi bebas dan pembangkang sama dengan kad Kerusi Parlimen. */
+  function bebasNas(n) { var A = W.NusaPaparan, k = null; try { k = A && A.anggarKerusi ? A.anggarKerusi(S.loadPlayer(), { tahun: n.tahun, bulan: n.bulan }, {}) : null; } catch (e) { k = null; } return k ? { bebas: k.bebas, pembangkang: k.pembangkang, bil: k.bil, gs: k.gs } : { bebas: 0 }; }
   function htmlNasional(n) {
     var j = n.jumlah, pc = function (x) { return Math.max(0, x / j * 100).toFixed(1) + '%'; };
     var ket = n.status === 'MAJORITI' ? '<b>Majoriti mutlak.</b> <span>Parti anda membentuk kerajaan sendirian.</span>'
@@ -721,7 +723,7 @@
     return '<p style="font-size:.85rem">Anda Presiden parti. ' + j + ' kerusi Parlimen; majoriti mudah ' + n.majoriti + '.</p>' +
       '<div class="pru-nas"><div class="p" style="width:' + pc(n.parti) + '"><span>Parti</span> ' + n.parti + '</div>' + (n.rakan ? '<div class="r" style="width:' + pc(n.rakan) + '"><span>Rakan</span> ' + n.rakan + '</div>' : '') + '<div class="b" style="width:' + pc(n.pembangkang) + '"><span>Lawan</span> ' + n.pembangkang + '</div></div>' +
       '<div class="kv"><span>🔴 Parti anda</span><b>' + n.parti + ' kerusi</b></div><div class="kv"><span>🔵 Rakan gabungan</span><b>' + n.rakan + ' kerusi</b></div><div class="kv"><span>⚫ Pembangkang</span><b>' + n.pembangkang + ' kerusi</b></div>' +
-      '<p style="font-size:.85rem;margin-top:8px">' + ket + '</p>' +
+      '<p style="font-size:.85rem;margin-top:8px">' + ket + '</p>' + (W.NusaRundinganPartiUI ? W.NusaRundinganPartiUI.butiran(S.loadPlayer(), Object.assign({}, n, bebasNas(n)), true) : '') +
       (n.partiKecil ? '<p style="font-size:.8rem;color:var(--text-muted)">Parti anda parti kecil dalam gabungan: jawatan Perdana Menteri dan Timbalan dipegang parti utama. Anda boleh melobi portfolio Menteri.</p>' : n.bolehPM || n.status === 'PEMBANGKANG' ? '' : '<p style="font-size:.8rem;color:var(--text-muted)">Anda bukan Ahli Parlimen yang menang, jadi tidak layak menjadi Perdana Menteri.</p>') +
       '<p style="font-size:.72rem;color:var(--text-muted)">Anggaran permainan, bukan data pilihan raya sebenar.</p>';
   }
@@ -748,19 +750,26 @@
     var mbP = PRU.mbPresiden ? PRU.mbPresiden(S.loadPlayer()) : null;   // v14.85: Presiden juga ADUN di negeri yang dimenangi
     var opsiMB = function (majoriti) { return mbP ? opsi('MB', '🏛️ ' + (majoriti ? 'Kekal di negeri: ' : 'Tuntut ') + esc(mbP.label) + ' ' + esc(mbP.negeri), majoriti ? 'Timbalan Presiden (NPC) menjadi Perdana Menteri. Anda pasti dicalonkan ' + esc(mbP.label) + (mbP.sendiri ? ' (majoriti sendiri di DUN).' : mbP.peluang == null ? '; perlu persetujuan rakan gabungan jika tiada majoriti sendiri di DUN.' : '; persetujuan rakan gabungan ± ' + mbP.peluang + '%.')
       : 'Anda ADUN ' + esc(mbP.kerusi) + ' dan Presiden: anda mencalonkan diri sendiri. ' + (mbP.sendiri ? 'Majoriti sendiri di DUN.' : mbP.peluang == null ? 'Perlu persetujuan rakan gabungan jika tiada majoriti sendiri di DUN.' : 'Peluang rakan gabungan ± ' + mbP.peluang + '%.') + ' Anda kekal Ahli Parlimen (penyokong kerajaan), tanpa jawatan kabinet.', true) : ''; };
+    function opsiCalon() {   // v17.44
+      var RP = W.MyPolitikRundinganParti, c = RP ? RP.calonPM(S.loadPlayer()) : null, t = c && c.timbalan; if (!c) { return ''; }
+      return (t ? opsi('PM_TIMBALAN', '👤 <span>Namakan Timbalan Presiden</span>', '<span data-i18n-skip>' + esc(t.nama) + '</span>' + (t.setia ? ' · <span>Setia ' + t.setia + '</span>' : '') + ' · <span>Perwakilan +' + RP.CONFIG.PM_TIMBALAN.perwakilan + '. Anda melobi portfolio.</span>', true) : '') +
+        (c.rakan ? opsi('PM_RAKAN', '🤝 <span>Namakan calon rakan</span>', 'Hubungan gabungan +' + RP.CONFIG.PM_RAKAN.hubungan + '. Anda melobi portfolio.', true) : '');
+    }
     if (n.status === 'PEMBANGKANG') { pil = 'PEMBANGKANG'; }
     else if (n.status === 'MAJORITI' && n.bolehPM && mbP) {
-      pil = await modal({ tajuk: '👑 Majoriti Mudah', isi: '<p style="font-size:.85rem">Parti anda menang ' + n.parti + ' kerusi Parlimen.</p><ul class="acara__pil">' + opsi('PM', '👑 Angkat sumpah Perdana Menteri', 'Pasti (majoriti sendiri).', true) + opsiMB(true) + '</ul>', butang: [] });
+      pil = await modal({ tajuk: '👑 Majoriti Mudah', isi: '<p style="font-size:.85rem">Parti anda menang ' + n.parti + ' kerusi Parlimen.</p><ul class="acara__pil">' + opsi('PM', '👑 Angkat sumpah Perdana Menteri', 'Pasti (majoriti sendiri).', true) + opsiCalon() + opsiMB(true) + '</ul>', butang: [] });
       if (!pil) { pil = 'PM'; }
     }
-    else if (n.status === 'MAJORITI' && n.bolehPM) { pil = 'PM'; }
+    else if (n.status === 'MAJORITI' && n.bolehPM) {   // v17.44 (baris 335, 343): Presiden memilih calon Perdana Menteri
+      pil = opsiCalon() ? await modal({ tajuk: '👑 Siapa Jadi Perdana Menteri?', isi: '<p style="font-size:.85rem">Parti anda yang terbesar. Anda menamakan calon Perdana Menteri.</p><ul class="acara__pil">' + opsi('PM', '👑 Anda sendiri', 'Pasti (majoriti sendiri).', true) + opsiCalon() + '</ul>', butang: [] }) : 'PM'; if (!pil) { pil = 'PM'; }
+    }
     else {
       pil = await modal({
         tajuk: n.bolehPM ? '👑 Siapa Jadi Perdana Menteri?' : '🏛️ Pembentukan Kerajaan',
         isi: '<p style="font-size:.85rem">Parti ' + n.parti + ' daripada ' + (n.parti + n.rakan) + ' kerusi gabungan. Hubungan gabungan ' + n.hubungan + '/100.</p><ul class="acara__pil">' +
           (n.bolehPM ? opsi('PM', '👑 Tuntut jawatan Perdana Menteri', n.perjanjian && n.peluangPM >= 100 ? 'Pasti: dipersetujui dalam perjanjian gabungan.' : (n.penyandang ? 'PM penyandang. ' : '') + 'Peluang berjaya ± ' + n.peluangPM + '%. Gagal: hubungan gabungan ' + PRU.CONFIG.NASIONAL.GAGAL_PM_HUBUNGAN + ' dan anda menerima Timbalan PM.', true) : '') +
           ((n.bolehPM || n.rakanPM) && !(n.perjanjian && n.perjanjian.tpm) ? opsi('TPM', '🤝 Terima Timbalan Perdana Menteri', 'Selamat. Rakan gabungan memegang jawatan Perdana Menteri.', true) : '') +
-          opsiMB(false) + opsi('KABINET', '🗂️ Pilih portfolio kabinet', 'Lobi Menteri seperti biasa (guna IP dan Dana).', true) +
+          opsiCalon() + opsiMB(false) + opsi('KABINET', '🗂️ Pilih portfolio kabinet', 'Lobi Menteri seperti biasa (guna IP dan Dana).', true) +
           (n.ahliGab ? '' : opsi('PEMBANGKANG', '🪧 Jadi pembangkang', 'Tolak gabungan. Kerajaan dibentuk tanpa anda.', true)) + '</ul>',
         butang: []
       });

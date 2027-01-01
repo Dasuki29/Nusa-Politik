@@ -334,6 +334,6 @@
     return { peristiwa: ev };
   }
 
-  return { portfolioAgama: portfolioAgama, orangIslam: orangIslam, CONFIG: CONFIG, JENIS_LABEL: JENIS_LABEL, adalahPM: adalahPM, dalamKerajaan: dalamKerajaan, perluBentuk: perluBentuk, calon: calon, nilai: nilai, kolam: kolam, calonTPM: calonTPM, senaraiPortfolio: senaraiPortfolio,
+  return { ketuaParti: ketuaParti, portfolioAgama: portfolioAgama, orangIslam: orangIslam, CONFIG: CONFIG, JENIS_LABEL: JENIS_LABEL, adalahPM: adalahPM, dalamKerajaan: dalamKerajaan, perluBentuk: perluBentuk, calon: calon, nilai: nilai, kolam: kolam, calonTPM: calonTPM, senaraiPortfolio: senaraiPortfolio,
     senarai: senarai, umumkan: umumkan, bolehRombak: bolehRombak, rombak: rombak, prosesBulan: prosesBulan };
 });

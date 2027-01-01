@@ -25,7 +25,7 @@
     var PM = modul('MyPolitikPM', 'pm.js'), kb = cuba(function () { return PM.kerusiBlok(p); }, null), R = modul('MyPolitikRundingan', 'rundingan.js'), J = modul('MyPolitikJatuhRakan', 'jatuh-rakan.js'), g = cuba(function () { return R.gabPemain(p); }, null), kn = p.kerusiNasional || {}, out = [];
     if (!kb || kb.rakan + kb.borneo <= 0) { return out; }
     var w = {}, B = g && J ? J.CONFIG.BAHAGIAN[g] : null; if (B) { Object.keys(B).forEach(function (z) { if (z !== p.parti) { w[z] = B[z]; } }); }
-    (kn.gabungan || []).forEach(function (z) { if (/^(PH|BN|PN)$/.test(z)) { w[z] = 28; } }); (p.pikat && Array.isArray(p.pikat.ahli) ? p.pikat.ahli : []).forEach(function (a) { w[a.kod] = Math.max(1, a.n); });
+    (kn.gabungan || []).forEach(function (z) { if (/^(PH|BN|PN)$/.test(z)) { w[z] = 28; } }); (kn.bil || []).forEach(function (z) { if (z.induk) { w[z.kod] = Math.max(1, z.n); } }); (p.pikat && Array.isArray(p.pikat.ahli) ? p.pikat.ahli : []).forEach(function (a) { w[a.kod] = Math.max(1, a.n); });
     if (!Object.keys(w).length) { w.RAKAN = 1; } var t = Object.keys(w).reduce(function (a, z) { return a + w[z]; }, 0);
     Object.keys(w).forEach(function (z) { var n = Math.round(kb.rakan * w[z] / t); if (n > 0) { out.push({ kod: z, n: n, jenis: 'rakan' }); } });
     Object.keys(CONFIG.BORNEO).forEach(function (z) { var n = Math.round(kb.borneo * CONFIG.BORNEO[z]); if (n > 0) { out.push({ kod: z, n: n, jenis: 'borneo' }); } });

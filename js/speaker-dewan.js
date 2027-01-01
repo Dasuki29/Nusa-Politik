@@ -63,8 +63,9 @@
     s = Math.min(s, q.jumlah - absen); var b = q.jumlah - absen - s, lulus = s > b; if (tanpa) { kes.kesetiaan = { perwakilan: CONFIG.TANPA }; }
     if (!lulus) { patch.kabinet = tadbir(p, CONFIG.KALAH.tadbir); var w = simpan(x, kes, 'Calon Speaker ditolak Dewan', patch); return w.ok ? { ok: true, lulus: false, undi: [s, b, absen], mesej: 'Dewan menolak calon anda (' + s + ' lawan ' + b + '). Tadbir Urus ' + CONFIG.KALAH.tadbir + '. Cuba calon lain.' } : gagal(w); }
     x[d] = { kunci: kunci(p, d), nama: c.nama, j: c.j, id: id, adil: c.adil, tahun: p.tahun, undi: [s, b, absen] }; if (x.tunggu) { delete x.tunggu[d]; }
+    var MJs = d === 'dr' ? modul('MyPolitikMeja', 'meja.js') : null, pjS = MJs ? MJs.perjanjian(p) : null, mgk = !!(pjS && pjS.speaker && id === 'mesra'); if (mgk) { var prS = salin(p.pru); prS.hubunganGabungan = clamp((Number(prS.hubunganGabungan) || 50) - 10, 0, 100); patch.pru = prS; }   // v17.44: jawatan dijanjikan kepada rakan
     if (id === 'adil') { kes.reputasi = 2; } if (id === 'mesra' && p.media && typeof p.media === 'object') { var md = salin(p.media); md.persepsi = clamp((Number(md.persepsi) || 0) + 4, 0, 100); patch.media = md; }
-    var h = simpan(x, kes, 'Speaker ' + (d === 'dr' ? 'Dewan Rakyat' : 'DUN') + ' dipilih: ' + c.nama, patch); return h.ok ? { ok: true, lulus: true, undi: [s, b, absen], nama: c.nama, mesej: 'Dewan memilih ' + c.nama + ' sebagai Speaker (' + s + ' lawan ' + b + ').' } : gagal(h);
+    var h = simpan(x, kes, 'Speaker ' + (d === 'dr' ? 'Dewan Rakyat' : 'DUN') + ' dipilih: ' + c.nama, patch); return h.ok ? { ok: true, lulus: true, undi: [s, b, absen], nama: c.nama, mesej: 'Dewan memilih ' + c.nama + ' sebagai Speaker (' + s + ' lawan ' + b + ').' + (mgk ? ' ' + pjS.speaker + ' kecewa kerana jawatan ini dijanjikan kepadanya: Hubungan gabungan −10.' : '') } : gagal(h);
   }
   /** js/dewan.js: undi RUU +5% dengan Speaker mesra; ambang usul tidak percaya. */
   function larasRUU(p) { var s = semasa(p, 'dr'); return s && s.id === 'mesra' ? CONFIG.RUU : 0; }

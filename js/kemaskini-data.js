@@ -17,6 +17,12 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.44', t:'2027-01-01', r:['Rundingan kerajaan lebih mendalam.','Deeper government negotiations.'], b:[
+      { i:'🏛️', w:1, t:['Kerusi setiap parti','Seats by party'], d:['Keputusan pilihan raya kini menunjukkan kerusi setiap parti, bukan gabungan sahaja.','Election results now show the seats of every party, not only coalitions.'] },
+      { i:'🚪', w:1, t:['Pujuk satu parti komponen','Win over one component party'], d:['Parlimen tergantung: runding terus dengan satu parti. Gabungan asalnya akan kecewa.','Hung Parliament: negotiate with a single party. Its coalition will be upset.'] },
+      { i:'⚖️', w:1, t:['Speaker, GLC dan CSA','Speaker, GLC and CSA'], d:['Tiga tawaran baharu di meja rundingan. Sokongan bersyarat boleh ditarik semula.','Three new offers at the table. Conditional support can be withdrawn.'] },
+      { i:'👑', w:1, t:['Anda pilih Perdana Menteri','You choose the Prime Minister'], d:['Presiden parti terbesar boleh menamakan diri, Timbalan Presiden atau calon rakan.','The largest party\'s President can nominate self, the Deputy or a partner.'] }
+    ], f:[['Parti tunggal dengan 15 kerusi ke atas kini boleh berunding membentuk kerajaan.','Parties outside coalitions with 15 or more seats can now negotiate to form a government.']] },
     { v:'v17.43', t:'2027-01-01', r:['Empat parti Sarawak baharu.','Four new Sarawak parties.'], b:[
       { i:'🏴', w:1, t:['PBK, Aspirasi, PBDS dan PWR','PBK, Aspirasi, PBDS and PWR'], d:['Mulakan watak baharu sebagai ahli parti pembangkang Sarawak. Pilih di menu utama › Lain-lain.','Start a new character in a Sarawak opposition party. Choose them in the main menu › Others.'] }
     ], f:[] },

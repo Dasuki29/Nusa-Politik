@@ -1555,6 +1555,7 @@
     var PKt = p && p.pikat ? modul('MyPolitikPikatParti', 'pikat-parti.js') : null; if (PKt) { rakan = PKt.faktorNasional(p, parti, rakan).rakan; }   // v17.02 (baris 347)
     var PSn = p && p.psf ? modul('MyPolitikPersefahaman', 'persefahaman.js') : null, psN = PSn ? PSn.kerusi(p) : 0; if (psN) { parti = Math.min(parti + psN, N.JUMLAH - rakan); }   // v17.32 (baris 442)
     var JPn = p && p.jpr ? modul('MyPolitikJenteraPresiden', 'jentera-presiden.js') : null, jpN = JPn ? JPn.bonus(p) : 0; if (jpN) { parti = Math.min(parti + jpN, N.JUMLAH - rakan); }   // v17.38 (baris 457)
+    var RPj = p && p.rpt ? modul('MyPolitikRundinganParti', 'rundingan-parti.js') : null, fJ = RPj ? RPj.faktorKerusi(p) : 1; if (fJ < 1) { parti = bulat(parti * fJ); }   // v17.44 (baris 465): gabungan janggal
     if (p && modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').ahliKecil(p)) { var sG = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').asing(p, parti, rakan, pop, p.tahun, p.bulan, adaMP); parti = sG.parti; rakan = sG.rakan; }   // v16.13
     var status = parti >= N.MAJORITI ? 'MAJORITI' : (parti + rakan >= N.MAJORITI ? 'GABUNGAN' : 'PEMBANGKANG');
     var kongsi = rakan > 0 ? parti / (parti + rakan) : 1;
@@ -1626,21 +1627,23 @@
     var sendiri = ka.parti + ka.rakan, terbesar = h.setuju.reduce(function (a, x) { return x.slot === 'BEBAS' ? a : Math.max(a, x.n); }, 0);
     n.rakan += h.tambah; n.pembangkang = n.jumlah - n.parti - n.rakan; n.status = 'GABUNGAN';
     n.gabungan = h.setuju.map(function (x) { return x.kod; }); n.ubah = { PH: h.ubah.PH, PN: h.ubah.PN }; n.ambilBebas = h.ambilBebas;
+    n.bil = h.setuju.map(function (x) { return { kod: x.kod, slot: x.slot, n: x.n, induk: x.induk || null }; });   // v17.44
     n.rakanPM = terbesar > sendiri;                                                    // rakan lebih besar memegang jawatan Perdana Menteri
     if (n.rakanPM) { n.bolehPM = false; n.peluangPM = 0; }
     else if (n.bolehPM) { n.peluangPM = pru.pmPenyandang ? 100 : Math.round(clamp(0.65 + (sendiri / (sendiri + h.tambah) - 0.5) * 1.5, 0.5, 0.97) * 100); n.penyandang = !!pru.pmPenyandang; }   // v13.44: PM penyandang parti terbesar kekal
     if (pj) {                                                                          // v16.26: PM ditetapkan dalam perjanjian; parti kecil dalam gabungan sendiri ikut formula biasa
       var kgs = ka.parti / Math.max(1, sendiri); if (n.bolehPM) { n.peluangPM = kgs >= 0.5 ? 100 : Math.round(clamp(0.4 + (kgs - 0.5) * 1.2, 0.1, 0.9) * 100); }
-      n.perjanjian = { tpm: n.rakanPM ? null : pj.tpm, menteri: pj.menteri, janji: pj.janji }; delete n.meja;
+      n.perjanjian = { tpm: n.rakanPM ? null : pj.tpm, menteri: pj.menteri, janji: pj.janji, speaker: pj.speaker || null, csa: pj.csa || [] }; delete n.meja;
     }
     if (h.akarUmbi) { kes.kesetiaan = { akarUmbi: h.akarUmbi }; }
     if (pj && pj.perwakilan) { kes.kesetiaan = Object.assign(kes.kesetiaan || {}, { perwakilan: pj.perwakilan }); }
     pru.nasional = n;
-    simpanPRU(pru, kes, { log: { tindakan: 'pru_gabungan', nama: 'Gabungan kerajaan: ' + n.gabungan.join(' + '), peringkat: 'ahli' } });
+    var RPg = modul('MyPolitikRundinganParti', 'rundingan-parti.js'), rpG = RPg ? RPg.rekod(S().loadPlayer(), h.setuju) : null;   // v17.44 (baris 465)
+    simpanPRU(pru, kes, { patch: rpG ? { rpt: rpG.rpt } : {}, log: { tindakan: 'pru_gabungan', nama: 'Gabungan kerajaan: ' + n.gabungan.join(' + '), peringkat: 'ahli' } });
     var ay = ['Kerajaan gabungan dibentuk dengan ' + n.gabungan.join(', ') + ' (' + h.jumlah + ' kerusi).'];
     if (h.tolak.length) { ay.push('Rakan yang menolak: ' + h.tolak.map(function (x) { return x.kod; }).join(', ') + '.'); }
     if (h.akarUmbi) { ay.push('Sokongan akar umbi ' + h.akarUmbi + ' (lawan tradisi).'); }
-    if (n.rakanPM) { ay.push('Rakan lebih besar memegang jawatan Perdana Menteri.'); }
+    if (n.rakanPM) { ay.push('Rakan lebih besar memegang jawatan Perdana Menteri.'); } if (rpG) { ay = ay.concat(rpG.ayat); }
     return { ok: true, berjaya: true, setuju: n.gabungan, tolak: h.tolak.map(function (x) { return x.kod; }), jumlah: h.jumlah, rakanPM: n.rakanPM, ayat: ay, mesej: ay.join(' ') };
   }
   /** pilihan: 'PM' | 'TPM' | 'KABINET' | 'PEMBANGKANG' (juga 'TUTUP' bagi parti pembangkang). */
@@ -1665,6 +1668,11 @@
       if (n.status === 'PEMBANGKANG') { return { ok: false, ralat: 'Parti anda tidak membentuk kerajaan.' }; }
       if (n.perjanjian && n.perjanjian.tpm) { return { ok: false, ralat: 'Jawatan Timbalan PM sudah dijanjikan kepada ' + n.perjanjian.tpm + '.' }; }
       K.lantikKanan('TIMBALAN_PM'); hasil = 'TPM'; mesej = 'Anda menerima jawatan Timbalan Perdana Menteri.';
+    } else if (pilihan === 'PM_TIMBALAN' || pilihan === 'PM_RAKAN') {                         // v17.44 (baris 335, 343): Presiden parti terbesar menamakan Perdana Menteri
+      var RPp = modul('MyPolitikRundinganParti', 'rundingan-parti.js'), cpm = RPp ? RPp.calonPM(p) : null; if (!cpm || !(pilihan === 'PM_RAKAN' ? cpm.rakan : cpm.timbalan)) { return { ok: false, ralat: 'Hanya Presiden parti terbesar boleh menamakan Perdana Menteri.' }; }
+      if (pilihan === 'PM_RAKAN') { n.rakanPM = true; pru.hubunganGabungan = clamp(pru.hubunganGabungan + RPp.CONFIG.PM_RAKAN.hubungan, 0, 100); mesej = 'Anda menamakan calon rakan sebagai Perdana Menteri. Hubungan gabungan +' + RPp.CONFIG.PM_RAKAN.hubungan + '. Lobi portfolio kabinet dibuka.'; }
+      else { kes.kesetiaan = { perwakilan: RPp.CONFIG.PM_TIMBALAN.perwakilan }; mesej = cpm.timbalan.nama + ' dilantik sebagai Perdana Menteri atas pilihan anda. Perwakilan +' + RPp.CONFIG.PM_TIMBALAN.perwakilan + '. Lobi portfolio kabinet dibuka.'; }
+      n.pmDinamakan = pilihan; K.bukaLobi('PARLIMEN'); buka = true; hasil = 'KABINET';
     } else if (pilihan === 'KABINET') {
       if (n.status === 'PEMBANGKANG') { return { ok: false, ralat: 'Parti anda tidak membentuk kerajaan.' }; }
       K.bukaLobi('PARLIMEN'); buka = true; hasil = 'KABINET'; mesej = 'Lobi portfolio kabinet dibuka.';
@@ -1683,7 +1691,7 @@
       else if (st.jenis === 'ADUN' && !st.lain && kaN && kaN.dun) { st.kerajaan = kaN.dun.kerajaan >= Math.floor(kaN.dun.jumlah / 2) + 1; }
     });
     if (kaN && PPn.perluTolak && PPn.perluTolak(Object.assign({}, p, { pru: Object.assign({}, pru, { nasional: n }), kabinet: null }), kaN)) { kaN = PPn.tolakKerajaan(kaN); }   // v16.70 (baris 286)
-    if (kaN) { patchN.kerusiNasional = kaN; }
+    if (kaN) { patchN.kerusiNasional = kaN; } var RPb = modul('MyPolitikRundinganParti', 'rundingan-parti.js'), rpB = RPb ? RPb.bersih(p) : null; if (rpB) { patchN.rpt = rpB; }   // v17.44
     if (hasil === 'PEMBANGKANG') {                                                          // v13.17: pembangkang di Parlimen tetapi parti membentuk kerajaan negeri: lobi DUN (MB / EXCO)
       var stA = [pru.status, pru.statusKedua].filter(function (x) { return x && x.jenis === 'ADUN' && x.kerajaan; })[0];
       if (stA && K && K.bukaLobi) { var rL = K.bukaLobi('DUN'); if (rL && rL.ok) { buka = true; mesej += mbP ? ' Parti anda membentuk kerajaan negeri ' + mbP.negeri + ': tuntut ' + mbP.label + '.' : ' Parti anda membentuk kerajaan negeri: lobi kerajaan negeri dibuka.'; } }   // v14.85

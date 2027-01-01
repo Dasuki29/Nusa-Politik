@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.44 (2027-01-01)
+- Baris 465, 308, 335, 343, 376: js/rundingan-parti.js dan js/rundingan-parti-ui.js. Pecahan kerusi setiap parti (jumlah 222), parti komponen PH / BN / PN di meja rundingan, tawaran Speaker / GLC / CSA, calon PM dinamakan Presiden, gabungan janggal (kerusi −5% PRU berikutnya).
+- js/rundingan.js: parti tanpa gabungan (15 kerusi ke atas) boleh berunding. js/speaker-dewan.js: janji Speaker yang dimungkiri = hubungan −10.
+- Bar Keputusan Nasional: angka tidak lagi terpotong.
+- Ujian: tools/ujian-runding-parti.js, 1 ujian unit baharu.
+
 ## v17.43 (2027-01-01)
 - Baris 281: js/parti-pratetap.js (PBK, ASPIRASI, PBDS, PWR) menggunakan enjin parti sendiri (js/parti-sendiri.js, js/parti-sarawak.js). Pendaftaran dalam js/app.js ('SW:<kod>'), jenama js/parti.js, kaum NPC js/data.js. Logo dan bendera daripada pengguna.
 - PWR ialah nama baharu SEDAR (diluluskan ROS, Ogos 2026). Presiden NPC membina parti; tindakan parti selain rekrut hanya untuk Presiden.

@@ -289,7 +289,7 @@
     var lawan = J - parti - rakan - bebas, gabung = parti + rakan, kerajaan = gabung >= CONFIG.MAJORITI;
     var o = { tahun: rekod.tahun, bulan: rekod.bulan, parti: parti, rakan: rakan, pembangkang: lawan, bebas: bebas, kerajaan: kerajaan };
     if (zGS) { o.pecah = zGS.pecah; o.gs = zGS.gs; }
-    if (Ngab) { o.gabungan = Ngab.gabungan.slice(); o.ubah = Object.assign({ PH: 0, PN: 0 }, Ngab.ubah || {}); o.pecahTetap = false; }
+    if (Ngab) { if (Array.isArray(Ngab.bil)) { o.bil = Ngab.bil.slice(); } o.gabungan = Ngab.gabungan.slice(); o.ubah = Object.assign({ PH: 0, PN: 0 }, Ngab.ubah || {}); o.pecahTetap = false; }
     var ngr = (opt && opt.negeri) || negeriPemainDUN(p), dun = negeriDUN(p, ngr);
     if (dun) {
       var skala = (kerajaan ? gabung : J - gabung) / J, nBebas = Math.round(rng() * 2);
@@ -482,6 +482,7 @@
     var np = { BN: gabung, PH: pp.PH, PN: pp.PN, LAIN: k.bebas }, seg = segGabungan(np, lbP, lawanGab(p));
     var h = '<h4>Kerusi Parlimen <small>PRU ' + esc(k.tahunPL || k.tahun) + ' · anggaran</small></h4>' + bar(seg, CONFIG.MAJORITI) + legend(seg) +
       '<p class="pp-nota">' + ayatKerajaan('Kerajaan persekutuan', np, CONFIG.MAJORITI, lbP, lawanGab(p)) + fbnNota(p) + ' Garis putus = majoriti.</p>';
+    if (root.NusaRundinganPartiUI) { h += root.NusaRundinganPartiUI.butiran(p, k); }   // v17.44 (baris 308)
     if (root.NusaWakilUI) { h += '<button type="button" class="btn btn--sm btn--block" data-wk="buka">🗺️ <span>Lihat 222 Ahli Parlimen</span></button>'; }   // v16.09
     if (k.dun) {
       var amb = Math.floor(k.dun.jumlah / 2) + 1, pd = pecahPembangkang(p, k, k.dun.pembangkang, k.dun.kerajaan >= amb, 'dun'), nd = { BN: k.dun.kerajaan, PH: pd.PH, PN: pd.PN, LAIN: k.dun.bebas }, jumDun = k.dun.jumlah;
