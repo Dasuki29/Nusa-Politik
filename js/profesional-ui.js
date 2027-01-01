@@ -69,6 +69,14 @@
       opsi('jemput:biasa', null, '🏛️', 'Sertai sebagai ahli biasa', j.sebab ? '🔒 ' + t(j.sebab) : 'Mula dari cawangan', 'Selamat', !!j.sebab) + opsi('jemput:calon', null, '🪂', 'Terus bertanding sebagai calon', j.sebabCalon ? '🔒 ' + t(j.sebabCalon) : 'Dicalonkan dalam pilihan raya pertama', 'Akar umbi −' + C.JEMPUT.akar, !!j.sebabCalon) +
       (j.awam ? '<p class="note">⚠️ ' + t('Penjawat awam mesti meletak jawatan dahulu.') + '</p>' : '') + '<button type="button" class="btn btn--ghost btn--sm" data-pfk="jemput:tolak" style="margin-top:10px">Tolak jemputan</button></section>';
   }
+  /* v17.47 (baris 275): pasukan beruniform */
+  function pasukan(p, x) {
+    var B = W.MyPolitikBeruniform; if (!B || (x.kerja && B.pecah(x.kerja.id))) { return ''; } var L = B.senarai(p); if (!L.length || L.every(function (z) { return /^Umur/.test(z.sebab); })) { return ''; }
+    return kad('🎽 ' + t('Pasukan beruniform'), '<p class="note">' + t('Latihan enam bulan, kemudian naik pangkat ikut tempoh khidmat.') + ' ' + t('Tidak boleh aktif berparti semasa berkhidmat.') + '</p>' + L.map(function (z) { return opsi('pasukan:' + z.ps, null, z.ikon, t(z.nama), z.sebab ? '🔒 ' + t(z.sebab) : t(z.pangkat) + ' · ' + t('Umur 18–' + z.maks) + ' · ' + t('Peluang ' + z.peluang + '%'), rm(z.gaji), !!z.sebab); }).join(''));
+  }
+  function latihan(x) {
+    var l = x.kerja.latih, C0 = W.MyPolitikBeruniform.CONFIG.LATIH; return kad('🏋️ ' + t('Latihan') + ' <small class="pfk-k" data-i18n-skip>' + l.bulan + ' / ' + C0.bulan + '</small>', '<p class="note">' + x.kerjaInfo.ikon + ' ' + t(x.kerjaInfo.nama) + '</p>' + meter(l.cergas, 'Kecergasan', l.cergas + '%') + meter(l.disiplin, 'Disiplin', l.disiplin + '%') + kv('Elaun latihan', rm(x.kerja.gaji)) + '<p class="note">' + t('Kedua-duanya mesti ' + C0.lulus + '% ke atas pada bulan keenam. Jika tidak, latihan diulang.') + '</p>' + tindakan(x) + '<button type="button" class="btn btn--ghost btn--sm" data-pfk="letak" style="margin-top:10px">' + t('Keluar latihan') + '</button>');
+  }
   function cari(p, x) {
     var L = M.jawatan(p); if (!L.length) { return ''; } var isi = '<p class="note">Setiap temu duga menggunakan 1 AP. Peluang ikut PNGK, pengalaman dan kenalan.</p>' + L.map(function (j) { var e = j.sebab || (p.ap < 1 ? 'AP tidak mencukupi.' : ''); return opsi('mohon:' + j.id + ':' + j.sektor, null, j.ikon, j.nama, t(j.sektor === 'awam' ? 'Awam' : 'Swasta') + ' · ' + (e ? '🔒 ' + t(e) : t('Peluang ' + j.peluang + '%')), rm(j.gaji), !!e); }).join('');
     return x.kerja ? '<details class="card pfk"><summary><b>🔎 ' + t('Cari kerja lain') + '</b></summary>' + isi + '</details>' : kad('🔎 ' + t('Jawatan kosong'), isi);
@@ -80,11 +88,11 @@
     var x = M.keadaan(p); if (!x) { return ''; }
     if (id !== 'tindakan') { return kad('🔒 ' + t('Belum dibuka'), '<p class="note">Bahagian ini dibuka selepas anda memulakan kerjaya politik.</p><button type="button" class="btn btn--gold btn--sm" data-pfk="tab">🎓 ' + t('Pengajian dan kerjaya') + '</button>'); }
     if (x.pilih) { return atas(p, x) + pilihIjazah(p); }
-    return '<div class="pfk-w">' + jemputan(x) + atas(p, x) + (x.fasa === 'belajar' ? kampus(p, x) : x.fasa === 'kerja' ? kerja(p, x) + tangga(x) : x.akademik.length ? '' : mohon(p, x)) + (x.fasa === 'belajar' ? '' : cari(p, x)) + (x.fasa === 'rehat' && x.akademik.length ? mohon(p, x) : '') + (x.fasa === 'rehat' ? kad('⏳ ' + t('Giliran ini'), tindakan(x)) : '') + politik(p, x) + '</div>';
+    return '<div class="pfk-w">' + jemputan(x) + atas(p, x) + (x.fasa === 'belajar' ? kampus(p, x) : x.fasa === 'latihan' ? latihan(x) : x.fasa === 'kerja' ? kerja(p, x) + tangga(x) : x.akademik.length ? '' : mohon(p, x)) + (x.fasa === 'belajar' || x.fasa === 'latihan' ? '' : cari(p, x) + pasukan(p, x)) + (x.fasa === 'rehat' && x.akademik.length ? mohon(p, x) : '') + (x.fasa === 'rehat' ? kad('⏳ ' + t('Giliran ini'), tindakan(x)) : '') + politik(p, x) + '</div>';
   }
   function lapor(r) { if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); } }
   async function maju() {
-    if (sibuk) { return; } var p = S.loadPlayer(), x = M.keadaan(p); if ((x.fasa === 'belajar' || x.fasa === 'kerja') && p.ap >= 3) { var ya = await U().modal({ tajuk: 'Teruskan ke giliran seterusnya?', isi: '<p>' + t('Anda masih ada ' + p.ap + ' AP. AP tidak dibawa ke giliran seterusnya.') + '</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }); if (!ya) { return; } }
+    if (sibuk) { return; } var p = S.loadPlayer(), x = M.keadaan(p); if ((x.fasa === 'belajar' || x.fasa === 'kerja' || x.fasa === 'latihan') && p.ap >= 3) { var ya = await U().modal({ tajuk: 'Teruskan ke giliran seterusnya?', isi: '<p>' + t('Anda masih ada ' + p.ap + ' AP. AP tidak dibawa ke giliran seterusnya.') + '</p>', butang: [{ label: 'Kembali', nilai: false }, { label: 'Teruskan', nilai: true, kelas: 'btn--gold' }] }); if (!ya) { return; } }
     sibuk = true; var r; try { r = M.maju(); } finally { sibuk = false; } if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } if (!r.ok) { lapor(r); return; } if (U().render) { U().render(); } if (r.tamat) { return; }
     var tm = (r.peristiwa || []).filter(function (z) { return z.jenis === 'pro_tamat'; })[0]; if (tm) { try { W.MyPolitikSFX.sorak(); } catch (e) { /* tiada bunyi */ } }
     if (tm && tm.grad && W.NusaGelaran3D && W.NusaGelaran3D.konvo) { try { if (await W.NusaGelaran3D.konvo(tm.grad)) { r.peristiwa = r.peristiwa.filter(function (z) { return z !== tm; }); tm = null; } } catch (e) { /* modal biasa */ } }   // v16.53 (baris 165)
@@ -95,6 +103,7 @@
     var b = ev.target && ev.target.closest ? ev.target.closest('[data-pfk]') : null; if (!b || b.disabled) { return; } var a = b.getAttribute('data-pfk').split(':'), R = function () { if (U().render) { U().render(); } };
     if (a[0] === 'tab') { U().gotoTab('tindakan'); } else if (a[0] === 'kursus') { plh.kursus = a[1] || null; plh.uni = null; R(); } else if (a[0] === 'sek') { plh.sek = a[1]; plh.uni = null; R(); } else if (a[0] === 'uni') { plh.uni = a[1]; if (plh.bayar === 'biasiswa') { plh.bayar = 'pinjaman'; } R(); } else if (a[0] === 'bayar') { plh.bayar = a[1]; R(); }
     else if (a[0] === 'daftar') { lapor(M.daftar(plh.kursus, plh.uni, plh.bayar)); } else if (a[0] === 'ij') { lapor(M.pilihIjazah(plh.kursus, a[1])); } else if (a[0] === 'buat') { lapor(M.tindak(a[1])); } else if (a[0] === 'mohon') { lapor(M.mohonKerja(a[1], a[2])); if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } }
+    else if (a[0] === 'pasukan') { lapor(W.MyPolitikBeruniform.mohon(a[1])); if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } }
     else if (a[0] === 'naik' || a[0] === 'tukar') { lapor(a[0] === 'naik' ? M.naikPangkat() : M.tukarSyarikat()); if (W.MyPolitikUndo && W.MyPolitikUndo.rawak) { W.MyPolitikUndo.rawak(); } }
     else if (a[0] === 'jemput') {
       if (a[1] === 'tolak') { lapor(M.tolakJemputan()); return; }

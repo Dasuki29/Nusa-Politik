@@ -104,6 +104,7 @@
       if (pj) { tambah('kos', 'Ansuran pinjaman peribadi', -Math.min(pj.ansuran, pj.baki), 'baki ' + rmTeks(pj.baki)); }
     }
     cuba(function () { var SM = modul('MyPolitikSampingan', 'sampingan.js'), r = SM && SM.ringkasan(p); if (r && r.pendapatan) { tambah('labur', 'Pulangan pelaburan sampingan', r.pendapatan, 'anggaran', { sayap: true }); } });
+    cuba(function () { var BU = modul('MyPolitikBeruniform', 'beruniform.js'), bp = BU ? BU.pencen(p) : 0; if (bp) { tambah('gaji', 'Pencen pasukan beruniform', bp); } });   // v17.47
     cuba(function () { var KT = modul('MyPolitikKerjaTambahan', 'kerja-tambahan.js'), kt = KT ? KT.jangka(p) : null; if (kt && kt.kerja) { tambah('kerjaya', 'Kerja sampingan', kt.kerja.rm, kt.kerja.nama); } if (kt && kt.niaga) { tambah('labur', 'Perniagaan kecil', kt.niaga, 'anggaran'); } });   // v17.45 (baris 461)
     var HT = modul('MyPolitikHarta', 'harta.js'), hr = HT && HT.ringkasan ? cuba(function () { return HT.ringkasan(p); }) : null;
     if (hr) {

@@ -8164,6 +8164,20 @@ ujian('v17.46 baris 262: peruntukan lebih besar, keutamaan, projek besar, lapora
   for (let i = 0; i < 10; i++) { maju(); } P.tetap({ bulan: 12, kawasan: Object.assign({}, L().kawasan, { keluhan: [], belanja: Math.round(L().kawasan.terima * 0.9) }) }); const ig = g.MyPolitikIntegriti.getIntegriti(L()).skor; m = maju(); betul(/Integriti \+2/.test(m), m); sama(g.MyPolitikIntegriti.getIntegriti(L()).skor, Math.min(100, ig + 2)); betul(K.tetapAgih(K.CONFIG.AGIH).ok, 'tahun baharu');
 });
 
+ujian('v17.47 baris 275: polis dan tentera: umur, latihan, pangkat, bersara, gelaran (B), pencen, politik', () => {
+  const M = g.MyPolitikProfesional, B = g.MyPolitikBeruniform, G = g.MyPolitikGelaran, L = () => S.loadPlayer(), R = (n) => ({ rng: () => n });
+  const mula = (umur, pro) => { P.daftar({ umur: umur, nama: 'Ahmad bin Ali' }); const p = L(); p.mulaBebas = true; S.savePlayer(M.mulakan(p, 'pelajar')); P.tetap({ pro: Object.assign({}, L().pro, pro || {}), ap: 10, umur: umur }); };
+  Object.keys(B.CONFIG.PANGKAT).forEach((k) => { betul(B.CONFIG.PANGKAT[k].length >= 4, k); B.CONFIG.PANGKAT[k].forEach((z, i) => betul(z[0] && z[1] && B.gaji('u_' + k, i) > 0, k + i)); });
+  mula(19); betul(M.aktif(L())); sama(B.senarai(L()).length, 4); sama(B.senarai(L())[0].pangkat, 'Konstabel'); let r = B.mohon('polis', R(0.99)); betul(r.ok && !r.jaya); betul(/semula/.test(B.semak(L(), 'polis'))); r = B.mohon('darat', R(0)); betul(r.jaya, r.ralat); sama(L().pro.fasa, 'latihan'); sama(B.gelaran(L()), '', 'tiada pangkat semasa latihan'); betul(/latihan/.test(M.semakPolitik ? M.semakPolitik(L()) : M.keadaan(L()).politik)); betul(M.keadaan(L()).tindakan.some((z) => z.id === 'kawad')); sama(M.keadaan(L()).tangga, null);
+  /* gagal latihan kemudian lulus */
+  const w = () => L().pro.kerja, giliran = () => { const n = M.prosesGiliran(R(0.9)); P.tetap({ ap: 10 }); return n.peristiwa.map((z) => z.mesej).join(' '); }; giliran(); betul(/mengulang/.test(giliran())); sama(w().latih.bulan, 0); ['cergas', 'kawad', 'cergas', 'kawad'].forEach((z) => betul(M.tindak(z).ok, z)); giliran(); betul(/Tamat latihan/.test(giliran())); sama(L().pro.fasa, 'kerja'); sama(B.gelaran(L()), 'Pbt'); sama(w().gaji, 2200); betul(/^Pbt Ahmad/.test(G.awalan(L()) + L().nama));
+  /* pangkat ikut tempoh khidmat */
+  betul(/Syarat/.test(M.keadaan(L()).tangga.naik.sebab)); const tk = (b, a) => P.tetap({ ap: 10, pro: Object.assign({}, L().pro, { kerja: Object.assign({}, w(), { bulan: b, prestasi: 80, arasBulan: 60 }, a) }) }); tk(60); let n = M.keadaan(L()).tangga.naik; sama(n.syarat.length, 2); sama(n.sebab, ''); betul(M.naikPangkat(R(0)).jaya); sama(B.gelaran(L()), 'Kpl');
+  /* pegawai: bersara selepas 10 tahun: pencen dan (B) */
+  mula(24, { akademik: [{ tahap: 'ijazah', kursus: 'selamat', uni: 'um', pngk: 3.4, tahun: 2029 }], fasa: 'rehat' }); r = B.mohon('polis', R(0)); betul(r.jaya, r.ralat); P.tetap({ pro: Object.assign({}, L().pro, { fasa: 'kerja', kerja: { id: 'u_polis_p', sektor: 'awam', gaji: 7500, aras: 2, bulan: 132, prestasi: 70, mula: 2026 } }) }); sama(M.gelaran(L()), 'DSP'); betul(M.masukPolitik().ok); sama(B.gelaran(L()), 'DSP (B)'); betul(/^DSP \(B\) Ahmad/.test(G.awalan(L()) + L().nama)); sama(L().pro.kerja, null); betul(B.pencen(L()) >= 1800, String(B.pencen(L()))); const m0 = L().myr; B.prosesBulan(); sama(L().myr - m0, B.pencen(L())); betul(JSON.stringify(g.MyPolitikPendapatan.penyata(L())).includes('beruniform')); sama(B.bonusKempen(L()), 2); betul(B.setSorok(true).ok); sama(B.gelaran(L()), ''); betul(!/DSP/.test(G.awalan(L())));
+  mula(30); betul(B.senarai(L()).every((z) => /^Umur/.test(z.sebab)), 'had umur'); P.tetap({ pro: null }); sama(B.gelaran(L()), ''); sama(B.prosesBulan().peristiwa.length, 0);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

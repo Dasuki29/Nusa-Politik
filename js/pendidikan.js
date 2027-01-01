@@ -357,6 +357,7 @@
     if (!p || !a) { return []; }
     var d = getPendidikan(p), ti = indeks(d.tahap), pr = a.constituencyType, out = [], tambah = function (n, teks) { if (n) { out.push({ n: n, teks: teks }); } };
     if (pr === 'URBAN') { tambah(ti >= indeks('sarjana') ? 2 : ti >= indeks('ijazah') ? 1 : 0, 'pendidikan tinggi (bandar)'); }
+    var BUk = p.pro && p.pro.pangkat ? modul('MyPolitikBeruniform', 'beruniform.js') : null; if (BUk) { tambah(BUk.bonusKempen(p), 'bekas pasukan beruniform'); }   // v17.47
     var ins = instDimiliki(p);
     if (ins.some(function (i) { return i.tempatan; })) { tambah(1, 'alumni universiti tempatan'); }
     if (pr === 'URBAN' && ins.some(function (i) { return i.bandar; })) { tambah(1, 'alumni universiti swasta'); }

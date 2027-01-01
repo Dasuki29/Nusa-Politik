@@ -266,6 +266,7 @@
     var KR = modul('MyPolitikKerabat', 'kerabat.js'), kt = KR && KR.gelaranPemain ? KR.gelaranPemain(p) : ''; if (kt) { bah.push(kt); }   // v14.93: keturunan selepas gelaran kurniaan
     var ul = d.ulama ? senaraiUlama(p) : []; if (ul.indexOf(d.ulama) >= 0) { bah.push(d.ulama); }   // v16.30 (maklum balas baris 128)
     var IBd = modul('MyPolitikIbadah', 'ibadah.js'), hj = IBd ? IBd.gelaran(p) : ''; if (hj) { bah.push(hj); }   // v17.29 (baris 250)
+    var BUg = p.pro ? modul('MyPolitikBeruniform', 'beruniform.js') : null, pkt = BUg ? BUg.gelaran(p) : ''; if (pkt) { bah.unshift(pkt); }   // v17.47 (baris 275)
     bah = bah.filter(Boolean);
     return bah.length ? bah.join(' ') + ' ' : '';
   }

@@ -78,6 +78,7 @@
     });
     h += '</ul>';
     var sU = GL && GL.senaraiUlama ? GL.senaraiUlama(p) : [], uK = p.gelaran && p.gelaran.ulama || ''; if (sU.length) { h += '<p class="kp2-l">Panggilan agama</p><div class="kp2-kad"><div class="pc-cip" role="group">' + [''].concat(sU).map(function (u) { return '<button type="button" class="pc-c' + (uK === u ? ' is-on' : '') + '" aria-pressed="' + (uK === u) + '" data-gelaran-ulama="' + u + '">' + (u || 'Tiada') + '</button>'; }).join('') + '</div></div>'; }   // v16.30
+    var BUs = W.MyPolitikBeruniform; if (BUs && BUs.bekas(p)) { var sr = !!p.pro.pangkat.sorok; h += '<div class="prkl-act"><div><b>🎖️ <span>Pangkat bersara</span></b><small>' + (sr ? 'Disembunyikan daripada nama.' : 'Dipaparkan di hadapan nama.') + '</small></div><button type="button" class="btn btn--sm" data-pangkat-sorok="' + (sr ? 0 : 1) + '">' + (sr ? 'Paparkan' : 'Sembunyikan') + '</button></div>'; }   // v17.47
     var tl = !!(p.gelaran && p.gelaran.tolak); h += '<div class="prkl-act"><div><b>' + (tl ? '🚫 Menolak gelaran baharu' : '🎖️ Menerima gelaran baharu') + '</b><small>Gelaran sedia ada tidak berubah.</small></div><button type="button" class="btn btn--sm" data-gelaran-tolak="' + (tl ? 0 : 1) + '">' + (tl ? 'Terima semula' : 'Tolak gelaran') + '</button></div>';   // v16.29
     if (r.semuaNegeri.length) {                                                                          // v14.55: semua gelaran negeri + Gelaran Utama
       h += '<h3 style="margin:10px 0 4px;font-size:.9rem">🗺️ Gelaran Saya</h3><ul style="list-style:none;padding:0;margin:6px 0">';
@@ -111,6 +112,7 @@
   (function () { var g = W.document.createElement('style'); g.textContent = '.gl-sebab{margin:2px 0 6px 26px;padding:5px 9px;font-size:.84rem;border-left:4px solid var(--warning,#d98b06);background:var(--bg-elev-1,#fffdf0)}#kad-gelaran{scroll-margin-top:84px}'; W.document.head.appendChild(g); })();
   W.document.addEventListener('click', function (ev) {                                          // v16.29: tolak gelaran baharu
     var gu = ev.target.closest ? ev.target.closest('[data-gelaran-ulama]') : null; if (gu && GL && GL.setUlama) { var ru = GL.setUlama(gu.getAttribute('data-gelaran-ulama')); toast(ru.ok ? ru.mesej : ru.ralat, ru.ok ? 'ok' : 'ralat'); if (ru.ok) { segarkan(); } return; }   // v16.30
+    var ps = ev.target.closest ? ev.target.closest('[data-pangkat-sorok]') : null; if (ps) { var rs = W.MyPolitikBeruniform.setSorok(ps.getAttribute('data-pangkat-sorok') === '1'); toast(rs.ok ? rs.mesej : rs.ralat, rs.ok ? 'ok' : 'ralat'); segarkan(); return; }
     var gt = ev.target.closest ? ev.target.closest('[data-gelaran-tolak]') : null; if (!gt || !GL || !GL.setTolak) { return; } var r = GL.setTolak(gt.getAttribute('data-gelaran-tolak') === '1'); toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); if (r.ok) { segarkan(); }
   });
   W.document.addEventListener('click', function (ev) {                                          // v14.55: pilih Gelaran Utama

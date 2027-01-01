@@ -23,6 +23,7 @@
   function modul(nama, fail) { if (root[nama]) { return root[nama]; } try { if (typeof require === 'function') { return require('./' + fail); } } catch (e) { /* tiada */ } return null; }
   function S() { return modul('MyPolitikSave', 'save.js'); }
   function KP() { return modul('MyPolitikKampus', 'kampus.js'); }
+  function BU() { return modul('MyPolitikBeruniform', 'beruniform.js'); }   // v17.47: polis dan tentera
   /** v16.53: Sarjana Muda: giliran 2 bulan, 3 giliran satu semester, 6 AP. Selainnya 3 bulan, 2 giliran, 5 AP. */
   function tempo(x) { var u = !!(x && x.fasa === 'belajar' && x.belajar && x.belajar.tahap === 'ijazah'); return { siswa: u, bulan: u ? 2 : CONFIG.BULAN, bahagian: u ? 3 : 2, ap: u ? 6 : CONFIG.AP }; }
   function PD() { return modul('MyPolitikPendidikan', 'pendidikan.js'); }
@@ -48,6 +49,8 @@
       gigih: { ikon: '💪', nama: 'Tumpukan kerja', ap: 2, kesan: 'Prestasi +7', maks: 2, fasa: 'kerja', prestasi: 7, stres: 3 },
       kenal: { ikon: '🤝', nama: 'Bina kenalan', ap: 1, kesan: 'Kenalan +5', maks: 2, fasa: 'semua', kenalan: 5 },
       khidmat: { ikon: '🙋', nama: 'Kerja sukarela', ap: 2, kesan: 'Reputasi +1', maks: 1, fasa: 'semua', reputasi: 1 },
+      cergas: { ikon: '🏃', nama: 'Latihan kecergasan', ap: 2, kesan: 'Kecergasan +9', maks: 2, fasa: 'latihan', latih: 'cergas', naik: 9, stres: 2 },
+      kawad: { ikon: '🥁', nama: 'Kawad dan disiplin', ap: 2, kesan: 'Disiplin +9', maks: 2, fasa: 'latihan', latih: 'disiplin', naik: 9, stres: 2 },
       rehat: { ikon: '🛌', nama: 'Berehat', ap: 1, kesan: 'Stres −8', maks: 2, fasa: 'semua', stres: -8 }
     }
   };
@@ -108,7 +111,7 @@
   var KATEGORI = { doktor: 'kesihatan', bank: 'ekonomi', akauntan: 'ekonomi', jurutera: 'infra', arkitek: 'infra', guru: 'pendidikan', tani: 'ekonomi', jualan: 'ekonomi', jururawat: 'kesihatan', pelancongan: 'ekonomi', diplomatik: 'ekonomi', it: 'infra', peguam: 'integriti' };
   var TAHAP = { ijazah: 'Ijazah Sarjana Muda', sarjana: 'Sarjana', phd: 'PhD' };
   function cariK(k) { return KURSUS.filter(function (x) { return x.kod === k; })[0] || null; }
-  function cariJ(k) { return KERJA.filter(function (x) { return x.id === k; })[0] || null; }
+  function cariJ(k) { return KERJA.filter(function (x) { return x.id === k; })[0] || (/^u_/.test(String(k)) && BU() ? BU().kerja(k) : null); }
   function cariU(k) { var u = UNI.filter(function (x) { return x.kod === k; })[0]; if (!u) { return null; } var i = PD().cariInstitusi(k); return Object.assign({}, i, u); }
 
   function get(p) { var x = p && p.pro && typeof p.pro === 'object' ? salin(p.pro) : null; if (!x) { return null; } x.guna = x.guna || {}; x.tolak = x.tolak || {}; x.akademik = x.akademik || []; x.riwayat = x.riwayat || []; padanIjazah(p, x); return x; }
@@ -175,13 +178,14 @@
   function tindak(id) {
     var p = S().loadPlayer(), e = semakTindak(p, id), T = CONFIG.TINDAKAN[id]; if (e) { return { ok: false, ralat: e }; } var x = get(p), kes = { ap: -T.ap }; x.guna[id] = (x.guna[id] || 0) + 1;
     if (T.kenalan) { x.kenalan = clamp(x.kenalan + T.kenalan, 0, 100); } if (T.lama) { x.pengalaman += T.lama; } if (T.myr) { kes.myr = T.myr; } if (T.ip) { kes.ip = T.ip; } if (T.reputasi) { kes.reputasi = T.reputasi; } if (T.prestasi) { x.kerja.prestasi = clamp(x.kerja.prestasi + T.prestasi, 0, 100); }
+    if (T.latih) { x.kerja.latih[T.latih] = clamp(x.kerja.latih[T.latih] + T.naik, 0, 100); }
     if (id === 'studi') { x.belajar.studi++; } if (id === 'sambil') { x.belajar.sambil++; }
     var r = simpan(x, kes, ['pro_' + id, T.nama]); if (r.ok && T.stres) { var ST = modul('MyPolitikStres', 'stress.js'); if (ST && ST.laras) { ST.laras({ stress: T.stres }); } } return r.ok ? { ok: true, mesej: T.nama + ': ' + T.kesan + '.' } : { ok: false, ralat: r.ralat };
   }
 
   /* ---------- kerja ---------- */
-  function namaAras(id, sektor, a) { var j = cariJ(id); return !j ? 'Kerja' : a > 0 ? (NAMA_ARAS[id + sektor] || NAMA_ARAS[sektor])[a - 1] : j.nama; }
-  function gajiAras(id, sektor, a) { var j = cariJ(id), T = CONFIG.TANGGA[a], sk = clamp(((j && j[sektor]) || 3000) / (sektor === 'awam' ? 3300 : 3900), 0.75, 1.3); return T ? Math.round(T.gaji[sektor] * sk / 100) * 100 : 0; }
+  function namaAras(id, sektor, a) { var j = cariJ(id); if (j && j.uniform) { return BU().nama(id, a || 0); } return !j ? 'Kerja' : a > 0 ? (NAMA_ARAS[id + sektor] || NAMA_ARAS[sektor])[a - 1] : j.nama; }
+  function gajiAras(id, sektor, a) { if (/^u_/.test(id) && BU()) { return BU().gaji(id, a); } var j = cariJ(id), T = CONFIG.TANGGA[a], sk = clamp(((j && j[sektor]) || 3000) / (sektor === 'awam' ? 3300 : 3900), 0.75, 1.3); return T ? Math.round(T.gaji[sektor] * sk / 100) * 100 : 0; }
   /** Pekerja berpengalaman masuk satu aras di bawah aras tertinggi yang pernah dipegang dalam kerja yang sama. */
   function arasMasuk(x, id) { return Math.max(0, x.riwayat.concat(x.kerja ? [x.kerja] : []).reduce(function (m, z) { return z.id === id ? Math.max(m, z.aras || 0) : m; }, 0) - 1); }
   function syarikat(p, id, sektor, elak) { if (sektor === 'awam') { return ''; } var L = (SYARIKAT[id] || SYARIKAT.lain).filter(function (z) { return z !== elak; }); return L[Math.floor(S().rngBerbenih([p.id, 'syk', id, idx(p)].join('|'))() * L.length)]; }
@@ -196,23 +200,24 @@
       ['awam', 'swasta'].forEach(function (s) { if (!j[s]) { return; } var L = j.lama && j.lama[s] || 0, e = L > x.pengalaman ? 'Perlu pengalaman ' + L + ' bulan' : j.pngk && t.pngk < j.pngk ? 'Perlu PNGK ' + j.pngk.toFixed(1) : x.kerja && x.kerja.id === j.id && x.kerja.sektor === s ? 'Kerja sekarang' : (x.tolak[j.id + s] || 0) > idx(p) ? 'Cuba lagi giliran depan' : ''; o.push({ id: j.id, sektor: s, nama: namaAras(j.id, s, arasMasuk(x, j.id)), ikon: j.ikon, gaji: gajiMula(p, j, s), peluang: peluang(p, j, s), sebab: e }); });
     }); return o;
   }
-  function semakMohon(p, id, s) { var x = get(p); if (!aktif(p)) { return 'Tidak berkenaan.'; } if (x.fasa === 'belajar') { return 'Habiskan pengajian dahulu.'; } if (x.pilih) { return 'Pilih ijazah anda dahulu.'; } var j = jawatan(p).filter(function (z) { return z.id === id && z.sektor === s; })[0]; return !j ? 'Anda belum layak.' : j.sebab ? j.sebab : (Number(p.ap) || 0) < 1 ? 'AP tidak mencukupi.' : ''; }
+  function semakMohon(p, id, s) { var x = get(p); if (!aktif(p)) { return 'Tidak berkenaan.'; } if (x.fasa === 'latihan') { return 'Tamatkan latihan dahulu.'; } if (x.fasa === 'belajar') { return 'Habiskan pengajian dahulu.'; } if (x.pilih) { return 'Pilih ijazah anda dahulu.'; } var j = jawatan(p).filter(function (z) { return z.id === id && z.sektor === s; })[0]; return !j ? 'Anda belum layak.' : j.sebab ? j.sebab : (Number(p.ap) || 0) < 1 ? 'AP tidak mencukupi.' : ''; }
   function mohonKerja(id, s, o) {
     var p = S().loadPlayer(), e = semakMohon(p, id, s); if (e) { return { ok: false, ralat: e }; } var x = get(p), j = jawatan(p).filter(function (z) { return z.id === id && z.sektor === s; })[0], ya = rng(p, 'kerja' + id + s, o)() * 100 < j.peluang;
     if (ya) { var am = arasMasuk(x, id), sy = syarikat(p, id, s, x.kerja && x.kerja.syk); if (x.kerja) { tamatKerja(x, p, 'Bertukar kerja'); } x.kerja = { id: id, sektor: s, gaji: j.gaji, aras: am, syk: sy, bulan: 0, prestasi: CONFIG.KERJA.prestasi, mula: p.tahun }; x.fasa = 'kerja'; } else { x.tolak[id + s] = idx(p) + CONFIG.BULAN; }
     var r = simpan(x, { ap: -1 }, ['pro_kerja', (ya ? 'Diterima bekerja: ' : 'Temu duga gagal: ') + j.nama], ya ? { careerBackground: cariJ(id).bg } : null); return r.ok ? { ok: true, jaya: ya, mesej: ya ? 'Tahniah! Anda diterima sebagai ' + j.nama + ' dengan gaji RM ' + j.gaji.toLocaleString('en') + '.' : 'Temu duga ' + j.nama + ' tidak berjaya.' } : { ok: false, ralat: r.ralat };
   }
-  function tamatKerja(x, p, sebab) { var k = x.kerja; if (!k) { return; } x.riwayat = x.riwayat.concat([{ id: k.id, sektor: k.sektor, mula: k.mula, tamat: p.tahun, gaji: k.gaji, aras: k.aras || 0, sebab: sebab }]).slice(-8); x.kerja = null; }
+  function tamatKerja(x, p, sebab) { var k = x.kerja; if (!k) { return; } if (k.id.indexOf('u_') === 0 && BU()) { BU().bersara(x); } x.riwayat = x.riwayat.concat([{ id: k.id, sektor: k.sektor, mula: k.mula, tamat: p.tahun, gaji: k.gaji, aras: k.aras || 0, sebab: sebab }]).slice(-8); x.kerja = null; }
   function letak() { var p = S().loadPlayer(), x = get(p); if (!aktif(p) || !x.kerja) { return { ok: false, ralat: 'Anda tidak bekerja.' }; } tamatKerja(x, p, 'Meletak jawatan'); x.fasa = 'rehat'; var r = simpan(x, {}, ['pro_letak', 'Meletak jawatan']); return r.ok ? { ok: true, mesej: 'Anda meletak jawatan.' } : { ok: false, ralat: r.ralat }; }
   function berhenti() { var p = S().loadPlayer(), x = get(p); if (!aktif(p) || x.fasa !== 'belajar') { return { ok: false, ralat: 'Tiada pengajian.' }; } x.belajar = null; x.fasa = tertinggi(x) ? 'rehat' : 'mohon'; var r = simpan(x, {}, ['pro_berhenti', 'Berhenti belajar']); return r.ok ? { ok: true, mesej: 'Anda berhenti belajar.' } : { ok: false, ralat: r.ralat }; }
 
   /* ---------- tangga kerjaya (v16.52) ---------- */
   /** Tangga kerja sekarang: { aras, syarikat, senarai:[{ aras, nama, bulan, gaji, sarjana, keadaan }], naik:{ nama, syarat:[{ nama, kini, perlu, lulus }], peluang, sebab }, tukar:{ gaji, sebab } } */
   function tangga(p) {
-    var x = get(p), w = x && x.kerja; if (!w) { return null; } var a = w.aras || 0, T = CONFIG.TANGGA, P = CONFIG.PANGKAT, K = CONFIG.TUKAR, dg = tertinggi(x), maks = dg ? 4 : 1, L = [];
-    for (var i = 0; i <= maks; i++) { L.push({ aras: i, nama: namaAras(w.id, w.sektor, i), bulan: T[i] ? T[i].bulan : 0, gaji: T[i] ? gajiAras(w.id, w.sektor, i) : 0, sarjana: !!(T[i] && T[i].sarjana), keadaan: i < a ? 'siap' : i === a ? 'kini' : 'kunci' }); }
+    var x = get(p), w = x && x.kerja; if (!w) { return null; } var a = w.aras || 0, T = CONFIG.TANGGA, P = CONFIG.PANGKAT, K = CONFIG.TUKAR, dg = tertinggi(x), uf = /^u_/.test(w.id) && BU() ? BU() : null, maks = uf ? uf.maks(w.id) : dg ? 4 : 1, L = []; if (w.latih) { return null; }
+    for (var i = 0; i <= maks; i++) { L.push({ aras: i, nama: namaAras(w.id, w.sektor, i), bulan: uf ? uf.CONFIG.BULAN[i] : T[i] ? T[i].bulan : 0, gaji: T[i] ? gajiAras(w.id, w.sektor, i) : 0, sarjana: !uf && !!(T[i] && T[i].sarjana), keadaan: i < a ? 'siap' : i === a ? 'kini' : 'kunci' }); }
     var n = null; if (a < maks) {
-      var z = T[a + 1], sy = [{ kod: 'bulan', nama: 'Pengalaman', kini: x.pengalaman, perlu: z.bulan }, { kod: 'prestasi', nama: 'Prestasi kerja', kini: w.prestasi, perlu: z.prestasi }, { kod: 'kenalan', nama: 'Kenalan', kini: x.kenalan, perlu: z.kenalan }]; if (z.sarjana) { sy.push({ kod: 'sarjana', nama: 'Ijazah Sarjana', kini: dg && dg.tahap !== 'ijazah' ? 1 : 0, perlu: 1 }); }
+      var z = T[a + 1], sy = [{ kod: 'bulan', nama: 'Pengalaman', kini: x.pengalaman, perlu: z.bulan }, { kod: 'prestasi', nama: 'Prestasi kerja', kini: w.prestasi, perlu: z.prestasi }, { kod: 'kenalan', nama: 'Kenalan', kini: x.kenalan, perlu: z.kenalan }]; if (uf) { sy = [{ kod: 'bulan', nama: 'Tempoh khidmat', kini: w.bulan, perlu: uf.CONFIG.BULAN[a + 1] }, { kod: 'prestasi', nama: 'Prestasi kerja', kini: w.prestasi, perlu: uf.CONFIG.PRESTASI }]; z = { prestasi: uf.CONFIG.PRESTASI, kenalan: 30 }; }
+      if (z.sarjana) { sy.push({ kod: 'sarjana', nama: 'Ijazah Sarjana', kini: dg && dg.tahap !== 'ijazah' ? 1 : 0, perlu: 1 }); }
       sy.forEach(function (q) { q.lulus = q.kini >= q.perlu; }); var tg = (w.cubaLagi || 0) > idx(p), kr = a > 0 && (w.arasBulan == null ? w.bulan : w.arasBulan) < P.minBulan;
       n = { nama: L[a + 1].nama, gaji: Math.max(L[a + 1].gaji, Math.round(w.gaji * 1.12 / 100) * 100), syarat: sy, peluang: Math.round(clamp(P.asas + (w.prestasi - z.prestasi) + (x.kenalan - z.kenalan) / 2, 25, 95)), sebab: sy.some(function (q) { return !q.lulus; }) ? 'Syarat belum cukup.' : kr ? 'Kekal sekurang-kurangnya setahun dalam jawatan ini dahulu.' : tg ? 'Cuba lagi kemudian.' : (Number(p.ap) || 0) < P.ap ? 'AP tidak mencukupi.' : '' };
     }
@@ -283,12 +288,13 @@
           ev.push({ jenis: 'pro_tamat', grad: { tahap: b.tahap, kursus: cariK(b.kursus).nama, uni: u.nama, pngk: pg, reputasi: rp }, mesej: '🎓 Tahniah! Anda menamatkan pengajian dengan PNGK ' + pg.toFixed(2) + '. Reputasi +' + rp + '.' });
         } else { b.sem++; var ky = bayarSem(x, p); if (ky.myr) { kes.myr = (kes.myr || 0) + ky.myr; } }
       }
+    } else if (x.fasa === 'latihan' && x.kerja && x.kerja.latih && BU()) { ev = ev.concat(BU().giliranLatih(x, C.BULAN));   // v17.47
     } else if (x.fasa === 'kerja' && x.kerja) {
       var w = x.kerja, K = C.KERJA; w.bulan += C.BULAN; w.arasBulan = (w.arasBulan == null ? w.bulan - C.BULAN : w.arasBulan) + C.BULAN; x.pengalaman += C.BULAN; w.prestasi = clamp(w.prestasi - K.susut, 0, 100);
       if (w.bulan % 12 === 0) { var nk = K.naik + (w.prestasi - 50) / 100 * 0.06, lm = w.gaji; if (w.sektor === 'awam') { nk = Math.min(nk, 0.045); } nk = Math.max(0, nk); w.gaji = Math.round(w.gaji * (1 + nk) / 10) * 10; if (w.gaji > lm) { ev.push({ jenis: 'pro', mesej: '💵 Kenaikan gaji tahunan: RM ' + lm.toLocaleString('en') + ' kepada RM ' + w.gaji.toLocaleString('en') + '.' }); } }
       if (w.sektor === 'swasta' && r() < (w.prestasi < K.buang.ambang ? K.buang.p : K.asasBuang)) { tamatKerja(x, p, 'Diberhentikan'); x.fasa = 'rehat'; ev.push({ jenis: 'pro', mesej: '📦 Syarikat mengurangkan pekerja dan anda diberhentikan. Cari kerja baharu.' }); }
     }
-    var Jm = C.JEMPUT; if (!x.jemput && x.kerja && x.pengalaman >= Jm.bulan && x.kenalan >= Jm.kenalan && idx(p) >= (x.jemputTunggu || 0) && r() < Jm.p + (x.kerja.aras || 0) * 0.1) { var Lj = partiSesuai(p); if (Lj.length) { var jp = Lj[Math.floor(r() * Lj.length)]; x.jemput = { ke: jp.kod, i: idx(p) }; ev.push({ jenis: 'pro_jemput', mesej: '🤝 Ketua Bahagian setempat menjemput anda menyertai partinya.' }); } }
+    var Jm = C.JEMPUT; if (!x.jemput && x.kerja && x.fasa !== 'latihan' && x.pengalaman >= Jm.bulan && x.kenalan >= Jm.kenalan && idx(p) >= (x.jemputTunggu || 0) && r() < Jm.p + (x.kerja.aras || 0) * 0.1) { var Lj = partiSesuai(p); if (Lj.length) { var jp = Lj[Math.floor(r() * Lj.length)]; x.jemput = { ke: jp.kod, i: idx(p) }; ev.push({ jenis: 'pro_jemput', mesej: '🤝 Ketua Bahagian setempat menjemput anda menyertai partinya.' }); } }
     if (x.hutang > 0 && x.kerja) { var by = Math.min(x.hutang, Math.round(x.kerja.gaji * C.BAYAR_BALIK * C.BULAN), Math.max(0, Number(p.myr) || 0)); if (by > 0) { x.hutang -= by; kes.myr = (kes.myr || 0) - by; if (x.hutang <= 0) { ev.push({ jenis: 'pro', mesej: '🎉 Pinjaman pendidikan selesai dibayar.' }); } } }
     kes.ap = tempo(x).ap - (Number(p.ap) || 0); simpan(x, kes, ev.length ? ['pro_giliran', ev[ev.length - 1].mesej] : null, patch); return { peristiwa: ev };
   }
@@ -305,12 +311,12 @@
   }
 
   /* ---------- masuk politik ---------- */
-  function semakPolitik(p) { var x = get(p), H = modul('MyPolitikHayat', 'hayat.js'), u = H && H.umurSemasa ? H.umurSemasa(p) : 99; return !aktif(p) ? 'Tidak berkenaan.' : x.fasa === 'belajar' ? 'Habiskan atau hentikan pengajian dahulu.' : x.pilih ? 'Pilih ijazah anda dahulu.' : u < 18 ? 'Umur minimum 18 tahun.' : ''; }
+  function semakPolitik(p) { var x = get(p), H = modul('MyPolitikHayat', 'hayat.js'), u = H && H.umurSemasa ? H.umurSemasa(p) : 99; return !aktif(p) ? 'Tidak berkenaan.' : x.fasa === 'belajar' ? 'Habiskan atau hentikan pengajian dahulu.' : x.fasa === 'latihan' ? 'Tamatkan latihan dahulu.' : x.pilih ? 'Pilih ijazah anda dahulu.' : u < 18 ? 'Umur minimum 18 tahun.' : ''; }
   /** Kesan menamatkan kehidupan sebelum politik (tidak menyimpan). Penjawat awam meletak jawatan; kerja swasta kekal. */
   function bekal(p) {
     var x = get(p), aw = !!(x.kerja && x.kerja.sektor === 'awam'), aras = x.kerja ? x.kerja.aras || 0 : 0; if (aw) { tamatKerja(x, p, 'Masuk politik'); } x.aktif = false; x.jemput = null; x.masuk = { tahun: p.tahun, bulan: p.bulan }; x.fasa = x.kerja ? 'kerja' : 'rehat';
     var bk = KP() ? KP().bekal(p) : { reputasi: 0, ip: 0 };
-    return { x: x, letak: aw, reputasi: bk.reputasi + Math.min(10, Math.floor(x.pengalaman / 24) + x.akademik.length + (aras >= 3 ? 2 : aras >= 1 ? 1 : 0)), ip: bk.ip + Math.round(x.kenalan / 2), akar: Math.min(10, Math.floor(x.pengalaman / 24)) };
+    return { x: x, letak: aw, reputasi: bk.reputasi + (BU() ? BU().bonusReputasi(x) : 0) + Math.min(10, Math.floor(x.pengalaman / 24) + x.akademik.length + (aras >= 3 ? 2 : aras >= 1 ? 1 : 0)), ip: bk.ip + Math.round(x.kenalan / 2), akar: Math.min(10, Math.floor(x.pengalaman / 24)) };
   }
   function masukPolitik() {
     var p = S().loadPlayer(), e = semakPolitik(p); if (e) { return { ok: false, ralat: e }; } var b = bekal(p), kes = { ip: b.ip }, ks = Object.assign({}, p.kesetiaan || {}); if (b.reputasi) { kes.reputasi = b.reputasi; } ks.akarUmbi = Math.max(0, (Number(ks.akarUmbi) || 0) - b.akar);
@@ -318,12 +324,12 @@
   }
   /** js/kerjaya.js: pendapatan kerjaya sebulan bagi pemain yang melalui laluan ini; null = guna formula lama. */
   function pendapatan(p) { var x = p && p.pro; if (!x) { return null; } if (x.kerja) { var j = cariJ(x.kerja.id); return { nama: j ? namaAras(x.kerja.id, x.kerja.sektor, x.kerja.aras || 0) : 'Kerja', jumlah: bersih(x.kerja.gaji), kasar: x.kerja.gaji }; } return { nama: aktif(p) && x.fasa === 'belajar' ? 'Pelajar' : 'Belum bekerja', jumlah: 0, kasar: 0 }; }
-  function gelaran(p) { var x = get(p); return !x ? '' : x.fasa === 'belajar' ? 'Pelajar Universiti' : x.kerja ? namaAras(x.kerja.id, x.kerja.sektor, x.kerja.aras || 0) : x.akademik.length ? 'Graduan' : 'Lepasan sekolah'; }
+  function gelaran(p) { var x = get(p); return !x ? '' : x.fasa === 'belajar' ? 'Pelajar Universiti' : x.fasa === 'latihan' ? 'Perekrut dalam latihan' : x.kerja ? namaAras(x.kerja.id, x.kerja.sektor, x.kerja.aras || 0) : x.akademik.length ? 'Graduan' : 'Lepasan sekolah'; }
   function keadaan(p) {
     var x = get(p); if (!x) { return null; } var b = x.belajar, k = b ? cariK(b.kursus) : null, u = b ? cariU(b.uni) : null;
     return Object.assign(x, { gelaran: gelaran(p), seterusnya: tahapSeterusnya(x), pngkMasuk: pngkMasuk(x), pngkKini: b ? pngk(x) : null, info: b ? { kursus: k.nama, ikon: k.ikon, uni: u.nama, tahap: TAHAP[b.tahap] } : null, kerjaInfo: x.kerja ? Object.assign({}, cariJ(x.kerja.id), x.kerja, { nama: namaAras(x.kerja.id, x.kerja.sektor, x.kerja.aras || 0), bersih: bersih(x.kerja.gaji) }) : null,
       tindakan: Object.keys(CONFIG.TINDAKAN).filter(function (id) { var T = CONFIG.TINDAKAN[id]; return x.fasa !== 'mohon' && !(x.fasa === 'rehat' && T.fasa !== 'semua') && (T.fasa === 'semua' || T.fasa === x.fasa) && !(id === 'mpp' && tempo(x).siswa); }).map(function (id) { var T = CONFIG.TINDAKAN[id]; return { id: id, ikon: T.ikon, nama: T.nama, ap: T.ap, kesan: T.kesan, sebab: semakTindak(p, id) }; }), politik: semakPolitik(p), tangga: tangga(p), jemputan: jemputan(p), tempo: tempo(x), kampus: KP() && KP().aktif(p) ? KP().keadaan(p) : null });
   }
-  return { CONFIG: CONFIG, KURSUS: KURSUS, UNI: UNI, KERJA: KERJA, TAHAP: TAHAP, cariK: cariK, cariU: cariU, cariJ: cariJ, aktif: aktif, get: get, mulakan: mulakan, universiti: universiti, bolehBiasiswa: bolehBiasiswa, semakDaftar: semakDaftar, daftar: daftar, pilihIjazah: pilihIjazah, semakTindak: semakTindak, tindak: tindak,
+  return { CONFIG: CONFIG, KURSUS: KURSUS, UNI: UNI, KERJA: KERJA, TAHAP: TAHAP, cariK: cariK, cariU: cariU, cariJ: cariJ, aktif: aktif, get: get, tamatKerja: tamatKerja, mulakan: mulakan, universiti: universiti, bolehBiasiswa: bolehBiasiswa, semakDaftar: semakDaftar, daftar: daftar, pilihIjazah: pilihIjazah, semakTindak: semakTindak, tindak: tindak,
     jawatan: jawatan, semakMohon: semakMohon, mohonKerja: mohonKerja, letak: letak, berhenti: berhenti, tangga: tangga, naikPangkat: naikPangkat, tukarSyarikat: tukarSyarikat, tempo: tempo, partiSesuai: partiSesuai, jemputan: jemputan, terimaJemputan: terimaJemputan, tolakJemputan: tolakJemputan, bekal: bekal, calonTerus: calonTerus, bonusLobi: bonusLobi, bersih: bersih, namaAras: namaAras, prosesGiliran: prosesGiliran, maju: maju, semakPolitik: semakPolitik, masukPolitik: masukPolitik, pendapatan: pendapatan, gelaran: gelaran, keadaan: keadaan };
 });

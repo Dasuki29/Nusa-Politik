@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.47 (2027-01-01)
+- Baris 275: js/beruniform.js (polis, tentera darat, laut, udara; anggota selepas SPM, pegawai selepas ijazah). Latihan enam bulan, pangkat ikut tempoh khidmat, gelaran "(B)", pencen selepas 10 tahun, Reputasi +5 dan kempen +2 apabila masuk politik.
+- Ujian: tools/ujian-beruniform.js, 1 ujian unit baharu.
+
 ## v17.46 (2027-01-01)
 - Baris 262: js/kawasan.js ADUN 1,500 -> 8,000, MP 3,000 -> 20,000; keutamaan empat kumpulan (sekali setahun), lima projek bulanan, laporan tahunan setiap Januari.
 - js/projek-kawasan.js: kos projek besar x4; projek yang sedang berjalan kekal peratus bayarannya.

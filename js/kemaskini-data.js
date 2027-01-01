@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.47', t:'2027-01-01', r:['Kerjaya polis dan tentera sebelum politik.','Police and military careers before politics.'], b:[
+      { i:'🎽', w:1, t:['Sertai polis atau tentera','Join the police or military'], d:['Mula sebagai Pelajar, kemudian mohon pada umur 18 hingga 28. Latihan enam bulan.','Start as a Student, then apply between ages 18 and 28. Six months of training.'] },
+      { i:'🎖️', w:1, t:['Pangkat kekal pada nama','Your rank stays on your name'], d:['Contoh: DSP (B) Ahmad. Boleh disembunyikan. Khidmat 10 tahun memberi pencen.','Example: DSP (B) Ahmad. You can hide it. Ten years of service earns a pension.'] }
+    ], f:[] },
     { v:'v17.46', t:'2027-01-01', r:['Peruntukan kawasan lebih besar dan perlu dilaporkan.','Bigger constituency allocations that must be reported.'], b:[
       { i:'🏛️', w:1, ke:'tindakan:kawasan', t:['Peruntukan dinaikkan','Allocations increased'], d:['ADUN RM 8,000, Ahli Parlimen RM 20,000 sebulan. Kos projek besar turut naik.','ADUN RM 8,000, MP RM 20,000 a month. Large project costs rise too.'] },
       { i:'🧮', w:1, ke:'tindakan:kawasan', t:['Keutamaan dan projek bulanan','Priorities and monthly projects'], d:['Bahagikan kepada empat kumpulan dan bina satu projek setiap bulan.','Split it among four groups and build one project every month.'] },
