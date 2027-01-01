@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.52', t:'2027-01-01', r:['Main semula dan kod simpanan baharu.','Replay and a new save code.'], b:[
+      { i:'🔁', w:1, t:['Main semula selepas meninggal dunia','Replay after death'], d:['Kembali ke titik 5 tahun lalu dalam slot baharu, atau sambung sebagai waris seperti biasa.','Go back to a point from up to 5 years ago in a new slot, or continue as an heir as before.'] },
+      { i:'💾', w:1, t:['Kod simpanan lebih pendek','Shorter save codes'], d:['Kod yang diubah akan membawa lencana Diubah suai. Kod dan fail lama masih boleh digunakan.','A changed code carries a Modified badge. Old codes and files still work.'] }
+    ], f:[] },
     { v:'v17.51', t:'2027-01-01', r:['Siaran langsung dan animasi pilihan raya.','Live broadcast and election animations.'], b:[
       { i:'🔴', w:1, t:['Sidang media secara langsung','Live press conferences'], d:['Wartawan dan anda bergerak di skrin. Penonton memberi reaksi ikut jawapan anda.','The reporter and you move on screen. Viewers react to your answers.'] },
       { i:'🎉', w:1, t:['Penamaan calon dan keputusan','Nomination and results'], d:['Babak pendek pada Hari Penamaan Calon, serta ketika menang atau kalah. Boleh dilangkau.','Short scenes on Nomination Day and when you win or lose. You can skip them.'] },

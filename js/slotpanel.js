@@ -32,7 +32,7 @@
   panel.innerHTML = '<div class="slp__kad"><div class="slp__kepala"><h2 id="slp-tajuk">Simpanan Permainan</h2><button type="button" class="slp__x" data-slp="tutup" aria-label="Tutup">×</button></div>' +
     '<p class="slp__nota" id="slp-nota">Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Simpanan disimpan dalam pelayar ini sahaja.</p><ul class="slp__senarai" id="slp-senarai"></ul>' +
     '<details class="slp__imp" id="slp-imp"><summary>📲 Import watak dari peranti lain</summary><p class="slp__nota" style="margin:6px 0 0">Di peranti lama: Menu → Pindah Career ke Peranti Lain → Salin Kod Simpanan atau Muat Turun Fail. Tampal kod di sini atau pilih fail.</p>' +
-    '<textarea id="slp-teks" rows="3" placeholder="NUSA1..." aria-label="Kod simpanan"></textarea><input type="file" id="slp-fail" accept=".json,application/json,text/plain" hidden>' +
+    '<textarea id="slp-teks" rows="3" placeholder="NUSA2..." aria-label="Kod simpanan"></textarea><input type="file" id="slp-fail" accept=".json,application/json,text/plain" hidden>' +
     '<div class="slp__btn"><button type="button" data-slp="pilihfail">📄 Pilih fail</button><button type="button" class="is-utama" data-slp="import" id="slp-btn-import" disabled>Import</button></div><p class="slp__semak" id="slp-semak" aria-live="polite"></p></details></div>';
   document.body.appendChild(panel);
 
@@ -48,7 +48,7 @@
       }
       var av = AV ? AV.svg(r.avatar, { saiz: 48 }) : '';
       var butiran = [r.kategori, r.umur !== null ? r.umur + ' tahun' : '', r.tahun + ', bulan ' + r.bulan].filter(Boolean).join(' · ');
-      return '<li class="slp__item' + (x.aktif ? ' is-aktif' : '') + '"><div class="slp__av">' + av + '</div><div class="slp__info"><b>' + esc(r.papar || r.nama) + tag + '</b><small>' + esc(r.tamat ? 'Kerjaya tamat · ' + r.jawatan : r.jawatan) + '</small><small>' + esc(butiran) + '</small></div>' +
+      return '<li class="slp__item' + (x.aktif ? ' is-aktif' : '') + '"><div class="slp__av">' + av + '</div><div class="slp__info"><b>' + esc(r.papar || r.nama) + tag + Sl.lencana(r, 'slp__tag') + '</b><small>' + esc(r.tamat ? 'Kerjaya tamat · ' + r.jawatan : r.jawatan) + '</small><small>' + esc(butiran) + '</small></div>' +
         '<div class="slp__btn"><button type="button" class="is-utama" data-slp="main" data-no="' + x.no + '">' + (r.tamat ? 'Lihat rumusan' : 'Main') + '</button><button type="button" class="is-bahaya" data-slp="padam" data-no="' + x.no + '">Padam</button></div></li>';
     }).join('');
   }
@@ -58,7 +58,7 @@
     var sm = document.getElementById('slp-semak'), bi = document.getElementById('slp-btn-import'), r = Sl.urai ? Sl.urai(teks) : { ok: false, ralat: 'Import tidak tersedia.' };
     dataImport = r.ok ? r.data : null; bi.disabled = !r.ok;
     if (!String(teks || '').trim()) { sm.textContent = ''; bi.disabled = true; return; }
-    sm.textContent = r.ok ? '✔ ' + r.ringkas.nama + ' · ' + r.ringkas.jawatan + ' · ' + r.ringkas.tahun + ', bulan ' + r.ringkas.bulan : '⚠️ ' + r.ralat;
+    sm.textContent = r.ok ? '✔ ' + r.ringkas.nama + ' · ' + r.ringkas.jawatan + ' · ' + r.ringkas.tahun + ', bulan ' + r.ringkas.bulan + (r.ringkas.diubah ? ' · ✏️ Diubah suai' : '') : '⚠️ ' + r.ralat;
   }
   function importWatak() {
     if (!dataImport) { return; }

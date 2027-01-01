@@ -2049,6 +2049,7 @@
       '<div class="legasi__butang"><button type="button" class="btn btn--gold" data-act="legasi-baharu">Main Semula (mula umur 18)</button> <a class="btn btn--ghost" href="' + INDEX_URL + '">Menu Utama</a></div>' +
       '<p class="legasi__nota">Simulasi permainan. Umur dan risiko kesihatan ialah angka permainan, bukan ramalan sebenar.</p>';
     if (W.MyPolitikKeluargaUI) { W.MyPolitikKeluargaUI.pasangLegasi(l, p); }   // v14.18: Teruskan Dinasti
+    if (W.NusaTitikBalikUI && !(LAT && LAT.aktif())) { W.NusaTitikBalikUI.pasang(l, p); }   // v17.52 (baris 354)
     if (W.NusaBersaraUI && !(LAT && LAT.aktif())) { W.NusaBersaraUI.pasang(l, p); }   // v17.20: kehidupan selepas bersara
     l.hidden = false;
     try { if (W.MyPolitikParti && W.MyPolitikParti.terapkan) { W.MyPolitikParti.terapkan(); } } catch (eJ) { /* abaikan */ }   // v14.70: jenama rekod ikut parti pada masa itu walaupun kerjaya tamat semasa bermain (pemerhati DOM terlepas)
@@ -2264,6 +2265,7 @@
     return null;
   }
   async function lanjutBulan() {
+    if (W.MyPolitikTitikBalik && !(W.MyPolitikLatihan && W.MyPolitikLatihan.aktif())) { W.MyPolitikTitikBalik.semak(); }   // v17.52: titik balik setiap 5 tahun
     if (!K) { toast('Modul takwim (js/calendar.js) tidak dimuatkan.', 'ralat'); return; }
     if (W.NusaProfesional_UI && W.MyPolitikProfesional.aktif(S.loadPlayer())) { await W.NusaProfesional_UI.maju(); return; }   // v16.49: giliran 3 bulan
     var nA0 = notisAbsen(S.loadPlayer());   // v14.75: pengesahan sebelum bulan berganti semasa notis ketidakhadiran aktif
@@ -2577,7 +2579,7 @@
     h.innerHTML = SLT.senarai().map(function (x) {
       var r = x.ringkas;
       if (!r) { return '<div class="menu-baris"><div class="menu-baris__teks"><b>Slot ' + x.no + '</b><small>(kosong)</small></div><button type="button" class="btn btn--ghost btn--sm" data-slot-baharu="' + x.no + '">Watak baharu</button></div>'; }
-      return '<div class="menu-baris' + (x.aktif ? ' is-aktif' : '') + '"><div class="menu-baris__teks"><b>' + esc(r.papar || r.nama) + (r.tamat ? ' (tamat)' : '') + '</b><small>' + esc(r.jawatan) + ' · ' + esc(r.cawangan) + ' · ' + r.tahun + ' B' + r.bulan + '</small></div>' +
+      return '<div class="menu-baris' + (x.aktif ? ' is-aktif' : '') + '"><div class="menu-baris__teks"><b>' + esc(r.papar || r.nama) + (r.tamat ? ' (tamat)' : '') + (SLT.lencana ? ' ' + SLT.lencana(r, 'badge') : '') + '</b><small><span>' + esc(r.jawatan) + '</span> · <span data-i18n-skip>' + esc(r.cawangan) + '</span> · ' + r.tahun + ' B' + r.bulan + '</small></div>' +
         (x.aktif ? '<span class="note">Dimainkan</span>' : '<button type="button" class="btn btn--gold btn--sm" data-slot-main="' + x.no + '">Main</button>') + '</div>';
     }).join('');
   }
@@ -2611,7 +2613,7 @@
       if (!r.ok) { sm.textContent = '⚠️ ' + r.ralat; bi.disabled = true; bg.disabled = true; return; }
       var k = r.ringkas, kosong = 0, a = SLT.aktif(), n = 0, i;
       if (!SLT.ringkasan(a)) { n = a; } else { for (i = 1; i <= SLT.MAKS; i++) { if (!SLT.ringkasan(i)) { n = i; break; } } }
-      sm.textContent = '✔ ' + k.nama + ' · ' + k.jawatan + ' · ' + k.tahun + ' B' + k.bulan + (k.versi ? ' · versi simpanan ' + k.versi : '') + '. ' +
+      sm.textContent = '✔ ' + k.nama + ' · ' + k.jawatan + ' · ' + k.tahun + ' B' + k.bulan + (k.versi ? ' · versi simpanan ' + k.versi : '') + (k.diubah ? ' · ✏️ Diubah suai' : '') + '. ' +
         (n ? 'Akan dimuat ke Slot ' + n + ' (kosong). Watak sedia ada tidak diganti.' : 'Semua slot penuh. Pilih slot untuk diganti.');
       bi.disabled = !n; bg.disabled = false;
     }
@@ -2627,7 +2629,7 @@
     function muatTurun() {
       var o2 = eks(); if (!o2) { return; }
       var nama = String(o2.player.nama || 'watak').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'watak';
-      var b = new W.Blob([SLT.teksFail(o2)], { type: 'application/json' }), u = W.URL.createObjectURL(b), a = document.createElement('a');
+      var b = new W.Blob([SLT.failKod(o2)], { type: 'application/json' }), u = W.URL.createObjectURL(b), a = document.createElement('a');
       a.href = u; a.download = 'nusa-politik-' + nama + '-' + o2.player.tahun + 'B' + o2.player.bulan + '.json'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { W.URL.revokeObjectURL(u); }, 1000); toast('Fail simpanan dimuat turun.', 'ok');
     }

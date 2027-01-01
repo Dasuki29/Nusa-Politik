@@ -24,7 +24,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await pg.goto(base + '/index.html'); await pg.waitForTimeout(1200);
   const P = require('./persekitaran'), g = P.muat(); P.daftar({ nama: 'Pakcik Import' }); g.MyPolitikSave.applyEffects({}, { kiraTindakan: false, patch: { tahun: 2044, bulan: 8 } });
   const kod = g.MyPolitikSlot.kod(g.MyPolitikSlot.eksport());
-  semak(/^NUSA1\./.test(kod), 'kod eksport');
+  semak(/^NUSA2\./.test(kod), 'kod eksport');
   await pg.click('[data-menu="slot"]'); await pg.waitForTimeout(500);
   semak(await pg.$$eval('#slp-imp', (l) => l.length) === 1, 'bahagian Import dalam panel simpanan');
   await pg.click('#slp-imp summary'); await pg.waitForTimeout(200);

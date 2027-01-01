@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.52 (2027-01-01)
+- Baris 354: js/titik-balik.js dan js/titik-balik-ui.js. Titik balik automatik setiap 60 bulan permainan (dua terakhir setiap watak); Main semula ke slot kosong dengan lencana. Semakan kesihatan tahunan menggunakan benih berbeza selepas Main semula.
+- Baris 357: js/slot.js: kod NUSA2 (lz-string, semakan); kod NUSA1 dan fail JSON lama diterima; kod yang diubah membawa lencana Diubah suai.
+- js/lz-string.js: lz-string 1.5.0 (MIT).
+- Ujian: tools/ujian-titik-balik.js, 1 ujian unit baharu.
+
 ## v17.51 (2027-01-01)
 - Baris 265: js/siaran.js. Sidang Media dipaparkan sebagai siaran langsung (wartawan dan pemain bergerak, penonton, reaksi).
 - Baris 358: babak Hari Penamaan Calon (PRU, PRK) dan detik keputusan (PRU, PRK, pemilihan parti). Tetapan Animasi dalam Menu; Tutup turut mematikan babak 3D.

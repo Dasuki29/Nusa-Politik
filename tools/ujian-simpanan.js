@@ -37,7 +37,7 @@ await bocor('#pindah-kesihatan','Kad Kesihatan Simpanan');
 if(process.env.SHOT){await (await pg.$('#pindah-kesihatan')).screenshot({path:process.env.SHOT.replace('.png','-kad.png')});}
 /* 3. Muat turun -> status hijau, titik hilang, fail mengandungi pingat */
 const [dl]=await Promise.all([pg.waitForEvent('download',{timeout:5000}).catch(()=>null),pg.click('[data-pindah="fail"]')]);
-semak(!!dl,'fail dimuat turun');if(dl){const t=fs.readFileSync(await dl.path(),'utf8');const o=JSON.parse(t);semak(o.pencapaian&&Object.keys(o.pencapaian.dibuka).length===3,'fail sandaran mengandungi 3 pingat');}
+semak(!!dl,'fail dimuat turun');if(dl){const t=fs.readFileSync(await dl.path(),'utf8');const o=g.MyPolitikSlot.urai(t).data;semak(o.pencapaian&&Object.keys(o.pencapaian.dibuka).length===3,'fail sandaran mengandungi 3 pingat');}
 await pg.waitForTimeout(300);
 semak(/Selamat|Safe/.test(await pg.$eval('#pindah-kesihatan',e=>e.textContent)),'status hijau selepas sandaran');semak(await pg.$eval('#titik-simpan',e=>e.hidden),'titik hilang');
 await pg.evaluate(()=>{const b=document.getElementById('menu-tutup');if(b)b.click();});await pg.waitForTimeout(300);

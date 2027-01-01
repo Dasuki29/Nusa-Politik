@@ -44,12 +44,15 @@
     var d = p.demografik || {}, umur = isFinite(parseInt(d.umur, 10)) ? parseInt(d.umur, 10) + Math.max(0, (parseInt(p.tahun, 10) || 2026) - 2026) : null;
     return {
       no: n, nama: p.nama, papar: namaPapar(p), jawatan: p.jawatan || 'Ahli Biasa', cawangan: p.cawangan || '', tahun: p.tahun || 2026, bulan: p.bulan || 1,
-      umur: umur, kategori: d.kategori || '', avatar: p.avatar || d.kategoriKod || 'pemuda', tamat: !!p.tamat
+      umur: umur, kategori: d.kategori || '', avatar: p.avatar || d.kategoriKod || 'pemuda', tamat: !!p.tamat, semula: !!p.semula, diubah: !!p.diubah
     };
   }
 
   /** v17.35 (baris 458): nama dengan gelaran keturunan (js/kerabat.js) untuk senarai watak. */
   function namaPapar(p) { var K = root.MyPolitikKerabat; try { var g = K && K.gelaranPemain ? K.gelaranPemain(p) : ''; return g ? g + ' ' + K.buangGelaran(p.nama) : K && K.lengkap ? K.lengkap(p.nama, /^p/i.test(String((p.demografik || {}).jantina || 'L')) ? 'P' : 'L') : p.nama; } catch (e) { return p.nama; } }
+
+  /** v17.52: lencana pada senarai watak. */
+  function lencana(r, kls) { return r ? (r.semula ? '<span class="' + kls + '">🔁 <span>Main semula</span></span>' : '') + (r.diubah ? '<span class="' + kls + '">✏️ <span>Diubah suai</span></span>' : '') : ''; }
 
   function senarai() {
     var a = aktif(), r = [];
@@ -108,25 +111,34 @@
     if (pc) { o.pencapaian = pc; }                                                                      // v14.52: trofi watak ikut kod simpanan
     return o;
   }
-  function kod(o) { return AWALAN + b64enc(JSON.stringify(o)); }
+  /* v17.52 (baris 357): kod mampat dengan semakan: NUSA2.<lz>.<semak>. Kod NUSA1 dan fail JSON lama masih diterima.
+     Kod yang isinya diubah tetapi semakannya tidak sepadan dimuatkan dengan lencana "Diubah suai" (menyukarkan, bukan menghalang sepenuhnya). */
+  var AWALAN2 = 'NUSA2.';
+  function LZ() { if (root.LZString) { return root.LZString; } try { if (typeof require === 'function') { return require('./lz-string.js'); } } catch (e) { /* tiada */ } return null; }
+  function cap(t) { var a = 0xdeadbeef ^ 2026, b = 0x41c6ce57 ^ 222; for (var i = 0, c; i < t.length; i++) { c = t.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (b >>> 0).toString(36) + (a >>> 0).toString(36); }
+  function kod(o) { var t = JSON.stringify(o), z = LZ(); return z ? AWALAN2 + z.compressToEncodedURIComponent(t) + '.' + cap(t) : AWALAN + b64enc(t); }
+  function failKod(o) { return JSON.stringify({ format: FORMAT, v: 1, kod: kod(o) }); }
   function teksFail(o) { return JSON.stringify(o).replace(/[\u007f-\uffff]/g, function (c) { return '\\u' + ('000' + c.charCodeAt(0).toString(16)).slice(-4); }); }   // v16.89 (baris 340): ASCII sahaja, tidak rosak apabila dipindahkan
 
   /** Urai kod NUSA1 atau teks JSON. Pulang { ok, data, ringkas } atau { ok:false, ralat }. */
   function urai(teks) {
     var t = String(teks == null ? '' : teks).replace(/^\uFEFF/, '').trim(), o = null;
     if (!t) { return { ok: false, ralat: 'Tiada kod atau fail.' }; }
+    var ubah = false; if (t.charAt(0) === '{') { try { var bk = JSON.parse(t); if (bk && bk.format === FORMAT && typeof bk.kod === 'string' && !bk.player) { t = bk.kod.trim(); } } catch (e) { /* disemak di bawah */ } }   // v17.52: fail baharu mengandungi kod
+    if (t.indexOf(AWALAN2) === 0) { try { var bh = t.slice(AWALAN2.length).replace(/\s+/g, '').split('.'), isi = LZ().decompressFromEncodedURIComponent(bh[0]); JSON.parse(isi); ubah = cap(isi) !== bh[1]; t = isi; } catch (e) { return { ok: false, ralat: 'Kod simpanan tidak sah atau rosak.' }; } }
     var SVp = root.MyPolitikSave || null, betul = function (x) { return SVp && SVp.pulihTeks ? SVp.pulihTeks(x) : x; };   // v16.86 (baris 332)
     try { o = t.indexOf(AWALAN) === 0 ? JSON.parse(betul(b64dec(t.slice(AWALAN.length).replace(/\s+/g, '')))) : JSON.parse(betul(t)); } catch (e) { return { ok: false, ralat: 'Kod simpanan tidak sah atau rosak.' }; }
     if (!o || typeof o !== 'object' || o.format !== FORMAT) { return { ok: false, ralat: 'Ini bukan fail simpanan Nusa Politik.' }; }
     if (!(parseInt(o.v, 10) >= 1) || parseInt(o.v, 10) > 1) { return { ok: false, ralat: 'Versi simpanan tidak disokong. Kemas kini permainan dahulu.' }; }
     var p = o.player;
     if (!p || typeof p !== 'object' || typeof p.nama !== 'string' || !p.nama) { return { ok: false, ralat: 'Data watak tiada atau rosak.' }; }
+    if (ubah) { p.diubah = true; }
     var d = {};
     DATA_JENIS.forEach(function (j) { d[j] = (o[j] && typeof o[j] === 'object') ? o[j] : null; });
     var dm = p.demografik || {};
     var pcI = o.pencapaian && typeof o.pencapaian === 'object' && o.pencapaian.dibuka && typeof o.pencapaian.dibuka === 'object' ? o.pencapaian : null;   // v14.52: pilihan (kod lama tiada)
     return { ok: true, data: { format: FORMAT, v: 1, masa: o.masa || '', player: d.player, events: d.events, tutorial: d.tutorial, pencapaian: pcI },
-      ringkas: { nama: p.nama, jawatan: p.jawatan || 'Ahli Biasa', cawangan: p.cawangan || '', tahun: p.tahun || 2026, bulan: p.bulan || 1, versi: p.versi || '', umur: isFinite(parseInt(dm.umur, 10)) ? parseInt(dm.umur, 10) + Math.max(0, (parseInt(p.tahun, 10) || 2026) - 2026) : null } };   // v14.18: umur semasa (waris dinasti)
+      ringkas: { nama: p.nama, diubah: !!p.diubah, semula: !!p.semula, jawatan: p.jawatan || 'Ahli Biasa', cawangan: p.cawangan || '', tahun: p.tahun || 2026, bulan: p.bulan || 1, versi: p.versi || '', umur: isFinite(parseInt(dm.umur, 10)) ? parseInt(dm.umur, 10) + Math.max(0, (parseInt(p.tahun, 10) || 2026) - 2026) : null } };   // v14.18: umur semasa (waris dinasti)
   }
 
   /** Pasang data ke slot n. Jika slot berisi, sandaran watak lama disimpan dahulu. Pulang { ok, slot, ganti } atau { ok:false, ralat }. */
@@ -215,5 +227,5 @@
   }
 
   return { MAKS: MAKS, kesihatan: kesihatan, tandaSandaran: tandaSandaran, tundaPeringatan: tundaPeringatan, kunciWatak: kunciWatak, nombor: sahNo, kunci: kunciSlot, aktif: aktif, senarai: senarai, ringkasan: ringkasan, slotKosong: slotKosong, aktifkan: aktifkan, padam: padam,
-    eksport: eksport, kod: kod, teksFail: teksFail, urai: urai, pasang: pasang, pasangPantas: pasangPantas, AWALAN: AWALAN };
+    eksport: eksport, kod: kod, teksFail: teksFail, failKod: failKod, lencana: lencana, urai: urai, pasang: pasang, pasangPantas: pasangPantas, AWALAN: AWALAN };
 });

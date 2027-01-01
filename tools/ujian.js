@@ -8226,6 +8226,16 @@ ujian('v17.50 baris 309, 310, 336: nasihat projek, ADC, tugas EXCO, pentas antar
   const l = PG.senarai(L()); sama(l.length, 6); sama(l.filter((z) => z.kod === 'bandar')[0].sebab, ''); betul(PG.mohon('anakglc', { rng: () => 0 }).dilantik); sama(L().lantikan.semasa.tamat - L().lantikan.semasa.mula, 36); sama(L().lantikan.semasa.bos, ''); sama(PG.label({ negeri: 'Kelantan' }, PG.def('bandar')), 'Yang Dipertua Majlis Perbandaran');
 });
 
+ujian('v17.52 baris 354 dan 357: kod simpanan mampat dengan semakan, lencana, titik balik dan main semula', () => {
+  const SL = g.MyPolitikSlot, T = g.MyPolitikTitikBalik, L = () => S.loadPlayer(), LZ = require('../js/lz-string.js'), LS = g.localStorage; LS.removeItem(T.KUNCI); for (let n = 1; n <= SL.MAKS; n++) { if (n !== SL.aktif()) { SL.padam(n); } }
+  P.daftar({ nama: 'Uji Kod 🕌', umur: 40 }); P.tetap({ tahun: 2030, bulan: 1 }); const o = SL.eksport(), k = SL.kod(o), lama = SL.AWALAN + Buffer.from(JSON.stringify(o)).toString('base64'); betul(/^NUSA2\./.test(k)); betul(k.length < lama.length * 0.75, k.length + ' / ' + lama.length);
+  let u = SL.urai(k); betul(u.ok && !u.data.player.diubah && u.ringkas.nama === 'Uji Kod 🕌'); betul(SL.urai(lama).ok && !SL.urai(lama).data.player.diubah, 'kod lama'); betul(SL.urai(SL.teksFail(o)).ok, 'fail lama'); u = SL.urai(SL.failKod(o)); betul(u.ok && !u.ringkas.diubah, 'fail baharu');
+  const b = k.split('.'), j = JSON.parse(LZ.decompressFromEncodedURIComponent(b[1])); j.player.myr = 99999999; u = SL.urai('NUSA2.' + LZ.compressToEncodedURIComponent(JSON.stringify(j)) + '.' + b[2]); betul(u.ok && u.data.player.diubah && u.ringkas.diubah, 'diubah'); const r0 = SL.pasangPantas(u.data); betul(r0.ok); betul(SL.ringkasan(r0.slot).diubah && /Diubah suai/.test(SL.lencana(SL.ringkasan(r0.slot), 'x'))); SL.padam(r0.slot); betul(!SL.urai(k.slice(0, 200)).ok, 'terpotong');
+  betul(T.semak()); betul(!T.semak(), 'sekali'); P.tetap({ tahun: 2034, bulan: 12 }); betul(!T.semak()); P.tetap({ tahun: 2035, bulan: 1 }); betul(T.semak()); P.tetap({ tahun: 2040, bulan: 1 }); betul(T.semak()); P.tetap({ tahun: 2043, bulan: 6 }); sama(T.senarai(L()).map((z) => z.tahun).join(), '2040,2035', 'dua titik terakhir');
+  betul(!T.boleh(L())); P.tetap({ tamat: { sebab: 'bersara_sukarela' } }); betul(!T.boleh(L())); P.tetap({ tamat: { sebab: 'meninggal' } }); betul(T.boleh(L())); const asal = L().dicipta; let r = T.mula(2035 * 12 + 1); betul(r.ok, r.ralat); const x = SL.ringkasan(r.slot); betul(x.semula && x.tahun === 2035 && !x.tamat && x.nama === 'Uji Kod 🕌'); betul(L().tamat && L().dicipta === asal, 'watak asal kekal'); betul(SL.urai(SL.kod(SL.eksport())).ok);
+  for (let n = 1; n <= SL.MAKS; n++) { if (!SL.ringkasan(n)) { SL.pasang(n, SL.urai(k).data); } } betul(/penuh/.test(T.mula(2035 * 12 + 1).ralat)); for (let n = 1; n <= SL.MAKS; n++) { if (n !== SL.aktif()) { SL.padam(n); } } P.daftar({}); LS.removeItem(T.KUNCI);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

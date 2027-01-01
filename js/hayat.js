@@ -201,7 +201,7 @@
     kemaskiniJawatanTertinggi(); p = s.loadPlayer();
     var umur = umurSemasa(p);
     if (umur === null) { return { peristiwa: peristiwa, tamat: null }; }
-    var stt = St(), q = Math.min(0.95, (risikoTahunan(umur) + (stt && stt.risikoTambahan ? stt.risikoTambahan(p) : 0)) * faktorNasihat(p)), rng = opts.rng || s.rngBerbenih(p.id + '|' + p.tahun + '|hayat'), sebab = null;
+    var stt = St(), q = Math.min(0.95, (risikoTahunan(umur) + (stt && stt.risikoTambahan ? stt.risikoTambahan(p) : 0)) * faktorNasihat(p)), rng = opts.rng || s.rngBerbenih(p.id + '|' + p.tahun + '|hayat' + (p.semula ? '|s' + p.semula : '')), sebab = null;
 
     if (umur >= CONFIG.UMUR_MAKS) { sebab = 'had_umur'; }
     else if (q > 0) {
