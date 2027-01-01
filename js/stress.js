@@ -257,13 +257,16 @@
   /**
    * Proses bulanan (dipanggil oleh Calendar.majuBulan). Pulang { peristiwa:[{jenis,mesej}], tamat }.
    */
+  /** v17.40 (baris 463): pemimpin utama yang menggunakan lebih 15 AP sebulan: Stres +1 setiap AP, paling banyak +10. */
+  var AP_BERAT = { mula: 15, maks: 10 };
+  function apLebih(p) { var a = p && p.apGuna, K = modul('MyPolitikCalendar', 'calendar.js'), n = a ? Number(a.n) || 0 : 0; return n > AP_BERAT.mula && K && K.apTetapan && K.apTetapan(p).utama ? Math.min(AP_BERAT.maks, n - AP_BERAT.mula) : 0; }
   function prosesBulan() {
     var s = S(), p = s && s.loadPlayer(), ev = [];
     if (!p || p.tamat) { return { peristiwa: ev, tamat: (p && p.tamat) || null }; }
-    var n = nilai(p), pj = dipenjara(p), beban = pj ? bebanPenjara(n.stress) : bebanEfektif(p), baruS = clamp(n.stress + beban - (pj ? 0 : pemulihanEfektif(p)), 0, 100);
+    var n = nilai(p), pj = dipenjara(p), beban = pj ? bebanPenjara(n.stress) : bebanEfektif(p) + apLebih(p), baruS = clamp(n.stress + beban - (pj ? 0 : pemulihanEfektif(p)), 0, 100);
     var u = umur(p), dK = kadarKesihatan(baruS, u); if (pj) { dK = Math.min(0, dK); }                 // v14.49: penjara
     var baruK = hadkan(n.kesihatan, clamp(n.kesihatan + dK, 0, 100), hadP(p, u));
-    s.applyEffects({}, { kiraTindakan: false, patch: { stress: baruS, kesihatan: baruK } });
+    s.applyEffects({}, { kiraTindakan: false, patch: Object.assign({ stress: baruS, kesihatan: baruK }, p.apGuna ? { apGuna: null } : {}) });
 
     var T = CONFIG.AMBANG_STRESS;
     if (n.stress < T.tinggi && baruS >= T.tinggi) { ev.push({ jenis: 'stress', mesej: 'Tekanan kerja mula menjejaskan anda (Stress ' + baruS + '). Kesihatan akan merosot jika tidak berehat.' }); }
@@ -277,7 +280,7 @@
     return { peristiwa: ev, tamat: null };
   }
 
-  return { AP_JAWATAN: AP_JAWATAN, apJawatan: apJawatan, bilJawatan: bilJawatan, semakLebih: semakLebih, kerjaLebih: kerjaLebih,
+  return { AP_BERAT: AP_BERAT, apLebih: apLebih, AP_JAWATAN: AP_JAWATAN, apJawatan: apJawatan, bilJawatan: bilJawatan, semakLebih: semakLebih, kerjaLebih: kerjaLebih,
     CONFIG: CONFIG, peranan: peranan, hadKesihatan: hadKesihatan, semakRehat: semakRehat, tandaRehat: tandaRehat, semakCuti: semakCuti, percutian: percutian, ringkasan: ringkasan, bebanJawatan: bebanJawatan, bebanEfektif: bebanEfektif, kadarKesihatan: kadarKesihatan, risikoTambahan: risikoTambahan,
     labelStress: labelStress, labelKesihatan: labelKesihatan, laras: laras, lepasJawatan: lepasJawatan, namaLepas: namaLepas, lucutJawatan: lucutJawatan, pecahanBeban: pecahanBeban, bebanSatu: bebanSatu, prosesBulan: prosesBulan
   };

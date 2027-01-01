@@ -2294,6 +2294,7 @@
         (rg.apTetapan.bonus ? '<div class="kv"><span>AP sebulan</span><b>' + rg.apTetapan.asas + ' + ' + rg.apTetapan.bonus + ' (bonus jawatan)</b></div>' : '') +
         (rg.apTetapan.banyak ? '<div class="kv"><span>AP banyak jawatan</span><b>+' + rg.apTetapan.banyak + '</b></div>' : '') +
         (rg.apTetapan.utama ? '<div class="kv"><span>AP pemimpin utama</span><b>+' + rg.apTetapan.utama + '</b></div>' : '') +
+        (W.MyPolitikStres && W.MyPolitikStres.apLebih && W.MyPolitikStres.apLebih(p0) ? '<div class="kv"><span>😓 Kerja berat bulan ini</span><b><span data-i18n-skip>' + p0.apGuna.n + ' AP</span> · <span>Stres</span> <span data-i18n-skip>+' + W.MyPolitikStres.apLebih(p0) + '</span></b></div>' : '') +
         (W.MyPolitikPegawai && W.MyPolitikPegawai.apBulan(p0) ? '<div class="kv"><span>🧑‍💼 Pembantu Peribadi</span><b>+' + W.MyPolitikPegawai.apBulan(p0) + ' AP</b></div>' : '') +
         (W.MyPolitikPejabatMenteri && W.MyPolitikPejabatMenteri.apBulan(p0) ? '<div class="kv"><span>🤝 Setiausaha Politik</span><b>+1 AP</b></div>' : '') +
         (ipj && ipj.jumlah ? '<details class="pg-det"><summary><span>IP daripada jawatan</span> <b data-i18n-skip>+' + ipj.jumlah + '</b></summary>' + ipj.senarai.map(function (x) { return '<div class="kv"><span>' + esc(x.nama) + '</span><b>+' + x.ip + '</b></div>'; }).join('') + (ipj.had ? '<p class="note">Had 45 IP sebulan untuk semua jawatan.</p>' : '') + '</details>' : '') +

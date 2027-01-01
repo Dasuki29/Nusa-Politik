@@ -497,6 +497,7 @@
       tambahIp = sy.ip; tambahRep = sy.reputasi; kes = sy.kesetiaan;
       if (!opts.pindahan) { myr = p.myr + sy.myr; }                               // v8.0: pindahan dana tidak menerima bonus dana sayap
     }
+    if (kesan.ap < 0 && opts.kiraTindakan !== false) { var ig = (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1), ag = p.apGuna; p.apGuna = { i: ig, n: (ag && ag.i === ig ? Number(ag.n) || 0 : 0) - kesan.ap }; }   // v17.40 (baris 463): AP diguna bulan ini
     p.ap = ap; p.myr = myr;
     p.ip = Math.max(0, p.ip + tambahIp);
     p.reputasi = clamp(p.reputasi + tambahRep, 0, 100);

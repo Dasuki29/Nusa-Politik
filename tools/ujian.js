@@ -8063,6 +8063,13 @@ ujian('v17.39 baris 467, 474: Ketua Pemuda Pusat dalam Struktur; nama ketua part
     const k = { tpm: [{ id: 't1', jenis: 'rakan', nama: "Dato' Sri Selvam a/l Nadarajah" }], rakan: [{ id: 'r1', nama: 'Tan Wei Jie' }, { id: 'r2', nama: 'Ravi a/l Mohan' }], borneo: [] }; JR.tanda(L(), k); const c = k.tpm[0]; if (c.parti && (c.parti === 'BN' || JR.CONFIG.KAUM[c.parti] === 'melayu')) { n++; betul(/ (bin|binti) /.test(c.nama), c.parti + ': ' + c.nama); } } betul(n > 0, 'sekurang-kurangnya satu rakan Melayu');
 });
 
+ujian('v17.40 baris 463: AP jawatan tinggi, had 30 dan stres kerja berat', () => {
+  const K = g.MyPolitikCalendar, L = () => S.loadPlayer(), T = g.MyPolitikStres, kb = (lv) => P.tetap({ kabinet: Object.assign({}, KB.getKabinet(L()), { hasGovernmentRole: true, roleLevel: lv }) });
+  P.kosongkan(); P.daftar({ umur: 45, kesukaran: 'NORMAL' }); const m0 = K.apTetapan(L()).maks; kb('MENTERI_PENUH'); sama(K.apTetapan(L()).utama, 0); sama(K.apTetapan(L()).maks, m0); kb('MENTERI_BESAR'); sama(K.apTetapan(L()).utama, 4); sama(K.apTetapan(L()).maks, 30); kb('TIMBALAN_PM'); sama(K.apTetapan(L()).utama, 4);
+  P.tetap({ ap: 30, stress: 20, apGuna: null }); S.applyEffects({ ap: -15 }, { log: { tindakan: 'x', nama: 'x' } }); sama(T.apLebih(L()), 0); S.applyEffects({ ap: -6 }, { log: { tindakan: 'x', nama: 'x' } }); sama(L().apGuna.n, 21); sama(T.apLebih(L()), 6);
+  const s0 = JSON.parse(JSON.stringify(L())); T.prosesBulan(); const a = L().stress; sama(L().apGuna, null); P.tetap({ stress: 20, apGuna: null, kesihatan: s0.kesihatan }); T.prosesBulan(); sama(a - L().stress, 6); kb('MENTERI_PENUH'); P.tetap({ apGuna: { i: 1, n: 25 } }); sama(T.apLebih(L()), 0, 'pemimpin utama sahaja');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

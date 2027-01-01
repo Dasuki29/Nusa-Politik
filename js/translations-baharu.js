@@ -1984,6 +1984,8 @@
   ["Anda kini pemimpin tertinggi parti. Beberapa orang menulis kepada anda dan memohon mengetuai agensi kerajaan.", "You are now a top party leader. Several people have written to you asking to head a government agency."],
   ["Lantik calon paling layak", "Appoint the most qualified candidate"],
   ["Lantik penyokong setia anda", "Appoint your loyal supporter"],
+  /* v17.40 */
+  ["😓 Kerja berat bulan ini", "😓 Heavy workload this month"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

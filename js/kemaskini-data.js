@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.40', t:'2027-01-01', r:['Lebih AP untuk jawatan tinggi.','More AP for top posts.'], b:[
+      { i:'⚡', w:1, t:['AP jawatan tinggi','AP for top posts'], d:['Ketua negeri dan TPM kini +4 AP sebulan, had 30. Guna lebih 15 AP sebulan: Stres bertambah.','State leaders and the DPM now get +4 AP a month, up to 30. Using over 15 AP a month adds stress.'] }
+    ], f:[] },
     { v:'v17.39', t:'2027-01-01', r:['Simpanan Google lebih cepat segerak.','Google saves sync faster.'], b:[], f:[['Simpanan Google dihantar apabila anda menutup permainan, dan diambil apabila anda membukanya pada peranti lain','Google saves are sent when you leave the game and fetched when you open it on another device'],['Nama ketua parti rakan kini sepadan dengan partinya','Partner party leaders now have names that fit their party']] },
     { v:'v17.38', t:'2027-01-01', r:['Kuasa baharu Presiden parti.','New powers for the party President.'], b:[
       { i:'🪪', w:1, ke:'tindakan:parti', t:['Calon pilihan anda','Your chosen candidates'], d:['Presiden boleh meletakkan anak atau orang kepercayaan sebagai calon DUN atau Parlimen.','The President can field a child or trusted person for a state or Parliament seat.'] },

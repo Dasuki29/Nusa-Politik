@@ -1,5 +1,8 @@
 # Catatan Perubahan
 
+## v17.40 (2027-01-01)
+- Baris 463: js/calendar.js `AP_UTAMA` (TPM dan ketua negeri +4; PM +5 dan Presiden +3 kekal), had AP 30 (Sukar 22). js/save.js mencatat `apGuna`; js/stress.js `apLebih` menambah Stres bagi AP melebihi 15 sebulan (pemimpin utama sahaja).
+
 ## v17.39 (2027-01-01)
 - Baris 471: js/awan.js `kembali` dan `cepat`; js/awan-ui.js. Menghantar semasa permainan ditutup (jeda 2 minit, 12 kali sehari, kemudian 20 minit) dan menyemak awan apabila permainan dibuka semula selepas 5 minit.
 - Baris 474: js/jemaah-rakan.js menyamakan nama ketua parti rakan dengan kaum parti.
