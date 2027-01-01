@@ -209,6 +209,7 @@
     var anda = st ? cari(st.kerusi) : null; if (anda) { tukar(anda, st.bebas ? 'LAIN' : 'PARTI'); kun[anda] = 1; }
     var D = modul('MyPolitikData', 'data.js'), elak = {}, kami = b.PARTI >= b.ambang, mbId = null; elak[p.nama] = true;
     if (rk && sama(rk.negeri, b.negeri)) { mbId = rk.anda ? anda : susunan.filter(function (id) { return id !== anda && (kami ? milik[id] === 'PARTI' : milik[id] === (b.PH >= b.PN ? 'PH' : 'PN')); })[0] || null; if (!rk.anda) { elak[rk.nama] = true; } }
+    var wMB = p.wakilMB; if (rk && wMB && wMB.dunId && rk.nama === wMB.nama && milik[wMB.dunId] === 'PARTI' && wMB.dunId !== anda) { mbId = wMB.dunId; }   // v17.38: ketua negeri kekal di kerusi DUN sendiri
     var krD = kerabat(p, true), kel = dudukKeluarga(p, krD, ids, milik, function (id) { return id === anda || id === mbId; }, d.dun, true, null, cari); krD.forEach(function (z) { elak[z.nama] = true; });
     var ks = ids.map(function (id) {
       var s = d.dun[id], bl = milik[id], u = undi(p, id, bl, kn.tahun + '-' + kn.bulan, s), nm = p.nama;

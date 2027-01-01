@@ -1,7 +1,8 @@
 /* ==========================================================================
    Nusa Politik — js/wakil-negeri.js   (v17.32, baris 441, mockup v17-wakil-premier dipersetujui)
    Presiden parti yang bukan ketua kerajaan negeri memilih orangnya sebagai Menteri Besar, Ketua Menteri atau Premier.
-     1. Tiga calon rekaan: setia, cekap, popular. 2 AP.
+     1. Calon ialah ADUN parti dalam negeri (js/wakil.js wakilDUN), 2 AP. Jika data DUN belum dimuat: tiga calon rekaan. v17.38 (baris 456)
+        ADUN yang juga Menteri perlu melepaskan jawatan dahulu (1 AP); PM memilih pengganti daripada tiga Ahli Parlimen (js/rapor.js ganti).
      2. Satu arahan setiap 3 bulan: projek, dana, kuasa penuh.
      3. Prestasi: Cekap 70 ke atas menaikkan Undi negeri, bawah 50 menurunkannya (had −6 hingga +8). Undi negeri menambah undi kerusi pemain dan peluang kerajaan negeri (js/gerakan.js bonusNegeriPemain).
      4. Setia bawah 40: membina kumpulan (Perwakilan −1 setiap 3 bulan). Bawah 30: mencabar anda (berdamai, ganti, atau lawan dalam pemilihan parti).
@@ -24,7 +25,7 @@
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function gagal(r) { return { ok: false, ralat: typeof r === 'string' ? r : (r && r.ralat) || 'Gagal menyimpan.' }; }
   var CONFIG = {
-    PARTI: /^(UMNO|PAS|PKR|BERSATU|AMANAH|PSENDIRI|PBB|WARISAN)$/, AP: 2, GANTI: { ap: 2, perwakilan: -5 }, DAMAI: { ap: 3, setia: 15 }, LAWAN: 65, JEDA: 3, KUMPUL: 40, CABAR: 30, TUNGGU: 2, UNDI: [-6, 8],
+    PARTI: /^(UMNO|PAS|PKR|BERSATU|AMANAH|PSENDIRI|PBB|WARISAN)$/, AP: 2, GANTI: { ap: 2, perwakilan: -5 }, LEPAS: 1, DAMAI: { ap: 3, setia: 15 }, LAWAN: 65, JEDA: 3, KUMPUL: 40, CABAR: 30, TUNGGU: 2, UNDI: [-6, 8],
     CEKAP: { baik: 70, lemah: 50 }, SUSUT: { setia: 0.2, cekap: 0.8, popular: 1 },
     CALON: { setia: { ikon: '🤝', jawatan: 'Timbalan Presiden', setia: [76, 88], cekap: [42, 58] }, cekap: { ikon: '📊', jawatan: 'Naib Presiden', setia: [50, 62], cekap: [74, 86] }, popular: { ikon: '🔥', jawatan: 'Ketua Penerangan', setia: [42, 52], cekap: [66, 78], undi: 2 } },
     ARAH: { projek: { ikon: '🏗️', nama: 'Utamakan projek kawasan saya', nota: 'Undi negeri +2, Setia −4', ap: 1, undi: 2, setia: -4 }, dana: { ikon: '💰', nama: 'Kongsi jentera negeri untuk PRU', nota: 'Populariti parti +2, Setia −6', ap: 1, pop: 2, setia: -6 }, kuasa: { ikon: '🫱', nama: 'Beri dia kuasa penuh', nota: 'Setia +8', ap: 0, setia: 8 } }
@@ -44,7 +45,35 @@
   /** Nama untuk js/pemerintah.js. Tidak memanggil layak() supaya tiada gelung. */
   function nama(p) { var w = getW(p); return w ? w.nama : null; }
   function undi(p, kod) { var w = getW(p), A = modul('MyPolitikGerakan', 'gerakan.js'); if (!w || !w.undi) { return 0; } return !kod || (A && A.kodNegeri && A.kodNegeri(p.negeri) === kod) ? Number(w.undi) || 0 : 0; }
+  function R0(p, k) { return S().rngBerbenih([p.id, 'wakilMB', k].join('|')); }
+  /** v17.38: ADUN parti pemain dalam negeri. null jika data DUN tiada. */
+  function adun(p) {
+    var A = modul('MyPolitikWakil', 'wakil.js'), d = null, w = getW(p), x = p.wakilLepas; try { d = A && A.wakilDUN ? A.wakilDUN(p) : null; } catch (e) { d = null; } if (!d || String(d.negeri).toLowerCase() !== negeri(p).toLowerCase()) { return null; }
+    var l = d.kerusi.filter(function (z) { return z.blok === 'PARTI' && !z.anda && !z.keluarga && (!w || z.nama && z.mp !== w.nama); }).map(function (z) {
+      var r = R0(p, z.id + z.mp), c = 42 + Math.floor(r() * 44), s = 38 + Math.floor(r() * 46), g = 1 + Math.floor(r() * 4); return { id: z.id, ikon: s >= 70 ? '🤝' : c >= 72 ? '📊' : '🏛️', nama: z.mp, dun: z.nama, penggal: g, setia: s, cekap: Math.min(90, c + g), kod: s >= 70 ? 'setia' : 'cekap', gen: w ? (Number(w.gen) || 0) + 1 : Number(p.wakilGen) || 0, j: / binti | a\/p /.test(z.mp) ? 'P' : 'L' };
+    }); if (l.length < 3) { return null; }
+    var m = menteri(p), lp = x && x.negeri === negeri(p) && x.parti === p.parti ? x : null, i = Math.floor(R0(p, 'dwi')() * l.length);
+    if (lp) { i = Math.max(0, l.map(function (z) { return z.id; }).indexOf(lp.dun)); } if ((m || lp) && (!w || w.nama !== (lp || m).nama)) { var q = l[i], rm = R0(p, 'dwi' + (lp || m).nama); l[i] = Object.assign({}, q, { ikon: '💼', nama: (lp || m).nama, j: / binti /.test((lp || m).nama) ? 'P' : 'L', cekap: 74 + Math.floor(rm() * 12), setia: 50 + Math.floor(rm() * 20), penggal: 3, kod: 'cekap', portfolio: lp ? '' : m.portfolio }); }
+    return l.sort(function (a, b) { return b.cekap - a.cekap || (a.nama < b.nama ? -1 : 1); });
+  }
+  /** Seorang Menteri persekutuan daripada parti pemain yang juga ADUN negeri ini. */
+  function menteri(p) {
+    var J = modul('MyPolitikJemaah', 'jemaah.js'), l = null; try { l = J && p.jemaah && p.jemaah.umum !== false ? J.senarai(p) : null; } catch (e) { l = null; } if (!l) { return null; }
+    l = l.filter(function (z) { return z.jenis === 'anda' && !z.anda && z.menteri && z.menteri !== p.nama && !/Perdana Menteri/.test(z.portfolio); }); if (!l.length) { return null; } var z = l[Math.floor(R0(p, 'mt' + ((p.kerusiNasional || {}).tahun || ''))() * l.length)];
+    return { portfolio: z.portfolio, nama: String(z.menteri).replace(/^((Tan Sri|Dato' Seri|Datuk Seri|Dato'|Datuk|Datin|Dr\.|Ir\.)\s+)+/, '') };
+  }
+  function adalahPM(p) { var k = KB().getKabinet(p); return !!(k.hasGovernmentRole && k.roleLevel === 'PERDANA_MENTERI'); }
+  /** Tiga Ahli Parlimen tanpa jawatan untuk mengisi kekosongan. */
+  function pengganti(p, portfolio) { var d = modul('MyPolitikData', 'data.js'), r = R0(p, 'isi' + portfolio + ((p.kerusiNasional || {}).tahun || '')); return [0, 1, 2].map(function (i) { return { i: i, nama: "Dato' " + d.janaNama(r, r() < 0.7 ? 'L' : 'P', null, { etnik: 'melayu', polos: true, umur: 42 + Math.floor(r() * 16), tahun: parseInt(p.tahun, 10) }), cekap: 48 + Math.floor(r() * 36) }; }); }
+  function semakLepas(p, id) { var c = calon(p).filter(function (z) { return z.id === id; })[0]; return !layak(p) || !c || !c.portfolio ? 'Pilihan tidak sah.' : semakLantik(p) || apKurang(p, CONFIG.LEPAS); }
+  /** Calon melepaskan jawatan Menteri. i = pengganti (PM sahaja memilih; selain itu PM NPC memilih). */
+  function lepas(id, i) {
+    var p = S().loadPlayer(), e = semakLepas(p, id); if (e) { return gagal(e); } var c = calon(p).filter(function (z) { return z.id === id; })[0], l = pengganti(p, c.portfolio), g = adalahPM(p) ? l[Number(i)] : l[0], RP = modul('MyPolitikRapor', 'rapor.js'); if (!g) { return gagal('Pilih pengganti dahulu.'); }
+    var x = RP.getR(p), n = x.ganti[c.portfolio] ? x.ganti[c.portfolio].n : 0; x.ganti[c.portfolio] = { n: n + 1, nama: g.nama, cekap: g.cekap }; var r = simpan(p.wakilMB || null, { ap: -CONFIG.LEPAS }, 'Jawatan Menteri dilepaskan: ' + c.nama, { rapor: x, wakilLepas: { negeri: negeri(p), parti: p.parti, nama: c.nama, dun: c.id } });
+    return r.ok ? { ok: true, mesej: g.nama + ' mengambil alih portfolio itu.' } : gagal(r);
+  }
   function calon(p) {
+    var l0 = adun(p); if (l0) { return l0; }
     var w = getW(p), gen = w ? (Number(w.gen) || 0) + 1 : Number(p.wakilGen) || 0, d = modul('MyPolitikData', 'data.js'), guna = {}; if (w) { guna[w.nama] = 1; } guna[p.nama] = 1;
     return Object.keys(CONFIG.CALON).map(function (id) {
       var C = CONFIG.CALON[id], r = S().rngBerbenih([p.id, 'wakilMB', negeri(p), p.parti, gen, id].join('|')), j = r() < 0.75 ? 'L' : 'P', n = '', i = 0; function antara(a) { return a[0] + Math.floor(r() * (a[1] - a[0] + 1)); }
@@ -56,9 +85,9 @@
   function apKurang(p, n) { return (Number(p.ap) || 0) < n ? 'AP tidak mencukupi.' : ''; }
   function semakLantik(p) { var w = getW(p); return !layak(p) ? 'Dibuka apabila parti anda mengetuai kerajaan negeri.' : w && !w.tuntut ? 'Calon sudah dilantik.' : apKurang(p, w ? CONFIG.GANTI.ap : CONFIG.AP); }
   function lantik(id) {
-    var p = S().loadPlayer(), e = semakLantik(p); if (e) { return gagal(e); } var c = calon(p).filter(function (z) { return z.id === id; })[0], lama = getW(p); if (!c) { return gagal('Pilihan tidak sah.'); }
-    var w = { negeri: negeri(p), parti: p.parti, kod: c.id, nama: c.nama, j: c.j, setia: c.setia, cekap: c.cekap, sejak: idx(p), arah: 0, undi: CONFIG.CALON[id].undi || 0, tuntut: 0, gen: c.gen }, kes = { ap: -(lama ? CONFIG.GANTI.ap : CONFIG.AP) }; if (lama) { kes.kesetiaan = { perwakilan: CONFIG.GANTI.perwakilan }; }
-    var r = simpan(w, kes, 'Lantik ' + label(p) + ': ' + c.nama); if (!r.ok) { return gagal(r); } if (PM().prosesBulan) { PM().prosesBulan(); }
+    var p = S().loadPlayer(), e = semakLantik(p); if (e) { return gagal(e); } var c = calon(p).filter(function (z) { return z.id === id; })[0], lama = getW(p); if (!c) { return gagal('Pilihan tidak sah.'); } if (c.portfolio) { return gagal('Dia mesti melepaskan jawatan Menteri dahulu.'); }
+    var w = { negeri: negeri(p), parti: p.parti, kod: c.kod || c.id, dunId: c.dun ? c.id : null, dun: c.dun || '', nama: c.nama, j: c.j, setia: c.setia, cekap: c.cekap, sejak: idx(p), arah: 0, undi: (CONFIG.CALON[id] || {}).undi || 0, tuntut: 0, gen: c.gen }, kes = { ap: -(lama ? CONFIG.GANTI.ap : CONFIG.AP) }; if (lama) { kes.kesetiaan = { perwakilan: CONFIG.GANTI.perwakilan }; }
+    var r = simpan(w, kes, 'Lantik ' + label(p) + ': ' + c.nama, { wakilLepas: null }); if (!r.ok) { return gagal(r); } if (PM().prosesBulan) { PM().prosesBulan(); }
     return { ok: true, mesej: (lama ? 'Ketua kerajaan negeri diganti (Perwakilan −5): ' : 'Ketua kerajaan negeri dilantik: ') + c.nama };
   }
   function semakArah(p, id) { var w = getW(p), A = CONFIG.ARAH[id]; return !A || !w || !layak(p) ? 'Pilihan tidak sah.' : w.tuntut ? 'Selesaikan cabaran dahulu.' : w.arah && idx(p) - w.arah < CONFIG.JEDA ? 'Arahan seterusnya dalam ' + (CONFIG.JEDA - idx(p) + w.arah) + ' bulan.' : apKurang(p, A.ap); }
@@ -88,7 +117,7 @@
   }
   function keadaan(p) {
     if (!layak(p)) { return null; } var w = getW(p), k = KB().getKabinet(p), fed = !!(k.hasGovernmentRole && /^(TIMBALAN_MENTERI|MENTERI_PENUH|TIMBALAN_PM|PERDANA_MENTERI)$/.test(k.roleLevel));
-    return { label: label(p), negeri: negeri(p), wakil: w, fed: fed, semak: semakLantik(p), calon: !w || w.tuntut ? calon(p) : [], arah: w && !w.tuntut ? Object.keys(CONFIG.ARAH).map(function (id) { return Object.assign({ id: id, sebab: semakArah(p, id) }, CONFIG.ARAH[id]); }) : [], tuntut: !!(w && w.tuntut), semakDamai: w && w.tuntut ? semakCabar(p, 'damai') : '' };
+    return { label: label(p), negeri: negeri(p), wakil: w, fed: fed, semak: semakLantik(p), calon: !w || w.tuntut ? calon(p).map(function (c) { return c.portfolio ? Object.assign({ semakLepas: semakLepas(p, c.id), pm: adalahPM(p), ganti: adalahPM(p) ? pengganti(p, c.portfolio) : [] }, c) : c; }) : [], tyt: /^(pulau pinang|melaka|sabah|sarawak)$/i.test(negeri(p)), arah: w && !w.tuntut ? Object.keys(CONFIG.ARAH).map(function (id) { return Object.assign({ id: id, sebab: semakArah(p, id) }, CONFIG.ARAH[id]); }) : [], tuntut: !!(w && w.tuntut), semakDamai: w && w.tuntut ? semakCabar(p, 'damai') : '' };
   }
-  return { CONFIG: CONFIG, layak: layak, getW: getW, nama: nama, undi: undi, calon: calon, lantik: lantik, arah: arah, jawab: jawab, prosesBulan: prosesBulan, keadaan: keadaan };
+  return { CONFIG: CONFIG, layak: layak, getW: getW, nama: nama, undi: undi, calon: calon, lepas: lepas, lantik: lantik, arah: arah, jawab: jawab, prosesBulan: prosesBulan, keadaan: keadaan };
 });

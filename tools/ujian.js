@@ -7915,13 +7915,13 @@ ujian('v17.31 baris 440: PRN Sarawak berasingan tidak mengubah kerusi Parlimen; 
 ujian('v17.32 baris 441: Presiden memilih ketua kerajaan negeri, arahan, prestasi dan cabaran', () => {
   const W = g.MyPolitikWakilNegeri, L = () => S.loadPlayer(), J = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }];
   const set = (o) => { P.kosongkan(); P.daftar({}); const p0 = L(); P.tetap(Object.assign({ parti: 'UMNO', negeri: 'Johor', tahun: 2032, bulan: 3, ap: 20, jawatan: 'Presiden', jawatanList: J, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }, kerusiNasional: { tahun: 2031, bulan: 3, parti: 80, rakan: 60, bebas: 5, pembangkang: 77, kerajaan: true, dun: { jumlah: 56, kerajaan: 40, bebas: 1, pembangkang: 15, negeri: 'Johor' } } }, o || {})); };
-  set(); betul(W.layak(L()), 'layak'); sama(W.calon(L()).length, 3); const c = W.calon(L()); betul(new Set(c.map((z) => z.nama)).size === 3); sama(JSON.stringify(W.calon(L())), JSON.stringify(c), 'calon tetap');
-  betul(W.lantik('cekap').ok); sama(L().ap, 18); sama(W.getW(L()).nama, c[1].nama); sama(g.MyPolitikPemerintah.kini(L()).mb.nama, c[1].nama, 'nama dalam Siapa memerintah'); betul(!W.lantik('setia').ok);
+  set(); betul(W.layak(L()), 'layak'); const c0 = W.calon(L()); betul(c0.length >= 30 && c0.every((z) => z.dun), 'ADUN parti'); const c = [c0[1], c0[0]]; betul(c0[0].cekap >= 70); betul(new Set(c0.map((z) => z.nama)).size === c0.length); sama(JSON.stringify(W.calon(L())), JSON.stringify(c0), 'calon tetap');
+  betul(W.lantik(c[1].id).ok); sama(L().ap, 18); sama(W.getW(L()).nama, c[1].nama); sama(g.MyPolitikPemerintah.kini(L()).mb.nama, c[1].nama, 'nama dalam Siapa memerintah'); betul(!W.lantik(c[0].id).ok);
   const b0 = g.MyPolitikGerakan.bonusNegeriPemain(L()); betul(W.arah('projek').ok); sama(g.MyPolitikGerakan.bonusNegeriPemain(L()) - b0, 2); betul(!W.arah('kuasa').ok, 'jeda 3 bulan');
-  P.tetap({ bulan: 6 }); W.prosesBulan(); sama(W.getW(L()).undi, 3, 'cekap menaikkan undi'); betul(W.arah('kuasa').ok);
+  P.tetap({ bulan: 6 }); W.prosesBulan(); sama(W.getW(L()).undi, 3, 'cekap menaikkan undi'); sama(g.MyPolitikWakil.wakilDUN(L()).kerusi.filter((z) => z.mp === c[1].nama && z.ketua).length, 1, 'kekal di DUN sendiri'); betul(W.arah('kuasa').ok);
   const w = W.getW(L()); w.setia = 30; P.tetap({ wakilMB: w }); const e = W.prosesBulan(); betul(W.keadaan(L()).tuntut && /mencabar/.test(e.peristiwa.map((z) => z.mesej).join())); betul(W.jawab('damai').ok); betul(!W.keadaan(L()).tuntut && W.getW(L()).setia > 40);
   const w2 = W.getW(L()); w2.tuntut = 1; w2.setia = 20; P.tetap({ wakilMB: w2 }); betul(W.jawab('lawan').ok); sama(L().rival.senaraiPencabar.pusat.nama, c[1].nama); betul(L().rival.senaraiPencabar.pusat.kuasa >= 65);
-  const w3 = W.getW(L()); w3.tuntut = 1; P.tetap({ wakilMB: w3, ap: 10 }); const pw = L().kesetiaan.perwakilan; betul(W.lantik('setia').ok); betul(W.getW(L()).nama !== c[1].nama); betul(L().kesetiaan.perwakilan < pw);
+  const w3 = W.getW(L()); w3.tuntut = 1; P.tetap({ wakilMB: w3, ap: 10 }); const pw = L().kesetiaan.perwakilan; betul(W.lantik(W.calon(L())[0].id).ok); betul(W.getW(L()).nama !== c[1].nama); betul(L().kesetiaan.perwakilan < pw);
   P.tetap({ kerusiNasional: Object.assign({}, L().kerusiNasional, { dun: { jumlah: 56, kerajaan: 10, bebas: 1, pembangkang: 45, negeri: 'Johor' } }) }); W.prosesBulan(); betul(!W.getW(L()), 'hilang kerajaan negeri');
   set({ parti: 'MCA' }); betul(!W.layak(L()), 'parti kecil'); set({ kabinet: { hasGovernmentRole: true, roleLevel: 'MENTERI_BESAR', portfolioName: 'Menteri Besar Johor' } }); betul(!W.layak(L()), 'pemain sendiri MB'); set({ jawatan: 'Ahli Biasa', jawatanList: [] }); betul(!W.layak(L()));
 });
@@ -8032,6 +8032,28 @@ ujian('v17.37 baris 462, 468, 470: gelaran ikut jantina, nama Tunku, versi enjin
   for (let i = 0; i < 6; i++) { P.tetap({ keluarga: K.getK(L()) }); } sama(K.getK(L()).saudara.map((z) => z.nama).join('|'), 'Tunku Aleesya Sofea binti Tunku Ismail|Tunku Zahid bin Tunku Ismail');
   const akar = path.join(__dirname, '..'), v = require('crypto').createHash('md5').update(fs.readFileSync(path.join(akar, 'js/dewan-3d-enjin.js'))).digest('hex').slice(0, 8);
   ['js/dewan-3d.js', 'sw.js'].forEach((f) => betul(fs.readFileSync(path.join(akar, f), 'utf8').includes('js/dewan-3d-enjin.js?v=' + v), f + ': versi enjin mesti ' + v));
+});
+
+ujian('v17.38 baris 454, 456, 457, 460: calon pilihan, Menteri jadi ketua negeri, jentera pusat, had penggal', () => {
+  const L = () => S.loadPlayer(), J = [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], KN = { tahun: 2031, bulan: 3, parti: 80, rakan: 60, bebas: 5, pembangkang: 77, kerajaan: true, dun: { jumlah: 56, kerajaan: 40, bebas: 1, pembangkang: 15, negeri: 'Johor' } };
+  const set = (o) => { P.kosongkan(); P.daftar({ umur: 50 }); const pr = Object.assign({}, PRU.getPRU(L()), { tahunPRU: 2032, bulanPRU: 10 }); P.tetap(Object.assign({ parti: 'UMNO', negeri: 'Johor', tahun: 2032, bulan: 3, ap: 20, myr: 200000, jawatan: 'Presiden', jawatanList: J, pru: pr, kerusiNasional: KN, jemaah: { kunci: '2031', umum: true, tahunRombak: 0, kesetiaan: 60, kecekapan: 65, senarai: null }, kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' } }, o || {})); };
+  /* 456 */
+  set(); const W = g.MyPolitikWakilNegeri, m = W.calon(L()).find((z) => z.portfolio); betul(m, 'Menteri juga ADUN'); betul(!W.lantik(m.id).ok && !W.lepas(m.id).ok); betul(W.lepas(m.id, 1).ok); sama(L().ap, 19);
+  const baru = g.MyPolitikJemaah.senarai(L()).find((z) => z.portfolio === m.portfolio).menteri; betul(baru && baru.indexOf(m.nama) < 0, 'portfolio diganti'); betul(W.lantik(m.id).ok); sama(W.getW(L()).nama, m.nama); sama(L().wakilLepas, null);
+  /* 454 */
+  const C = g.MyPolitikCalonPilihan; set({ tahun: 2030 }); betul(/12 bulan/.test(C.semak(L()))); set(); const k = C.kerusi(L()); sama(k.length, 6); sama(k.filter((z) => z.jenis === 'ADUN').length, 3); betul(C.calon(L()).length >= 3);
+  betul(C.letak(k[0].id, 'su').ok); sama(L().ap, 19); betul(C.jawab(k[0].id, 'terus', { rng: () => 0.1 }).ok && L().cpl.l[0].bebas); const p1 = C.peluang(L().cpl.l[0]); betul(p1 >= 4 && p1 <= 96); betul(!C.letak(k[0].id, 'pemuda').ok, 'kerusi sama');
+  betul(C.letak(k[3].id, 'pemuda').ok); betul(C.jawab(k[3].id, 'beri').ok && L().myr < 200000); betul(C.letak(k[4].id, 'wanita').ok); betul(/3 kerusi/.test(C.semak(L())));
+  C.prosesBulan(); sama(L().cpl.l.length, 3, 'tunggu PRU'); P.tetap({ bulan: 11, kerusiNasional: Object.assign({}, KN, { tahun: 2032, bulan: 10 }) }); C.prosesBulan({ rng: () => 0.9 }); sama(L().cpl.l.length, 0); sama(L().cpl.lapor.length, 3); betul(L().cpl.lapor.every((z) => z.n + z.lw <= 100));
+  P.tetap({ cpl: { parti: 'UMNO', l: [], orang: [{ nama: 'A', kat: 'x', setia: 80, jenis: 'MP', kerusi: 'k' }, { nama: 'B', kat: 'x', setia: 40, jenis: 'MP', kerusi: 'k' }] } }); sama(C.pasti(L()), 1); betul(/pencabar/.test(C.prosesBulan().peristiwa.map((z) => z.mesej).join())); betul(C.jumpa(1).ok && !C.jumpa(1).ok);
+  /* 457 */
+  const JP = g.MyPolitikJenteraPresiden; set(); betul(!JP.keadaan(L())); const pr = JSON.parse(JSON.stringify(PRU.getPRU(L()))); pr.aktif = { fasa: 'kempen', jentera: 50, voterSupport: 50, minggu: 1 }; P.tetap({ pru: pr, ap: 20 }); let q = JP.keadaan(L()); sama(q.l.length, 6); sama(q.baki, 3);
+  [0, 1, 2].forEach((i) => betul(JP.buat(i, 'ketuk').ok)); betul(!JP.buat(3, 'ketuk').ok, 'tiga pasukan'); sama(PRU.getPRU(L()).aktif.jentera, 32); betul(JP.buat(0, 'ceramah').ok && !JP.buat(0, 'ceramah').ok); sama(L().ap, 18); const b = JP.bonus(L()); betul(b >= 1 && b <= 3, 'bonus ' + b);
+  const pr2 = JSON.parse(JSON.stringify(PRU.getPRU(L()))); pr2.aktif = null; P.tetap({ pru: pr2 }); JP.prosesBulan(); sama(JP.laporan(L()).filter((z) => z.ok).length, b); sama(JP.bonus(L()), 0, 'tidak berulang');
+  const KB = g.MyPolitikKabinet, lihat = (o) => { set(o); const s = {}; for (let i = 0; i < 400; i++) { let n = 0; const a = Math.random; const z = KB.jana ? KB.jana(KB.getKabinet(L()), {}) : null; if (z) { s[z.id] = 1; } } return s; }; if (KB.jana) { const a = lihat(), c = lihat({ jawatan: 'Ahli Biasa', jawatanList: [] }); betul(!a.dilema_kroni && a.surat_calon, 'Presiden'); betul(c.dilema_kroni && !c.surat_calon, 'bukan Presiden'); }
+  /* 460 */
+  const H = g.MyPolitikHadPenggal, D = g.MyPolitikDAP; set({ parti: 'DAP' }); betul(H.semak(L()) === ''); betul(!H.usul({ rng: () => 0 }).lulus); betul(/24 bulan/.test(H.semak(L()))); set({ parti: 'DAP', reputasi: 95, kesetiaan: { akarUmbi: 60, ajk: 60, perwakilan: 95, ketuaCawangan: 50 } }); betul(H.usul({ rng: () => 0.5 }).lulus); betul(H.tiada(L())); set(); betul(!H.keadaan(L()), 'UMNO tiada had');
+  set({ parti: 'DAP', jawatan: 'Ahli Biasa', jawatanList: [], bulan: 1 }); const nm = {}; for (let y = 2033; y < 2133; y++) { P.tetap({ tahun: y }); H.prosesBulan(); nm[g.MyPolitikOrganisasi.getStruktur(L()).induk.pusat.ketua.nama] = 1; } betul(Object.keys(nm).length >= 5, 'ketua parti berganti: ' + Object.keys(nm).length);
 });
 
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);

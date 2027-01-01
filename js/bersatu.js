@@ -29,6 +29,7 @@
     try { if (typeof require === 'function') { return require('./' + fail); } } catch (e) { /* tiada */ }
     return null;
   }
+  function tiadaHad(p) { var H = modul('MyPolitikHadPenggal', 'had-penggal.js'); return !!(H && H.tiada(p)); }   // v17.38 (baris 460)
   function S() { return modul('MyPolitikSave', 'save.js'); }
   function J() { return modul('MyPolitikJawatan', 'jawatan.js'); }
   function DATA() { return modul('MyPolitikBersatuData', 'bersatu-data.js') || { parlimen: {}, dun: {} }; }
@@ -145,7 +146,7 @@
     if (d.kod === 'presiden' || d.kod === 'timbalan_presiden') {
       if (tahunKeahlian(p) < CONFIG.SYARAT_PRESIDEN.tahun) { return 'Calon Presiden / Timbalan Presiden mesti menjadi ahli sekurang-kurangnya ' + CONFIG.SYARAT_PRESIDEN.tahun + ' tahun.'; }   // Fasal 13.6
       if (!pernahLayakPresiden(p)) { return 'Calon Presiden / Timbalan Presiden mesti pernah memegang jawatan Ahli MPT atau Ketua Bahagian selama satu penggal.'; }
-      if (d.kod === 'presiden' && penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL) { return 'Presiden tidak boleh memegang jawatan melebihi 3 penggal.'; }
+      if (d.kod === 'presiden' && penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL && !tiadaHad(p)) { return 'Presiden tidak boleh memegang jawatan melebihi 3 penggal.'; }
     }
     return null;
   }

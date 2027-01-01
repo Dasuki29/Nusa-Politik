@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.38', t:'2027-01-01', r:['Kuasa baharu Presiden parti.','New powers for the party President.'], b:[
+      { i:'🪪', w:1, ke:'tindakan:parti', t:['Calon pilihan anda','Your chosen candidates'], d:['Presiden boleh meletakkan anak atau orang kepercayaan sebagai calon DUN atau Parlimen.','The President can field a child or trusted person for a state or Parliament seat.'] },
+      { i:'👑', w:2, ke:'tindakan:kerajaan', t:['Ketua negeri daripada ADUN','State leader from your assemblymen'], d:['Pilih Menteri Besar daripada senarai ADUN parti anda. Menteri persekutuan perlu melepaskan jawatan dahulu.','Pick the Menteri Besar from your party assemblymen. Federal ministers must resign first.'] },
+      { i:'🚐', w:3, t:['Jentera pusat','National machinery'], d:['Semasa kempen, Presiden menghantar tiga pasukan ke kerusi sukar.','During the campaign, the President sends three teams to difficult seats.'] }
+    ], f:[['Ketua parti NPC kini bersara dan berganti','NPC party leaders now retire and are replaced'],['DAP, PKR, AMANAH dan BERSATU boleh mengusulkan had 3 penggal dibuang','DAP, PKR, AMANAH and BERSATU can move to scrap the 3-term limit'],['Presiden dan Timbalan Presiden tidak lagi menerima arahan pelantikan','Presidents and Deputy Presidents no longer receive appointment orders']] },
     { v:'v17.37', t:'2027-01-01', r:['Babak 3D dibetulkan','3D scenes fixed'], b:[], f:[['Babak 3D baharu tidak lagi kosong','New 3D scenes are no longer blank'],['Nama kerabat bergelar Tunku tidak lagi berulang','Relatives titled Tunku no longer have a repeating name'],['Gelaran Haji, Hajah, Ustaz dan Ustazah kini ikut jantina','Haji, Hajah, Ustaz and Ustazah titles now match gender']] },
     { v:'v17.36', t:'2027-01-01', r:['Sebelas babak 3D baharu, dari Bajet hingga istana.','Eleven new 3D scenes, from the Budget to the palace.'], b:[
       { i:'🎬', w:1, t:['Babak 3D baharu','New 3D scenes'], d:['Bentang Bajet, sidang OIC, lawatan rasmi, berita krisis, ucapan PM dan banyak lagi.','Table the Budget, the OIC summit, official visits, crisis news, PM speeches and more.'] }

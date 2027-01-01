@@ -97,7 +97,7 @@
           var sl = M.statusLobi(p); b += '<div style="margin-top:6px">' + butang('lobi', '🤝 Lobi rakan JTP (' + MS.lobiAP + ' AP, ' + rm(MS.lobiMYR) + ')', sl) + sebab(sl) + '</div>';
         }
       } else { b += '<p class="note">' + esc(sm.sebab) + '</p>'; }
-      b += kv('Penggal Setiausaha Agung anda', M.penggalSA(p) + ' / ' + C.SA_PENGGAL);
+      b += kv('Penggal Setiausaha Agung anda', M.penggalSA(p) + (W.MyPolitikHadPenggal && W.MyPolitikHadPenggal.tiada(p) ? ' · tiada had' : ' / ' + C.SA_PENGGAL));
       b += '<h3 class="pkr-h">📣 Langkah 4: Keputusan</h3>' + (mt && mt.hasil ? kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding') : '<p class="note">Keputusan Mesyuarat Pertama JTP diumumkan pada awal bulan ' + (MS.bulan + 1) + ' dan direkodkan dalam Kronik.</p>');
       return { papar: L > 0, atas: a, bawah: b, buka: L === 3 && !!mt, seru: !!(M.perluSasaran && M.perluSasaran(p)) };
     } catch (e) { return null; }

@@ -1554,6 +1554,7 @@
     var JRn = p && modul('MyPolitikJatuhRakan', 'jatuh-rakan.js'); if (JRn) { var jrN = JRn.faktorNasional(p, parti, rakan); parti = jrN.parti; rakan = jrN.rakan; }   // v16.68 (baris 190)
     var PKt = p && p.pikat ? modul('MyPolitikPikatParti', 'pikat-parti.js') : null; if (PKt) { rakan = PKt.faktorNasional(p, parti, rakan).rakan; }   // v17.02 (baris 347)
     var PSn = p && p.psf ? modul('MyPolitikPersefahaman', 'persefahaman.js') : null, psN = PSn ? PSn.kerusi(p) : 0; if (psN) { parti = Math.min(parti + psN, N.JUMLAH - rakan); }   // v17.32 (baris 442)
+    var JPn = p && p.jpr ? modul('MyPolitikJenteraPresiden', 'jentera-presiden.js') : null, jpN = JPn ? JPn.bonus(p) : 0; if (jpN) { parti = Math.min(parti + jpN, N.JUMLAH - rakan); }   // v17.38 (baris 457)
     if (p && modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').ahliKecil(p)) { var sG = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').asing(p, parti, rakan, pop, p.tahun, p.bulan, adaMP); parti = sG.parti; rakan = sG.rakan; }   // v16.13
     var status = parti >= N.MAJORITI ? 'MAJORITI' : (parti + rakan >= N.MAJORITI ? 'GABUNGAN' : 'PEMBANGKANG');
     var kongsi = rakan > 0 ? parti / (parti + rakan) : 1;

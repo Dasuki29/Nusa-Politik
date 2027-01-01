@@ -29,6 +29,7 @@
     try { if (typeof require === 'function') { return require('./' + fail); } } catch (e) { /* tiada */ }
     return null;
   }
+  function tiadaHad(p) { var H = modul('MyPolitikHadPenggal', 'had-penggal.js'); return !!(H && H.tiada(p)); }   // v17.38 (baris 460)
   function S() { return modul('MyPolitikSave', 'save.js'); }
   function J() { return modul('MyPolitikJawatan', 'jawatan.js'); }
   function DATA() { return modul('MyPolitikAmanahData', 'amanah-data.js') || { parlimen: {}, dun: {} }; }
@@ -188,7 +189,7 @@
   function pilihSasaran(kod) {
     var p = S().loadPlayer(), s0 = statusMesyuarat(p); if (!s0.boleh) { return { ok: false, ralat: s0.sebab }; }
     if (kod && !CONFIG.SASARAN[kod]) { return { ok: false, ralat: 'Jawatan tidak sah.' }; }
-    if (kod === 'presiden' && penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL) { return { ok: false, ralat: 'Presiden tidak boleh memegang jawatan melebihi 3 penggal berturut-turut (Perlembagaan Amanah, Fasal 17.1(b)).' }; }
+    if (kod === 'presiden' && penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL && !tiadaHad(p)) { return { ok: false, ralat: 'Presiden tidak boleh memegang jawatan melebihi 3 penggal berturut-turut (Perlembagaan Amanah, Fasal 17.1(b)).' }; }
     var m = st(p); m.jpn.sasaran = kod || null; m.jpn.putus = true;   // v14.69: sudah memutuskan (termasuk Tidak bertanding)
     var x = simpan(p, m, {}); return x.ok ? { ok: true, mesej: kod ? 'Sasaran anda dalam Mesyuarat JPN: ' + CONFIG.SASARAN[kod] + '.' : 'Anda tidak bertanding jawatan pimpinan dalam Mesyuarat JPN.' } : { ok: false, ralat: x.ralat };
   }

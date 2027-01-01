@@ -40,6 +40,7 @@
     try { if (typeof require === 'function') { return require('./' + fail); } } catch (e) { /* tiada */ }
     return null;
   }
+  function tiadaHad(p) { var H = modul('MyPolitikHadPenggal', 'had-penggal.js'); return !!(H && H.tiada(p)); }   // v17.38 (baris 460)
   function S() { return modul('MyPolitikSave', 'save.js'); }
   function J() { return modul('MyPolitikJawatan', 'jawatan.js'); }
   function DATA() { return modul('MyPolitikPKRData', 'pkr-data.js') || { parlimen: {}, dun: {} }; }
@@ -251,7 +252,7 @@
   function penggalPresiden(p) { return Number(st(p).penggal) || 0; }
   function sekatanJawatan(p, d) {
     if (!adalah(p) || !d || d.kod !== 'presiden') { return null; }
-    return penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL ? 'Presiden tidak boleh memegang jawatan melebihi ' + CONFIG.PRESIDEN_PENGGAL + ' penggal (Perlembagaan PKR, Fasal 21.11).' : null;
+    return penggalPresiden(p) >= CONFIG.PRESIDEN_PENGGAL && !tiadaHad(p) ? 'Presiden tidak boleh memegang jawatan melebihi ' + CONFIG.PRESIDEN_PENGGAL + ' penggal (Perlembagaan PKR, Fasal 21.11).' : null;
   }
   function pegangPresiden(p) { var J0 = J(); return !!(J0 && J0.getJawatan && J0.getJawatan(p).some(function (j) { return j.kod === 'presiden'; })); }
   function statusTangguh(p) {

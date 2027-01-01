@@ -96,7 +96,7 @@
       butang('kem', 'Sertai ' + esc(K.NAMA.A), sk, ' data-kem="A"') + ' ' + butang('kem', 'Sertai ' + esc(K.NAMA.B), sk, ' data-kem="B"') + ' ' + butang('kem', 'Berkecuali', sk, ' data-kem=""') + sebab(sk);
     // Presiden
     var stg = M.statusTangguh(p);
-    h += '<h3 class="pkr-h">👑 Presiden</h3>' + kv('Penggal Presiden anda', M.penggalPresiden(p) + ' / ' + C.PRESIDEN_PENGGAL) +
+    h += '<h3 class="pkr-h">👑 Presiden</h3>' + kv('Penggal Presiden anda', M.penggalPresiden(p) + (W.MyPolitikHadPenggal && W.MyPolitikHadPenggal.tiada(p) ? ' · tiada had' : ' / ' + C.PRESIDEN_PENGGAL)) +
       '<p class="note">Presiden maksimum ' + C.PRESIDEN_PENGGAL + ' penggal (Perlembagaan PKR, Fasal 21.11). Majlis Pimpinan Pusat boleh mengawalkan atau menangguhkan pemilihan sehingga 18 bulan (Perlembagaan PKR, Fasal 47.3).</p>' +
       butang('tangguh', '⏸️ Tangguh pemilihan 12 bulan (Semangat Reformasi ' + R.tangguh + ')', stg) + sebab(stg);
     return h;

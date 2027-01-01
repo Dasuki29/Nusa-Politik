@@ -51,7 +51,7 @@
       h += '<h3 class="pkr-h">🎯 Syarat calon Presiden / Timbalan Presiden</h3>' +
         kv('Tempoh keahlian', (th >= sy.tahun ? '✅ ' : '⛔ ') + Math.min(th, 99) + ' / ' + sy.tahun + ' tahun') +
         kv('Pernah Ahli MPT atau Ketua Bahagian', M.pernahLayakPresiden(p) ? '✅ Ya' : '⛔ Belum') +
-        kv('Penggal Presiden anda', M.penggalPresiden(p) + ' / ' + C.PRESIDEN_PENGGAL) +
+        kv('Penggal Presiden anda', M.penggalPresiden(p) + (W.MyPolitikHadPenggal && W.MyPolitikHadPenggal.tiada(p) ? ' · tiada had' : ' / ' + C.PRESIDEN_PENGGAL)) +
         '<p class="note">Perlembagaan BERSATU, Fasal 13.6 dan 13.8. Ketua dan Timbalan Ketua Badan Pimpinan Negeri dilantik oleh Presiden (Fasal 17.4).</p>';
       return h + '<p class="note" style="margin-top:8px">Struktur ikut Perlembagaan BERSATU. ⚠️ Takwim, kuota kerusi, Kesepaduan PN dan sayap Srikandi Muda ialah andaian permainan.</p></section>';
     } catch (e) { return ''; }

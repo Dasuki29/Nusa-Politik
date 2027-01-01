@@ -59,7 +59,7 @@
     return J.CONFIG.UTAMA.map(function (nm) {
       var b = l.filter(function (z) { return z.portfolio === nm; })[0]; if (!b || !b.menteri) { return null; }
       var g = x.ganti && x.ganti[nm], r = bn(p, x.kunci + '|' + nm + '|' + (g ? g.n : 0)), s = 34 + r() * 48, r2 = bn(p, x.kunci + '|' + nm + '|' + p.tahun), anda = b.menteri === p.nama;
-      s += (r2() - 0.5) * 12; if (PADAN[nm]) { s = s * 0.6 + v[PADAN[nm]] * 0.4; } if (nm === 'Menteri Luar Negeri' && DIP()) { var dn = DIP().nilai(p); s = s * 0.8 + dn * 0.2 - (dn < 30 ? 3 : 0); } if (typeof kpi[nm] === 'number') { s = kpi[nm]; } if (anda && typeof kb.governanceRating === 'number') { s = kb.governanceRating; }
+      s += (r2() - 0.5) * 12; if (PADAN[nm]) { s = s * 0.6 + v[PADAN[nm]] * 0.4; } if (nm === 'Menteri Luar Negeri' && DIP()) { var dn = DIP().nilai(p); s = s * 0.8 + dn * 0.2 - (dn < 30 ? 3 : 0); } if (g && g.cekap) { s = g.cekap + (r2() - 0.5) * 8; } if (typeof kpi[nm] === 'number') { s = kpi[nm]; } if (anda && typeof kb.governanceRating === 'number') { s = kb.governanceRating; }
       return { portfolio: nm, pendek: pendek(nm), nama: b.menteri, skor: Math.round(clamp(s, 5, 98)), anda: anda };
     }).filter(Boolean);
   }

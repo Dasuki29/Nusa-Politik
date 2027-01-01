@@ -175,7 +175,7 @@
       h += '<div class="choice-list">' + ck.biasa.map(btnTindak).join('') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.butangKempen(p) : '') + '</div>' + (W.NusaCeramah3D ? W.NusaCeramah3D.togol() : '');   // v13.15: Friends of BN; v16.04: togol ceramah 3D
     }
     if (a.log && a.log.length) { h += '<ul class="pru-log">' + a.log.slice(0, 4).map(function (l) { return '<li><b>Hari ' + l.hari + ':</b> ' + esc(l.teks) + '</li>'; }).join('') + '</ul>'; }
-    h += kadPolling(ck.polling) + kadWarRoom(ck.warRoom, p);                   // v13.0: panel analisis selepas butang tindakan (mudah alih)
+    h += (W.NusaPresidenPRUUI ? W.NusaPresidenPRUUI.jentera(p) : '') + kadPolling(ck.polling) + kadWarRoom(ck.warRoom, p);                   // v13.0: panel analisis selepas butang tindakan (mudah alih)
     return h + '</section>';
   }
   /* v13.0: Kaji Selidik dan War Room tertutup secara lalai dengan ringkasan satu baris; pilihan buka/tutup diingati dalam sesi. */
@@ -378,6 +378,7 @@
       if (W.NusaKewanganPartiUI) { o.parti += W.NusaKewanganPartiUI.kad(p); }   // v16.37
       if (W.NusaTukarKerajaanUI) { o.kerajaan += W.NusaTukarKerajaanUI.kad(p); }   // v16.38
       var SKu = W.NusaSkandalUI, skh = SKu ? SKu.kad(p) : '', skp = !!(SKu && SKu.perlu(p));   // v17.23
+      if (W.NusaPresidenPRUUI) { o.parti += W.NusaPresidenPRUUI.kad(p); }   // v17.38 (baris 454, 457, 460)
       if (W.NusaPersefahamanUI) { o.parti += W.NusaPersefahamanUI.kad(p); } if (W.NusaWakilNegeriUI) { o.kerajaan += W.NusaWakilNegeriUI.kad(p); }   // v17.32
       var DBu = W.NusaDewanBaharuUI, PGu = W.NusaPengawalUI; if (DBu) { o.kerajaan += DBu.kad(p); } if (W.NusaSasaranMenteriUI) { o.kerajaan += W.NusaSasaranMenteriUI.kad(p); } if (PGu) { o.kerajaan += PGu.kad(p); }   // v17.34
       o.segera = (DBu ? DBu.segera(p) : '') + (PGu ? PGu.segera(p) : '') + (W.NusaWakilNegeriUI ? W.NusaWakilNegeriUI.segera(p) : '') + (skp ? skh : '') + (W.NusaPembubaranUI ? W.NusaPembubaranUI.segera(p) : '') + (W.NusaTukarKerajaanUI ? W.NusaTukarKerajaanUI.segera(p) : '') + (W.NusaKewanganPartiUI ? W.NusaKewanganPartiUI.segera(p) : '') + (W.NusaGPSParlimenUI ? W.NusaGPSParlimenUI.segera(p) : '') + (W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.kad(p) : '') + (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu

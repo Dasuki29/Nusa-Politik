@@ -1,5 +1,12 @@
 # Catatan Perubahan
 
+## v17.38 (2027-01-01)
+- Baris 454: js/calon-pilihan.js (calon pilihan Presiden, bantahan Bahagian, keputusan, kesetiaan; undi pasti dalam js/dewan.js mulaTP).
+- Baris 456: js/wakil-negeri.js guna senarai ADUN sebenar permainan (js/wakil.js wakilDUN); Menteri melepaskan jawatan dahulu dan diganti (js/rapor.js ganti).
+- Baris 457: js/jentera-presiden.js (tiga pasukan, enam kerusi, kerusi tambahan dalam js/pru.js janaNasional); js/kabinet.js menukar dilema pelantikan kepada surat calon untuk Presiden dan Timbalan Presiden.
+- Baris 460: js/had-penggal.js (usul membuang had 3 penggal; pemimpin Pusat NPC bersara selepas 14 hingga 20 tahun).
+- UI: js/presiden-pru-ui.js. Ujian: tools/ujian-presiden-pru.js, 1 ujian unit baharu.
+
 ## v17.37 (2027-01-01)
 - Baris 470: nombor versi js/dewan-3d-enjin.js kini ialah cap jari failnya (js/dewan-3d.js, sw.js), jadi enjin lama tidak lagi dimuat dari cache. Ujian unit gagal jika enjin berubah tanpa nombor versi baharu. Tanpa 3D, babak hiasan dilangkau dan babak berpilihan menjadi kad di tengah.
 - Baris 468: js/keluarga.js `bersih` tidak lagi membuang "Tun" daripada "Tunku"; nama yang sudah rosak dipulihkan.

@@ -333,6 +333,7 @@
     d.tp = { hari: 1, setia: k.BN - goyah, goyah: goyah, tentang: k.jumlah - k.BN, mulaTahun: p.tahun, mulaBulan: p.bulan, log: [] };
     var PMm = modul('MyPolitikPM', 'pm.js'), mj = PMm && PMm.isPrimeMinister && PMm.isPrimeMinister(p) && p.pm ? PMm.majoriti(p) : null;   // v13.75: blok yang menarik sokongan dan MP goyah mengundi menentang
     if (mj !== null && mj < k.BN) { var hilang = k.BN - mj; d.tp.setia = Math.max(0, d.tp.setia - hilang); d.tp.tentang += hilang; }
+    var CPt = p.cpl ? modul('MyPolitikCalonPilihan', 'calon-pilihan.js') : null, cpN = CPt ? Math.min(CPt.pasti(p), d.tp.goyah) : 0; if (cpN) { d.tp.goyah -= cpN; d.tp.setia += cpN; }   // v17.38 (baris 454)
     d.undi = null;                                                     // undian RUU dibatalkan
     return d;
   }

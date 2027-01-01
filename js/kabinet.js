@@ -212,6 +212,10 @@
       pilihan: [
         { id: 'tegas', label: 'Tindakan Tegas: lantik mengikut merit', kesan: { rating: 6, pop: 5, rombak: 12, tekanan: 6 } },
         { id: 'pintas', label: 'Jalan Pintas Politik: lantik rakan pemimpin itu', rawak: { p: 0.6, jaya: { rating: -2, rombak: -8 }, gagal: { rating: -10, pop: -10, rombak: 15, tekanan: 6 } } }] },
+    { id: 'surat_calon', dilema: true, ikon: '✉️', tajuk: 'Surat Calon Jawatan', huraian: 'Anda kini pemimpin tertinggi parti. Beberapa orang menulis kepada anda dan memohon mengetuai agensi kerajaan.',
+      pilihan: [
+        { id: 'tegas', label: 'Lantik calon paling layak', kesan: { rating: 6, pop: 4, rombak: 4 } },
+        { id: 'pintas', label: 'Lantik penyokong setia anda', rawak: { p: 0.6, jaya: { rating: -2, rombak: -8 }, gagal: { rating: -10, pop: -10, rombak: 12, tekanan: 5 } } }] },
     { id: 'dilema_keselamatan', dilema: true, ikon: '⚖️', tajuk: 'Dilema: Insiden Keselamatan Awam', huraian: 'Satu kes keselamatan awam di bawah selia kementerian mula dihidu media. Mendedahkannya segera boleh memalukan kerajaan.',
       pilihan: [
         { id: 'tegas', label: 'Tindakan Tegas: umum terbuka & ambil tindakan', kesan: { myr: -1000, rating: 6, pop: 4, rombak: 5, stress: 4 } },
@@ -483,12 +487,15 @@
     simpan(k, {}, { patch: ph, log: { tindakan: 'kabinet_tamat', nama: 'Penggal tamat' + (nama ? ': ' + nama : ''), peringkat: 'ahli' } });
     return { mesej: nama ? 'Parlimen/Dewan dibubarkan. Jawatan ' + nama + ' tamat bersama penggal.' : '' };
   }
+  /** v17.38: Presiden atau Timbalan Presiden parti. */
+  function ketuaParti(p) { var P = modul('MyPolitikPRU', 'pru.js'); return !!(P && P.adalahPresiden && P.adalahPresiden(p)) || (p.jawatanList || []).some(function (j) { return j && /^(presiden|timbalan_presiden)$/.test(j.kod); }); }
   function jana(k, o) {
     var r = rng(o);
     if (r() > CONFIG.PELUANG_ACARA) { return null; }
     var dilema = ACARA.filter(function (a) { return a.dilema; }), biasa = ACARA.filter(function (a) { return !a.dilema; });
     var kolam = r() < CONFIG.DILEMA_PELUANG ? dilema : biasa, MDk = modul('MyPolitikMedia', 'media.js'), pk = S() && S().loadPlayer();
     if (MDk && MDk.bolehBerita && pk && !MDk.bolehBerita(pk)) { kolam = kolam.filter(function (a) { return a.id !== 'krisis' && a.id !== 'media'; }); }   // v14.51: satu kitaran berita sebulan
+    if (pk) { var tp = ketuaParti(pk) ? 'dilema_kroni' : 'surat_calon'; kolam = kolam.filter(function (a) { return a.id !== tp; }); }   // v17.38 (baris 457): tiada pemimpin lebih kanan
     if (!kolam.length) { return null; }
     var pilihA = kolam[Math.floor(r() * kolam.length)];
     if ((pilihA.id === 'krisis' || pilihA.id === 'media') && MDk && MDk.tandaBerita) { MDk.tandaBerita('kabinet'); }
@@ -837,7 +844,7 @@
     CONFIG: CONFIG, TAHAP: TAHAP, PORTFOLIO: PORTFOLIO, ACARA: ACARA, SB: SB, SW: SW, PORTFOLIO_MB: PORTFOLIO_MB, TINDAKAN_EXCO: TINDAKAN_EXCO, cariPortfolio: cariPortfolio, bolehAgama: bolehAgama,
     kepimpinanNegeri: kepimpinanNegeri, pejabatEXCO: pejabatEXCO, tindakanEXCO: tindakanEXCO, pegangPortfolio: pegangPortfolio, ketuaKerajaan: ketuaKerajaan, susutRombak: susutRombak,
     setRng: function (f) { rngLalai = f || Math.random; },
-    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, warisJawatan: warisJawatan, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikPremier: lantikPremier, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, labelKPI: labelKPI,
+    labelKetua: labelKetua, getKabinet: getKabinet, lantikSenator: lantikSenator, lantikBlok: lantikBlok, warisJawatan: warisJawatan, kolamSenator: kolamSenator, lantikKanan: lantikKanan, lantikPremier: lantikPremier, lantikTM: lantikTM, syaratMB: syaratMB, syaratTPM: syaratTPM, peluangTPM: peluangTPM, maklumatTPM: maklumatTPM, lobiTPM: lobiTPM, pmPartiSendiri: pmPartiSendiri, TPM: TPM, bukaLobi: bukaLobi, senaraiPortfolio: senaraiPortfolio, lobiPortfolio: lobiPortfolio, lepaskanLobi: lepaskanLobi, maklumatMB: maklumatMB, semakMB: semakMB, tuntutMB: tuntutMB, terimaExcoKanan: terimaExcoKanan, salurCDF: salurCDF, pilihanCDF: pilihanCDF, jana: jana, labelKPI: labelKPI,
     laras: laras, tamatPenggal: tamatPenggal, lucutJawatan: lucutJawatan, prosesBulan: prosesBulan, acaraSemasa: acaraSemasa, jawabAcara: jawabAcara, ringkasan: ringkasan
   };
 });

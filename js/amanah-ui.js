@@ -86,7 +86,7 @@
           var sl = M.statusLobi(p); b += '<div style="margin-top:6px">' + butang('lobi', '🤝 Lobi ahli mesyuarat (' + MS.lobiAP + ' AP, ' + rm(MS.lobiMYR) + ')', sl) + sebab(sl) + '</div>';
         }
       } else { b += '<p class="note">' + esc(sm.sebab) + '</p>'; }
-      b += kv('Penggal Presiden anda', M.penggalPresiden(p) + ' / ' + C.PRESIDEN_PENGGAL);
+      b += kv('Penggal Presiden anda', M.penggalPresiden(p) + (W.MyPolitikHadPenggal && W.MyPolitikHadPenggal.tiada(p) ? ' · tiada had' : ' / ' + C.PRESIDEN_PENGGAL));
       b += '<h3 class="pkr-h">📣 Langkah 3: Keputusan</h3>' + (mt && mt.hasil ? kv('Keputusan', mt.hasil.bertanding ? mt.hasil.undi + ' / ' + MS.ahli + ' undi · ' + (mt.hasil.menang ? '✅ dipilih' : '❌ tidak dipilih') : 'Tidak bertanding') : '<p class="note">Keputusan Mesyuarat JPN diumumkan pada awal bulan 1 tahun berikutnya dan direkodkan dalam Kronik.</p>');
       return { papar: L > 0, atas: a, bawah: b, buka: (L === 2 || L === 3) && !!mt, seru: !!(M.perluSasaran && M.perluSasaran(p)) };
     } catch (e) { return null; }
