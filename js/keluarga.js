@@ -173,6 +173,7 @@
     });
     selarasBapaKeturunan(k.pasangan); k.anak.forEach(function (a) { selarasBapaKeturunan(a.menantu); });   // v15.07: "Sharifah X binti Jamal" -> "binti Syed Jamal"
     try { selarasGelaranAnak(p, k); } catch (eS) { if (typeof console !== "undefined" && globalThis.__DBG) { console.log(eS); } }   // v15.07
+    betulTunku(k.anak); betulTunku(k.saudara); betulTunku(k.arwah); if (k.ibubapa) { betulTunku([k.ibubapa.ayah, k.ibubapa.ibu]); }
     if (p) { selarasAnakDayak(p, k); lengkapBesar(p, k); selarasWarisLama(p, k); lengkapSaudara(p, k); }   // v14.77: ibu bapa dan adik-beradik (berbenih); v15.11: nama, hubungan
     k.amanah = Number(k.amanah) || 0;
     return k;
@@ -191,7 +192,9 @@
     if (w) { Object.keys(w).forEach(function (k) { if (w[k] > t && !(bm && k === 'melayu')) { t = w[k]; m = k; } }); }
     return m || (bm ? 'cina' : 'melayu');
   }
-  function bersih(n) { return String(n || '').replace(/^(Tun|Tan Sri|Puan Sri|Toh Puan|Pehin Sri|(?:Datuk|Dato'?|Datin) (?:Seri Utama|Seri Diraja|Sri Diraja|Seri Panglima|Seri|Sri|Wira|Pahlawan|Indera|Setia|Patinggi|Amar|Paduka)|Datuk|Dato'|Datin Paduka|Datin|(?:(?:Dr|Ir|Ts|Ar|Sr|Gs|TPr)\.\s*)+)\s*/i, '').trim(); }
+  function bersih(n) { return String(n || '').replace(/^(?:(?:Tun|Tan Sri|Puan Sri|Toh Puan|Pehin Sri|(?:Datuk|Dato'?|Datin) (?:Seri Utama|Seri Diraja|Sri Diraja|Seri Panglima|Seri|Sri|Wira|Pahlawan|Indera|Setia|Patinggi|Amar|Paduka)|Datuk|Dato'|Datin Paduka|Datin)(?:\s+|$)|(?:(?:Dr|Ir|Ts|Ar|Sr|Gs|TPr)\.\s*)+)/i, '').trim(); }
+  /** v17.37 (baris 468): nama yang rosak kerana "Tun" dibuang daripada "Tunku" ("Tunku ku ku Aleesya"). */
+  function betulTunku(l) { (l || []).forEach(function (x) { if (x && typeof x.nama === 'string' && /(^|\s)(Tun)?ku\s+ku\s/.test(x.nama)) { x.nama = x.nama.replace(/(^|\s)(?:Tun)?ku(?:\s+ku)+(?=\s)/g, '$1Tunku'); } }); }
   function namaDiri(n) { return bersih(n).split(/\s+(bin|binti|bt|bte|a\/l|a\/p|anak)\s+/i)[0]; }   // v17.00 (baris 353, 360): "anak" (Dayak)
   /** v17.00 (baris 360): anak keluarga Dayak menggunakan nama bapa sebenar, bukan nama rawak. Hanya anak yang lahir dalam perkahwinan semasa. */
   function selarasAnakDayak(p, k) {
@@ -1371,7 +1374,7 @@
 
   return { agama: agama, kaumPemain: function (p) { return (p.keluarga && p.keluarga.kaum) || kaumKeluarga(p); }, isteri: isteri, purata: purata, anakIsteri: anakIsteri, buangIsteri: buangIsteri, tambahIsteri: tambahIsteri, tambahH: tambahH, terpisah: terpisah, kesanPeristiwa: kesanPeristiwa, pusaka: pusaka, arasUmur: arasUmur, peluangAnak: peluangAnak, bolehPegawaiAsas: bolehPegawaiAsas, namaDiri: namaDiri, umurAnak: umurAnak, umurPemain: umurPemain, janaNama: janaNama, kaumKeluarga: kaumKeluarga, notaGelaran: notaGelaran, NAMA: NAMA, sahNama: sahNama, namaRawak: namaRawak, namaCalon: namaCalon, tukarNamaPasangan: tukarNamaPasangan, namakanAnak: namakanAnak, namaPertamaAnak: namaPertamaAnak, semakNamaAnak: semakNamaAnak, jawatanAnak: jawatanAnak, jawatanKeluarga: jawatanKeluarga, kerusiAnak: kerusiAnak, pemilihanSeterusnya: pemilihanSeterusnya, tahunPemilihan: tahunPemilihan, CONFIG: CONFIG, setRng: function (f) { rngLalai = f || Math.random; }, getK: getK, getDn: getDn, semakKahwin: semakKahwin, kahwin: kahwin, bimbing: bimbing, daftar: daftar,
     prosesBulan: prosesBulan, anakTokoh: anakTokoh, bonusPemilihan: bonusPemilihan, calonWaris: calonWaris, prkWaris: prkWaris, teruskan: teruskan, keadaan: keadaan, skorDinasti: skorDinasti,
-    skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga,
+    skorGenerasi: skorGenerasi, namaDinasti: namaDinasti, labelSayap: labelSayap, kaumKeluarga: kaumKeluarga, jantinaPemain: jantinaPemain,
     /* v14.64 */ PERISTIWA: PERISTIWA, lahirBaru: lahirBaru, jawabLahir: jawabLahir, calonPasangan: calonPasangan, KUMP_UMUR: KUMP_UMUR, kumpUmur: kumpUmur, setCalonUmur: setCalonUmur, calonAsal: calonAsal, setCalonAsal: setCalonAsal, imejBeza: imejBeza, bolehPoligami: bolehPoligami, semakPoligami: semakPoligami, mohonPoligami: mohonPoligami, makanMalam: makanMalam, kempenPasangan: kempenPasangan, masaAnak: masaAnak, bilTerkesan: bilTerkesan, setGaya: setGaya, lantikPegawai: lantikPegawai,
     berhentiPegawai: berhentiPegawai, sokongAnak: sokongAnak, jawabPeristiwa: jawabPeristiwa, tambahHarmoni: tambahHarmoni, belanja: belanja, pendapatanPasangan: pendapatanPasangan, kesediaan: kesediaan, warisTerkuat: warisTerkuat, musimKempen: musimKempen,
     /* v14.77 */ LABEL_MENANTU: LABEL_MENANTU, calonMenantu: calonMenantu, jodohkan: jodohkan, serahKerusi: serahKerusi, keputusanPRUAnak: keputusanPRUAnak, jawatanAhli: function (a) { var d0 = jawatanAras(a); return d0 ? d0.jawatan : null; }, bakiTransisi: bakiTransisi, transisiSayap: transisiSayap, pasanganSertai: pasanganSertai,

@@ -8023,6 +8023,17 @@ ujian('v17.35 baris 238, 240, 248, 249, 452, 458: belanja, aset parti, KBS, sasa
   if (!G.semakJemput(L(), 4)) { const n1 = G.nilaiUndang(L(), 4, { kerusi: 1 }), n2 = G.nilaiUndang(L(), 4, { kerusi: 5, janji: 1, jawatan: 1 }); betul(n2.peluang > n1.peluang && n2.perwakilan < n1.perwakilan); sama(G.undiGS(L()), 5); betul(G.undang(4, { kerusi: 3, janji: 1, pujuk: 1 }, { rng: () => 0 }).jaya); sama(G.undiGS(L()), 7); betul(L().partiSendiri.gs.kuota[4] === 3); betul(!G.undang(5, { kerusi: 1 }, { rng: () => 0.999 }).jaya); betul(/tidak boleh dijemput/.test(G.semakJemput(L(), 5))); } else { betul(false, G.semakJemput(L(), 4)); }
 });
 
+ujian('v17.37 baris 462, 468, 470: gelaran ikut jantina, nama Tunku, versi enjin 3D', () => {
+  const K = g.MyPolitikKeluarga, L = () => S.loadPlayer(), fs = require('fs'), path = require('path');
+  P.kosongkan(); P.daftar({ umur: 34, jantina: 'P' }); sama(g.MyPolitikIbadah.gelaran(Object.assign({}, L(), { ibadah: { haji: { tahun: 2030 } } })), 'Hajah'); sama(K.jantinaPemain(L()), 'P');
+  sama(g.MyPolitikGelaran.senaraiUlama(Object.assign({}, L(), { pendidikan: { bidang: 'islam', tahap: 'ijazah' } })).join(), 'Ustazah');
+  P.kosongkan(); P.daftar({ umur: 34, jantina: 'L', nama: 'Hakim bin Tunku Ismail' }); sama(g.MyPolitikIbadah.gelaran(Object.assign({}, L(), { ibadah: { haji: { tahun: 2030 } } })), 'Haji');
+  const k0 = K.getK(L()); k0.saudara = [{ nama: 'Tunku ku ku ku Aleesya Sofea binti Tunku Ismail', j: 'P', tua: true, lahir: 1990 }, { nama: 'Tunku Zahid bin Tunku Ismail', j: 'L', lahir: 1999 }]; P.tetap({ keluarga: k0 });
+  for (let i = 0; i < 6; i++) { P.tetap({ keluarga: K.getK(L()) }); } sama(K.getK(L()).saudara.map((z) => z.nama).join('|'), 'Tunku Aleesya Sofea binti Tunku Ismail|Tunku Zahid bin Tunku Ismail');
+  const akar = path.join(__dirname, '..'), v = require('crypto').createHash('md5').update(fs.readFileSync(path.join(akar, 'js/dewan-3d-enjin.js'))).digest('hex').slice(0, 8);
+  ['js/dewan-3d.js', 'sw.js'].forEach((f) => betul(fs.readFileSync(path.join(akar, f), 'utf8').includes('js/dewan-3d-enjin.js?v=' + v), f + ': versi enjin mesti ' + v));
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

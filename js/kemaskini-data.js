@@ -17,6 +17,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.37', t:'2027-01-01', r:['Babak 3D dibetulkan','3D scenes fixed'], b:[], f:[['Babak 3D baharu tidak lagi kosong','New 3D scenes are no longer blank'],['Nama kerabat bergelar Tunku tidak lagi berulang','Relatives titled Tunku no longer have a repeating name'],['Gelaran Haji, Hajah, Ustaz dan Ustazah kini ikut jantina','Haji, Hajah, Ustaz and Ustazah titles now match gender']] },
     { v:'v17.36', t:'2027-01-01', r:['Sebelas babak 3D baharu, dari Bajet hingga istana.','Eleven new 3D scenes, from the Budget to the palace.'], b:[
       { i:'🎬', w:1, t:['Babak 3D baharu','New 3D scenes'], d:['Bentang Bajet, sidang OIC, lawatan rasmi, berita krisis, ucapan PM dan banyak lagi.','Table the Budget, the OIC summit, official visits, crisis news, PM speeches and more.'] }
     ], f:[['Semua babak boleh dilangkau, atau dimatikan bersama animasi istiadat.','Every scene can be skipped, or turned off together with the ceremony animations.']] },

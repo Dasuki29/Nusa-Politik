@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.37 (2027-01-01)
+- Baris 470: nombor versi js/dewan-3d-enjin.js kini ialah cap jari failnya (js/dewan-3d.js, sw.js), jadi enjin lama tidak lagi dimuat dari cache. Ujian unit gagal jika enjin berubah tanpa nombor versi baharu. Tanpa 3D, babak hiasan dilangkau dan babak berpilihan menjadi kad di tengah.
+- Baris 468: js/keluarga.js `bersih` tidak lagi membuang "Tun" daripada "Tunku"; nama yang sudah rosak dipulihkan.
+- Baris 462: js/keluarga.js mengeksport `jantinaPemain`; Hajah dan Ustazah dipaparkan dengan betul. Bonus JTP wanita DAP juga berfungsi semula.
+- Ujian: 1 ujian unit baharu, tools/ujian-babak3d.js ditambah.
+
 ## v17.36 (2027-01-01)
 - Baris 246, 251: js/babak-3d.js, tools/dewan3d/babak.mjs (sebelas babak 3D dalam rangka js/pentas-dunia-ui.js). Enjin dibina semula.
 - Ujian: tools/ujian-babak3d.js.

@@ -176,7 +176,7 @@
   /** Bilangan kerusi enjin bagi jawatan pusat DAP: Ahli JTP 30 (Fasal VIII.14), Naib Pengerusi maks. 5 (Fasal X.1(a)). */
   function kerusiJawatan(p, d) { if (!adalah(p) || !d) { return null; } return d.kod === 'ahli_mkt' ? CONFIG.JTP.kerusi : d.kod === 'naib_presiden' ? CONFIG.JTP.naib : null; }
   /** Kuota wanita JTP (Fasal VIII.16): 9 kerusi dikhaskan; calon wanita bersaing untuk kerusi khas (ANDAIAN bonus kekuatan). */
-  function bonusJTP(p, d) { if (!adalah(p) || !d || d.kod !== 'ahli_mkt') { return 0; } var j = p.demografik && p.demografik.jantina; return j === 'P' ? CONFIG.JTP.bonusWanita : 0; }
+  function bonusJTP(p, d) { if (!adalah(p) || !d || d.kod !== 'ahli_mkt') { return 0; } var j = p.demografik && p.demografik.jantina; return /^p/i.test(String(j || '')) ? CONFIG.JTP.bonusWanita : 0; }
 
   /* ---------- v13.38: Fasa 2 ---------- */
   function idxP(p) { return idx(p.tahun, p.bulan); }

@@ -252,7 +252,7 @@
   /** v16.30: panggilan agama yang boleh dipilih: lulusan Pengajian Islam (Diploma ke atas). Tuan Guru: lelaki, 50 tahun ke atas, Reputasi 70. ANDAIAN: syarat permainan, bukan anugerah rasmi. */
   function senaraiUlama(p) {
     var B = modul('MyPolitikBadan', 'badan.js'), pd = p && p.pendidikan || {}, isl = (pd.bidang === 'islam' && pd.tahap && pd.tahap !== 'spm') || !!(B && B.bidangIslam && B.bidangIslam(p)); if (!isl) { return []; }
-    var u = parseInt(p.demografik && p.demografik.umur != null ? p.demografik.umur : p.umur, 10) || 0, l = p.jantina !== 'P' && !(p.demografik && p.demografik.jantina === 'P');
+    var HYu = modul('MyPolitikHayat', 'hayat.js'), u = (HYu && HYu.umurSemasa && p.tahun ? HYu.umurSemasa(p) : 0) || parseInt(p.demografik && p.demografik.umur != null ? p.demografik.umur : p.umur, 10) || 0, l = !/^p/i.test(String(p.jantina || '')) && !/^p/i.test(String((p.demografik && p.demografik.jantina) || ''));
     return l ? (u >= 50 && (Number(p.reputasi) || 0) >= 70 ? ['Ustaz', 'Tuan Guru'] : ['Ustaz']) : ['Ustazah'];
   }
   function setUlama(v) { var p = S() && S().loadPlayer(), d; if (!p || (v && senaraiUlama(p).indexOf(v) < 0)) { return { ok: false, ralat: 'Pilihan tidak sah.' }; } d = getGelaran(p); d.ulama = v || null; var h = simpan(d, {}); return h.ok ? { ok: true, mesej: 'Gelaran dikemas kini.' } : { ok: false, ralat: h.ralat }; }

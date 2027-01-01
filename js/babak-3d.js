@@ -38,7 +38,7 @@
   var TULIS = { bentang: ['RANG UNDANG-UNDANG'], oic: ['SIDANG KEMUNCAK OIC', 'Delegasi negara anggota'], parti: ['PEMILIHAN PARTI', 'Undi anda rahsia', 'UNDI'], berita: ['BERITA TERKINI', 'KRISIS NEGARA'], pelabur: ['PERJANJIAN PELABURAN', ''], jemaah: ['SASARAN KPI'] };
   function main(id, isi, tulis) {
     var b = B[id]; if (!b || !P.guna()) { return Promise.resolve(); }
-    return P.pentas({ tajuk: b.tajuk, kepala: b.ikon + ' <span>' + b.tajuk + '</span>', data: { jenis: id, babak: id, teks: (TULIS[id] || []).map(function (s, i) { var z = tulis && tulis[i] || s; return z ? T(z) : ''; }) },
+    return P.pentas({ hias: !b.pilih, tajuk: b.tajuk, kepala: b.ikon + ' <span>' + b.tajuk + '</span>', data: { jenis: id, babak: id, teks: (TULIS[id] || []).map(function (s, i) { var z = tulis && tulis[i] || s; return z ? T(z) : ''; }) },
       kad: function () { return '<h3>' + b.ikon + ' <span>' + b.tajuk + '</span></h3>' + (isi || '') + (b.nota ? '<p class="note">' + b.nota + '</p>' : '') + (b.pilih ? b.pilih.map(function (c) { return op(c[0], c[1], c[2], c[3]); }).join('') : '<button type="button" class="btn btn--primary btn--block" data-pd3="tutup">Teruskan</button>') + '<div class="pd3-b"><button type="button" class="btn btn--sm" data-pd3="gambar">📷 <span>Simpan gambar</span></button></div>'; },
       tindak: function (a, papar, habis) { var c = a.split(':')[1]; kesan(id, c); habis(c); } }).catch(function () { /* paparan sahaja */ }).then(function (v) { if (W.NusaUI && W.NusaUI.render) { W.NusaUI.render(); } return v; });
   }
