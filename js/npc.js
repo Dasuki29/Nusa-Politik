@@ -54,7 +54,7 @@
     var x = senarai(p).filter(function (y) { return y.i === i; })[0]; if (!x || x.keputusan) { return { ok: false, ralat: 'Sudah diputuskan.' }; }
     if (x.pilihan.indexOf(nama) < 0) { return { ok: false, ralat: 'Pilihan tidak sah.' }; }
     var npc = getNPC(p); npc.lantikan.keputusan = npc.lantikan.keputusan || {}; npc.lantikan.keputusan[i] = 'ubah'; npc.nama[x.kunci] = nama;
-    var r = simpan(npc, { kesetiaan: { ajk: CONFIG.UBAH.ajk, ketuaCawangan: CONFIG.UBAH.ketuaCawangan } }, { tindakan: 'lantikan_ubah', nama: 'Lantik ' + nama + ' sebagai ' + x.jawatan, peringkat: 'ahli' });
+    var r = simpan(npc, { kesetiaan: { ajk: CONFIG.UBAH.ajk, ketuaCawangan: CONFIG.UBAH.ketuaCawangan } }, { tindakan: 'lantikan_ubah', nama: 'Lantik ' + nama + ' sebagai ' + x.jawatan, peringkat: 'ahli' }); var PY = modul('MyPolitikPenyokong', 'penyokong.js'); if (r && r.ok && PY) { PY.rekod([{ nama: nama, jaw: x.jawatan, src: 'npc', b: x.kunci }]); }   // v17.53
     return { ok: !!(r && r.ok), mesej: nama + ' dilantik sebagai ' + x.jawatan + '. Sokongan AJK ' + CONFIG.UBAH.ajk + ', kesetiaan Ketua Cawangan +' + CONFIG.UBAH.ketuaCawangan + '.' };
   }
   /** Kekalkan semua yang belum diputuskan dan tutup lantikan. */

@@ -8,17 +8,18 @@
   if (!M || !S) { return; }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function U() { return W.NusaUI || {}; }
+  function ik(p, n) { var P = W.MyPolitikPenyokong; return P ? P.sifat(p, n).ikon : '🔄'; }   // v17.53 (baris 469)
   function kad(p) {
     try {
       var l = M.lantikanAktif(p), s = l ? M.senarai(p) : [];
       if (!l || !s.length) { return ''; }
       var C = M.CONFIG, h = '<section class="card npc-kad"><h2 class="card__title" style="margin:0 0 4px">📋 Lantikan: Kekalkan atau Ubah</h2>' +
-        '<p class="note">Anda menang sebagai Ketua. Kekalkan pegawai sedia ada atau lantik penyokong anda. Yang belum dipilih dikekalkan pada akhir bulan.</p>';
+        '<p class="note">Anda menang sebagai Ketua. Kekalkan pegawai sedia ada atau lantik penyokong anda. Yang belum dipilih dikekalkan pada akhir bulan.</p><p class="note">🟢 <span>Penyokong anda</span> · 🟡 <span>Atas pagar</span> · 🔴 <span>Penyokong lawan</span></p>';
       s.forEach(function (x) {
-        h += '<div class="npc-baris"><div class="npc-teks"><b>' + esc(x.jawatan) + '</b><small class="note">' + esc(x.nama) + (x.keputusan ? ' · ' + (x.keputusan === 'kekal' ? '✅ dikekalkan' : '🔄 baharu') : '') + '</small></div>';
+        h += '<div class="npc-baris"><div class="npc-teks"><b>' + esc(x.jawatan) + '</b><small class="note">' + ik(p, x.nama) + ' ' + esc(x.nama) + (x.keputusan ? ' · ' + (x.keputusan === 'kekal' ? '✅ dikekalkan' : '🔄 baharu') : '') + '</small></div>';
         if (!x.keputusan) {
           h += '<div class="npc-btn"><button type="button" class="btn btn--sm btn--ghost" data-npc="kekal" data-i="' + x.i + '">Kekalkan</button>' +
-            x.pilihan.map(function (n) { return '<button type="button" class="btn btn--sm btn--ghost" data-npc="ubah" data-i="' + x.i + '" data-nama="' + esc(n) + '">🔄 ' + esc(n) + '</button>'; }).join('') + '</div>';
+            x.pilihan.map(function (n) { return '<button type="button" class="btn btn--sm btn--ghost" data-npc="ubah" data-i="' + x.i + '" data-nama="' + esc(n) + '">' + ik(p, n) + ' ' + esc(n) + '</button>'; }).join('') + '</div>';
         }
         h += '</div>';
       });

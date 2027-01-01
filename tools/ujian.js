@@ -8236,6 +8236,18 @@ ujian('v17.52 baris 354 dan 357: kod simpanan mampat dengan semakan, lencana, ti
   for (let n = 1; n <= SL.MAKS; n++) { if (!SL.ringkasan(n)) { SL.pasang(n, SL.urai(k).data); } } betul(/penuh/.test(T.mula(2035 * 12 + 1).ralat)); for (let n = 1; n <= SL.MAKS; n++) { if (n !== SL.aktif()) { SL.padam(n); } } P.daftar({}); LS.removeItem(T.KUNCI);
 });
 
+ujian('v17.53 baris 469: lencana penyokong pada calon lantikan, rekod, hal, pujuk, amaran, gugur', () => {
+  const M = g.MyPolitikPenyokong, N = g.MyPolitikNegeri, L = () => S.loadPlayer(); P.daftar({ nama: 'Presiden Uji' }); P.tetap({ parti: 'UMNO', tahun: 2030, bulan: 9, ap: 10, jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', pangkat: 12 }], negeriBP: null });
+  const sf = M.sifat(L(), 'Abu bin Ali'); sama(JSON.stringify(sf), JSON.stringify(M.sifat(L(), 'Abu bin Ali')), 'tetap'); const kira = { kami: 0, tengah: 0, lawan: 0 }; for (let i = 0; i < 400; i++) { kira[M.sifat(L(), 'N' + i).kem]++; } betul(kira.kami > 80 && kira.tengah > 40 && kira.lawan > 60, JSON.stringify(kira));
+  const nama = (k, c) => { for (let i = 0; i < 3000; i++) { const z = M.sifat(L(), 'C' + i); if (z.kem === k && (!c || z.cekap >= 70)) { return 'C' + i; } } return ''; };
+  const a0 = L().kesetiaan.ajk; betul(/cekap/.test(M.rekod([{ nama: nama('lawan', 1), jaw: 'X', src: 'npc', b: 'uji' }]))); sama(L().kesetiaan.ajk, a0 + 4); M.rekod([{ nama: nama('lawan', 1), jaw: 'X', src: 'npc', b: 'uji' }]); sama(L().pys.l.length, 1, 'ganti rekod sama');
+  const seq = (l) => { let i = 0; return () => l[i++ % l.length]; }; let r = M.prosesBulan({ rng: seq([0, 0.5, 0.1]) }); betul(/membantah/.test(r.peristiwa[0].mesej)); betul(M.keadaan(L()).isu); const s0 = M.keadaan(L()).isu.setia; betul(M.buat('jumpa').ok); sama(L().ap, 9); sama(L().pys.l[0].setia, s0 + 10); betul(!M.buat('jumpa').ok);
+  let x = L().pys; x.l[0].setia = 20; x.isu = { nama: x.l[0].nama, i: 1 }; P.tetap({ pys: x, bulan: 10 }); r = M.prosesBulan({ rng: seq([0, 0.01]) }); betul(r.peristiwa.length === 2 && /kini menyokong/.test(r.peristiwa[1].mesej), JSON.stringify(r)); sama(L().pys.l[0].setia, 65);
+  x = L().pys; x.l[0].setia = 20; x.isu = { nama: x.l[0].nama, i: 1 }; P.tetap({ pys: x }); const lama = x.l[0].nama; betul(M.buat('gugur').ok); betul(L().pys.l[0].nama !== lama && M.kem(L().pys.l[0].setia) === 'kami' && L().npc.nama.uji === L().pys.l[0].nama, 'nama dalam Struktur ditukar');
+  P.tetap({ pys: null, bulan: 9 }); const lb = []; for (let i = 0; i < 3000 && lb.length < 4; i++) { if (M.sifat(L(), 'K' + i).kem === 'kami') { lb.push({ nama: 'K' + i, jaw: 'J' + i, src: 'ajk', b: 'negeriBP' }); } } const u0 = L().kesetiaan.akarUmbi; betul(/Akar Umbi/.test(M.rekod(lb))); sama(L().kesetiaan.akarUmbi, Math.max(0, u0 - 2));
+  N.prosesBulan({}); const sl = N.senaraiLantikan(); if (sl) { betul(/data-s="\d+" data-c="\d+"/.test(N.htmlKad(L()))); betul(N.sahkanLantikan({}).ok); betul(L().pys.l.some((z) => z.src === 'lain')); }
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

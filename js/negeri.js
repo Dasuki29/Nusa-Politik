@@ -102,6 +102,7 @@
     return o;
   }
 
+  function PY() { return root.MyPolitikPenyokong || (typeof require === 'function' ? tryReq('./penyokong.js') : null); }   // v17.53
   function S() { return root.MyPolitikSave || (typeof require === 'function' ? tryReq('./save.js') : null); }
   function tryReq(f) { try { return require(f); } catch (e) { return null; } }
   function clamp(n, a, b) { return Math.max(a, Math.min(b, n)); }
@@ -536,7 +537,7 @@
   /** Sahkan semua lantikan dalam senarai. pilihan = { kunci: idCalon } (tiada = calon lalai / terbaik). */
   function sahkanLantikan(pilihan, auto) {
     var p = S().loadPlayer(), sl = senaraiLantikan(p); if (!sl) { return { ok: false, ralat: 'Tiada lantikan menunggu.' }; }
-    pilihan = pilihan || {};
+    pilihan = pilihan || {}; var dilantik = [], tPY = '';
     var bp = keadaan(p), kesan = { kesetiaan: {}, reputasi: 0 }, bil = 0, patchLain = null;
     function gabung(k) { if (!k) { return; } if (k.reputasi) { kesan.reputasi += k.reputasi; } Object.keys(k.kesetiaan || {}).forEach(function (x) { kesan.kesetiaan[x] = (kesan.kesetiaan[x] || 0) + k.kesetiaan[x]; }); }
     function cari(b) { var id = pilihan[b.kunci] || b.lalai; return id === '__langkau' ? '__langkau' : b.calon.filter(function (c) { return c.id === id; })[0] || b.calon.filter(function (c) { return c.id === b.lalai; })[0] || b.calon[0]; }
@@ -547,21 +548,22 @@
         if (c === '__langkau' || !c) { if (x.pilihan || !c) { bp.langkau = (bp.langkau || []).concat([x.jawatan]); } return; }
         if (guna.indexOf(c.id) >= 0) { c = b.calon.filter(function (y) { return guna.indexOf(y.id) < 0; })[0]; if (!c) { return; } }   // calon sama dipilih dua kali: ambil calon lain
         var asli = ((x.sumber === 'luar' ? bp.luar : bp.calon) || []).filter(function (y) { return y.id === c.id; })[0] || c;
-        bp.ajk.push({ jawatan: x.jawatan, id: asli.id, nama: asli.nama, bahagian: asli.bahagian, kategori: asli.kategori }); guna.push(asli.id); bil++; gabung(kesanLantikan(asli, x.sumber));
+        bp.ajk.push({ jawatan: x.jawatan, id: asli.id, nama: asli.nama, bahagian: asli.bahagian, kategori: asli.kategori }); guna.push(asli.id); bil++; dilantik.push({ nama: asli.nama, jaw: x.jawatan, src: 'ajk', b: ctx.kunci }); gabung(kesanLantikan(asli, x.sumber));
       });
       bp.menunggu = null; bp.calon = []; bp.luar = [];
     } else {
       var lain = keadaanLain(p);
       sl.baris.forEach(function (b) {
         var c = cari(b); if (!c || c === '__langkau') { return; }
-        if (b.kunci === 'sendiri') { tetapkanPengerusi(p, bp, c); bp.menunggu = null; bp.calon = []; bp.ajk = ajkNpc(p, bp, c.id); bp.tahunLantik = p.tahun; gabung({ kesetiaan: { perwakilan: 2 } }); bil++; }
-        else if (b.kunci === 'tukar') { if (c.id !== bp.pengerusi.id) { tetapkanPengerusi(p, bp, c); bp.ajk = ajkNpc(p, bp, c.id); bil++; } bp.tukar = null; }
-        else { tetapLain(p, lain, b.kunci.slice(2), c); gabung({ kesetiaan: { perwakilan: CONFIG.KESAN_LAIN } }); bil++; }
+        if (b.kunci === 'sendiri') { tetapkanPengerusi(p, bp, c); bp.menunggu = null; bp.calon = []; bp.ajk = ajkNpc(p, bp, c.id); bp.tahunLantik = p.tahun; gabung({ kesetiaan: { perwakilan: 2 } }); bil++; dilantik.push({ nama: c.nama, jaw: 'Pengerusi', src: 'peng', b: ctx.kunci }); }
+        else if (b.kunci === 'tukar') { if (c.id !== bp.pengerusi.id) { tetapkanPengerusi(p, bp, c); bp.ajk = ajkNpc(p, bp, c.id); bil++; dilantik.push({ nama: c.nama, jaw: 'Pengerusi', src: 'peng', b: ctx.kunci }); } bp.tukar = null; }
+        else { tetapLain(p, lain, b.kunci.slice(2), c); gabung({ kesetiaan: { perwakilan: CONFIG.KESAN_LAIN } }); bil++; dilantik.push({ nama: c.nama, jaw: b.kunci.slice(2), src: 'lain', b: ctx.kunci }); }
       });
       patchLain = {}; patchLain[kunciLain()] = lain;
     }
     var r = simpan(bp, { kesetiaan: kesan.kesetiaan, reputasi: kesan.reputasi }, { tindakan: sl.jenis === 'ajk' ? 'lantik_ajk' : 'lantik_pengerusi', nama: (auto ? 'Lantikan automatik: ' : 'Mengesahkan ') + bil + (sl.jenis === 'ajk' ? ' AJK Badan Perhubungan' : ' lantikan negeri'), peringkat: 'negeri' }, patchLain);
-    return r.ok ? { ok: true, mesej: (auto ? 'Calon terbaik dilantik secara automatik: ' : '') + bil + (sl.jenis === 'ajk' ? ' AJK dilantik.' : ' lantikan negeri disahkan.'), bil: bil } : { ok: false, ralat: r.ralat };
+    if (r.ok && PY() && !auto) { tPY = PY().rekod(dilantik); }   // v17.53
+    return r.ok ? { ok: true, mesej: (auto ? 'Calon terbaik dilantik secara automatik: ' : '') + bil + (sl.jenis === 'ajk' ? ' AJK dilantik.' : ' lantikan negeri disahkan.') + (tPY ? ' ' + tPY : ''), bil: bil } : { ok: false, ralat: r.ralat };
   }
   /** Lantikan yang belum disahkan selepas bulan ia dibuka: lantik calon terbaik secara automatik. */
   function autoLewat(p) {
@@ -632,10 +634,11 @@
     } else if (!st.sayaPresiden) { h += '<p class="note">Anda belum layak dilantik: hanya <b>Ketua Bahagian</b> negeri ini layak menjadi Pengerusi.</p>'; }
     if (sl) {                                                          // v14.30: satu senarai lantikan, sahkan sekali
       var tajukSl = sl.jenis === 'ajk' ? 'Lantikan AJK Badan Perhubungan' : sl.baris.some(function (b) { return b.tukar; }) && sl.baris.length === 1 ? 'Pengganti Pengerusi Badan Perhubungan' : 'Lantikan Pengerusi Badan Perhubungan Negeri';
-      h += '<div class="ng-senarai"><h4>🏛️ <span>' + esc(tajukSl) + '</span>' + (sl.jenis === 'ajk' || sl.baris.length === 1 ? ' <span data-i18n-skip>' + esc(st.negeri) + '</span>' : '') + ' <span class="chip-kira">' + sl.baris.length + '</span></h4><p class="note">' + (sl.jenis === 'ajk' ? 'Calon terbaik sudah dipilih untuk setiap jawatan. Tukar mana-mana yang anda mahu, kemudian sahkan sekali.' : sl.baris.length === 1 && sl.baris[0].tukar ? 'Calon terbaik telah dilantik sementara. Tukar jika mahu, kemudian sahkan.' : 'Calon terbaik sudah dipilih untuk setiap negeri. Tukar mana-mana yang anda mahu, kemudian sahkan sekali.') + '</p><table class="ng-jadual"><tbody>';
+      h += '<div class="ng-senarai"><h4>🏛️ <span>' + esc(tajukSl) + '</span>' + (sl.jenis === 'ajk' || sl.baris.length === 1 ? ' <span data-i18n-skip>' + esc(st.negeri) + '</span>' : '') + ' <span class="chip-kira">' + sl.baris.length + '</span></h4><p class="note">' + (sl.jenis === 'ajk' ? 'Calon terbaik sudah dipilih untuk setiap jawatan. Tukar mana-mana yang anda mahu, kemudian sahkan sekali.' : sl.baris.length === 1 && sl.baris[0].tukar ? 'Calon terbaik telah dilantik sementara. Tukar jika mahu, kemudian sahkan.' : 'Calon terbaik sudah dipilih untuk setiap negeri. Tukar mana-mana yang anda mahu, kemudian sahkan sekali.') + '</p>' + (PY() ? '<p class="note">🟢 <span>Penyokong anda</span> · 🟡 <span>Atas pagar</span> · 🔴 <span>Penyokong lawan</span></p><div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0"><button type="button" class="btn btn--sm btn--ghost" data-pys="tapis:kami">🟢 <span>Penyokong dahulu</span></button><button type="button" class="btn btn--sm btn--ghost" data-pys="tapis:cekap">⭐ <span>Paling cekap dahulu</span></button><button type="button" class="btn btn--sm btn--ghost" data-pys="tapis:imbang">⚖️ <span>Seimbang</span></button></div>' : '') + '<table class="ng-jadual"><tbody>';
       sl.baris.forEach(function (b) {
         var ops = (b.pilihan ? '<option value="__langkau"' + (b.lalai === '__langkau' ? ' selected' : '') + '>Langkau (tidak diisi)</option>' : '') + b.calon.map(function (c, i) {
-          return '<option value="' + esc(c.id) + '"' + (c.id === b.lalai ? ' selected' : '') + ' data-i18n-skip>' + esc(c.nama + ' · ' + labelBhg(p, c.bahagian)) + (c.skor != null ? ' · ' + Math.round(c.skor) : '') + (i === 0 && !b.tukar ? ' ★' : '') + '</option>';
+          var sf = PY() ? PY().sifat(p, c.nama) : null;
+          return '<option value="' + esc(c.id) + '"' + (c.id === b.lalai ? ' selected' : '') + (sf ? ' data-s="' + sf.setia + '" data-c="' + sf.cekap + '"' : '') + ' data-i18n-skip>' + (sf ? sf.ikon + ' ' : '') + esc(c.nama + ' · ' + labelBhg(p, c.bahagian)) + (c.skor != null ? ' · ' + Math.round(c.skor) : '') + (i === 0 && !b.tukar ? ' ★' : '') + '</option>';
         }).join('');
         h += '<tr><th>' + (b.sendiri ? '★ ' : '') + '<span>' + esc(b.label) + '</span></th><td><select data-ngp="' + esc(b.kunci) + '" data-b="' + ctx.id + '">' + ops + '</select></td></tr>';
       });

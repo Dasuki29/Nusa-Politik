@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.53 (2027-01-01)
+- Baris 469: js/penyokong.js dan js/penyokong-ui.js. Lencana 🟢🟡🔴 pada lantikan negeri (js/negeri.js) dan pegawai dilantik (js/npc.js); butang tapis; penyokong lawan boleh membuat hal atau berpaling kepada pemain.
+- Ujian: tools/ujian-penyokong.js, 1 ujian unit baharu.
+
 ## v17.52 (2027-01-01)
 - Baris 354: js/titik-balik.js dan js/titik-balik-ui.js. Titik balik automatik setiap 60 bulan permainan (dua terakhir setiap watak); Main semula ke slot kosong dengan lencana. Semakan kesihatan tahunan menggunakan benih berbeza selepas Main semula.
 - Baris 357: js/slot.js: kod NUSA2 (lz-string, semakan); kod NUSA1 dan fail JSON lama diterima; kod yang diubah membawa lencana Diubah suai.

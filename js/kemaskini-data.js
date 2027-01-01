@@ -17,6 +17,10 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.53', t:'2027-01-01', r:['Kenal penyokong sebelum melantik.','Know who supports you before appointing.'], b:[
+      { i:'🟢', w:1, t:['Lencana penyokong','Supporter badges'], d:['Senarai lantikan menunjukkan siapa penyokong anda, atas pagar atau penyokong lawan.','Appointment lists show who supports you, who is undecided and who backs a rival.'] },
+      { i:'⚠️', w:1, t:['Lantikan yang membuat hal','Appointees who cause trouble'], d:['Penyokong lawan mungkin membantah anda. Pujuk, beri amaran atau gugurkan.','A rival supporter may oppose you. Persuade, warn or remove them.'] }
+    ], f:[] },
     { v:'v17.52', t:'2027-01-01', r:['Main semula dan kod simpanan baharu.','Replay and a new save code.'], b:[
       { i:'🔁', w:1, t:['Main semula selepas meninggal dunia','Replay after death'], d:['Kembali ke titik 5 tahun lalu dalam slot baharu, atau sambung sebagai waris seperti biasa.','Go back to a point from up to 5 years ago in a new slot, or continue as an heir as before.'] },
       { i:'💾', w:1, t:['Kod simpanan lebih pendek','Shorter save codes'], d:['Kod yang diubah akan membawa lencana Diubah suai. Kod dan fail lama masih boleh digunakan.','A changed code carries a Modified badge. Old codes and files still work.'] }
