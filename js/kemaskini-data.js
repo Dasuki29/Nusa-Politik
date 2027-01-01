@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.48', t:'2027-01-01', r:['Kerusi parti dibetulkan, dan peta pilihan raya negeri.','Party seats corrected, plus a state election map.'], b:[
+      { i:'⚖️', w:1, t:['Kerusi parti lebih munasabah','More realistic party seats'], d:['Parti tidak lagi menang lebih daripada kerusi yang ditandinginya. Berkuat kuasa PRU akan datang.','A party no longer wins more seats than it contests. Applies from your next election.'] },
+      { i:'🗺️', w:1, ke:'tindakan:kawasan', t:['Peta PRN','State election map'], d:['Bina undi DUN demi DUN sebelum pilihan raya negeri. Kini untuk Semenanjung sahaja.','Build votes seat by seat before a state election. Peninsular states only for now.'] },
+      { i:'✊', w:1, t:['Pembangkang di DUN','Opposition in the State Assembly'], d:['ADUN pembangkang mendapat empat tindakan baharu setiap sidang.','Opposition assembly members get four new actions every sitting.'] }
+    ], f:[['UMNO dan parti Semenanjung lain tidak lagi memenangi kerusi di Sarawak pada peta.','UMNO and other Peninsular parties no longer win Sarawak seats on the map.']] },
     { v:'v17.47', t:'2027-01-01', r:['Kerjaya polis dan tentera sebelum politik.','Police and military careers before politics.'], b:[
       { i:'🎽', w:1, t:['Sertai polis atau tentera','Join the police or military'], d:['Mula sebagai Pelajar, kemudian mohon pada umur 18 hingga 28. Latihan enam bulan.','Start as a Student, then apply between ages 18 and 28. Six months of training.'] },
       { i:'🎖️', w:1, t:['Pangkat kekal pada nama','Your rank stays on your name'], d:['Contoh: DSP (B) Ahmad. Boleh disembunyikan. Khidmat 10 tahun memberi pencen.','Example: DSP (B) Ahmad. You can hide it. Ten years of service earns a pension.'] }

@@ -1557,6 +1557,7 @@
     var PSn = p && p.psf ? modul('MyPolitikPersefahaman', 'persefahaman.js') : null, psN = PSn ? PSn.kerusi(p) : 0; if (psN) { parti = Math.min(parti + psN, N.JUMLAH - rakan); }   // v17.32 (baris 442)
     var JPn = p && p.jpr ? modul('MyPolitikJenteraPresiden', 'jentera-presiden.js') : null, jpN = JPn ? JPn.bonus(p) : 0; if (jpN) { parti = Math.min(parti + jpN, N.JUMLAH - rakan); }   // v17.38 (baris 457)
     var RPj = p && p.rpt ? modul('MyPolitikRundinganParti', 'rundingan-parti.js') : null, fJ = RPj ? RPj.faktorKerusi(p) : 1; if (fJ < 1) { parti = bulat(parti * fJ); }   // v17.44 (baris 465): gabungan janggal
+    if (KPn && KPn.hadKerusi) { var hdN = KPn.hadKerusi(p, parti, rakan, !KB_N); parti = hdN.parti; rakan = Math.min(hdN.rakan, N.JUMLAH - parti); if (adaMP && parti < 1) { parti = 1; rakan = Math.max(0, rakan - 1); } }   // v17.48: tidak melebihi kuota yang ditandingi
     if (p && modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').ahliKecil(p)) { var sG = modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js').asing(p, parti, rakan, pop, p.tahun, p.bulan, adaMP); parti = sG.parti; rakan = sG.rakan; }   // v16.13
     var status = parti >= N.MAJORITI ? 'MAJORITI' : (parti + rakan >= N.MAJORITI ? 'GABUNGAN' : 'PEMBANGKANG');
     var kongsi = rakan > 0 ? parti / (parti + rakan) : 1;

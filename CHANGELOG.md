@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.48 (2027-01-01)
+- Pembetulan (maklum balas pemain): kerusi Parlimen parti boleh melebihi kerusi yang ditandingi (UMNO 141 daripada 136, AMANAH 126 daripada 42). js/kerusi-parti.js hadKerusi() dipakai dalam janaNasional dan anggarKerusi; lebihan dipindah kepada rakan gabungan, kemudian lawan. MCA, MIC, PPP, AMANAH dan DAP mula daripada bahagian sendiri dalam gabungan.
+- js/wakil.js: kerusi Sarawak diagih dahulu kepada parti yang bertanding di sana.
+- Baris 274: js/peta-prn.js dan js/peta-prn-ui.js (peta DUN negeri, undi setiap DUN, empat tindakan pembangkang, Pengaruh negeri). Sabah dan Sarawak belum terlibat.
+- Ujian: tools/ujian-peta-prn.js, 2 ujian unit baharu.
+
 ## v17.47 (2027-01-01)
 - Baris 275: js/beruniform.js (polis, tentera darat, laut, udara; anggota selepas SPM, pegawai selepas ijazah). Latihan enam bulan, pangkat ikut tempoh khidmat, gelaran "(B)", pencen selepas 10 tahun, Reputasi +5 dan kempen +2 apabila masuk politik.
 - Ujian: tools/ujian-beruniform.js, 1 ujian unit baharu.

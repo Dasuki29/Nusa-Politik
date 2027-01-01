@@ -28,6 +28,9 @@
       PH: { ahli: ['DAP', 'AMANAH', 'PKR'], kuota: { DAP: 47, AMANAH: 40 }, baki: 'PKR' },
       PN: { ahli: ['GERAKAN', 'PAS', 'BERSATU'], kuota: { GERAKAN: 24, PAS: 70 }, baki: 'BERSATU' }
     },
+    /* v17.48: kerusi yang boleh dimenangi tidak melebihi kuota yang ditandingi. kuota = bilangan kerusi ditandingi (termasuk Sarawak bagi PH); menang = bahagian tertinggi; asas = bahagian parti kecil daripada anggaran gabungan */
+    HAD: { UMNO: { kuota: 136, menang: 0.8 }, MCA: { kuota: 44, menang: 0.75, asas: 0.14 }, MIC: { kuota: 10, menang: 0.9, asas: 0.05 }, PPP: { kuota: 1, menang: 1, asas: 0.008 }, PKR: { kuota: 112, menang: 0.8 }, DAP: { kuota: 55, menang: 0.9, asas: 0.62 }, AMANAH: { kuota: 42, menang: 0.75, asas: 0.24 }, PAS: { kuota: 75, menang: 0.85 }, BERSATU: { kuota: 90, menang: 0.75 } },
+    LEMBUT: 0.55, BORNEO: 38,
     KECUALI_NEGERI: ['13'],                     // Sarawak: GPS / PH Sarawak sedia ada
     RUNDING: { ap: 3, bulanAwal: 12, bulanAkhir: 1, kadar: 0.08, pilihan: {
       tegas: { id: 'tegas', ikon: '💪', nama: 'Tegas', arah: 1, hubungan: -10 },
@@ -106,6 +109,15 @@
     }
     return { gab: gab, agih: a, pindah: pindah };
   }
+  /** v17.48 (maklum balas pemain): hadkan kerusi parti kepada kuota yang ditandingi. Lebihan dipindah kepada rakan gabungan (ikut kuota mereka), selebihnya kepada lawan.
+      kecil = true: parti kecil (MCA, MIC, PPP, AMANAH) mula daripada bahagiannya dalam gabungan. Pulang { parti, rakan }. */
+  function hadKerusi(p, parti, rakan, kecil) {
+    var H = p && CONFIG.HAD[p.parti], gab = H ? gabunganParti(p.parti) : null, tk = H && bertukar(p), teras = /^(UMNO|PAS|PKR|DAP)$/.test(p && p.parti); if (!H || !gab || p.sb || (tk && !teras)) { return { parti: parti, rakan: rakan }; }
+    var n = kecil && H.asas ? parti * H.asas : parti, maks = H.kuota * H.menang, h = maks * CONFIG.LEMBUT; if (n > h) { n = h + (maks - h) * (1 - Math.exp(-(n - h) / (maks - h))); } n = Math.round(n); if (H.asas && parti > 0 && p.parti !== 'PPP') { n = Math.max(1, n); }
+    var lebih = Math.max(0, parti - n), muatR = CONFIG.BORNEO + CONFIG.GABUNGAN[gab].ahli.reduce(function (a, z) { var x = CONFIG.HAD[z]; return a + (z !== p.parti && x ? x.kuota * x.menang : 0); }, 0);
+    if (tk && p.tg && p.tg.kini && (p.tg.kini.kod === 'SOLO' || p.tg.kini.baharu)) { return { parti: Math.min(n, parti), rakan: rakan }; }   // bersendirian: lebihan kepada lawan
+    return { parti: Math.min(n, parti), rakan: rakan + Math.min(lebih, Math.max(0, Math.floor(muatR) - rakan)) };
+  }
   function samaNama(a, b) { return String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase(); }
   /** Ringkasan untuk kad: jumlah Parlimen / DUN parti, ikut negeri, kerusi pemain. */
   function ringkasan(p) {
@@ -150,5 +162,5 @@
   function bertukar(p) { var T = modul('MyPolitikTukarGabungan', 'tukar-gabungan.js'); return !!(T && p && T.kini(p)); }   // v16.47: kuota gabungan asal tidak lagi berkuat kuasa
   function faktorNasional(p) { if (bertukar(p)) { return 1; } var r = p ? rundinganSemasa(p) : null; return r && r.arah ? 1 + r.arah * CONFIG.RUNDING.kadar : 1; }
 
-  return { CONFIG: CONFIG, muat: muat, setData: setData, dataSegera: dataSegera, serasi: serasi, gabunganParti: gabunganParti, agihAsas: agihAsas, agih: agih, ringkasan: ringkasan, semakRunding: semakRunding, runding: runding, faktorNasional: faktorNasional, rundinganSemasa: rundinganSemasa };
+  return { CONFIG: CONFIG, muat: muat, setData: setData, dataSegera: dataSegera, serasi: serasi, gabunganParti: gabunganParti, agihAsas: agihAsas, agih: agih, ringkasan: ringkasan, hadKerusi: hadKerusi, semakRunding: semakRunding, runding: runding, faktorNasional: faktorNasional, rundinganSemasa: rundinganSemasa };
 });

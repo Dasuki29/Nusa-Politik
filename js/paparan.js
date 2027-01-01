@@ -269,6 +269,7 @@
       rakan = Math.min(J - parti, Math.round(J * (0.14 + rng() * 0.12)));
       var PASm = modGab(p);                                                                              // v13.34: PAS (PN) atau PKR (PH)
       if (PASm) { var kp = PASm.kerusiParlimen(pop, rng), PKa = root.MyPolitikPartiKecil || (typeof require === 'function' ? require('./parti-kecil.js') : null); if (PKa) { kp = PKa.kerusi(p, kp, rng); } parti = kp.parti; rakan = kp.rakan; }   // v13.31: PN (PAS + rakan) bermula lebih lemah di peringkat persekutuan
+      var KPh = root.MyPolitikKerusiParti || (typeof require === 'function' ? require('./kerusi-parti.js') : null); if (KPh && KPh.hadKerusi) { var hdA = KPh.hadKerusi(p, parti, rakan, true); parti = hdA.parti; rakan = Math.min(hdA.rakan, J - parti); }   // v17.48
       if (p && (root.MyPolitikGabunganSendiri || require('./gabungan-sendiri.js')).ahliKecil(p)) { var aG = root.MyPolitikGabunganSendiri || require('./gabungan-sendiri.js'), sG = aG.asing(p, parti, rakan, pop, rekod.tahun, rekod.bulan, false); parti = sG.parti; rakan = sG.rakan; }   // v16.13: kerusi parti sendiri diasingkan daripada gabungan
       var TGa = p && p.tg ? root.MyPolitikTukarGabungan || (typeof require === 'function' ? require('./tukar-gabungan.js') : null) : null; if (TGa && TGa.soloTeras(p)) { var tsA = TGa.kerusiSolo(p, { parti: parti, rakan: rakan }, rekod.tahun, rekod.bulan); parti = tsA.parti; rakan = tsA.rakan; bebas += tsA.lain; }   // v16.83
       if (p && GRSk(p.parti)) {                                                          // v13.54: GRS = rakan Kerajaan Perpaduan (andaian 5-8 kerusi Parlimen)
@@ -299,6 +300,7 @@
       if (SBd && p.parti === 'WARISAN') { kr = SBd.kerajaanWarisan ? SBd.Warisan + Math.floor(SBd.lain / 2) : SBd.Warisan; nBebas = Math.min(nBebas, dun - kr); }
       else if (SBd) { kr = SBd.kerajaanGRS === false ? SBd.GRS + SBd.UPKO : SBd.GRS + SBd.UPKO + SBd.BN + Math.floor(SBd.lain / 2); nBebas = Math.min(nBebas, dun - kr); }
       if (PASd) { var popD = opt && opt.pop != null ? Number(opt.pop) : 45 + ((Number(p.reputasi) || 50) - 50) * 0.3; var kdD = PASd.kadarDUN(kodNegeriDUN(ngr), popD, rng), PKd = root.MyPolitikPartiKecil || (typeof require === 'function' ? require('./parti-kecil.js') : null); if (PKd) { kdD = PKd.kadarDUN(p, kodNegeriDUN(ngr), kdD); } kr = clamp(Math.round(dun * kdD), 0, dun - nBebas); }   // v13.31: kekuatan PN ikut negeri
+      var PNp = p && p.ppn && !SBd ? root.MyPolitikPetaPRN || (typeof require === 'function' ? require('./peta-prn.js') : null) : null, bnP = PNp ? PNp.bonus(p, rekod.tahun, rekod.bulan, dun) : 0; if (bnP) { kr = clamp(kr + bnP, 0, dun - nBebas); }   // v17.48 (baris 274)
       o.dun = { jumlah: dun, kerajaan: kr, bebas: nBebas, pembangkang: dun - kr - nBebas, negeri: ngr };
       void skala;
     }

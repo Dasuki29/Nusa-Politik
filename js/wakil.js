@@ -46,10 +46,10 @@
     var ng = String(s.negeri), bo = borneo(s), K = KP();
     if (SARAWAK.test(kod)) { return ng === '13' ? 130 : -90; } if (SABAH.test(kod)) { return ng === '12' || ng === '15' ? 125 : -90; }
     if (kod === 'PH') { return Math.max(s.cina * 1.1 + s.india * 0.8, 72 - Math.abs(s.bumi - 55) * 1.1) - (bo ? 18 : 0); }
-    if (kod === 'PN') { return s.bumi * 0.75 + (['2', '3', '9', '11'].indexOf(ng) >= 0 ? 26 : 0) - (bo ? 45 : 0); }
-    if (kod === 'BN') { return s.bumi * 0.7 + (['1', '4', '5', '6', '8'].indexOf(ng) >= 0 ? 15 : 0) - (ng === '13' ? 60 : bo ? 12 : 0); }
+    if (kod === 'PN') { return s.bumi * 0.75 + (['2', '3', '9', '11'].indexOf(ng) >= 0 ? 26 : 0) - (bo ? 45 : 0) - (ng === '13' ? 75 : 0); }
+    if (kod === 'BN') { return s.bumi * 0.7 + (['1', '4', '5', '6', '8'].indexOf(ng) >= 0 ? 15 : 0) - (ng === '13' ? 240 : bo ? 12 : 0); }
     var g = K && K.gabunganParti ? K.gabunganParti(kod) : null, asas = K && K.serasi ? K.serasi(kod, s) * 0.8 : 40;
-    return asas + (kod === 'UMNO' && ['1', '4', '5', '6', '8'].indexOf(ng) >= 0 ? 15 : 0) - (bo ? (g === 'PH' ? 20 : 40) : 0);
+    return asas + (kod === 'UMNO' && ['1', '4', '5', '6', '8'].indexOf(ng) >= 0 ? 15 : 0) - (bo ? (g === 'PH' ? 20 : 40) : 0) - (ng === '13' ? (g === 'BN' ? 240 : g === 'PN' ? 120 : g === 'PH' ? 5 : 0) : 0);   // v17.48: BN tidak bertanding di Sarawak
   }
   function skor(b, p, s, gab) {
     var bo = borneo(s);
@@ -64,9 +64,10 @@
   function padan(ids, d, B, p, tetap, masa) {
     var PKw = modul('MyPolitikPartiKecil', 'parti-kecil.js'), m = masa || p, bn = (p.id || '') + '|undi3d|' + m.tahun + '|' + m.bulan + '|', baki = B.blok.map(function (b) { return b.n; }), out = [], L = [], jarak = [];
     if (tetap && baki[tetap.blok] > 0) { out[tetap.i] = tetap.blok; baki[tetap.blok]--; }
+    var luarSwk = /^(UMNO|MCA|MIC|PPP|PAS|BERSATU|PEJUANG|BERJASA|PSM|MUDA)$/.test(p.parti) && B.blok.some(function (b) { return !/^(PARTI|BN)$/.test(b.kod) && b.n > 0; });   // v17.48: kerusi Sarawak diagih dahulu antara parti yang bertanding di sana
     ids.forEach(function (id, i) {
-      var s = d.parlimen[id], v = B.blok.map(function (b) { return skor(b, p, s, B.gab) + (kunciBlok(b.kod) === 'PARTI' && PKw ? PKw.condong(p, id, s, m) : 0) + (acak(bn + id + '|' + kunciBlok(b.kod)) - 0.5) * 34; }), u = v.slice().sort(function (x, y) { return y - x; });
-      jarak[i] = Math.max(0, u[0] - (u[1] || 0)); v.forEach(function (x, n) { L.push([x, i, n]); });
+      var s = d.parlimen[id], utama = luarSwk && String(s.negeri) === '13' && ids.length > 100, v = B.blok.map(function (b) { return skor(b, p, s, B.gab) + (kunciBlok(b.kod) === 'PARTI' && PKw ? PKw.condong(p, id, s, m) : 0) + (acak(bn + id + '|' + kunciBlok(b.kod)) - 0.5) * 34; }), u = v.slice().sort(function (x, y) { return y - x; });
+      jarak[i] = Math.max(0, u[0] - (u[1] || 0)); v.forEach(function (x, n) { L.push([x + (utama ? (/^(PARTI|BN)$/.test(B.blok[n].kod) ? -1000 : 1000) : 0), i, n]); });
     });
     L.sort(function (x, y) { return y[0] - x[0] || (ids[x[1]] < ids[y[1]] ? -1 : ids[x[1]] > ids[y[1]] ? 1 : 0); }).forEach(function (x) { if (out[x[1]] === undefined && baki[x[2]] > 0) { out[x[1]] = x[2]; baki[x[2]]--; } });
     return { blok: out, tinggi: jarak.map(function (x) { return Math.min(1, 0.12 + x / 70); }) };

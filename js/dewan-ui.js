@@ -265,6 +265,7 @@
           btn('hujah', 'bangkang', '👎 Bangkang usul kerajaan negeri', '1 AP · Akar umbi +2', sg.bahas ? 'Sudah dilakukan dalam sidang ini.' : sg.ap < 1 ? 'AP tidak mencukupi.' : true) + '</ul>' :
           '<p class="note"><span>DUN tidak bersidang bulan ini.</span> <span>Sidang seterusnya:</span> <b>' + BULAN[sg.seterusnya - 1] + '</b></p>') + '</section>';
       }
+      if (D === N && W.NusaPetaPRNUI) { h += W.NusaPetaPRNUI.kadLawan(p); }   // v17.48 (baris 274)
       var uk = D === N && N.usulKeadaan ? N.usulKeadaan(p) : null; if (uk) {   // v16.53 (baris 167)
         h += '<section class="card"><h2 class="card__title" style="margin:0 0 4px">⚠️ <span>Usul tidak percaya</span></h2><p class="note"><span>Jatuhkan kerajaan negeri di Dewan. Jika usul lulus, PRN diadakan di negeri ini sahaja dan Parlimen kekal.</span></p>' +
           '<div class="kv"><span>Undi pihak anda</span><b>' + uk.kami + '</b></div><div class="kv"><span>Undi diperlukan</span><b>' + uk.perlu + '</b></div><div class="kv"><span>Peluang lulus</span><b>' + uk.peluang + '%</b></div><p class="note"><span>' + uk.kos.ap + ' AP</span> · <span>IP −' + uk.kos.ip + '</span> · <span>RM ' + uk.kos.myr.toLocaleString('en') + '</span> · <span>Gagal: Reputasi ' + uk.kos.gagal + '</span></p>' + (uk.sebab ? '<p class="note">🔒 <span>' + esc(uk.sebab) + '</span></p>' : '') +
