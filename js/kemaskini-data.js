@@ -17,6 +17,11 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.50', t:'2027-01-01', r:['Pejabat pemimpin, tugas EXCO dan lantikan baharu.','Leader office, EXCO tasks and new appointments.'], b:[
+      { i:'🏛️', w:1, ke:'tindakan:kerajaan', t:['Nasihat projek dan ADC','Project advice and your ADC'], d:['PM, TPM dan ketua negeri mendapat nasihat projek serta jadual acara yang disemak ADC.','PM, DPM and state leaders get project advice and an event schedule checked by an ADC.'] },
+      { i:'📋', w:1, ke:'tindakan:kerajaan', t:['Tugas EXCO dan menteri','EXCO and minister tasks'], d:['Dua tugas setiap bulan ikut portfolio. Menteri juga boleh berucap di luar negara setahun sekali.','Two tasks a month by portfolio. Ministers can also speak abroad once a year.'] },
+      { i:'🏙️', w:1, ke:'tindakan:kerajaan', t:['Datuk Bandar dan anak syarikat GLC','Mayor and GLC subsidiary'], d:['Dua lantikan baharu untuk pemimpin Bahagian yang belum menjadi wakil rakyat.','Two new appointments for Division leaders who are not yet elected.'] }
+    ], f:[] },
     { v:'v17.49', t:'2027-01-01', r:['Mesyuarat sebelum pemilihan parti.','A meeting before the party election.'], b:[
       { i:'🪑', w:1, t:['Jawatan dipertandingkan atau tidak','Contested or uncontested posts'], d:['Tiga bulan sebelum pemilihan Pusat, parti mengundi sama ada jawatan tertinggi dipertandingkan.','Three months before the national party vote, members decide if top posts are contested.'] },
       { i:'👑', w:1, t:['Jika anda Presiden','If you are President'], d:['Minta jawatan anda tidak dipertandingkan, atau buka pertandingan untuk ganjaran.','Ask for your post to go uncontested, or open the contest for a reward.'] }

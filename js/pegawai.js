@@ -25,7 +25,10 @@
       { kod: 'adun', ikon: '🗂️', nama: 'Pegawai Khas ADUN', pangkat: 0, ip: 10, syaratIp: 20, gaji: 900, ipBulan: 1, asas: 0.75 },
       { kod: 'mb', ikon: '🏞️', nama: 'Pegawai Khas {ketua}', pangkat: 1, ip: 25, syaratIp: 60, gaji: 1400, ipBulan: 2, asas: 0.6, perlu: 'negeri' },
       { kod: 'menteri', ikon: '🏢', nama: 'Pegawai Khas Menteri', pangkat: 1, ip: 30, syaratIp: 80, gaji: 1600, ipBulan: 2, asas: 0.55, perlu: 'pusat' },
-      { kod: 'setpol', ikon: '🤝', nama: 'Setiausaha Politik Menteri', pangkat: 3, ip: 50, syaratIp: 140, gaji: 2400, ipBulan: 3, asas: 0.45, perlu: 'pusat' }],
+      { kod: 'setpol', ikon: '🤝', nama: 'Setiausaha Politik Menteri', pangkat: 3, ip: 50, syaratIp: 140, gaji: 2400, ipBulan: 3, asas: 0.45, perlu: 'pusat' },
+      /* v17.50 (baris 336) */
+      { kod: 'anakglc', ikon: '🏭', nama: 'Pengerusi anak syarikat GLC', pangkat: 6, ip: 60, syaratIp: 180, gaji: 3500, ipBulan: 3, asas: 0.45, perlu: 'pusat', tempoh: 36, sendiri: true },
+      { kod: 'bandar', ikon: '🏙️', nama: '{bandar}', pangkat: 6, ip: 90, syaratIp: 260, gaji: 6000, ipBulan: 4, asas: 0.35, perlu: 'negeri', sendiri: true }],
     /* v16.57 (baris 189): tugas bulanan, pengalaman, laporan dan kesilapan pembantu */
     PA: { gaji: 1500, ap: 1, exp: 4, belanja: 0.05, silap: 0.05, silapRep: -1, tegur: 5,
       TUGAS: [
@@ -33,7 +36,7 @@
         { kod: 'belanja', ikon: '🧾', nama: 'Semak perbelanjaan', sb: 'Jimat kos tindakan', kesan: '−5%' }, { kod: 'jadual', ikon: '📅', nama: 'Kurangkan beban kerja', sb: 'Susun semula jadual yang padat', kesan: 'Stres −2' }] } };
   function get(p) { var x = p && p.lantikan && typeof p.lantikan === 'object' ? JSON.parse(JSON.stringify(p.lantikan)) : {}; return { semasa: x.semasa && def(x.semasa.kod) ? x.semasa : null, cuba: Number(x.cuba) || 0, bulan: Number(x.bulan) || 0, akhir: Number(x.akhir) || 0, pengalaman: !!x.pengalaman, pa: x.pa || null, paBulan: Number(x.paBulan) || 0 }; }
   function def(kod) { return CONFIG.JAWATAN.filter(function (d) { return d.kod === kod; })[0] || null; }
-  function label(p, d) { var K = modul('MyPolitikKabinet', 'kabinet.js'); return d.nama.replace('{ketua}', K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar'); }
+  function label(p, d) { if (d.kod === 'bandar') { return /kelantan|perlis/i.test(String(p.negeri || '')) ? 'Yang Dipertua Majlis Perbandaran' : 'Datuk Bandar'; } var K = modul('MyPolitikKabinet', 'kabinet.js'); return d.nama.replace('{ketua}', K && K.labelKetua ? K.labelKetua(p) : 'Menteri Besar'); }
   function pangkat(p) { var J = modul('MyPolitikJawatan', 'jawatan.js'); return J && J.pangkatTertinggi ? Number(J.pangkatTertinggi(p)) || 0 : 0; }
   function kuasa(p) { var M = modul('MyPolitikPemerintah', 'pemerintah.js'), k = M ? M.kini(p) : null; return { pusat: k && k.pusat ? !!k.pusat.kami : !!(k && !k.pusat && /^(UMNO|MCA|MIC|PKR|DAP|AMANAH|PBB|PRS|SUPP|PDP|GAGASAN|PBS|UPKO|PBRS)$/.test(p.parti)), negeri: k && k.negeri ? !!k.negeri.kami : !!(k && k.mb && k.mb.gab === (modul('MyPolitikWakil', 'wakil.js') || { labelGab: function () { return ''; } }).labelGab(p)), rekod: k }; }
   /** Sebab umum tidak layak ('' = layak). */
@@ -53,7 +56,7 @@
   function senarai(p) {
     var h = halang(p), k = kuasa(p), x = get(p), pk = pangkat(p);
     return CONFIG.JAWATAN.map(function (d) {
-      var s = h || (d.perlu === 'pusat' && !k.pusat ? 'Gabungan anda bukan kerajaan persekutuan.' : d.perlu === 'negeri' && !k.negeri ? 'Gabungan anda bukan kerajaan negeri.' : pk < d.pangkat ? (d.pangkat >= 3 ? 'Perlu jawatan AJK Bahagian atau lebih tinggi.' : 'Perlu jawatan parti.') : (Number(p.ip) || 0) < d.syaratIp ? 'IP tidak cukup (perlu ' + d.syaratIp + ')' : x.cuba === idx(p) ? 'Satu permohonan sebulan.' : (Number(p.ap) || 0) < 1 ? 'AP tidak mencukupi.' : '');
+      var s = h || (d.perlu === 'pusat' && !k.pusat ? 'Gabungan anda bukan kerajaan persekutuan.' : d.perlu === 'negeri' && !k.negeri ? 'Gabungan anda bukan kerajaan negeri.' : pk < d.pangkat ? (d.pangkat >= 6 ? 'Perlu jawatan Naib Ketua Bahagian atau lebih tinggi.' : d.pangkat >= 3 ? 'Perlu jawatan AJK Bahagian atau lebih tinggi.' : 'Perlu jawatan parti.') : (Number(p.ip) || 0) < d.syaratIp ? 'IP tidak cukup (perlu ' + d.syaratIp + ')' : x.cuba === idx(p) ? 'Satu permohonan sebulan.' : (Number(p.ap) || 0) < 1 ? 'AP tidak mencukupi.' : '');
       return { kod: d.kod, nama: label(p, d), ikon: d.ikon, gaji: d.gaji, ipBulan: d.ipBulan, ip: d.ip, peluang: Math.round(peluang(p, d) * 100), sebab: s };
     });
   }
@@ -64,7 +67,7 @@
   }
   function mohon(kod, o) {
     var p = S().loadPlayer(), d = def(kod), x = get(p), s = d && senarai(p).filter(function (z) { return z.kod === kod; })[0]; if (!s) { return { ok: false, ralat: 'Jawatan tidak tersedia.' }; } if (x.semasa) { return { ok: false, ralat: 'Anda sudah memegang jawatan lantikan.' }; } if (s.sebab) { return { ok: false, ralat: s.sebab }; }
-    var ya = rng(o)() < peluang(p, d); x.cuba = idx(p); if (ya) { x.semasa = { kod: kod, mula: idx(p), tamat: idx(p) + CONFIG.TEMPOH, bos: bos(p, kod) }; x.bulan = 0; x.akhir = idx(p); }
+    var ya = rng(o)() < peluang(p, d); x.cuba = idx(p); if (ya) { x.semasa = { kod: kod, mula: idx(p), tamat: idx(p) + (d.tempoh || CONFIG.TEMPOH), bos: d.sendiri ? '' : bos(p, kod) }; x.bulan = 0; x.akhir = idx(p); }
     var h = simpan(x, { ap: -1, ip: -(ya ? d.ip : Math.round(d.ip / 2)) }, { kiraTindakan: true, log: { tindakan: 'lantikan_politik', nama: (ya ? 'Dilantik ' : 'Permohonan gagal: ') + s.nama, peringkat: 'ahli' } }); if (!h.ok) { return { ok: false, ralat: h.ralat }; }
     return { ok: true, dilantik: ya, mesej: ya ? 'Anda dilantik sebagai ' + s.nama + '. Gaji bulanan bermula.' : 'Permohonan ' + s.nama + ' tidak berjaya. Cuba lagi bulan depan.' };
   }
@@ -116,7 +119,7 @@
       else {
         kes.myr = d.gaji; kes.ip = d.ipBulan; x.bulan++; log = { tindakan: 'lantikan_gaji', nama: 'Gaji ' + n, peringkat: 'bulan' };
         if (!x.pengalaman && x.bulan >= CONFIG.PENGALAMAN) { x.pengalaman = true; ev.push({ jenis: 'lantikan', mesej: '🎖️ Pengalaman ' + CONFIG.PENGALAMAN + ' bulan sebagai ' + n + ': peluang lobi portfolio kerajaan +' + Math.round(CONFIG.LOBI * 100) + '%.' }); }
-        if (r() < CONFIG.SKANDAL) { kes.reputasi = CONFIG.SKANDAL_REP; ev.push({ jenis: 'lantikan', mesej: '📰 Bos anda dikritik media dan nama anda turut disebut. Reputasi ' + CONFIG.SKANDAL_REP + '.' }); }
+        if (r() < CONFIG.SKANDAL) { kes.reputasi = CONFIG.SKANDAL_REP; ev.push({ jenis: 'lantikan', mesej: d.sendiri ? '📰 Pentadbiran anda dikritik media. Reputasi ' + CONFIG.SKANDAL_REP + '.' : '📰 Bos anda dikritik media dan nama anda turut disebut. Reputasi ' + CONFIG.SKANDAL_REP + '.' }); }
         else if (idx(p) >= x.semasa.tamat) { x.semasa = null; kes.reputasi = CONFIG.TAMAT_REP; ev.push({ jenis: 'lantikan', mesej: '📁 Tempoh anda sebagai ' + n + ' tamat dengan baik. Reputasi +' + CONFIG.TAMAT_REP + '.' }); }
       }
     }

@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.50 (2027-01-01)
+- Baris 309 dan 310: js/pejabat-tinggi.js dan js/pejabat-tinggi-ui.js. Nasihat projek (Pegawai khas, Pegawai kewangan), jadual ADC, tugas EXCO dan menteri, pentas antarabangsa.
+- Baris 336: js/pegawai.js + Datuk Bandar (24 bulan, RM 6,000) dan Pengerusi anak syarikat GLC (36 bulan, RM 3,500). Ahli Majlis PBT sedia ada (js/komuniti.js): RM 900 sebulan.
+- Pencapaian baharu: Suara Malaysia, Diplomat Dihormati.
+- Ujian: tools/ujian-pejabat-tinggi.js, 1 ujian unit baharu.
+
 ## v17.49 (2027-01-01)
 - Baris 334: js/usul-tanding.js dan js/usul-tanding-ui.js. Usul tidak dipertandingkan tiga bulan sebelum pemilihan Pusat; setuju, bantah, lobi; Presiden boleh minta perlindungan atau membuka pertandingan. js/election.js: jawatan tanpa pertandingan tiada dalam kertas undi dan penyandang menang tanpa bertanding.
 - DAP, AMANAH, MUDA, BERSAMA dan parti sendiri tidak terlibat.
