@@ -52,7 +52,7 @@
 
   var CONFIG = {
     /* v16.58 (baris 193): skala majlis dan notis kelahiran */
-    MAJLIS: { akad: { nama: 'Akad nikah sahaja', ikon: '📜', myr: 30000 }, kampung: { nama: 'Kenduri kampung', ikon: '🎪', myr: 45000, akar: 3 }, besar: { nama: 'Majlis besar', ikon: '🏨', myr: 90000, reputasi: 2, kritik: 0.25, imej: 3 } },
+    MAJLIS: { tertutup: { nama: 'Nikah tertutup', ikon: '🤫', myr: 5000, senyap: true }, akad: { nama: 'Akad nikah sahaja', ikon: '📜', myr: 30000 }, kampung: { nama: 'Kenduri kampung', ikon: '🎪', myr: 45000, akar: 3 }, besar: { nama: 'Majlis besar', ikon: '🏨', myr: 90000, reputasi: 2, kritik: 0.25, imej: 3 } },
     LAHIR: { ap: 2, cuti: 6, kerja: -3 },
     KAHWIN: { umurMin: 21, umurMaks: 60, ap: 2, myr: 30000, reputasi: 2 },
     /* v16.46 (baris 157): poligami dengan kebenaran Mahkamah Syariah; v16.97 (baris 344): sehingga empat isteri; setiap permohonan lebih mahal dan lebih sukar */
@@ -250,7 +250,7 @@
 
   /* ---------- Tindakan ---------- */
   function semakKahwin(p) {
-    var k = getK(p), u = umurPemain(p), C = CONFIG.KAHWIN, kos = S().kosSebenar ? S().kosSebenar(p, C.myr) : C.myr;
+    var k = getK(p), u = umurPemain(p), C = CONFIG.KAHWIN, kos = S().kosSebenar ? S().kosSebenar(p, CONFIG.MAJLIS.tertutup.myr) : CONFIG.MAJLIS.tertutup.myr;   // v17.55: majlis paling murah; setiap majlis menyemak kosnya sendiri
     if (p.tamat) { return { boleh: false, sebab: 'Kerjaya sudah tamat.' }; }
     if (k.pasangan) { return { boleh: false, sebab: 'Anda sudah berkahwin.' }; }
     if (k.kahwinLagi && idx(p) < k.kahwinLagi) { return { boleh: false, sebab: 'Berkahwin semula dalam ' + (k.kahwinLagi - idx(p)) + ' bulan.' }; }   // v16.97
@@ -351,8 +351,9 @@
     k.pasangan = { nama: c.nama, j: c.j, lahir: p.tahun - c.umur, tahun: p.tahun, latar: c.latar }; if (c.asal) { k.pasangan.asal = c.asal; } k.harmoni = CONFIG.HARMONI.awal;
     if (c.kerabat) { k.pasangan.kerabat = c.kerabat; }   // v14.93
     k.tahunProses = p.tahun;
-    var KR = KRm(), xk = KR && KR.selepasKahwin ? KR.selepasKahwin(p, c) : null, bzU = imejBeza(p, c), pk = Object.assign({ keluarga: k }, xk ? xk.patch : {}, bzU || kritik ? kesanImej(p, bzU + (kritik ? MJ.imej : 0)) : {});
-    var h = Sv.applyEffects({ ap: -CONFIG.KAHWIN.ap, myr: -MJ.myr, kesetiaan: MJ.akar ? { akarUmbi: MJ.akar } : {}, reputasi: (MJ.reputasi || 0) + CONFIG.KAHWIN.reputasi + (xk ? xk.kesan.reputasi : 0) }, { kiraTindakan: true, patch: pk, log: { tindakan: 'kahwin', nama: 'Berkahwin dengan ' + k.pasangan.nama, peringkat: 'ahli' } });
+    var KR = KRm(), xk = !MJ.senyap && KR && KR.selepasKahwin ? KR.selepasKahwin(p, c) : null, bzU = MJ.senyap ? 0 : imejBeza(p, c), rK = MJ.senyap ? 0 : CONFIG.KAHWIN.reputasi, pk = Object.assign({ keluarga: k }, xk ? xk.patch : {}, bzU || kritik ? kesanImej(p, bzU + (kritik ? MJ.imej : 0)) : {});
+    var h = Sv.applyEffects({ ap: -CONFIG.KAHWIN.ap, myr: -MJ.myr, kesetiaan: MJ.akar ? { akarUmbi: MJ.akar } : {}, reputasi: (MJ.reputasi || 0) + rK + (xk ? xk.kesan.reputasi : 0) }, { kiraTindakan: true, patch: pk, log: { tindakan: 'kahwin', nama: 'Berkahwin dengan ' + k.pasangan.nama, peringkat: 'ahli' } });
+    if (h.ok && MJ.senyap) { modul('MyPolitikNikahTertutup', 'nikah-tertutup.js').mula(); return { ok: true, pasangan: k.pasangan, kritik: false, mesej: 'Tahniah! Anda bernikah dengan ' + k.pasangan.nama + ' secara tertutup.' }; }   // v17.55 (baris 473)
     return h.ok ? { ok: true, pasangan: k.pasangan, kritik: kritik, mesej: 'Tahniah! Anda berkahwin dengan ' + k.pasangan.nama + '. Reputasi +' + (CONFIG.KAHWIN.reputasi + (MJ.reputasi || 0)) + '.' + (MJ.akar ? ' Akar umbi +' + MJ.akar + '.' : '') + (kritik ? ' Media mengkritik majlis yang mewah: Imej Awam −' + MJ.imej + '.' : '') + (bzU ? ' Beza umur: Imej Awam −' + bzU + '.' : '') } : { ok: false, ralat: h.ralat };
   }
   /* ---------- v16.46: poligami (lelaki Islam sahaja; perlu kebenaran Mahkamah Syariah) ---------- */

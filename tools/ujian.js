@@ -8260,6 +8260,15 @@ ujian('v17.54 baris 472 dan 474: kerusi DUN setiap negeri, bantuan Presiden, pem
   mula('PSENDIRI'); betul(!M.buka(L()) && !M.keadaan(L()).gab);
 });
 
+ujian('v17.55 baris 473: nikah tertutup, umumkan sendiri, media bertanya', () => {
+  const M = g.MyPolitikNikahTertutup, K = g.MyPolitikKeluarga, L = () => S.loadPlayer(), IG = g.MyPolitikIntegriti, mula = () => { P.daftar({ nama: 'Amir bin Ali', jantina: 'L', umur: 30 }); P.tetap({ tahun: 2030, bulan: 3, ap: 10, myr: 8000, reputasi: 50, stress: 40, keluarga: null }); const r = K.kahwin({ skala: 'tertutup' }); betul(r.ok, r.ralat); betul(/tertutup/.test(r.mesej)); };
+  mula(); sama(L().reputasi, 50, 'tiada hebahan'); betul(L().myr < 8000 && L().myr >= 1000); betul(M.keadaan(L()) && !M.keadaan(L()).isu); sama(M.prosesBulan().peristiwa.length, 0, 'bulan sama');
+  P.tetap({ bulan: 4 }); M.prosesBulan({ rng: () => 0.9 }); sama(L().stress, 38); let r = M.umum('gambar'); betul(r.ok, r.ralat); sama(L().reputasi, 52); sama(M.keadaan(L()), null); betul(K.getK(L()).pasangan, 'kekal berkahwin');
+  mula(); P.tetap({ bulan: 4 }); r = M.prosesBulan({ rng: () => 0 }); betul(/Media/.test(r.peristiwa[0].mesej)); betul(!M.umum('gambar').ok); betul(M.jawab('nafi').ok); sama(L().reputasi, 45); sama(M.keadaan(L()), null); void IG;
+  mula(); P.tetap({ bulan: 4 }); M.prosesBulan({ rng: () => 0 }); P.tetap({ bulan: 5 }); r = M.prosesBulan({ rng: () => 0.9 }); betul(/tidak menjawab/.test(r.peristiwa[0].mesej)); sama(L().reputasi, 48); sama(M.keadaan(L()), null);
+  P.daftar({ nama: 'Amir bin Ali', jantina: 'L', umur: 30 }); P.tetap({ myr: 8000, ap: 10, keluarga: null }); betul(/Dana/.test(K.kahwin({ skala: 'akad' }).ralat), 'akad masih perlu dana penuh');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.55', t:'2027-01-02', r:['Nikah secara tertutup.','Private weddings.'], b:[
+      { i:'🤫', w:1, ke:'profil:keluarga', t:['Nikah tertutup','Private wedding'], d:['Majlis kecil RM 5,000 tanpa hebahan. Umumkan sendiri, atau media mungkin bertanya dahulu.','A small RM 5,000 wedding with no announcement. Announce it yourself, or the media may ask first.'] }
+    ], f:[] },
     { v:'v17.54', t:'2027-01-02', r:['Presiden boleh melihat kerusi DUN setiap negeri.','Presidents can see state seats in every state.'], b:[
       { i:'🗺️', w:1, ke:'tindakan:parti', t:['Kerusi DUN setiap negeri','State seats in every state'], d:['Lihat peta DUN negeri lain di Semenanjung, kemudian hantar bantuan sebelum pilihan raya.','See state seat maps across Peninsular Malaysia, then send help before an election.'] },
       { i:'⚖️', w:1, ke:'tindakan:parti', t:['Bahagi kerusi DUN ikut negeri','Share state seats by state'], d:['Presiden parti dalam BN, PH atau PN berunding kerusi dengan rakan, 12 bulan sebelum PRU.','Party presidents in BN, PH or PN negotiate seats with partners 12 months before a general election.'] }

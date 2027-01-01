@@ -1,5 +1,9 @@
 # Catatan Perubahan
 
+## v17.55 (2027-01-02)
+- Baris 473: js/nikah-tertutup.js dan js/nikah-tertutup-ui.js; js/keluarga.js MAJLIS.tertutup (RM 5,000). Untuk watak yang belum berkahwin sahaja.
+- Ujian: tools/ujian-nikah-tertutup.js, 1 ujian unit baharu.
+
 ## v17.54 (2027-01-02)
 - Baris 472 dan 474: js/dun-negeri.js dan js/dun-negeri-ui.js. Presiden melihat kerusi DUN negeri Semenanjung yang lain, menghantar bantuan (Jentera negeri dikira dalam js/negeri-lain.js) dan membahagikan kerusi DUN dengan rakan.
 - Parti Sabah dan Sarawak tidak terlibat.
