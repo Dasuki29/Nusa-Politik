@@ -832,8 +832,9 @@
   var KDM_ASLI = ['Gontili', 'Sondoh', 'Majalan', 'Lojungin', 'Ansibin', 'Sintoh', 'Moujing', 'Gaanin', 'Kinsun', 'Gimbang', 'Sapadan', 'Lingkapo', 'Tingkalor', 'Mojinun', 'Gunsalam', 'Ambotang',
     'Gonsibol', 'Sinsoh', 'Majitol', 'Lantip', 'Kumbong', 'Guntod', 'Masudal', 'Sobitun', 'Tangkuyah', 'Liansin', 'Jinuin', 'Ombudin'];
   /** Pemberat kaum nama NPC bagi parti bukan Sarawak (andaian ikut kaum majoriti ahli). */
-  var KAUM_PARTI = { MCA: { cina: 1 }, MIC: { india: 1 }, PPP: { india: 0.6, cina: 0.25, melayu: 0.15 }, PBRS: { kdm: 0.9, cina: 0.1 }, SUPP: { cina: 0.75, dayak: 0.25 }, DAP: { cina: 0.75, india: 0.15, melayu: 0.1 }, PKR: { melayu: 0.6, cina: 0.2, india: 0.2 }, GAGASAN: { melayu: 0.55, kdm: 0.4, cina: 0.05 }, PBS: { kdm: 0.85, cina: 0.15 }, UPKO: { kdm: 0.85, cina: 0.15 }, LDP: { cina: 0.9, kdm: 0.1 }, PHRS: { melayu: 0.6, cina: 0.4 }, PCS: { kdm: 0.6, melayu: 0.4 }, WARISAN: { melayu: 0.45, kdm: 0.3, cina: 0.2, india: 0.05 } };   // v13.54: GRS (ANDAIAN)   // v13.42: DAP / PKR (ANDAIAN campuran kaum ahli)
-  function partiPemain() { var p = pemainKini(); return p ? p.parti : null; }
+  var KAUM_PARTI = { PBK: { cina: 0.45, dayak: 0.4, melayu: 0.15 }, ASPIRASI: { dayak: 0.4, cina: 0.35, melayu: 0.25 }, PBDS: { dayak: 1 }, PWR: { melayu: 0.85, dayak: 0.15 },
+    MCA: { cina: 1 }, MIC: { india: 1 }, PPP: { india: 0.6, cina: 0.25, melayu: 0.15 }, PBRS: { kdm: 0.9, cina: 0.1 }, SUPP: { cina: 0.75, dayak: 0.25 }, DAP: { cina: 0.75, india: 0.15, melayu: 0.1 }, PKR: { melayu: 0.6, cina: 0.2, india: 0.2 }, GAGASAN: { melayu: 0.55, kdm: 0.4, cina: 0.05 }, PBS: { kdm: 0.85, cina: 0.15 }, UPKO: { kdm: 0.85, cina: 0.15 }, LDP: { cina: 0.9, kdm: 0.1 }, PHRS: { melayu: 0.6, cina: 0.4 }, PCS: { kdm: 0.6, melayu: 0.4 }, WARISAN: { melayu: 0.45, kdm: 0.3, cina: 0.2, india: 0.05 } };   // v13.54: GRS (ANDAIAN)   // v13.42: DAP / PKR (ANDAIAN campuran kaum ahli)
+  function partiPemain() { var p = pemainKini(), x = p && p.parti === 'PSENDIRI' && p.partiSendiri; return x && x.pra && KAUM_PARTI[x.pra] ? x.pra : p ? p.parti : null; }   // v17.43: parti pratetap Sarawak
   function namaCina(rng, jantina, lahir) {
     var kel = pick(rng, CINA_KELUARGA), s = jantina === 'L' ? CINA_L : CINA_P, a = pick(rng, s), b = pick(rng, s);
     for (var c = 0; c < 4 && (b === a || b === kel); c++) { b = pick(rng, s); }

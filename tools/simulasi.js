@@ -304,6 +304,7 @@ function daftarBaharu(seed) {
   const dem = D.tentukanDemografi(jantina, umur);
   const kel = SYP.kelayakan(jantina, umur, parti), syOk = SYP.SENARAI.filter(k => kel[k].boleh);
   const prof = S.buildPlayerProfile({ parti: parti, blokPBB: parti === 'PBB' ? pick(['bumiputera', 'pesaka']) : null, dunInfo: PBB ? JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'pbb-dun.json'), 'utf8'))[parseInt(bahagian.kod, 10)] : null, nama: 'Bot ' + seed, demografik: dem, cawangan: caw, avatar: pick(g.MyPolitikAvatar.LIST).kod, sayap: pick(syOk), difficultyLevel: pick(['EASY', 'NORMAL', 'HARDCORE']), tahunAhli: Math.floor(R() * 10) });
+  if (process.env.PRA) { g.MyPolitikPratetap.pasang(prof, process.env.PRA); }   // v17.43: PARTI=PBB PRA=PBK
   const r = S.savePlayer(prof); if (!r.ok) { throw new Error('daftar gagal ' + r.ralat); }
   return prof;
 }

@@ -17,6 +17,9 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.43', t:'2027-01-01', r:['Empat parti Sarawak baharu.','Four new Sarawak parties.'], b:[
+      { i:'🏴', w:1, t:['PBK, Aspirasi, PBDS dan PWR','PBK, Aspirasi, PBDS and PWR'], d:['Mulakan watak baharu sebagai ahli parti pembangkang Sarawak. Pilih di menu utama › Lain-lain.','Start a new character in a Sarawak opposition party. Choose them in the main menu › Others.'] }
+    ], f:[] },
     { v:'v17.42', t:'2027-01-01', r:['Kerajaan negeri lain boleh bertukar.','Other state governments can change.'], b:[
       { i:'🗺️', w:1, ke:'tindakan:kerajaan', t:['Kerajaan negeri lain','Other state governments'], d:['Semua negeri Semenanjung kini boleh bertukar kerajaan selepas PRU, atau jatuh jika majoriti tipis.','Every Peninsular state can now change hands after a general election, or fall on a thin majority.'] },
       { i:'⚠️', w:2, t:['Negeri goyah','Shaky states'], d:['Presiden ada sebulan untuk menyelamatkan kerajaan negeri kawan, atau mengambil alih negeri lawan.','The President has a month to save a friendly state government, or take over a rival one.'] }

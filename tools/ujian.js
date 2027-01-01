@@ -8091,6 +8091,20 @@ ujian('v17.42 baris 459: kerajaan negeri lain boleh bertukar', () => {
   let t = 0, N = 0; for (let i = 0; i < 40; i++) { set({ id: '0' + (10 + i) + '/001/001' }); M.prosesBulan({ rng: () => 0.999 }); P.tetap({ tahun: 2036, bulan: 4, kerusiNasional: Object.assign({}, KN, { tahun: 2036 }) }); const a = M.CONFIG.NEGERI.map((n) => M.milik(L(), n)).join(); M.prosesBulan(); const b = M.CONFIG.NEGERI.map((n) => M.milik(L(), n)).join().split(','); a.split(',').forEach((v, k) => { if (v !== b[k]) { t++; } }); N++; } betul(t / N > 0.5 && t / N < 4, 'purata pertukaran setiap PRU ' + t / N);
 });
 
+ujian('v17.43 baris 281: empat parti Sarawak pratetap', () => {
+  const T = g.MyPolitikPratetap, M = g.MyPolitikPartiSendiri, W = g.MyPolitikPartiSarawak, L = () => S.loadPlayer(), fs = require('fs'), path = require('path'), C = { id: '193/003/001', negeri: 'Sarawak', bahagianNama: 'Santubong', dunNama: 'Tanjong Datu', nama: 'Pueh', kodParlimen: '193', kodDun: '003' };
+  sama(Object.keys(T.SENARAI).join(), 'PBK,ASPIRASI,PBDS,PWR'); sama(T.dari('SW:PBK'), 'PBK'); sama(T.dari('SW:XX'), null); sama(T.dari('PBB'), null);
+  Object.keys(T.SENARAI).forEach((k) => {
+    ['logo', 'bendera'].forEach((z) => betul(fs.existsSync(path.join(__dirname, '..', 'assets/images', z + '-' + T.SENARAI[k].fail + '.png')), z + ' ' + k));
+    P.kosongkan(); P.daftar({ umur: 30 }); P.tetap({ parti: 'PSENDIRI', negeri: 'Sarawak', bahagian: 'Santubong', dun: 'Tanjong Datu', kod: { parlimen: '193', dun: '003' } }); S.savePlayer(T.pasang(L(), k)); let p = L();
+    sama(T.kod(p), k); betul(M.adalah(p) && W.adalah(p)); sama(p.jawatan, 'Ahli Biasa'); sama(p.partiSendiri.bahagian.join(), 'P.193'); betul(/bendera-/.test(M.benderaPemain(p)));
+    P.tetap({ ap: 20, myr: 90000 }); sama(M.semakTindakan(L(), 'buka'), 'Hanya Presiden parti.'); sama(M.semakTindakan(L(), 'ceramah'), 'Hanya Presiden parti.'); sama(M.semakPakatan(L()), 'Hanya Presiden parti.'); const a0 = L().kesetiaan.akarUmbi; betul(M.rekrut().ok); sama(L().kesetiaan.akarUmbi - a0, k === 'ASPIRASI' ? 3 : 1);
+    const k0 = M.kekuatan(L()), t0 = Number(L().tahun), b0 = Number(L().bulan); for (let i = 1; i <= 48; i++) { const n = b0 - 1 + i; P.tetap({ tahun: t0 + Math.floor(n / 12), bulan: n % 12 + 1 }); M.prosesBulan(); } betul(M.kekuatan(L()) > k0 + 5 && L().partiSendiri.bahagian.length >= 6, k + ' NPC membina parti: ' + M.kekuatan(L()) + ', ' + L().partiSendiri.bahagian.length); betul(L().partiSendiri.bahagian.every((z) => { const n = parseInt(z.slice(2), 10); return n >= 192 && n <= 222; }));
+    P.tetap({ jawatan: 'Presiden', jawatanList: [{ kod: 'presiden', jawatan: 'Presiden', peringkat: 'pusat', kumpulan: 'utama', pangkat: 12, tahun: 2030 }], ap: 20 }); sama(M.semakTindakan(L(), 'ceramah'), ''); sama(W.kosBuka('P.200').myr, Math.round(M.CONFIG.BUKA.myr * (k === 'PWR' ? 0.8 : 1)));
+  });
+  P.kosongkan(); P.daftar({ umur: 30 }); P.tetap({ parti: 'PSENDIRI', negeri: 'Sarawak', partiSendiri: T.identiti('PBDS') }); const nm = g.MyPolitikOrganisasi.getStruktur(L()).induk.pusat.ketua.nama; betul(!/ (bin|binti|a\/l) /.test(nm), nm); betul(M.semakNama('Parti Uji Sahaja', 'PBDS'), 'singkatan dikhaskan'); sama(T.undi(L(), 'RURAL'), 5);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

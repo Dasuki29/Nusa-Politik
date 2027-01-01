@@ -228,6 +228,7 @@ Modul utama dalam `js/`:
 | `js/calon-pilihan.js`, `js/jentera-presiden.js`, `js/had-penggal.js`, `js/presiden-pru-ui.js` | Kuasa Presiden: calon pilihan, jentera pusat semasa PRU, had penggal ketua parti (v17.38) |
 | `js/honorarium.js` | Honorarium pemegang jawatan Pusat dan usul bajet tahunan parti (v17.41) |
 | `js/negeri-lain.js`, `js/negeri-lain-ui.js` | Kerajaan negeri lain: pertukaran, negeri goyah, tindakan Presiden (v17.42) |
+| `js/parti-pratetap.js` | Parti Sarawak pratetap: PBK, ASPIRASI, PBDS, PWR (v17.43) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

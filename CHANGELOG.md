@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.43 (2027-01-01)
+- Baris 281: js/parti-pratetap.js (PBK, ASPIRASI, PBDS, PWR) menggunakan enjin parti sendiri (js/parti-sendiri.js, js/parti-sarawak.js). Pendaftaran dalam js/app.js ('SW:<kod>'), jenama js/parti.js, kaum NPC js/data.js. Logo dan bendera daripada pengguna.
+- PWR ialah nama baharu SEDAR (diluluskan ROS, Ogos 2026). Presiden NPC membina parti; tindakan parti selain rekrut hanya untuk Presiden.
+- Ujian: tools/ujian-pratetap.js, 1 ujian unit baharu.
+
 ## v17.42 (2027-01-01)
 - Baris 459: js/negeri-lain.js, js/negeri-lain-ui.js. 11 negeri Semenanjung selain negeri pemain bertukar melalui PRU, rakan keluar gabungan dan PRK. js/pejabat-pm.js `kerajaanNegeri` membaca modul ini; js/populariti.js `untukPRU` ±0.3 setiap negeri.
 - Ujian: 1 ujian unit baharu, tools/ujian-presiden-pru.js ditambah.

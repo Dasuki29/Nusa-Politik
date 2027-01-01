@@ -31,7 +31,7 @@
   function X(p) { return (p && p.partiSendiri) || {}; }
   function presiden(p) { var P = PRU(); return !!(P && P.adalahPresiden && P.adalahPresiden(p)); }
   function adun(p) { var P = PRU(), q = P.getPRU(p); return [q.status, q.statusKedua].filter(function (z) { return z && z.jenis === 'ADUN'; })[0] || null; }
-  function kosBuka(kod) { var M = PS(); return CONFIG.PEDALAMAN.indexOf(kod) >= 0 ? CONFIG.BUKA_PEDALAMAN : M.CONFIG.BUKA; }
+  function kosBuka(kod) { var M = PS(); var k = CONFIG.PEDALAMAN.indexOf(kod) >= 0 ? CONFIG.BUKA_PEDALAMAN : M.CONFIG.BUKA, T = modul('MyPolitikPratetap', 'parti-pratetap.js'), c = T && S() ? T.ciri(S().loadPlayer()) : null; return c && c.kos ? { ap: k.ap, myr: Math.round(k.myr * c.kos) } : k; }   // v17.43: PWR kos −20%
 
   /* ---------- sebelum PRN ---------- */
   function bahagian(p) { return (X(p).bahagian || []).filter(function (k) { var n = parseInt(String(k).replace('P.', ''), 10); return n >= 192 && n <= 222; }); }

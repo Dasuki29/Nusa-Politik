@@ -161,6 +161,7 @@
   /** v13.2: MCA dibuka di semua kawasan Semenanjung; beritahu awal jika kerusi Parlimen Bahagian ini di luar kuota kerusi MCA. */
   function notaKuotaMCA() {
     var hp = $('h-parti'); if (!hp || (state.parti !== 'MCA' && state.parti !== 'MIC' && state.parti !== 'PPP' && state.parti !== 'PBRS' && state.parti !== 'PAS' && state.parti !== 'PKR' && state.parti !== 'DAP' && state.parti !== 'AMANAH' && state.parti !== 'BERSATU' && state.parti !== 'BERJASA' && state.parti !== 'PSM' && !/^(GAGASAN|PBS|UPKO|LDP|PHRS|PCS|WARISAN|PSENDIRI|BERSAMA|MUDA|PEJUANG)$/.test(state.parti))) { return; }
+    if (state.pra) { return; }   // v17.43: petunjuk parti pratetap kekal
     if (state.parti === 'PBRS') { hp.textContent = HINT_PBRS; var bS = state.bahagian, xS = bS && window.MyPolitikPBRSData ? window.MyPolitikPBRSData.parlimen['P.' + String(parseInt(bS.kod, 10)).padStart(3, '0')] : null; if (xS) { var nS = document.createElement('strong'); nS.style.display = 'block'; nS.style.marginTop = '4px'; nS.textContent = xS.q ? '✅ Bahagian ini dalam kuota kerusi Parlimen PBRS (Pensiangan).' : '⛔ Kerusi Parlimen Bahagian ini di luar kuota PBRS; kerusi DUN dipertandingkan dalam PRN Sabah ikut kuota BN.'; hp.appendChild(nS); } return; }      // v13.9
     if (state.parti === 'BERSATU') { hp.textContent = HINT_BERSATU; var bB = state.bahagian, xB = bB && window.MyPolitikBersatuData ? window.MyPolitikBersatuData.parlimen['P.' + String(parseInt(bB.kod, 10)).padStart(3, '0')] : null; if (xB) { var nB = document.createElement('strong'); nB.style.display = 'block'; nB.style.marginTop = '4px'; nB.textContent = 'Bahagian ' + xB.n + ': Bumiputera ' + xB.m + '% · ' + (xB.r <= 60 ? 'dalam kuota BERSATU dalam PN' : 'di luar kuota BERSATU dalam PN (kerusi rakan PN)'); hp.appendChild(nB); } return; }   // v13.89
     if (state.parti === 'AMANAH') { hp.textContent = HINT_AMANAH; var bA = state.bahagian, xA = bA && window.MyPolitikAmanahData ? window.MyPolitikAmanahData.parlimen['P.' + String(parseInt(bA.kod, 10)).padStart(3, '0')] : null; if (xA) { var nA = document.createElement('strong'); nA.style.display = 'block'; nA.style.marginTop = '4px'; nA.textContent = 'Kawasan ' + xA.n + ': Bumiputera ' + xA.m + '%, kedudukan ' + xA.r + ' / ' + Object.keys(window.MyPolitikAmanahData.parlimen).length + (dlmKuota('AMANAH', bA, xA.r <= 32) ? ' (dalam kuota Amanah dalam PH).' : ' (kerusi Parlimen untuk rakan PH).'); hp.appendChild(nA); } return; }      // v13.56
@@ -221,7 +222,7 @@
     var av = $('pb-av'); if (!av) { return; }
     if (AV) { av.innerHTML = AV.svg(kod || avatarTerpilih(), { saiz: 36, parti: state.parti }); }
     $('pb-nama').textContent = el.nama.value.trim() || 'Nama anda';
-    $('pb-parti').textContent = document.documentElement.classList.contains('mula-bebas') ? 'Bebas' : state.parti || 'UMNO';
+    $('pb-parti').textContent = document.documentElement.classList.contains('mula-bebas') ? 'Bebas' : state.pra || state.parti || 'UMNO';
     [['pb-jawatan', 'm-jawatan'], ['pb-ip', 'm-ip'], ['pb-myr', 'm-myr'], ['pb-ap', 'm-ap']].forEach(function (x) { var d = $(x[1]); if (d && $(x[0]).textContent !== d.textContent) { $(x[0]).textContent = d.textContent; } });
     var kt = $('avatar-ket'), lb = document.querySelector('#avatar-grid input[name="avatar"]:checked'), ds = lb ? lb.closest('.av').querySelector('.av__desc') : null;
     if (kt) { var tx = ds ? (lb.closest('.av').querySelector('.av__nama') || {}).textContent + ': ' + ds.textContent : ''; if (kt.textContent !== tx) { kt.textContent = tx; } }
@@ -404,7 +405,7 @@
   function suaikanBorangParti() {
     if (HINT_PBB === null) { var h0 = $('h-parti'); HINT_PBB = h0 ? h0.textContent : ''; }
     var pbb = esSW(state.parti);
-    var la = $('l-ahli'); if (la) { la.textContent = 'Menjadi ahli ' + state.parti + ' sejak'; }
+    var la = $('l-ahli'); if (la) { la.textContent = 'Menjadi ahli ' + (state.pra || state.parti) + ' sejak'; }
     var sa = $('s-ahli'); if (sa && (state.parti === 'MCA' || state.parti === 'MIC') && sa.value === '0' && !sa.__mcaUbah) { sa.value = '3'; sa.__mcaUbah = true; }      // v13.1: MCA perlu 3 tahun keahlian untuk bertanding (Perkara 120); lalai 3 tahun, boleh ditukar
     var ha = $('h-ahli'); if (ha) { ha.hidden = state.parti !== 'UMNO'; }
     var fd = el.dun && el.dun.closest ? el.dun.closest('.field') : null; if (fd) { fd.hidden = pbb; }
@@ -432,6 +433,7 @@
     if (hp && state.parti === 'PSM') { hp.textContent = HINT_PSM; }   // v14.96
     if (hp && HINT_GRS[state.parti]) { hp.textContent = HINT_GRS[state.parti]; }
     if (hp && state.parti === 'WARISAN') { hp.textContent = HINT_WARISAN; }
+    if (hp && state.pra) { var prC = window.MyPolitikPratetap.SENARAI[state.pra]; hp.textContent = prC.nm + '. Parti pembangkang Sarawak tanpa kerusi pada awal permainan. Anda bermula sebagai Ahli Biasa. Kelebihan: ' + prC.ciri.kesan + '.'; }   // v17.43
     if (hp && pbb) { hp.textContent = state.parti === 'PRS' ? HINT_PRS : state.parti === 'SUPP' ? HINT_SUPP : state.parti === 'PDP' ? HINT_PDP : state.parti === 'PSB' ? HINT_PSB : HINT_PBB; }
     if (typeof kemaskiniSayap === 'function') { kemaskiniSayap(true); }
     if (typeof segarAvatar === 'function') { segarAvatar(); }
@@ -547,16 +549,19 @@
       var h = D.rowsToHierarchy(D.teksKeBaris(await res.text()));
       h.bahagian.forEach(function (b) { b.cawangan.forEach(function (c) { if (c.kumpulan) { kumpulanParti(c.kumpulan, kodP); } }); });   // MCA tiada Puteri; MIC ada Puteri dan Putera
       if (state.parti !== kodP) { return; }
+      if (state.pra) { h.negeri = h.negeri.filter(function (n) { return /sarawak/i.test(n.nama); }); }   // v17.43
       state.data = h;
     } catch (e) { setStatus('fallback', 'Data ' + kodP + ' tidak dapat dimuatkan: ' + (e && e.message ? e.message : e)); el.retry.hidden = false; return; }
-    setStatus('sheet', 'Data ' + kodP + (kodP === 'PKR' || kodP === 'DAP' ? ' seluruh Malaysia' : kodP === 'PAS' ? ' Semenanjung, Sabah, Labuan dan Sarawak' : kodP === 'MCA' || kodP === 'MIC' ? ' Semenanjung dan Sabah' : kodP === 'AMANAH' || kodP === 'BERSATU' ? ' Semenanjung, Sabah dan Labuan' : kodP === 'WARISAN' ? ' Sabah, Labuan dan Semenanjung' : kodP === 'GAGASAN' ? ' Sabah dan Labuan' : /^(PBS|UPKO|LDP|PHRS|PCS|PBRS)$/.test(kodP) ? ' Sabah' : ' Semenanjung') + ' (' + ringkasan(state.data) + '). Bilangan ahli ialah anggaran permainan.');
+    setStatus('sheet', 'Data ' + kodP + (state.pra ? ' Sarawak' : kodP === 'PKR' || kodP === 'DAP' ? ' seluruh Malaysia' : kodP === 'PAS' ? ' Semenanjung, Sabah, Labuan dan Sarawak' : kodP === 'MCA' || kodP === 'MIC' ? ' Semenanjung dan Sabah' : kodP === 'AMANAH' || kodP === 'BERSATU' ? ' Semenanjung, Sabah dan Labuan' : kodP === 'WARISAN' ? ' Sabah, Labuan dan Semenanjung' : kodP === 'GAGASAN' ? ' Sabah dan Labuan' : /^(PBS|UPKO|LDP|PHRS|PCS|PBRS)$/.test(kodP) ? ' Sabah' : ' Semenanjung') + ' (' + ringkasan(state.data) + '). Bilangan ahli ialah anggaran permainan.');
     isiNegeri();
     el.submit.disabled = false;
   }
+  /** v17.43 (baris 281): 'SW:PBK' dan sebagainya = parti pratetap Sarawak (enjin parti sendiri). */
+  function kodPilih(v) { var M = window.MyPolitikPratetap, k = M ? M.dari(v) : null; state.pra = k; if (M) { M.tetap(k); } return k ? 'PSENDIRI' : v; }
   var selParti = $('s-parti');
   if (selParti) {
     selParti.addEventListener('change', function () {
-      var v = selParti.value; if (PT && !PT.sah(v)) { v = 'UMNO'; }
+      var v = kodPilih(selParti.value); if (PT && !PT.sah(v)) { v = 'UMNO'; }
       state.parti = v; state.blok = null; state.blokManual = false; state.komuniti = null; state.komManual = false; if (PT) { PT.tetapPilihan(v); }
       suaikanBorangParti(); muatData();
     });
@@ -564,13 +569,13 @@
     if (fLal && sWil) {
       var lalUbah = function () {
         var vL = el.form.querySelector('input[name="laluan"]:checked').value, b = vL !== 'parti', pf = b && vL !== 'bebas'; document.documentElement.classList.toggle('mula-bebas', b); document.documentElement.classList.toggle('mula-pro', pf); if ($('h-laluan-pro')) { $('h-laluan-pro').hidden = !pf; if ($('f-kaum')) { $('f-kaum').hidden = !pf; } $('h-pelajar').hidden = vL !== 'pelajar'; $('h-profesional').hidden = vL !== 'profesional'; } if (pf) { el.umur.value = vL === 'pelajar' ? '19' : '24'; setError('umur'); } $('f-parti').hidden = b; $('f-wilayah').hidden = !b; $('h-laluan').hidden = vL !== 'bebas';
-        var v = b ? sWil.value : selParti.value; if (v !== state.parti) { state.parti = v; state.blok = null; state.blokManual = false; state.komuniti = null; state.komManual = false; if (PT) { PT.tetapPilihan(v); } suaikanBorangParti(); muatData(); } if (b) { selParti.value = v; } if (typeof segarBarPratonton === 'function') { segarBarPratonton(); }
+        var v = b ? sWil.value : kodPilih(selParti.value); if (b) { kodPilih(v); } if (v !== state.parti) { state.parti = v; state.blok = null; state.blokManual = false; state.komuniti = null; state.komManual = false; if (PT) { PT.tetapPilihan(v); } suaikanBorangParti(); muatData(); } if (b) { selParti.value = v; } if (typeof segarBarPratonton === 'function') { segarBarPratonton(); }
       };
       fLal.addEventListener('change', lalUbah); sWil.addEventListener('change', lalUbah);
     }
     try {                                                                                    // v12.0: parti dipilih daripada cip poster di menu utama (selepas muat semula slot)
       var pMula = window.sessionStorage.getItem('nusa_parti_mula');
-      if (pMula && (!PT || PT.sah(pMula))) { window.sessionStorage.removeItem('nusa_parti_mula'); if (selParti.value !== pMula) { selParti.value = pMula; selParti.dispatchEvent(new Event('change')); } }
+      if (pMula && (!PT || PT.sah(pMula) || (window.MyPolitikPratetap && window.MyPolitikPratetap.dari(pMula)))) { window.sessionStorage.removeItem('nusa_parti_mula'); if (selParti.value !== pMula) { selParti.value = pMula; selParti.dispatchEvent(new Event('change')); } }
     } catch (ePM) { /* abaikan */ }
   }
 
@@ -634,6 +639,7 @@
     if (ktEl && ktEl.value === 'kerabat' && window.MyPolitikKerabat) { var kbB = window.MyPolitikKerabat.dariBorang(profil); if (!kbB) { el.formError.textContent = 'Kerabat Diraja hanya untuk watak Melayu di negeri beraja (Perlis, Kedah, Kelantan, Terengganu, Perak, Pahang, Selangor, Negeri Sembilan, Johor).'; return; } profil.kerabat = kbB; }
     if (!LOMPAT && S.garamBaharu) { profil.garam = S.garamBaharu(); if (window.MyPolitikPanduan) { window.MyPolitikPanduan.mulakan(profil); } }   // v17.29 (baris 232)
     if (LOMPAT && window.MyPolitikLompat) { var lamaLp = S.loadPlayer(); if (lamaLp && lamaLp.lompatTertunda) { profil = window.MyPolitikLompat.gabung(lamaLp, profil); } }   // v13.51: lompat parti
+    if (!LOMPAT && state.pra && window.MyPolitikPratetap && lalEl && lalEl.value === 'parti') { window.MyPolitikPratetap.pasang(profil, state.pra); }   // v17.43
     var hasil = S.savePlayer(profil);
     if (!hasil.ok) { el.formError.textContent = hasil.ralat; return; }
 

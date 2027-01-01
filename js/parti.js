@@ -564,7 +564,7 @@
     var S = W.MyPolitikSave, p = null;
     p = profilCache(S);
     if (p && p.lompatTertunda && sah(p.lompatTertunda.ke) && W.document && W.document.getElementById && W.document.getElementById('reg-form')) { return p.lompatTertunda.ke; }   // v13.51: borang lompat parti
-    selaraskanSendiri(p);
+    selaraskanSendiri(p); if (!p && pilihan() === 'PSENDIRI' && W.MyPolitikPratetap && W.MyPolitikPratetap.pilihan()) { selaraskanSendiri({ partiSendiri: W.MyPolitikPratetap.identiti(W.MyPolitikPratetap.pilihan()) }); }   // v17.43: borang pendaftaran
     return p ? kod(p) : (pilihan() || 'UMNO');
   }
 

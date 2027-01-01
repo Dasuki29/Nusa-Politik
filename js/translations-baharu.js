@@ -2026,6 +2026,17 @@
   ["📈 Gabungan anda mengambil alih kerajaan negeri {a}. Populariti parti +2.", "📈 Your coalition took over the {a} state government. Party popularity +2."],
   ["Kerajaan negeri {a} bertahan.", "The {a} state government survived."],
   ["⚠️ Kerajaan negeri {a} goyah: sebuah parti rakan mahu keluar.", "⚠️ The {a} state government is shaky: a partner party wants to leave."],
+  /* v17.43 */
+  ["Hak Sarawak (MA63)", "Sarawak rights (MA63)"],
+  ["Undi kawasan bandar +3", "Urban votes +3"],
+  ["Bantuan pendapatan asas", "Basic income support"],
+  ["Rekrut: Akar Umbi +3", "Recruit: Grassroots +3"],
+  ["Pembangunan pedalaman", "Rural development"],
+  ["Undi luar bandar +5", "Rural votes +5"],
+  ["Bantuan keluarga", "Family support"],
+  ["Kos buka Bahagian −20%", "Cost to open a Division −20%"],
+  ["PBK, Aspirasi, PBDS dan PWR (dahulu SEDAR): parti pembangkang Sarawak.", "PBK, Aspirasi, PBDS and PWR (formerly SEDAR): Sarawak opposition parties."],
+  ["{a}. Parti pembangkang Sarawak tanpa kerusi pada awal permainan. Anda bermula sebagai Ahli Biasa. Kelebihan: {b}.", "{a}. A Sarawak opposition party with no seats at the start. You begin as an Ordinary Member. Advantage: {b}."],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],
