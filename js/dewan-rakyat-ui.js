@@ -93,6 +93,7 @@
     else if (x[0] === 'isu') { r = DR.putusIsu(x[1]); }
     if (r && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (UI().render) { UI().render(); }
+    if (W.NusaBabak3D && x[0] === 'sp-lobi' && x[1] === 'speaker' && r && r.ok && r.berjaya) { W.NusaBabak3D.main('speaker'); }   // v17.36
   });
   W.MyPolitikDewanRakyatUI = { bungkus: bungkus, tab: function (t) { if (t) { tab = t; } return tab; } };
 })(window);

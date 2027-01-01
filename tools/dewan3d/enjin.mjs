@@ -13,6 +13,7 @@ import { buatCeramah } from './ceramah.mjs';
 import { buatGelaran } from './gelaran.mjs';
 import { buatKahwin } from './kahwin.mjs';
 import { buatDunia } from './dunia.mjs';
+import { buatBabak } from './babak.mjs';
 import { buatSumpah } from './sumpah.mjs';
 import { buatMini } from './mini.mjs';
 import { buatPentas } from './pentas.mjs';
@@ -162,4 +163,4 @@ export function buat(o) {
     mati: () => { mati = true; ro.disconnect(); ctl.dispose(); if (akar) buang(akar); renderer.dispose(); } };
   return api;
 }
-window.NusaDewan3DEnjin = { buat, susun, buatUndi, buatPejabat, buatCeramah, buatGelaran, buatSumpah, buatMini, buatPentas, buatKahwin, buatDunia };
+window.NusaDewan3DEnjin = { buat, susun, buatUndi, buatPejabat, buatCeramah, buatGelaran, buatSumpah, buatMini, buatPentas, buatKahwin, buatDunia, buatBabak };

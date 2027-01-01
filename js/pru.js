@@ -974,7 +974,7 @@
   function faktorTurun(vs) { return clamp(1 - Math.max(0, vs - 60) / 80, 0.35, 1); }
   function hariFinal(a) { return a.hari >= CONFIG.HARI - CONFIG.HARI_FINAL && a.hari < CONFIG.HARI; }
 
-  function kosT(a, t) { var PBr = modul('MyPolitikPembubaran', 'pembubaran.js'); return PBr ? PBr.kosKempen(a, t.dana) : t.dana; }   // v16.75: PRN serentak, kos −20%
+  function kosT(a, t) { var PBr = modul('MyPolitikPembubaran', 'pembubaran.js'); var AP = modul('MyPolitikAsetParti', 'aset-parti.js'), q = AP && S().intip ? S().intip() : null, d = q ? Math.round(t.dana * AP.faktorKempen(q)) : t.dana; return PBr ? PBr.kosKempen(a, d) : d; }   // v16.75: PRN serentak, kos −20%
   function statusTindakan(a, t, final) {
     if (a.kejutanAktif) { return { boleh: false, sebab: 'Selesaikan kejutan kempen dahulu.' }; }
     if (a.campaignDaysLeft <= 0) { return { boleh: false, sebab: 'Kempen tamat.' }; }

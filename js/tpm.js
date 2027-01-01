@@ -30,7 +30,7 @@
     RANGKAP: { elaun: 2000, stress: 2 }, MOF: { percaya: 65, pengaruh: 5, susut: -1 },   // v17.32 (baris 437)
     HAD_TUGAS: 2, HAD_TANPA: 3,
     PEJABAT: [[/^Menteri Kewangan$/, 'Pejabat MOF'], [/^Menteri Dalam Negeri$/, 'Pejabat KDN'], [/^Menteri Pertahanan$/, 'Pejabat MINDEF'], [/^Menteri Kemajuan Desa dan Wilayah$/, 'Pejabat KKDW'], [/^Menteri Luar Negeri$/, 'Wisma Putra'],
-      [/^Menteri Pendidikan$/, 'Pejabat KPM'], [/^Menteri Kesihatan$/, 'Pejabat KKM'], [/^Menteri Ekonomi$/, 'Pejabat Ekonomi'], [/^Menteri Perumahan dan Kerajaan Tempatan$/, 'Pejabat KPKT']],
+      [/^Menteri Pendidikan$/, 'Pejabat KPM'], [/^Menteri Kesihatan$/, 'Pejabat KKM'], [/^Menteri Ekonomi$/, 'Pejabat Ekonomi'], [/^Menteri Perumahan dan Kerajaan Tempatan$/, 'Pejabat KPKT'], [/^Menteri Belia dan Sukan$/, 'Pejabat KBS']],
     JK: [{ id: 'kos', ikon: '🛒', nama: 'Jawatankuasa Kabinet Kos Sara Hidup', kesan: { pop: 1 } }, { id: 'bencana', ikon: '🌊', nama: 'Jawatankuasa Kabinet Pengurusan Bencana', kesan: { rating: 1 } },
       { id: 'miskin', ikon: '🏘️', nama: 'Jawatankuasa Kabinet Pembasmian Kemiskinan', kesan: { akar: 2 } }],
     TUGAS: {

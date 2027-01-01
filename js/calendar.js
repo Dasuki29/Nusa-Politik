@@ -648,7 +648,7 @@
     var CPb = muat('MyPolitikCiriPemimpin', 'ciri-pemimpin.js'); if (CPb) { peristiwa = peristiwa.concat(CPb.prosesBulan().peristiwa || []); }   // v17.07 (baris 373)
     var SJj = muat('MyPolitikSenaraiJanji', 'senarai-janji.js'); if (SJj) { peristiwa = peristiwa.concat(SJj.prosesBulan().peristiwa || []); }   // v17.16 (baris 392)
     var KKr = muat('MyPolitikKosongKerusi', 'kosong-kerusi.js'); if (KKr) { peristiwa = peristiwa.concat(KKr.prosesBulan().peristiwa || []); }   // v17.06 (baris 373)
-    [['MyPolitikSpeakerDewan', 'speaker-dewan.js'], ['MyPolitikPindaan', 'pindaan.js'], ['MyPolitikPengawal', 'pengawal.js']].forEach(function (z) { var m = muat(z[0], z[1]); if (m) { peristiwa = peristiwa.concat(m.prosesBulan().peristiwa || []); } });   // v17.34 (baris 444, 449)
+    [['MyPolitikSpeakerDewan', 'speaker-dewan.js'], ['MyPolitikPindaan', 'pindaan.js'], ['MyPolitikPengawal', 'pengawal.js'], ['MyPolitikBelanja', 'belanja.js'], ['MyPolitikAsetParti', 'aset-parti.js'], ['MyPolitikSasaranMenteri', 'sasaran-menteri.js']].forEach(function (z) { var m = muat(z[0], z[1]); if (m) { peristiwa = peristiwa.concat(m.prosesBulan().peristiwa || []); } });   // v17.34 (baris 444, 449)
     var WNc = muat('MyPolitikWakilNegeri', 'wakil-negeri.js'); if (WNc) { peristiwa = peristiwa.concat(WNc.prosesBulan().peristiwa || []); } var PSc = muat('MyPolitikPersefahaman', 'persefahaman.js'); if (PSc) { peristiwa = peristiwa.concat(PSc.prosesBulan().peristiwa || []); }   // v17.32 (baris 441, 442)
     var PKt = muat('MyPolitikPikatParti', 'pikat-parti.js'); if (PKt) { peristiwa = peristiwa.concat(PKt.prosesBulan().peristiwa || []); }   // v17.02 (baris 347)
     var TGb = muat('MyPolitikTukarGabungan', 'tukar-gabungan.js'); if (TGb) { peristiwa = peristiwa.concat(TGb.prosesBulan().peristiwa || []); }   // v16.47
@@ -659,8 +659,9 @@
     var KLN = muat('MyPolitikKLN', 'kln.js');                                                    // v13.76: Wisma Putra (Menteri Luar Negeri)
     if (KLN && KLN.prosesBulan) { peristiwa = peristiwa.concat(KLN.prosesBulan().peristiwa || []); }
     var KEM = muat('MyPolitikKementerian', 'kementerian.js');                                    // v13.77: kementerian generik (Pendidikan, Kesihatan, Ekonomi)
-    [['MyPolitikKPM', 'kpm.js'], ['MyPolitikKKM', 'kkm.js'], ['MyPolitikKE', 'ke.js'], ['MyPolitikKPKT', 'kpkt.js'], ['MyPolitikSabahKM', 'sabah-km.js'], ['MyPolitikSarawakPremier', 'sarawak-premier.js'], ['MyPolitikMBKM', 'mb-km.js']].forEach(function (x) { muat(x[0], x[1]); });
+    [['MyPolitikKPM', 'kpm.js'], ['MyPolitikKKM', 'kkm.js'], ['MyPolitikKE', 'ke.js'], ['MyPolitikKPKT', 'kpkt.js'], ['MyPolitikKBS', 'kbs.js'], ['MyPolitikSabahKM', 'sabah-km.js'], ['MyPolitikSarawakPremier', 'sarawak-premier.js'], ['MyPolitikMBKM', 'mb-km.js']].forEach(function (x) { muat(x[0], x[1]); });
     if (KEM && KEM.senarai) { KEM.senarai().forEach(function (mk) { peristiwa = peristiwa.concat(mk.prosesBulan().peristiwa || []); }); }
+    var KBS = muat('MyPolitikKBS', 'kbs.js'); if (KBS) { peristiwa = peristiwa.concat(KBS.prosesTemasya().peristiwa || []); }   // v17.35
     var PDn = muat('MyPolitikPentasDunia', 'pentas-dunia.js'); if (PDn) { peristiwa = peristiwa.concat(PDn.prosesBulan().peristiwa || []); } var RPn = muat('MyPolitikResolusiPBB', 'resolusi-pbb.js'); if (RPn) { peristiwa = peristiwa.concat(RPn.prosesBulan().peristiwa || []); }   // v16.63: konflik dunia dan undian PBB
     var IGT = muat('MyPolitikIntegriti', 'integriti.js');                                       // v7.58: Whip, Disiplin Parti & Audit SPRM
     if (IGT && IGT.prosesBulan) { peristiwa = peristiwa.concat(IGT.prosesBulan().peristiwa || []); }

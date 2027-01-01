@@ -1586,7 +1586,7 @@
     if (saP.pecat) { sParti = '<div class="banner banner--pecat pf-bukan-ahli" role="status">' + bannerPecat(p, saP) + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
     else if (saP.gantung) { sParti = '<div class="banner banner--gantung"><strong>⏸️ <span>Keahlian digantung hingga</span> ' + esc(saP.hingga) + '</strong><span>Tindakan parti dikunci sehingga tempoh gantung tamat.</span></div><div class="pf-kunci" inert>' + sParti.replace(lipatKad('pf-etika', kadEtika(p), { buka: true }), '') + '</div>' + lipatKad('pf-etika', kadEtika(p), { buka: true }); }
     var sPeribadi = (W.NusaPenyakitUI ? lipatKad('pf-klinik', W.NusaPenyakitUI.kad(p), { buka: true }) : '') + (W.NusaSumbanganUI ? lipatKad('pf-nama', W.NusaSumbanganUI.kadNama(p)) : '') + (W.MyPolitikKerabatUI ? W.MyPolitikKerabatUI.kad(p) : '') + (W.MyPolitikPendidikanUI ? lipatKad('pf-pendidikan', W.MyPolitikPendidikanUI.kad(p), { buka: true }) : '') + 
-      (W.NusaHarta_UI ? lipat('pf-harta', '<span>💰 Harta</span>', W.NusaHarta_UI.panel(p), { buka: true, lencana: hm ? '!' : '' }) : '') + lipatKad('pf-gaya', kadWatak(p));
+      (W.NusaHarta_UI ? lipat('pf-harta', '<span>💰 Harta</span>', W.NusaHarta_UI.panel(p) + (W.NusaBelanjaUI ? W.NusaBelanjaUI.kad(p) : ''), { buka: true, lencana: hm ? '!' : '' }) : '') + lipatKad('pf-gaya', kadWatak(p));
     var sPencapaian = W.NusaPencapaian_UI ? lipat('pf-pencapaian', '<span>🏆 Pencapaian</span>', W.NusaPencapaian_UI.panel(p), { buka: true, lencana: nb ? String(nb) : '' }) : '';
     var kTYT = W.MyPolitikTYTUI ? W.MyPolitikTYTUI.kad(p) : '', kSel = W.MyPolitikSelepasUI ? W.MyPolitikSelepasUI.kad(p) : '';
     var kPc = saP.pecat && !p.mulaBebas && saP.h ? '<section class="card"><h2 class="card__title" style="margin:0 0 4px">🗂️ <span>Sejarah keahlian</span></h2><div class="kv"><span>Dipecat daripada</span><b data-i18n-skip data-jenama-skip>' + esc(namaPartiP(p)) + '</b></div>' + (saP.sejak ? '<div class="kv"><span>Tarikh</span><b data-i18n-skip>' + esc(saP.sejak) + '</b></div>' : '') + (saP.h.perkara ? '<div class="kv"><span>Sebab</span><b><span>' + esc(saP.h.perkara) + '</span></b></div>' : '') + (saP.hingga ? '<div class="kv"><span>Rayuan dibuka</span><b data-i18n-skip>' + esc(saP.hingga) + '</b></div>' : '') + '</section>' : '';
@@ -2235,7 +2235,7 @@
   /** v16.31: Malam Kira Undi 3D bagi keputusan jawatan Bahagian / Pusat yang baharu (animasi sahaja). */
   async function malamKira(lama) {
     var MG = W.MyPolitikMini, M3 = W.NusaMini3D; if (!MG || !M3 || !M3.guna()) { return; }
-    try { var k = MG.keputusanBaharu(S.loadPlayer(), lama || []); if (k) { await M3.kira(k); } } catch (e) { /* animasi tidak kritikal */ }
+    try { var k = MG.keputusanBaharu(S.loadPlayer(), lama || []); if (k) { if (W.NusaBabak3D) { await W.NusaBabak3D.main('parti'); } await M3.kira(k); } } catch (e) { /* animasi tidak kritikal */ }
   }
   async function kempenMini(id) {
     var M3 = W.NusaMini3D, d = E.senaraiKempen().filter(function (k) { return k.id === id; })[0], v = null; if (!d || !d.boleh) { toast(d ? d.sebab : 'Tindakan gagal.', 'ralat'); return; }
@@ -2332,6 +2332,7 @@
     if (W.NusaPRU_UI && W.NusaPRU_UI.selepasBulan) { await W.NusaPRU_UI.selepasBulan(r.peristiwa); }     // v7.3: PRU/PRN & Kabinet
     if (W.MyPolitikKeluargaUI && W.MyPolitikKeluargaUI.selepasBulan) { await W.MyPolitikKeluargaUI.selepasBulan(); } if (W.NusaKeluargaPolitikUI) { await W.NusaKeluargaPolitikUI.selepasBulan(); }   // v16.58 (baris 193): notis kelahiran
     if (W.NusaSaudaraUI) { await W.NusaSaudaraUI.selepasBulan(); }   // v16.65 (baris 205)
+    if (W.NusaBabak3D) { await W.NusaBabak3D.selepasBulan(); }   // v17.36
     if (W.NusaPentasDunia) { await W.NusaPentasDunia.selepasBulan(); if (W.NusaResolusiPBB) { await W.NusaResolusiPBB.selepasBulan(); } }   // v16.63 (baris 196): perasmian projek yang baru siap
     if (W.MyPolitikBebasUI && W.MyPolitikBebasUI.selepasBulan) { await W.MyPolitikBebasUI.selepasBulan(r.peristiwa); }     // v15.17: wakil Bebas pilih kedudukan
     if (W.NusaHarta_UI && W.NusaHarta_UI.selepasBulan) { await W.NusaHarta_UI.selepasBulan(r.peristiwa); }     // v8.13: Pengisytiharan Harta SPRM (wajib)
@@ -2569,7 +2570,7 @@
     h.innerHTML = SLT.senarai().map(function (x) {
       var r = x.ringkas;
       if (!r) { return '<div class="menu-baris"><div class="menu-baris__teks"><b>Slot ' + x.no + '</b><small>(kosong)</small></div><button type="button" class="btn btn--ghost btn--sm" data-slot-baharu="' + x.no + '">Watak baharu</button></div>'; }
-      return '<div class="menu-baris' + (x.aktif ? ' is-aktif' : '') + '"><div class="menu-baris__teks"><b>' + esc(r.nama) + (r.tamat ? ' (tamat)' : '') + '</b><small>' + esc(r.jawatan) + ' · ' + esc(r.cawangan) + ' · ' + r.tahun + ' B' + r.bulan + '</small></div>' +
+      return '<div class="menu-baris' + (x.aktif ? ' is-aktif' : '') + '"><div class="menu-baris__teks"><b>' + esc(r.papar || r.nama) + (r.tamat ? ' (tamat)' : '') + '</b><small>' + esc(r.jawatan) + ' · ' + esc(r.cawangan) + ' · ' + r.tahun + ' B' + r.bulan + '</small></div>' +
         (x.aktif ? '<span class="note">Dimainkan</span>' : '<button type="button" class="btn btn--gold btn--sm" data-slot-main="' + x.no + '">Main</button>') + '</div>';
     }).join('');
   }

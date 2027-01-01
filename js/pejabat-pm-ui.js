@@ -54,6 +54,7 @@
       else { h += '<div class="banner"><strong>🔁 Ganti ' + esc(pilih.port) + '</strong>' + M.gantiAp + ' AP · Kestabilan kabinet ' + M.gantiStabil + '. Pilih pengganti:</div>' + PP.calonGanti(W.MyPolitikSave.loadPlayer(), pilih.port).map(function (c) {
         return baris(nm(c.nama) + ' <span class="badge">' + pt(c.parti) + '</span>', '<span>Kecekapan</span> ' + c.kecekapan, btn('ganti', c.id, 'Lantik')); }).join(''); }
     }
+    if (W.NusaSasaranMenteriUI) { h += W.NusaSasaranMenteriUI.bahagian(W.MyPolitikSave.loadPlayer()); }   // v17.35
     h += '<h3 class="mof-h">🪑 Jemaah Menteri</h3>' + baris('🪑 Mesyuarat Jemaah Menteri', M.mesyAp + ' AP · Kestabilan kabinet +' + M.mesyStabil + ' · sekali sebulan', btn('mesy', null, 'Pengerusi', m.mesyBoleh));
     return h + '<p class="note">🎯 = arahan khas · 🗣️ = teguran (KPI +' + M.teguranKpi + ', Kesetiaan menteri ' + M.teguranSetia + ') · 🔁 = ganti menteri · 😠 = kurang setia (Kestabilan kabinet ' + M.setiaStabil + ' sebulan). KPI purata menentukan Tadbir Urus; KPI bawah ' + M.rendah + ' selama ' + M.rendahBulan + ' bulan menjadi isu media. Nama menteri ialah watak rekaan.</p>';
   }
@@ -102,6 +103,7 @@
     else if (a === 'tema') { r = PP.pilihTema(id); } else if (a === 'laras') { var y = id.split('|'); r = PP.larasBajet(y[0], Number(y[1])); } else if (a === 'lulus') { r = PP.luluskanBajet(); }
     if (r && !r.senyap && UI().toast) { UI().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); }
     if (UI().render) { UI().render(); }
+    if (W.NusaBabak3D && r && r.ok && (a === 'hadap' || a === 'mesy')) { W.NusaBabak3D.setahun(a === 'hadap' ? 'istana' : 'jemaah'); }   // v17.36
   });
   W.MyPolitikPejabatPMUI = { bungkus: bungkus, tab: function (t) { if (t) { tab = t; } return tab; } };
 })(window);

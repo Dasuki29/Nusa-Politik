@@ -31,12 +31,16 @@
     MIN: 40, AP: 4, MYR: 15000, BULAN: 3, ASAS: 40, TERIMA: 8, MINTA: -10, MINTA_KERUSI: 2, PAKATAN: 12, GAGAL: { kekuatan: -3, tunggu: 6 },
     MASUK: { kekuatan: 5, hubungan: 55, terima: 5 }, UNDI: 8, MT: { ap: 2, hubungan: 6 }, TUNTUT: { ap: 3 }, SUSUT: 1, TENTANG: 8, SINGKIR: { ambang: 25, peluang: 0.4, reputasi: -3 }, KELUAR: { reputasi: -5, kekuatan: -5, larang: 24 }, KUOTA_MAKS: 12,
     /* v16.14: gabungan yang diketuai pemain (x.gs). Perpaduan = p.pru.hubunganGabungan. Parti rakan ialah rekaan. */
-    GS: { MIN: 65, IP: 300, MYR: 40000, AP: 4, BULAN: 3, RAKAN: [2, 3], PADU: 60, UNDI: 5, KUAT: 1.25, AMBANG: 30, PECAH: 0.5, TUNTUTAN: 0.3, TEMPOH: 2, TERIMA: 8, TAWAR: { ap: 1, peluang: 0.55, jaya: 3, gagal: -5 }, TOLAK: -8, ABAI: -12, JEMPUT: { ap: 3, myr: 10000, padu: -3 }, BUBAR: { reputasi: -3, kekuatan: -3 }, BANGKANG: { reputasi: 3, kekuatan: 4 } },
+    GS: { MIN: 65, IP: 300, MYR: 40000, AP: 4, BULAN: 3, RAKAN: [2, 3], PADU: 60, UNDI: 5, KUAT: 1.25, AMBANG: 30, PECAH: 0.5, TUNTUTAN: 0.3, TEMPOH: 2, TERIMA: 8, TAWAR: { ap: 1, peluang: 0.55, jaya: 3, gagal: -5 }, TOLAK: -8, ABAI: -12, MAKS: 5, UNDI_RAKAN: 2, UNDANG: { asas: 20, serasi: 0.3, kerusi: 35, janji: 15, jawatan: 12, jeda: 6, tambah: 2 }, JEMPUT: { ap: 3, myr: 10000, padu: -3 }, BUBAR: { reputasi: -3, kekuatan: -3 }, BANGKANG: { reputasi: 3, kekuatan: 4 } },
     RAKAN: [
       { nama: 'Parti Nelayan Rakyat', sk: 'NELAYAN', kaw: 'Pesisir pantai timur', n: 3, mahu: [['Mahu 4 kerusi pesisir', 'kekuatan', 2], ['Mahu dana untuk jeti nelayan', 'myr', 10000]] },
       { nama: 'Parti Belia Progresif', sk: 'PROGRES', kaw: 'Bandar, pengundi muda', n: 4, mahu: [['Mahu jawatan Timbalan Pengerusi', 'ip', 25], ['Mahu lebih ramai calon muda', 'kekuatan', 2]] },
       { nama: 'Parti Suara Pekerja', sk: 'PEKERJA', kaw: 'Kawasan industri', n: 3, mahu: [['Mahu dasar gaji dalam manifesto', 'ip', 20], ['Mahu dana kempen kawasan industri', 'myr', 12000]] },
-      { nama: 'Parti Anak Sabah Baharu', sk: 'ASB', kaw: 'Sabah', n: 4, mahu: [['Mahu 5 kerusi Sabah', 'kekuatan', 2], ['Mahu mesyuarat gabungan di Sabah', 'myr', 8000]] }
+      { nama: 'Parti Anak Sabah Baharu', sk: 'ASB', kaw: 'Sabah', n: 4, mahu: [['Mahu 5 kerusi Sabah', 'kekuatan', 2], ['Mahu mesyuarat gabungan di Sabah', 'myr', 8000]] },
+      /* v17.35 (baris 452): parti kecil yang tiada gabungan; syarat dan angka rekaan */
+      { nama: 'Ikatan Demokratik Malaysia', sk: 'MUDA', kaw: 'Bandar, pengundi muda', n: 3, sebenar: true, janji: 'Undi 18 dalam manifesto', mahu: [['Mahu lebih ramai calon muda', 'kekuatan', 2], ['Mahu dana kempen dalam talian', 'myr', 10000]] },
+      { nama: 'Parti Sosialis Malaysia', sk: 'PSM', kaw: 'Pekerja dan peneroka bandar', n: 2, sebenar: true, janji: 'Gaji minimum lebih tinggi', mahu: [['Mahu dasar gaji dalam manifesto', 'ip', 20], ['Mahu bantuan kes perumahan', 'myr', 8000]] },
+      { nama: 'Parti Bersama Malaysia', sk: 'BERSAMA', kaw: 'Bandar, kelas menengah', n: 3, sebenar: true, janji: 'Pembaharuan institusi', mahu: [['Mahu jawatan dalam Majlis Tertinggi', 'ip', 25], ['Mahu dana kajian dasar', 'myr', 9000]] }
     ],
     WARNA: ['#C8102E', '#0B3B8C', '#0F6B3E', '#5B2A86', '#A34700', '#0B6470'],
     GAB: {
@@ -192,7 +196,7 @@
   }
   function warnaGS(z) { return CONFIG.WARNA[z.w] || CONFIG.WARNA[0]; }
   /** Kerusi Parlimen setiap parti rakan dalam PRU tahun / bulan itu (deterministik): [{ i, n }]. */
-  function kerusiRakan(p, t, b, senarai) { var h = hubungan(p); return (senarai || (gs(p) ? gs(p).rakan : [])).map(function (i) { var r = S().rngBerbenih(String(p.id) + '|gs-rakan|' + t + '|' + b + '|' + i); return { i: i, n: Math.max(0, Math.round(CONFIG.RAKAN[i].n * (0.5 + r() * 0.8) * (0.6 + h / 125) * (0.7 + PS().kekuatan(p) / 200))) }; }); }
+  function kerusiRakan(p, t, b, senarai) { var h = hubungan(p); return (senarai || (gs(p) ? gs(p).rakan : [])).map(function (i) { var r = S().rngBerbenih(String(p.id) + '|gs-rakan|' + t + '|' + b + '|' + i); var ku = gs(p) && gs(p).kuota && gs(p).kuota[i]; return { i: i, n: Math.max(0, Math.round((ku ? 0.6 + 0.5 * ku / (CONFIG.RAKAN[i].n + CONFIG.GS.UNDANG.tambah) : 1) * CONFIG.RAKAN[i].n * (0.5 + r() * 0.8) * (0.6 + h / 125) * (0.7 + PS().kekuatan(p) / 200))) }; }); }
   function jumRakan(p, t, b) { return kerusiRakan(p, t, b).reduce(function (a, z) { return a + z.n; }, 0); }
   /** Kerusi gabungan lain apabila gabungan pemain memegang s kerusi: { PH, BN, PN, LAIN }. LAIN = GPS, GRS dan Bebas. */
   function blokLain(p, s, t, b) {
@@ -233,9 +237,21 @@
     else { d = C.TOLAK; ms = t.sk + ' kecewa.'; }
     var q = patchPadu(p, d), r = simpan(x, kes, ['ps_gs_tuntut', 'Tuntutan ' + t.sk + ': ' + { terima: 'diterima', tawar: 'ditawar', tolak: 'ditolak' }[pil]], q, pil === 'tawar'); return r.ok ? { ok: true, jaya: d > 0, mesej: ms + ' Perpaduan kini ' + q.pru.hubunganGabungan + '.' } : { ok: false, ralat: r.ralat };
   }
-  function bolehJemput(p) { var g = gs(p); return g && g.rakan.length < CONFIG.GS.RAKAN[1] ? CONFIG.RAKAN.map(function (r, i) { return i; }).filter(function (i) { return g.rakan.indexOf(i) < 0 && !(g.keluar && g.keluar[i] > idx(p)); }) : []; }
+  function bolehJemput(p) { var g = gs(p); return g && g.rakan.length < CONFIG.GS.MAKS ? CONFIG.RAKAN.map(function (r, i) { return i; }).filter(function (i) { return g.rakan.indexOf(i) < 0 && !(g.keluar && g.keluar[i] > idx(p)); }) : []; }
   function semakJemput(p, i) { var J = CONFIG.GS.JEMPUT; if (!pres(p)) { return BUKAN; } if (bolehJemput(p).indexOf(i) < 0) { return 'Parti ini tidak boleh dijemput sekarang.'; } if (p.pru && p.pru.aktif) { return 'Pilihan raya sedang berlangsung.'; } if ((Number(p.ap) || 0) < J.ap) { return 'AP tidak mencukupi.'; } return (Number(p.myr) || 0) < J.myr ? 'Dana tidak mencukupi.' : ''; }
   function jemput(i) { var p = S().loadPlayer(), e = semakJemput(p, i), J = CONFIG.GS.JEMPUT; if (e) { return { ok: false, ralat: e }; } var x = salin(X(p)); x.gs.rakan.push(i); var r = simpan(x, { ap: -J.ap, myr: -J.myr }, ['ps_gs_jemput', CONFIG.RAKAN[i].sk + ' menyertai ' + x.gs.sk], patchPadu(p, J.padu), true); return r.ok ? { ok: true, mesej: CONFIG.RAKAN[i].nama + ' menyertai ' + x.gs.sk + '.' } : { ok: false, ralat: r.ralat }; }
+  /* ---------- v17.35 (baris 452): undang parti kecil dengan syarat ---------- */
+  function serasi(p, i) { return Math.round(45 + S().rngBerbenih(String(p.id) + '|gs-serasi|' + i)() * 40); }
+  /** t = { kerusi, janji, jawatan }. minta = kerusi yang mereka mahu. */
+  function nilaiUndang(p, i, t) { var U = CONFIG.GS.UNDANG, R = CONFIG.RAKAN[i], m = R.n + U.tambah, k = clamp(Number(t.kerusi) || 0, 1, m); return { minta: m, kerusi: k, serasi: serasi(p, i), janji: R.janji || R.mahu[0][0].replace(/^Mahu /, '').replace(/^./, function (c) { return c.toUpperCase(); }), peluang: Math.round(clamp(U.asas + serasi(p, i) * U.serasi + k / m * U.kerusi - U.kerusi * 0.5 + (t.janji ? U.janji : 0) + (t.jawatan ? U.jawatan : 0), 5, 95)), marah: Math.ceil(k / 2), perwakilan: -Math.min(6, k - 1 + (t.jawatan ? 1 : 0)) }; }
+  function undang(i, t, o) {
+    var p = S().loadPlayer(), e = semakJemput(p, i), J = CONFIG.GS.JEMPUT, n, x, ok, pw; t = t || {}; if (!e && t.pujuk && (Number(p.ap) || 0) < J.ap + 1) { e = 'AP tidak mencukupi.'; } if (e) { return { ok: false, ralat: e }; } n = nilaiUndang(p, i, t); ok = ((o && o.rng) || Math.random)() * 100 < n.peluang; x = salin(X(p));
+    if (!ok) { x.gs.keluar = x.gs.keluar || {}; x.gs.keluar[i] = idx(p) + CONFIG.GS.UNDANG.jeda; var g1 = simpan(x, { ap: -J.ap }, ['ps_gs_undang', CONFIG.RAKAN[i].sk + ' menolak undangan ' + x.gs.sk], null, true); return g1.ok ? { ok: true, jaya: false, mesej: CONFIG.RAKAN[i].sk + ' menolak undangan anda. Cuba semula selepas ' + CONFIG.GS.UNDANG.jeda + ' bulan.' } : { ok: false, ralat: g1.ralat }; }
+    pw = t.pujuk ? Math.ceil(n.perwakilan / 2) : n.perwakilan; x.gs.rakan.push(i); x.gs.kuota = x.gs.kuota || {}; x.gs.kuota[i] = n.kerusi; var r = simpan(x, { ap: -J.ap - (t.pujuk ? 1 : 0), myr: -J.myr, kesetiaan: { perwakilan: pw } }, ['ps_gs_jemput', CONFIG.RAKAN[i].sk + ' menyertai ' + x.gs.sk], patchPadu(p, J.padu), true);
+    return r.ok ? { ok: true, jaya: true, mesej: CONFIG.RAKAN[i].sk + ' menyertai ' + x.gs.sk + '. Perwakilan ' + pw + '.' } : { ok: false, ralat: r.ralat };
+  }
+  /** Undi PRU gabungan: asas dan tambahan bagi setiap rakan selepas dua yang pertama. */
+  function undiGS(p) { var g = gs(p); return g ? CONFIG.GS.UNDI + Math.min(4, Math.max(0, g.rakan.length - 2) * CONFIG.GS.UNDI_RAKAN) : 0; }
   /** Kerusi nasional selepas parti rakan (atau seluruh gabungan) keluar. semua = gabungan dibubarkan: kembali kepada parti sendiri di luar kerajaan. */
   function kerusiSelepas(p, keluarI, semua) {
     var k = p.kerusiNasional; if (!k || !k.gs) { return {}; } var n = salin(k), r = n.gs.r || [], pergi = r.filter(function (z) { return semua || z.i === keluarI; }).reduce(function (a, z) { return a + z.n; }, 0);
@@ -299,5 +315,5 @@
     return ev;
   }
   return { CONFIG: CONFIG, gab: gab, wakilKod: wakilKod, kodP: kodP, ahliKecil: ahliKecil, tukarBlok: tukarBlok, pruBaharu: pruBaharu, hubungan: hubungan, kerajaan: kerajaan, nilai: nilai, kuotaTawaran: kuotaTawaran, semakMohon: semakMohon, mohon: mohon, kuota: kuota, menangLain: menangLain, asing: asing, tukarBlok: tukarBlok, semakMT: semakMT, mesyuarat: mesyuarat, calonTuntut: calonTuntut, semakTuntut: semakTuntut, tandaTuntut: tandaTuntut, hasilTuntut: hasilTuntut, semakKeluar: semakKeluar, keluar: keluar, tentang: tentang, prosesBulan: prosesBulan,
-    gs: gs, warnaGS: warnaGS, semakNamaGS: semakNamaGS, syaratGS: syaratGS, semakGS: semakGS, daftarGS: daftarGS, kerusiRakan: kerusiRakan, jumRakan: jumRakan, blokLain: blokLain, pecahGS: pecahGS, penentu: penentu, pilihKerajaan: pilihKerajaan, semakMTgs: semakMTgs, mesyuaratGS: mesyuaratGS, tuntutan: tuntutan, semakJawab: semakJawab, jawabTuntutan: jawabTuntutan, bolehJemput: bolehJemput, semakJemput: semakJemput, jemput: jemput, kerusiSelepas: kerusiSelepas, semakBubar: semakBubar, bubar: bubar, pres: pres };
+    gs: gs, warnaGS: warnaGS, semakNamaGS: semakNamaGS, syaratGS: syaratGS, semakGS: semakGS, daftarGS: daftarGS, kerusiRakan: kerusiRakan, jumRakan: jumRakan, blokLain: blokLain, pecahGS: pecahGS, penentu: penentu, pilihKerajaan: pilihKerajaan, semakMTgs: semakMTgs, mesyuaratGS: mesyuaratGS, tuntutan: tuntutan, semakJawab: semakJawab, jawabTuntutan: jawabTuntutan, bolehJemput: bolehJemput, semakJemput: semakJemput, jemput: jemput, nilaiUndang: nilaiUndang, undang: undang, undiGS: undiGS, kerusiSelepas: kerusiSelepas, semakBubar: semakBubar, bubar: bubar, pres: pres };
 });

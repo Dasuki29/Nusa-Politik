@@ -42,8 +42,8 @@
       function rata() { if (!el) { return; } el.classList.add('is-rata'); var m = q('.g3-muat'); if (m) { m.remove(); } papar(o.kad()); }
       if (matiPilihan() || !W.NusaDewan3D || !W.NusaPejabat3D || !adaGL()) { rata(); return; }
       W.NusaDewan3D.muat().then(function (E) {
-        if (!el || tamat) { return; } if (!E.buatDunia) { rata(); return; } var me = W.NusaPejabat3D.data(p).m.saya, jan = /^p/i.test(String((p.demografik && p.demografik.jantina) || p.jantina || 'L')), bukan = /^(DAP|MCA|MIC|PPP|SUPP|LDP|PSM|UPKO|PBRS|PBS|PRS|PDP)$/.test(p.parti || '');
-        en = E.buatDunia({ kanvas: q('canvas'), bekas: q('.g3-pentas'), sorak: function () { try { W.MyPolitikSFX.sorak(); } catch (e) { /* tiada bunyi */ } }, kad: function () { if (el && q('.pd3-kad').hidden) { papar(o.kad()); } }, perlahan: function () { if (!api.uji && en) { en.langkau(); } }, hilang: function () { if (en) { en.mati(); en = null; } rata(); } });
+        if (!el || tamat) { return; } var bina = o.data.babak ? E.buatBabak : E.buatDunia; if (!bina) { rata(); return; } var me = W.NusaPejabat3D.data(p).m.saya, jan = /^p/i.test(String((p.demografik && p.demografik.jantina) || p.jantina || 'L')), bukan = /^(DAP|MCA|MIC|PPP|SUPP|LDP|PSM|UPKO|PBRS|PBS|PRS|PDP)$/.test(p.parti || '');
+        en = bina({ kanvas: q('canvas'), bekas: q('.g3-pentas'), sorak: function () { try { W.MyPolitikSFX.sorak(); } catch (e) { /* tiada bunyi */ } }, kad: function () { if (el && q('.pd3-kad').hidden) { papar(o.kad()); } }, perlahan: function () { if (!api.uji && en) { en.langkau(); } }, hilang: function () { if (en) { en.mati(); en = null; } rata(); } });
         en.pasang(Object.assign({ saya: { kulit: me.kulit || 0, jan: jan, tudung: jan && me.tudung ? '#e8a0b4' : null, songkok: !jan && !bukan } }, o.data)); var m = q('.g3-muat'); if (m) { m.remove(); } api.semasa = en;
       }).catch(rata);
     });

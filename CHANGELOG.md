@@ -1,5 +1,19 @@
 # Catatan Perubahan
 
+## v17.36 (2027-01-01)
+- Baris 246, 251: js/babak-3d.js, tools/dewan3d/babak.mjs (sebelas babak 3D dalam rangka js/pentas-dunia-ui.js). Enjin dibina semula.
+- Ujian: tools/ujian-babak3d.js.
+
+## v17.35 (2027-01-01)
+- Baris 238: js/belanja.js, js/belanja-ui.js (belanja baik dan mewah, tahap ancaman, pengawal KDN).
+- Baris 240: js/aset-parti.js (bangunan parti dalam p.kparti.aset; undi PRU, kos kempen, cagaran).
+- Baris 248: js/kbs.js, js/kbs-ui.js (Pejabat KBS, bidaan, temasya, sasaran pingat).
+- Baris 249: js/sasaran-menteri.js, js/sasaran-menteri-ui.js (sasaran tahunan, tugas kecemasan krisis, sasaran untuk pemain yang menjadi menteri).
+- Baris 452: js/gabungan-sendiri.js (undang MUDA, PSM, BERSAMA dan parti rekaan dengan syarat; paling banyak 5 rakan).
+- Baris 458: js/slot.js memaparkan gelaran keturunan dalam senarai watak.
+- Mod gelap: teks dalam kotak .pse-am kini terang.
+- Ujian: tools/ujian-belanja-sasaran.js, 1 ujian unit baharu.
+
 ## v17.34 (2027-01-01)
 - Baris 449: js/speaker-dewan.js (Speaker Dewan Rakyat dan DUN, tugas Dewan Negara), js/pindaan.js (pindaan Perlembagaan Persekutuan), js/dewan-baharu-ui.js. Disambung kepada js/dewan.js (undi RUU, ambang usul tidak percaya), js/senat.js (tangguh RUU).
 - Baris 444: js/pengawal.js, js/pengawal-ui.js (pemandu, pengawal, kejadian orang ramai dan perbualan bocor).

@@ -131,7 +131,7 @@
     var jaya = rng(o)() < peluangPelabur(c.p, z, sy), patch = {}, ada = false; c.x.runding = idx(c.p); c.x.tawar.ids = c.x.tawar.ids.filter(function (y) { return y !== id; }); if (!c.x.tawar.ids.length) { c.x.tawar = null; }
     if (jaya) { c.x.fdi.push({ id: id, rm: z.rm, tahun: c.p.tahun }); guna(c.x, { ekonomi: b1(z.rm * C.ekonomi), alam: z.alam || 0, kesihatan: z.kesihatan || 0 }, true); ada = rizab(c.p, patch, b1(z.rm * C.rizab - (T.hasil || 0))); }
     var r = simpan(c.x, { ap: -C.ap, ip: jaya ? 20 : 0 }, (jaya ? 'Pelaburan asing: ' : 'Pelabur menolak: ') + z.nama, patch); if (!r.ok) { return r; } if (jaya) { lpop(T.pop); }
-    return { ok: true, jaya: jaya, mesej: jaya ? 'Pelabur bersetuju: ' + z.nama + ' di ' + z.negeri + ', RM ' + z.rm + ' bilion dan ' + z.kerja.toLocaleString('en') + ' kerja.' + (ada ? ' Rizab negara turut berubah.' : '') : 'Pelabur memilih negara lain untuk ' + z.nama + '.' };
+    return { ok: true, jaya: jaya, fdi: z, mesej: jaya ? 'Pelabur bersetuju: ' + z.nama + ' di ' + z.negeri + ', RM ' + z.rm + ' bilion dan ' + z.kerja.toLocaleString('en') + ' kerja.' + (ada ? ' Rizab negara turut berubah.' : '') : 'Pelabur memilih negara lain untuk ' + z.nama + '.' };
   }
 
   /* ---------- 🏗️ Projek negara ---------- */

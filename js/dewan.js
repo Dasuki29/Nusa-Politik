@@ -268,6 +268,8 @@
   function terapRating(d, kes, p) {
     var K = KB(); if (K && K.laras && (kes.rating || kes.tekanan || kes.pop || kes.rombak)) { K.laras({ rating: kes.rating || 0, tekanan: kes.tekanan || 0, pop: kes.pop || 0, rombak: kes.rombak || 0 }); }
   }
+  /** v17.36 (baris 246): gaya pembentangan 3D: dua ahli atas pagar menyokong. Sekali bagi setiap undian. */
+  function gayaBentang() { var p = S().loadPlayer(), d = getDewan(p), n; if (!d.undi || d.undi.gaya) { return { ok: false, ralat: 'Tiada undian.' }; } d.undi.gaya = 1; n = Math.min(2, d.undi.atas); d.undi.atas -= n; d.undi.sokong += n; return simpan(d, {}); }
   function undi(o) {
     var p = S().loadPlayer(), d = getDewan(p), u = d.undi, r = rng(o);
     if (!u) { return { ok: false, ralat: 'Tiada undian sedang berjalan.' }; }
@@ -473,7 +475,7 @@
     CONFIG: CONFIG, KATEGORI: KATEGORI, RUU: RUU, LOBI: LOBI, TP_TINDAK: TP_TINDAK, SOALAN: SOALAN, JAWAPAN: JAWAPAN,
     setRng: function (f) { rngLalai = f || Math.random; },
     getDewan: getDewan, partiTunggal: partiTunggal, aktif: aktif, kerusi: kerusi, kestabilan: kestabilan, kategoriPemain: kategoriPemain, senaraiBentang: senaraiBentang,
-    whip: whip, bahagiUndi: bahagiUndi, defensif: defensif, mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
+    whip: whip, bahagiUndi: bahagiUndi, defensif: defensif, gayaBentang: gayaBentang, mulaBentang: mulaBentang, undiSemasa: undiSemasa, lobi: lobi, undi: undi, tarikBalik: tarikBalik,
     tpSemasa: tpSemasa, tindakTP: tindakTP, selesaikanTP: selesaikanTP, bolehPicuTP: bolehPicuTP,
     soalanSemasa: soalanSemasa, jawabSoalan: jawabSoalan, prosesBulan: prosesBulan, ringkasan: ringkasan
   };

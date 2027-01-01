@@ -73,6 +73,7 @@
     if (a[0] === 'projek' && a[2] === 'segera' && W.NusaPapan && !(await W.NusaPapan.sahkan({ sprm: 10, tajuk: 'Jalan pantas' }))) { return; }   // v16.76
     if (a[0] === 'syarat') { syarat[a[1]] = a[2]; } else { r = a[0] === 'lawat' ? M.lawat(a[1]) : a[0] === 'sidang' ? M.sidang(a[1]) : a[0] === 'pbb' ? M.ucapPBB() : a[0] === 'oic' ? M.sidangOIC() : a[0] === 'runding' ? M.rundingPelabur(a[1], a[2]) : a[0] === 'tapak' ? M.lawatTapak(a[1]) : a[0] === 'percepat' ? M.percepat(a[1]) : a[0] === 'projek' ? M.mulaProjek(a[1], a[2]) : null; }
     if (r && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? (r.jaya === false ? 'info' : 'ok') : 'ralat'); } if (U().render) { U().render(); }
+    var B3 = W.NusaBabak3D; if (B3 && r && r.ok && a[0] === 'oic') { await B3.main('oic'); } else if (B3 && r && r.ok && a[0] === 'lawat') { await B3.main('lawatan'); } else if (B3 && r && r.ok && a[0] === 'runding' && r.jaya && r.fdi) { await B3.main('pelabur', B3.kv('Nilai', B3.no('RM ' + r.fdi.rm + 'b')) + B3.kv('Pekerjaan', B3.no(r.fdi.kerja.toLocaleString('en'))), [null, r.fdi.nama]); }   // v17.36
     if (a[0] === 'projek' && r && r.ok && W.NusaPentasDunia) { await W.NusaPentasDunia.majlis('pecah', a[1]); }   // v16.63
   });
   function selamat(f) { return function (p) { try { return f(p); } catch (e) { return ''; } }; }

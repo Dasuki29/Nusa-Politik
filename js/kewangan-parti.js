@@ -123,6 +123,8 @@
   }
   /** Tambahan Populariti parti ketika PRU diisytiharkan (js/populariti.js untukPRU) dan asas bulanan. */
   function bonusPRU(p) { var x = p && p.kparti; if (!x || x.parti !== p.parti || !x.calonPRU) { return 0; } var q = jadualPRU(p); return q && q.idx === x.calonPRU ? CONFIG.CALON.pop : 0; }
+  /** v17.35 (baris 240): bangunan parti menambah undi PRU. */
+  function bonusAset(p) { var A = modul('MyPolitikAsetParti', 'aset-parti.js'); return A && p ? A.bonusPRU(p) : 0; }
   function ofsetPop(p) { var x = p && p.kparti; return x && x.parti === p.parti && p.parti !== 'PSENDIRI' ? b1((x.kekuatan - 50) * 0.08) : 0; }
 
   /* ---------- Audit Disember ---------- */
@@ -179,5 +181,5 @@
       pilihDerma: peta(CONFIG.DERMA, function (id, d) { return { ap: d.ap, jumlah: j(p, d.jumlah), sebab: semakDerma(p, x, id) }; }), permintaan: permintaan(p), stok: x.stok, pilihBarang: peta(CONFIG.BARANG, function (id, d) { return { kos: j(p, d.kos), untung: j(p, d.untung), kekuatan: d.kekuatan || 0, sebab: semakBarang(p, x, id) }; }),
       pilihProgram: peta(CONFIG.PROGRAM, function (id, d) { return { kos: j(p, d.kos), kesan: kesanTeks(d), tahunan: !!d.tahunan, had: d.had || 0, sebab: semakProgram(p, x, id) }; }), calon: { kos: j(p, CONFIG.CALON.kos), sebab: semakCalon(p, x) }, bajet: bj, belanja: x.belanjaTahun === parseInt(p.tahun, 10) ? x.belanja : 0, audit: pr ? x.audit : null, bend: x.bend, calonBend: pr ? calonBend(p) : [], semakBend: pr ? semakBend(p) : '' };
   }
-  return { caruman: caruman, carumanLain: carumanLain, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, calonBend: calonBend, pilihBend: pilihBend, BEND: BEND, guna: guna, prosesBulan: prosesBulan, bonusPRU: bonusPRU, ofsetPop: ofsetPop, skala: skala, rm: rm };
+  return { caruman: caruman, carumanLain: carumanLain, ambil: ambil, tambahKuat: tambahKuat, CONFIG: CONFIG, keadaan: keadaan, tukarYuran: tukarYuran, derma: derma, tempah: tempah, program: program, calon: calon, audit: audit, calonBend: calonBend, pilihBend: pilihBend, BEND: BEND, guna: guna, prosesBulan: prosesBulan, bonusPRU: function (p) { return bonusPRU(p) + bonusAset(p); }, ofsetPop: ofsetPop, skala: skala, rm: rm };
 });

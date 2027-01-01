@@ -323,7 +323,7 @@
       if (tabEXCO === 'pm') { return h + PMUI.kad(p) + '</section>'; }
       if (tabEXCO === 'tpm') { return h + TPMUI.kad(p) + '</section>'; }
       if (tabEXCO === 'kln') { return h + KLUI.kad(p) + '</section>'; }
-      if (KEMS.some(function (mk) { return mk.def.kunci === tabEXCO; })) { return h + KEMUI.kad(tabEXCO, p) + '</section>'; }
+      if (KEMS.some(function (mk) { return mk.def.kunci === tabEXCO; })) { return h + KEMUI.kad(tabEXCO, p) + (tabEXCO === 'kbs' && W.NusaKBSUI ? W.NusaKBSUI.kad(p) : '') + '</section>'; }
     }
     var arah = k.arah > 0 ? ' ▲ +' + k.arah : k.arah < 0 ? ' ▼ ' + k.arah : ' ▬';
     h += bar('KPI Portfolio · ' + k.kpiLabel + arah, k.governanceRating, k.governanceRating < 30) + bar('Tekanan politik', k.tekananPolitik, k.tekananPolitik >= 70) +
@@ -379,7 +379,7 @@
       if (W.NusaTukarKerajaanUI) { o.kerajaan += W.NusaTukarKerajaanUI.kad(p); }   // v16.38
       var SKu = W.NusaSkandalUI, skh = SKu ? SKu.kad(p) : '', skp = !!(SKu && SKu.perlu(p));   // v17.23
       if (W.NusaPersefahamanUI) { o.parti += W.NusaPersefahamanUI.kad(p); } if (W.NusaWakilNegeriUI) { o.kerajaan += W.NusaWakilNegeriUI.kad(p); }   // v17.32
-      var DBu = W.NusaDewanBaharuUI, PGu = W.NusaPengawalUI; if (DBu) { o.kerajaan += DBu.kad(p); } if (PGu) { o.kerajaan += PGu.kad(p); }   // v17.34
+      var DBu = W.NusaDewanBaharuUI, PGu = W.NusaPengawalUI; if (DBu) { o.kerajaan += DBu.kad(p); } if (W.NusaSasaranMenteriUI) { o.kerajaan += W.NusaSasaranMenteriUI.kad(p); } if (PGu) { o.kerajaan += PGu.kad(p); }   // v17.34
       o.segera = (DBu ? DBu.segera(p) : '') + (PGu ? PGu.segera(p) : '') + (W.NusaWakilNegeriUI ? W.NusaWakilNegeriUI.segera(p) : '') + (skp ? skh : '') + (W.NusaPembubaranUI ? W.NusaPembubaranUI.segera(p) : '') + (W.NusaTukarKerajaanUI ? W.NusaTukarKerajaanUI.segera(p) : '') + (W.NusaKewanganPartiUI ? W.NusaKewanganPartiUI.segera(p) : '') + (W.NusaGPSParlimenUI ? W.NusaGPSParlimenUI.segera(p) : '') + (W.NusaKrisisNegaraUI ? W.NusaKrisisNegaraUI.kad(p) : '') + (W.MyPolitikIsuUI ? W.MyPolitikIsuUI.kad(p) : '') + (W.MyPolitikNPCUI ? W.MyPolitikNPCUI.kad(p) : '') + (W.MyPolitikFBNUI ? W.MyPolitikFBNUI.kad(p) : '');   // keputusan menunggu
       o.media = (skp ? '' : skh) + (W.MyPolitikTularUI && !(W.MyPolitikMedia && W.MyPolitikMedia.ringkasan(p).aktif) ? W.MyPolitikTularUI.kad(p) : '');   // v14.51: digabung dalam kad Media & Imej
       if (W.NusaGPSParlimenUI) { o.kerajaan += W.NusaGPSParlimenUI.kad(p); } if (W.NusaPemerintahUI) { o.kerajaan += W.NusaPemerintahUI.kad(p); } if (W.NusaSenaraiJanjiUI) { o.kerajaan += W.NusaSenaraiJanjiUI.kad(p); } if (W.NusaUsulRaporUI) { o.kerajaan += W.NusaUsulRaporUI.kadRapor(p); } if (W.NusaPegawaiUI) { o.kerajaan += W.NusaPegawaiUI.kad(p); } o.kawasan = (W.MyPolitikKhidmatUI ? W.MyPolitikKhidmatUI.kad(p) : '') + kadJanji(p); if (W.NusaMejaUI) { o.kerajaan += W.NusaMejaUI.kadJanji(p); }   // v16.26

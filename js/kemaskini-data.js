@@ -17,6 +17,16 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.36', t:'2027-01-01', r:['Sebelas babak 3D baharu, dari Bajet hingga istana.','Eleven new 3D scenes, from the Budget to the palace.'], b:[
+      { i:'🎬', w:1, t:['Babak 3D baharu','New 3D scenes'], d:['Bentang Bajet, sidang OIC, lawatan rasmi, berita krisis, ucapan PM dan banyak lagi.','Table the Budget, the OIC summit, official visits, crisis news, PM speeches and more.'] }
+    ], f:[['Semua babak boleh dilangkau, atau dimatikan bersama animasi istiadat.','Every scene can be skipped, or turned off together with the ceremony animations.']] },
+    { v:'v17.35', t:'2027-01-01', r:['Belanja besar, bangunan parti, Pejabat KBS dan sasaran menteri.','Big spending, party buildings, the Youth and Sports Office and ministers\' targets.'], b:[
+      { i:'💚', w:1, ke:'profil:peribadi', t:['Belanja besar dan keselamatan','Big spending and safety'], d:['Bantu orang ramai atau hidup mewah. Tahap ancaman tinggi? Mohon pengawal KDN.','Help the public or live in luxury. High threat level? Request a Home Ministry guard.'] },
+      { i:'🏢', w:1, ke:'tindakan:parti', t:['Bangunan parti','Party buildings'], d:['Presiden membina pejabat, akademi atau kilang cetak dengan Dana parti.','The President builds an office, academy or printing plant with party funds.'] },
+      { i:'⚽', w:1, ke:'tindakan:kerajaan', t:['Pejabat Belia dan Sukan','Youth and Sports Office'], d:['Latih atlet, urus krisis, bida temasya dan kejar sasaran emas.','Train athletes, handle crises, bid for games and chase a gold medal target.'] },
+      { i:'🎯', w:1, ke:'tindakan:kerajaan', t:['Sasaran tahunan menteri','Ministers\' yearly targets'], d:['PM memberi sasaran pada Januari dan menerima laporan pada Disember.','The PM sets targets in January and gets a report in December.'] },
+      { i:'🤝', w:1, ke:'tindakan:parti', t:['Ajak parti kecil','Invite small parties'], d:['MUDA, PSM dan BERSAMA boleh diajak ke dalam gabungan anda.','MUDA, PSM and BERSAMA can be invited into your coalition.'] }
+    ], f:[['Senarai watak kini memaparkan gelaran keturunan seperti Raja.','The character list now shows inherited titles such as Raja.']] },
     { v:'v17.34', t:'2027-01-01', r:['Speaker, pindaan Perlembagaan, pemandu dan pengawal.','Speaker, constitutional amendments, driver and bodyguard.'], b:[
       { i:'⚖️', w:1, ke:'tindakan:kerajaan', t:['Pemilihan Speaker','Choosing the Speaker'], d:['PM mengusulkan Speaker Dewan Rakyat. MB, KM atau Premier mengusulkan Speaker DUN.','The PM proposes the Dewan Rakyat Speaker. An MB, KM or Premier proposes the State Assembly Speaker.'] },
       { i:'📜', w:1, ke:'tindakan:kerajaan', t:['Pinda Perlembagaan','Amend the Constitution'], d:['Empat usul untuk PM. Perlu dua pertiga undi di Dewan Rakyat dan Dewan Negara.','Four motions for the PM. Needs two thirds of the votes in the Dewan Rakyat and the Dewan Negara.'] },

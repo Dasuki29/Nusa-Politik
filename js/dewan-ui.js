@@ -315,7 +315,7 @@
   async function bentang(id) {
     var r = D.mulaBentang(id);
     if (!r.ok) { toast(r.ralat, 'ralat'); return; }
-    toast(r.mesej); segarkan();
+    toast(r.mesej); segarkan(); if (W.NusaBabak3D && D.gayaBentang) { await W.NusaBabak3D.main('bentang', '<p><b>' + esc(r.undi.tajuk) + '</b></p>', [r.undi.jenis === 'bajet' ? 'BAJET NEGARA' : 'RANG UNDANG-UNDANG']); segarkan(); }   // v17.36
   }
   function lobi(id) { var r = D.lobi(id); toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); segarkan(); }
   async function mulaUndi() {

@@ -221,6 +221,10 @@ Modul utama dalam `js/`:
 | `js/persefahaman.js`, `js/persefahaman-ui.js` | Persefahaman dua parti besar (v17.32) |
 | `js/speaker-dewan.js`, `js/pindaan.js`, `js/dewan-baharu-ui.js` | Pemilihan Speaker, tugas Dewan Negara, pindaan Perlembagaan Persekutuan (v17.34) |
 | `js/pengawal.js`, `js/pengawal-ui.js` | Pemandu dan pengawal (v17.34) |
+| `js/belanja.js`, `js/aset-parti.js`, `js/belanja-ui.js` | Belanja besar, tahap ancaman, bangunan parti (v17.35) |
+| `js/kbs.js`, `js/kbs-ui.js` | Pejabat Menteri Belia dan Sukan, bidaan dan temasya (v17.35) |
+| `js/sasaran-menteri.js`, `js/sasaran-menteri-ui.js` | Sasaran tahunan menteri (v17.35) |
+| `js/babak-3d.js`, `tools/dewan3d/babak.mjs` | Sebelas babak 3D pendek: Dewan, luar negara, krisis, parti (v17.36) |
 | `js/meja.js` bahagian negeri (v16.28) | Rundingan kerajaan negeri apabila DUN tergantung: `calonNegeri`, `sahkanNegeri`, `perjanjianNegeri` |
 | `js/meja.js`, `js/meja-ui.js` (v16.26) | Meja rundingan membentuk kerajaan: Presiden (5 hari), wakil runding, perjanjian, janji gabungan |
 | `js/kemaskini-data.js`, `js/kemaskini-ui.js` (v16.22) | Apa yang baharu: catatan kemas kini untuk pemain (BM / EN). Setiap versi baharu wajib menambah catatan |

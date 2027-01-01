@@ -48,7 +48,7 @@
       }
       var av = AV ? AV.svg(r.avatar, { saiz: 48 }) : '';
       var butiran = [r.kategori, r.umur !== null ? r.umur + ' tahun' : '', r.tahun + ', bulan ' + r.bulan].filter(Boolean).join(' · ');
-      return '<li class="slp__item' + (x.aktif ? ' is-aktif' : '') + '"><div class="slp__av">' + av + '</div><div class="slp__info"><b>' + esc(r.nama) + tag + '</b><small>' + esc(r.tamat ? 'Kerjaya tamat · ' + r.jawatan : r.jawatan) + '</small><small>' + esc(butiran) + '</small></div>' +
+      return '<li class="slp__item' + (x.aktif ? ' is-aktif' : '') + '"><div class="slp__av">' + av + '</div><div class="slp__info"><b>' + esc(r.papar || r.nama) + tag + '</b><small>' + esc(r.tamat ? 'Kerjaya tamat · ' + r.jawatan : r.jawatan) + '</small><small>' + esc(butiran) + '</small></div>' +
         '<div class="slp__btn"><button type="button" class="is-utama" data-slp="main" data-no="' + x.no + '">' + (r.tamat ? 'Lihat rumusan' : 'Main') + '</button><button type="button" class="is-bahaya" data-slp="padam" data-no="' + x.no + '">Padam</button></div></li>';
     }).join('');
   }

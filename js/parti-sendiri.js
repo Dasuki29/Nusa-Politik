@@ -299,7 +299,7 @@
   function GS() { return modul('MyPolitikGabunganSendiri', 'gabungan-sendiri.js'); }
   function gabP(p) { var G = GS(); return G ? G.gab(p) : null; }   // v16.13
   function gsP(p) { var G = GS(); return G ? G.gs(p) : null; }   // v16.14
-  function ofset(p) { var O = CONFIG.OFSET, k = kekuatan(p), pk = pakatanSah(p); return Math.round(((pk && pk.jaya ? O.pakatan + k * O.pakatanSkala : O.solo + k * O.soloSkala) + (gabP(p) ? GS().CONFIG.UNDI : gsP(p) ? GS().CONFIG.GS.UNDI : 0) + ofsetDasar(p)) * 10) / 10; }
+  function ofset(p) { var O = CONFIG.OFSET, k = kekuatan(p), pk = pakatanSah(p); return Math.round(((pk && pk.jaya ? O.pakatan + k * O.pakatanSkala : O.solo + k * O.soloSkala) + (gabP(p) ? GS().CONFIG.UNDI : gsP(p) ? GS().undiGS(p) : 0) + ofsetDasar(p)) * 10) / 10; }
   function lawan(p) { if (sarawak(p)) { return ['GPS', 'PH']; } var pk = pakatanSah(p), l = ['PN', 'BN', 'PH']; return l.filter(function (g) { return !(pk && pk.jaya && pk.gab === g) && g !== gabP(p); }).slice(0, 2); }
   function pemain() { var Sv = S(); return Sv && Sv.loadPlayer ? Sv.loadPlayer() : null; }
   function kerusiParlimen(pop, rng) {

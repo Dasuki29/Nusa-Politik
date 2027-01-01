@@ -43,10 +43,13 @@
     if (!p || typeof p !== 'object' || !p.nama) { return null; }
     var d = p.demografik || {}, umur = isFinite(parseInt(d.umur, 10)) ? parseInt(d.umur, 10) + Math.max(0, (parseInt(p.tahun, 10) || 2026) - 2026) : null;
     return {
-      no: n, nama: p.nama, jawatan: p.jawatan || 'Ahli Biasa', cawangan: p.cawangan || '', tahun: p.tahun || 2026, bulan: p.bulan || 1,
+      no: n, nama: p.nama, papar: namaPapar(p), jawatan: p.jawatan || 'Ahli Biasa', cawangan: p.cawangan || '', tahun: p.tahun || 2026, bulan: p.bulan || 1,
       umur: umur, kategori: d.kategori || '', avatar: p.avatar || d.kategoriKod || 'pemuda', tamat: !!p.tamat
     };
   }
+
+  /** v17.35 (baris 458): nama dengan gelaran keturunan (js/kerabat.js) untuk senarai watak. */
+  function namaPapar(p) { var K = root.MyPolitikKerabat; try { var g = K && K.gelaranPemain ? K.gelaranPemain(p) : ''; return g ? g + ' ' + K.buangGelaran(p.nama) : K && K.lengkap ? K.lengkap(p.nama, /^p/i.test(String((p.demografik || {}).jantina || 'L')) ? 'P' : 'L') : p.nama; } catch (e) { return p.nama; } }
 
   function senarai() {
     var a = aktif(), r = [];
