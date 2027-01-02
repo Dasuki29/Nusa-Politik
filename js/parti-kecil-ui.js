@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var K = W.MyPolitikPartiKecil, S = W.MyPolitikSave, D = W.document, pilih = '', minta = false; if (!K || !S) { return; } var C = K.CONFIG;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en'); }
   function tn(n) { return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; }

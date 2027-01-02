@@ -6,7 +6,7 @@
   'use strict';
   var M = W.MyPolitikPejuang, S = W.MyPolitikSave; if (!M || !S) { return; }
   var C = M.CONFIG;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function sk(x) { return '<span data-i18n-skip>' + x + '</span>'; }
   function tanda(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }

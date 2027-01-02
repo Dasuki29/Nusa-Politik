@@ -6,10 +6,10 @@
   'use strict';
   var G = W.MyPolitikGPSParlimen, D = W.document, tab = ''; if (!G) { return; }
   var WARNA = { PBB: '#c8102e', SUPP: '#f2b705', PRS: '#1f3c8f', PDP: '#159a50' }, NAMA = { PBB: 'PBB', SUPP: 'SUPP', PRS: 'PRS', PDP: 'PDP' };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function pc(x) { return Math.round(x * 100) + '%'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function op(a, ikon, nama, ket, kesan, mati, on) { return '<button type="button" class="kn-o' + (on ? ' on' : '') + '" data-gp="' + a + '"' + (mati ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b>' + ket.map(function (x) { return '<small>' + x + '</small>'; }).join('') + '</span>' + (kesan ? '<em>' + kesan + '</em>' : '') + '</button>'; }
   function bar(l, n) { return '<div><div class="kn-m"><span>' + l + '</span><span>' + n + ' / 100</span></div><div class="kn-b"><i class="a1" style="width:' + n + '%"></i></div></div>'; }
   var CSS = '.gp-k{display:grid;grid-template-columns:repeat(16,1fr);gap:3px}.gp-k i{aspect-ratio:1;border:1.5px solid var(--border);border-radius:4px}.gp-l{display:flex;flex-wrap:wrap;gap:4px 13px;font-size:.8rem;font-weight:700}.gp-l i{display:inline-block;width:12px;height:12px;border:1.5px solid var(--border);border-radius:3px;margin-right:5px;vertical-align:-1px}.gp-u{margin:0;padding:0;list-style:none;font-size:.84rem}.gp-u li{padding:3px 0}';

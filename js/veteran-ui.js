@@ -7,7 +7,7 @@
   'use strict';
   var VT = W.MyPolitikVeteran, S = W.MyPolitikSave;
   if (!VT || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en'); }
   var C = VT.CONFIG;

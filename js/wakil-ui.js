@@ -11,8 +11,8 @@
   var WJ = { anda: '#C8102E', rakan: '#E0A100', borneo: '#2A4FC0' }, LJ = { anda: 'Parti anda', rakan: 'Rakan gabungan', borneo: 'Sabah/Sarawak', teknokrat: 'Senator' };
   var IKON = { 'Perdana Menteri': '👑', 'Timbalan Perdana Menteri': '🤝', 'Menteri Kewangan': '💰', 'Menteri Dalam Negeri': '🛡️', 'Menteri Pertahanan': '🎖️', 'Menteri Pendidikan': '🎓', 'Menteri Kesihatan': '🏥', 'Menteri Luar Negeri': '🌐', 'Menteri Ekonomi': '📈', 'Menteri Kerja Raya': '🏗️' };
   var LANGKAH = 25, st = { jm: { tab: 's', semua: false }, sm: { tab: 'a' } }, geo = null, gagal = false, tunggu = false;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(t) { return '<span data-i18n-skip data-jenama-skip>' + esc(t) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function fmt(n) { return Math.round(n).toLocaleString('en'); }
   function warna(kod, p, dun) { return W.NusaDewan_UI && W.NusaDewan_UI.warna ? W.NusaDewan_UI.warna(kod, p, dun) : '#777'; }
   function tempat(z) { return '<b data-i18n-skip data-jenama-skip>' + esc(z.kod + ' ' + z.nama) + '</b>, ' + sk(z.negeri); }

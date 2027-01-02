@@ -6,7 +6,7 @@
   'use strict';
   var B = W.MyPolitikBebas, S = W.MyPolitikSave;
   if (!B || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   var sibuk = false;
   function kerusiH(r) { return r.kerusi.map(function (k) { return '<span>' + esc(k.label) + '</span> <span data-i18n-skip>' + esc(k.nama) + '</span>'; }).join(' · '); }

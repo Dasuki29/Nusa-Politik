@@ -7,7 +7,7 @@
   'use strict';
   var PL = W.MyPolitikPRKLuar, S = W.MyPolitikSave;
   if (!PL || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function rm(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('en'); }
   function label(p, k) { var K = W.MyPolitikKerusiSemasa; return K && K.label ? K.label(p, k) : k; }
   function kad(p) {

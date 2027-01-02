@@ -6,10 +6,10 @@
   'use strict';
   var M = W.MyPolitikDanaNegeri, S = W.MyPolitikSave, D = W.document, tunggu = false; if (!M || !S) { return; }
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function jt(n) { return t('RM ' + n + ' juta'); }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function op(a, ikon, nama, nota, kanan, sebab, on) { return '<button type="button" class="pd3-o' + (on ? ' is-on' : '') + '" data-dng="' + a + '"' + (on ? ' aria-pressed="true" style="background:var(--pilih,#FFF1A8);color:var(--pilih-t,#111)"' : '') + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + nota.concat(sebab ? [t(sebab)] : []).join(' · ') + '</small></span>' + (kanan ? '<em>' + kanan + '</em>' : '') + '</button>'; }
   function kad(p) {
     try {

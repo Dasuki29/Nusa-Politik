@@ -7,8 +7,8 @@
   var D = W.document, J = W.MyPolitikJumpaPresiden, P = W.MyPolitikPindaPerlembagaan, S = W.MyPolitikSave; if (!D || !J || !P || !S) { return; }
   function U() { return W.NusaUI || {}; }
   function esc(s) { return U().esc ? U().esc(s) : String(s); }
-  function no(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var no = W.NusaAsas.tetap;
+  var kv = W.NusaAsas.kv;
   function op(a, ikon, nama, nota, kanan, sebab) { return '<button type="button" class="pdk-o" data-jmp="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + (sebab ? '<span>' + esc(sebab) + '</span>' : nota) + '</small></span><em style="white-space:nowrap;font-style:normal;margin-left:auto;text-align:right;font-weight:700">' + kanan + '</em></button>'; }
   function ikutTanda(n) { return n ? '<span>Integriti ' + (n > 0 ? '+' : '−') + Math.abs(n) + '</span>' : ''; }
   function kadJumpa(p) {

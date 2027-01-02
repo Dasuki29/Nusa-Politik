@@ -7,7 +7,7 @@
   var G = W.MyPolitikGerakan, S = W.MyPolitikSave;
   if (!G || !S) { return; }
   var pilih = null;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function rm(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('en'); }
   var KLAS = { Lemah: 'gk-lemah', Swing: 'gk-swing', Kubu: 'gk-kubu' };

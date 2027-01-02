@@ -6,7 +6,7 @@
   'use strict';
   var M = W.MyPolitikNPC, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function ik(p, n) { var P = W.MyPolitikPenyokong; return P ? P.sifat(p, n).ikon : '🔄'; }   // v17.53 (baris 469)
   function kad(p) {

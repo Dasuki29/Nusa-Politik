@@ -7,10 +7,10 @@
   'use strict';
   var M = W.MyPolitikKeluargaPolitik, S = W.MyPolitikSave, sibuk = false; if (!M || !S) { return; }
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function nm(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function meter(n, l) { return '<div class="pfk-m"><div><span>' + l + '</span><b data-i18n-skip>' + n + '</b></div><i role="img" aria-label="' + l + ' ' + n + '"><u style="width:' + n + '%"></u></i></div>'; }
   function kerusi(o) { return o.kerusi === 'MP' ? t('Ahli Parlimen') : o.kerusi === 'ADUN' ? '<span data-i18n-skip>ADUN</span>' : ''; }
   function sejarah(o) { return o.sej && o.sej.length ? '<details class="pg-det"><summary>🕰️ <span>Perjalanan politik</span></summary><ul class="um-l">' + o.sej.slice().reverse().map(function (z) { return '<li><b data-i18n-skip>' + z.t + '</b> · ' + t(z.e) + '</li>'; }).join('') + '</ul></details>' : ''; }

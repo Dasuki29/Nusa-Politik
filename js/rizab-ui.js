@@ -6,7 +6,7 @@
   'use strict';
   var RZ = W.MyPolitikRizab, S = W.MyPolitikSave;
   if (!RZ || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function rm(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('en'); }
 

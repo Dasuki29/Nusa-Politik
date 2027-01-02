@@ -5,8 +5,8 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikPrestasiCalon, S = W.MyPolitikSave; if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function kv(a, b, neg) { return '<div class="kv"><span>' + a + '</span><b' + (neg ? ' class="neg"' : '') + '>' + b + '</b></div>'; }
   function bar(l, n, papar) { return '<div class="pd3-m"><span><span>' + l + '</span><b data-i18n-skip>' + (papar || n) + '</b></span><i><i style="width:' + n + '%"></i></i></div>'; }
   function j(a) { return a[0] + '–' + a[1]; }

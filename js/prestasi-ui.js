@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var PN = W.MyPolitikPrestasi, D = W.document; if (!PN) { return; } var tab = 'r', BLN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function tanda(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }
   function cip(f) { return Object.keys(PN.PETUNJUK).filter(function (k) { return f[k]; }).map(function (k) { var q = PN.PETUNJUK[k], baik = q.songsang ? f[k] < 0 : f[k] > 0; return '<span class="' + (baik ? 'is-b' : 'is-t') + '"><span>' + q.nama + '</span> ' + tanda(f[k]) + q.unit + '</span>'; }).join(''); }

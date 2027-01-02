@@ -6,10 +6,10 @@
   'use strict';
   var M = W.MyPolitikPBRS, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function rm(n) { return 'RM ' + Number(n || 0).toLocaleString('en'); }
   function U() { return W.NusaUI || {}; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   var BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
   function tb(i) { return BULAN[((i - 1) % 12)] + ' ' + Math.floor((i - 1) / 12); }
   function meter(label, n, warna) {

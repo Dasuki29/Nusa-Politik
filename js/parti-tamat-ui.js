@@ -5,8 +5,8 @@
 (function (W) {
   'use strict';
   var T = W.MyPolitikPartiTamat, M = W.MyPolitikPartiSendiri, S = W.MyPolitikSave, D = W.document, d = null, alasan = 'gabung', muat = false; if (!T || !M || !S) { return; } var C = T.CONFIG;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(t) { return '<span data-i18n-skip data-jenama-skip>' + esc(t) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function U() { return W.NusaUI || {}; }
   function pil(a, on, t, kn, nota, mati) { return '<button type="button" class="pse-o" data-ptm="' + a + '"' + (on == null ? '' : ' aria-pressed="' + !!on + '"') + (mati ? ' disabled' : '') + '><b>' + t + '</b>' + (kn ? '<em>' + kn + '</em>' : '') + (nota ? '<small>' + nota + '</small>' : '') + '</button>'; }
   function br(a, b, neg) { return '<p class="pse-r"><span>' + a + '</span><b' + (neg ? ' class="ptm-n"' : '') + '>' + b + '</b></p>'; }

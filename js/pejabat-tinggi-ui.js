@@ -8,9 +8,9 @@
   var M = W.MyPolitikPejabatTinggi; if (!M) { return; }
   function U() { return W.NusaUI || {}; }
   function esc(s) { return U().esc ? U().esc(s) : String(s); }
-  function no(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var no = W.NusaAsas.tetap;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function op(a, ikon, nama, nota, kanan, sebab) { return '<button type="button" class="pdk-o" data-ptg="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + nota + (sebab ? ' · ' + t(sebab) : '') + '</small></span>' + (kanan ? '<em style="white-space:nowrap;font-style:normal;margin-left:auto;text-align:right;font-weight:700">' + kanan + '</em>' : '') + '</button>'; }
   function lapor(r) { if (!(r.ok && r.senyap) && U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); } if (U().render) { U().render(); } }
   function blok(h) { return '<div class="kjt-m">' + h + '</div>'; }

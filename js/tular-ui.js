@@ -7,7 +7,7 @@
   'use strict';
   var T = W.MyPolitikTular, S = W.MyPolitikSave;
   if (!T || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function meter(label, n, baik) {
     var w = Math.max(0, Math.min(100, n)), warna = baik ? (w >= 60 ? 'var(--success)' : w >= 40 ? 'var(--warning)' : 'var(--danger)') : 'var(--info, #2B6CB0)';

@@ -6,7 +6,7 @@
   'use strict';
   var M = W.MyPolitikWarisan, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function rm(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('en'); }
   function UI() { return W.NusaUI || {}; }
   function btn(id, teks, t) { return '<button type="button" class="btn btn--sm" data-war="' + id + '"' + (t && t.boleh === false ? ' disabled' : '') + '>' + esc(teks) + '</button>'; }

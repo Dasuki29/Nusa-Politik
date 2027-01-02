@@ -7,7 +7,7 @@
   'use strict';
   var M = W.MyPolitikFBN, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   /** Kad usul Majlis Tertinggi BN (hanya semasa menunggu undi Presiden). */
   function kad(p) {

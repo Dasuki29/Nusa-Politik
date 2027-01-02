@@ -7,10 +7,10 @@
   'use strict';
   var M = W.MyPolitikSaudara, S = W.MyPolitikSave, sibuk = false; if (!M || !S) { return; } var C = M.CONFIG;
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function nm(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function rm(n) { return S.kosSebenar(S.loadPlayer(), n).toLocaleString('en'); }
   function ps(n) { return Math.round(n * 100) + '%'; }
   function tanda(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }

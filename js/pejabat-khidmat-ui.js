@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var K = W.MyPolitikKhidmat, S = W.MyPolitikSave, sibuk = false; if (!K || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function bar(l, n, t) { return '<div><div class="kn-m"><span>' + l + '</span><span>' + (t || n + '%') + '</span></div><div class="kn-b"><i style="width:' + Math.min(100, n) + '%"></i></div></div>'; }
   function kad(p) {

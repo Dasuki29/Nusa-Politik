@@ -8,7 +8,7 @@
   var BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], C = M.CONFIG;
   function U() { return W.NusaUI || {}; }
   function sk(s) { return '<span data-i18n-skip>' + s + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function op(a, ik, nm, nt, kn, on, mati) { return '<button type="button" class="pd3-o" data-uw="' + a + '" aria-pressed="' + !!on + '"' + (mati ? ' disabled' : '') + (on ? ' style="background:var(--pilih, #FFF1A8);color:var(--pilih-t, #111)"' : '') + '><i aria-hidden="true">' + ik + '</i><span><b>' + nm + '</b><small>' + nt + '</small></span><em>' + kn + '</em></button>'; }
   function kad(p, dewan) {
     try {

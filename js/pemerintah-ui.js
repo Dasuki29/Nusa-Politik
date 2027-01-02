@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var G = W.MyPolitikPemerintah; if (!G) { return; } var buka = {};
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function nm(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
   function det(id, tajuk, isi) { return '<details class="pg-det" data-pg="' + id + '"' + (buka[id] ? ' open' : '') + '><summary>' + tajuk + '</summary>' + isi + '</details>'; }
   function tokoh(ikon, jwt, x, q, p, jp) {

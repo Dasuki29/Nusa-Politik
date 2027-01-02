@@ -8,7 +8,7 @@
   function U() { return W.NusaUI || {}; }
   function esc(s) { return U().esc ? U().esc(s) : String(s); }
   function t(s) { return '<span>' + esc(s) + '</span>'; }
-  function no(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var no = W.NusaAsas.tetap;
   function rm(n) { return no('RM ' + Math.round(n).toLocaleString('en')); }
   function kv(a, b, neg) { return '<div class="kv"><span>' + a + '</span><b' + (neg ? ' style="color:var(--danger)"' : '') + '>' + b + '</b></div>'; }
   function op(a, ikon, nama, ket, kanan, sebab, on) { return '<button type="button" class="pdk-o" data-rtg="' + esc(a) + '"' + (on === undefined ? '' : ' aria-expanded="' + on + '"') + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + (sebab ? t(sebab) : ket) + '</small></span><em style="white-space:nowrap;font-style:normal;margin-left:auto;text-align:right">' + kanan + '</em></button>'; }

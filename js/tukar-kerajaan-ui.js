@@ -6,10 +6,10 @@
   'use strict';
   var T = W.MyPolitikTukarKerajaan, S = W.MyPolitikSave, D = W.document, pilih = ''; if (!T) { return; }
   var WARNA = { PH: '#C41230', PN: '#0B6A4F', BN: '#1F3C8F', GPS: '#8A5A00', GRS: '#0B6673', BEBAS: '#555B66' }, IKON = { PH: '🟥', PN: '🟩', BN: '🟦', GPS: '🟫', GRS: '🟦', BEBAS: '👤' };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function pc(n) { return Math.round(n * 100) + '%'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function op(a, ikon, nama, ket, kesan, mati, on) { return '<button type="button" class="kn-o' + (on ? ' on' : '') + '" data-tk="' + a + '"' + (mati ? ' disabled' : '') + (on !== undefined ? ' aria-pressed="' + !!on + '"' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b' + (/^(pilih:(?!BEBAS))/.test(a) ? ' data-i18n-skip' : '') + '>' + esc(nama) + '</b>' + ket.map(function (x) { return '<small>' + (Array.isArray(x) ? x.map(function (y) { return '<span>' + esc(y) + '</span>'; }).join(' · ') : esc(x)) + '</small>'; }).join('') + '</span>' + (kesan ? '<em>' + esc(kesan) + '</em>' : '') + '</button>'; }
   /** Bar 222 kerusi dengan garis majoriti 112. seg = [[label, n, warna]] */
   function bar(seg) {

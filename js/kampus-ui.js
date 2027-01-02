@@ -5,10 +5,10 @@
 (function (W) {
   'use strict';
   var D = W.document, K = W.MyPolitikKampus, M = W.MyPolitikProfesional, S = W.MyPolitikSave, tab = 'belajar'; if (!K || !M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function t(s) { return '<span>' + s + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function meter(n, l, kls) { return '<div class="pfk-m' + (kls ? ' ' + kls : '') + '"><div><span>' + l + '</span><b data-i18n-skip>' + n + '</b></div><i role="img" aria-label="' + l + ' ' + n + '"><u style="width:' + n + '%"></u></i></div>'; }
   function opsi(a, ik, nm, sb, kn, mati) { return '<button type="button" class="pfk-o" data-kps="' + a + '"' + (mati ? ' disabled' : '') + '><i aria-hidden="true">' + ik + '</i><span class="pfk-t"><b>' + nm + '</b>' + (sb ? '<small>' + sb + '</small>' : '') + '</span>' + (kn ? '<em>' + kn + '</em>' : '') + '</button>'; }
   function kunci(s) { return '🔒 ' + t(esc(s)); }

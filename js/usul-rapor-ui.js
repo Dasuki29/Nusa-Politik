@@ -7,10 +7,10 @@
   var M = W.MyPolitikUsulMP, R = W.MyPolitikRapor, S = W.MyPolitikSave; if (!M || !R || !S) { return; }
   var pilih = { s: 'pm', j: 'tidak' }, BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function nm(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function meter(n, l, v) { return '<div class="pfk-m"><div><span>' + l + '</span><b data-i18n-skip>' + (v || n) + '</b></div><i role="img" aria-label="' + esc(l) + ' ' + n + '"><u style="width:' + Math.max(0, Math.min(100, n)) + '%"></u></i></div>'; }
   function opsi(a, on, ik, tj, sb, kn, mati) { return '<button type="button" class="pfk-o" data-um="' + esc(a) + '"' + (on == null ? '' : ' aria-pressed="' + !!on + '"') + (mati ? ' disabled' : '') + '><i aria-hidden="true">' + ik + '</i><span class="pfk-t"><b>' + tj + '</b>' + (sb ? '<small>' + sb + '</small>' : '') + '</span>' + (kn ? '<em>' + kn + '</em>' : '') + '</button>'; }
   var HASIL = { lulus: '✅ Lulus', gagal: '❌ Gagal', tolak: '⛔ Ditolak Speaker', tarik: '↩️ Ditarik balik' };

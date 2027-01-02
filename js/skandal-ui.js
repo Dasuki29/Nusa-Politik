@@ -5,7 +5,7 @@
   function U() { return W.NusaUI || {}; }
   function t(s) { return '<span>' + s + '</span>'; }
   function sk(s) { return '<span data-i18n-skip>' + s + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function meter(l, n) { return '<div class="pd3-m"><span>' + t(l) + '<b data-i18n-skip>' + Math.round(n) + '%</b></span><i><i style="width:' + Math.max(0, Math.min(100, n)) + '%"></i></i></div>'; }
   function op(a, ikon, nama, nota, kanan, sebab) { return '<button type="button" class="pd3-o" data-skd="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + (sebab ? t(sebab) : nota.map(t).join(' · ')) + '</small></span>' + (kanan ? '<em>' + sk(kanan) + '</em>' : '') + '</button>'; }
   function kad(p) {

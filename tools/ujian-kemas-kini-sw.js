@@ -24,11 +24,11 @@ let gagal = 0; const semak = (n, ok, x) => { console.log((ok ? '  ✓ ' : '  ✗
   await pg.goto(base + '/kosong.html'); await pg.evaluate(() => navigator.serviceWorker.register('sw.js')); await tunggu(v1);
   const penuh = Object.keys(kira).length; semak('pemasangan pertama memuat semua fail (' + penuh + ')', penuh >= ASAS.length * 0.98);
   // versi baharu: satu skrip berubah
-  fs.appendFileSync(path.join(T, 'js/stress.js'), '\n/* ujian-baharu */\n');
+  fs.appendFileSync(path.join(T, 'js/gabung/jawatan.js'), '\n/* ujian-baharu */\n');
   fs.writeFileSync(path.join(T, 'sw.js'), sw0.replace(v1, 'nusa-v99.99')); execSync('node tools/cincang.js', { cwd: T }); kira = {};
   await pg.evaluate(async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); }); await tunggu('nusa-v99.99');
-  const u2 = Object.keys(kira).filter((u) => u !== 'sw.js' && u !== 'kosong.html'); semak('kemas kini memuat hanya fail yang berubah', u2.length === 1 && u2[0] === 'js/stress.js', JSON.stringify(u2).slice(0, 200));
-  const z = await pg.evaluate(async () => { const c = await caches.open('nusa-v99.99'), k = await c.keys(), t = await (await c.match('js/stress.js')).text(); return { n: k.length, baru: t.includes('ujian-baharu') }; });
+  const u2 = Object.keys(kira).filter((u) => u !== 'sw.js' && u !== 'kosong.html'); semak('kemas kini memuat hanya fail yang berubah', u2.length === 1 && u2[0] === 'js/gabung/jawatan.js', JSON.stringify(u2).slice(0, 200));
+  const z = await pg.evaluate(async () => { const c = await caches.open('nusa-v99.99'), k = await c.keys(), t = await (await c.match('js/gabung/jawatan.js')).text(); return { n: k.length, baru: t.includes('ujian-baharu') }; });
   semak('kandungan baharu disimpan walaupun cache HTTP masih menyimpan yang lama', z.baru); semak('cache baharu lengkap (' + z.n + ')', z.n >= ASAS.length * 0.98); semak('cache lama dibuang', (await versi()).length === 1);
   await br.close(); srv.close(); fs.rmSync(T, { recursive: true, force: true });
   console.log(gagal ? 'GAGAL ' + gagal : 'LULUS'); process.exit(gagal ? 1 : 0);

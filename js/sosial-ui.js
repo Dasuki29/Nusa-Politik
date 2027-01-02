@@ -6,7 +6,7 @@
   'use strict';
   var SO = W.MyPolitikSosial, S = W.MyPolitikSave;
   if (!SO || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en'); }
 

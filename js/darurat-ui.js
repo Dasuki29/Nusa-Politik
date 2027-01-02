@@ -5,9 +5,9 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikDarurat, D = W.document; if (!M) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function op(a, ikon, nama, ket, kesan, sebab) { return '<button type="button" class="kn-o" data-drt="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b>' + ket.concat(sebab ? [sebab] : []).filter(Boolean).map(function (x) { return '<small>' + esc(x) + '</small>'; }).join('') + '</span>' + (kesan ? '<em>' + esc(kesan) + '</em>' : '') + '</button>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function bar(l, n, c) { return '<div><div class="kn-m"><span>' + l + '</span><span>' + n + '%</span></div><div class="kn-b"><i class="a' + c + '" style="width:' + n + '%"></i></div></div>'; }
   function marah(k) {
     var C = M.CONFIG, h = '<div class="kn-h"><i aria-hidden="true">📢</i><div><b>Bantahan di bandar besar</b><small>Kemarahan rakyat terkumpul. Rusuhan boleh bermula pada 65%.</small></div></div>' + bar('Kemarahan rakyat', k.marah, k.marah >= C.LETUS ? 3 : k.marah >= C.AMARAN ? 2 : 1) + '<div>' + k.sebab.map(function (z) { return kv(z.nama, '+' + z.n); }).join('') + '</div>';

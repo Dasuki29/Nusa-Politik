@@ -3,7 +3,7 @@
   'use strict';
   var M = W.MyPolitikPencalonan, S = W.MyPolitikSave; if (!M || !S) { return; }
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function sk(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function rm(n) { return 'RM ' + Number(n).toLocaleString('en'); }

@@ -13,8 +13,8 @@
   var S = W.MyPolitikSave, D = W.document; if (!S) { return; }
   var HAD = { dana: 0.25, sprm: 10, glc: 6 }, senaraiAkhir = [], pemasa = null;
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function tanda(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }
   function idx(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }

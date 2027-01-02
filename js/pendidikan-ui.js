@@ -8,7 +8,7 @@
   'use strict';
   var M = W.MyPolitikPendidikan, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function rm(n) { return 'RM ' + Number(n || 0).toLocaleString('en'); }
   function U() { return W.NusaUI || {}; }
   function kv(k, v) { return '<div class="kv"><span>' + k + '</span><b>' + v + '</b></div>'; }

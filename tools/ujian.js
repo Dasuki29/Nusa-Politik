@@ -8314,6 +8314,21 @@ ujian('v17.59: PBB (pertubuhan dunia) tidak dijenamakan menjadi nama parti Saraw
   ['PRS', 'SUPP', 'PDP', 'PSB'].forEach((k) => { ['Ucapan di PBB', 'Projek mega negara dan ucapan di PBB dibuka', 'Undian di PBB', 'Malaysia di PBB', 'Konflik dunia dan PBB', 'Rekod Malaysia di PBB'].forEach((t) => sama(PT.keUntuk(t, k), t, k)); betul(!/\bPBB\b/.test(PT.keUntuk('Calon PBB bertanding', k)), k + ' parti'); });
 });
 
+/* v17.61: skrip digabungkan */
+ujian('v17.61: js/gabung/ terkini (jalankan node tools/gabung.js sebelum komit) dan setiap modul dimuat sekali sahaja', () => {
+  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..');
+  let ok = true; try { require('child_process').execFileSync(process.execPath, [path.join(__dirname, 'gabung.js'), '--semak']); } catch (e) { ok = false; } betul(ok, 'node tools/gabung.js');
+  const l = fs.readFileSync(path.join(__dirname, 'skrip-dashboard.txt'), 'utf8').split('\n').filter((x) => /^js\//.test(x)); sama(new Set(l).size, l.length, 'tiada ulangan'); betul(l.length > 400);
+  const d = fs.readFileSync(path.join(R, 'dashboard.html'), 'utf8'), t = [...d.matchAll(/<script src="(js\/[^"]+)"/g)].map((m) => m[1]), dapat = [];
+  t.forEach((x) => { if (/^js\/gabung\//.test(x)) { [...fs.readFileSync(path.join(R, x), 'utf8').matchAll(/^\/\* (js\/\S+\.js) \*\/$/gm)].forEach((m) => dapat.push(m[1])); } else if (l.indexOf(x) >= 0) { dapat.push(x); } });
+  sama(dapat.join(), l.join(), 'susunan muat sama dengan senarai');
+});
+ujian('v17.61: modul UI tidak menyalin semula esc (guna NusaAsas), dan halaman tanpa asas-ui.js tidak memerlukannya', () => {
+  const fs = require('fs'), path = require('path'), R = path.join(__dirname, '..'), h = fs.readFileSync(path.join(R, 'index.html'), 'utf8');
+  [...h.matchAll(/<script[^>]* src="(js\/[^"]+)"/g)].forEach((m) => betul(!/NusaAsas/.test(fs.readFileSync(path.join(R, m[1]), 'utf8')), m[1]));
+  const w = {}; new Function('window', fs.readFileSync(path.join(R, 'js/asas-ui.js'), 'utf8'))(w); sama(w.NusaAsas.esc('<a href="x">\'&'), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;'); sama(w.NusaAsas.esc(null), '');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

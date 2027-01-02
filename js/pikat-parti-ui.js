@@ -6,8 +6,8 @@
   'use strict';
   var M = W.MyPolitikPikatParti, S = W.MyPolitikSave, D = W.document, pilih = '', tawar = [], terbuka = false; if (!M || !S) { return; } var C = M.CONFIG;
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function nm(k) { return k === 'SOLO' ? t('Bersendirian') : sk(k === 'GERAKAN' ? 'Gerakan' : k); }
   function kv(a, b, neg) { return '<div class="kv"><span>' + a + '</span><b' + (neg ? ' class="neg"' : '') + '>' + b + '</b></div>'; }

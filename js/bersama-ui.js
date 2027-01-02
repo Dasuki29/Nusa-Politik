@@ -6,7 +6,7 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikBersama, S = W.MyPolitikSave; if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function n0(n) { return Math.round(Number(n) || 0).toLocaleString('en'); }
   function UI() { return W.NusaUI || {}; }
   function tanda(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }

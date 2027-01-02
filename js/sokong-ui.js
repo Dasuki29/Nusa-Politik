@@ -6,7 +6,7 @@
   'use strict';
   var SK = W.MyPolitikSokong, S = W.MyPolitikSave;
   if (!SK || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function kad(p) {
     try {

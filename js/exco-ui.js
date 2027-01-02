@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var EX = W.MyPolitikExco; if (!EX) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function S() { return W.MyPolitikSave; }
   function nm(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }

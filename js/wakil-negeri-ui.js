@@ -8,9 +8,9 @@
   var D = W.document, M = W.MyPolitikWakilNegeri, H = W.MyPolitikHayat; if (!D || !M || !H) { return; } var C = M.CONFIG;
   function U() { return W.NusaUI || {}; }
   function esc(s) { return U().esc ? U().esc(s) : String(s); }
-  function no(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var no = W.NusaAsas.tetap;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function bar(l, n) { return '<div class="loy__row"><div class="loy__label"><span>' + l + '</span><b data-i18n-skip>' + Math.round(n) + '</b></div><div class="progress progress--sm" role="progressbar" aria-label="' + l + '" aria-valuenow="' + Math.round(n) + '" aria-valuemin="0" aria-valuemax="100"><div class="progress__bar" style="width:' + Math.round(n) + '%"></div></div></div>'; }
   function op(a, ikon, nama, nota, kanan, sebab) { return '<button type="button" class="pdk-o" data-wkn="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + nota + (sebab ? ' · ' + t(sebab) : '') + '</small></span>' + (kanan ? '<em style="white-space:nowrap;font-style:normal;margin-left:auto;text-align:right;font-weight:700">' + kanan + '</em>' : '') + '</button>'; }
   var susun = 'cekap', ganti = null;

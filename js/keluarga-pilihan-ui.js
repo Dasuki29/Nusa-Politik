@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikKeluargaPilihan, K = W.MyPolitikKeluarga, S = W.MyPolitikSave, D = W.document, buka = {}; if (!M || !K || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function nm(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
   function det(id, tajuk, isi) { return '<details class="kp2" data-kp2="' + id + '"' + (buka[id] ? ' open' : '') + '><summary>' + tajuk + '</summary>' + isi + '</details>'; }
   var RC = [['', '🍃 Semula jadi', 35], ['cuba', '👶 Mahu anak', 70], ['tangguh', '⏸️ Tangguh', 0]];

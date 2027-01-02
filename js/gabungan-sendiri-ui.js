@@ -7,8 +7,8 @@
   'use strict';
   var D = W.document, G = W.MyPolitikGabunganSendiri, M = W.MyPolitikPartiSendiri, S = W.MyPolitikSave; if (!G || !M || !S) { return; }
   var C = G.CONFIG, KOD = ['BN', 'PH', 'PN'], pg = 'PH', pq = null;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(t) { return '<span data-i18n-skip data-jenama-skip>' + esc(t) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('en'); }
   function U() { return W.NusaUI || {}; }
   function tanda(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n); }

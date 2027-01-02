@@ -7,11 +7,11 @@
   'use strict';
   var M = W.MyPolitikJatuhRakan, S = W.MyPolitikSave, D = W.document, pilih = ''; if (!M || !S) { return; } var C = M.CONFIG;
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function t(s) {   // "Hubungan 63": label dan nombor diasingkan supaya kamus tidak perlu templat umum
     var m = /^(Hubungan|Kekuatan) ([+\-−]?\d+)$/.exec(s); return m ? '<span><span>' + m[1] + '</span> ' + sk(m[2]) + '</span>' : '<span>' + esc(s) + '</span>';
   }
-  function sk(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var sk = W.NusaAsas.tetap;
   function nm(k) { return sk(k === 'GERAKAN' ? 'Gerakan' : k); }
   function kv(a, b, neg) { return '<div class="kv"><span>' + a + '</span><b' + (neg ? ' class="neg"' : '') + '>' + b + '</b></div>'; }
   function tanda(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }

@@ -6,10 +6,10 @@
   'use strict';
   var M = W.MyPolitikSabahBN, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function rm(n) { return 'RM ' + Number(n || 0).toLocaleString('en'); }
   function U() { return W.NusaUI || {}; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function butang(aksi, label, s0) { return '<div style="margin-top:6px"><button type="button" class="btn btn--sm btn--ghost" data-sbn="' + aksi + '"' + (s0.boleh ? '' : ' disabled') + '>' + label + '</button>' + (s0.boleh ? '' : ' <small class="note">' + esc(s0.sebab) + '</small>') + '</div>'; }
   function kad(p) {
     try {

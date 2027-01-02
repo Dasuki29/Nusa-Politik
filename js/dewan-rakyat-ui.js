@@ -7,7 +7,7 @@
   'use strict';
   var DR = W.MyPolitikDewanRakyat; if (!DR) { return; }
   var tab = 'sidang';
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function fmt(n) { return Number(n || 0).toLocaleString('en'); }
   function bh(s) { return String(s).split(' · ').map(function (x) { return '<span>' + x + '</span>'; }).join(' · '); }   // v14.36: setiap kesan nod teks sendiri

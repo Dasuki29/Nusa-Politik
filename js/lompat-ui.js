@@ -7,7 +7,7 @@
   var LP = W.MyPolitikLompat, S = W.MyPolitikSave;
   if (!LP || !S) { return; }
   var pilih = null;
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   var KUMP = [['BN', 'Barisan Nasional', 'assets/images/logo-bn.png'], ['PN', 'Perikatan Nasional', 'assets/images/logo-pn.svg'], ['PH', 'Pakatan Harapan', 'assets/images/logo-ph.jpg'],
     ['GRS', 'Gabungan Rakyat Sabah', 'assets/images/logo-grs.png'], ['GPS', 'Gabungan Parti Sarawak', 'assets/images/logo-gps.png'], ['LAIN', 'Lain-lain', '']];

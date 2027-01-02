@@ -7,7 +7,7 @@
   'use strict';
   var KP = W.MyPolitikKerusiParti, S = W.MyPolitikSave;
   if (!KP || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   var dimuat = false, buka = {};   // kekalkan details terbuka merentas render
   function op(id) { return ' data-kpid="' + esc(id) + '"' + (buka[id] ? ' open' : ''); }

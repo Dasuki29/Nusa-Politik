@@ -7,7 +7,7 @@
   'use strict';
   var PP = W.MyPolitikPejabatPM; if (!PP) { return; }
   var tab = 'ringkasan', pilih = null;     // pilih = { mod: 'arahan'|'ganti', port }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function pt(k) { return k === 'RAKAN' ? '<span>Rakan</span>' : k ? nm(k === 'GERAKAN' ? 'Gerakan' : k) : ''; }   // v17.16 (baris 390)
   function nm(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }

@@ -7,7 +7,7 @@
   'use strict';
   var LL = W.MyPolitikLaluan, S = W.MyPolitikSave;
   if (!LL || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function nm(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }
   function rm(n) { return Number(n || 0).toLocaleString('en'); }

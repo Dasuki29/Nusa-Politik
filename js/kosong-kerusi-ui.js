@@ -8,8 +8,8 @@
   var MP = M, MD = W.MyPolitikKosongDUN || null, dewan = 'mp';   // v17.17 (baris 381): ADUN
   function guna(d) { dewan = d; M = d === 'dun' && MD ? MD : MP; C = M.CONFIG; }
   function U() { return W.NusaUI || {}; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function rm(n) { return 'RM ' + n.toLocaleString('en'); }
   function kv(a, b, neg) { return '<div class="kv"><span>' + a + '</span><b' + (neg ? ' class="neg"' : '') + '>' + b + '</b></div>'; }

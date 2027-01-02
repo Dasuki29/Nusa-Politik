@@ -7,7 +7,7 @@
   var T = W.MyPolitikTYT, S = W.MyPolitikSave;
   if (!T || !S) { return; }
   var pilihK = [];
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function UI() { return W.NusaUI || {}; }
   function rm(n) { return 'RM ' + Math.round(Number(n) || 0).toLocaleString('en'); }
   function btn(id, teks, boleh, kelas) { return '<button type="button" class="btn btn--sm' + (kelas ? ' ' + kelas : '') + '" data-tyt="' + id + '"' + (boleh === false ? ' disabled' : '') + '>' + esc(teks) + '</button>'; }

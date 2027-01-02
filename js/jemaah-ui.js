@@ -9,7 +9,7 @@
   if (!J || !S) { return; }
   var pilih = null, kunciPilih = null;                    // pilihan sementara (sebelum diumumkan), kekal walaupun panel dilukis semula
 
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function tag(jenis, pencabar) {
     return '<span class="jm-tag jm-tag--' + jenis + '">' + esc(J.JENIS_LABEL[jenis] || jenis) + '</span>' + (pencabar ? '<span class="jm-tag jm-tag--pencabar">Pencabar</span>' : '');
   }
@@ -44,7 +44,7 @@
   function sudahPilih(id, nm) { if (!pilih || !id || id === 'saya') { return ''; } if (pilih.tpm === id || pilih.tpm2 === id) { return 'TPM'; } var m = pilih.m || {}, k; for (k in m) { if (m[k] === id && k !== nm) { return k.replace(/^Menteri /, ''); } } return ''; }
   function tandaPilih() { Array.prototype.forEach.call(W.document.querySelectorAll('.jm-kad select[data-jm-port] option'), function (o) { if (!o.value || o.value === 'saya') { return; } var sl = o.closest('select'), z = sudahPilih(o.value, sl.getAttribute('data-jm-port')), a = o.getAttribute('data-asal') || o.textContent; o.setAttribute('data-asal', a); o.disabled = !!z && sl.value !== o.value; o.textContent = z ? '✓ ' + a + ' (' + z + ')' : a; }); }
   function pn(k) { return k === 'GERAKAN' ? 'Gerakan' : k === 'RAKAN' ? 'Rakan' : k; }
-  function sk(x) { return '<span data-i18n-skip data-jenama-skip>' + esc(x) + '</span>'; }
+  var sk = W.NusaAsas.tetap;
   function pilihan(k, nilaiKini, auto, nm) {
     var agama = J.portfolioAgama(nm);   // v16.25
     var kt = function (j) { return (k.tpm || []).filter(function (c) { return c.jenis === j; }); }, kump = [[J.JENIS_LABEL.anda, k.parti]];   // v17.00 (baris 369): ketua parti rakan yang tidak menjadi TPM boleh dilantik menteri

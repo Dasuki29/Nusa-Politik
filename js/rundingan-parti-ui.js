@@ -6,7 +6,7 @@
   'use strict';
   var M = W.MyPolitikRundinganParti; if (!M) { return; }
   var WARNA = { BN: '#1F3C8F', PH: '#C41230', PN: '#0B6A4F', GPS: '#8A5A00', GRS: '#0B6673', GS: '#5B2A86' };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function baris(z) { var kod = /^[A-Z]+$/.test(z.kod); return '<div class="rpt-b' + (z.anda ? ' is-anda' : '') + '"><i style="background:' + (WARNA[z.gab] || '#555B66') + '"></i><span' + (kod || z.anda ? ' data-i18n-skip data-jenama-skip' : '') + '>' + esc(z.kod) + '</span>' + (z.anda ? '<small>anda</small>' : WARNA[z.gab] && z.gab !== z.kod && z.gab !== 'GS' ? '<small data-i18n-skip data-jenama-skip>' + esc(z.gab) + '</small>' : '') + '<b>' + z.n + '</b></div>'; }
   function isi(p, k) {
     var r = M.ringkas(p, k), a = r.l.filter(function (z) { return z.dalam; }), b = r.l.filter(function (z) { return !z.dalam; }), jb = r.jumlah - r.kami; if (!r.l.length || r.jumlah !== 222) { return ''; }

@@ -6,7 +6,7 @@
   'use strict';
   var M = W.MyPolitikLetak, S = W.MyPolitikSave;
   if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function neg(n) { return M.neg(n); }
   function U() { return W.NusaUI || {}; }
   function baris(x, boleh) {

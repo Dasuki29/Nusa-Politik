@@ -5,7 +5,7 @@
   function U() { return W.NusaUI || {}; }
   function t(s) { return '<span>' + s + '</span>'; }
   function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en'); }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function op(a, ikon, nama, nota, kanan, sebab) { return '<button type="button" class="pd3-o" data-brs="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + (sebab ? t(sebab) : nota.map(t).join(' · ')) + '</small></span>' + (kanan ? '<em>' + kanan + '</em>' : '') + '</button>'; }
   function seksi(tajuk, isi, buka) { return '<details class="pg-det"' + (buka ? ' open' : '') + '><summary>' + t(tajuk) + '</summary>' + isi + '</details>'; }
   function kad(p) {

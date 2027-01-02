@@ -6,7 +6,7 @@
   'use strict';
   var K = W.MyPolitikKrisisNegara, D = W.document; if (!K) { return; }
   var pilih = [];
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function t(n) { return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; }
   function rm(n) { return n ? 'RM ' + n.toFixed(1) + ' bilion' : 'Percuma'; }
@@ -21,7 +21,7 @@
   function fasa(n) { return '<div class="kn-f">' + ['Amaran', 'Kabinet', 'Tindakan', 'Pulih'].map(function (x, i) { return '<span class="' + (i === n ? 'x' : i < n ? 'd' : '') + '">' + x + '</span>'; }).join('') + '</div>'; }
   function bar(a) { return '<div><div class="kn-m"><span>Tahap krisis: <span>' + a.label + '</span></span><span>' + a.tahap + ' / 100</span></div><div class="kn-b"><i class="a' + a.aras + '" style="width:' + a.tahap + '%"></i></div></div>'; }
   function kepala(a, kecil) { return '<div class="kn-h"><i aria-hidden="true">' + a.krisis.ikon + '</i><div><b>' + esc(a.krisis.nama) + '</b><small>' + kecil + (a.negeri ? ' · <span>' + esc(a.negeri) + '</span>' : '') + '</small></div></div>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
 
   function pm(r) { return pm0(r) + (W.NusaDaruratUI ? W.NusaDaruratUI.bahagian(W.MyPolitikSave.loadPlayer()) : ''); }   // v17.01
   function pm0(r) {

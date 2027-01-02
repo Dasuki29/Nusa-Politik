@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var K = W.MyPolitikKewanganParti, D = W.document, tab = 'penyata'; if (!K) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function tanda(n) { return (n < 0 ? '−' : '+') + K.rm(Math.abs(n)); }
   function kv(a, b, w) { return '<div class="kv"><span>' + a + '</span><b' + (w ? ' class="' + w + '"' : '') + '>' + b + '</b></div>'; }

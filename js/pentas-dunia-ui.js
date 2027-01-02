@@ -8,9 +8,9 @@
   var D = W.document, M = W.MyPolitikPentasDunia, S = W.MyPolitikSave, el = null, en = null; if (!M || !S) { return; }
   var BLOK = { asean: 'ASEAN', oic: 'Negara OIC', barat: 'Rakan Barat', timur: 'Rakan Asia Timur', semua: 'Semua blok', pop: 'Populariti', kedudukan: 'Kedudukan diplomatik' }, DIRI = { s: 'Sokong', b: 'Bantah', x: 'Berbelah bahagi' };
   var VOTE = { setuju: ['✅', 'Undi setuju'], kecuali: ['⚪', 'Berkecuali'], bantah: ['❌', 'Undi bantah'] }, TIND = { pujuk: ['🤝', 'Pujuk negara ASEAN', '+6 undi'], pinda: ['✏️', 'Pinda usul', 'Usul lebih lembut, lebih mudah lulus'], bawa: ['✈️', 'Bawa pulang rakyat dahulu', 'Populariti +3'] };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
-  function sk(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
+  var sk = W.NusaAsas.tetap;
   function tanda(n) { return (n > 0 ? '+' : '−') + Math.abs(n); }
   function kes(x) { return Object.keys(x || {}).filter(function (k) { return x[k]; }).map(function (k) { return '<span>' + BLOK[k] + '</span> <b data-i18n-skip class="' + (x[k] < 0 ? 'neg' : '') + '">' + tanda(x[k]) + '</b>'; }).join(' · '); }
   function toast(r) { if (U().toast) { U().toast(r.ok ? r.mesej : r.ralat, r.ok ? 'ok' : 'ralat'); } }
@@ -18,7 +18,7 @@
   function guna() { return !el && (!W.navigator.webdriver || !!W.__UJI_DUNIA__); }
   function matiPilihan() { try { return W.localStorage.getItem('nusa-gelaran-3d') === '0'; } catch (e) { return false; } }
   function adaGL() { try { var x = D.createElement('canvas').getContext('webgl2'), l = x && x.getExtension('WEBGL_lose_context'); if (l) { l.loseContext(); } return !!x; } catch (e) { return false; } }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var kv = W.NusaAsas.kv;
   function meter(n, v) { return '<div class="pd3-m"><span><span>' + n + '</span><b data-i18n-skip>' + v + '%</b></span><i><i style="width:' + v + '%"></i></i></div>'; }
   function ops(a, ikon, nama, nota, kanan, mati) { return '<button type="button" class="pd3-o" data-pd3="' + a + '"' + (mati ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b>' + (nota ? '<small>' + nota + '</small>' : '') + '</span>' + (kanan ? '<em>' + kanan + '</em>' : '') + '</button>'; }
   function tutup() { if (en) { en.mati(); en = null; } api.semasa = null; if (el) { el.remove(); el = null; } D.body.classList.remove('u3-buka'); }

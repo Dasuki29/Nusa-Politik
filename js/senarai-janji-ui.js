@@ -2,7 +2,7 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikSenaraiJanji; if (!M) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function t(s) { return '<span>' + esc(s) + '</span>'; }
   function baris(x) {
     return '<div class="prkl-act"><div><b>' + x.ikon + ' ' + t(x.nama) + '</b><small><span>Kepada</span> ' + t(x.kepada) + (x.maju === null ? '' : ' · ' + t('Kemajuan ' + x.maju + '%')) + (x.baki === null ? '' : ' · ' + t('baki ' + x.baki + ' bulan')) + '</small></div><button type="button" class="btn btn--sm' + (x.baki !== null && x.baki <= 3 ? ' btn--gold' : '') + '" data-act="ke-sub" data-v="' + x.ke + '" data-sj="' + esc(x.id) + '">Tunaikan</button></div>';

@@ -8,8 +8,8 @@
   var N = { asean: 'ASEAN', oic: 'Negara OIC', barat: 'Rakan Barat', timur: 'Rakan Asia Timur', pop: 'Populariti', kedudukan: 'Kedudukan diplomatik', dagang: 'Dagangan' };
   function U() { return W.NusaUI || {}; }
   function esc(s) { return U().esc ? U().esc(s) : String(s); }
-  function no(s) { return '<span data-i18n-skip data-jenama-skip>' + esc(s) + '</span>'; }
-  function kv(a, b) { return '<div class="kv"><span>' + a + '</span><b>' + b + '</b></div>'; }
+  var no = W.NusaAsas.tetap;
+  var kv = W.NusaAsas.kv;
   function kes(x) { return Object.keys(x || {}).filter(function (k) { return x[k] && N[k]; }).map(function (k) { return '<span>' + N[k] + '</span> <b data-i18n-skip' + (x[k] < 0 ? ' class="neg"' : '') + '>' + (x[k] > 0 ? '+' : '−') + Math.abs(x[k]) + '</b>'; }).join(' · '); }
   function kos(B) { return [B.ap ? no(B.ap + ' AP') : '', B.dana ? '<span>RM ' + B.dana + ' juta</span>' : ''].filter(Boolean).join(' · '); }
   function op(a, ikon, nama, nota, kanan, sebab) { return '<button type="button" class="pd3-o" data-rpb="' + a + '"' + (sebab ? ' disabled' : '') + '><i aria-hidden="true">' + ikon + '</i><span><b>' + nama + '</b><small>' + (sebab ? '<span>' + esc(sebab) + '</span>' : nota) + '</small></span>' + (kanan ? '<em>' + kanan + '</em>' : '') + '</button>'; }

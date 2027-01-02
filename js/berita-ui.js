@@ -8,8 +8,8 @@
   'use strict';
   var D = W.document, B = W.MyPolitikBerita, S = W.MyPolitikSave; if (!B || !S) { return; }
   var KUNCI = 'nusa-berita-baca', st = { a: 'suara', id: null };
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function sk(t) { return '<span data-i18n-skip data-jenama-skip>' + esc(t) + '</span>'; }
+  var esc = W.NusaAsas.esc;
+  var sk = W.NusaAsas.tetap;
   function bahasa() { var I = W.MyPolitikI18n; return I && I.getLanguage ? I.getLanguage() : 'BM'; }
   function toast(m, j) { if (W.NusaUI && W.NusaUI.toast) { W.NusaUI.toast(m, j); } }
   function kunci(e) { return e.t + '-' + e.b; }

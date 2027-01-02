@@ -14,7 +14,7 @@
   function $(id) { return D.getElementById(id); }
   function baca(k) { try { return W.localStorage.getItem(k); } catch (e) { return null; } }
   function tulis(k, v) { try { W.localStorage.setItem(k, v); } catch (e) { /* abaikan */ } }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function en() { var I = W.MyPolitikI18n; return !!(I && I.getLanguage && I.getLanguage() === 'EN'); }
   function T(bm, eng) { return en() ? eng : bm; }
   function dua(x) { return esc(x[en() ? 1 : 0]); }

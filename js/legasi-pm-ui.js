@@ -6,7 +6,7 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikLegasiPM, D = W.document; if (!M) { return; } var syarat = {};
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function U() { return W.NusaUI || {}; }
   function t(s) { return '<span>' + s + '</span>'; }
   function sk(s) { return '<span data-i18n-skip>' + esc(s) + '</span>'; }

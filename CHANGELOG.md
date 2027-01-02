@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.61 (2027-01-02)
+- tools/gabung.js + tools/skrip-dashboard.txt: 406 skrip dashboard menjadi 68 fail (js/gabung/, dijana; jangan sunting). Modul baharu ditambah dalam tools/skrip-dashboard.txt. Jalankan `node tools/gabung.js` kemudian `node tools/cincang.js` sebelum ujian pelayar dan komit.
+- Ukuran (CPU 4x perlahan, 10 Mbps, 100 ms): lawatan pertama 3,550 ms kepada 2,889 ms; buka semula 1,795 ms kepada 1,018 ms.
+- js/asas-ui.js: `esc`, `kv`, `tetap` dikongsi; 172 salinan serupa dalam 113 modul UI dibuang.
+
 ## v17.60 (2027-01-02)
 Mockup v17-kad-disatukan dipersetujui.
 - js/susun.js: `KUMP` dan `kumpul()`; kad Tindakan › Parti dan Kerajaan disatukan dalam baris kumpulan (paparan sahaja, kad asal tidak diubah). Kad di luar senarai kekal berasingan. Peta PRN dipindahkan ke kumpulan Negeri apabila sub-tab Kerajaan ada.

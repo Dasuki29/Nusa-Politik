@@ -5,7 +5,7 @@
 (function (W) {
   'use strict';
   var M = W.MyPolitikPegawai, S = W.MyPolitikSave, D = W.document; if (!M || !S) { return; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function rm(n) { return 'RM ' + Math.round(n).toLocaleString('en'); }
   function ix(p) { return (parseInt(p.tahun, 10) || 0) * 12 + (parseInt(p.bulan, 10) || 1); }
   function baris(a, b, c, act, teks, sebab) { return '<div class="prkl-act"><div><b>' + a + '</b><small>' + b + '</small>' + (c ? '<small>' + c + '</small>' : '') + '</div><button type="button" class="btn btn--sm' + (sebab ? '' : ' btn--gold') + '" data-lp="' + act + '"' + (sebab ? ' disabled' : '') + '>' + esc(teks) + '</button></div>'; }

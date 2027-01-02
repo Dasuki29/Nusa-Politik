@@ -6,7 +6,7 @@
   'use strict';
   var M = W.MyPolitikMeja, S = W.MyPolitikSave, D = W.document; if (!M || !S) { return; }
   var C = M.CONFIG, T = C.TAWARAN, WARNA = { BN: '#1F3C8F', PH: '#C41230', PN: '#0B6A4F', GPS: '#8A5A00', GRS: '#0B6673', BEBAS: '#555B66' }, INDUK = { MCA: 'BN', MIC: 'BN', PPP: 'BN', UMNO: 'BN', DAP: 'PH', PKR: 'PH', AMANAH: 'PH', PAS: 'PN', BERSATU: 'PN', GERAKAN: 'PN' }; Object.keys(INDUK).forEach(function (k) { WARNA[k] = WARNA[INDUK[k]]; });
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  var esc = W.NusaAsas.esc;
   function mj(m) { return m.maj || C.MAJORITI; }
   function jum(m) { return m.jum || 222; }
   function dasar(m) { return m.negeri ? C.DASAR_NEGERI : C.DASAR; }
