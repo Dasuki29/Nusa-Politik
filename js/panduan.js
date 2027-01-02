@@ -39,7 +39,8 @@
   /** { fasa:'tugas'|'tunggu'|'tamat', ... } atau null. */
   function keadaan(p) { var x = get(p); if (!x || x.tutup || p.tamat) { return null; } if (x.n >= TUGAS.length) { return x.papar ? null : { fasa: 'tamat', n: x.n, jumlah: TUGAS.length }; } return { fasa: x.i === idx(p) ? 'tunggu' : 'tugas', n: x.n, jumlah: TUGAS.length, tugas: TUGAS[x.n], siap: !!TUGAS[x.n].buat && (Number(p.bilTindakan) || 0) > x.m }; }
   function maju(p, x, ganjaran) {
-    var t = TUGAS[x.n]; x.n += 1; x.i = ganjaran ? idx(p) : 0; x.m = Number(p.bilTindakan) || 0; var habis = x.n >= TUGAS.length, r = simpan(x, ganjaran ? { ip: IP } : {}, ganjaran ? 'Panduan: ' + t.nama : ''); return r.ok ? { ok: true, habis: habis, mesej: ganjaran ? 'Tugasan selesai. IP +' + IP + '.' : 'Tugasan dilangkau.' } : { ok: false, ralat: r.ralat };
+    var t = TUGAS[x.n], PK = modul('MyPolitikPeringkat', 'peringkat.js'), kt = t.ke.split(':'), gk = PK && ganjaran && PK.kunci(p, kt[1] ? (kt[0] === 'profil' ? 'pf' : 'tn') : 'tab', kt[1] || kt[0]); if (gk) { PK.buka(gk.id); }   // v17.63: tugasan membuka bahagiannya
+    x.n += 1; x.i = ganjaran ? idx(p) : 0; x.m = Number(p.bilTindakan) || 0; var habis = x.n >= TUGAS.length, r = simpan(x, ganjaran ? { ip: IP } : {}, ganjaran ? 'Panduan: ' + t.nama : ''); return r.ok ? { ok: true, habis: habis, mesej: ganjaran ? 'Tugasan selesai. IP +' + IP + '.' : 'Tugasan dilangkau.' } : { ok: false, ralat: r.ralat };
   }
   /** Pemain dibawa ke tempat tugasan. Tugasan lawatan terus selesai. */
   function buka() { var p = S().loadPlayer(), k = p && keadaan(p); if (!k || k.fasa !== 'tugas') { return { ok: false, ralat: 'Tiada tugasan sekarang.' }; } if (k.tugas.buat) { return { ok: true, ke: k.tugas.ke, mesej: '' }; } var r = maju(p, get(p), true); return Object.assign(r, { ke: k.tugas.ke }); }

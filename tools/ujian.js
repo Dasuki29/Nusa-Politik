@@ -8348,6 +8348,24 @@ ujian('v17.62: satu bulan ditulis sekali; storan gagal = bulan tidak berubah lan
   const r3 = C.majuBulan(); betul(r3.ok, 'boleh cuba semula');
 });
 
+/* v17.63: permulaan berperingkat */
+ujian('v17.63: peringkat dibuka ikut bulan, tahun pemilihan, jawatan pertama; simpanan lama tidak terjejas', () => {
+  const M = g.MyPolitikPeringkat, L = () => S.loadPlayer(), id = (k) => Object.keys(k.buka).sort().join(); P.kosongkan(); P.daftar({ nama: 'Uji Peringkat', umur: 25, parti: 'UMNO' });
+  sama(M.keadaan(L()), null, 'simpanan lama: semua dipaparkan'); sama(M.baruSiap(L()), false);
+  const p0 = L(), T = p0.tahun; M.mulakan(p0); S.savePlayer(p0); const pada = (t, b) => { P.tetap({ tahun: t, bulan: b }); return M.keadaan(L()); }, EL = g.MyPolitikElection;
+  const tp = [T, T + 1, T + 2, T + 3].filter((t) => EL.adalahTahunPemilihan(t))[0], bk = [T, T + 1, T + 2, T + 3].filter((t) => !EL.adalahTahunPemilihan(t))[0]; const mula = (t) => { const p = L(); p.tahun = t; p.bulan = 1; M.mulakan(p); S.savePlayer(p); };
+  mula(tp); sama(id(pada(tp, 1)), ''); sama(pada(tp, 1).kunci.length, 4); sama(id(pada(tp, 2)), 'parti'); sama(pada(tp, 2).baharu.id, 'parti'); sama(id(pada(tp, 3)), 'parti,pemilihan'); sama(id(pada(tp, 5)), 'keluarga,parti,pemilihan');
+  sama(M.kunci(L(), 'tn', 'kerajaan').id, 'lain'); sama(M.kunci(L(), 'pf', 'keluarga'), null); sama(pada(tp, 12), null); sama(M.baruSiap(L()), true); betul(M.tutupSiap().ok); sama(M.baruSiap(L()), false);
+  mula(bk); sama(id(pada(bk, 3)), 'parti', 'bukan tahun pemilihan'); sama(pada(bk, 3).kunci[0].bulan, 6); sama(id(pada(bk, 6)), 'keluarga,parti,pemilihan');
+  mula(tp); pada(tp, 2); betul(M.lihat('parti').ok); sama(M.keadaan(L()).baharu, null); betul(M.buka('keluarga').ok); sama(id(M.keadaan(L())), 'keluarga,parti'); sama(M.keadaan(L()).baharu, null, 'dibuka sendiri: tiada kad');
+  P.tetap({ jawatanList: [pegang('ketua_cawangan')] }); sama(M.keadaan(L()), null, 'jawatan pertama'); sama(M.baruSiap(L()), true); P.tetap({ jawatanList: [] }); betul(M.semua().ok); sama(M.keadaan(L()), null); sama(M.baruSiap(L()), false);
+  const i = M.maklumatPemilihan(L()); betul(i.ip > 0 && i.bulan >= 1 && i.bulan <= 12, JSON.stringify(i));
+});
+ujian('v17.63: tugasan panduan membuka bahagian yang dilawati', () => {
+  const M = g.MyPolitikPeringkat, N = g.MyPolitikPanduan, L = () => S.loadPlayer(); P.kosongkan(); P.daftar({ nama: 'Uji Tugas', umur: 25, parti: 'UMNO' }); const p = L(); M.mulakan(p); N.mulakan(p); p.panduan.n = 2; S.savePlayer(p);
+  const r = N.buka(); betul(r.ok && r.ke === 'mesyuarat'); betul(!!M.keadaan(L()).buka.parti); sama(L().panduan.n, 3);
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');

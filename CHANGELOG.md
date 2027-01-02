@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.63 (2027-01-02)
+Mockup v17-permulaan-berperingkat dipersetujui.
+- js/peringkat.js, js/peringkat-ui.js: watak baharu (p.mulaan, ditetapkan oleh borang pendaftaran) bermula dengan Peta, Tindakan (Utama) dan Profil. Kumpulan lain dibuka pada bulan 2, 3 (atau 6), 5, dan semuanya selepas jawatan pertama atau setahun.
+- Paparan sahaja. Pautan terus, tugasan panduan dan keputusan segera membuka bahagiannya. Ujian automatik dan simpanan lama melihat semua bahagian.
+- Ujian: tools/ujian-peringkat.js, 2 ujian unit.
+
 ## v17.62 (2027-01-02)
 - js/save.js: medan simpanan yang besar dihurai hanya apabila dibaca (`pasangMalas`, `serialPecah`); semasa bulan maju, simpanan dipegang dalam memori dan ditulis sekali (`tunda`, `lepasTunda`). Storan gagal = bulan tidak berubah dan ralat `simpan`.
 - Ukuran pelayar (CPU 4x perlahan, kerjaya 25 tahun): PSB kira-kira 800 ms kepada 250 ms; UMNO 540 ms kepada 180 ms.

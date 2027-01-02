@@ -637,7 +637,7 @@
     if (!LOMPAT && window.MyPolitikKeluargaPolitik) { window.MyPolitikKeluargaPolitik.mulakan(profil); }   // v16.59 (baris 193)
     var ktEl = $('s-keturunan');   // v14.93: Keturunan (js/kerabat.js)
     if (ktEl && ktEl.value === 'kerabat' && window.MyPolitikKerabat) { var kbB = window.MyPolitikKerabat.dariBorang(profil); if (!kbB) { el.formError.textContent = 'Kerabat Diraja hanya untuk watak Melayu di negeri beraja (Perlis, Kedah, Kelantan, Terengganu, Perak, Pahang, Selangor, Negeri Sembilan, Johor).'; return; } profil.kerabat = kbB; }
-    if (!LOMPAT && S.garamBaharu) { profil.garam = S.garamBaharu(); if (window.MyPolitikPanduan) { window.MyPolitikPanduan.mulakan(profil); } }   // v17.29 (baris 232)
+    if (!LOMPAT && S.garamBaharu) { profil.garam = S.garamBaharu(); if (window.MyPolitikPanduan) { window.MyPolitikPanduan.mulakan(profil); } if (window.MyPolitikPeringkat && (!lalEl || lalEl.value === 'parti') && !(profil.jawatanList || []).length) { window.MyPolitikPeringkat.mulakan(profil); } }   // v17.29 (baris 232)
     if (LOMPAT && window.MyPolitikLompat) { var lamaLp = S.loadPlayer(); if (lamaLp && lamaLp.lompatTertunda) { profil = window.MyPolitikLompat.gabung(lamaLp, profil); } }   // v13.51: lompat parti
     if (!LOMPAT && state.pra && window.MyPolitikPratetap && lalEl && lalEl.value === 'parti') { window.MyPolitikPratetap.pasang(profil, state.pra); }   // v17.43
     var hasil = S.savePlayer(profil);
@@ -1165,7 +1165,7 @@
      Jalur ringkas (AP + cip amaran) dan sub-tab ikut peranan: Utama · Kawasan · Kerajaan · Parti · Media & Aset.
      Semua sub-tab dirender (yang tidak aktif disembunyikan) supaya pautan dan ujian sedia ada kekal. */
   var SUB_TINDAKAN = ['utama', 'kawasan', 'kerajaan', 'parti', 'media'];
-  function subTindakan(id) { if (id) { simpanLipat('_subTindakan', id); state.subTindakan = id; render(); } return state.subTindakan || (W.NusaSusun && W.NusaSusun.menu() ? 'menu' : bacaLipat()._subTindakan) || 'utama'; }   // v16.35: telefon bermula dengan menu kumpulan
+  function subTindakan(id) { if (id) { if (W.NusaPeringkatUI) { W.NusaPeringkatUI.masuk('tn', id); } simpanLipat('_subTindakan', id); state.subTindakan = id; render(); } return state.subTindakan || (W.NusaSusun && W.NusaSusun.menu() ? 'menu' : bacaLipat()._subTindakan) || 'utama'; }   // v16.35: telefon bermula dengan menu kumpulan
   function fxCip(t) { return t ? String(t).split(/,\s+/).map(function (x) { return '<span class="badge badge--gold' + (/^-\d+ AP$/.test(x) ? ' fx-ap' : '') + '">' + esc(x) + '</span>'; }).join(' ') : ''; }
   /** Tindakan disyorkan: tekanan tinggi = rehat; jika tidak, tindakan yang menaikkan sokongan paling lemah. */
   function syorTindakan(p, senarai) {
@@ -1219,17 +1219,21 @@
     h += '<div class="tn-jalur"><span class="tn-ap">⚡ <b>' + (Number(p.ap) || 0) + ' AP</b></span>' + cip.join('') + '</div>';
     /* Sub-tab mengikut peranan */
     var ada = { utama: true, kawasan: !!gKawasan, kerajaan: !!gKerajaan, parti: !!gParti, media: !!(gMedia || gAset) };
+    var PKT = W.NusaPeringkatUI, kcP = function (j, k) { return !!(PKT && PKT.terkunci(p, j, k)); };   // v17.63: permulaan berperingkat
+    if (kcP('pf', 'pencapaian')) { gParti = gParti && misiAh; gAset = ''; } ['kawasan', 'kerajaan', 'parti', 'media'].forEach(function (k) { if (ada[k] && kcP('tn', k)) { ada[k] = false; } });
+    if (!gParti) { ada.parti = false; } if (!gMedia && !gAset) { ada.media = false; }
     var LBL = { utama: '⚡ Utama', kawasan: '🏛️ Kawasan', kerajaan: '💼 Kerajaan', parti: '📣 Parti', media: gMedia ? '📡 Media &amp; Aset' : '💼 Aset' };
     var bil = { kawasan: nKel, parti: (misiAh.match(/class="choice"[^>]*data-fk="(ms|ts):[^"]*">/g) || []).length };
     var aktif = subTindakan(), menuTel = aktif === 'menu' && !!(W.NusaSusun && W.NusaSusun.menu()); if (!menuTel && !ada[aktif]) { aktif = 'utama'; }
-    if (!menuTel) { h += '<button type="button" class="tn-balik" data-act="tn-sub" data-v="menu"><span aria-hidden="true">‹</span> <span>' + LBL[aktif] + '</span></button>'; } else { h += (W.NusaPanduanUI ? W.NusaPanduanUI.kad(p) : '') + (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + '<h2 class="ss-h">Semua tindakan</h2>'; }   // v16.50 (baris 163): akhbar terus kelihatan pada menu telefon
+    if (!menuTel) { h += '<button type="button" class="tn-balik" data-act="tn-sub" data-v="menu"><span aria-hidden="true">‹</span> <span>' + LBL[aktif] + '</span></button>'; } else { h += (PKT ? PKT.kad(p) : '') + (W.NusaPanduanUI ? W.NusaPanduanUI.kad(p) : '') + (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + '<h2 class="ss-h">Semua tindakan</h2>'; }   // v16.50 (baris 163): akhbar terus kelihatan pada menu telefon
     h += '<div class="tn-seg tn-seg--sub' + (menuTel ? ' is-menu' : '') + '" role="tablist" aria-label="Kategori tindakan">' + SUB_TINDAKAN.filter(function (k) { return ada[k]; }).map(function (k) {
       return '<button type="button" role="tab" class="tn-seg__b' + (k === aktif ? ' is-on' : '') + '" aria-selected="' + (k === aktif) + '" data-act="tn-sub" data-v="' + k + '">' + LBL[k] + (bil[k] ? '<i>' + bil[k] + '</i>' : '') + '</button>';
     }).join('') + '</div>';
+    if (PKT && menuTel) { h += PKT.senarai(p); }
     /* Utama: tindakan teras (grid padat) */
     if (luarP) { senarai = []; }
     var syor = luarP ? '' : syorTindakan(p, senarai);
-    var u = (W.NusaPanduanUI ? W.NusaPanduanUI.kad(p) : '') + (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + (W.NusaLebihUI ? W.NusaLebihUI.kad(p) : '') + (luarP ? panelLuarParti(p, 'Tiada aktiviti parti') : '') + '<section class="card tn-utama"' + (luarP ? ' hidden' : '') + '><h2 class="card__title" style="margin:0 0 4px">' + (peg ? 'Tindakan Pemegang Jawatan' : 'Tindakan Akar Umbi') + '</h2>' +
+    var u = (PKT ? PKT.kad(p) : '') + (W.NusaPanduanUI ? W.NusaPanduanUI.kad(p) : '') + (W.NusaBeritaUI ? W.NusaBeritaUI.kad(p) : '') + (W.NusaLebihUI ? W.NusaLebihUI.kad(p) : '') + (luarP ? panelLuarParti(p, 'Tiada aktiviti parti') : '') + '<section class="card tn-utama"' + (luarP ? ' hidden' : '') + '><h2 class="card__title" style="margin:0 0 4px">' + (peg ? 'Tindakan Pemegang Jawatan' : 'Tindakan Akar Umbi') + '</h2>' +
       '<p class="note">' + (peg ? 'Jawatan semasa: <b>' + esc(p.jawatan) + '</b>. Jaga sokongan akar umbi dan perwakilan.' : statusAhli(p).pecat ? 'Bina nama anda sendiri di kawasan. Anda bertanding sebagai calon Bebas, tanpa jentera parti.' : 'Bina pengaruh di peringkat cawangan untuk membuka kelayakan bertanding.') + '</p><div class="choice-list tn-grid">';
     senarai.forEach(function (t) {
       var apT = t.kos && t.kos.ap ? t.kos.ap + ' AP' : 'Buat';                                // v16.19: butang AP tersendiri pada telefon (css/telefon.css, js/telefon.js)
@@ -1250,6 +1254,7 @@
         '<div style="margin-top:12px">' + kl.senarai.map(function (e) { return '<div class="kv"><span>' + esc(e.jawatan) + '</span><b>' + (e.terbuka ? 'Terbuka' : 'Terkunci') + '</b></div>'; }).join('') + '</div>' +
         '<div style="margin-top:12px"><button type="button" class="btn btn--primary btn--sm" data-act="ke-tab" data-v="pemilihan">Ke Pemilihan</button></div>', { lencana: peratus >= 100 ? 'Layak' : peratus + '%' });
     }
+    if (PKT) { u += PKT.senarai(p); }
     var isi = { utama: u, kawasan: gKawasan, kerajaan: gKerajaan, parti: gParti, media: gMedia + (gAset ? lipat('tn-aset', '<span>💼 Jawatan &amp; Aset Luar</span>', gAset, { buka: !gMedia }) : '') };
     SUB_TINDAKAN.forEach(function (k) { if (ada[k] && !menuTel) { h += '<div class="tn-pane" data-sub="' + k + '" role="tabpanel"' + (k === aktif ? '' : ' hidden') + '>' + isi[k] + '</div>'; } });
     return h;
@@ -1511,7 +1516,7 @@
      Sub-tab: Ringkasan (jubin identiti) · Jawatan · Parti · Peribadi · Pencapaian · Kerjaya.
      Semua sub-tab dirender (yang tidak aktif disembunyikan) supaya pautan dan ujian sedia ada kekal. */
   var SUB_PROFIL = ['ringkasan', 'jawatan', 'parti', 'peribadi', 'keluarga', 'pencapaian', 'kerjaya'];   // v14.64: sub-tab Keluarga
-  function subProfil(id) { if (id) { simpanLipat('_subProfil', id); state.subProfil = id; state.subProfilManual = true; render(); } return state.subProfil || bacaLipat()._subProfil || 'ringkasan'; }
+  function subProfil(id) { if (id) { if (W.NusaPeringkatUI) { W.NusaPeringkatUI.masuk('pf', id); } simpanLipat('_subProfil', id); state.subProfil = id; state.subProfilManual = true; render(); } return state.subProfil || bacaLipat()._subProfil || 'ringkasan'; }
   function buangBalut(html) { return String(html || '').replace(/^\s*<section[^>]*>/, '').replace(/<h2 class="card__title"[^>]*>[\s\S]*?<\/h2>/, '').replace(/<\/section>\s*$/, ''); }
   /** Jawatan & Mandat + Jawatan & Letak Jawatan digabung dalam satu kad. */
   function kadJawatanGabung(p) {
@@ -1584,6 +1589,7 @@
     var sKeluarga = W.MyPolitikKeluargaUI ? (W.NusaNikahTertutupUI ? W.NusaNikahTertutupUI.kad(p) : '') + W.MyPolitikKeluargaUI.kad(p) + (W.NusaKeluargaPilihanUI ? W.NusaKeluargaPilihanUI.kad(p) : '') + lipatKad('pf-dinasti', W.MyPolitikKeluargaUI.pokok(p), { buka: true }) : '';   // v14.64
     if (W.MyPolitikProfesional && W.MyPolitikProfesional.aktif(p)) { sParti = ''; sJawatan = ''; }   // v16.55 (baris 194)
     var isi = { ringkasan: jubinProfil(p), jawatan: sJawatan, parti: sParti, peribadi: sPeribadi, keluarga: sKeluarga, pencapaian: sPencapaian, kerjaya: sKerjaya };
+    if (W.NusaPeringkatUI && !hm) { Object.keys(isi).forEach(function (k) { if (isi[k] && W.NusaPeringkatUI.terkunci(p, 'pf', k)) { isi[k] = ''; } }); }   // v17.63
     var PTn = W.MyPolitikParti && W.MyPolitikParti.jenama ? W.MyPolitikParti.jenama(p.parti) : null;
     var LBL = { ringkasan: '👤 Ringkasan', jawatan: '🏛️ Jawatan', parti: saP.pecat ? '⚖️ Keahlian' : '🗳️ ' + esc((PTn && PTn.pendek) || p.parti || 'Parti'), peribadi: '🎓 Peribadi', keluarga: '👪 Keluarga', pencapaian: '🏆 Pencapaian', kerjaya: '🔀 Kerjaya' };
     var klP = W.MyPolitikKeluarga && !p.tamat ? W.MyPolitikKeluarga.keadaan(p).peristiwa : null;   // v14.64
@@ -1902,6 +1908,7 @@
     $('tab-kedutaan').hidden = !dt; $('nav-kedutaan').hidden = !dt;
     if (dt && W.MyPolitikDuta.pejabat) { var pj = W.MyPolitikDuta.pejabat(p), tk = $('tab-kedutaan'), nk = $('nav-kedutaan');   // v14.17: Suruhanjaya Tinggi bagi negara Komanwel
       if (tk && tk.getAttribute('data-label') !== pj) { tk.setAttribute('data-label', pj); setLabel('kedutaan', pj); if (nk && nk.lastChild) { nk.lastChild.textContent = pj; } } }
+    ['pemilihan', 'mesyuarat'].forEach(function (k) { var kc = !!(W.NusaPeringkatUI && W.NusaPeringkatUI.terkunci(p, 'tab', k)), nv = $('bottom-nav').querySelector('[data-tab="' + k + '"]'); if (kc && state.tab === k) { state.tab = 'tindakan'; } $('tab-' + k).hidden = kc; if (nv) { nv.hidden = kc; } });   // v17.63
     var dl = document.querySelector('.dashboard-layout'); if (dl) { dl.classList.toggle('is-peta', state.tab === 'peta'); }   // v14.9: tab Peta lebar penuh (kad sisi disembunyikan)
     TABS.forEach(function (t) {
       var b = $('tab-' + t), a = t === state.tab;
@@ -2048,6 +2055,7 @@
   function setTab(t, fokus) {
     if (TAB_LAMA[t]) { t = TAB_LAMA[t]; }
     if (TABS.indexOf(t) < 0) { return; }
+    if (W.NusaPeringkatUI) { W.NusaPeringkatUI.masuk('tab', t); }   // v17.63
     state.tab = t;
     try { W.history.replaceState(null, '', '#' + t); } catch (e) { /* abaikan */ }
     render();

@@ -296,7 +296,7 @@
     if (ov) { return true; }
     suntikCSS();
     tutupBantuan();
-    var senarai = langkah(p).filter(function (s) { return opts.penuh || TERAS.indexOf(s.id) >= 0; }), idx = 0;   // v14.53: langkah teras sahaja
+    var senarai = langkah(p).filter(function (s) { return (opts.penuh || TERAS.indexOf(s.id) >= 0) && !(s.sasaran === '#tab-pemilihan' && root.NusaPeringkatUI && root.NusaPeringkatUI.terkunci(p, 'tab', 'pemilihan')); }), idx = 0;   // v14.53: langkah teras sahaja
     ov = { nod: [], pembersih: [], fokusAsal: d.activeElement };
 
     var lubang = el('div', 'tut-lubang'), kad = el('div', 'tut-kad');

@@ -260,8 +260,10 @@ js/ibadah.js
 js/pinda-perlembagaan.js
 js/jumpa-presiden.js
 js/jumpa-ui.js
+js/peringkat.js
 js/panduan.js
 js/panduan-ui.js
+js/peringkat-ui.js
 js/penyakit-ui.js
 js/nama-pemain.js
 js/sumbangan.js

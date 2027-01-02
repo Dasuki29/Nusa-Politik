@@ -28,7 +28,7 @@ const d1 = d0.slice(0, d0.indexOf(a) + a.length) + '\n' + tag.map((t) => '  <scr
 const sw0 = B('sw.js'), i = sw0.indexOf('var ASAS'), j = sw0.indexOf('];', i); let blok = sw0.slice(i, j);
 const indeksPenuh = new Set([...indeks, ...(B('index.html').match(/data-en="([^"]+)"/) || ['', ''])[1].split(','), ...tag]);
 const hasilTag = new Set(tag); const ada = (blok.match(/'[^'\n]+'/g) || []).map((q) => q.slice(1, -1));
-const baki = ada.filter((u) => !/^js\/gabung\//.test(u) && !(senarai.includes(u) && !indeksPenuh.has(u))).concat(tag.filter((t) => !ada.includes(t) || /^js\/gabung\//.test(t)));
+const baki = ada.filter((u) => !/^js\/gabung\//.test(u) && !(senarai.includes(u) && !indeksPenuh.has(u))).concat(tag.filter((t) => !ada.includes(t) && !/^js\/gabung\//.test(t)), tag.filter((t) => /^js\/gabung\//.test(t)));
 const unik = [...new Set(baki)]; const sw1 = sw0.slice(0, i) + 'var ASAS = [\n' + unik.map((u) => "  '" + u + "'").join(',\n') + '\n' + sw0.slice(j);
 const DG = path.join(ROOT, 'js/gabung'), lama = fs.existsSync(DG) ? fs.readdirSync(DG).map((f) => 'js/gabung/' + f) : [];
 const sama = d0 === d1 && sw0 === sw1 && lama.length === keluar.length && keluar.every(([n, t]) => fs.existsSync(path.join(ROOT, n)) && B(n) === t);
