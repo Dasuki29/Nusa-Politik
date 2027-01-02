@@ -141,8 +141,8 @@
     if ((!p.parti || p.parti === 'UMNO') && (!p.umno || typeof p.umno !== 'object')) {   // v13.5: simpanan lama di tengah musim pemilihan meneruskan takwim lama sehingga tahun berikutnya (js/umno.js)
       p.umno = { v: 135 }; var blnL = parseInt(p.bulan, 10) || 1; if (blnL >= 4 && blnL <= 9) { p.umno.lama = parseInt(p.tahun, 10) || DEFAULTS.tahun; }
     }
-    if (!Array.isArray(p.isu)) { p.isu = []; }
-    if (!Array.isArray(p.log)) { p.log = []; }
+    if (!masihMalas(p, 'isu') && !Array.isArray(p.isu)) { p.isu = []; }
+    if (!masihMalas(p, 'log') && !Array.isArray(p.log)) { p.log = []; }   // v17.62: medan malas sudah disahkan semasa ditulis
     if (p.cabaran === undefined) { p.cabaran = null; }
     if (p.calon === undefined) { p.calon = null; }
     // v3.0: jawatan berbilang peringkat dan mandat perwakilan tahunan
@@ -261,6 +261,25 @@
    * v7.25: JSON.stringify yang selamat daripada rujukan bulat (circular). Rujukan bulat dibuang (bukan dilontar) dan dikira.
    * Pulang { teks, dibuang }. Rujukan kongsi yang bukan bulat dikekalkan.
    */
+  /* v17.62 (tukar bulan lebih laju): satu bulan membaca dan menulis simpanan beratus kali, tetapi setiap modul hanya menyentuh satu atau dua medan.
+     Medan besar (> HAD_MALAS aksara) kini dihurai hanya apabila dibaca buat pertama kali; medan yang tidak disentuh ditulis semula daripada teks asalnya.
+     Bagi pemanggil, objek berkelakuan seperti biasa: Object.keys, Object.assign, JSON.stringify, tetapan nilai dan delete semuanya berfungsi, dan setiap objek kekal bebas. */
+  var HAD_MALAS = 500, MALAS = typeof WeakMap === 'function' ? new WeakMap() : null, pecahan = null;   // pecahan: { teks, kecil, besar } bagi simpanan terakhir yang ditulis
+  function isiMedan(p, k, v) { Object.defineProperty(p, k, { value: v, writable: true, enumerable: true, configurable: true }); }
+  function pasangMalas(p, k, teks) { Object.defineProperty(p, k, { configurable: true, enumerable: true, get: function () { var v = JSON.parse(teks); isiMedan(p, k, v); return v; }, set: function (v) { isiMedan(p, k, v); } }); }
+  function masihMalas(p, k) { var m = MALAS && MALAS.get(p), d; if (!m || m[k] === undefined) { return false; } d = Object.getOwnPropertyDescriptor(p, k); return !!(d && d.get); }
+  function serialPecah(p) {
+    if (!MALAS) { return null; }
+    try {
+      var m = MALAS.get(p), a = [], kc = [], bs = Object.create(null);
+      Object.keys(p).forEach(function (k) {
+        var t = m && masihMalas(p, k) ? m[k] : JSON.stringify(p[k]), q; if (t === undefined) { return; }
+        q = JSON.stringify(k) + ':'; a.push(q + t); if (t.length > HAD_MALAS && (t[0] === '{' || t[0] === '[')) { bs[k] = t; kc.push(q + '0'); } else { kc.push(q + t); }
+      });
+      return { teks: '{' + a.join(',') + '}', kecil: '{' + kc.join(',') + '}', besar: bs };
+    } catch (e) { return null; }   // rujukan bulat: selamatSerial
+  }
+  function daripadaPecahan(x) { var p = JSON.parse(x.kecil), k; for (k in x.besar) { pasangMalas(p, k, x.besar[k]); } MALAS.set(p, x.besar); return p; }
   function selamatSerial(nilai) {
     try { return { teks: JSON.stringify(nilai), dibuang: 0 }; } catch (e0) { /* rujukan bulat: buang di bawah (v17.33: laluan pantas dahulu) */ }
     var tindanan = [], dibuang = 0;
@@ -286,14 +305,34 @@
   function gagalSimpan() { return gagal; }
 
   /** Simpan profil. Pulang { ok:true } atau { ok:false, ralat:'...' }. Bacaan semula mengesahkan simpanan; kegagalan memulihkan nilai lama. */
+  /* v17.62: semasa bulan maju (pukal), simpanan dipegang dalam memori dan ditulis sekali pada penghujung: bulan itu disimpan penuh, atau kekal seperti sebelumnya jika storan gagal. */
+  var tunda = null;   // { teks: simpanan semasa, asal: simpanan pada awal bulan }
+  function bacaUtama(s) { return tunda ? tunda.teks : s.getItem(KEY); }
+  /** Pakai objek teks yang dipulangkan oleh storan: perbandingan seterusnya serta-merta (rujukan sama), bukan aksara demi aksara (100 KB, beribu kali setiap lukisan). */
+  function guna(t) { if (bersihAsal === t) { bersihAsal = bersih = t; } if (pecahan && pecahan.teks === t) { pecahan.teks = t; } if (disahkan && disahkan.t === t) { disahkan.t = t; } if (intipTeks === t) { intipTeks = t; } }
+  function lepasTunda() {
+    var x = tunda, s; tunda = null; if (!x || x.teks === x.asal || x.teks === null) { return { ok: true }; } s = storan();
+    try {
+      if (!s) { throw new Error('storan'); } tulisLapang(s, KEY, x.teks); var tk = s.getItem(KEY); if (tk !== x.teks) { throw new Error('semakan gagal'); } guna(tk);
+      if (x.asal !== null && x.sama) { try { tulisLapang(s, KEY_BAK, x.asal); } catch (eB) { /* sandaran lama kekal */ } }
+      tandaGagal(false); return { ok: true };
+    } catch (e) {
+      pecahan = null; try { if (x.asal !== null) { s.setItem(KEY, x.asal); } } catch (e2) { /* abaikan */ } tandaGagal(true);
+      return { ok: false, ralat: 'Profil tidak dapat disimpan (storan penuh atau disekat).' };
+    }
+  }
   function savePlayer(profil, meta) {
     if (!sah(profil)) { return { ok: false, ralat: 'Profil pemain tidak lengkap.' }; }
     var s = storan();
     if (!s) { tandaGagal(true); return { ok: false, ralat: 'Pelayar menyekat storan setempat. Matikan mod peribadi atau benarkan data tapak web, kemudian cuba lagi.' }; }
-    var sebelum = null;
+    var sebelum = null, sr, px;
+    if (tunda && tunda.teks !== null && tunda.id === profil.id) {
+      try { normalisasi(profil); sr = px = serialPecah(profil); if (!sr) { sr = selamatSerial(profil); } } catch (eT) { return { ok: false, ralat: 'Profil tidak dapat disimpan (storan penuh atau disekat).' }; }
+      tunda.teks = bersihAsal = bersih = sr.teks; pecahan = px; disahkan = { t: sr.teks, p: { id: profil.id, nama: profil.nama } }; masaSimpan = new Date(); tandaGaram(profil); siarkan(profil, meta); return { ok: true };
+    }
     try {
       normalisasi(profil);
-      var sr = selamatSerial(profil);
+      sr = serialPecah(profil); px = sr; if (!sr) { sr = selamatSerial(profil); } pecahan = null;
       sebelum = s.getItem(KEY);
       tulisLapang(s, KEY, sr.teks);                                                                              // v16.90: storan penuh: lapangkan ruang dan cuba lagi
       var tb = s.getItem(KEY); if (tb !== sr.teks) { var balik = JSON.parse(tb); if (!sah(balik) || balik.id !== profil.id) { throw new Error('semakan gagal'); } }   // v17.33: teks sama = sah, tidak perlu dihurai semula
@@ -306,7 +345,7 @@
         else if (!lama || !sah(lama) || lama.id !== profil.id) { s.removeItem(KEY_BAK); }                          // watak berbeza: jangan simpan sandaran watak lain
       } catch (eB) { /* sandaran tidak muat: simpanan utama kekal */ }
       masaSimpan = new Date(); tandaGagal(false);
-      bersihAsal = bersih = sr.teks;
+      bersihAsal = bersih = sr.teks; pecahan = px; if (tb === sr.teks) { guna(tb); } tunda = null;
     } catch (e) {
       tandaGagal(true);
       try { if (sebelum === null) { s.removeItem(KEY); } else { s.setItem(KEY, sebelum); } } catch (x) { /* abaikan */ }   // pulihkan nilai lama
@@ -357,17 +396,17 @@
   /* v17.33 (lag semasa Teruskan): bacaan sahaja. Objek dikongsi selagi teks simpanan sama, jadi JSON.parse tidak diulang. JANGAN ubah objek yang dipulangkan; guna loadPlayer() untuk menulis. */
   var intipTeks = null, intipP = null;
   function intip() {
-    var s = storan(), t; if (!s) { return null; } try { t = s.getItem(KEY); } catch (e) { return null; } if (t === null) { intipTeks = intipP = null; return null; }
-    if (t !== intipTeks || !intipP) { intipP = loadPlayer(); intipTeks = t; } return intipP;
+    var s = storan(), t; if (!s) { return null; } try { t = bacaUtama(s); } catch (e) { return null; } if (t === null) { intipTeks = intipP = null; return null; }
+    if (t !== intipTeks || !intipP) { intipP = loadPlayer(); } intipTeks = t; return intipP;
   }
   function bacaPlayer() {
     var s = storan();
     if (!s) { return null; }
     var mentah;
-    try { mentah = s.getItem(KEY); } catch (e) { return null; }
+    try { mentah = bacaUtama(s); } catch (e) { return null; }
     if (mentah === null) { return null; }
     if (snapAras && snapCache && snapCache.mentah === mentah) { return snapCache.p; }
-    try { var p = JSON.parse(teksBersih(mentah)); if (sah(p)) { if (snapAras) { var pn = normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); snapCache = { mentah: mentah, p: pn }; return pn; } return normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); } } catch (e) { /* rosak: cuba sandaran */ }
+    try { var p = pecahan && pecahan.teks === mentah ? daripadaPecahan(pecahan) : JSON.parse(teksBersih(mentah)); if (sah(p)) { if (snapAras) { var pn = normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); snapCache = { mentah: mentah, p: pn }; return pn; } return normalisasi(migrasi(p, function (lama) { try { s.setItem(KEY_BAK, JSON.stringify(lama)); } catch (x) { /* abaikan */ } })); } } catch (e) { /* rosak: cuba sandaran */ }
     return pulihDariSandaran(s);
   }
 
@@ -413,7 +452,7 @@
   function clearPlayer() {
     var s = storan();
     if (!s) { return false; }
-    try { s.removeItem(KEY); s.removeItem(KEY_BAK); return true; } catch (e) { return false; }
+    try { tunda = null; s.removeItem(KEY); s.removeItem(KEY_BAK); return true; } catch (e) { return false; }
   }
 
   /* ------------------------------------------------------------------------
@@ -544,7 +583,12 @@
 
   /* v17.33: semasa bulan maju, berpuluh simpanan berlaku berturut-turut. Pendengar "tenang" (peta, kad dana) dipanggil sekali sahaja selepas semuanya selesai. */
   var pukalAras = 0;
-  function pukal(buka) { pukalAras = Math.max(0, pukalAras + (buka ? 1 : -1)); }
+  /** Buka / tutup tetingkap bulan. Apabila ditutup sepenuhnya, simpanan ditulis; pulang { ok, ralat } (v17.62). */
+  function pukal(buka) {
+    var dulu = pukalAras; pukalAras = Math.max(0, pukalAras + (buka ? 1 : -1));
+    if (!dulu && pukalAras) { try { var s = storan(), t = s ? s.getItem(KEY) : null, p = t === null ? null : loadPlayer(); tunda = p ? { teks: s.getItem(KEY), asal: t, id: p.id, sama: true } : null; } catch (e) { tunda = null; } }
+    return dulu && !pukalAras ? lepasTunda() : { ok: true };
+  }
   function subscribeTenang(fn) { var tunggu = false; return subscribe(function (profil, meta) { if (!pukalAras) { fn(profil, meta); return; } if (tunggu) { return; } tunggu = true; root.window.setTimeout(function () { tunggu = false; fn(loadPlayer(), null); }, 0); }); }
   /**
    * Dengar perubahan profil (tab ini melalui acara tersuai, tab lain melalui 'storage').
@@ -581,7 +625,7 @@
     };
   }
 
-  function teksMentah() { try { var s = storan(); return s ? s.getItem(KEY) : null; } catch (e) { return null; } }   // v16.95: untuk cache pembaca (js/parti.js)
+  function teksMentah() { try { var s = storan(); return s ? bacaUtama(s) : null; } catch (e) { return null; } }   // v16.95: untuk cache pembaca (js/parti.js)
   return { garam: garam, garamBaharu: garamBaharu, teksMentah: teksMentah, pulihTeks: pulihTeks,
     KEY: KEY,
     gagalSimpan: gagalSimpan,

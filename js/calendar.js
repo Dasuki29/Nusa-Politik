@@ -806,6 +806,6 @@
     takwimKhas: takwimKhas,
     takwimParti: takwimParti,
     pratonton: pratonton,
-    majuBulan: function () { if (!S || !S.pukal) { return majuBulan.apply(null, arguments); } S.pukal(true); try { return majuBulan.apply(null, arguments); } finally { S.pukal(false); } }
+    majuBulan: function () { if (!S || !S.pukal) { return majuBulan.apply(null, arguments); } S.pukal(true); var h, t; try { h = majuBulan.apply(null, arguments); } finally { t = S.pukal(false); } return h && h.ok && t && !t.ok ? gagal('simpan', t.ralat) : h; }
   };
 });

@@ -1397,7 +1397,7 @@
   var st = W.document.createElement('style');
   st.textContent = '.so-kad{padding:10px 12px}.so-h{font-weight:800;font-size:.85rem;margin:10px 0 4px}.so-pos{color:#1b8a4a}' +
     '.so-bar{height:10px;border:2px solid var(--border,#111);border-radius:6px;background:#ddd;overflow:hidden;margin:4px 0}.so-bar i{display:block;height:100%;background:#1d6fd1}' +
-    '.so-pil{display:grid;gap:6px}.so-btn{display:block;text-align:left;white-space:normal;height:auto;padding:6px 8px}.so-btn small{display:block;font-weight:400;font-size:.74rem}.so-sebab{color:#c0392b}';
+    '.so-pil{display:grid;gap:6px}.so-btn{display:block;text-align:left;white-space:normal;height:auto;padding:6px 8px}.so-btn b{display:block;line-height:1.3}.so-btn small{display:block;line-height:1.35;margin-top:2px;font-weight:400;font-size:.74rem}.so-sebab{color:#c0392b}';
   W.document.head.appendChild(st);
   W.MyPolitikSosialUI = { kad: kad };
 })(window);

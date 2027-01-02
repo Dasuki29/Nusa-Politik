@@ -558,7 +558,7 @@
   /* v16.95 (baris 346): hanya medan parti dan status dipecat diperlukan; simpanan yang tidak berubah tidak dibaca semula. */
   var cTeks = null, cP = null;
   function profilCache(S) {
-    try { if (!S || !S.loadPlayer) { return null; } var t = S.teksMentah ? S.teksMentah() : null; if (t !== null && t === cTeks) { return cP; } var p = S.intip ? S.intip() : S.loadPlayer(), PR = W.MyPolitikPRU, bebas; if (!p) { return null; } bebas = !!(PR && PR.dipecat && PR.dipecat(p)); cP = { parti: p.parti, partiSendiri: p.partiSendiri, lompatTertunda: p.lompatTertunda, bebas: bebas }; cTeks = PR ? t : null; return cP; } catch (e) { return null; }
+    try { if (!S || !S.loadPlayer) { return null; } var t = S.teksMentah ? S.teksMentah() : null; if (t !== null && t === cTeks) { cTeks = t; return cP; } var p = S.intip ? S.intip() : S.loadPlayer(), PR = W.MyPolitikPRU, bebas; if (!p) { return null; } bebas = !!(PR && PR.dipecat && PR.dipecat(p)); cP = { parti: p.parti, partiSendiri: p.partiSendiri, lompatTertunda: p.lompatTertunda, bebas: bebas }; cTeks = PR ? t : null; return cP; } catch (e) { return null; }
   }
   function bacaKini() {
     var S = W.MyPolitikSave, p = null;

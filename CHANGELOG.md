@@ -1,5 +1,10 @@
 # Catatan Perubahan
 
+## v17.62 (2027-01-02)
+- js/save.js: medan simpanan yang besar dihurai hanya apabila dibaca (`pasangMalas`, `serialPecah`); semasa bulan maju, simpanan dipegang dalam memori dan ditulis sekali (`tunda`, `lepasTunda`). Storan gagal = bulan tidak berubah dan ralat `simpan`.
+- Ukuran pelayar (CPU 4x perlahan, kerjaya 25 tahun): PSB kira-kira 800 ms kepada 250 ms; UMNO 540 ms kepada 180 ms.
+- Disahkan: simpanan setiap bulan sama tepat dengan v17.61 bagi 27 parti x 36 bulan (rawak dan masa ditetapkan).
+
 ## v17.61 (2027-01-02)
 - tools/gabung.js + tools/skrip-dashboard.txt: 406 skrip dashboard menjadi 68 fail (js/gabung/, dijana; jangan sunting). Modul baharu ditambah dalam tools/skrip-dashboard.txt. Jalankan `node tools/gabung.js` kemudian `node tools/cincang.js` sebelum ujian pelayar dan komit.
 - Ukuran (CPU 4x perlahan, 10 Mbps, 100 ms): lawatan pertama 3,550 ms kepada 2,889 ms; buka semula 1,795 ms kepada 1,018 ms.

@@ -8329,6 +8329,25 @@ ujian('v17.61: modul UI tidak menyalin semula esc (guna NusaAsas), dan halaman t
   const w = {}; new Function('window', fs.readFileSync(path.join(R, 'js/asas-ui.js'), 'utf8'))(w); sama(w.NusaAsas.esc('<a href="x">\'&'), '&lt;a href=&quot;x&quot;&gt;&#39;&amp;'); sama(w.NusaAsas.esc(null), '');
 });
 
+/* v17.62: tukar bulan lebih laju */
+ujian('v17.62: medan malas berkelakuan seperti medan biasa (baca, ubah, ganti, buang, salin) dan setiap objek bebas', () => {
+  P.kosongkan(); P.daftar({ nama: 'Uji Malas', parti: 'UMNO' }); const besar = { a: 'x'.repeat(900), l: [1, 2, 3] }; P.tetap({ ujiB: besar, ujiC: besar, ujiD: besar });
+  const a = S.loadPlayer(), b = S.loadPlayer(); betul(!!Object.getOwnPropertyDescriptor(a, 'ujiB').get, 'belum dihurai'); a.ujiB.l.push(4); sama(a.ujiB.l.length, 4); sama(b.ujiB.l.length, 3, 'objek lain tidak terjejas');
+  a.ujiC = { kecil: 1 }; delete a.ujiD; betul(!('ujiD' in a)); const s2 = Object.assign({}, b); sama(JSON.stringify(s2.ujiC), JSON.stringify(besar)); sama(Object.keys(JSON.parse(JSON.stringify(b))).length, Object.keys(b).length);
+  betul(S.savePlayer(a).ok); const c = S.loadPlayer(); sama(c.ujiB.l.join(), '1,2,3,4'); sama(c.ujiC.kecil, 1); betul(!('ujiD' in c)); a.ujiD = 5; betul(S.savePlayer(a).ok); sama(S.loadPlayer().ujiD, 5, 'dibuang kemudian ditetapkan semula');
+  sama(g.localStorage.getItem('myPolitik_player'), JSON.stringify(S.loadPlayer()), 'teks simpanan sama dengan JSON penuh');
+});
+ujian('v17.62: satu bulan ditulis sekali; storan gagal = bulan tidak berubah langsung dan ralat dipulangkan', () => {
+  P.kosongkan(); P.benih(3); P.daftar({ nama: 'Uji Bulan', parti: 'UMNO' }); const C = g.MyPolitikCalendar, L = g.localStorage, asal = L.setItem, K = 'myPolitik_player'; let n = 0;
+  L.setItem = function (k, v) { if (k === K) { n++; } return asal.call(L, k, v); };
+  try {
+    const t0 = L.getItem(K), r = C.majuBulan(); betul(r.ok); sama(n, 1, 'bilangan tulisan'); sama(JSON.parse(L.getItem(K)).bulan, S.loadPlayer().bulan); sama(L.getItem('myPolitik_player_bak'), t0, 'sandaran = awal bulan');
+    const t1 = L.getItem(K); L.setItem = function (k, v) { if (k === K && v !== t1) { const e = new Error('penuh'); e.name = 'QuotaExceededError'; throw e; } return asal.call(L, k, v); };
+    const r2 = C.majuBulan(); betul(!r2.ok && r2.kod === 'simpan', JSON.stringify(r2).slice(0, 120)); sama(L.getItem(K), t1, 'simpanan tidak berubah'); sama(JSON.stringify(S.loadPlayer()), t1, 'bacaan ikut simpanan');
+  } finally { L.setItem = asal; }
+  const r3 = C.majuBulan(); betul(r3.ok, 'boleh cuba semula');
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
