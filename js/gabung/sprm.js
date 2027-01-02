@@ -1165,13 +1165,22 @@
       h += '<h3 class="pc-kat">' + kt.ikon + ' <span>' + esc(kt.nama) + '</span> <small>' + ls.filter(function (d) { return st.dibuka[d.id]; }).length + ' / ' + ls.length + '</small></h3>';
       ls.forEach(function (d) {
         var o = st.dibuka[d.id], kem = o ? '' : PC.kemajuan(p, st, d.id);
-        h += '<div class="pc-kad ' + (o ? 'is-buka' : 'is-kunci') + '"><div class="pc-ikon" aria-hidden="true">' + (o ? d.ikon : '🔒') + '</div><div style="flex:1"><b>' + esc(d.nama) + (o && !st.dilihat[d.id] ? '<span class="pc-baru">Baharu</span>' : '') +
+        h += '<div data-pc-id="' + d.id + '" class="pc-kad ' + (o ? 'is-buka' : 'is-kunci') + '"><div class="pc-ikon" aria-hidden="true">' + (o ? d.ikon : '🔒') + '</div><div style="flex:1"><b>' + esc(d.nama) + (o && !st.dilihat[d.id] ? '<span class="pc-baru">Baharu</span>' : '') +
           '<span class="pc-tahap pc-t' + d.tahap + '">' + TIKON[d.tahap] + ' <span>' + PC.TAHAP[d.tahap] + '</span></span></b>' +
           '<small>' + esc(d.huraian) + '</small>' +
           (o ? '<span class="pc-tarikh"><span>Dibuka</span> · ' + esc(o.bulan + '/' + o.tahun) + '</span>' : (kem ? '<small>Kemajuan: ' + esc(kem) + '</small>' + palang(kem) : '')) + '</div></div>';
       });
     });
     return h + '</section>';
+  }
+  /** v17.64: pencapaian belum dibuka yang paling hampir siap: { d, kem, w } atau null. */
+  function hampir(p) {
+    try {
+      var st = PC.muat(), o = null; PC.SENARAI.forEach(function (d) {
+        if (st.dibuka[d.id]) { return; } var kem = PC.kemajuan(p, st, d.id), m = /([\d,]+)\s*\/\s*(?:RM\s*)?([\d,]+)/.exec(String(kem || '')); if (!m) { return; }
+        var a = Number(m[1].replace(/,/g, '')), b = Number(m[2].replace(/,/g, '')), w = b > 0 ? a / b : 0; if (w > 0 && w < 1 && (!o || w > o.w)) { o = { d: d, kem: kem, w: w }; }
+      }); return o;
+    } catch (e) { return null; }
   }
   /** v14.48: ringkasan trofi untuk Rumusan Kerjaya. */
   function ringkas(p) {
@@ -1202,7 +1211,7 @@
 
   pasangGaya();
   S.subscribe(bendera);
-  W.NusaPencapaian_UI = { panel: panel, ringkas: ringkas, bilBaru: function () { return PC.bilBaru(); }, tandaDilihat: PC.tandaDilihat };
+  W.NusaPencapaian_UI = { hampir: hampir, panel: panel, ringkas: ringkas, bilBaru: function () { return PC.bilBaru(); }, tandaDilihat: PC.tandaDilihat };
 })(window);
 /* js/kewangan-ui.js */
 ;/* ==========================================================================

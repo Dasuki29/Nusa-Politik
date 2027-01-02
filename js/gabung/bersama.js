@@ -604,9 +604,74 @@
     });
     nota.forEach(function (x) { pn.appendChild(x); });
   }
+  /* ---------- v17.64 (mockup v17-profil-dikemas dipersetujui): Peribadi, Keluarga dan Pencapaian menjadi baris ringkas ---------- */
+  function elem(t, c, h) { var e = D.createElement(t); if (c) { e.className = c; } if (h !== undefined) { e.innerHTML = h; } return e; }
+  function kecil(teks, tetap) { return teks === null || teks === undefined || teks === '' ? '' : '<small' + (tetap ? ' data-i18n-skip data-jenama-skip' : '') + '>' + W.NusaAsas.esc(teks) + '</small>'; }
+  /** Baris <details> baharu. isi: nod atau senarai nod. */
+  function petak(id, ikon, tajuk, nota, isi, buka) {
+    var st = ingat(), d = elem('details', 'ss-b'), b = elem('div', 'ss-in'); d.setAttribute('data-ss', id); d.open = st[id] !== undefined ? !!st[id] : !!buka;
+    d.appendChild(elem('summary', '', '<span class="ss-i" aria-hidden="true">' + ikon + '</span><span class="ss-t"><b>' + tajuk + '</b>' + (nota || '') + '</span><span class="ss-k">Buka</span>')); [].concat(isi).forEach(function (n) { b.appendChild(n); }); d.appendChild(b); return d;
+  }
+  /** Kad lipat menjadi ahli kumpulan (tertutup pada mulanya, keadaan diingati sepanjang sesi). */
+  function ahliLipat(d, id, buka) { var l = d.querySelector('summary .lipat__l'), st = ingat(), k = 'pf:' + id; if (l) { l.remove(); } seragam(d, id); if (l) { d.querySelector('summary .ss-t b').appendChild(l); } d.classList.remove('lipat'); d.setAttribute('data-ss', k); d.open = st[k] !== undefined ? !!st[k] : !!(buka || l); return d; }
+  function barisLipat(d, id, tajuk) { var b = ahliLipat(d, id), k = elem('span', 'ss-k', 'Buka'); b.classList.remove('ss-sub'); b.classList.add('ss-b'); b.querySelector('summary').appendChild(k); if (tajuk) { b.querySelector('summary .ss-t b').textContent = tajuk; } return b; }
+  function profil(el, p) {
+    var pn = function (s) { return el.querySelector('.tn-pane[data-sub="' + s + '"]'); }, a = pn('peribadi'), k = pn('keluarga'), c = pn('pencapaian'); if (a) { peribadi(a, p); } if (k) { keluarga(k, p); } if (c) { pencapaian(c, p); }
+  }
+  function rm(n) { return 'RM ' + (Number(n) || 0).toLocaleString('en-MY'); }
+  function peribadi(pn, p) {
+    var L = function (id) { return pn.querySelector(':scope > [data-lipat="' + id + '"]'); }, diri = ['pf-klinik', 'pf-nama', 'pf-gaya'].map(function (x) { var d = L(x); return d ? ahliLipat(d, x) : null; }).filter(Boolean), didik = L('pf-pendidikan'), harta = L('pf-harta'), letak = [];
+    if (diri.length) { letak.push(petak('peribadi:k-diri', '🏥', 'Diri dan kesihatan', kecil('Klinik, nama dan gaya kepimpinan'), diri, diri.some(function (d) { return d.open; }))); }
+    if (didik) { letak.push(barisLipat(didik, 'pf-pendidikan', 'Pendidikan dan bahasa')); }
+    if (harta) {
+      var seg = harta.querySelector('.kw-seg'), isi = harta.querySelector('.kw-isi'), der = ['kad-belanja', 'kad-ancaman'].map(function (x) { return harta.querySelector('#' + x); }).filter(Boolean), lencana = harta.querySelector('summary .lipat__l');
+      if (seg && isi && isi.parentNode) {
+        var bal = elem('div', 'kw-seg ss-wang'), st = ingat(), on = !!(st['peribadi:kw'] || lencana), wang = [], HT = W.MyPolitikHarta, r = HT && HT.ringkasan ? HT.ringkasan(p) : null, SP = W.MyPolitikSPRM, akt = '';
+        var KT = { aset: 'Hartanah, kenderaan dan koleksi', bank: 'Simpanan dan pinjaman', saham: 'Pelaburan', pendapatan: 'Gaji dan belanja bulanan' };
+        Array.prototype.forEach.call(seg.querySelectorAll('[data-kw="tab"]'), function (b) {
+          var id = b.getAttribute('data-id'), m = EMOJI.exec(b.textContent.trim()), bil = b.querySelector('i'), nm = (bil ? b.textContent.replace(bil.textContent, '') : b.textContent).trim().replace(EMOJI, ''), buka = on && b.classList.contains('is-on'), w = elem('div', id === 'sprm' ? 'ss-b ss-tabw' : 'ss-sub ss-tabw');
+          if (b.classList.contains('is-on')) { akt = id; }
+          b.className = 'ss-tab'; b.removeAttribute('role'); b.removeAttribute('aria-selected'); b.setAttribute('aria-expanded', String(buka)); b.innerHTML = '<span class="ss-i" aria-hidden="true">' + (m ? m[1] : '📌') + '</span><span class="ss-t"><b><span>' + nm + '</span>' + (bil ? ' <span class="ss-n" data-i18n-skip>' + bil.textContent + '</span>' : '') + '</b>' + (id === 'sprm' ? (SP ? '<small><span>Risiko SPRM</span> <span data-i18n-skip>' + Math.round(SP.risiko(p)) + ' / 100</span></small>' : '') : kecil(KT[id] || '')) + '</span><span class="ss-a" aria-hidden="true">' + (buka ? '▴' : '›') + '</span>';
+          w.appendChild(b); if (buka) { var pj = elem('div', 'ss-tabi'); pj.appendChild(isi); w.appendChild(pj); } if (id === 'sprm') { bal.integriti = w; } else { wang.push(w); }
+        });
+        wang.sort(function (x, y) { var o = ['pendapatan', 'bank', 'saham', 'aset'], q = function (z) { return o.indexOf(z.querySelector('[data-kw="tab"]').getAttribute('data-id')); }; return q(x) - q(y); });
+        var dw = petak('peribadi:k-wang', '💰', 'Wang dan harta', r ? kecil(rm(r.bersih), true) : '', wang, on && akt !== 'sprm'); dw.setAttribute('data-lipat', 'pf-harta'); if (lencana) { dw.querySelector('summary .ss-t b').appendChild(lencana); dw.open = true; }
+        bal.appendChild(dw); if (bal.integriti) { bal.appendChild(bal.integriti); } letak.push(bal); harta.remove();
+      }
+      if (der.length && seg) { der.forEach(function (x) { var h = x.querySelector('h3'); if (x.id === 'kad-belanja' && h) { x.setAttribute('data-ss-t', 'Derma dan hidup mewah'); } pn.appendChild(x); }); der = der.map(function (x) { var b = baris(x, 'peribadi', false); seragam(b, x.id); return b; }); letak.push(petak('peribadi:k-derma', '💚', 'Derma, gaya hidup dan keselamatan', kecil('Bantu rakyat, belanja mewah, pengawal'), der)); }
+    }
+    letak.forEach(function (x) { pn.appendChild(x); });
+  }
+  function keluarga(pn, p) {
+    var s = pn.querySelector(':scope > .kl-kad'); if (!s || !s.querySelector(':scope > .kl-h')) { return; } var KL = W.MyPolitikKeluarga, kk = KL.keadaan(p), bil = kk.anak ? kk.anak.length : 0, G = [
+      { id: 'pasangan', i: '💍', t: 'Pasangan dan agama', r: /Pasangan|Agama/, n: kk.pasangan ? kecil(kk.pasangan.nama, true) : kecil('Bujang') },
+      { id: 'anak', i: '🧒', t: 'Anak', r: /Anak/, n: '<small><span data-i18n-skip>' + bil + '</span> <span>orang</span></small>' },
+      { id: 'ibubapa', i: '🧓', t: 'Ibu bapa dan adik-beradik', r: /Ibu bapa/, n: '' },
+      { id: 'harta', i: '🏦', t: 'Harta, amanah dan pilihan keluarga', r: /Harta|Rumah tangga/, n: '' }], kini = null, akhir = s;
+    Array.prototype.slice.call(s.children).forEach(function (x) { if (x.classList.contains('kl-h')) { var tx = x.textContent; kini = G.filter(function (g) { return g.r.test(tx); })[0] || kini || G[3]; } if (kini) { (kini.l = kini.l || []).push(x); } });
+    var kp = pn.querySelector(':scope > .kp2-kad');
+    G.forEach(function (g) {
+      if (!g.l && !(g.id === 'harta' && kp)) { return; } var b = elem('section', 'card kl-kad'), h = (g.l || []).filter(function (x) { return x.classList.contains('kl-h'); }); if (h.length === 1) { h[0].hidden = true; } (g.l || []).forEach(function (x) { b.appendChild(x); });
+      var isi = g.l ? [b] : []; if (g.id === 'harta' && kp) { isi.push(kp); } var d = petak('keluarga:k-' + g.id, g.i, g.t, g.n, isi); akhir.parentNode.insertBefore(d, akhir.nextSibling); akhir = d;
+    });
+    if (s.children.length <= 1) { s.remove(); } var dn = pn.querySelector(':scope > [data-lipat="pf-dinasti"]'); if (dn) { barisLipat(dn, 'pf-dinasti'); }
+  }
+  function pencapaian(pn, p) {
+    var s = pn.querySelector('.lipat__isi .pc-kat'); if (!s) { return; } s = s.parentNode; var UI = W.NusaPencapaian_UI, hp = UI && UI.hampir ? UI.hampir(p) : null, pertama = s.querySelector('.pc-kat'), kats = Array.prototype.slice.call(s.querySelectorAll('.pc-kat')), satu = kats.length === 1;
+    Array.prototype.forEach.call(s.querySelectorAll('.pc-c'), function (b) { if (!/^(semua|kunci)$/.test(b.getAttribute('data-pc-kat')) && !b.classList.contains('is-on')) { b.hidden = true; } });
+    if (hp) { var z = elem('button', 'ss-dekat', '<span class="ss-i" aria-hidden="true">⭐</span><span class="ss-t"><b>Paling hampir</b><small><span>' + W.NusaAsas.esc(hp.d.nama) + '</span>: <span>' + W.NusaAsas.esc(hp.kem) + '</span></small></span><span class="ss-k">Lihat</span>'); z.type = 'button'; z.setAttribute('data-ss-dekat', hp.d.id); s.insertBefore(z, pertama); }
+    kats.forEach(function (h) {
+      var l = [], x = h.nextElementSibling, m = /(\d+) \/ (\d+)/.exec(h.textContent), nm = h.querySelector('span'), ik = EMOJI.exec(h.textContent.trim()); while (x && x.classList.contains('pc-kad')) { l.push(x); x = x.nextElementSibling; }
+      var baru = l.some(function (y) { return y.querySelector('.pc-baru'); }), d = petak('pencapaian:' + kunci(nm.textContent), ik ? ik[1] : '🏆', nm.innerHTML + (baru ? ' <span class="ss-n">Baharu</span>' : ''), m ? '<small data-i18n-skip>' + m[1] + ' / ' + m[2] + '</small><i class="ss-pg" aria-hidden="true"><i style="width:' + Math.round(m[1] / m[2] * 100) + '%"></i></i>' : '', l, satu); s.insertBefore(d, h); h.remove();
+    });
+  }
+  D.addEventListener('click', function (ev) {
+    var t = ev.target && ev.target.closest ? ev.target : null, b = t && t.closest('.ss-tab'); if (b) { simpan('peribadi:kw', !(ev.isTrusted && b.getAttribute('aria-expanded') === 'true')); return; }
+    b = t && t.closest('[data-ss-dekat]'); if (b) { var e = D.querySelector('[data-pc-id="' + b.getAttribute('data-ss-dekat') + '"]'); if (e) { W.NusaSusun.buka(e); e.scrollIntoView({ block: 'center' }); } }
+  }, true);
   function anakKad(el) { return Array.prototype.filter.call(el.children, function (x) { return x.tagName === 'SECTION' && x.classList.contains('card'); }); }
   function kemas(el, tab, p) {
-    datang(p); if (tab !== 'tindakan') { return; }
+    datang(p); if (tab === 'profil' && !auto() && p) { try { profil(el, p); } catch (eP) { if (W.console) { W.console.error('[susun profil]', eP); } } } if (tab !== 'tindakan') { return; }
     var sg = el.querySelector('.tn-segera');
     if (sg) {
       var l = anakKad(sg), n = 0; l.forEach(function (k) { if (baris(k, 'segera', n === 0 && !telefon())) { n++; } });
@@ -671,6 +736,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.64', t:'2027-01-02', r:['Profil lebih kemas','A tidier Profile'], b:[ { i:'👤', w:1, ke:'profil:peribadi', t:['Peribadi dan Keluarga lebih ringkas','Shorter Personal and Family'], d:['Kad panjang kini menjadi baris yang boleh dibuka. Semua fungsi lama masih ada.','Long cards are now rows you can open. Every old function is still there.'] }, { i:'⭐', w:2, ke:'profil:pencapaian', t:['Pencapaian paling hampir','Your closest achievement'], d:['Lihat terus pencapaian yang paling hampir anda capai.','See at once which achievement you are closest to.'] } ], f:[] },
     { v:'v17.63', t:'2027-01-02', r:['Permulaan lebih mudah untuk watak baharu','An easier start for new characters'], b:[ { i:'🌱', w:1, t:['Permulaan berperingkat','Step-by-step start'], d:['Watak baharu bermula dengan tiga tab. Bahagian lain dibuka sedikit demi sedikit.','New characters start with three tabs. Other parts open gradually.'] } ], f:[['Pemain baharu kini diberitahu tentang pemilihan parti sebelum undian bermula.','New players are now told about party elections before voting starts.'],['Simpanan sedia ada tidak berubah.','Existing saves are unchanged.']] },
     { v:'v17.62', t:'2027-01-02', r:['Tukar bulan lebih laju','Faster month change'], b:[], f:[['Tukar bulan kini kira-kira tiga kali lebih laju, terutama dalam kerjaya yang panjang.','Advancing a month is now about three times faster, especially in long careers.'],['Setiap bulan disimpan sekali gus, jadi storan telefon kurang dibebani.','Each month is saved in one go, which is lighter on phone storage.'],['Tulisan pada butang Media Sosial tidak lagi terlalu rapat.','Text on the Social Media buttons is no longer cramped.']] },
     { v:'v17.61', t:'2027-01-02', r:['Permainan dibuka lebih cepat','The game opens faster'], b:[], f:[['Skrip permainan digabungkan, jadi halaman memuat 68 fail dan bukan lebih 400.','Game scripts are bundled, so the page loads 68 files instead of over 400.']] },

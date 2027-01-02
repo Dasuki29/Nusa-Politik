@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.64 (2027-01-02)
+Mockup v17-profil-dikemas dipersetujui.
+- js/susun.js: `profil()`; Peribadi (5 baris), Keluarga (4 baris) dan Pencapaian (mengikut kategori) disusun sebagai baris. Kad asal dipindahkan, bukan ditulis semula.
+- js/pencapaian-ui.js: `hampir()`, pencapaian yang paling hampir siap.
+- Ujian: tools/ujian-profil-kemas.js.
+
 ## v17.63 (2027-01-02)
 Mockup v17-permulaan-berperingkat dipersetujui.
 - js/peringkat.js, js/peringkat-ui.js: watak baharu (p.mulaan, ditetapkan oleh borang pendaftaran) bermula dengan Peta, Tindakan (Utama) dan Profil. Kumpulan lain dibuka pada bulan 2, 3 (atau 6), 5, dan semuanya selepas jawatan pertama atau setahun.
