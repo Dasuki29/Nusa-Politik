@@ -751,14 +751,14 @@
     function jenisLabel() { return (st.mode === 'bahagian' && st.metrik === 'sokongan') ? 'lobi' : 'sokongan'; }
     function tahapNod(nod) {
       if (st.metrik === 'sentimen') { return tahapSentimen(nod); }
-      if (st.metrik === 'peluang') { var ip = indeksPeluang(nod); return { indeks: ip, label: 'Peluang ' + PELUANG_LABEL[ip].toLowerCase(), warna: PELUANG_WARNA[ip] }; }
+      if (st.metrik === 'peluang') { var ip = indeksPeluang(nod); return { indeks: ip, label: 'Kesan lobi ' + PELUANG_LABEL[ip].toLowerCase(), warna: PELUANG_WARNA[ip] }; }
       if (st.metrik === 'perwakilan') { var iw = tahapIndeks(skorWakil(nod)); return { indeks: iw, label: PERWAKILAN_LABEL[iw] + ' perwakilan', warna: PERWAKILAN_WARNA[iw] }; }
       if (st.metrik === 'kerusi') { var k = nod.kekuatan, ik = k < 36 ? 0 : k < 43 ? 1 : k < 50 ? 2 : k < 58 ? 3 : 4; return { indeks: ik, label: KERUSI_LABEL[ik], warna: SENTIMEN_WARNA[ik] }; }
       if (st.metrik === 'sayap' || st.metrik === 'pemain') { return tahapLapisan(nod); }
       return tahapSokongan(nilaiMetrik(nod), nod.tahap === 'bahagian' ? jenisLabel() : 'sokongan');
     }
     function jenisMetrikLabel() {
-      return st.metrik === 'peluang' ? 'Peluang' : st.metrik === 'perwakilan' ? 'Perwakilan' : st.metrik === 'kerusi' ? 'Kerusi PRU' : st.metrik === 'sentimen' ? 'Sentimen Undi' : st.metrik === 'sayap' ? 'Kawasan Sayap' : st.metrik === 'pemain' ? 'Kawasan Pemain'
+      return st.metrik === 'peluang' ? 'Kesan lobi' : st.metrik === 'perwakilan' ? 'Perwakilan' : st.metrik === 'kerusi' ? 'Kerusi PRU' : st.metrik === 'sentimen' ? 'Sentimen Undi' : st.metrik === 'sayap' ? 'Kawasan Sayap' : st.metrik === 'pemain' ? 'Kawasan Pemain'
         : st.metrik === 'kekuatan' ? 'Kekuatan Parti' : (st.mode === 'bahagian' ? 'Sokongan Perwakilan' : 'Sokongan Anda');
     }
 
@@ -956,7 +956,7 @@
     }
 
     /** v14.9 (audit peta): 5 lapisan (butang di desktop, dropdown di telefon) menggantikan 3 metrik, 3 lapisan, rantau dan WP. */
-    function lapisanDefs() { return [['peluang', '🎯 Peluang'], ['sokongan', st.mode === 'bahagian' ? '💪 Sokongan Perwakilan' : '💪 Sokongan Anda'], ['kekuatan', '🏛️ Kekuatan Parti'], ['perwakilan', '🗳️ Perwakilan'], ['kerusi', '📍 Kerusi PRU']].filter(function (x) { return x[0] !== 'perwakilan' || !pemainBebas(); }); }
+    function lapisanDefs() { return [['peluang', '🎯 Kesan lobi'], ['sokongan', st.mode === 'bahagian' ? '💪 Sokongan Perwakilan' : '💪 Sokongan Anda'], ['kekuatan', '🏛️ Kekuatan Parti'], ['perwakilan', '🗳️ Perwakilan'], ['kerusi', '📍 Kerusi PRU']].filter(function (x) { return x[0] !== 'perwakilan' || !pemainBebas(); }); }
     /** v16.74 (baris 268): ahli Bebas tiada undi perwakilan parti. */
     function pemainBebas() { var P = root.MyPolitikPRU, q = S && S.loadPlayer ? S.loadPlayer() : null; return !!(q && P && P.dipecat && P.dipecat(q)); }
     function renderToolbar() {
@@ -979,7 +979,7 @@
     function renderLegend() {
       if (st.metrik === 'peluang' || st.metrik === 'perwakilan' || st.metrik === 'kerusi') {           // v14.9
         var lb = st.metrik === 'peluang' ? PELUANG_LABEL : st.metrik === 'perwakilan' ? PERWAKILAN_LABEL : KERUSI_LABEL, wr = st.metrik === 'peluang' ? PELUANG_WARNA : st.metrik === 'perwakilan' ? PERWAKILAN_WARNA : SENTIMEN_WARNA;
-        var nota = st.metrik === 'peluang' ? 'Di mana Lobi / Ziarah paling berkesan: sokongan rendah, ramai ahli, dekat kawasan anda.' : st.metrik === 'perwakilan' ? 'Bilangan perwakilan (undi pemilihan parti) berbanding kawasan lain.' : 'Anggaran status kerusi daripada Kekuatan Parti.';
+        var nota = st.metrik === 'peluang' ? 'Bukan peluang menang. Di mana Lobi / Ziarah paling berkesan: sokongan rendah, ramai ahli, dekat kawasan anda.' : st.metrik === 'perwakilan' ? 'Bilangan perwakilan (undi pemilihan parti) berbanding kawasan lain.' : 'Anggaran status kerusi daripada Kekuatan Parti.';
         $legend.innerHTML = '<strong style="color:var(--mpm-tx)">' + jenisMetrikLabel() + ':</strong>' + lb.map(function (l, i) { return '<span><i style="background:' + wr[i] + '"></i>' + l + '</span>'; }).join('') +
           (rumah0.cawangan ? '<span>★ Kawasan anda</span>' : '') + '<span class="mpm-legend-nota">' + nota + '</span>' + legendKrisis();
         return;
@@ -1525,7 +1525,7 @@
         nod.tahap === 'bahagian' ? '<button type="button" class="mpm-btn mpm-btn--zum" data-act="drill">' + (tanpaDun(nod) ? '🔍 Zum masuk: Cawangan' : '🔍 Zum masuk: DUN') + '</button>' :
         nod.tahap === 'dun' && !SW && !tanpaDun(nod.bahagian) && !(st.mode === 'pdm' && st.pdmDun === nod.id) ? '<button type="button" class="mpm-btn mpm-btn--zum" data-act="drill">🔍 Buka peta DUN ini</button>' : '';   // v14.25
       var ipl = indeksPeluang(nod), kL = TINDAKAN.lobi.bonus[nod.tahap], kJ = TINDAKAN.jelajah.bonus[nod.tahap];   // v14.9: Peluang
-      var peluangH = '<p class="mpm-peluang"><span class="mpm-chip" style="background:' + PELUANG_WARNA[ipl] + ';color:#111">🎯 Peluang ' + PELUANG_LABEL[ipl].toLowerCase() + '</span>' +
+      var peluangH = '<p class="mpm-peluang"><span class="mpm-chip" style="background:' + PELUANG_WARNA[ipl] + ';color:#111">🎯 Kesan lobi ' + PELUANG_LABEL[ipl].toLowerCase() + '</span>' + (nod.sokongan >= 65 && ipl <= 1 ? '<small>Sokongan di sini sudah tinggi; lobi lebih berkesan di kawasan lain.</small>' : '') +
         (kL ? '<small>Lobi +' + kL + ' · Ziarah +' + kJ + ' mata sokongan</small>' : '') + '</p>';
 
       $panel.innerHTML = '<h3>' + esc(nod.nama) + (rm ? ' <span title="Kawasan anda" style="color:var(--mpm-gold)">★</span>' : '') + '</h3><p class="mpm-sub">' + esc(sub) + '</p>' +

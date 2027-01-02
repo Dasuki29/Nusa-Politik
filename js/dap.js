@@ -58,7 +58,7 @@
     /* v13.38: Fasa 2 (ANDAIAN angka permainan) */
     MESYUARAT: { bulan: 4, ahli: 30, majoriti: 16, naibMin: 6, lobiAP: 1, lobiMYR: 500, lobiMaks: 3, lobiPeluang: 0.6, belumSokong: 0.4 },
     SASARAN: { presiden: 'Setiausaha Agung', timbalan_presiden: 'Pengerusi Kebangsaan', naib_presiden: 'Naib Pengerusi Kebangsaan' },
-    PENCALONAN: { perlu: 2, ap: 1, bulanAkhir: 2, tahunAhli: 2 },
+    PENCALONAN: { perlu: 2, ap: 1, kali: 2, pasti: 70, bulanAkhir: 2, tahunAhli: 2 },
     HUB: { asas: 50, ahliJTP: 10, caruman: 0.5, lobi: 1, hukum: -10, integritiRendah: -1, calon: 0.15 },
     CARUMAN: { kadar: 0.25 }, SA_PENGGAL: 3, TANGGUH_BULAN: 24,
     /* ANDAIAN: peratus kerusi DUN blok kerajaan (PH + rakan Kerajaan Perpaduan) asas setiap negeri (kod negeri data peta), dipermudahkan. */
@@ -214,17 +214,17 @@
     if (!adalah(p)) { return { boleh: false, sebab: 'Hanya untuk DAP.' }; }
     if (!adalahTahunPemilihan(p, p.tahun) || (parseInt(p.bulan, 10) || 1) > CONFIG.PENCALONAN.bulanAkhir) { return { boleh: false, sebab: 'Pencalonan Cawangan dikumpul pada bulan 1 hingga 2 tahun Kongres (seterusnya ' + tahunSeterusnya(p, (parseInt(p.bulan, 10) || 1) > CONFIG.PENCALONAN.bulanAkhir ? p.tahun + 1 : p.tahun) + ').' }; }
     if (pencalonan(p) >= CONFIG.PENCALONAN.perlu) { return { boleh: false, sebab: 'Pencalonan sudah mencukupi.' }; }
-    var m = st(p); if (m.pencalonan && m.pencalonan.bulan === idxP(p)) { return { boleh: false, sebab: 'Pencalonan sudah dicuba bulan ini.' }; }
+    var m = st(p); if (m.pencalonan && m.pencalonan.bulan === idxP(p) && (m.pencalonan.kali || 1) >= CONFIG.PENCALONAN.kali) { return { boleh: false, sebab: 'Pencalonan sudah dicuba bulan ini.' }; }
     if ((Number(p.ap) || 0) < CONFIG.PENCALONAN.ap) { return { boleh: false, sebab: 'Mata Tindakan (AP) tidak mencukupi.' }; }
     return { boleh: true, sebab: '' };
   }
   function kumpulPencalonan(o) {
     var p = S().loadPlayer(), s0 = statusPencalonan(p); if (!s0.boleh) { return { ok: false, ralat: s0.sebab }; }
-    var m = st(p), Y = parseInt(p.tahun, 10), sb = sokonganBahagian(p)[kodPL(p)] || CONFIG.PUSAT.sendiri, r = (o && o.rng) || S().rngBerbenih(hash(String(p.id) + '|calon|' + idxP(p)));
+    var m = st(p), Y = parseInt(p.tahun, 10), sb = sokonganBahagian(p)[kodPL(p)] || CONFIG.PUSAT.sendiri, r = (o && o.rng) || S().rngBerbenih(hash(String(p.id) + '|calon|' + idxP(p) + (m.pencalonan && m.pencalonan.bulan === idxP(p) ? '|' + (m.pencalonan.kali || 1) : '')));
     if (!m.pencalonan || m.pencalonan.tahun !== Y) { m.pencalonan = { tahun: Y, n: 0 }; }
-    var dapat = r() * 100 < sb; if (dapat) { m.pencalonan.n++; } m.pencalonan.bulan = idxP(p);
+    var dapat = sb >= CONFIG.PENCALONAN.pasti || r() * 100 < sb; if (dapat) { m.pencalonan.n++; } m.pencalonan.kali = m.pencalonan.bulan === idxP(p) ? (m.pencalonan.kali || 1) + 1 : 1; m.pencalonan.bulan = idxP(p);   // v17.66 (baris 483): dua cubaan sebulan; sokongan tinggi pasti berjaya
     var x = simpan(p, m, { ap: -CONFIG.PENCALONAN.ap }, { kira: true, tindakan: 'dap_calon', nama: 'Kumpul pencalonan Cawangan untuk JTP' });
-    return x.ok ? { ok: true, dapat: dapat, mesej: dapat ? 'Satu Cawangan mencalonkan anda ke JTP. Pencalonan: ' + pencalonan(S().loadPlayer()) + ' / 2.' : 'Cawangan yang didekati belum bersedia mencalonkan anda. Cuba lagi bulan depan.' } : { ok: false, ralat: x.ralat };
+    return x.ok ? { ok: true, dapat: dapat, mesej: dapat ? 'Satu Cawangan mencalonkan anda ke JTP. Pencalonan: ' + pencalonan(S().loadPlayer()) + ' / 2.' : 'Cawangan yang didekati belum bersedia mencalonkan anda. Naikkan sokongan Bahagian anda.' } : { ok: false, ralat: x.ralat };
   }
   /** Mesyuarat Pertama JTP: dibuka bulan 4 tahun Kongres bagi pemain yang memegang Ahli JTP dimenangi tahun itu. */
   function mesyuarat(p) { var m = st(p); return m.jtp && m.jtp.tahun === parseInt(p.tahun, 10) ? m.jtp : null; }

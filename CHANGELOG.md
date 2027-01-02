@@ -1,5 +1,15 @@
 # Catatan Perubahan
 
+
+## v17.66 (2027-01-02)
+Pepijat daripada helaian maklum balas (baris 477 hingga 535).
+- js/lompat.js: `KEKAL` kini termasuk sosial, agama, ibadah, sakit, kjt, pencen, blj dan nkt (487). js/parti-sendiri.js dan js/parti-tamat.js menggunakan senarai yang sama.
+- js/keluarga.js: `namaIkutBapa()`, `selarasCucu()` (501, 535), `kerjayaIbuBapa()` (519). Simpanan lama dibetulkan sekali; nama dalam log tidak diubah.
+- js/wakil.js: `orangPilihan()` memberi kerusi kepada calon pilihan Presiden yang menang; jumlah kerusi kekal (512).
+- js/usul-mp.js: `persekutuan()` (518). js/prk-luar.js: kerusi DUN sebenar, kerusi MP pemain dikecualikan (490, 516).
+- js/paparan.js: DUN Sarawak bagi parti bukan Sarawak = GPS dan parti kecil (488).
+- js/pendapatan.js (495, 534, 536), js/dap.js (483), js/pencapaian.js (477), js/pendidikan.js (522), js/map.js (533), js/kln.js dan js/diplomatik.js (485).
+
 ## v17.65 (2027-01-02)
 Mockup v17-bulan-ini dipersetujui.
 - js/bulan-ini-ui.js: kad "Bulan ini" (perkara menunggu daripada NusaPapan.tugas, kemudian cadangan ikut Stres, IP untuk bertanding dan sokongan paling lemah). Jalur mesyuarat / pencalonan di atas tab Tindakan disembunyikan apabila kad ini dipaparkan.

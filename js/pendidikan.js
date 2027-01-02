@@ -150,7 +150,7 @@
   function doktorPerubatan(d) { return (d.ijazah || []).some(function (x) { return x.bidang === 'perubatan' && x.tahap === 'ijazah' && !x.kilang; }); }
   function dr(p) { var d = getPendidikan(p); return d.tahap === 'phd' || doktorPerubatan(d); }
   /* v16.81 (baris 317), v16.84 (baris 328): gelaran profesional selepas lulus ujian. ANDAIAN: umur, bayaran dan peluang ialah angka permainan; badan pendaftar sebenar mempunyai syarat sendiri. */
-  var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03, glc: { padan: 0.1, lain: 0.04 }, papar: 2 };
+  var IR = { ap: 3, myr: 3000, umur: 26, tunggu: 6, asas: 55, tahap: { sarjana: 10, phd: 15 }, kerja: 15, cuba: 5, maks: 90, ip: 10, reputasi: 2, lobi: 0.03, glc: { padan: 0.1, lain: 0.04 }, papar: 4 };
   var PROF = [
     { kod: 'ar', awal: 'Ar.', ikon: '🏛️', nama: 'Arkitek profesional', bidang: ['bina'], kerja: 'arkitek', glc: ['hartanah'], kategori: 'infra' },
     { kod: 'ir', awal: 'Ir.', ikon: '📐', nama: 'Jurutera profesional', bidang: ['jurutera'], kerja: 'jurutera', glc: ['pengangkutan', 'teknologi'], kategori: 'infra' },

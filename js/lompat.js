@@ -45,7 +45,9 @@
   var SENARAI = ['UMNO', 'MCA', 'MIC', 'PPP', 'PBRS', 'PAS', 'PKR', 'DAP', 'PBB', 'PRS', 'SUPP', 'PDP', 'BERJASA', 'PSM', 'BERSAMA', 'MUDA', 'PEJUANG', 'GAGASAN', 'PBS', 'UPKO', 'LDP', 'PHRS', 'PCS', 'WARISAN', 'AMANAH', 'BERSATU'];
   var KEKAL = ['nama', 'berita', 'kerabat', 'tahun', 'bulan', 'myr', 'ap', 'stress', 'kesihatan', 'settings', 'pendidikan', 'careerBackground', 'pro', 'harta', 'log', 'dicipta', 'gelaran', 'jawatanTertinggi', 'tamat',
     // v14.54 (audit Lompat Parti): rekod peribadi yang sebelum ini hilang apabila lompat parti
-    'kw', 'pendapatan', 'keluarga', 'dinasti', 'riwayat', 'sprm', 'rehat', 'sampingan', 'komuniti', 'senat', 'duta', 'media', 'pemerintah'];   // v16.73 (baris 256): sejarah PM / MB kekal
+    'kw', 'pendapatan', 'keluarga', 'dinasti', 'riwayat', 'sprm', 'rehat', 'sampingan', 'komuniti', 'senat', 'duta', 'media', 'pemerintah',
+    'sosial', 'agama', 'ibadah', 'sakit', 'kjt', 'pencen', 'blj', 'nkt'];   // v17.66 (baris 487): akaun media sosial dan rekod peribadi kekal apabila bertukar parti atau menubuhkan parti
+    // v16.73 (baris 256): sejarah PM / MB kekal
   var IMEJ_LOMPAT = 10;                                                    // v14.54: Imej Awam -10 (Persepsi Negatif +10) kecuali dipecat
 
   function aktifDi(kod, negeri) {

@@ -736,6 +736,17 @@
 })(typeof globalThis !== 'undefined' ? globalThis : (typeof self !== 'undefined' ? self : this), function () {
   'use strict';
   return [
+    { v:'v17.66', t:'2027-01-02', r:['Pembetulan pepijat daripada maklum balas pemain.','Bug fixes from player feedback.'], b:[], f:[
+      ['Akaun media sosial kekal apabila anda menubuhkan atau bertukar parti.','Your social media account stays when you found or change party.'],
+      ['Nama cucu dan anak waris ikut nama bapa sebenar.','Grandchildren and heirs\' children now carry their real father\'s name.'],
+      ['Calon pilihan anda yang menang muncul dalam senarai Ahli Parlimen dan ADUN.','Your winning candidates now appear in the MP and assemblymember lists.'],
+      ['MB dan EXCO tidak lagi hilang jawatan kerana usul di Parlimen.','MBs and EXCO members no longer lose office over a motion in Parliament.'],
+      ['PRK tidak lagi diadakan di kerusi anda sendiri, dan PRK DUN menggunakan kerusi sebenar.','By-elections no longer happen in your own seat, and state ones use real seats.'],
+      ['DUN Sarawak memaparkan GPS untuk parti luar Sarawak.','The Sarawak assembly shows GPS for parties from outside Sarawak.'],
+      ['Pendapatan media sosial disenaraikan dalam penyata bulanan.','Social media income is listed in the monthly statement.'],
+      ['DAP: dua cubaan pencalonan JTP sebulan; sokongan 70% ke atas pasti berjaya.','DAP: two CEC nomination attempts a month; 70% support or more always succeeds.'],
+      ['Pencapaian Bajet Diluluskan, gelaran Gs. dan pekerjaan ibu bapa waris dibetulkan.','Budget Passed achievement, the Gs. title and heirs\' parents\' occupations are fixed.'],
+      ['Peta: "Peluang" kini "Kesan lobi" supaya tidak disangka peluang menang.','Map: "Opportunity" is now "Lobbying effect", so it is not mistaken for your chance of winning.']] },
     { v:'v17.65', t:'2027-01-02', r:['Kad Bulan ini: tiga perkara paling penting','This month card: three things that matter most'], b:[ { i:'📌', w:1, ke:'tindakan:utama', t:['Apa patut saya buat bulan ini?','What should I do this month?'], d:['Kad baharu di tab Tindakan memberi tiga cadangan, setiap satu dengan sebab dan butang terus.','A new card in the Actions tab gives three suggestions, each with a reason and a direct button.'] } ], f:[['Nama bulan dalam Akan datang kini diterjemah ke Bahasa Inggeris.','Month names in Coming soon are now translated.']] },
     { v:'v17.64', t:'2027-01-02', r:['Profil lebih kemas','A tidier Profile'], b:[ { i:'👤', w:1, ke:'profil:peribadi', t:['Peribadi dan Keluarga lebih ringkas','Shorter Personal and Family'], d:['Kad panjang kini menjadi baris yang boleh dibuka. Semua fungsi lama masih ada.','Long cards are now rows you can open. Every old function is still there.'] }, { i:'⭐', w:2, ke:'profil:pencapaian', t:['Pencapaian paling hampir','Your closest achievement'], d:['Lihat terus pencapaian yang paling hampir anda capai.','See at once which achievement you are closest to.'] } ], f:[] },
     { v:'v17.63', t:'2027-01-02', r:['Permulaan lebih mudah untuk watak baharu','An easier start for new characters'], b:[ { i:'🌱', w:1, t:['Permulaan berperingkat','Step-by-step start'], d:['Watak baharu bermula dengan tiga tab. Bahagian lain dibuka sedikit demi sedikit.','New characters start with three tabs. Other parts open gradually.'] } ], f:[['Pemain baharu kini diberitahu tentang pemilihan parti sebelum undian bermula.','New players are now told about party elections before voting starts.'],['Simpanan sedia ada tidak berubah.','Existing saves are unchanged.']] },

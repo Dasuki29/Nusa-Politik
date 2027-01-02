@@ -47,7 +47,7 @@
       if (r() < C.lawatan * (0.5 + baik)) { m.hubungan[bl.kod] = clamp(m.hubungan[bl.kod] + C.hub, 0, 100); st(baik > 0.6 ? 1 : 0); tambahLog(x, p, 'Lawatan rasmi: ' + bl.nama, m.diplomaticStanding - s0, C.hub); }
       if (b === C.pbb && !pm) { s0 = m.diplomaticStanding; var u = r() < baik ? 4 : 1; st(u); tambahLog(x, p, 'Ucapan di PBB', m.diplomaticStanding - s0, 0); }
       if (b === 5 && !pm) { s0 = m.diplomaticStanding; var j = r() < 0.3 + baik * 0.6; m.hubungan.asean = clamp(m.hubungan.asean + (j ? C.sidang : -2), 0, 100); st(j ? 3 : -1); tambahLog(x, p, 'Sidang Kemuncak ASEAN', m.diplomaticStanding - s0, j ? C.sidang : -2); }
-      if (r() < C.isu) { s0 = m.diplomaticStanding; if (r() < baik) { st(2); tambahLog(x, p, 'Pendirian tegas dalam isu antarabangsa', m.diplomaticStanding - s0, 0); } else { st(-3); bl = KL().BLOK[Math.floor(r() * 4)]; m.hubungan[bl.kod] = clamp(m.hubungan[bl.kod] - 5, 0, 100); tambahLog(x, p, 'Isu antarabangsa diabaikan', m.diplomaticStanding - s0, -5); } }
+      if (r() < C.isu) { s0 = m.diplomaticStanding; if (r() < baik) { st(2); tambahLog(x, p, 'Pendirian tegas dalam isu antarabangsa', m.diplomaticStanding - s0, 0); } else { st(-3); bl = KL().BLOK[Math.floor(r() * 4)]; m.hubungan[bl.kod] = clamp(m.hubungan[bl.kod] - 5, 0, 100); tambahLog(x, p, 'Wisma Putra lambat bertindak dalam isu antarabangsa', m.diplomaticStanding - s0, -5); } }
     }
     var n = Math.round(m.diplomaticStanding); if (x.tahun !== p.tahun) { x.lalu = x.kini === undefined ? n : x.kini; x.tahun = p.tahun; x.kini = n; } x.puncak = Math.max(Number(x.puncak) || 0, sendiri || pm ? n : 0);
     if (n >= CONFIG.TINGGI && b % 3 === 0 && memerintah(p)) { patch = ubahPop(p, 1); }

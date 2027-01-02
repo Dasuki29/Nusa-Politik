@@ -48,6 +48,8 @@
     var G = PG(), pm = null; try { pm = G.kini(p).pm; } catch (e) { pm = null; } var l = [{ id: 'pm', portfolio: 'Perdana Menteri', nama: pm ? pm.nama : '', skor: null }];
     var m = RP() ? RP().menteri(p).filter(function (x) { return !x.anda; }).sort(function (a, b) { return a.skor - b.skor; }) : []; return l.concat(m.slice(0, 4).map(function (x, i) { return { id: x.portfolio, portfolio: x.portfolio, nama: x.nama, skor: x.skor, lemah: i === 0 }; }));
   }
+  /** v17.66 (baris 518): jawatan kerajaan persekutuan sahaja; MB dan EXCO dilantik di peringkat negeri, jadi usul di Parlimen tidak melucutkannya. */
+  function persekutuan(p) { var k = kab(p); return !!k.hasGovernmentRole && k.roleLevel !== 'MENTERI_BESAR' && k.roleLevel !== 'EXCO_NEGERI'; }
   /** Pecahan undi permulaan. */
   function mula(p, s, jenis) {
     var k = kiraan(p), pop = Number(kab(p).popularitiNasional) || 50, rp = RP() ? RP().getR(p) : null; if (rp && rp.papar) { pop = rp.papar.skor; }
@@ -59,7 +61,7 @@
   function binom(n, q, perlu) { if (perlu <= 0) { return 1; } if (perlu > n) { return 0; } var a = [1], i, j; for (i = 0; i < n; i++) { var b = [1]; a.push(0); for (j = 0; j <= i + 1; j++) { b[j] = (a[j] || 0) * (1 - q) + (j ? a[j - 1] * q : 0); } a = b; } return a.slice(perlu).reduce(function (x, y) { return x + y; }, 0); }
   function keadaan(p) {
     var h = halang(p), x = getU(p); if (h === null && !x.aktif) { return null; } var a = x.aktif, ap = Number(p.ap) || 0;
-    return { sebab: h || '', ap: ap, sasaran: a ? [] : sasaran(p), dalam: !!kab(p).hasGovernmentRole, aktif: a ? Object.assign({ peluang: Math.round(binom(a.belum, pUndi(p), CONFIG.AMBANG - a.sokong) * 100), habis: a.hari > CONFIG.HARI }, a) : null, sejarah: x.sejarah.slice().reverse(), CONFIG: CONFIG };
+    return { sebab: h || '', ap: ap, sasaran: a ? [] : sasaran(p), dalam: persekutuan(p), aktif: a ? Object.assign({ peluang: Math.round(binom(a.belum, pUndi(p), CONFIG.AMBANG - a.sokong) * 100), habis: a.hari > CONFIG.HARI }, a) : null, sejarah: x.sejarah.slice().reverse(), CONFIG: CONFIG };
   }
   function simpan(x, kesan, nama, patch) { var r = S().applyEffects(kesan || {}, { kiraTindakan: true, patch: Object.assign({ usulMP: x }, patch || {}), log: { tindakan: 'usul_mp', nama: nama, peringkat: 'ahli' } }); return r && r.ok ? { ok: true } : { ok: false, ralat: (r && r.ralat) || 'Gagal.' }; }
   function label(a) { return (a.jenis === 'percaya' ? 'Usul percaya' : 'Usul tidak percaya') + ' terhadap ' + a.portfolio; }
@@ -70,7 +72,7 @@
     var x = getU(p), r = rng(o), a = Object.assign({ sasaran: id, portfolio: s.portfolio, nama: s.nama, jenis: jenis, hari: 1 }, mula(p, s, jenis)); x.tahun = p.tahun;
     if (r() >= peluangSpeaker(id, jenis)) { x.sejarah = x.sejarah.concat([{ tahun: p.tahun, bulan: p.bulan, portfolio: s.portfolio, jenis: jenis, hasil: 'tolak' }]).slice(-8); var t = simpan(x, { ap: -ap }, label(a) + ': ditolak Speaker'); return t.ok ? { ok: true, terima: false, mesej: 'Speaker menolak usul anda. Cuba lagi tahun depan.' } : t; }
     x.aktif = a; var g = simpan(x, { ap: -ap }, label(a) + ' dikemukakan'); if (!g.ok) { return g; } var hilang = null;
-    if (jenis === 'tidak' && kab(p).hasGovernmentRole && KB().lucutJawatan) { hilang = KB().lucutJawatan('Anda mengemukakan usul terhadap kerajaan sendiri.'); }
+    if (jenis === 'tidak' && persekutuan(p) && KB().lucutJawatan) { hilang = KB().lucutJawatan('Anda mengemukakan usul terhadap kerajaan sendiri.'); }
     return { ok: true, terima: true, mesej: 'Speaker menerima usul anda. Kumpul undi dalam ' + CONFIG.HARI + ' hari.' + (hilang ? ' ' + hilang.mesej : ''), peristiwa: hilang ? [hilang] : [] };
   }
   function tindak(kod, o) {

@@ -2111,6 +2111,7 @@
     var sasD = 50 + (m.hubungan.barat - 50) * 0.3 + (m.hubungan.timur - 50) * 0.3 + (m.hubungan.asean - 50) * 0.2 + m.bonusDagang;
     m.tradeIndex = clamp(Math.round(m.tradeIndex + (sasD - m.tradeIndex) * 0.2), 0, 100);
     if (beku) { m.tradeIndex = clamp(m.tradeIndex + C.BEKU_DAGANG * beku, 0, 100); if (on) { d.rating += C.BEKU_RATING * beku; ev.push({ jenis: 'kabinet', mesej: beku + ' blok antarabangsa membekukan hubungan: dagangan ' + C.BEKU_DAGANG * beku + ', KPI ' + C.BEKU_RATING * beku + '.' }); } }
+    if (m.isu && !on) { m.isu = null; }   // v17.66 (baris 485): isu lama tidak lagi menolak mata selepas pemain meninggalkan Wisma Putra
     if (m.isu) { m.isu.bulan += 1; laras(m, { kedudukan: C.ISU_ABAI }); if (m.isu.bulan >= C.ISU_TAMAT) { if (on) { ev.push({ jenis: 'kabinet', mesej: 'Isu antarabangsa berlalu tanpa pendirian kerajaan.' }); } m.isu = null; } }
     else if (on && r() < C.ISU_PELUANG) { var ki = Object.keys(ISU), id = ki[Math.floor(r() * ki.length)]; m.isu = { id: id, bulan: 0 }; ev.push({ jenis: 'kabinet', mesej: 'Isu antarabangsa: ' + ISU[id].nama + '. Pilih pendirian di Pejabat Wisma Putra.' }); }
     if (m.konsular) {

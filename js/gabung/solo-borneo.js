@@ -2087,6 +2087,10 @@
     cuba(function () { var HN = modul('MyPolitikHonorarium', 'honorarium.js'), hn = HN ? HN.terima(p) : 0; if (hn) { tambah('gaji', 'Honorarium parti', hn); } });   // v17.41 (baris 464)
     cuba(function () { var GL = modul('MyPolitikGLC', 'glc.js'); var gg = GL && GL.gajiSemasa(p); if (gg) { tambah('gaji', 'Gaji jawatan GLC', gg.kasar); potong(gg); } });
     cuba(function () { var PN = modul('MyPolitikPencen', 'pencen.js'), b = PN && PN.bayaran(p); if (b && b.sendiri) { tambah('gaji', 'Pencen jawatan awam', b.sendiri); } if (b && b.waris) { tambah('gaji', 'Pencen terbitan keluarga', b.waris); } });   // v16.51
+    cuba(function () {                                                                                   // v17.66 (baris 495, 534, 536): media sosial
+      var SO = modul('MyPolitikSosial', 'sosial.js'); if (!SO || !p.sosial) { return; } var x = SO.getSO(p), ada = x.pengurus && (Number(p.myr) || 0) >= SO.CONFIG.PENGURUS.myr;
+      if (ada || x.akhirHantar === p.tahun * 12 + (parseInt(p.bulan, 10) || 1)) { tambah('kerjaya', 'Pendapatan media sosial', SO.pendapatan(p), 'ke dana peribadi'); } if (ada) { tambah('kos', 'Pengurus media sosial', -SO.CONFIG.PENGURUS.myr); }
+    });
     /* 3. kerjaya & sampingan (kewangan.js) */
     var KW = modul('MyPolitikKewangan', 'kewangan.js'), kw = KW && KW.getKW ? cuba(function () { return KW.getKW(p); }) : null, P = KW ? KW.CONFIG.PENDAPATAN : null;
     if (kw && P) {

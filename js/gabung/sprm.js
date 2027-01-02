@@ -909,6 +909,7 @@
     if (gov && k.roleLevel === 'TIMBALAN_PM') { buka('orang_nombor_dua'); }
     if (p.tpm && p.tpm.pemangku) { buka('pemangku_pm'); }
     if (p.ppm && p.ppm.bajet && Number(p.ppm.bajet.lulus) > 0) { buka('bajet_lulus'); }
+    if (gov && k.roleLevel === 'PERDANA_MENTERI' && ((p.dewan && p.dewan.sejarah) || []).some(function (z) { return z && z.jenis === 'bajet' && z.lulus; })) { buka('bajet_lulus'); }   // v17.66 (baris 477): bajet yang lulus melalui tab Dewan
     if (gov && Number(k.governanceRating) >= 90) { buka('tadbir_cemerlang'); }
     if (p.exco && p.exco.umum) { buka('barisan_exco'); }
     if (p.dr && p.dr.speaker && p.dr.speaker.jawatan === 'speaker') { buka('tuan_speaker'); }

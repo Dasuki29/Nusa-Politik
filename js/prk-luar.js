@@ -68,10 +68,15 @@
   }
   /** Nama kerusi PRK: Parlimen bernama (222 kerusi, kecuali kerusi pemain dan negeri yang tidak ditandingi parti); DUN bernombor. */
   function namaKerusi(p, dun, r, dari) {
-    if (dun) { var n = 1 + Math.floor(r() * 45), ng = p.kerusiNasional && p.kerusiNasional.dun && p.kerusiNasional.dun.negeri; return { nama: 'N.' + (n < 10 ? '0' : '') + n, negeri: ng || p.negeri || '' }; }
-    var U = root.MyPolitikPKRData, b = U && U.parlimen ? U.parlimen : null, sendiri = String(p.bahagian || '').toLowerCase();
+    if (dun) {
+      var ng = p.kerusiNasional && p.kerusiNasional.dun && p.kerusiNasional.dun.negeri, bilD = Number(ng && p.kerusiNasional.dun.jumlah) || 45, q = r(), Wd = modul('MyPolitikWakil', 'wakil.js'), wd = null; try { wd = Wd && dari ? Wd.wakilDUN(p) : null; } catch (e) { wd = null; }
+      var ld = wd ? wd.kerusi.filter(function (z) { return z.blok === dari && !z.anda && !z.ketua && !z.keluarga; }) : [], zd = ld[Math.floor(q * ld.length)];   // v17.66 (baris 490): kerusi sebenar yang dipegang blok itu
+      if (zd) { return { nama: zd.kod + ' ' + zd.nama, negeri: wd.negeri }; }
+      var n = 1 + Math.floor(q * bilD); return { nama: 'N.' + (n < 10 ? '0' : '') + n, negeri: ng || p.negeri || '' };
+    }
+    var U = root.MyPolitikPKRData, b = U && U.parlimen ? U.parlimen : null, Ps = modul('MyPolitikPRU', 'pru.js'), milikP = [p.bahagian].concat(Ps && Ps.semuaStatus ? Ps.semuaStatus(p).filter(function (s) { return s.jenis === 'MP'; }).map(function (s) { return s.kerusi; }) : []).map(function (x) { return String(x || '').replace(/^P\.\s?\d+\s*/, '').toLowerCase(); });   // v17.66 (baris 516): kerusi yang dipegang pemain sendiri dikecualikan
     var Pt = modul('MyPolitikPRU', 'pru.js'), Dn = D(); function negK(k) { return Dn && Dn.negeriDariKod ? Dn.negeriDariKod(k.replace(/^P\./, '')) : ''; }
-    var kod = b ? Object.keys(b).filter(function (k) { return String(b[k].n || '').toLowerCase() !== sendiri && (!Pt || Pt.bolehTanding(p.parti, k === 'P.166' ? 'Labuan' : negK(k))); }) : [];   // v17.21: 222 kerusi, ditapis ikut negeri yang ditandingi parti
+    var kod = b ? Object.keys(b).filter(function (k) { return milikP.indexOf(String(b[k].n || '').toLowerCase()) < 0 && (!Pt || Pt.bolehTanding(p.parti, k === 'P.166' ? 'Labuan' : negK(k))); }) : [];   // v17.21: 222 kerusi, ditapis ikut negeri yang ditandingi parti
     var Wk = modul('MyPolitikWakil', 'wakil.js'), mb = null; try { mb = Wk && dari ? Wk.milikBlok(p, dari) : null; } catch (e) { mb = null; }   // v16.09: kerusi yang memang dipegang blok itu dalam senarai Ahli Parlimen
     if (mb) { var km = kod.filter(function (k) { return mb.indexOf(k) >= 0; }); if (km.length) { kod = km; } }
     if (!kod.length) { var m = 1 + Math.floor(r() * 222); return { nama: 'P.' + (m < 10 ? '00' : m < 100 ? '0' : '') + m, negeri: '' }; }

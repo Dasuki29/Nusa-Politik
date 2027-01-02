@@ -141,7 +141,7 @@
     if (!bolehPRK(p, dun)) { return { peristiwa: ev }; }
     var b = blok(p, dun); if (!b) { return { peristiwa: ev }; }
     if (PL && !o.serta) { ev.push(PL.buka(p, b, dun, pilihBerat(b, r), r)); return { peristiwa: ev }; }
-    var dari = pilihBerat(b, r), kerusi = namaKerusi(dun, r), ke = dari;
+    var dari = pilihBerat(b, r), kerusi = PL && PL.namaKerusi ? PL.namaKerusi(p, dun, r, dari).nama : namaKerusi(dun, r), ke = dari;
     if (r() >= CONFIG.KEKAL) {
       var pK = clamp(0.5 + ((Number(p.reputasi) || 50) - 50) / 100, 0.25, 0.75);
       ke = r() < pK ? (dun || r() < 0.6 || !b.RAKAN ? 'PARTI' : 'RAKAN') : (r() < 0.5 ? 'PH' : 'PN');

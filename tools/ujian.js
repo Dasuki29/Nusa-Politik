@@ -8366,6 +8366,48 @@ ujian('v17.63: tugasan panduan membuka bahagian yang dilawati', () => {
   const r = N.buka(); betul(r.ok && r.ke === 'mesyuarat'); betul(!!M.keadaan(L()).buka.parti); sama(L().panduan.n, 3);
 });
 
+ujian('v17.66: pepijat helaian: bajet, media sosial, JTP, gelaran, usul Parlimen', () => {
+  P.kosongkan(); P.benih(66); P.daftar({ nama: 'Uji Pepijat', umur: 40, parti: 'UMNO', tahunAhli: 12 });
+  const AC = g.MyPolitikPencapaian, SO = g.MyPolitikSosial, PN = g.MyPolitikPendapatan, UM = g.MyPolitikUsulMP, PD = g.MyPolitikPendidikan;
+  P.tetap({ kabinet: { hasGovernmentRole: true, roleLevel: 'PERDANA_MENTERI', portfolioName: 'Perdana Menteri' }, dewan: { sejarah: [{ jenis: 'bajet', lulus: true, tahun: 2026 }] } });
+  let p = S.loadPlayer(); p.sosial = { pengikut: 200000, akhirHantar: p.tahun * 12 + p.bulan, pengurus: true, kali: 1, bulan: p.tahun * 12 + p.bulan }; p.myr = 50000; S.savePlayer(p); p = S.loadPlayer();
+  const s = JSON.stringify(PN.penyata(p)); betul(s.indexOf('Pendapatan media sosial') >= 0, 'item media sosial'); betul(s.indexOf('Pengurus media sosial') >= 0);
+  const pf = { pendidikan: { prof: { ir: { sah: 1 }, tpr: { sah: 1 }, ts: { sah: 1 }, gs: { sah: 1 } } } }; sama(PD.awalanProf(pf).join(' '), 'Ir. TPr. Ts. Gs.');
+  sama(g.MyPolitikDAP.CONFIG.PENCALONAN.kali, 2); betul(JSON.stringify(AC.semak(S.loadPlayer()).baru).indexOf('bajet_lulus') >= 0, 'bajet lulus'); betul(!!UM);
+});
+ujian('v17.66: nama cucu dan anak waris ikut bapa; pekerjaan ibu bapa waris', () => {
+  P.kosongkan(); P.benih(67); P.daftar({ nama: 'Hakim bin Osman', umur: 60, parti: 'UMNO', tahunAhli: 12 });
+  const KL = g.MyPolitikKeluarga; let p = S.loadPlayer(); const t = p.tahun;
+  p.keluarga = { kaum: 'melayu', pasangan: { nama: 'Siti binti Ali', j: 'P', lahir: t - 55, tahun: t - 30, latar: 'guru' }, anak: [
+    { id: 'a1', nama: 'Amir bin Hakim', j: 'L', lahir: t - 30, minat: 50, kahwin: true, menantu: { nama: 'Aina binti Zul', j: 'P' }, cucu: [{ nama: 'Danial bin Rosli', j: 'L', lahir: t - 3 }] },
+    { id: 'a2', nama: 'Nadia binti Hakim', j: 'P', lahir: t - 28, minat: 50, kahwin: true, menantu: { nama: 'Faiz bin Karim', j: 'L' }, cucu: [{ nama: 'Sofea binti Musa', j: 'P', lahir: t - 2 }] },
+    { id: 'w20250', nama: 'Iman bin Jamal', j: 'L', lahir: t - 5, minat: 10 }] };
+  p.keluarga.ibubapa = { ayah: { nama: 'Osman bin Daud', lahir: t - 85, hidup: true, tetap: true, kerjaya: 'Pesara guru' }, ibu: { nama: 'Minah binti Said', lahir: t - 80, hidup: true } };
+  p.dinasti = { generasi: [{ nama: 'Osman bin Daud', j: 'L', hingga: t - 1, umur: 84, jawatan: 'Ketua Bahagian', kerajaan: 'Menteri Kesihatan, Menteri Besar Johor' }] };
+  const k = KL.getK(p); sama(k.anak[0].cucu[0].nama, 'Danial bin Amir'); sama(k.anak[1].cucu[0].nama, 'Sofea binti Faiz'); sama(k.anak[2].nama, 'Iman bin Hakim');
+  sama(k.ibubapa.ayah.kerjaya, 'Menteri Besar Johor'); betul(k.ibubapa.ayah.bekas);
+});
+ujian('v17.66: PRK di kawasan lain menggunakan kerusi sebenar; DUN Sarawak memaparkan GPS', () => {
+  P.kosongkan(); P.benih(68); P.daftar({ nama: 'Uji Kerusi', umur: 40, parti: 'PKR', tahunAhli: 12 });
+  P.tetap({ negeri: 'Sarawak', kerusiNasional: { parti: 120, rakan: 4, pembangkang: 97, bebas: 1, kerajaan: true, tahun: 2028, bulan: 3, dun: { negeri: 'Sarawak', kerajaan: 20, pembangkang: 62, bebas: 0, jumlah: 82 } } });
+  const A = g.NusaPaparan, PLk = g.MyPolitikPRKLuar, p = S.loadPlayer(); sama(A.lawanGab(p, true).PH.pendek, 'GPS'); betul(A.lawanGab(p, false).PH.pendek !== 'GPS');
+  const an = A.anggarKerusi(p, { tahun: 2033, bulan: 4 }, { negeri: 'Sarawak' }); betul(an.dun.pecah.PH >= 42, 'GPS majoriti'); sama(an.dun.kerajaan + an.dun.pembangkang, 82);
+  const q = Object.assign({}, p, { negeri: 'Terengganu', kerusiNasional: Object.assign({}, p.kerusiNasional, { dun: { negeri: 'Terengganu', kerajaan: 4, pembangkang: 28, bebas: 0, jumlah: 32 } }) });
+  for (let i = 0; i < 40; i++) { const n = PLk.namaKerusi(q, true, () => i / 40, 'PN'); betul(Number(/N\.(\d+)/.exec(n.nama)[1]) <= 32, n.nama); }
+  const sw = Object.assign({}, p, { parti: 'PBB', bahagian: 'Miri', pru: { status: { jenis: 'MP', kerusi: 'Limbang' } } });
+  for (let i = 0; i < 222; i++) { betul(!/Limbang/.test(PLk.namaKerusi(sw, false, () => i / 222, null).nama)); }
+});
+
+ujian('v17.66: calon pilihan yang menang duduk di kerusinya; usul di Parlimen tidak melucutkan MB', () => {
+  const W = g.MyPolitikWakil, L = () => S.loadPlayer(), U = g.MyPolitikUsulMP, BL = ['PARTI', 'RAKAN', 'LAIN', 'PH', 'PN'], kira = (w) => BL.map((k) => w.kerusi.filter((z) => z.blok === k).length).join();
+  P.kosongkan(); P.daftar({ parti: 'UMNO' }); P.tetap({ parti: 'UMNO', negeri: 'Johor', tahun: 2031, bulan: 5 }); P.tetap({ kerusiNasional: g.NusaPaparan.anggarKerusi(L(), { tahun: 2031, bulan: 4 }, { pop: 60 }) });
+  const a0 = W.wakil(L()), d0 = W.wakilDUN(L()), m = a0.kerusi.filter((z) => z.blok === 'PH' && z.ng === '1' && !z.jawatan.length)[0] || a0.kerusi.filter((z) => z.blok === 'PH' && !z.jawatan.length)[0], n = d0.kerusi.filter((z) => z.blok !== 'PARTI' && !z.ketua)[0], j0 = kira(a0), k0 = kira(d0);
+  P.tetap({ cpl: { parti: 'UMNO', l: [], orang: [{ nama: 'Amir Ujian', jenis: 'MP', kerusi: 'Parlimen ' + m.nama, setia: 80 }, { nama: 'Siti Ujian', jenis: 'ADUN', kerusi: 'DUN ' + n.nama, setia: 80 }] } });
+  const a = W.wakil(L()), d = W.wakilDUN(L()); sama(a.kerusi.filter((z) => z.kod === m.kod)[0].mp, 'Amir Ujian'); sama(a.kerusi.filter((z) => z.kod === m.kod)[0].blok, 'PARTI'); sama(d.kerusi.filter((z) => z.id === n.id)[0].mp, 'Siti Ujian'); sama(kira(a), j0, 'jumlah MP kekal'); sama(kira(d), k0, 'jumlah ADUN kekal');
+  const q = PRU.getPRU(L()); q.tahunPRU = 2036; q.status = { jenis: 'MP', kerusi: 'Uji', sejakTahun: 2031, sejakBulan: 4, kerajaan: false }; q.sejarah = [{ jenis: 'PARLIMEN', hasil: 'menang', tahun: 2031, bulan: 4 }];
+  ['MENTERI_BESAR', 'MENTERI_PENUH'].forEach((lv) => { P.tetap({ ap: 12, usulMP: null, pru: JSON.parse(JSON.stringify(q)), kabinet: { hasGovernmentRole: true, roleLevel: lv, portfolioName: 'Uji' } }); const h = U.hantar('pm', 'tidak', { rng: () => 0 }); betul(h.ok && h.terima, lv + ' ' + h.ralat); sama(!!L().kabinet.hasGovernmentRole, lv === 'MENTERI_BESAR', lv); });
+});
+
 const lulus = hasil.filter((h) => h.ok).length, gagal = hasil.filter((h) => !h.ok);
 hasil.forEach((h) => { console.log((h.ok ? '  ✓ ' : '  ✗ ') + h.nama + (h.ok ? '' : '\n      ' + h.ralat)); });
 console.log('\n' + lulus + ' lulus, ' + gagal.length + ' gagal, ' + hasil.length + ' ujian.');
