@@ -19,6 +19,7 @@ const BM = /\b(yang|dan|untuk|dengan|anda|kepada|telah|akan|tidak|sudah|ialah|da
   await new Promise((r) => srv.listen(0, r)); const base = 'http://127.0.0.1:' + srv.address().port;
   const br = await PW.chromium.launch(exe ? { executablePath: exe, args: ['--no-sandbox'] } : {});
   const pg = await (await br.newContext({ viewport: { width: 420, height: 900 } })).newPage();
+  await pg.addInitScript(() => { let a = 20260102; Math.random = () => { a = (a * 1103515245 + 12345) % 2147483648; return a / 2147483648; }; });   // v17.65: rawak tetap (dahulu sekali-sekala BN tiada kerusi)
   const ralat = []; pg.on('pageerror', (e) => ralat.push(e.message));
   await pg.route('**/*', (rt) => { if (rt.request().url().startsWith(base)) { rt.continue(); } else { rt.abort(); } });
   await pg.goto(base + '/index.html'); await pg.waitForTimeout(1200);

@@ -392,6 +392,7 @@ js/pembubaran-ui.js
 js/usul-wakil-ui.js
 js/prestasi-calon-ui.js
 js/papan-pemuka-ui.js
+js/bulan-ini-ui.js
 js/legasi-pm-ui.js
 js/pejabat-pm-ui.js
 js/tpm.js

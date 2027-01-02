@@ -1,5 +1,11 @@
 # Catatan Perubahan
 
+## v17.65 (2027-01-02)
+Mockup v17-bulan-ini dipersetujui.
+- js/bulan-ini-ui.js: kad "Bulan ini" (perkara menunggu daripada NusaPapan.tugas, kemudian cadangan ikut Stres, IP untuk bertanding dan sokongan paling lemah). Jalur mesyuarat / pencalonan di atas tab Tindakan disembunyikan apabila kad ini dipaparkan.
+- js/susun.js: nama bulan dalam "Akan datang" diterjemah.
+- Ujian: tools/ujian-bulan-ini.js.
+
 ## v17.64 (2027-01-02)
 Mockup v17-profil-dikemas dipersetujui.
 - js/susun.js: `profil()`; Peribadi (5 baris), Keluarga (4 baris) dan Pencapaian (mengikut kategori) disusun sebagai baris. Kad asal dipindahkan, bukan ditulis semula.

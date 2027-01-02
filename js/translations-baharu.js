@@ -2691,6 +2691,12 @@
   ["Ibu bapa dan adik-beradik", "Parents and siblings"],
   ["Harta, amanah dan pilihan keluarga", "Assets, trusts and family options"],
   ["Paling hampir", "Closest"],
+  /* v17.65 */
+  ["Tiada yang mendesak. Anda boleh teruskan ke bulan seterusnya.", "Nothing urgent. You can go on to the next month."],
+  ["lagi dalam Papan Pemuka", "more in the Dashboard"],
+  ["kesihatan mula merosot", "health starts to drop"],
+  ["IP diperlukan lagi untuk bertanding:", "More IP needed to contest:"],
+  ["perlu dinaikkan", "needs a boost"],
   /* v16.99 */
   ["Pilih watak untuk diteruskan, atau mulakan watak baharu dalam slot kosong. Watak disalin ke akaun Google anda.", "Choose a character to continue, or start a new one in an empty slot. Characters are copied to your Google account."],
   ["Cara lain: kod atau fail", "Other ways: code or file"],

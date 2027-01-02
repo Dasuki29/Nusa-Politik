@@ -167,7 +167,7 @@
       var MT = W.MyPolitikMeeting, ms = !bebasK && MT && MT.getKeadaanMesyuarat ? MT.getKeadaanMesyuarat(p).peringkat.filter(function (x) { return !x.sayap && x.tetingkap && x.tetingkap.mula && x.tetingkap.tamat >= b && x.status !== 'selesai'; }).sort(function (x, z) { return x.tetingkap.mula - z.tetingkap.mula; })[0] : null;   // takwim dan istilah ikut parti
       if (ms) { o.push({ i: t * 12 + Math.max(b, ms.tetingkap.mula), a: BL[Math.max(b, ms.tetingkap.mula) - 1], y: t, t: ms.nama }); }
       o.sort(function (x, z) { return x.i - z.i; });
-      e.innerHTML = '<h2 class="stats-panel__title">Akan datang</h2><ul class="ss-d">' + o.map(function (x) { return '<li><b>' + x.t + '</b><small>' + x.a + (x.y ? ' ' + x.y : '') + '</small></li>'; }).join('') + '</ul>'; e.hidden = !o.length;
+      e.innerHTML = '<h2 class="stats-panel__title">Akan datang</h2><ul class="ss-d">' + o.map(function (x) { return '<li><b>' + x.t + '</b><small><span>' + x.a + '</span>' + (x.y ? ' <span data-i18n-skip>' + x.y + '</span>' : '') + '</small></li>'; }).join('') + '</ul>'; e.hidden = !o.length;
     } catch (x) { e.hidden = true; }
   }
 
